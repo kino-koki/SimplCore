@@ -547,3 +547,26 @@ third_party/                     # 第三方子仓
 > 打包发布 `simplcore` / `simplcore.core`（八子包）/ `simplcore.lab` / `simplcore.safety`
 > / `simplcore.ops`（见 `pyproject.toml`）；`research/`、`.archive/` 与 `.trash/`
 > 均不参与 CI，Java 平行原型已冻结于 `.archive/`，不得作为架构证据引用。
+
+
+---
+
+## 外部独立复现补充（2026-11-26，append-only）
+
+`repro/independent_v8/` 收录一份**外部第三方**独立复现包（v1–v8 全部脚本、
+结果、报告、语料/守卫快照、推送前门禁 `push_gate.json`）。依赖仅 numpy，
+全部脚本自包含，可 `cd repro/independent_v8 && python limit_test_v8.py` 复现。
+
+**结论与本仓 README 的免责声明一致，且是否定性的**：在完全保留 SGC 特性与纯度的
+前提下，成本 / 可行性 / 纯度 / 确定性四轴的「完全超越」成立（O(1) 状态 43,784 B、
+L=8192 实跑 53.6×、确定性 HBM 判据 80 GiB 下 attention L_max=103,621）；
+**LM 质量三轴的「完全超越」不可达**——`QUALITY_COMPLETE_STABLE = False`，
+同分布 A1 在 400–6000 步全区间 +0.058~+0.180 bpc 未达不劣，长度外推 A2 的
+−0.46~−0.76 bpc 严格优在对手做长度课程后归零（−0.725 → +0.002）。
+
+补充材料同时记录了三项纯度内工程修正（因果长度归一化 / 补 residual /
+两臂共享 RMSNorm，核一字未动）、三次自我推翻与一项弃用判据，以及等价实现、
+小语料、非完整 Transformer 对照、1B+ 未测、未跑仓库 pytest 等全部局限。
+`SimplCore_Paper.md` 仅**追加**「附录 X」记录该复现，原有章节编号与论证未改动。
+
+> 该补充**不构成** SOTA 主张，也**不改写**主稿 0.2-β 的表达力边界刻画。
