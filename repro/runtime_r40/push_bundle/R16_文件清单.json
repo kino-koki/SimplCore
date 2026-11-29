@@ -1,0 +1,82 @@
+[
+  {
+    "path": "R16_回归结果.json",
+    "bytes": 193,
+    "sha256": "2a6a3cb7c8710903b2918be94c6569ed5d1158fab58de1d848a87dcd47495f86"
+  },
+  {
+    "path": "R16_多轮验证.py",
+    "bytes": 35622,
+    "sha256": "6e24755717a94be404ca3c2fba4b919275699982cdb44d47b741cc4f7068eeaa"
+  },
+  {
+    "path": "R16_完整回归证据.json",
+    "bytes": 20004,
+    "sha256": "7d37939c179b7d4e463ce939a1972163016ec4f0980f08b100de4843dc34dead"
+  },
+  {
+    "path": "R16_结论_永远便宜且优雅.md",
+    "bytes": 12219,
+    "sha256": "95a6ba3ef8a09e951ae7c97b680df0441cfdde9ebc964eda803a978bf3e1acdd"
+  },
+  {
+    "path": "R17_回归结果.json",
+    "bytes": 647,
+    "sha256": "3ff5416cf53b3dde95ccc41fa8eb4bfe8e3c8e6f580bba4b9ccce7bbc5d509fd"
+  },
+  {
+    "path": "R17_多轮验证.py",
+    "bytes": 22788,
+    "sha256": "895981baf184b169d05ad6208e540c71c38df860cbeb61d86198e272768700b3"
+  },
+  {
+    "path": "R17_结论_单实例连续融合.md",
+    "bytes": 9814,
+    "sha256": "d72b68945cf30f8b9b76c9311dea8f0dc0b7cf7babb6b64c15ec138740c35dcc"
+  },
+  {
+    "path": "R17_验证结果.json",
+    "bytes": 12499,
+    "sha256": "1cf3ef77a0a536c25cd00f6115b372f8675bff8d706f3eea6044fd45e0150dbb"
+  },
+  {
+    "path": "_R17_A.json",
+    "bytes": 12499,
+    "sha256": "2aae6f94d29a5535b9a1aa9decb8053c8388cb5f87ad61a1d470f5820154d06c"
+  },
+  {
+    "path": "_R17_B.json",
+    "bytes": 12499,
+    "sha256": "474f0784695bf6d986508457e497b1090ac8c4f08458d119c52d8a6cdb197760"
+  },
+  {
+    "path": "_R17_C.json",
+    "bytes": 12499,
+    "sha256": "1cf3ef77a0a536c25cd00f6115b372f8675bff8d706f3eea6044fd45e0150dbb"
+  },
+  {
+    "path": "deps/r16_pure.py",
+    "bytes": 5918,
+    "sha256": "889ec1fb4fc192870db5bc76493d5baa0c997ed2bd3080ba1a91ff5a284ea07f"
+  },
+  {
+    "path": "deps/r16_smm_fused.py",
+    "bytes": 20454,
+    "sha256": "8724d98ef40b88b2380af5d9c2fa8a7dc8add5de832d2dc17bd9897b23dabaa1"
+  },
+  {
+    "path": "deps/r17_fused_lifecycle.py",
+    "bytes": 13304,
+    "sha256": "b579d5f5fc48aaee1f446d91879e4b92c145ebc3fc77f8287601c8c5232e4c14"
+  },
+  {
+    "path": "deps/rdr_core.py",
+    "bytes": 14048,
+    "sha256": "1f0856bdd89d606dd32e099982b5a3d0698eeaf3e02d237f57c339712e1fed3d"
+  },
+  {
+    "path": "deps/仓库_FrozenSGC_对照.py",
+    "bytes": 43878,
+    "sha256": "688ae057c8dcfb8b0304b6546678c209ebd2ce68a6adcd9f05edaed276fd1319"
+  }
+]

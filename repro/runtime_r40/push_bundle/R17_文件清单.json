@@ -1,0 +1,112 @@
+[
+  {
+    "path": "R16_回归结果.json",
+    "bytes": 193,
+    "sha256": "2a6a3cb7c8710903b2918be94c6569ed5d1158fab58de1d848a87dcd47495f86"
+  },
+  {
+    "path": "R16_多轮验证.py",
+    "bytes": 35622,
+    "sha256": "6e24755717a94be404ca3c2fba4b919275699982cdb44d47b741cc4f7068eeaa"
+  },
+  {
+    "path": "R16_完整回归证据.json",
+    "bytes": 20004,
+    "sha256": "7d37939c179b7d4e463ce939a1972163016ec4f0980f08b100de4843dc34dead"
+  },
+  {
+    "path": "R16_结论_永远便宜且优雅.md",
+    "bytes": 12219,
+    "sha256": "95a6ba3ef8a09e951ae7c97b680df0441cfdde9ebc964eda803a978bf3e1acdd"
+  },
+  {
+    "path": "R17_回归结果.json",
+    "bytes": 647,
+    "sha256": "e69711291d426465f187ab5aad021e341f676bdb4c01ae14de78d39b39aa229f"
+  },
+  {
+    "path": "R17_多轮验证.py",
+    "bytes": 22943,
+    "sha256": "52ae7f32c96e51464e0acc376fa13045380ce222b70b9017c44952ef85f2b25c"
+  },
+  {
+    "path": "R17_完整回归证据.json",
+    "bytes": 12497,
+    "sha256": "c29d04075b895a1e7d3fbac0c31d144569a22ae914be376a026ffac2a824dfcc"
+  },
+  {
+    "path": "R17_结论_单实例连续融合.md",
+    "bytes": 9838,
+    "sha256": "c6a4488e645c04d557746df70b69c8783ba844c24330eb55af63b50dfb9eabfb"
+  },
+  {
+    "path": "deps/r16_pure.py",
+    "bytes": 5918,
+    "sha256": "889ec1fb4fc192870db5bc76493d5baa0c997ed2bd3080ba1a91ff5a284ea07f"
+  },
+  {
+    "path": "deps/r16_smm_fused.py",
+    "bytes": 20454,
+    "sha256": "8724d98ef40b88b2380af5d9c2fa8a7dc8add5de832d2dc17bd9897b23dabaa1"
+  },
+  {
+    "path": "deps/r17_fused_lifecycle.py",
+    "bytes": 13304,
+    "sha256": "b579d5f5fc48aaee1f446d91879e4b92c145ebc3fc77f8287601c8c5232e4c14"
+  },
+  {
+    "path": "deps/rdr_core.py",
+    "bytes": 14048,
+    "sha256": "1f0856bdd89d606dd32e099982b5a3d0698eeaf3e02d237f57c339712e1fed3d"
+  },
+  {
+    "path": "deps/仓库_FrozenSGC_对照.py",
+    "bytes": 43878,
+    "sha256": "688ae057c8dcfb8b0304b6546678c209ebd2ce68a6adcd9f05edaed276fd1319"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R16_追加.md",
+    "bytes": 129,
+    "sha256": "321149eb64d5d1d43eda35fcbc37583b9ad5d58559cf7a4e9100770a4f27237d"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R17_追加.md",
+    "bytes": 152,
+    "sha256": "a16b21f38506b2cedd48c73c7469a844250573fc61283464c36e54d9d66e7617"
+  },
+  {
+    "path": "push_bundle/R16_文件清单.json",
+    "bytes": 2354,
+    "sha256": "1356fcee6a7b64ada438e641ca26917dfa281f77dfef4fad27fa5551901d591d"
+  },
+  {
+    "path": "push_bundle/README_R16_追加节.md",
+    "bytes": 392,
+    "sha256": "4da6da3fc7b04da9b8bd4a6d12888cf09d975788ae33a03156a2696e5ecea032"
+  },
+  {
+    "path": "push_bundle/README_R17_追加节.md",
+    "bytes": 711,
+    "sha256": "7a9ad6e3466ff59a442c3721fc47cfc903f3fe466955de9bf32a1a88d8a64f3a"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R16_附录Z.md",
+    "bytes": 221,
+    "sha256": "d1c4aa4f71bd6d81ac342726f86d20b6a3eae998ac7c7439af3025948b794f36"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R17_附录AA.md",
+    "bytes": 267,
+    "sha256": "105c2d7f787003528e4bb767565d9bf848a987c84dc4dd7ec0110814e4af843b"
+  },
+  {
+    "path": "push_bundle/push_r16.sh",
+    "bytes": 3078,
+    "sha256": "6f781dab562d4bf42fd48f66c092fdd84acead1385df60b59a2bcbd865073158"
+  },
+  {
+    "path": "push_bundle/push_r17.sh",
+    "bytes": 3108,
+    "sha256": "3e537d55993e492ef588385f2799b17c78b1bbbf404fc05c48b12cd7a0d54189"
+  }
+]
