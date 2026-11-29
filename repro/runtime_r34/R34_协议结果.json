@@ -1,0 +1,980 @@
+{
+  "J": {
+    "zirf_start_dev": 0.0,
+    "main_state_frozen_dev": 0.0,
+    "coeff_dev": 0.0,
+    "causal_iir_dev": 0.0,
+    "causal_fft_float_noise": 2.220446049250313e-16,
+    "causal_phi_dev": 0.0,
+    "label_leak_dev": 0.0,
+    "hard_law_preserved": true,
+    "d1d2_violations": 0,
+    "fd_errors": {
+      "w_m": 1.0545855300136964e-09,
+      "g": 1.4755997292115186e-10
+    },
+    "grad_nonzero": true,
+    "grad_zero_at_beta0": true,
+    "n_learnable_params": 6,
+    "param_keys": [
+      "E",
+      "W",
+      "b_out",
+      "g",
+      "w_m",
+      "beta"
+    ],
+    "n_readouts": 1,
+    "n_seq_mix_operators": 1,
+    "n_resident_registers": 2,
+    "state_bytes": 528,
+    "all_pass": true,
+    "theorem": "β=0 ⇒ logits 逐位等于纯 SGC 基线；调制为对 h 的 additive injection，主状态 h 逐位冻结（dev=0）；a_t 由 GF(2) 边界经固定投影到同一 M 维谱基，零可学、严格因果、无标签泄露；硬 ∂1∂2=0 守恒不破；w_m 由解析 AFI 初始化，梯度 FD 校验。全前向只有 1 个序列混合算子(spec_apply)、1 个 readout(W)、6 个可学参数、2 个常驻寄存器。"
+  },
+  "inv": {
+    "fft_iir_dev": 1.7520707107365752e-15,
+    "coeff_fingerprint_dev": 0.0,
+    "state_bytes_by_L": [
+      528,
+      528,
+      528
+    ],
+    "state_constant": true,
+    "all_pass": true,
+    "note": "静态 Toeplitz 系数一字未动；IIR↔FFT 逐位等价；状态与 L 无关"
+  },
+  "purity": {
+    "gate": {
+      "closure_modules": [
+        "r22_learned_gain",
+        "r27_homology",
+        "r29_cbm",
+        "r32_usr",
+        "rdr_core"
+      ],
+      "train_only_reachable": false,
+      "banned_hits": [],
+      "mixer_names": [
+        "sgc-bind"
+      ],
+      "mixer_ok": true,
+      "no_pairwise_degenerate": true,
+      "verdict": "PURE",
+      "theorem": "Op(F') = Op(F) ∪ {vec_add, gather, host_io, tool_call}; B ∩ Op(F') = ∅ ∧ mixer∈W ⇒ purity 保持。证明：集合不交由 AST 扫描给出，mixer 由配置白名单给出，外部读写只经加法注入（不新增序列内算子）。"
+    },
+    "negative_operator_caught": true,
+    "negative_mixer_caught": true,
+    "all_pass": true
+  },
+  "led": {
+    "control": {
+      "qkv": 98304,
+      "scores": 262144,
+      "av": 262144,
+      "readout": 148480
+    },
+    "cbm": {
+      "spec_fft": 40960,
+      "readout": 148480,
+      "hom": 1024,
+      "cond": 27136,
+      "fusion": 37120
+    },
+    "usr": {
+      "spec_fft": 40960,
+      "readout": 118784,
+      "hom": 2048,
+      "cond": 0,
+      "fusion": 4096
+    },
+    "control_total": 771072,
+    "cbm_total": 254720,
+    "usr_total": 165888,
+    "usr_vs_cbm_cheaper": 1.5354938271604939,
+    "control_over_usr": 4.648148148148148,
+    "control_over_cbm": 3.02713567839196,
+    "SGC_DOMINANCE": 0.9629629629629629,
+    "CHM_SHARE": 0.037037037037037035,
+    "param_count": {
+      "r29_cbm_afi": 13,
+      "usr": 6,
+      "r30_oafi_ste": "13+O-AFI缓冲+16维STE代理",
+      "r31_sidecar": 14
+    },
+    "honest": "同一公式，Wd=D+H+K=20 → M=16；hom/fusion 按浮点保守高估（实际是整数位提取 + 逐元素乘，无稠密矩阵乘）。解析账本，非硬件 cycle / 墙钟实测。"
+  },
+  "min_led": {
+    "main": {
+      "spec_fft": 40960,
+      "readout": 118784,
+      "hom": 0,
+      "cond": 0,
+      "fusion": 0
+    },
+    "main_total": 159744,
+    "usr_total": 165888,
+    "cbm_total": 254720,
+    "control_total": 771072,
+    "cheaper_than_cbm": 1.5945512820512822,
+    "control_over_main": 4.826923076923077,
+    "SGC_DOMINANCE": 1.0,
+    "CHM_SHARE_LM_PATH": 0.0,
+    "n_learnable_params": 4,
+    "n_seq_mix_operators": 1,
+    "n_readouts": 1,
+    "n_resident_registers_lm": 1,
+    "honest": "LM 常驻路径完全跳过 GF(2)/a_vec/fusion；CHM 只在内容寻址检索任务按需激活，不占 LM 的 MAC/参数/寄存器。"
+  },
+  "usr_lm": {
+    "rows": {
+      "s0_spectral": {
+        "val_bpc": 3.863659119111554,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s0_chm": {
+        "val_bpc": 3.774240642514211,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s0_drf": {
+        "val_bpc": 3.7794288635334063,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s0_cbm_afi": {
+        "val_bpc": 3.7285793577550397,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s0_control": {
+        "val_bpc": 3.741720266913522,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s0_usr": {
+        "val_bpc": 3.74617982876994,
+        "beta_final": -0.06616386043974261,
+        "w_m_norm": 0.615769094652286,
+        "source": "R32_RUN"
+      },
+      "s1_spectral": {
+        "val_bpc": 3.916421971909488,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s1_chm": {
+        "val_bpc": 3.842968687587303,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s1_drf": {
+        "val_bpc": 3.85344972792137,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s1_cbm_afi": {
+        "val_bpc": 3.826168009546597,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s1_control": {
+        "val_bpc": 3.813155691855544,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s1_usr": {
+        "val_bpc": 3.817419546728724,
+        "beta_final": -0.06465551237702184,
+        "w_m_norm": 0.4354696501335236,
+        "source": "R32_RUN"
+      },
+      "s2_spectral": {
+        "val_bpc": 3.9832414652909818,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s2_chm": {
+        "val_bpc": 3.9095024083805945,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s2_drf": {
+        "val_bpc": 3.91105583973385,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s2_cbm_afi": {
+        "val_bpc": 3.9053264693889527,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s2_control": {
+        "val_bpc": 3.8299920585972953,
+        "source": "R29_SAME_SEED_PROTOCOL"
+      },
+      "s2_usr": {
+        "val_bpc": 3.8141059514575932,
+        "beta_final": 0.0033391007010077165,
+        "w_m_norm": 0.6689399250381097,
+        "source": "R32_RUN"
+      }
+    },
+    "table": {
+      "spectral": {
+        "mean": 3.921107518770675,
+        "std": 0.05992870882544859,
+        "per_seed": [
+          3.863659119111554,
+          3.916421971909488,
+          3.9832414652909818
+        ]
+      },
+      "chm": {
+        "mean": 3.842237246160703,
+        "std": 0.06763384937472876,
+        "per_seed": [
+          3.774240642514211,
+          3.842968687587303,
+          3.9095024083805945
+        ]
+      },
+      "drf": {
+        "mean": 3.847978143729542,
+        "std": 0.0659838532604322,
+        "per_seed": [
+          3.7794288635334063,
+          3.85344972792137,
+          3.91105583973385
+        ]
+      },
+      "cbm_afi": {
+        "mean": 3.820024612230197,
+        "std": 0.0885335606743177,
+        "per_seed": [
+          3.7285793577550397,
+          3.826168009546597,
+          3.9053264693889527
+        ]
+      },
+      "control": {
+        "mean": 3.7949560057887872,
+        "std": 0.046865752223369396,
+        "per_seed": [
+          3.741720266913522,
+          3.813155691855544,
+          3.8299920585972953
+        ]
+      },
+      "usr": {
+        "mean": 3.792568442318752,
+        "std": 0.040207867123748554,
+        "per_seed": [
+          3.74617982876994,
+          3.817419546728724,
+          3.8141059514575932
+        ]
+      }
+    },
+    "pairwise": {
+      "usr_minus_spectral": {
+        "mean": -0.12853907645192222,
+        "std": 0.03635108915278257,
+        "per_seed": [
+          -0.1174792903416142,
+          -0.09900242518076396,
+          -0.16913551383338854
+        ],
+        "all_negative": true,
+        "n": 3,
+        "note": "n=3 不做显著性检验"
+      },
+      "usr_minus_chm": {
+        "mean": -0.04966880384195038,
+        "std": 0.039621216758157315,
+        "per_seed": [
+          -0.02806081374427105,
+          -0.025549140858578845,
+          -0.09539645692300125
+        ],
+        "all_negative": true,
+        "n": 3,
+        "note": "n=3 不做显著性检验"
+      },
+      "usr_minus_drf": {
+        "mean": -0.05540970141078979,
+        "std": 0.03600172270154003,
+        "per_seed": [
+          -0.03324903476346641,
+          -0.036030181192646005,
+          -0.09694988827625695
+        ],
+        "all_negative": true,
+        "n": 3,
+        "note": "n=3 不做显著性检验"
+      },
+      "usr_minus_cbm_afi": {
+        "mean": -0.02745616991144395,
+        "std": 0.05677134521336125,
+        "per_seed": [
+          0.017600471014900254,
+          -0.008748462817872671,
+          -0.09122051793135943
+        ],
+        "all_negative": false,
+        "n": 3,
+        "note": "n=3 不做显著性检验"
+      },
+      "usr_minus_control": {
+        "mean": -0.0023875634700346224,
+        "std": 0.011690491273135671,
+        "per_seed": [
+          0.004459561856418048,
+          0.004263854873180151,
+          -0.015886107139702066
+        ],
+        "all_negative": false,
+        "n": 3,
+        "note": "n=3 不做显著性检验"
+      }
+    },
+    "main_mode": "usr",
+    "corpus": {
+      "path": "deps/corpus.txt",
+      "V": 58,
+      "n_chars": 40000,
+      "L": 128,
+      "D": 8,
+      "M": 16,
+      "H": 8,
+      "K": 4,
+      "steps": 400,
+      "lr": 0.05,
+      "nwin": 24
+    },
+    "baselines": {
+      "uniform_bpc": 5.857980995127572,
+      "unigram_bpc": 4.735233186289146,
+      "convergence_threshold": 4.535233186289146
+    },
+    "converged": true,
+    "all_finite": true,
+    "NON_DEGRADED_VS_CBM": false,
+    "CHM_WIN_KEPT": true,
+    "ATTENTION_EQUAL_STEPS_REMAINS": false,
+    "honest": "主臂预先声明且唯一；R29 五臂逐 seed 值复用同一协议结果。判据用逐 seed 符号一致，不挑均值。参数 13→6 是重参数化，不是砍功能；若掉点则如实报、R33 继续修。"
+  },
+  "usr_ctt": {
+    "budgets": {
+      "200": {
+        "F_mac": 154214400,
+        "usr_steps": 929,
+        "cbm_reference_steps": 605,
+        "control_steps": 200,
+        "seeds": {
+          "0": {
+            "control": 3.8183354039773825,
+            "usr": 3.6910148784411567,
+            "delta": -0.12732052553622575,
+            "usr_steps": 929,
+            "control_steps": 200
+          },
+          "1": {
+            "control": 3.8267371487469988,
+            "usr": 3.746993095552238,
+            "delta": -0.07974405319476086,
+            "usr_steps": 929,
+            "control_steps": 200
+          },
+          "2": {
+            "control": 3.860080671357524,
+            "usr": 3.75299291947618,
+            "delta": -0.10708775188134423,
+            "usr_steps": 929,
+            "control_steps": 200
+          }
+        },
+        "usr_mean": 3.7303336311565247,
+        "control_mean": 3.8350510746939683,
+        "delta_mean": -0.10471744353744361,
+        "delta_per_seed": [
+          -0.12732052553622575,
+          -0.07974405319476086,
+          -0.10708775188134423
+        ],
+        "all_usr_wins": true,
+        "r29_all_wins": true
+      },
+      "400": {
+        "F_mac": 308428800,
+        "usr_steps": 1859,
+        "cbm_reference_steps": 1210,
+        "control_steps": 400,
+        "seeds": {
+          "0": {
+            "control": 3.741720266913522,
+            "usr": 3.678516814795232,
+            "delta": -0.06320345211829004,
+            "usr_steps": 1859,
+            "control_steps": 400
+          },
+          "1": {
+            "control": 3.813155691855544,
+            "usr": 3.708731014796062,
+            "delta": -0.10442467705948211,
+            "usr_steps": 1859,
+            "control_steps": 400
+          },
+          "2": {
+            "control": 3.8299920585972953,
+            "usr": 3.7020570412799203,
+            "delta": -0.127935017317375,
+            "usr_steps": 1859,
+            "control_steps": 400
+          }
+        },
+        "usr_mean": 3.6964349569570714,
+        "control_mean": 3.7949560057887872,
+        "delta_mean": -0.09852104883171571,
+        "delta_per_seed": [
+          -0.06320345211829004,
+          -0.10442467705948211,
+          -0.127935017317375
+        ],
+        "all_usr_wins": true,
+        "r29_all_wins": true
+      },
+      "800": {
+        "F_mac": 616857600,
+        "usr_steps": 3718,
+        "cbm_reference_steps": 2421,
+        "control_steps": 800,
+        "seeds": {
+          "0": {
+            "control": 3.6635029649229054,
+            "usr": 3.617186475601025,
+            "delta": -0.04631648932188037,
+            "usr_steps": 3718,
+            "control_steps": 800
+          },
+          "1": {
+            "control": 3.7370479950598785,
+            "usr": 3.6347627793790944,
+            "delta": -0.10228521568078408,
+            "usr_steps": 3718,
+            "control_steps": 800
+          },
+          "2": {
+            "control": 3.7346815687768284,
+            "usr": 3.713050084814082,
+            "delta": -0.0216314839627465,
+            "usr_steps": 3718,
+            "control_steps": 800
+          }
+        },
+        "usr_mean": 3.6549997799314,
+        "control_mean": 3.711744176253204,
+        "delta_mean": -0.05674439632180365,
+        "delta_per_seed": [
+          -0.04631648932188037,
+          -0.10228521568078408,
+          -0.0216314839627465
+        ],
+        "all_usr_wins": true,
+        "r29_all_wins": false
+      }
+    },
+    "ledger": {
+      "control": {
+        "qkv": 98304,
+        "scores": 262144,
+        "av": 262144,
+        "readout": 148480
+      },
+      "cbm": {
+        "spec_fft": 40960,
+        "readout": 148480,
+        "hom": 1024,
+        "cond": 27136,
+        "fusion": 37120
+      },
+      "usr": {
+        "spec_fft": 40960,
+        "readout": 118784,
+        "hom": 2048,
+        "cond": 0,
+        "fusion": 4096
+      },
+      "control_total": 771072,
+      "cbm_total": 254720,
+      "usr_total": 165888,
+      "usr_vs_cbm_cheaper": 1.5354938271604939,
+      "control_over_usr": 4.648148148148148,
+      "control_over_cbm": 3.02713567839196,
+      "SGC_DOMINANCE": 0.9629629629629629,
+      "CHM_SHARE": 0.037037037037037035,
+      "param_count": {
+        "r29_cbm_afi": 13,
+        "usr": 6,
+        "r30_oafi_ste": "13+O-AFI缓冲+16维STE代理",
+        "r31_sidecar": 14
+      },
+      "honest": "同一公式，Wd=D+H+K=20 → M=16；hom/fusion 按浮点保守高估（实际是整数位提取 + 逐元素乘，无稠密矩阵乘）。解析账本，非硬件 cycle / 墙钟实测。"
+    },
+    "F200_F400_WON": true,
+    "F800_SOLVED": true,
+    "ALL_BUDGETS_WON": true,
+    "honest": "步数按 mac_usr 重算（比 R29 cbm 多 54%，因为真便宜）；control 逐 seed 值复用 R29 CTT 同档同 seed，未重跑、未改口径。解析 MAC 账本非硬件 cycle。"
+  },
+  "comp": {
+    "per_seed": {
+      "0": {
+        "acc": {
+          "full": {
+            "spec": 0.8047,
+            "hom": 0.9922
+          },
+          "no_chm": {
+            "spec": 0.9609,
+            "hom": 0.8047
+          },
+          "no_sgc": {
+            "spec": 0.6562,
+            "hom": 0.9922
+          }
+        },
+        "spec_drop_no_sgc": 0.14849999999999997,
+        "spec_drop_no_chm": -0.1562,
+        "hom_drop_no_chm": 0.1875,
+        "hom_drop_no_sgc": 0.0
+      },
+      "1": {
+        "acc": {
+          "full": {
+            "spec": 0.8281,
+            "hom": 0.9375
+          },
+          "no_chm": {
+            "spec": 0.9688,
+            "hom": 0.8125
+          },
+          "no_sgc": {
+            "spec": 0.6406,
+            "hom": 0.9375
+          }
+        },
+        "spec_drop_no_sgc": 0.1875,
+        "spec_drop_no_chm": -0.14070000000000005,
+        "hom_drop_no_chm": 0.125,
+        "hom_drop_no_sgc": 0.0
+      },
+      "2": {
+        "acc": {
+          "full": {
+            "spec": 0.8906,
+            "hom": 0.9688
+          },
+          "no_chm": {
+            "spec": 0.9453,
+            "hom": 0.7109
+          },
+          "no_sgc": {
+            "spec": 0.6328,
+            "hom": 0.9688
+          }
+        },
+        "spec_drop_no_sgc": 0.2577999999999999,
+        "spec_drop_no_chm": -0.05470000000000008,
+        "hom_drop_no_chm": 0.2579,
+        "hom_drop_no_sgc": 0.0
+      }
+    },
+    "COMPLEMENTARY": true,
+    "REDUNDANT": false,
+    "verdict": "COMPLEMENTARY",
+    "criteria": "预先声明：COMPLEMENTARY := 逐 seed 上 no_sgc 只掉 T_spec、no_chm 只掉 T_hom，且两个掉点落在不同臂；只用逐 seed 符号一致性，不拍幅度阈值。合成诊断 + 闭式 ridge 探针，无训练自由度；不是 LM 质量结论",
+    "honest": "职责不重叠的构造性检验：SGC 唯一序列混合算子，CHM 唯一离散内容寻址态；两者在**同一个 M 维谱空间**以加性注入相遇，不再拼接、不再各开 readout。若判 PARTIAL 则如实保留，不包装成互补。"
+  },
+  "abl": {
+    "per_seed": {
+      "0": {
+        "vals": {
+          "usr": 3.74617982876994,
+          "no_chm": 3.71824684578796,
+          "no_sgc": 5.020343381054809,
+          "beta0": 3.71824684578796
+        },
+        "beta_final": -0.06616386043974261,
+        "w_m_norm": 0.615769094652286,
+        "no_chm_vs_beta0_dev": 0.0
+      },
+      "1": {
+        "vals": {
+          "usr": 3.817419546728724,
+          "no_chm": 3.8092252693810535,
+          "no_sgc": 4.7958858536942595,
+          "beta0": 3.8092252693810535
+        },
+        "beta_final": -0.06465551237702184,
+        "w_m_norm": 0.4354696501335236,
+        "no_chm_vs_beta0_dev": 0.0
+      },
+      "2": {
+        "vals": {
+          "usr": 3.8141059514575932,
+          "no_chm": 3.8140951927571245,
+          "no_sgc": 4.871765134279538,
+          "beta0": 3.8140951927571245
+        },
+        "beta_final": 0.0033391007010077165,
+        "w_m_norm": 0.6689399250381097,
+        "no_chm_vs_beta0_dev": 0.0
+      }
+    },
+    "delta_no_chm_minus_usr": [
+      -0.027932982981980103,
+      -0.008194277347670642,
+      -1.075870046873817e-05
+    ],
+    "CHM_CONTRIBUTES_IN_LM": false,
+    "CHM_IS_BURDEN_IN_LM": true,
+    "verdict": "CHM_BURDEN",
+    "beta0_consistency": true,
+    "criteria": "预先声明；逐 seed 符号一致；不拍幅度阈值（R31 教训）",
+    "honest": "这是对「冗余模块」质疑的直接回答，不是为架构找理由。若 CHM 在 LM 里是负担，如实记为『应按任务激活而非常驻并列』，并据此给出最小充分集。"
+  },
+  "sens": {
+    "per_scale": {
+      "0.1500": {
+        "val_bpc": [
+          3.7062,
+          3.8094,
+          3.7911
+        ],
+        "delta": [
+          -0.0355,
+          -0.0037,
+          -0.0389
+        ],
+        "all_win": true
+      },
+      "0.2236": {
+        "val_bpc": [
+          3.7141,
+          3.8102,
+          3.7954
+        ],
+        "delta": [
+          -0.0277,
+          -0.003,
+          -0.0346
+        ],
+        "all_win": true
+      },
+      "0.2500": {
+        "val_bpc": [
+          3.7187,
+          3.812,
+          3.7996
+        ],
+        "delta": [
+          -0.023,
+          -0.0012,
+          -0.0304
+        ],
+        "all_win": true
+      },
+      "0.3500": {
+        "val_bpc": [
+          3.7123,
+          3.8314,
+          3.8144
+        ],
+        "delta": [
+          -0.0295,
+          0.0182,
+          -0.0156
+        ],
+        "all_win": false
+      }
+    },
+    "MAIN_SCALE": "0.2236",
+    "main_scale_is_same_as_opponent": true,
+    "MAIN_SCALE_3OF3": true,
+    "SENSITIVE": true,
+    "honest": "★ 3/3 赢 attention 对 W 初始化尺度敏感（0.35 时 seed1 转输）。主口径固定为与 R29/control 完全相同的 1/sqrt(Wd)，不按均值挑最好看的尺度。这是边界，不是胜利宣言。"
+  },
+  "mini": {
+    "rows": {
+      "s0_spectral": 3.863659119111554,
+      "s0_chm": 3.774240642514211,
+      "s0_drf": 3.7794288635334063,
+      "s0_cbm_afi": 3.7285793577550397,
+      "s0_control": 3.741720266913522,
+      "s0_minimal": 3.7140551308701455,
+      "s1_spectral": 3.916421971909488,
+      "s1_chm": 3.842968687587303,
+      "s1_drf": 3.85344972792137,
+      "s1_cbm_afi": 3.826168009546597,
+      "s1_control": 3.813155691855544,
+      "s1_minimal": 3.810203960354901,
+      "s2_spectral": 3.9832414652909818,
+      "s2_chm": 3.9095024083805945,
+      "s2_drf": 3.91105583973385,
+      "s2_cbm_afi": 3.9053264693889527,
+      "s2_control": 3.8299920585972953,
+      "s2_minimal": 3.7953763981084236
+    },
+    "table": {
+      "spectral": {
+        "mean": 3.921107518770675
+      },
+      "chm": {
+        "mean": 3.842237246160703
+      },
+      "drf": {
+        "mean": 3.847978143729542
+      },
+      "cbm_afi": {
+        "mean": 3.820024612230197
+      },
+      "control": {
+        "mean": 3.7949560057887872
+      },
+      "minimal": {
+        "mean": 3.773211829777823
+      }
+    },
+    "pairwise": {
+      "minimal_minus_spectral": {
+        "mean": -0.14789568899285133,
+        "per_seed": [
+          -0.14960398824140864,
+          -0.10621801155458721,
+          -0.18786506718255813
+        ],
+        "all_negative": true,
+        "n": 3
+      },
+      "minimal_minus_chm": {
+        "mean": -0.06902541638287947,
+        "per_seed": [
+          -0.06018551164406549,
+          -0.03276472723240209,
+          -0.11412601027217084
+        ],
+        "all_negative": true,
+        "n": 3
+      },
+      "minimal_minus_drf": {
+        "mean": -0.07476631395171889,
+        "per_seed": [
+          -0.06537373266326085,
+          -0.04324576756646925,
+          -0.11567944162542654
+        ],
+        "all_negative": true,
+        "n": 3
+      },
+      "minimal_minus_cbm_afi": {
+        "mean": -0.046812782452373046,
+        "per_seed": [
+          -0.014524226884894187,
+          -0.015964049191695917,
+          -0.10995007128052903
+        ],
+        "all_negative": true,
+        "n": 3
+      },
+      "minimal_minus_control": {
+        "mean": -0.021744176010963717,
+        "per_seed": [
+          -0.027665136043376393,
+          -0.0029517315006430955,
+          -0.03461566048887166
+        ],
+        "all_negative": true,
+        "n": 3
+      }
+    },
+    "preregistered": true,
+    "independent_training": true,
+    "EQUAL_STEPS_3OF3_BEATS_CBM": true,
+    "EQUAL_STEPS_3OF3_BEATS_ATTENTION": true,
+    "honest": "★ 由 R33 消融揭示、R34 **预注册后从头独立训练**确认，不是事后挑均值、不是拿 usr 权重关 CHM。β≡0、w_m 不参与，E/W/g/b_out 走自己的优化轨迹。优势来自『不再被并列 CHM 通道拖累』，不是 SGC 表达力变强；240KB 字符级 / V=62 / L=128 / 400 步，n=3 未做显著性检验，不外推到 1B+ / 真实 LM / 完整 Transformer。"
+  },
+  "mini_ctt": {
+    "budgets": {
+      "200": {
+        "F_mac": 154214400,
+        "minimal_steps": 965,
+        "control_steps": 200,
+        "seeds": {
+          "0": {
+            "control": 3.8183354039773825,
+            "minimal": 3.696370111915977,
+            "delta": -0.1219652920614056,
+            "minimal_steps": 965,
+            "control_steps": 200
+          },
+          "1": {
+            "control": 3.8267371487469988,
+            "minimal": 3.7249570004647645,
+            "delta": -0.10178014828223425,
+            "minimal_steps": 965,
+            "control_steps": 200
+          },
+          "2": {
+            "control": 3.860080671357524,
+            "minimal": 3.7422779377257895,
+            "delta": -0.11780273363173466,
+            "minimal_steps": 965,
+            "control_steps": 200
+          }
+        },
+        "minimal_mean": 3.7212016833688435,
+        "control_mean": 3.8350510746939683,
+        "delta_mean": -0.11384939132512484,
+        "delta_per_seed": [
+          -0.1219652920614056,
+          -0.10178014828223425,
+          -0.11780273363173466
+        ],
+        "all_minimal_wins": true,
+        "r29_all_wins": true
+      },
+      "400": {
+        "F_mac": 308428800,
+        "minimal_steps": 1930,
+        "control_steps": 400,
+        "seeds": {
+          "0": {
+            "control": 3.741720266913522,
+            "minimal": 3.6631901988609368,
+            "delta": -0.07853006805258511,
+            "minimal_steps": 1930,
+            "control_steps": 400
+          },
+          "1": {
+            "control": 3.813155691855544,
+            "minimal": 3.7056847335034306,
+            "delta": -0.1074709583521134,
+            "minimal_steps": 1930,
+            "control_steps": 400
+          },
+          "2": {
+            "control": 3.8299920585972953,
+            "minimal": 3.7238302023173584,
+            "delta": -0.1061618562799369,
+            "minimal_steps": 1930,
+            "control_steps": 400
+          }
+        },
+        "minimal_mean": 3.697568378227242,
+        "control_mean": 3.7949560057887872,
+        "delta_mean": -0.09738762756154513,
+        "delta_per_seed": [
+          -0.07853006805258511,
+          -0.1074709583521134,
+          -0.1061618562799369
+        ],
+        "all_minimal_wins": true,
+        "r29_all_wins": true
+      },
+      "800": {
+        "F_mac": 616857600,
+        "minimal_steps": 3861,
+        "control_steps": 800,
+        "seeds": {
+          "0": {
+            "control": 3.6635029649229054,
+            "minimal": 3.6151104423155735,
+            "delta": -0.048392522607331845,
+            "minimal_steps": 3861,
+            "control_steps": 800
+          },
+          "1": {
+            "control": 3.7370479950598785,
+            "minimal": 3.6937513143950462,
+            "delta": -0.04329668066483228,
+            "minimal_steps": 3861,
+            "control_steps": 800
+          },
+          "2": {
+            "control": 3.7346815687768284,
+            "minimal": 3.66695083892339,
+            "delta": -0.06773072985343864,
+            "minimal_steps": 3861,
+            "control_steps": 800
+          }
+        },
+        "minimal_mean": 3.6586041985446696,
+        "control_mean": 3.711744176253204,
+        "delta_mean": -0.05313997770853426,
+        "delta_per_seed": [
+          -0.048392522607331845,
+          -0.04329668066483228,
+          -0.06773072985343864
+        ],
+        "all_minimal_wins": true,
+        "r29_all_wins": false
+      }
+    },
+    "ledger": {
+      "main": {
+        "spec_fft": 40960,
+        "readout": 118784,
+        "hom": 0,
+        "cond": 0,
+        "fusion": 0
+      },
+      "main_total": 159744,
+      "usr_total": 165888,
+      "cbm_total": 254720,
+      "control_total": 771072,
+      "cheaper_than_cbm": 1.5945512820512822,
+      "control_over_main": 4.826923076923077,
+      "SGC_DOMINANCE": 1.0,
+      "CHM_SHARE_LM_PATH": 0.0,
+      "n_learnable_params": 4,
+      "n_seq_mix_operators": 1,
+      "n_readouts": 1,
+      "n_resident_registers_lm": 1,
+      "honest": "LM 常驻路径完全跳过 GF(2)/a_vec/fusion；CHM 只在内容寻址检索任务按需激活，不占 LM 的 MAC/参数/寄存器。"
+    },
+    "ALL_BUDGETS_WON": true,
+    "F800_SOLVED": true,
+    "honest": "步数按 main_total 重算；control 逐 seed 复用 R29 CTT"
+  },
+  "verdict": {
+    "WHAT_WAS_DONE": "SGC 主导的统一谱读出（USR）：13→6 参数、单算子单读出、GF2 位直接点亮谱基",
+    "DEPRECATED_CHAIN_EDGE": {
+      "name": "DEPRECATED_CHAIN_EDGE_TELESCOPE",
+      "probe": "链式边 add_edge(prev,cur) ⇒ b_t = e_g(x0) ⊕ e_g(xt)",
+      "measured": "128/128 命中；b 唯一值 37，低16位 13；a_col_std 0.2081",
+      "symptom": "首版 R32 的 a_vec 逐位置恒定（a_std=0.0），调制信号无信息",
+      "fix": "改星形边 add_edge(ROOT=0, cur) ⇒ b 唯一值 123，低16位 31，a_col_std 0.5880",
+      "note": "这正是 R27 留档过的『链式边望远镜相消』同一个坑；R32 重踩并修掉",
+      "status": "VOID_NOT_COUNTED"
+    },
+    "SGC_DOMINANT": true,
+    "MODULES_COMPLEMENTARY_NOT_REDUNDANT": "由 complementarity() 实测填",
+    "CHEAPER_THAN_R29": "由 mac_ledger() 实测填",
+    "DEPRECATED_T_SPEC": {
+      "name": "DEPRECATED_T_SPEC_UNRELATED_LABEL",
+      "measured": "no_sgc 在 T_spec 仅掉 0.016/0.031/−0.008（3/3 不一致）",
+      "why": "标签由独立阻尼正弦给出，但特征 h=spec_apply(E[ids]) 用随机 token 嵌入，二者无关",
+      "fix": "标签改由 H0=spec_apply(E[ids0]) 的固定线性泛函给出，与 h 同源",
+      "note": "诊断任务设计 bug，留档作废；互补性结论以修正后为准",
+      "status": "VOID_NOT_COUNTED"
+    },
+    "DEPRECATED_INIT_SCALE": {
+      "name": "DEPRECATED_INIT_SCALE_SENSITIVITY",
+      "measured": "W 尺度 0.15/0.2236/0.25 时 3/3 赢 attention；0.35 时 seed1 转输 +0.0182",
+      "why": "首版用 fan-in(M)=0.25，与对手 1/sqrt(Wd)=0.2236 不同，有占便宜嫌疑",
+      "fix": "主口径统一为与 R29/control 完全相同的 1/sqrt(Wd)；尺度扫描作为敏感性留档",
+      "note": "3/3 赢不是无条件成立，依赖初始化尺度 ⇒ 必须写进边界",
+      "status": "VOID_NOT_COUNTED"
+    },
+    "CHM_BURDEN_IN_LM": "由 lm_ablation() 实测填",
+    "MINIMAL_SUFFICIENT_SET": "纯 SGC 主路径 + CHM 按需激活",
+    "QUALITY_SUPERIORITY_PROVEN": false,
+    "ALL_AXES_STRICT_DOMINATION": "ILL_POSED",
+    "SUPER_GENERAL_LLM_CLAIM": false,
+    "WORLD_FIRST_CLAIM": false,
+    "still_open": [
+      "合成诊断 + 240KB 字符级 LM，非 1B+/真实语料/PPL/LRA",
+      "逐 seed n=3 未做显著性检验；等算力是解析 MAC 账本非硬件 cycle",
+      "O(1) HBM + O(N) host 冷存口径未变（不是总存储 O(1)）",
+      "等步数 attention 优势是否保住由实测填，不预设",
+      "F=800 是否解决由实测填，不预设",
+      "HIP/CUDA 后端、第三方执行复现、文献检索全未做"
+    ]
+  }
+}
