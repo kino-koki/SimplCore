@@ -1,0 +1,707 @@
+[
+  {
+    "path": "R16_回归结果.json",
+    "bytes": 193,
+    "sha256": "2a6a3cb7c8710903b2918be94c6569ed5d1158fab58de1d848a87dcd47495f86"
+  },
+  {
+    "path": "R16_多轮验证.py",
+    "bytes": 35622,
+    "sha256": "6e24755717a94be404ca3c2fba4b919275699982cdb44d47b741cc4f7068eeaa"
+  },
+  {
+    "path": "R16_完整回归证据.json",
+    "bytes": 20004,
+    "sha256": "7d37939c179b7d4e463ce939a1972163016ec4f0980f08b100de4843dc34dead"
+  },
+  {
+    "path": "R16_结论_永远便宜且优雅.md",
+    "bytes": 12219,
+    "sha256": "95a6ba3ef8a09e951ae7c97b680df0441cfdde9ebc964eda803a978bf3e1acdd"
+  },
+  {
+    "path": "R17_回归结果.json",
+    "bytes": 647,
+    "sha256": "e69711291d426465f187ab5aad021e341f676bdb4c01ae14de78d39b39aa229f"
+  },
+  {
+    "path": "R17_多轮验证.py",
+    "bytes": 22943,
+    "sha256": "52ae7f32c96e51464e0acc376fa13045380ce222b70b9017c44952ef85f2b25c"
+  },
+  {
+    "path": "R17_完整回归证据.json",
+    "bytes": 12497,
+    "sha256": "c29d04075b895a1e7d3fbac0c31d144569a22ae914be376a026ffac2a824dfcc"
+  },
+  {
+    "path": "R17_结论_单实例连续融合.md",
+    "bytes": 9838,
+    "sha256": "c6a4488e645c04d557746df70b69c8783ba844c24330eb55af63b50dfb9eabfb"
+  },
+  {
+    "path": "R18_回归结果.json",
+    "bytes": 223,
+    "sha256": "23d17978c1e27f2ff2bd5ab198185896814e7e7d22ba03082dd671dff43c7000"
+  },
+  {
+    "path": "R18_多轮验证.py",
+    "bytes": 30226,
+    "sha256": "88f2ed99b619860a10a0711da6ff40514a6a9f554584f55be9638cf17d6f0d02"
+  },
+  {
+    "path": "R18_结论_深度循环SimplCore.md",
+    "bytes": 8270,
+    "sha256": "03a33b189e3ac3fa05da77f7194757a1b6b30820a2ca6f77f55f052b5bbc7704"
+  },
+  {
+    "path": "R19_4090D_删除清单.json",
+    "bytes": 6145,
+    "sha256": "49a424a2565dd1fcf19242d7ab6cd4a4436fb44c2c874662634e679c05752c62"
+  },
+  {
+    "path": "R19_回归结果.json",
+    "bytes": 238,
+    "sha256": "2b31a2ec803144e9920486dea91cde91fc9237ba2260d3408be3e9e23082175b"
+  },
+  {
+    "path": "R19_多轮验证.py",
+    "bytes": 27571,
+    "sha256": "fcaab7e434472b58c49249415bef6b122976d1979646bdaa024ca0df09263959"
+  },
+  {
+    "path": "R19_结论_深度循环1Bx64.md",
+    "bytes": 12077,
+    "sha256": "068515528f4acd117834fff65b442f3408484497990587fb99db684f806ef7f0"
+  },
+  {
+    "path": "R20_回归结果.json",
+    "bytes": 253,
+    "sha256": "36ff90cd81c447c313b6e9b5e6c3b380fdbeea18c1e48dfdbaa34c8c78fbcb1c"
+  },
+  {
+    "path": "R20_多轮验证.py",
+    "bytes": 26122,
+    "sha256": "169b68023095f8619bc69b2790274608f9d9ed7ad1537ae526597b29d4d23e04"
+  },
+  {
+    "path": "R20_结论_同等能力无比便宜.md",
+    "bytes": 8508,
+    "sha256": "2d7729d8edd0842c6be198d0810c5d0ca279dc83c509b01731e85dafeb1ea693"
+  },
+  {
+    "path": "R21_单文件协议.json",
+    "bytes": 238,
+    "sha256": "7223df3fe1b12767ebbdb73e58bee0db879c93b7583b195d8deee01b3463d694"
+  },
+  {
+    "path": "R21_回归结果.json",
+    "bytes": 268,
+    "sha256": "7fa8aa946a4585889cc2ad216ab8822006fd37089dd7cb63336d72dcd59d29fb"
+  },
+  {
+    "path": "R21_多轮验证.py",
+    "bytes": 26931,
+    "sha256": "eb356f7abe65650e7eb66f12ff1bf1c5c2324cd2a6bce99cd6da4a6a1080d5a3"
+  },
+  {
+    "path": "R21_结论_直到完全的好.md",
+    "bytes": 10788,
+    "sha256": "dcb0e69daefde6183a4a86502b51961278315796b624e2906704f3365ba10d6f"
+  },
+  {
+    "path": "R21_远端一致性清单.json",
+    "bytes": 1867,
+    "sha256": "14d52183a1e2dbd7951d5c038d01903bbb770eaad325456aa54ee6c7c1eba596"
+  },
+  {
+    "path": "R22_回归结果.json",
+    "bytes": 283,
+    "sha256": "3a5a2bfee34a7ff9a5315acd9f911649d115dfd51a8e3f30b420388d27ea44f5"
+  },
+  {
+    "path": "R22_多轮验证.py",
+    "bytes": 28957,
+    "sha256": "522e250406cd1d6ecb8949bc4ac511aaaa22601ac8173ea725cccdb1e0cb48a9"
+  },
+  {
+    "path": "R22_结论_可训练且一分不贵.md",
+    "bytes": 9266,
+    "sha256": "6dbd4049b5fd33566b048269c1cd5eb0175a65a51c697d89406bae7d80800511"
+  },
+  {
+    "path": "R22_训练对照.json",
+    "bytes": 16999,
+    "sha256": "8e5625086a6d887532bc209ed0c61dd1c59a8771f7655a1603b9bc132ade20d3"
+  },
+  {
+    "path": "R23_协议结果.json",
+    "bytes": 18067,
+    "sha256": "cd9b19de56d5b1b1015842cc9238d6e0091e32e024a810856baa247b47edb724"
+  },
+  {
+    "path": "R23_回归结果.json",
+    "bytes": 298,
+    "sha256": "e2922e31ae5e36f85d04f154915a8df24c305751f82bf069e897ce5063d2e962"
+  },
+  {
+    "path": "R23_多轮验证.py",
+    "bytes": 31102,
+    "sha256": "645ca9f620219c3e521e2a5f17417fd68c77fb99928791b058ea09edd94fb3f6"
+  },
+  {
+    "path": "R23_结论_运行时机制层严格证明.md",
+    "bytes": 13282,
+    "sha256": "cd8e18b3ed88b5134755084d60ce02fc3b27c0f03dad24c88968b4cb8e356247"
+  },
+  {
+    "path": "R23_远端一致性清单.json",
+    "bytes": 2075,
+    "sha256": "0cd55965aa3e8f4bfe122884c9bf5db716d514cc260c53e9e62db4dbf4cbaea1"
+  },
+  {
+    "path": "R24_协议结果.json",
+    "bytes": 9866,
+    "sha256": "ca91ec0b6e9d8345c33bc1eb217ae7a0f899f202eedc75cdbae11c0dff5d0df6"
+  },
+  {
+    "path": "R24_回归结果.json",
+    "bytes": 313,
+    "sha256": "ad1cb7a672f13696ad546a2efafb21a1531c7286dd380081192b5abc18476a1f"
+  },
+  {
+    "path": "R24_多轮验证.py",
+    "bytes": 30692,
+    "sha256": "b9f267c20f09b044e6066aff3c7de2f85c87dc10302b792f73702aa58c62bbd2"
+  },
+  {
+    "path": "R24_结论_连续时间严格分离.md",
+    "bytes": 13087,
+    "sha256": "8b11b270f736f8a93cfe753a42ee336ae06bedd2dd1ae086a683b11c7e71f406"
+  },
+  {
+    "path": "R26_回归缓存.json",
+    "bytes": 62,
+    "sha256": "fb012431cf5e7fb5371a32369731aab4aeeb5fb017d73c0918085060ece1a487"
+  },
+  {
+    "path": "R26_多轮验证.py",
+    "bytes": 19785,
+    "sha256": "66dafd8a660a2495b04d52b346536ab4763a718bfa0d627d251230c4ca1780f0"
+  },
+  {
+    "path": "R26_结论_真实纯度口径审计.md",
+    "bytes": 12394,
+    "sha256": "103d6ae0a32b0feba8cf362393bef7f35b35656b90cbf54ab571c2cea100becc"
+  },
+  {
+    "path": "R27_协议结果.json",
+    "bytes": 18464,
+    "sha256": "a27c5d0ba7277fd86396de3b2dc91a4cccea92dfbc9e7139bb3bf032cf7e3b39"
+  },
+  {
+    "path": "R27_回归缓存.json",
+    "bytes": 77,
+    "sha256": "b9435c2f706074a881d242568c445e857b6529c451e7ebb5e25885d0f0bb4e92"
+  },
+  {
+    "path": "R27_多轮验证.py",
+    "bytes": 22548,
+    "sha256": "86360d42af05edbda0dc1a2703d48b49e00ff46bcd3e70377c6bf4bd6cb267c6"
+  },
+  {
+    "path": "R27_结论_因果同调机.md",
+    "bytes": 11683,
+    "sha256": "8bc217e4648a755516dade9195dd24ea598f2cd65ab97d28c67efb3aecf674f9"
+  },
+  {
+    "path": "R28_协议结果.json",
+    "bytes": 12526,
+    "sha256": "3eb479949e3922c58679415b9d192fa35288a024765d2eff80de8392ef743289"
+  },
+  {
+    "path": "R28_回归缓存.json",
+    "bytes": 92,
+    "sha256": "185ae106d254f59b50c9035253799281940877ab39216e282df544fd17299285"
+  },
+  {
+    "path": "R28_多轮验证.py",
+    "bytes": 23453,
+    "sha256": "65e548b09abb8c40e6d1430f171ec9d4802868cdae600f40ba1210ca7fe1cd34"
+  },
+  {
+    "path": "R28_结论_双寄存器融合.md",
+    "bytes": 9639,
+    "sha256": "73f4705c5bbfa3f30fa85b842b436a1e2c0e695951d23b65dc6be020bdea1d25"
+  },
+  {
+    "path": "R29_协议结果.json",
+    "bytes": 34322,
+    "sha256": "89c41dd7062d7971e57b4fe5cdca523c76c867d67e191bd5225ef3b90589f7ce"
+  },
+  {
+    "path": "R29_回归缓存.json",
+    "bytes": 107,
+    "sha256": "b7a18bdba31b7e9e69f647339971e887e3e2c4266c04a6977d4b80100fb0e090"
+  },
+  {
+    "path": "R29_多轮验证.py",
+    "bytes": 26821,
+    "sha256": "d5e1cad61ce775dfa27f057322825738a07765181109f5060fe228f7e828d822"
+  },
+  {
+    "path": "R29_结论_解决三连输.md",
+    "bytes": 10921,
+    "sha256": "96a141d7ffc933fa00cc640eef815145a058fb8178e691c469dc6be01cef8317"
+  },
+  {
+    "path": "_R18_A.json",
+    "bytes": 15468,
+    "sha256": "28fa069a30fcc45ef908b7b344356699c2f836a27d9d174d2880e66a62426146"
+  },
+  {
+    "path": "_R18_B.json",
+    "bytes": 15468,
+    "sha256": "c944416cb3243fc9e68e796de4c03407def5fb649f78cbe8d53042bf879ae1ab"
+  },
+  {
+    "path": "deps/corpus.txt",
+    "bytes": 240000,
+    "sha256": "5b845410a64ff5534eb68d2ac115fc969a757613687a9f366fce61d77bd28ae4"
+  },
+  {
+    "path": "deps/r16_pure.py",
+    "bytes": 5918,
+    "sha256": "889ec1fb4fc192870db5bc76493d5baa0c997ed2bd3080ba1a91ff5a284ea07f"
+  },
+  {
+    "path": "deps/r16_smm_fused.py",
+    "bytes": 20454,
+    "sha256": "8724d98ef40b88b2380af5d9c2fa8a7dc8add5de832d2dc17bd9897b23dabaa1"
+  },
+  {
+    "path": "deps/r17_fused_lifecycle.py",
+    "bytes": 13304,
+    "sha256": "b579d5f5fc48aaee1f446d91879e4b92c145ebc3fc77f8287601c8c5232e4c14"
+  },
+  {
+    "path": "deps/r18_depth_recurrent.py",
+    "bytes": 17086,
+    "sha256": "f31ec9c461cb61cb07ec9b2190237f6c3553b6a918ff80c5bab0977fff6fd16a"
+  },
+  {
+    "path": "deps/r19_depth_loop_64.py",
+    "bytes": 17478,
+    "sha256": "cfd51d5c32b1261c4b5d44b0c2b3c4aa2bed7e245fb665a65d90c5df33c91b59"
+  },
+  {
+    "path": "deps/r19_remove_4090d.py",
+    "bytes": 3821,
+    "sha256": "ea973d9f668edfec17b1cdba9b41a3a1cc31402084f7a9f3f1a9d75c6114ec2f"
+  },
+  {
+    "path": "deps/r20_cheap_depth.py",
+    "bytes": 19338,
+    "sha256": "6d9a17b4744a82f8598af637bb0f2bef349038b9b067a33588b3f04e0bfca971"
+  },
+  {
+    "path": "deps/r21_complete.py",
+    "bytes": 20143,
+    "sha256": "787fded0bd145a99c3803efe9d443599d21cb974c0db261f69f2ee06d2e9ee7c"
+  },
+  {
+    "path": "deps/r21_onefile.py",
+    "bytes": 5577,
+    "sha256": "c9fd3d3ee771bd00404d3819ef5a090608575781177ea6be5a0983f8943736a7"
+  },
+  {
+    "path": "deps/r22_learned_gain.py",
+    "bytes": 22317,
+    "sha256": "06e10e3da2c736fd9e38af2d180f04b01a868d463fdec58019cde7cccee4ac60"
+  },
+  {
+    "path": "deps/r23_runtime.py",
+    "bytes": 34822,
+    "sha256": "2255f131dd7095f07c3dc554402bf6ff3cf6327cb908461475e57f91062ea5a8"
+  },
+  {
+    "path": "deps/r23_teacher.py",
+    "bytes": 2427,
+    "sha256": "1f79e7650fdb2daa5855afcb901f630912d56c6333691349d9d2985fc62d998a"
+  },
+  {
+    "path": "deps/r24_liquid_time.py",
+    "bytes": 28105,
+    "sha256": "21f9e9e62b97ab15b4ff22d61a6afd42024d73dfef2e0d7467328460ba4249de"
+  },
+  {
+    "path": "deps/r25_trainable_tau.py",
+    "bytes": 17035,
+    "sha256": "f1ad5241fd4d540b1df3a467ca8a577aac2e96bec59c8cfc592f93e6c022209d"
+  },
+  {
+    "path": "deps/r26_true_purity.py",
+    "bytes": 31658,
+    "sha256": "bec0524818090cf6ca92d2cd89b89e060a39fee2927cb3e052d881f0a6a7f518"
+  },
+  {
+    "path": "deps/r27_experiments.py",
+    "bytes": 17651,
+    "sha256": "264d7ade4a28a8c4f9035b8b633d9c8a16f1f4a5857714bbba24b319585c0cd7"
+  },
+  {
+    "path": "deps/r27_homology.py",
+    "bytes": 21658,
+    "sha256": "68f12657ea9903e1534bbcf59e5426fc7536d2b53a8a2e4ac320f16261a589d4"
+  },
+  {
+    "path": "deps/r28_experiments.py",
+    "bytes": 9064,
+    "sha256": "7c414450c8aa055e117cedad4072dc12a591281deed3f344a71e17ff27413f53"
+  },
+  {
+    "path": "deps/r28_fusion.py",
+    "bytes": 24407,
+    "sha256": "c78d76c473c304a7194bd485ef737519865e986a08927da7111386af4c6da834"
+  },
+  {
+    "path": "deps/r29_cbm.py",
+    "bytes": 29363,
+    "sha256": "1cdd551d7a7b7cac84b2474f6a2a6fefb1a7ddd8589d479a27199b8bfe51f31f"
+  },
+  {
+    "path": "deps/r29_experiments.py",
+    "bytes": 19120,
+    "sha256": "e46059709739531d3e93e411efb45f9bf180e604b16956559a6f71ffd40f431d"
+  },
+  {
+    "path": "deps/rdr_core.py",
+    "bytes": 14048,
+    "sha256": "1f0856bdd89d606dd32e099982b5a3d0698eeaf3e02d237f57c339712e1fed3d"
+  },
+  {
+    "path": "deps/仓库_FrozenSGC_对照.py",
+    "bytes": 43878,
+    "sha256": "688ae057c8dcfb8b0304b6546678c209ebd2ce68a6adcd9f05edaed276fd1319"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R16_追加.md",
+    "bytes": 129,
+    "sha256": "321149eb64d5d1d43eda35fcbc37583b9ad5d58559cf7a4e9100770a4f27237d"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R17_追加.md",
+    "bytes": 152,
+    "sha256": "a16b21f38506b2cedd48c73c7469a844250573fc61283464c36e54d9d66e7617"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R18_追加.md",
+    "bytes": 171,
+    "sha256": "0526881e675dbdea9226d8fbc0e07eebae4e2ac849e01d6a34563401cd949709"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R19_追加.md",
+    "bytes": 179,
+    "sha256": "13c50204de73b97d49c6d3a7eddcb48b05b4787c6a678403efac86ba951c9603"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R20_追加.md",
+    "bytes": 170,
+    "sha256": "619c7ea514de4ffaadbe44e6509594ea15eeec0b330a31b2e5b1db7c21b112f5"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R21_追加.md",
+    "bytes": 213,
+    "sha256": "5d69de0efa0355fe0dd43f74572dc99e73a9c8f593ea34511c82b8a616558343"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R22_追加.md",
+    "bytes": 170,
+    "sha256": "7ac121c2f05578b6192566e072645434a28116850a0b071aeb8f9406bba4a122"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R23_追加.md",
+    "bytes": 238,
+    "sha256": "c9033cc8a215121a7ca67628a99b58003c960008bed4b90e19a432cd4d2ce547"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R24_追加.md",
+    "bytes": 227,
+    "sha256": "923dca665da31af50c4a989780f1a7cbfdacbaf091cb4cef0ae82e82f68b23a5"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R26_追加.md",
+    "bytes": 240,
+    "sha256": "788e229222d24ddfb3942456590b9225358556ed9a41aa4b792a826a216520f3"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R27_追加.md",
+    "bytes": 274,
+    "sha256": "4facadc86359892b11f0e279876e3a5fc96779652e0ec586a01fc3716e43d41a"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R28_追加.md",
+    "bytes": 297,
+    "sha256": "93c7bc2f08396d716c383044de1fe5a645f705acc7a1a1f77e262a99b304cf22"
+  },
+  {
+    "path": "push_bundle/CHANGELOG_R29_追加.md",
+    "bytes": 314,
+    "sha256": "e8d5b119b1e23db37acb75f255db27e60d0c3d2780cd77020bbfe17e66ff553f"
+  },
+  {
+    "path": "push_bundle/R16_文件清单.json",
+    "bytes": 2354,
+    "sha256": "1356fcee6a7b64ada438e641ca26917dfa281f77dfef4fad27fa5551901d591d"
+  },
+  {
+    "path": "push_bundle/R17_文件清单.json",
+    "bytes": 3372,
+    "sha256": "2cc622bd2065e45ac54947cb736824e942a0f5cbe4edb4d67f66ec95ee74d0a2"
+  },
+  {
+    "path": "push_bundle/R18_文件清单.json",
+    "bytes": 4766,
+    "sha256": "ecf8f56a2955d8cc4697a85ee8ccac81c4f7307616e70a1e228b94b166d94fe2"
+  },
+  {
+    "path": "push_bundle/R19_文件清单.json",
+    "bytes": 6457,
+    "sha256": "e7e7b4175eadb44789159aa2277e02c86cd3d16bfd3106e2f3763de514ec633a"
+  },
+  {
+    "path": "push_bundle/R20_文件清单.json",
+    "bytes": 7851,
+    "sha256": "661ca68f3abb98d107ee16cd555d4e6f8d575736da784732394ed573aa3433ad"
+  },
+  {
+    "path": "push_bundle/R21_文件清单.json",
+    "bytes": 9826,
+    "sha256": "e0eafac85e8ca38e2921b526c90e3a0b3018f91faac3fe7363065a713284d682"
+  },
+  {
+    "path": "push_bundle/R22_文件清单.json",
+    "bytes": 11368,
+    "sha256": "715c0495b54324a856b3e3ef6208278615d2f8612a43ff46ff789a66bd9e5df5"
+  },
+  {
+    "path": "push_bundle/R23_文件清单.json",
+    "bytes": 13212,
+    "sha256": "c14c9bd8001777ec92e1326ac7e87b747007518d2f4cc6d36b26290553b25d4f"
+  },
+  {
+    "path": "push_bundle/R24_文件清单.json",
+    "bytes": 15051,
+    "sha256": "66c4a406dd909ee420051b1e82f2890912873c1b4e40645412a68cf4fabc3780"
+  },
+  {
+    "path": "push_bundle/R26_文件清单.json",
+    "bytes": 16716,
+    "sha256": "99eca76c73202bbbccf2cc3dfcfbb7ec961989eda78cfa3c8c77a75b5a68cc22"
+  },
+  {
+    "path": "push_bundle/R27_文件清单.json",
+    "bytes": 18395,
+    "sha256": "dd1c009434679d39461cbfe77fa63f8224b7929dae4810533c6715c69afcd468"
+  },
+  {
+    "path": "push_bundle/R28_文件清单.json",
+    "bytes": 19931,
+    "sha256": "3f85f02cc99d21e7c123ab5dc7549d69a16679adb13d5420efe3bed26e2a3c45"
+  },
+  {
+    "path": "push_bundle/README_R16_追加节.md",
+    "bytes": 392,
+    "sha256": "4da6da3fc7b04da9b8bd4a6d12888cf09d975788ae33a03156a2696e5ecea032"
+  },
+  {
+    "path": "push_bundle/README_R17_追加节.md",
+    "bytes": 711,
+    "sha256": "7a9ad6e3466ff59a442c3721fc47cfc903f3fe466955de9bf32a1a88d8a64f3a"
+  },
+  {
+    "path": "push_bundle/README_R18_追加节.md",
+    "bytes": 733,
+    "sha256": "fddf9330f3e8c8cb646c05eb8527339d4b12cbb6c6d86d5117831df305c29f03"
+  },
+  {
+    "path": "push_bundle/README_R19_追加节.md",
+    "bytes": 1011,
+    "sha256": "d8cb0c3a317a80848d7ab76acdfe3c70da8ed5a4677385c5a4acd857201a4bd0"
+  },
+  {
+    "path": "push_bundle/README_R20_追加节.md",
+    "bytes": 1083,
+    "sha256": "0087deea12e0f0e76b99445ca93de4ecc3209c7079d1c4952d31bb8beec239fa"
+  },
+  {
+    "path": "push_bundle/README_R21_追加节.md",
+    "bytes": 1055,
+    "sha256": "abbd6a8af12bd398b41765e76c6976be4d05f491a56af95de21b10c7492da743"
+  },
+  {
+    "path": "push_bundle/README_R22_追加节.md",
+    "bytes": 1160,
+    "sha256": "a2a559870f4da73be55aa8f40020c6edb81550b652276050106a5f9d3a73a392"
+  },
+  {
+    "path": "push_bundle/README_R23_追加节.md",
+    "bytes": 1591,
+    "sha256": "4b7327d704dc1aa0df1dbd19135ce0202ee5ad91a8a3ecb76fcae05f8be16e5e"
+  },
+  {
+    "path": "push_bundle/README_R24_追加节.md",
+    "bytes": 1463,
+    "sha256": "4c4a1cf3b10931590b07224e327575497c0944382f3a6450dcf5409e2ee94f9b"
+  },
+  {
+    "path": "push_bundle/README_R26_追加节.md",
+    "bytes": 1747,
+    "sha256": "2315f0e604183333d872a4d9fd5a33b4ea84215e7ff4e7dbdfbccb5aa11dbb10"
+  },
+  {
+    "path": "push_bundle/README_R27_追加节.md",
+    "bytes": 1762,
+    "sha256": "2689ff81f87c0d47a86d86e44db7c37d732b65f14ff61c010a00639264d63b5b"
+  },
+  {
+    "path": "push_bundle/README_R28_追加节.md",
+    "bytes": 2607,
+    "sha256": "256492068fb7b5603142c0d7ff77588989efdfcefbb6fec531a6bec7ffb30a58"
+  },
+  {
+    "path": "push_bundle/README_R29_追加节.md",
+    "bytes": 3647,
+    "sha256": "00982f026e659a2ed889d832b5ff8c334e19b41df7b43d19de227b22dbeab0b8"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R16_附录Z.md",
+    "bytes": 221,
+    "sha256": "d1c4aa4f71bd6d81ac342726f86d20b6a3eae998ac7c7439af3025948b794f36"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R17_附录AA.md",
+    "bytes": 267,
+    "sha256": "105c2d7f787003528e4bb767565d9bf848a987c84dc4dd7ec0110814e4af843b"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R18_附录AB.md",
+    "bytes": 291,
+    "sha256": "cecc8b49fa4cb39ae17398911ff78a51349a1b3986926475222fc70f7b957e39"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R19_附录AC.md",
+    "bytes": 268,
+    "sha256": "fcaa2fd3feff3a144e44b6e4b7488129733bbd24e5d72e9a692c88774e2c332f"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R20_附录AD.md",
+    "bytes": 250,
+    "sha256": "56f9f68382ba0ad9751595e8e40df2520128f5c89a69ef9ccbab0ff40202b252"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R21_附录AE.md",
+    "bytes": 282,
+    "sha256": "e7b899ac5b89e3f4938c11d54b35bda7ec6bef0cd9b4ee3a6bc15bda0d69445f"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R22_附录AF.md",
+    "bytes": 235,
+    "sha256": "2dc17d738223ad884f5489a5490a203b81e526e779c359a89551f64b3a68d99d"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R23_附录AG.md",
+    "bytes": 272,
+    "sha256": "4d91d69e3437c68d35f9dd4428e93e53e32b688ae4e45e83471e20b7d058a9db"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R24_附录AH.md",
+    "bytes": 244,
+    "sha256": "f2a28ccd7f40d3e8dddd564fdb85fe2a75e97107fc4ddb68f4106f43417dd91c"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R26_附录AI.md",
+    "bytes": 220,
+    "sha256": "82483697e5433cc5c951a6a9f1a674683da13faff7109c883aa10b65026611ae"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R27_附录AJ.md",
+    "bytes": 238,
+    "sha256": "8f848e731af835139cf452635fe24770ce2dd995bff4fc364e1b39dd275693dd"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R28_附录AK.md",
+    "bytes": 231,
+    "sha256": "6454de60965696558e195ccb915e0f07304233230100969059864de8f3a96979"
+  },
+  {
+    "path": "push_bundle/SimplCore_Paper_R29_附录AL.md",
+    "bytes": 280,
+    "sha256": "070a1e8bde9445d0700576a374063b34e549e651fd46ca4f6c4982bec396d831"
+  },
+  {
+    "path": "push_bundle/push_r16.sh",
+    "bytes": 3078,
+    "sha256": "6f781dab562d4bf42fd48f66c092fdd84acead1385df60b59a2bcbd865073158"
+  },
+  {
+    "path": "push_bundle/push_r17.sh",
+    "bytes": 3108,
+    "sha256": "3e537d55993e492ef588385f2799b17c78b1bbbf404fc05c48b12cd7a0d54189"
+  },
+  {
+    "path": "push_bundle/push_r18.sh",
+    "bytes": 5143,
+    "sha256": "b2f7e6009556f213527d894015b58ccff3dbeb4aedbe226569cbabf5f0aba4f4"
+  },
+  {
+    "path": "push_bundle/push_r19.sh",
+    "bytes": 4734,
+    "sha256": "83b4cbed3386d2021d588f48f23c848fe6f5eab3f20cded3e038ac4ee7b36e89"
+  },
+  {
+    "path": "push_bundle/push_r20.sh",
+    "bytes": 4692,
+    "sha256": "0fd57cdce3d30d7c06f1addbe9361216398a9247dee240eebad474c1fbbe6652"
+  },
+  {
+    "path": "push_bundle/push_r21.sh",
+    "bytes": 6292,
+    "sha256": "592818063174b83bb6a19f1d477046f940400db5f8097884f073e475ed5e5fd2"
+  },
+  {
+    "path": "push_bundle/push_r22.sh",
+    "bytes": 4565,
+    "sha256": "cb46fdcbd4de935193b349f14d74878890839a458d99639c02d2c81b9e8370eb"
+  },
+  {
+    "path": "push_bundle/push_r23.sh",
+    "bytes": 5890,
+    "sha256": "08134a4a427c7582ff29e24e498788baf3e3d6b58df30b0c5873abe3d7b012ea"
+  },
+  {
+    "path": "push_bundle/push_r24.sh",
+    "bytes": 5890,
+    "sha256": "70ad46d85ac5609918bd1f3cc28f3fcec207195a1992acb3f88f70db52b63b09"
+  },
+  {
+    "path": "push_bundle/push_r26.sh",
+    "bytes": 5890,
+    "sha256": "b33ae18b5db45abdd66b05c5ba0f16ad3d0f70a096e947e8a73ee98583246fe6"
+  },
+  {
+    "path": "push_bundle/push_r27.sh",
+    "bytes": 5890,
+    "sha256": "8c9f7f255cf8c6ee69251d1f8ea6ecb30540d9d143a6010641cf5519f2ecc360"
+  },
+  {
+    "path": "push_bundle/push_r28.sh",
+    "bytes": 5890,
+    "sha256": "d8dfe32ea6787ead58eb7bebeedb5794d59f266145bf76718c739ca537b8e222"
+  },
+  {
+    "path": "push_bundle/push_r29.sh",
+    "bytes": 5890,
+    "sha256": "e97fbbb637fbc274b1e6f5b3d84fd841b4050eea15af6a20cecb99ebd70591ce"
+  }
+]

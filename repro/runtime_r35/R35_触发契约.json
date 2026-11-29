@@ -1,0 +1,36 @@
+{
+  "contract": {
+    "off_returns_abstain": true,
+    "on_returns_bit": true,
+    "strict_causal_dev": 0.0,
+    "label_leak_dev": 0.0,
+    "lm_zero_overhead": true,
+    "query_mac_constant": true,
+    "ledger": {
+      "lm_path_mac": 0,
+      "lm_path_params": 0,
+      "lm_path_state_bytes": 0,
+      "query_mac": 1,
+      "query_state_bytes": 16
+    },
+    "all_pass": true,
+    "honest": "按需 = 调用方语义 + 严格因果开关，不是自动学习的检索门；CHM 在 LM 路径 0 MAC / 0 参数 / 0 状态，query 时 O(1)。"
+  },
+  "separation": {
+    "lm_mean": 0.765625,
+    "lm_min": 0.6953125,
+    "lm_max": 0.8125,
+    "retrieval_mean": 0.9417317708333334,
+    "retrieval_min": 0.9375,
+    "auc": 1.0,
+    "best_threshold": 0.8200000000000001,
+    "STRICTLY_SEPARABLE": true,
+    "verdict": "SEPARABLE",
+    "honest": "若 PARTIAL：自动预筛不能可靠区分检索需求，生产必须走显式 query 接口；不宣称模型学会了何时检索。重复率只读 ids，严格因果、无 label。"
+  },
+  "ON_DEMAND_ZERO_LM_OVERHEAD": true,
+  "STRICT_CAUSAL_NO_LABEL_LEAK": true,
+  "AUTO_PRESCREEN_SEPARABLE": true,
+  "verdict": "EXPLICIT_CONTRACT_PLUS_SEPARABLE_PRESCREEN",
+  "honest": "即使 AUC=1.0，也只是「构造窗口 vs 真实语料窗口」的重复率可分，不等于模型学会了何时检索；生产仍以显式 query 为准。CHM 在 LM 路径 0 MAC / 0 参数 / 0 状态。"
+}

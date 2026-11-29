@@ -682,3 +682,4 @@ m_h 只有一个非零峰，任何位置门只能**删掉**它；删到 key 后�
 - Third-party work, not a SOTA claim. Full limitations and two documented false
   wins in `repro/independent_v9_v11/README.md`.
 - R34 独立复现：诊断 R29 的并列通道冗余 → USR 重参数化（13→6 参数、单算子单读出）→ 修正两处作废项（链式边望远镜相消、T_spec 无关标签）→ 互补性构造检验 COMPLEMENTARY 3/3 → LM 消融证实 CHM 常驻是负担、β 学成负值 → 固化为「纯 SGC 4 参数主路径 + CHM 按需激活」最小充分集，便宜 1.595×、SGC_DOMINANCE=1.0；预注册从头训练等步数 3/3 不劣于 exact attention、等算力三档全赢含 F800；初始化尺度敏感性作为边界留档。
+- R35 独立复现：SIR 尺度等变重参数化闭合 R34 的初始化尺度敏感（定理 K + 7 档×3 seeds 真训练逐位一致）；12 seeds 配对显著性 11/12、p=0.00317、bootstrap CI 上界 −0.0161；CHM 按需激活 落为严格因果显式契约 + 可证伪预筛；如实修正 R34 的 3/3 为 小样本 9/12 不显著。三处作废留档（du 漏乘 eu / 尺度写进函数 / 单位列投影破坏 Adam）。
