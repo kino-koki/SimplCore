@@ -1,0 +1,290 @@
+# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# -*- coding: utf-8 -*-
+"""原生多模态：**一份波基词表，三种模态**（WaveUnified）.
+
+这不是"给每个模态各建一个塔再拼起来"，也不是"把注意力换成谱卷积"。
+它的主张是三条，都能被代码和测试直接检验：
+
+1. **同一套波基**（ρ 衰减 / φ 时频 / d 群速度）同时服务文本、图像、视频；
+   各模态只拥有自己的**读出声量**（coef）与 FFN。所以"跨模态迁移"不是靠
+   对齐训练凑出来的，是结构上同源——文本学到的"回看 3 步、周期 0.4"的基，
+   视频可以直接拿去当"每步走 3 格"的运动基。
+2. **文本塔是因果行波**：把无限长解析核按地平线截断成 ``(D, K)`` 的真实核，
+   用 ``groups=D`` 的因果卷积执行。所以文本仍然只能看过去——不是"用了 FFT
+   就偷偷看了未来"。
+3. **视觉塔不带因果**：图像段内双向、视频三轴行波，段与段之间硬隔离
+   （视觉 token 不许回流文本槽）。
+
+已知边界（不吹）：
+* 文本地平线 ``K`` 截断后记忆有限（默认 64 token），超长依赖靠堆层；
+* 因果核按 ``d·n`` 落格，非整数速度用两个相邻 tap 线性分摊，会有轻微
+  相位涂抹；
+* 图像/视频塔共用一份 FFN（``share_ffn=True``）是容量折中，可关。
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from ..core.arch.sgc import make_norm
+from .patchify import ImagePatchify, VideoPatchify
+from .wave import SharedWaveBases, WaveFieldMixer
+
+__all__ = ["CausalWaveMixer1D", "WaveUnifiedConfig", "WaveUnifiedModel",
+           "wave_param_breakdown"]
+
+
+class CausalWaveMixer1D(nn.Module):
+    """因果行波混合器：解析核截断到地平线 ``K``，落格成真实卷积核.
+
+    核的解析形式（第 m 个基、第 n 步滞后）：
+
+        h_m[n] = a_m · ρ_m^n · exp(i·n·φ_m),  落在位置 ``d_m · n``
+
+    只保留 ``n < K``，且位置必须 ≥ 0 —— 这就是"因果"的全部内容：
+    每个 lag 只允许回看，不允许前看。
+    """
+
+    def __init__(self, dim: int, bases: SharedWaveBases, horizon: int = 64,
+                 local_kernel: int = 3, content_gate: bool = True,
+                 norm: str = "rmsnorm", eps: float = 1e-6) -> None:
+        super().__init__()
+        self.dim = int(dim)
+        self.horizon = int(horizon)
+        self.local_kernel = int(local_kernel)
+        self.content_gate = bool(content_gate)
+        self.bases = bases
+        self.norm = make_norm(norm, dim, eps=eps)
+        self.in_proj = nn.Linear(dim, dim, bias=False)
+        if content_gate:
+            self.gate_proj = nn.Linear(dim, dim, bias=False)
+        self.out_proj = nn.Linear(dim, dim, bias=False)
+        self.amp_logits = nn.Parameter(torch.zeros(bases.num_bases))
+        self.coef = nn.Parameter(torch.ones(bases.num_bases, dim))
+        self.local_conv = nn.Conv1d(dim, dim, local_kernel, groups=dim, bias=False)
+        with torch.no_grad():
+            self.local_conv.weight.zero_()
+            self.local_conv.weight[:, 0, local_kernel // 2] = 1.0
+        self.feed = nn.Parameter(torch.ones(dim))
+        self.out_scale = nn.Parameter(torch.ones(1))
+
+    def amplitude(self) -> torch.Tensor:
+        # 只给 softmax；reso 的 (1-ρ) 归一分摊在 build_kernel 里做，
+        # 否则 reso 单基的核和会被压成 a(1-ρ)/(1-ρ)=a 之外再乘一次，等于白减半
+        return torch.softmax(self.amp_logits, dim=0)
+
+    def build_kernel(self) -> torch.Tensor:
+        """(D, K) 的因果核；速度非整数时线性分摊到相邻两格。"""
+        K = self.horizon
+        rho, phi = self.bases.rho, self.bases.phi()
+        d = self.bases.direction()[:, 0]                    # 文本只用第一轴
+        a = self.amplitude()
+        n = torch.arange(K, dtype=torch.float32, device=rho.device)
+        # reso：第 n 个回波在 d·n，幅度 a(1-ρ)ρ^n（级数和恰为 a，稳定）
+        pos = d.unsqueeze(1) * n.unsqueeze(0)
+        amp = (a.unsqueeze(1) * (1.0 - rho.unsqueeze(1))
+               * (rho.unsqueeze(1) ** n.unsqueeze(0)))
+        amp = amp * torch.cos(phi.unsqueeze(1) * n.unsqueeze(0))   # 实数化：取实部
+        # tap：整条只有一个抽头，位置=距离 d（不是 d·n），幅度 a
+        tap = self.bases.is_tap.view(-1, 1)
+        amp_t = a.unsqueeze(1).expand_as(amp) * (n.unsqueeze(0) == 0).float()
+        pos_t = d.unsqueeze(1).expand_as(pos)
+        amp = torch.where(tap.expand_as(amp), amp_t, amp)
+        pos = torch.where(tap.expand_as(pos), pos_t, pos)
+        lo = torch.floor(pos)
+        frac = pos - lo
+        w = torch.zeros(self.bases.num_bases, K, device=rho.device, dtype=amp.dtype)
+        idx = lo.long().clamp(0, K - 1)
+        keep = (pos >= 0) & (pos <= K - 1)
+        w.scatter_add_(1, idx, amp * (1 - frac) * keep)
+        idx2 = (lo.long() + 1).clamp(0, K - 1)
+        keep2 = (pos + 1 >= 0) & (pos + 1 <= K - 1)
+        w.scatter_add_(1, idx2, amp * frac * keep2)
+        # 索引语义：w[:, k] 贡献 u[t-(K-1)+k]（左侧补齐、相关运算），
+        # 所以"滞后 ℓ"必须落在 k=K-1-ℓ。不翻转的话 tap 会变成"零延迟"，
+        # 实测让拟合直接退化成输出≈0（loss 卡在目标能量上）。
+        w = w.flip(1)
+        return torch.einsum("mk,md->dk", w, self.coef)      # (D,K)
+
+    def forward(self, x: torch.Tensor, mod: Optional[Tuple[torch.Tensor, torch.Tensor]] = None
+                ) -> torch.Tensor:
+        """x: (B,L,D) 连续隐状态 → (B,L,D)，严格因果。"""
+        B, L, D = x.shape
+        h = self.norm(x)
+        if mod is not None:
+            shift, scale = mod
+            h = h * (1.0 + scale.unsqueeze(1)) + shift.unsqueeze(1)
+        u = self.in_proj(h)
+        if self.content_gate:
+            u = u * torch.sigmoid(self.gate_proj(h))
+        K = self.horizon
+        w = self.build_kernel().to(u.dtype)                 # (D,K)
+        up = F.pad(u.transpose(1, 2), (K - 1, 0))           # 只补齐左侧 = 因果
+        y = F.conv1d(up, w.unsqueeze(1), groups=D).transpose(1, 2)
+        y = y[:, :L]
+        lk = self.local_kernel
+        if lk > 1:
+            left = (lk - 1)
+            yl = F.conv1d(F.pad(u.transpose(1, 2), (left, 0)),
+                          self.local_conv.weight, groups=D).transpose(1, 2)[:, :L]
+        else:
+            yl = u * self.local_conv.weight.view(1, 1, -1)
+        out = self.out_scale * self.out_proj(y + yl + self.feed * u)
+        return x + out
+
+
+@dataclass
+class WaveUnifiedConfig:
+    vocab: int = 32000
+    dim: int = 256
+    depth: int = 4
+    ffn: int = 1024
+    num_bases: int = 8
+    horizon: int = 64
+    image_channels: int = 16
+    image_patch: int = 2
+    video_channels: int = 24
+    video_patch: Tuple[int, int, int] = (1, 2, 2)
+    share_ffn: bool = True          # 图像/视频共用 FFN（同属视觉流形）
+    norm: str = "rmsnorm"
+    eps: float = 1e-6
+    mod_embed: bool = True
+
+
+class _FFN(nn.Module):
+    def __init__(self, dim: int, hidden: int, norm: str, eps: float) -> None:
+        super().__init__()
+        self.norm = make_norm(norm, dim, eps=eps)
+        self.gate = nn.Linear(dim, hidden, bias=False)
+        self.up = nn.Linear(dim, hidden, bias=False)
+        self.down = nn.Linear(hidden, dim, bias=False)
+
+    def forward(self, x) -> torch.Tensor:
+        h = self.norm(x)
+        return self.down(F.silu(self.gate(h)) * self.up(h))
+
+
+class _TextBlock(nn.Module):
+    def __init__(self, cfg: WaveUnifiedConfig, bases: SharedWaveBases) -> None:
+        super().__init__()
+        self.mix = CausalWaveMixer1D(cfg.dim, bases, horizon=cfg.horizon,
+                                     norm=cfg.norm, eps=cfg.eps)
+        self.ffn = _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
+
+    def forward(self, x):
+        return x + self.ffn(self.mix(x))
+
+
+class _VisBlock(nn.Module):
+    """视觉块：axes=2（图像）/3（视频）行波 + 共享 FFN."""
+
+    def __init__(self, cfg: WaveUnifiedConfig, bases: SharedWaveBases, axes: int,
+                 ffn: Optional[_FFN] = None) -> None:
+        super().__init__()
+        self.mix = WaveFieldMixer(cfg.dim, num_bases=cfg.num_bases, axes=axes,
+                                  bases=bases, norm=cfg.norm, eps=cfg.eps,
+                                  residual=False)   # 残差由本块统一加，避免双残差
+        self.ffn = ffn if ffn is not None else _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
+        self.axes = axes
+
+    def forward(self, x, grid):
+        return x + self.ffn(self.mix(x, grid=grid))
+
+
+class WaveUnifiedModel(nn.Module):
+    """一份波基词表 + 三条模态通路（文本因果行波 / 图像 2D / 视频 3D）."""
+
+    def __init__(self, cfg: WaveUnifiedConfig) -> None:
+        super().__init__()
+        self.cfg = cfg
+        self.bases = SharedWaveBases(cfg.num_bases, axes=3)
+        self.text_embed = nn.Embedding(cfg.vocab, cfg.dim)
+        self.image_patch = ImagePatchify(cfg.image_channels, cfg.dim, cfg.image_patch)
+        self.video_patch = VideoPatchify(cfg.video_channels, cfg.dim, cfg.video_patch)
+        self.mod_emb = (nn.Parameter(torch.zeros(3, cfg.dim)) if cfg.mod_embed else None)
+        self.mode_drop = nn.Dropout(0.0)
+
+        # share_ffn=True：图像/视频共**一份** FFN（跨层也共用），
+        # 这是"视觉是同一流形"的显式主张，也是参数量最小的配置。
+        self.vis_ffn = _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps) if cfg.share_ffn else None
+
+        def _vis(axes: int) -> _VisBlock:
+            return _VisBlock(cfg, self.bases, axes, ffn=self.vis_ffn)
+
+        self.text_blocks = nn.ModuleList([_TextBlock(cfg, self.bases)
+                                          for _ in range(cfg.depth)])
+        self.image_blocks = nn.ModuleList([_vis(2) for _ in range(cfg.depth)])
+        self.video_blocks = nn.ModuleList([_vis(3) for _ in range(cfg.depth)])
+        self.norm_out = make_norm(cfg.norm, cfg.dim, eps=cfg.eps)
+        self.lm_head = nn.Linear(cfg.dim, cfg.vocab, bias=False)
+        self.text_head = self.lm_head
+        self.image_head = nn.Linear(cfg.dim, cfg.image_channels * cfg.image_patch ** 2,
+                                    bias=True)
+        ch, (pt, ph, pw) = cfg.video_channels, cfg.video_patch
+        self.video_head = nn.Linear(cfg.dim, ch * pt * ph * pw, bias=True)
+
+    # -- 三条通路 ------------------------------------------------------------
+    def forward_text(self, input_ids: torch.Tensor,
+                     return_hidden: bool = False) -> torch.Tensor:
+        x = self.text_embed(input_ids)
+        if self.mod_emb is not None:
+            x = x + self.mod_emb[0]
+        for blk in self.text_blocks:
+            x = blk(x)
+        x = self.norm_out(x)
+        return x if return_hidden else self.lm_head(x)
+
+    def forward_image(self, latents: torch.Tensor, return_hidden: bool = False):
+        """latents: (B,C,H,W)（C=image_channels，已是 VAE 潜变量）。"""
+        x, grid = self.image_patch(latents)
+        if self.mod_emb is not None:
+            x = x + self.mod_emb[1]
+        for blk in self.image_blocks:
+            x = blk(x, grid)
+        h = self.norm_out(x)
+        if return_hidden:
+            return h, grid
+        return self.image_patch.unpatchify(self.image_head(h), grid)
+
+    def forward_video(self, latents: torch.Tensor, return_hidden: bool = False):
+        """latents: (B,C,T,H,W)。"""
+        x, grid = self.video_patch(latents)
+        if self.mod_emb is not None:
+            x = x + self.mod_emb[2]
+        for blk in self.video_blocks:
+            x = blk(x, grid)
+        h = self.norm_out(x)
+        if return_hidden:
+            return h, grid
+        return self.video_patch.unpatchify(self.video_head(h), grid)
+
+    # -- 检查用 --------------------------------------------------------------
+    def dispersion(self) -> List[Dict[str, object]]:
+        """共享基的速度/频率/衰减（文本塔用它，图像视频塔也用它）。"""
+        with torch.no_grad():
+            d = self.bases.direction()
+            return [{"basis": i, "speed": [round(float(v), 3) for v in d[i]],
+                     "temporal_freq": round(float(self.bases.phi()[i]), 3),
+                     "decay": round(float(self.bases.rho[i]), 3)}
+                    for i in range(self.bases.num_bases)]
+
+
+def wave_param_breakdown(cfg: WaveUnifiedConfig) -> Dict[str, float]:
+    """按模块算参数量（百万），用于和"同尺寸注意力模型"对账。"""
+    d, f, D = cfg.dim, cfg.ffn, cfg.depth
+    mix = 4 * d * d + cfg.num_bases * d          # in/gate/out + coef
+    ffn = 3 * d * f
+    text = D * (mix + ffn) + cfg.vocab * d + d * cfg.vocab
+    img = D * (mix + ffn) + cfg.image_channels * d + d * cfg.image_channels * cfg.image_patch ** 2
+    ch, (pt, ph, pw) = cfg.video_channels, cfg.video_patch
+    vid = D * (mix + ffn) + ch * pt * ph * pw * d + d * ch * pt * ph * pw
+    vis_ffn = ffn if cfg.share_ffn else 2 * D * ffn
+    total = (text + img + vid) - 2 * D * ffn + vis_ffn
+    return {"total_m": total / 1e6, "text_m": text / 1e6,
+            "image_m": img / 1e6, "video_m": vid / 1e6,
+            "bases_params": cfg.num_bases * (4 + 1)}
