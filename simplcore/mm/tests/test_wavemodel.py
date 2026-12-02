@@ -28,14 +28,18 @@ def test_three_modalities_share_one_basis_vocabulary():
     vid_out = m.forward_video(vid)
     assert logits.shape == (2, 16, 512)
     assert img_out.shape == img.shape and vid_out.shape == vid.shape
-    # 所有混合器指向同一个 bases 对象
-    for blk in list(m.text_blocks) + list(m.image_blocks) + list(m.video_blocks):
+    # 视觉两路共享同一份波基；文本塔是 SGC（不参与波基共享）
+    for blk in list(m.image_blocks) + list(m.video_blocks):
         assert blk.mix.bases is m.bases
     assert m.bases.axes == 3
+    assert type(m.text_blocks[0].mix).__name__ == "SpectralGlobalConv"
 
 
 def test_text_tower_is_strictly_causal():
-    """改最后一个 token，前面所有位置的 logits 必须逐位不变（因果的硬证据）。"""
+    """改最后一个 token，前面所有位置的 logits 必须不变（因果的硬证据）.
+
+    这里跑的是默认 SGC 文本塔；SGC 的因果性由 ``fft_causal_conv`` 保证。
+    """
     torch.manual_seed(7)
     m = WaveUnifiedModel(_tiny()).eval()
     a = torch.randint(1, 512, (1, 20))
@@ -43,7 +47,9 @@ def test_text_tower_is_strictly_causal():
     with torch.no_grad():
         la = m.forward_text(a)[0, :-1]
         lb = m.forward_text(b)[0, :-1]
-    assert torch.equal(la, lb), float((la - lb).abs().max())
+    # FFT 因果卷积在 fp32 下有 ~1e-7 量级数值串扰（舍入，不是信息泄漏），
+    # 因此判据是"数值级因果"：≤1e-5，而不是逐位相等。
+    assert float((la - lb).abs().max()) <= 1e-5, float((la - lb).abs().max())
 
 
 def test_causal_kernel_has_no_future_taps():

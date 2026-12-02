@@ -251,6 +251,9 @@ MAPPING_RULES: List[MappingRule] = [
                 "patch.proj.weight", note="图像 patchify 逐位搬"),
     MappingRule(r"^refiner\.blocks\.(?P<i>\d+)\.attn\.to_q\.weight$",
                 "refiners.{i}.vmix.in_proj.weight", note="token-refiner 同规则"),
+    # --- 原生多模态 MoT（U1.6 的 token 嵌入）-------------------------------
+    MappingRule(r"^(?:model\.)?(?:language_model\.)?embed_tokens\.weight$",
+                "tok_emb.weight", note="词表嵌入逐位搬（MoT 与语言侧同词表口径）"),
     # --- 视觉塔（Qwen3-VL / SigLIP 形状）-----------------------------------
     MappingRule(r"^vision_model\.encoder\.layers\.(?P<i>\d+)\.self_attn\.(?:qkv|q_proj)\.weight$",
                 "blocks.{i}.mixer.in_proj.weight", note="ViT 自注意力 → 谱核"),

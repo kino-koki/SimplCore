@@ -31,7 +31,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..core.arch.sgc import make_norm
+from ..core.arch.sgc import SpectralGlobalConv, make_norm
 from .patchify import ImagePatchify, VideoPatchify
 from .wave import SharedWaveBases, WaveFieldMixer
 
@@ -151,6 +151,9 @@ class WaveUnifiedConfig:
     video_channels: int = 24
     video_patch: Tuple[int, int, int] = (1, 2, 2)
     share_ffn: bool = True          # 图像/视频共用 FFN（同属视觉流形）
+    text_mixer: str = "sgc"         # 文本塔**默认且推荐** SGC；"wave" 仅实验
+    text_bases: int = 64            # SGC 基数量（与语言主干一致）
+    text_local: int = 4             # SGC 短程核长（与语言主干一致）
     norm: str = "rmsnorm"
     eps: float = 1e-6
     mod_embed: bool = True
@@ -170,14 +173,31 @@ class _FFN(nn.Module):
 
 
 class _TextBlock(nn.Module):
+    """文本塔：**主路径是 SGC**（因果谱卷积），不是波场核.
+
+    为什么文本不用波场核：波场核的收益在"运动"，文本没有运动；而它的
+    ``(D,K)`` 因果核要按地平线截断、还要维护 tap/reso 两族，换来的是
+    一个语言模型并不需要的自由度。语言主干保持 SGC —— 与 9B/27B 迁移
+    链路一致，权重能逐位搬，成本也最低。
+    ``text_mixer="wave"`` 只作为消融开关保留。
+    """
+
     def __init__(self, cfg: WaveUnifiedConfig, bases: SharedWaveBases) -> None:
         super().__init__()
-        self.mix = CausalWaveMixer1D(cfg.dim, bases, horizon=cfg.horizon,
-                                     norm=cfg.norm, eps=cfg.eps)
+        self.kind = cfg.text_mixer
+        if cfg.text_mixer == "sgc":
+            # SGC 的 forward 自带残差（residual + out）
+            self.mix = SpectralGlobalConv(cfg.dim, num_bases=cfg.text_bases,
+                                          local_kernel=cfg.text_local,
+                                          norm=cfg.norm, eps=cfg.eps)
+        else:
+            self.mix = CausalWaveMixer1D(cfg.dim, bases, horizon=cfg.horizon,
+                                         norm=cfg.norm, eps=cfg.eps)
         self.ffn = _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
 
     def forward(self, x):
-        return x + self.ffn(self.mix(x))
+        h = self.mix(x)            # 两种混合器都含残差
+        return h + self.ffn(h)
 
 
 class _VisBlock(nn.Module):
