@@ -21,7 +21,8 @@ _FILES = [("mm", _HERE / "tests" / "test_mm.py"),
           ("wavemodel", _HERE / "tests" / "test_wavemodel.py"),
           ("swarm", _HERE.parent / "swarm" / "tests" / "test_swarm.py"),
           ("ts2sc", _HERE / "tests" / "test_ts2sc.py"),
-          ("waveflow", _HERE / "tests" / "test_waveflow.py")]
+          ("waveflow", _HERE / "tests" / "test_waveflow.py"),
+          ("arch_ext", _HERE / "tests" / "test_arch_ext.py")]
 
 
 def main() -> int:

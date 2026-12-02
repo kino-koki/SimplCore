@@ -163,13 +163,36 @@ class WaveFieldMixer(nn.Module):
                  bases: Optional[SharedWaveBases] = None,
                  local_kernel: int = 3, content_gate: bool = True,
                  norm: str = "rmsnorm", eps: float = 1e-6,
-                 max_speed: float = 1.0, residual: bool = True) -> None:
+                 max_speed: float = 1.0, residual: bool = True,
+                 basis_topk: int = 0, local_motion: bool = False) -> None:
         super().__init__()
         self.dim = int(dim)
         self.axes = int(axes)
         self.local_kernel = int(local_kernel)
         self.content_gate = bool(content_gate)
         self.residual = bool(residual)
+        # 推理期基裁剪：只保留 |a_m·coef_m| 最大的 k 条基。
+        # 不训练时生效（argmax 不可导），作用只是"少加几项"，稳定性上界不变（删项不会放大）。
+        self.basis_topk = int(basis_topk)
+
+        # 局部运动通路（可选）：全局基只能让**整幅画面**按同一速度走，真实视频里
+        # 前景后景速度不同。这里用一条"预测位移场 → 网格采样"的支路补这个自由度：
+        # 位移场零初始化 ⇒ 初始时是恒等映射（等价于没开），训练才逐步长出来。
+        self.local_motion = bool(local_motion)
+        if local_motion:
+            k = 3
+            if self.axes == 3:
+                self.flow_conv = nn.Conv3d(dim, dim, k, padding=1, groups=dim)
+            elif self.axes == 2:
+                self.flow_conv = nn.Conv2d(dim, dim, k, padding=1, groups=dim)
+            else:
+                self.flow_conv = nn.Conv1d(dim, dim, k, padding=1, groups=dim)
+            self.flow_proj = nn.Conv1d(dim, self.axes, 1)
+            nn.init.zeros_(self.flow_proj.weight)
+            nn.init.zeros_(self.flow_proj.bias)
+            # 位移幅度上限（单位：格），与基的 max_speed 同口径，防止"瞬移"
+            self.flow_limit = float(max_speed)
+            self.motion_gain = nn.Parameter(torch.zeros(1))
         self.bases = bases if bases is not None else SharedWaveBases(num_bases, axes, max_speed)
         self.share_bases = bases is not None
 
@@ -220,7 +243,25 @@ class WaveFieldMixer(nn.Module):
             # 条件调制直接进"读出音量"（与 SGC 的 coef_delta/cmix 同口径）：
             # 时间步/文本只改每条基的复振幅，不新增任何 token 混合路径。
             coef = coef + coef_delta.to(dtype)
+        k = self.active_bases()
+        if k < self.bases.num_bases:
+            with torch.no_grad():
+                score = coef.abs().sum(dim=-1)          # (M,) 或 (B,M)
+                if score.dim() == 1:
+                    idx = torch.topk(score, k).indices
+                    mask = torch.zeros_like(score).index_fill_(0, idx, 1.0)
+                    coef = coef * mask.unsqueeze(-1)
+                else:
+                    idx = torch.topk(score, k, dim=-1).indices
+                    mask = torch.zeros_like(score).scatter_(-1, idx, 1.0)
+                    coef = coef * mask.unsqueeze(-1)
         return wave_transfer(self.bases, coef, omega_grids)
+
+    def active_bases(self) -> int:
+        """实际参与求和的基数量（推理期裁剪后小于 M；训练期恒为 M）。"""
+        if self.basis_topk <= 0 or self.training:
+            return self.bases.num_bases
+        return min(self.basis_topk, self.bases.num_bases)
 
     def max_gain(self, grid: Sequence[int]) -> float:
         """``sup_ω |H|`` 的数值上界（稳定性的可测证据）。"""
@@ -228,6 +269,44 @@ class WaveFieldMixer(nn.Module):
         return float(H.abs().max())
 
     # -- 前向 ----------------------------------------------------------------
+    def _warp(self, u: torch.Tensor, grid: Sequence[int]) -> torch.Tensor:
+        """按预测位移场重采样：``u(p + Δ(p))``，线性核、边界复制。
+
+        这是一个**凸组合算子**（采样权重非负且和为 1），所以 ‖W‖≤1；
+        与全局行波叠加不会放大增益——稳定性论证不需要改。
+        """
+        B, N, D = u.shape
+        g = tuple(int(n) for n in grid)
+        sp = u.transpose(1, 2).reshape((B, D) + g)
+        f = self.flow_conv(sp)                                  # (B,D,*g)
+        f = self.flow_proj(f.reshape(B, D, N))                  # (B,axes,N)
+        f = f.reshape((B, self.axes) + g)
+
+        coords = []
+        for ax in range(self.axes):
+            # 基准坐标：只在第 ax 个空间轴上变化，之后广播成完整网格
+            shape = [1] * self.axes
+            shape[ax] = g[ax]
+            base = torch.linspace(-1.0, 1.0, g[ax], device=u.device, dtype=u.dtype
+                                  ).reshape(shape)
+            base = base.expand(g)
+            # 位移 → 归一化坐标系（align_corners=True 时相邻格间距 2/(n-1)）
+            step = 2.0 / max(g[ax] - 1, 1)
+            coords.append(base + torch.tanh(f[:, ax]) * self.flow_limit * step)
+        samp = torch.stack(coords, dim=-1)                       # (B,*g,axes)
+        if self.axes == 1:
+            # grid_sample 只支持 4D/5D；一维路径补一个长度为 1 的哑轴，坐标置 0
+            sp2 = sp.unsqueeze(-1)                               # (B,D,N,1)
+            g2 = torch.stack([samp, torch.zeros_like(samp)], dim=-1)  # (B,N,1,2)
+            out = torch.nn.functional.grid_sample(sp2, g2, mode="bilinear",
+                                                  padding_mode="border",
+                                                  align_corners=True)
+        else:
+            out = torch.nn.functional.grid_sample(sp, samp, mode="bilinear",
+                                                  padding_mode="border",
+                                                  align_corners=True)
+        return out.reshape(B, D, N).transpose(1, 2)
+
     def _local(self, x: torch.Tensor) -> torch.Tensor:
         """在最后一维（展平后的 token 维）做短程卷积；多维输入由调用方展平。"""
         K = self.local_kernel
@@ -274,6 +353,9 @@ class WaveFieldMixer(nn.Module):
         y = y.reshape(B, -1, D)
 
         y = y + self._local(u) + self.feed * u
+        if self.local_motion:
+            # 残差式接入：gain=0 时严格恒等，训练后才长出"局部各异的速度"
+            y = y + self.motion_gain * (self._warp(u, grid) - u)
         out = self.out_scale * self.out_proj(y)
         out = out.reshape(residual.shape)
         return residual + out if self.residual else out

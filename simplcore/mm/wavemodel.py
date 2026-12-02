@@ -161,6 +161,8 @@ class WaveUnifiedConfig:
     # 让它能直接当 flow-matching 去噪器用（图/视频生成）。文本塔仍然 SGC。
     flow: bool = False
     cond_coef: bool = True         # flow 模式下"条件→波基读出增量"是否开启（每块 +M·D²）
+    local_motion: bool = False     # 视觉塔开"局部运动"支路（位移场重采样，凸组合、增益≤1）
+    basis_topk: int = 0            # 推理期只保留 top-k 基（0=全用；训练期恒为全用）
 
 
 class _FFN(nn.Module):
@@ -217,7 +219,9 @@ class _VisBlock(nn.Module):
         super().__init__()
         self.mix = WaveFieldMixer(cfg.dim, num_bases=cfg.num_bases, axes=axes,
                                   bases=bases, norm=cfg.norm, eps=cfg.eps,
-                                  residual=False)   # 残差由本块统一加，避免双残差
+                                  residual=False,   # 残差由本块统一加，避免双残差
+                                  local_motion=cfg.local_motion,
+                                  basis_topk=cfg.basis_topk)
         self.ffn = ffn if ffn is not None else _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
         self.axes = axes
         # flow 模式才建调制头：6 路 = (mixer shift/scale/gate) + (ffn shift/scale/gate)
@@ -404,10 +408,14 @@ def wave_param_breakdown(cfg: WaveUnifiedConfig) -> Dict[str, float]:
     ch, (pt, ph, pw) = cfg.video_channels, cfg.video_patch
     vid = D * (mix + ffn) + ch * pt * ph * pw * d + d * ch * pt * ph * pw
     vis_ffn = ffn if cfg.share_ffn else 2 * D * ffn
+    motion = 0
+    if cfg.local_motion:               # 位移预测：深度可分离卷积 + 1x1 投影 + gain
+        motion = 2 * D * (3 ** 3) + D + 1
     mod = 0
     if cfg.flow:                       # t_mlp + text_cond + 每块 6D 调制头
         mod = 2 * d * d + 2 * d * d + 2 * D * 6 * d * d
-    total = (text + img + vid) - 2 * D * ffn + vis_ffn + mod
-    return {"total_m": total / 1e6, "mod_m": mod / 1e6, "text_m": text / 1e6,
+    total = (text + img + vid) - 2 * D * ffn + vis_ffn + mod + 2 * motion
+    return {"total_m": total / 1e6, "mod_m": mod / 1e6, "motion_m": 2 * motion / 1e6,
+            "text_m": text / 1e6,
             "image_m": img / 1e6, "video_m": vid / 1e6,
             "bases_params": cfg.num_bases * (4 + 1)}

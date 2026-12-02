@@ -24,7 +24,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 __all__ = ["sample_timesteps", "wave_flow_loss", "wave_flow_train_step",
-           "euler_wave", "heun_wave", "guided_velocity"]
+           "euler_wave", "heun_wave", "guided_velocity", "chunked_video_sample"]
 
 
 def sample_timesteps(batch: int, device, scheme: str = "uniform",
@@ -105,10 +105,12 @@ def guided_velocity(model: nn.Module, x: torch.Tensor, t: torch.Tensor,
 def euler_wave(model: nn.Module, shape: Tuple[int, ...], text_ids: Optional[torch.Tensor],
                steps: int = 50, guidance: float = 1.0, modality: str = "image",
                device: Optional[torch.device] = None,
-               x0: Optional[torch.Tensor] = None) -> torch.Tensor:
+               x0: Optional[torch.Tensor] = None,
+               generator: Optional[torch.Generator] = None) -> torch.Tensor:
     """从纯噪声积分到 ``t=1``（线性路径下 t=1 即数据端）。"""
     device = device or next(model.parameters()).device
-    x = torch.randn(shape, device=device) if x0 is None else x0
+    x = (torch.randn(shape, device=device, generator=generator)
+         if x0 is None else x0)
     dt = 1.0 / steps
     for i in range(steps):
         t = torch.full((shape[0],), i * dt, device=device)
@@ -133,3 +135,56 @@ def heun_wave(model: nn.Module, shape: Tuple[int, ...], text_ids: Optional[torch
         v1 = guided_velocity(model, x_e, t1, text_ids, guidance, modality)
         x = x + 0.5 * dt * (v0 + v1)
     return x
+
+
+@torch.no_grad()
+def chunked_video_sample(model: nn.Module, shape: Tuple[int, ...],
+                         text_ids: Optional[torch.Tensor], chunk_t: int = 4,
+                         halo: int = 1, steps: int = 50, guidance: float = 1.0,
+                         modality: str = "video",
+                         device: Optional[torch.device] = None,
+                         generator: Optional[torch.Generator] = None) -> torch.Tensor:
+    """长视频分块采样：时间轴切块，块间用 ``halo`` 帧做"再噪化接续".
+
+    为什么需要它：一次去噪整段 T 帧，显存是 O(T)，长视频直接放不下。
+    波场塔的记忆是**局部行波**（ρ 衰减），块与块之间只要给几帧重叠就能
+    续上运动；这里给的机制是标准的 **renoise-overlap**：
+
+    * 第 i 块产 ``chunk_t`` 帧，其中前 ``halo`` 帧是上一块的尾巴；
+    * 每一步去噪前，把这几帧按当前 ``t`` 重新噪化 ``(1-t)·carry + t·ε``，
+      于是它们对模型而言"和别的噪声帧一样"，但对齐的是同一段历史；
+    * 只把后 ``chunk_t - halo`` 帧写进输出（前 ``halo`` 帧已经吐过），
+      所以总长严格等于 ``T``，且块边界没有重复帧。
+
+    已知代价：块边界仍可能有轻微跳变（重叠帧只有 ``halo`` 个），
+    用 ``halo=2`` 或更长一般更稳，成本是每块多算 halo 帧。
+    """
+    if len(shape) != 5:
+        raise ValueError(f"视频形状必须是 (B,C,T,H,W)，收到 {shape}")
+    B, C, T, H, W = shape
+    device = device or next(model.parameters()).device
+    halo = max(0, int(halo))
+    chunk_t = max(halo + 1, int(chunk_t))
+    out = torch.zeros(shape, device=device)
+    pos, carry = 0, None
+    dt = 1.0 / steps
+    while pos < T:
+        need_halo = halo if carry is not None else 0
+        L = min(chunk_t, T - pos + need_halo)
+        x = torch.randn((B, C, L, H, W), device=device, generator=generator)
+        eps_carry = (torch.randn((B, C, need_halo, H, W), device=device,
+                                 generator=generator) if need_halo else None)
+        for i in range(steps):
+            t = torch.full((B,), i * dt, device=device)
+            if need_halo:
+                tb = t.reshape(-1, 1, 1, 1, 1)
+                # 不改原张量（避免对 x 的就地写影响后续步的梯度/视图）
+                head = (1.0 - tb) * carry + tb * eps_carry.to(x.dtype)
+                x = torch.cat([head, x[:, :, need_halo:]], dim=2)
+            v = guided_velocity(model, x, t, text_ids, guidance, modality)
+            x = x + dt * v
+        take = L - need_halo
+        out[:, :, pos:pos + take] = x[:, :, need_halo:]
+        pos += take
+        carry = x[:, :, -halo:] if halo else None
+    return out

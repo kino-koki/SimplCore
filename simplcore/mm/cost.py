@@ -37,7 +37,8 @@ def mixer_params(dim: int, kind: str, bases: int = 8, sgc_bases: int = 64,
 
 
 def per_token_flops(dim: int, kind: str, ctx: int, bases: int = 8,
-                    sgc_bases: int = 64, local: int = 3) -> float:
+                    sgc_bases: int = 64, local: int = 3,
+                    bases_used: int = 0) -> float:
     """每 token 前向乘加数（粗口径，用于同阶比较，不做逐算子精算）。"""
     proj = 3 * 2 * dim * dim                        # in/gate/out 三个投影
     if kind == "attention":
@@ -47,7 +48,9 @@ def per_token_flops(dim: int, kind: str, ctx: int, bases: int = 8,
     if kind == "sgc":
         return proj + fft + 3 * 2 * dim * local + 2 * sgc_bases * dim
     if kind == "wave":
-        return proj + fft + 3 * 2 * dim * local + 2 * bases * dim
+        # bases_used>0 表示推理期基裁剪（只累加 k 项，省的是"乘传递函数+累加"那段）
+        k = bases_used if bases_used > 0 else bases
+        return proj + fft + 3 * 2 * dim * local + 2 * k * dim
     raise ValueError(f"unknown kind {kind!r}")
 
 
@@ -61,7 +64,8 @@ def _timeit(fn, iters: int = 8) -> float:
 
 
 def benchmark_mixers(dim: int = 64, grid: Tuple[int, int, int] = (8, 16, 16),
-                     bases: int = 8, sgc_bases: int = 64) -> Dict[str, Dict[str, float]]:
+                     bases: int = 8, sgc_bases: int = 64,
+                     wave_topk: int = 0) -> Dict[str, Dict[str, float]]:
     """同一网格上 SGC-3D 与波场-3D 的参数/时间/FLOPs 对账。"""
     from .bidir import SpectralConv3D
     from .wave import SharedWaveBases, WaveFieldMixer
@@ -69,13 +73,15 @@ def benchmark_mixers(dim: int = 64, grid: Tuple[int, int, int] = (8, 16, 16),
     sg = SpectralConv3D(dim, num_bases=sgc_bases, decay_max=(64.0, 64.0, 64.0),
                         local_kernel=3, norm="rmsnorm", eps=1e-6, residual=False)
     wv = WaveFieldMixer(dim, num_bases=bases, axes=3, bases=SharedWaveBases(bases, 3),
-                        local_kernel=3, norm="rmsnorm", eps=1e-6, residual=False)
+                        local_kernel=3, norm="rmsnorm", eps=1e-6, residual=False,
+                        basis_topk=wave_topk)
     x = torch.randn((1,) + grid + (dim,))
     # SGC-3D 吃的是 (B, N, D) + grid；波场核吃 (B, *grid, D)。口径不同，必须分开传，
     # 否则会把 5 维张量喂给 1D 卷积路径，报"grid 不匹配 8 tokens"（踩过一次）。
     x_flat = x.reshape(1, -1, dim)
 
     n_tok = grid[0] * grid[1] * grid[2]
+    wv.eval()                    # 基裁剪只在 eval 生效
     out = {}
     for name, mod, kind in (("sgc3d", sg, "sgc"), ("wave3d", wv, "wave")):
         call = ((lambda m=mod: m(x, grid)) if kind == "wave"
@@ -84,7 +90,9 @@ def benchmark_mixers(dim: int = 64, grid: Tuple[int, int, int] = (8, 16, 16),
             "params_m": sum(p.numel() for p in mod.parameters()) / 1e6,
             "ms": _timeit(call),
             "flops_per_token_k": per_token_flops(dim, kind, n_tok, bases,
-                                                 sgc_bases) / 1e3,
+                                                 sgc_bases,
+                                                 bases_used=wv.active_bases()
+                                                 if kind == "wave" else 0) / 1e3,
         }
     return out
 
