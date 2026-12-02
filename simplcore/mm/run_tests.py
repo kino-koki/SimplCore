@@ -3,7 +3,8 @@
 """不依赖 pytest 的守护测试入口（本机环境未装 pytest）。
 
 用法：``python3 -m simplcore.mm.run_tests``
-逐个跑 mm / moa / wave / wavemodel / swarm 五个测试文件里的 ``test_*``，
+逐个跑 mm / moa / wave / wavemodel / swarm / identity / pool / router_eval
+测试文件里的 ``test_*``，
 打印 PASS/FAIL 与耗时；有任何 FAIL 时退出码 1。
 """
 from __future__ import annotations
@@ -22,7 +23,10 @@ _FILES = [("mm", _HERE / "tests" / "test_mm.py"),
           ("swarm", _HERE.parent / "swarm" / "tests" / "test_swarm.py"),
           ("ts2sc", _HERE / "tests" / "test_ts2sc.py"),
           ("waveflow", _HERE / "tests" / "test_waveflow.py"),
-          ("arch_ext", _HERE / "tests" / "test_arch_ext.py")]
+          ("arch_ext", _HERE / "tests" / "test_arch_ext.py"),
+          ("identity", _HERE.parent / "identity" / "tests" / "test_identity.py"),
+          ("pool", _HERE.parent / "swarm" / "tests" / "test_pool.py"),
+          ("router_eval", _HERE.parent / "moa" / "tests" / "test_router_eval.py")]
 
 
 def main() -> int:

@@ -1,0 +1,108 @@
+{
+  "per_lang": {
+    "ar": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "de": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "en": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "es": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "fr": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "id": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "ja": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "ko": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "pt": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "ru": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "vi": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    },
+    "zh": {
+      "train": 45,
+      "eval": 30,
+      "train_templates": 45,
+      "eval_templates": 30
+    }
+  },
+  "answer_overlap_max": {
+    "ar": 0.651,
+    "de": 0.811,
+    "en": 0.639,
+    "es": 0.724,
+    "fr": 0.811,
+    "id": 0.75,
+    "ja": 0.664,
+    "ko": 0.64,
+    "pt": 0.868,
+    "ru": 0.832,
+    "vi": 0.778,
+    "zh": 0.59
+  },
+  "answer_overlap_masked_max": {
+    "ar": 0.258,
+    "de": 0.467,
+    "en": 0.209,
+    "es": 0.38,
+    "fr": 0.467,
+    "id": 0.375,
+    "ja": 0.133,
+    "ko": 0.173,
+    "pt": 0.627,
+    "ru": 0.429,
+    "vi": 0.4,
+    "zh": 0.186
+  },
+  "template_leak": [],
+  "total_train": 540,
+  "total_eval": 360,
+  "pairs": 96
+}

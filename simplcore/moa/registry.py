@@ -11,7 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-__all__ = ["ExpertSpec", "ExpertResult", "ExpertRegistry", "default_registry"]
+__all__ = ["ExpertSpec", "ExpertResult", "ExpertRegistry", "default_registry",
+           "swarm_registry"]
 
 
 @dataclass
@@ -100,6 +101,22 @@ def default_registry() -> ExpertRegistry:
                               "writing": 0.9, "multimodal": 0.0})))
 
 
+def swarm_registry() -> ExpertRegistry:
+    """三模型蜂群配置（Loop-9B 推理 / Qwen3.8-27B 通用 / WeMM-Video-9B 视觉）.
+
+    与 ``default_registry`` 的区别只有一条：多一个真正的视觉专家。视觉分
+    必须写实数——WeMM 是多模态理解模型，所以 ``multimodal=0.9``、``vision=0.9``；
+    另外两个仍然显式 0，否则路由会把图像请求派给"看不见"的模型。这是硬约束，
+    不是打分偏好（见 ``router_eval`` 的 veto 检查）。
+    """
+    return (default_registry()
+            .add(ExpertSpec(
+                name="wemm-video-9b", role="vision", params_b=9.0,
+                max_ctx=65536, cost_per_1k=1.2, latency_ms=700, priority=2,
+                capabilities={"multimodal": 0.9, "video": 0.9, "reasoning": 0.55,
+                              "longctx": 0.4, "zh": 0.6, "writing": 0.4})))
+
+
 # 预置别名：用户口语里的 "Qwen3.8" / "loop" 都能解析
 ALIASES = {
     "qwen3.8": "qwen3.8-27b",
@@ -107,6 +124,9 @@ ALIASES = {
     "loop": "sensenova-loop-9b",
     "sensenova-loop": "sensenova-loop-9b",
     "青小团": "sensenova-loop-9b",
+    "wemm": "wemm-video-9b",
+    "wemm-video": "wemm-video-9b",
+    "视觉": "wemm-video-9b",
 }
 
 

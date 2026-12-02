@@ -64,7 +64,8 @@ class SharedWaveBases(nn.Module):
     """
 
     def __init__(self, num_bases: int, axes: int = 3,
-                 max_speed: float = 1.0, tap_ratio: float = 0.5) -> None:
+                 max_speed: float = 1.0, tap_ratio: float = 0.5,
+                 allpass_ratio: float = 0.5) -> None:
         super().__init__()
         self.num_bases = int(num_bases)
         self.axes = int(axes)
@@ -75,8 +76,14 @@ class SharedWaveBases(nn.Module):
         # 只用 reso 表达不了稀疏单点延迟（实测拟合 d=5 单抽头，残差 74/86）；
         # 只用 tap 又表达不了运动。所以两种都得有，比例可调。
         n_tap = int(round(num_bases * float(tap_ratio)))
-        self.register_buffer("is_tap",
-                             torch.arange(num_bases) < n_tap, persistent=True)
+        n_ap = int(round(num_bases * float(allpass_ratio)))
+        idx = torch.arange(num_bases)
+        self.register_buffer("is_tap", idx < n_tap, persistent=True)
+        # 第三族：**全通基**（all-pass）。|H(ω)| ≡ 1，能量严格守恒。
+        # 为什么必须有它：阻尼行波 reso 的能量是 (1-ρ)/(1+ρ)（ρ=0.7 时只有 18%），
+        # 一叠几层就把信号压没了，模型只能靠 feed·u 那条恒等支路——等于没有空间混合。
+        self.register_buffer("is_allpass", (idx >= n_tap) & (idx < n_tap + n_ap),
+                             persistent=True)
         # ρ 用 logit，初值 0.7（记忆约 3 步，短程为主，训练再拉长）
         self.raw_rho = nn.Parameter(torch.full((num_bases,), float(torch.logit(torch.tensor(0.7)))))
         # φ 初值铺在 [-π, π]
@@ -130,11 +137,16 @@ def wave_transfer(bases: SharedWaveBases, coef: torch.Tensor,
 
     rho_v = rho.view(M, *([1] * len(grid_shape)))
     tap = bases.is_tap.view(M, *([1] * len(grid_shape)))     # 1=tap 0=reso
-    # tap:   H = s·e^{-i phase}                （|H| = s）
-    # reso:  H = s(1-ρ)/(1-ρe^{-i phase})     （sup|H| = s）
-    H_tap = torch.exp(-1j * phase)
-    H_reso = (1.0 - rho_v) / (1.0 - rho_v * torch.exp(-1j * phase))
-    H_basis = torch.where(tap > 0.5, H_tap, H_reso)
+    # tap:     H = s·e^{-i phase}                     （|H| = s，纯延迟）
+    # reso:    H = s(1-ρ)/(1-ρe^{-i phase})           （sup|H| = s，能量 (1-ρ)/(1+ρ)）
+    # allpass: H = s(e^{-i phase}-ρ)/(1-ρe^{-i phase}) （|H| ≡ s，能量恰好 1）
+    z = torch.exp(-1j * phase)
+    H_tap = z
+    den = 1.0 - rho_v * z
+    H_reso = (1.0 - rho_v) / den
+    H_ap = (z - rho_v) / den
+    ap = bases.is_allpass.view(M, *([1] * len(grid_shape)))
+    H_basis = torch.where(tap > 0.5, H_tap, torch.where(ap > 0.5, H_ap, H_reso))
     n_axes = H_basis.dim() - 1                    # 网格维数（不含 M）
     if coef.dim() == 2:
         num = coef.to(torch.complex64).view(M, *([1] * n_axes), -1)
@@ -164,7 +176,8 @@ class WaveFieldMixer(nn.Module):
                  local_kernel: int = 3, content_gate: bool = True,
                  norm: str = "rmsnorm", eps: float = 1e-6,
                  max_speed: float = 1.0, residual: bool = True,
-                 basis_topk: int = 0, local_motion: bool = False) -> None:
+                 basis_topk: int = 0, local_motion: bool = False,
+                 heads: int = 1) -> None:
         super().__init__()
         self.dim = int(dim)
         self.axes = int(axes)
@@ -203,7 +216,13 @@ class WaveFieldMixer(nn.Module):
         self.out_proj = nn.Linear(dim, dim, bias=False)
 
         # 每模态自己的读出声量：先 logits -> softmax -> 再乘 (1-ρ) 做稳定归一
-        self.amp_logits = nn.Parameter(torch.zeros(self.bases.num_bases))
+        # 读出可以分"头"：每组通道各自一套基权重（softmax over M）。
+        # 这是把多头注意力的"每个头看不同关系"搬到波基上，代价只有 heads×M 个参数，
+        # 但每层能同时表达"往右 1 格"和"往左 2 格"两种运动——单头做不到。
+        self.heads = max(1, int(heads))
+        if dim % self.heads:
+            raise ValueError(f"dim={dim} 不能被 heads={self.heads} 整除")
+        self.amp_logits = nn.Parameter(torch.zeros(self.heads, self.bases.num_bases))
         self.coef = nn.Parameter(torch.zeros(self.bases.num_bases, dim))
         # coef 初值必须是 1 量级：H = a·coef/(1-ρe^{-iθ})，coef~0.02 会让
         # 整个算子在初值时几乎为 0（实测增益 0.006，等于随机噪声通道）
@@ -222,7 +241,11 @@ class WaveFieldMixer(nn.Module):
         """``s_m = softmax(logits)_m``。稳定性靠每个基自身的 sup|H|=s_m 成立：
         tap 的 |H|=s；reso 的上界 s(1-ρ)/(1-ρ)=s。故 Σ sup|H_m| ≤ 1。
         """
-        return torch.softmax(self.amp_logits.to(dtype), dim=0)
+        a = torch.softmax(self.amp_logits.to(dtype), dim=-1)      # (heads, M)
+        if self.heads == 1:
+            return a.reshape(-1)
+        # 每个头负责 dim/heads 个通道：展开成 (M, D) 的逐通道幅度
+        return a.t().repeat_interleave(self.dim // self.heads, dim=-1)
 
     def transfer(self, grid: Sequence[int], dtype=torch.float32,
                  coef_delta: Optional[torch.Tensor] = None) -> torch.Tensor:
@@ -238,7 +261,9 @@ class WaveFieldMixer(nn.Module):
             s = [1] * len(grid)
             s[ax] = w.numel()
             omega_grids.append(w.reshape(s))
-        coef = self.amplitude(dtype).unsqueeze(1) * self.coef.to(dtype)   # (M,D)
+        amp = self.amplitude(dtype)
+        # 单头时 amp 是 (M,)，多头时是 (M,D)；两种都要能乘到 coef (M,D) 上
+        coef = (amp.unsqueeze(1) if amp.dim() == 1 else amp) * self.coef.to(dtype)
         if coef_delta is not None:
             # 条件调制直接进"读出音量"（与 SGC 的 coef_delta/cmix 同口径）：
             # 时间步/文本只改每条基的复振幅，不新增任何 token 混合路径。

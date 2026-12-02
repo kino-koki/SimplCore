@@ -144,7 +144,6 @@ def init_wave_from_teacher(teacher: nn.Module, student: nn.Module,
     # 避免"分解残差 0.9 但装进去 cos 只有 0.6"的自欺。
     with torch.no_grad():
         cols = torch.zeros((length, M), dtype=torch.float32)
-        amp_l, coef_l = [], []
         for i in range(M):
             d = float(bases.max_speed) * math.tanh(float(bases.raw_dir[i, 0]))
             d = abs(d)
@@ -152,18 +151,25 @@ def init_wave_from_teacher(teacher: nn.Module, student: nn.Module,
                 pos = int(round(d))
                 if 0 <= pos < length:
                     cols[pos, i] = 1.0
-            else:
-                rho = float(torch.sigmoid(bases.raw_rho[i]))
-                for n in range(length):
-                    pos = d * n
-                    lo = int(math.floor(pos))
-                    if lo >= length:
-                        break
-                    frac = pos - lo
-                    w = rho ** n * (1.0 - rho)
-                    cols[lo, i] += w * (1.0 - frac)
-                    if lo + 1 < length:
-                        cols[lo + 1, i] += w * frac
+                continue
+            rho = float(torch.sigmoid(bases.raw_rho[i]))
+            allpass = bool(bases.is_allpass[i]) if hasattr(bases, "is_allpass") else False
+            # 三族解析核（必须与 wave_transfer 里的传递函数一一对应，否则装不准）：
+            #   reso:    h[n] = (1-ρ)·ρ^n
+            #   allpass: h[0] = -ρ, h[n] = (1-ρ²)·ρ^(n-1)   （能量恰为 1）
+            for n in range(length):
+                pos = d * n
+                lo = int(math.floor(pos))
+                if lo >= length:
+                    break
+                frac = pos - lo
+                if allpass:
+                    w = -rho if n == 0 else (1.0 - rho ** 2) * (rho ** (n - 1))
+                else:
+                    w = (1.0 - rho) * (rho ** n)
+                cols[lo, i] += w * (1.0 - frac)
+                if lo + 1 < length:
+                    cols[lo + 1, i] += w * frac
         c = torch.linalg.lstsq(cols, h.unsqueeze(-1)).solution.squeeze(-1)
         mag = c.abs().clamp_min(1e-3)
         total = float(mag.sum())

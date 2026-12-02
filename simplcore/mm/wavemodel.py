@@ -163,6 +163,7 @@ class WaveUnifiedConfig:
     cond_coef: bool = True         # flow 模式下"条件→波基读出增量"是否开启（每块 +M·D²）
     local_motion: bool = False     # 视觉塔开"局部运动"支路（位移场重采样，凸组合、增益≤1）
     basis_topk: int = 0            # 推理期只保留 top-k 基（0=全用；训练期恒为全用）
+    heads: int = 1                 # 波基读出分头：每组通道各一套基权重（多头运动的代价只有 heads×M）
 
 
 class _FFN(nn.Module):
@@ -221,7 +222,8 @@ class _VisBlock(nn.Module):
                                   bases=bases, norm=cfg.norm, eps=cfg.eps,
                                   residual=False,   # 残差由本块统一加，避免双残差
                                   local_motion=cfg.local_motion,
-                                  basis_topk=cfg.basis_topk)
+                                  basis_topk=cfg.basis_topk,
+                                  heads=cfg.heads)
         self.ffn = ffn if ffn is not None else _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
         self.axes = axes
         # flow 模式才建调制头：6 路 = (mixer shift/scale/gate) + (ffn shift/scale/gate)
