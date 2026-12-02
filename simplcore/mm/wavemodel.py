@@ -160,6 +160,7 @@ class WaveUnifiedConfig:
     # flow=True 时给视觉塔加"时间步 + 文本条件"的 adaLN 调制与速度头，
     # 让它能直接当 flow-matching 去噪器用（图/视频生成）。文本塔仍然 SGC。
     flow: bool = False
+    cond_coef: bool = True         # flow 模式下"条件→波基读出增量"是否开启（每块 +M·D²）
 
 
 class _FFN(nn.Module):
@@ -227,9 +228,11 @@ class _VisBlock(nn.Module):
             nn.init.zeros_(self.mod[1].weight)
             nn.init.zeros_(self.mod[1].bias)
             # 条件 → 波基读出增量（M×D），零初始化；与 SGC 的 cmix 同口径
-            self.cond_coef = nn.Linear(cfg.dim, cfg.num_bases * cfg.dim)
-            nn.init.zeros_(self.cond_coef.weight)
-            nn.init.zeros_(self.cond_coef.bias)
+            if cfg.cond_coef:
+                self.cond_coef = nn.Linear(cfg.dim, cfg.num_bases * cfg.dim)
+            if self.cond_coef is not None:
+                nn.init.zeros_(self.cond_coef.weight)
+                nn.init.zeros_(self.cond_coef.bias)
 
     def forward(self, x, grid, cond=None):
         mix_mod = ffn_mod = gate_mix = gate_ffn = None

@@ -19,10 +19,11 @@ from simplcore.mm.flow_wave import (euler_wave, guided_velocity, heun_wave,
 from simplcore.mm.wavemodel import WaveUnifiedConfig, WaveUnifiedModel
 
 
-def _flow_model(depth=1, dim=32, flow=True):
+def _flow_model(depth=1, dim=32, flow=True, cond_coef=True):
     cfg = WaveUnifiedConfig(vocab=256, dim=dim, depth=depth, ffn=dim * 3,
                             num_bases=4, horizon=16, image_channels=4,
-                            video_channels=4, video_patch=(1, 2, 2), flow=flow)
+                            video_channels=4, video_patch=(1, 2, 2), flow=flow,
+                            cond_coef=cond_coef)
     return WaveUnifiedModel(cfg)
 
 
@@ -146,3 +147,21 @@ def test_gradients_reach_every_wave_component():
         and float(m.image_blocks[0].mix.coef.grad.abs().max()) > 0
     assert m.image_blocks[0].mod[1].weight.grad is not None \
         and float(m.image_blocks[0].mod[1].weight.grad.abs().max()) > 0
+
+
+def test_cond_coef_switch_changes_parameter_count():
+    """条件→波基读出是可开关的：关掉每块省 M·D² 参数，但会丢掉一部分拟合力。
+
+    这里只验"开关真的生效"（参数账 + 前向），拟合力的差别由 demo_flow 的数字说话。
+    """
+    on = _flow_model(cond_coef=True)
+    off = _flow_model(cond_coef=False)
+    n_on = sum(p.numel() for p in on.parameters())
+    n_off = sum(p.numel() for p in off.parameters())
+    # 2 个视觉块（图像/视频各 1），每块 M·D² + M·D（Linear 带 bias）
+    per_block = 4 * 32 * 32 + 4 * 32
+    assert n_on - n_off == 2 * per_block, (n_on, n_off)
+    assert off.image_blocks[0].cond_coef is None
+    x = torch.randn(1, 4, 8, 8)
+    t = torch.rand(1)
+    assert off.forward_flow_image(x, t, None).shape == (1, 4, 8, 8)

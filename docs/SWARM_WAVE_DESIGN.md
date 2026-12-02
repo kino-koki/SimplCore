@@ -1,6 +1,6 @@
 # SimplCore：从"换掉注意力"到"自己的架构"
 
-本轮（2026-12-02）在这一版代码里落下了三件事：**波场核（Wave Field Core）**作为视觉/生成侧的新底座、**TS2SC 对齐审计**（每个参数都必须有归属，不许 unknown）、**蜂群交棒编排（swarm relay）**作为多模型协作的制度层。73 条守护测试全绿（`python3 -m simplcore.mm.run_tests`），全部数字都是本机实算，失败的尝试也写进来了。
+本轮（2026-12-02）在这一版代码里落下了三件事：**波场核（Wave Field Core）**作为视觉/生成侧的新底座、**TS2SC 对齐审计**（每个参数都必须有归属，不许 unknown）、**蜂群交棒编排（swarm relay）**作为多模型协作的制度层。74 条守护测试全绿（`python3 -m simplcore.mm.run_tests`），全部数字都是本机实算，失败的尝试也写进来了。
 
 **边界先定死**：语言主干**仍然是 SGC（纯谱卷积）**，不换成波场核；波场核只用在图像/视频塔，并且必须做到**和 SGC 一样便宜**——参数同级、每 token FLOPs 同阶、实测时间同量级。这条边界不是保守，是产品要求：文本是高频主力，任何"更贵一点但更花哨"的替换都不划算。
 
@@ -66,7 +66,7 @@ H_m(\omega)=\frac{s_m(1-\rho_m)}{1-\rho_m e^{-i(\omega\cdot d_m+\phi_m)}} \quad\
 - `simplcore/mm/demo_wave.py`（可复核数字：`python3 -m simplcore.mm.demo_wave`）
 - `simplcore/swarm/`（`contracts` / `blackboard` / `gates` / `pipeline`，11 条测试）
 - `simplcore/mm/demo_flow.py`（toy 生成对账：`python3 -m simplcore.mm.demo_flow`）
-- `tests/test_wave.py`（9 条）、`tests/test_wavemodel.py`（8 条）、`tests/test_ts2sc.py`（12 条）、`tests/test_waveflow.py`（9 条）
+- `tests/test_wave.py`（9 条）、`tests/test_wavemodel.py`（8 条）、`tests/test_ts2sc.py`（12 条）、`tests/test_waveflow.py`（10 条）
 
 单层混合器参数对账（M=8 基）：
 
@@ -180,7 +180,7 @@ Batch B 的前置条件是 **HCU0 修好**：H3 单卡 66GB，现在只有 HCU1 
 - 波场核是**新算子 + 新自由度**，不是"已经证明比注意力强"。目前只有结构性质（稳定性、因果、分辨率无关、可辨识）、成本对账和小尺寸形状验证，**没有大规模训练对比**。
 - 文本塔没有换：它的"更强"没有任何证据，本轮的证据只支持"视觉/生成侧用波场核在成本同级的前提下多一个运动自由度"。
 - 生成侧 toy 对比里，**SGC 视觉 DiT 的拟合更快更低**（0.002 vs 0.005，同 400 步）。波场塔的优势目前只在"每步 3.2× 更快"，质量未被证明；这也是"先理解侧、再生成侧"分批迁移的另一个理由。
-- `coef_delta` 每块多 `M·D²` 参数（8 基、dim 80 时约 +0.2M），它不是免费的：关掉它 250 步 loss 从 0.0115 退到 0.0214。
+- `coef_delta` 可开关（`cond_coef`），每块多 `M·D² + M·D` 参数（8 基、dim 80 时约 +0.2M），它不是免费的：关掉它 250 步 loss 从 0.0115 退到 0.0214。
 - 频域辨识对"输出截断"算子无效，只能时域响应拟合；SGD 直接学 `d` 会退化，必须先扫描辨识。
 - 文本地平线 `K` 截断（默认 64，仅 `text_mixer="wave"` 消融时生效）→ 记忆有限；非整数速度落格会有相位涂抹。
 - 教师核迁移的 `rel_err` 里有一段是**相位误差**：分解出的抽头滞后是整数格，而教师的 `d` 是分数。seed=0 那次 cos 0.9997 / rel 0.054 很漂亮，但别把它读成"任意教师都能这么准"——换一个随机教师实测曾有 0.419，守护测试只锁 `cos≥0.99 且 rel≤0.22`。
