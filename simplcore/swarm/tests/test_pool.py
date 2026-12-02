@@ -121,3 +121,23 @@ def test_meeting_switch_cost_is_not_hidden_when_turn_is_short():
     long = Meeting(cards, decode_tokens_per_s=40.0).run(
         [Turn("a", "q", 512), Turn("b", "q", 512)])
     assert short.exposed_ms > long.exposed_ms
+
+
+def test_meeting_reports_prerequisite_ram_and_exposes_slow_host():
+    """host 装不下权重时，暴露时间必须变成百秒级——不许继续报 0ms."""
+    from simplcore.swarm.meeting import Meeting, Turn
+    cards = [ModelCard("a", 9.0, int(18e9)), ModelCard("b", 27.0, int(54e9))]
+    fast = Meeting(cards, host_GBps=12.0).run([Turn("a", "", 512), Turn("b", "", 512)])
+    slow = Meeting(cards, host_GBps=0.2).run([Turn("a", "", 512), Turn("b", "", 512)])
+    assert fast.exposed_ms < 1.0
+    assert slow.exposed_ms > 60000            # 磁盘带宽下就是几十上百秒
+    req = Meeting(cards).requirements()
+    assert req["models_GB"] > 70 and "page_cache_feasible" in req
+
+
+def test_sgc_state_is_flat_in_context_length():
+    from simplcore.swarm.pool import ModelCard
+    sgc = ModelCard("s", 9.0, int(18e9), state="sgc", bases=64)
+    kv = ModelCard("k", 9.0, int(18e9), state="kv")
+    assert sgc.state_bytes(8192) == sgc.state_bytes(1048576)
+    assert kv.state_bytes(1048576) > 100 * kv.state_bytes(8192)

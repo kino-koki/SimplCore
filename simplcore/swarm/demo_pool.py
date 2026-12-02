@@ -68,35 +68,61 @@ def analytic() -> Dict[str, object]:
     return out
 
 
-def measured(probe_gb: float = 0.4) -> Dict[str, object]:
+def measured(probe_gb: float = 0.25) -> Dict[str, object]:
     if not LOOP_FILES:
         return {"skipped": "no local weight shards at /home/user/sn9b/weights"}
-    sub = LOOP_FILES[:2]
+    sub = LOOP_FILES[:1]
     exact = sum(os.path.getsize(p) for p in LOOP_FILES)
     bw = measure_mmap_bandwidth({"sensenova-loop-9b": sub}, int(probe_gb * 1e9))
     loop = _loop_card()
-    cold_full = bw["cold_GBps"]
-    hot_full = bw["hot_GBps"]
-    cold_ms = loop.weight_bytes / 1e9 / cold_full * 1e3
-    hot_ms = loop.weight_bytes / 1e9 / hot_full * 1e3
+    total_gb = exact / 1e9
+    ram_gb = _ram_gb()
+    cold_full_s = total_gb / max(0.01, bw["cold_GBps"])
+    hot_full_s = total_gb / max(0.01, bw["hot_GBps"])
     cs = cards()
     seq = plan_pool(cs, tokens_per_turn=512, turns=6)
     swap_gb = seq.swap_bytes() / 1e9
     return {
         "shards": len(LOOP_FILES),
-        "shard_bytes_exact": exact,
-        "shard_GB_exact": round(exact / 1e9, 3),
+        "shard_GB_exact": round(total_gb, 3),
         "probe": bw,
-        "full_load_cold_ms": round(cold_ms, 1),
-        "full_load_hot_ms": round(hot_ms, 1),
-        "h2d_ms_64GBps": round(transfer_ms(loop.weight_bytes), 1),
+        "host_ram_GB": round(ram_gb, 1),
+        "cold_full_load_s": round(cold_full_s, 1),
+        "hot_full_load_s_IF_cached": round(hot_full_s, 1),
+        "hot_cache_feasible_here": total_gb < ram_gb,
+        "note": ("cold 用 posix_fadvise(DONTNEED) 真丢页缓存后测；"
+                 "hot 只在 probe 能装进内存时成立。本机内存见 host_ram_GB，"
+                 "装不下整模型时 hot_full_load 只是外推，不能当结论。"),
         "meeting_swap_GB": round(swap_gb, 2),
-        "meeting_swap_ms_hot_plus_h2d": round(
-            swap_gb / max(0.01, hot_full) * 1e3 + transfer_ms(seq.swap_bytes()), 1),
         "prefetch_512tok": prefetch_plan(loop.weight_bytes, decode_tokens_per_s=40.0,
-                                        host_GBps=hot_full),
-        "note": "cold = 本机存储缺页（含 overlayfs），不等于 GPU 主机顺序读盘",
+                                        host_GBps=bw["hot_GBps"]),
     }
+
+
+def _ram_gb() -> float:
+    try:
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if line.startswith("MemTotal"):
+                    return int(line.split()[1]) / 1024 / 1024
+    except OSError:
+        pass
+    return 0.0
+
+
+def state_block() -> Dict[str, object]:
+    from .longctx import (AttentionStateModel, SGCStateModel,
+                          compare_state_growth, meeting_peak_with_state,
+                          rounds_capacity)
+    loop = _loop_card()
+    sgc = SGCStateModel(layers=32, dim=4096, bases=64)
+    attn = AttentionStateModel(layers=32, kv_heads=8, head_dim=128)
+    out = {"state_growth": compare_state_growth(sgc=sgc, attn=attn),
+           "peak_128k": meeting_peak_with_state(
+               [c.weight_bytes / 1e9 for c in cards()], 131072, sgc=sgc, attn=attn),
+           "rounds_80GB_27B": rounds_capacity(80.0, 54.0, sgc=sgc, attn=attn),
+           "rounds_24GB_9B": rounds_capacity(24.0, 18.83, sgc=sgc, attn=attn)}
+    return out
 
 
 def main() -> None:
@@ -104,8 +130,9 @@ def main() -> None:
     print("== 解析账（无 GPU 也能算）==")
     print(json.dumps(a, ensure_ascii=False, indent=2))
     print("\n== 实测账（本机真实分片）==")
-    m = measured()
-    print(json.dumps(m, ensure_ascii=False, indent=2))
+    print(json.dumps(measured(), ensure_ascii=False, indent=2))
+    print("\n== SGC 状态 vs 注意力 KV（同层数/维度）==")
+    print(json.dumps(state_block(), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

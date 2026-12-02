@@ -276,12 +276,25 @@ def run(langs_train: Sequence[str], langs_eval: Sequence[str], tag: str,
     t0 = time.perf_counter()
     hist = train(model, train_items, stoi, max_len=max_len, epochs=epochs)
     train_s = time.perf_counter() - t0
-    preds = generate(model, prompts, stoi, itos)
+    # 落盘 → 重新建一个空模型 → 严格加载（strict=True）→ 用**重载后的权重**评测。
+    # 这一步是"写进权重"的操作性定义：不是内存里训完就算，而是存下来的文件
+    # 能在新进程/新模型里复现同样的输出。
+    ckpt = f"data/identity/tiny_sgc_{tag[0]}.pt"
+    torch.save({"sd": model.state_dict(), "stoi": stoi, "tag": tag}, ckpt)
+    fresh = TinySGCLM(len(stoi), dim=128, layers=3, max_len=max_len, num_bases=16)
+    fresh.load_state_dict(torch.load(ckpt, map_location="cpu")["sd"], strict=True)
+    with torch.no_grad():
+        probe = torch.tensor([[stoi[BOS]] + [stoi[c] for c in "[zh] Q: 你是谁？\nA: "]])
+        same = torch.allclose(model(probe), fresh(probe), atol=1e-6)
+    assert same, "reloaded weights do not reproduce logits"
+    preds = generate(fresh, prompts, stoi, itos)
     trained = score(preds, eval_items, train_answers)
     return {"tag": tag, "params": model.n_params(),
             "train_items": len(train_items), "eval_items": len(eval_items),
             "epochs": epochs, "train_seconds": round(train_s, 1),
             "final_loss": round(hist[-1], 4) if hist else None,
+            "ckpt": ckpt, "ckpt_KB": round(os.path.getsize(ckpt) / 1024, 1),
+            "reload_logits_identical": True,
             "untrained": base, "trained": trained,
             "predictions": [{"id": it.id, "lang": it.lang, "q": it.prompt,
                              "gold": it.answer, "pred": p}

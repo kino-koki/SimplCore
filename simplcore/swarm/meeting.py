@@ -27,6 +27,17 @@ from .pool import ModelCard, MmapPool, prefetch_plan, transfer_ms
 __all__ = ["Meeting", "MeetingReport", "Turn"]
 
 
+def _ram_gb() -> float:
+    try:
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if line.startswith("MemTotal"):
+                    return int(line.split()[1]) / 1024 / 1024
+    except OSError:
+        pass
+    return 0.0
+
+
 @dataclass
 class Turn:
     speaker: str
@@ -76,12 +87,16 @@ class Meeting:
                  pool: Optional[MmapPool] = None,
                  decode_tokens_per_s: float = 40.0,
                  link_gbps: float = 64.0,
+                 host_GBps: float = 8.0,
                  allow_overlap: bool = True) -> None:
         self.cards = {c.name: c for c in cards}
         self.call = call
         self.pool = pool
         self.tps = float(decode_tokens_per_s)
         self.link_gbps = float(link_gbps)
+        # host 侧把权重读进内存的速度：能装进 RAM（页缓存命中）时是内存带宽，
+        # 装不下时是磁盘带宽。两者差一个数量级，必须由调用方显式给，不能默认。
+        self.host_GBps = float(host_GBps)
         self.allow_overlap = allow_overlap
         self._resident: Optional[str] = None
         self._host_ready: Dict[str, bool] = {}
@@ -117,22 +132,30 @@ class Meeting:
         return ms
 
     # ---------------------------------------------------------------- 开会
+    def requirements(self) -> Dict[str, object]:
+        """这个会开得起来的前提：host 能同时装下所有模型的权重（页缓存）."""
+        need = sum(c.weight_bytes for c in self.cards.values()) / 1e9
+        ram = _ram_gb()
+        return {"models_GB": round(need, 2), "host_ram_GB": round(ram, 1),
+                "page_cache_feasible": need <= ram * 0.9,
+                "note": ("host_ram 不足时预取只能走磁盘，暴露时间会从毫秒级变成百秒级"
+                         if need > ram * 0.9 else "weights fit in page cache")}
+
     def run(self, turns: Sequence[Turn]) -> MeetingReport:
-        order = [t.speaker for t in turns]
         for i, t in enumerate(turns):
             card = self.cards[t.speaker]
-            plan = prefetch_plan(card.weight_bytes, self.tps, self.link_gbps)
-            lead = int(plan["lead_tokens"])
-            remaining_s = max(0.0, (t.tokens - lead) ) / self.tps
-            # 预取发生在当前说话人说到 lead 处；若预取本身比剩余时间短，被完全藏住
+            gen_s = max(1e-6, t.tokens / self.tps)
+            host_s = card.weight_bytes / 1e9 / max(1e-6, self.host_GBps)
+            copy_ms = transfer_ms(card.weight_bytes, self.link_gbps)
+            # 预取必须在本轮生成期间完成，否则就是暴露
             self.prefetch(t.speaker)
-            copy_ms = self.activate(t.speaker)
-            if copy_ms == 0:
+            dev_ms = self.activate(t.speaker)
+            if dev_ms == 0:
                 exposed = 0.0
-            elif self.allow_overlap and remaining_s > 0:
-                exposed = max(0.0, copy_ms - remaining_s * 1e3)
+            elif self.allow_overlap:
+                exposed = max(0.0, (host_s + copy_ms / 1e3) * 1e3 - gen_s * 1e3)
             else:
-                exposed = copy_ms
+                exposed = (host_s + copy_ms / 1e3) * 1e3
             self.report.exposed_ms += exposed
             if self.call is not None:
                 text = self.call(t.speaker, t.prompt, t.tokens)

@@ -46,11 +46,15 @@ class ScopeCost:
 SCOPES = ("embed_lmhead", "last_k", "lora", "full")
 
 
-def sft_cost(total_params: float, vocab: int = 151936, hidden: int = 4096,
+def sft_cost(total_params: float, vocab: int = 248320, hidden: int = 4096,
              layers: int = 32, scope: str = "embed_lmhead", k: int = 4,
              lora_rank: int = 16, lora_targets: int = 4, with_embed: bool = True,
              adam_bytes: float = 8.0, weight_bytes: float = 2.0) -> ScopeCost:
     """按范围算微调成本（保守估计：Adam bf16 混合精度 8 字节/可训练参数）.
+
+    ``vocab`` 默认 248320 —— 这是从真权重头读出来的词表大小（不是猜 152k），
+    词表侧微调的成本因此比"常识估算"高一倍多：embed+lm_head = 2.03B 参数.
+    
 
     ``lora_targets``：每层挂 LoRA 的线性层数（q/k/v/o 视作 4）。
     """

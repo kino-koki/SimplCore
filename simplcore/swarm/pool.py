@@ -64,6 +64,8 @@ class ModelCard:
     shared_shards: Tuple[str, ...] = ()  # 与其他模型同构、可常驻复用的分片名
     n_heads: int = 32
     n_kv_heads: int = 8                  # GQA：KV 状态按 kv 头数算，不按 hidden 算
+    state: str = "kv"                    # kv（注意力/教师）或 sgc（迁移后：常数态）
+    bases: int = 64                      # sgc 的每层振荡器数 M
 
     @property
     def resident_bytes(self) -> int:
@@ -77,6 +79,10 @@ class ModelCard:
         真实量级（Loop-9B @128k ≈ 34GB），否则"状态能不能留在显存"这个
         结论会整个反过来。
         """
+        if self.state == "sgc":
+            # SGC 的递推态 (y1, y2: M×D) 与已处理 token 数**无关**
+            per_layer = 2 * self.bases * self.hidden * 4 * streams
+            return int(per_layer * self.n_layers)
         kv_dim = self.hidden * self.n_kv_heads / max(1, self.n_heads)
         per = 2 * self.n_layers * kv_dim * streams * 2  # K 和 V，bf16
         return int(per * max(1, tokens))
@@ -99,6 +105,14 @@ class ResidencyPlan:
     def _w(self, c: ModelCard) -> int:
         ratio = BYTES_PER_PARAM[self.dtype] / BYTES_PER_PARAM.get(c.dtype, 2.0)
         return int(c.weight_bytes * ratio)
+
+    def peak_bytes_with_state(self, tokens: int) -> int:
+        """真实峰值：权重 + 当前说话人的会话状态 + 激活（长上下文下状态是主项）."""
+        base = (max(self._w(c) for c in self.cards) if self.single_residency
+                else sum(self._w(c) for c in self.cards))
+        state = max(c.state_bytes(tokens) for c in self.cards)
+        act = max(c.act_bytes(tokens) for c in self.cards)
+        return base + state + act
 
     def peak_bytes(self) -> int:
         if not self.cards:
@@ -247,8 +261,22 @@ class MmapPool:
         return self._bytes[name]
 
     def load(self, name: str, max_bytes: Optional[int] = None,
-             chunk: int = 8 << 20) -> Tuple[float, int]:
-        """冷/热读一遍所有分片。返回 (毫秒, 实际读字节)."""
+             chunk: int = 8 << 20, evict_cache: bool = False
+             ) -> Tuple[float, int]:
+        """冷/热读一遍所有分片。返回 (毫秒, 实际读字节).
+
+        ``evict_cache=True`` 时用 ``posix_fadvise(DONTNEED)`` 先把页缓存丢掉，
+        这样测到的才是**真冷读**。不这么做，"第二次测量"永远是热读，
+        会得出"冷读 5 GB/s"这种自欺欺人的数（本机 3GB 内存根本存不下 18GB）。
+        """
+        if evict_cache:
+            for p in self.paths[name]:
+                try:
+                    fd = os.open(p, os.O_RDONLY)
+                    os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                    os.close(fd)
+                except (AttributeError, OSError):
+                    pass
         t0 = time.perf_counter()
         read = 0
         maps: List[mmap.mmap] = []
@@ -292,7 +320,7 @@ def measure_mmap_bandwidth(paths: Dict[str, Sequence[str]], max_bytes: int,
     """冷读 vs 热读的带宽对比（同一池，第二次必然是页缓存命中）."""
     pool = MmapPool(paths)
     name = next(iter(paths))
-    cold_ms, cold_bytes = pool.load(name, max_bytes=max_bytes)
+    cold_ms, cold_bytes = pool.load(name, max_bytes=max_bytes, evict_cache=True)
     hot_ms, hot_bytes = pool.load(name, max_bytes=max_bytes)
     total = pool.total_bytes(name)
     out = {

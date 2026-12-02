@@ -130,3 +130,20 @@ def test_consistency_kl_is_zero_only_for_identical_distributions():
     a = torch.randn(2, 4, 13)
     assert float(consistency_kl(a, a)) < 1e-6
     assert float(consistency_kl(a, torch.randn(2, 4, 13))) > 0.5
+
+
+def test_lora_plan_from_synthetic_headers_excludes_visual_tower():
+    from simplcore.identity.sft9b import lora_plan
+    headers = {
+        "model.language_model.embed_tokens.weight": {"shape": [1000, 64], "dtype": "BF16"},
+        "lm_head.weight": {"shape": [1000, 64], "dtype": "BF16"},
+        "model.language_model.layers.0.mlp.down_proj.weight": {"shape": [64, 192]},
+        "model.language_model.layers.0.linear_attn.out_proj.weight": {"shape": [64, 64]},
+        "model.visual.blocks.0.mlp.linear_fc1.weight": {"shape": [64, 64]},
+    }
+    plan = lora_plan(headers, rank=4, with_embed=False)
+    assert plan["ok"] and not plan["visual_touched"]
+    assert plan["targets"] == 2
+    assert plan["trainable"] == 4 * ((64 + 192) + (64 + 64))
+    with_embed = lora_plan(headers, rank=4, with_embed=True)
+    assert with_embed["embed_params"] == 2 * 1000 * 64
