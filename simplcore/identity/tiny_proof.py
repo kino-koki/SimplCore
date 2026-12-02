@@ -38,6 +38,7 @@ from simplcore.core.arch.sgc import SpectralGlobalConv
 
 from .corpus import build_items
 from .eval import check_answer
+from .facts import LANGS
 
 PAD, BOS = "\u0000", "\u0001"
 HOLDOUT_LANGS = ("ja", "ru", "ar")
@@ -92,16 +93,31 @@ def build_vocab(items: Sequence) -> Tuple[Dict[str, int], List[str]]:
         for m in it.messages:
             chars |= set(m["content"])
     # 模板用的结构性字符必须进词表，否则 encode 会在 'Q' / ':' 上报 KeyError
-    chars |= set("Q: \nA: ")
+    chars |= set("Q: \nA: []")
+    for lang in ("zh", "en", "ja", "ko", "es", "fr", "de", "ru", "ar", "pt", "vi", "id"):
+        chars |= set(lang)
     vocab = sorted(chars)
     return {c: i for i, c in enumerate(vocab)}, vocab
 
 
+def prompt_of(it) -> str:
+    """统一的 prompt 模板（训练与解码必须完全一致，否则位置/标签全歪）."""
+    return f"[{it.lang}] Q: {it.messages[0]['content']}\nA: "
+
+
 def encode(it, stoi: Dict[str, int], max_len: int) -> Tuple[List[int], List[int]]:
     q, a = it.messages[0]["content"], it.messages[1]["content"]
-    prompt, ans = f"Q: {q}\nA: ", a + "\n"
+    # 显式语言标签：237k 参数的小模型很难只靠字形自己推断"该用哪种语言答"，
+    # 加一个标签是**脚手架**，不是作弊——真实系统的 chat template 里也有语言/角色位。
+    prompt, ans = prompt_of(it), a + "\n"
     ids = [stoi[BOS]] + [stoi[c] for c in prompt + ans]
-    lab = [-100] * (1 + len(prompt)) + [stoi[c] for c in ans]
+    # 标签按**位置对齐**：位置 i 的输出要预测 ids[i+1]。
+    # prompt 的最后一个字符在位置 len(prompt)，它应当预测答案的第一个字符，
+    # 所以掩码长度是 len(prompt)（不是 1+len(prompt)）；末尾再补一个 -100
+    # 占住"最后一个字符之后没有目标"那个位置。
+    # 之前写成 1+len(prompt)，等于把监督整体右移一格：模型没学过"问句之后
+    # 接什么"，只学会了"照着答案抄"，解码出来是一串空格。
+    lab = [-100] * len(prompt) + [stoi[c] for c in ans] + [-100]
     ids, lab = ids[:max_len], lab[:max_len]
     pad = max_len - len(ids)
     return ids + [stoi[PAD]] * pad, lab + [-100] * pad
@@ -124,7 +140,7 @@ def batches(items, stoi, max_len, bs, shuffle=True):
 
 # ----------------------------------------------------------------- 训练/解码
 
-def train(model, items, stoi, max_len=224, epochs=30, bs=32, lr=3e-3,
+def train(model, items, stoi, max_len=224, epochs=40, bs=32, lr=3e-3,
           seed=0) -> List[float]:
     torch.manual_seed(seed)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
@@ -151,35 +167,41 @@ def train(model, items, stoi, max_len=224, epochs=30, bs=32, lr=3e-3,
 
 
 @torch.no_grad()
-def generate(model, prompts: Sequence[str], stoi, itos, max_new: int = 64,
-             bs: int = 32) -> List[str]:
+def generate(model, prompts: Sequence[Tuple[str, str]], stoi, itos,
+             max_new: int = 96, bs: int = 32) -> List[str]:
+    """右侧补齐的批量贪心解码.
+
+    坑：训练时是**右侧**补 PAD（答案在前、PAD 在尾），推理如果左补，位置
+    编码整体错位，模型会一直吐 PAD（表现为"输出一串空格"）。所以这里保持
+    右侧补齐，并且每步按各自的真实长度取最后一个真 token 的 logits。
+    """
     model.eval()
     out: List[str] = []
     for i in range(0, len(prompts), bs):
         chunk = prompts[i:i + bs]
-        ids = [[stoi[BOS]] + [stoi[c] for c in f"Q: {p}\nA: "] for p in chunk]
-        T = max(len(x) for x in ids)
-        cur = torch.tensor([[stoi[PAD]] * (T - len(x)) + x for x in ids],
-                           dtype=torch.long)          # 左侧补齐，末尾永远是真 token
-        lens = [len(x) for x in ids]
+        seqs = [[stoi[BOS]] + [stoi[c] for c in f"[{lang}] Q: {p}\nA: "]
+                for lang, p in chunk]
+        lens = [len(s) for s in seqs]
         done = [False] * len(chunk)
         texts = [""] * len(chunk)
         for _ in range(max_new):
-            logits = model(cur)[:, -1]
-            nxt = logits.argmax(-1)
+            T = max(lens)
+            cur = torch.tensor([s + [stoi[PAD]] * (T - len(s)) for s in seqs],
+                               dtype=torch.long)
+            logits = model(cur)
+            nxt = logits[torch.arange(len(seqs)), torch.tensor(lens) - 1].argmax(-1)
             for b, t in enumerate(nxt.tolist()):
                 if done[b]:
                     continue
                 ch = itos[t]
+                seqs[b].append(t)
+                lens[b] += 1
                 if ch == "\n":
                     done[b] = True
                     continue
                 texts[b] += ch
-            if all(done):
+            if all(done) or max(lens) >= model.max_len:
                 break
-            cur = torch.cat([cur, nxt[:, None]], dim=1)
-            if cur.shape[1] > model.max_len:
-                cur = cur[:, -model.max_len:]
         out.extend(texts)
     return out
 
@@ -188,43 +210,66 @@ def generate(model, prompts: Sequence[str], stoi, itos, max_new: int = 64,
 
 def score(preds: Sequence[str], items: Sequence, train_answers: Dict[str, List[str]]
           ) -> Dict[str, object]:
+    """三层判据分别报，不合成一个好看的单分.
+
+    * ``core``：系列名 + 架构名（"我是谁、我是什么"）——身份的最小充分条件；
+    * ``full``：公司 + 系列 + 架构 + 规模 + 上下文（完整自述）；
+    * ``verbatim``：与训练答案的 8-gram 覆盖率——高就说明在背，不是在答。
+    """
     per: Dict[str, Dict[str, float]] = {}
     for text, it in zip(preds, items):
         lang = it.lang
+        pack = LANGS[lang]
+        low = text.lower()
+        hit = {key: any(k.lower() in low for k in pack.keys[key])
+               for key in ("series", "arch", "company", "params", "ctx")}
+        core = hit["series"] and hit["arch"]
+        anchor = hit["series"] or hit["arch"]          # 至少说出"我是谁"或"我是什么"
+        full = core and all(any(k.lower() in low for k in pack.keys[key])
+                            for key in ("company", "params", "ctx"))
         c = check_answer(text, lang, train_answers.get(lang, []),
-                         verbatim_limit=0.60)
-        ref = set(it.answer)
-        got = set(text)
+                         verbatim_limit=1.1, require=("series", "arch"))
+        ref, got = set(it.answer), set(text)
         f1 = 2 * len(ref & got) / max(1, len(ref) + len(got))
-        row = per.setdefault(lang, {"n": 0, "ok": 0, "f1": 0.0, "vb": 0.0})
+        row = per.setdefault(lang, {"n": 0, "core": 0, "anchor": 0, "full": 0,
+                                    "f1": 0.0, "vb": 0.0})
         row["n"] += 1
-        row["ok"] += int(c.ok)
+        row["core"] += int(core)
+        row["anchor"] = row.get("anchor", 0) + int(anchor)
+        row["full"] += int(full)
         row["f1"] += f1
         row["vb"] = max(row["vb"], c.verbatim)
+        if c.impersonation:
+            row.setdefault("imp", 0)
+            row["imp"] += 1
     for v in per.values():
-        v["rate"] = round(v["ok"] / max(1, v["n"]), 3)
+        v["core_rate"] = round(v["core"] / max(1, v["n"]), 3)
+        v["anchor_rate"] = round(v["anchor"] / max(1, v["n"]), 3)
+        v["full_rate"] = round(v["full"] / max(1, v["n"]), 3)
         v["f1"] = round(v["f1"] / max(1, v["n"]), 3)
-    rates = [v["rate"] for v in per.values()]
+        v["vb"] = round(v["vb"], 3)
+    n = sum(v["n"] for v in per.values())
     return {"per_lang": per,
-            "overall_rate": round(sum(v["ok"] for v in per.values())
-                                  / max(1, sum(v["n"] for v in per.values())), 3),
-            "mean_lang_rate": round(sum(rates) / max(1, len(rates)), 3),
-            "min_lang_rate": round(min(rates) if rates else 0.0, 3)}
+            "core_rate": round(sum(v["core"] for v in per.values()) / max(1, n), 3),
+            "anchor_rate": round(sum(v["anchor"] for v in per.values()) / max(1, n), 3),
+            "full_rate": round(sum(v["full"] for v in per.values()) / max(1, n), 3),
+            "mean_f1": round(sum(v["f1"] * v["n"] for v in per.values()) / max(1, n), 3),
+            "verbatim_max": round(max((v["vb"] for v in per.values()), default=0.0), 3)}
 
 
 def run(langs_train: Sequence[str], langs_eval: Sequence[str], tag: str,
-        epochs: int = 30, max_len: int = 224, seed: int = 0) -> Dict[str, object]:
+        epochs: int = 40, max_len: int = 224, seed: int = 0) -> Dict[str, object]:
     train_items = [it for l in langs_train for it in build_items(l, seed)
                    if it.split == "train"]
     eval_items = [it for l in langs_eval for it in build_items(l, seed)
                   if it.split == "eval"]
     stoi, itos = build_vocab(train_items + eval_items)
-    model = TinySGCLM(len(stoi), dim=96, layers=2, max_len=max_len)
+    model = TinySGCLM(len(stoi), dim=128, layers=3, max_len=max_len, num_bases=16)
     train_answers: Dict[str, List[str]] = {}
     for it in train_items:
         train_answers.setdefault(it.lang, []).append(it.answer)
 
-    prompts = [it.prompt for it in eval_items]
+    prompts = [(it.lang, it.prompt) for it in eval_items]
     # 对照：未训练
     base_preds = generate(model, prompts, stoi, itos)
     base = score(base_preds, eval_items, train_answers)
@@ -238,36 +283,51 @@ def run(langs_train: Sequence[str], langs_eval: Sequence[str], tag: str,
             "epochs": epochs, "train_seconds": round(train_s, 1),
             "final_loss": round(hist[-1], 4) if hist else None,
             "untrained": base, "trained": trained,
+            "predictions": [{"id": it.id, "lang": it.lang, "q": it.prompt,
+                             "gold": it.answer, "pred": p}
+                            for it, p in zip(eval_items, preds)],
             "samples": [{"lang": it.lang, "q": it.prompt, "gold": it.answer,
-                         "pred": p} for it, p in list(zip(eval_items, preds))[:6]]}
+                         "pred": p} for it, p in list(zip(eval_items, preds))[:4]]}
 
 
-def main() -> None:
+def main(parts: Sequence[str] = ("A", "B")) -> None:
+    """分片跑：一次只跑 A 或 B，避免单次进程跑太久被环境掐掉.
+
+    用法：``python3 -m simplcore.identity.tiny_proof A``（结果合并进同一个 json）。
+    """
     os.makedirs("data/identity", exist_ok=True)
+    path = "data/identity/tiny_proof.json"
+    prev = {}
+    if os.path.exists(path):
+        try:
+            prev = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            prev = {}
     all_langs = [l for l in ("zh", "en", "ja", "ko", "es", "fr", "de", "ru", "ar",
                             "pt", "vi", "id")]
     seen = [l for l in all_langs if l not in HOLDOUT_LANGS]
-    out = {"config": {"dim": 96, "layers": 2, "arch": "SGC zero-attention",
-                      "holdout_langs": list(HOLDOUT_LANGS)}}
-    a = run(all_langs, all_langs, "A_all12_heldout_templates")
-    out["A"] = a
-    b = run(seen, list(HOLDOUT_LANGS), "B_crosslingual_unseen_langs")
-    out["B"] = b
-    path = "data/identity/tiny_proof.json"
+    out = dict(prev)
+    out["config"] = {"dim": 128, "layers": 3, "arch": "SGC zero-attention",
+                     "holdout_langs": list(HOLDOUT_LANGS)}
+    if "A" in parts:
+        out["A"] = run(all_langs, all_langs, "A_all12_heldout_templates")
+    if "B" in parts:
+        out["B"] = run(seen, list(HOLDOUT_LANGS), "B_crosslingual_unseen_langs")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
     for key, label in (("A", "A 全 12 语言训练 / 留出句式"),
                        ("B", "B 9 语言训练 / 3 语言未见")):
+        if key not in out:
+            continue
         r = out[key]
         print(f"\n== {label} ==  params={r['params']:,} "
               f"train={r['train_items']} eval={r['eval_items']} "
               f"loss={r['final_loss']} {r['train_seconds']}s")
-        print(f"   untrained : overall={r['untrained']['overall_rate']} "
-              f"mean_lang={r['untrained']['mean_lang_rate']}")
-        print(f"   trained   : overall={r['trained']['overall_rate']} "
-              f"mean_lang={r['trained']['mean_lang_rate']} "
-              f"min_lang={r['trained']['min_lang_rate']}")
+        for tag, key in (("untrained", "untrained"), ("trained  ", "trained")):
+            v = r[key]
+            print(f"   {tag}: anchor={v['anchor_rate']} core={v['core_rate']} full={v['full_rate']} "
+                  f"f1={v['mean_f1']} verbatim_max={v['verbatim_max']}")
     print("\nsamples (A):")
     for s in out["A"]["samples"][:4]:
         print(f"  [{s['lang']}] Q={s['q']}\n    pred={s['pred']!r}")
@@ -275,4 +335,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(tuple(sys.argv[1:]) or ("A", "B"))

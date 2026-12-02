@@ -95,3 +95,38 @@ def test_consistency_pairs_link_different_templates():
     assert pairs
     for a, b in pairs:
         assert a.lang == b.lang and a.template != b.template
+
+
+def test_label_alignment_starts_exactly_at_first_answer_char():
+    """回归：标签掩码曾多掩一位，导致模型只学"抄答案"、解码出一串空格."""
+    from simplcore.identity.tiny_proof import (BOS, build_items as bi, build_vocab,
+                                               encode, prompt_of)
+    items = [i for i in bi("zh") if i.split == "train"]
+    stoi, _ = build_vocab(items)
+    it = items[0]
+    ids, lab = encode(it, stoi, max_len=256)
+    prompt = prompt_of(it)
+    pos = len(prompt)                      # prompt 最后一个字符在 ids 中的位置
+    assert ids[pos] == stoi[prompt[-1]]
+    assert lab[pos] == stoi[it.messages[1]["content"][0]], (lab[pos], pos)
+    assert all(v == -100 for v in lab[:pos])
+
+
+def test_sft_scope_costs_are_monotone_and_guard_is_hard():
+    from simplcore.identity.recipe import scope_guard, sft_cost
+    lo = sft_cost(8.489e9, scope="lora", with_embed=False)
+    mid = sft_cost(8.489e9, scope="lora")
+    hi = sft_cost(8.489e9, scope="full")
+    assert lo.trainable < mid.trainable < hi.trainable
+    assert lo.optimizer_GB < 1.0                 # 无嵌入的 LoRA 必须便宜到能上小卡
+    assert scope_guard("lora") == []
+    assert scope_guard("lora", touch_vision=True)      # 动视觉塔必须报错
+    assert scope_guard("lora", touch_text_mixer=True)  # 换掉 SGC 主干必须报错
+
+
+def test_consistency_kl_is_zero_only_for_identical_distributions():
+    import torch
+    from simplcore.identity.recipe import consistency_kl
+    a = torch.randn(2, 4, 13)
+    assert float(consistency_kl(a, a)) < 1e-6
+    assert float(consistency_kl(a, torch.randn(2, 4, 13))) > 0.5

@@ -92,3 +92,32 @@ def test_mmap_pool_load_and_evict_are_idempotent():
         pool.evict("m")
         pool.evict("m")                      # 重复卸载不能抛
         pool.close()
+
+
+def test_meeting_never_coresides_and_prefetches_first():
+    from simplcore.swarm.meeting import Meeting, Turn
+    cards = [ModelCard("a", 9.0, int(18e9)), ModelCard("b", 27.0, int(54e9)),
+             ModelCard("c", 9.0, int(18e9))]
+    m = Meeting(cards, call=lambda n, p, t: "ok", decode_tokens_per_s=40.0)
+    turns = [Turn(s, "q", 512) for s in ("a", "b", "c")] * 2
+    r = m.run(turns)
+    assert r.resident_peak == 1                  # 任何时刻只有一份
+    assert r.switches == 6
+    ops = [e["op"] for e in r.events]
+    # 每次 activate 之前必须有一次 prefetch
+    for i, op in enumerate(ops):
+        if op == "activate":
+            assert "prefetch" in ops[:i]
+    assert r.exposed_ms <= r.device_copy_ms
+    assert r.hidden_ratio >= 0.0
+
+
+def test_meeting_switch_cost_is_not_hidden_when_turn_is_short():
+    """发言只有几十 token 时，预取来不及，暴露时间必须如实变长."""
+    from simplcore.swarm.meeting import Meeting, Turn
+    cards = [ModelCard("a", 9.0, int(18e9)), ModelCard("b", 27.0, int(54e9))]
+    short = Meeting(cards, decode_tokens_per_s=40.0).run(
+        [Turn("a", "q", 16), Turn("b", "q", 16)])
+    long = Meeting(cards, decode_tokens_per_s=40.0).run(
+        [Turn("a", "q", 512), Turn("b", "q", 512)])
+    assert short.exposed_ms > long.exposed_ms

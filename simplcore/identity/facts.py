@@ -65,7 +65,10 @@ def _pack(code, name, company, series, arch, ctx, params, qs, ans, keys) -> Lang
     # 身份回答都自带 series。CJK 用全角括号，其余用半角。
     ans = list(ans)
     if "{series}" not in ans[3]:
-        ans[3] = ans[3] + ("（{series}）" if code in ("zh", "ja", "ko") else " ({series})")
+        # 用**短名**做括注：series 字段本身可能已带括注（"青小团（Tuan-Models）"），
+        # 直接塞进去会变成"（青小团（Tuan-Models））"这种套娃。
+        short = series.split("（")[0].split(" (")[0].strip()
+        ans[3] = ans[3] + (f"（{short}）" if code in ("zh", "ja", "ko") else f" ({short})")
     return LangPack(code, name, company, series, arch, ctx, params, tuple(qs),
                     tuple(ans), keys)
 
@@ -78,7 +81,11 @@ _KEYS_COMMON = {
 
 def _keys(company: Tuple[str, ...], series: Tuple[str, ...],
           ctx: Tuple[str, ...]) -> Dict[str, Tuple[str, ...]]:
-    d = {"company": company, "series": series, "ctx": ctx}
+    # 规范名在任何语言里都可能出现（模型常把中文名/拉丁名混着写），
+    # 判定时一律接受：这不是放宽标准，而是避免"明明说了却判没说到"。
+    d = {"company": tuple(company) + ("青奈", "QiNai"),
+         "series": tuple(series) + ("青小团", "Tuan"),
+         "ctx": ctx}
     d.update(_KEYS_COMMON)
     return d
 

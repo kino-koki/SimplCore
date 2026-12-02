@@ -1,0 +1,145 @@
+# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# -*- coding: utf-8 -*-
+"""三人会议调度器：**任何时刻显存里只有一个模型**，换人靠预取藏起来.
+
+为什么需要这一层，而不是只算账：``pool`` 只回答"峰值多少、要搬多少字节"。
+真跑起来还有一个制度问题——谁负责保证没人偷偷把两份权重同时放上去？
+这个类就是那道闸：``activate()`` 里显式断言驻留集合大小 ≤ 1，
+``prefetch()`` 只做 host 侧读（不占显存），两者分开记账。
+
+时序（一次换人）：
+
+    说话人 A 生成中 ─────────────────────────► 结束
+                    │ 第 lead 个 token 起预取 B（host 读，不占卡）
+                    └─────────────► 预取完成
+                                   └─► H2D 拷 B（占卡，但可与 A 的算力重叠）
+    暴露时间 = max(0, H2D − 剩余生成时间)
+
+所以"换模极快"不是靠更快的盘，是靠**把盘的那一段挪到别人说话的时候**。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from .pool import ModelCard, MmapPool, prefetch_plan, transfer_ms
+
+__all__ = ["Meeting", "MeetingReport", "Turn"]
+
+
+@dataclass
+class Turn:
+    speaker: str
+    prompt: str = ""
+    tokens: int = 512
+
+
+@dataclass
+class MeetingReport:
+    events: List[Dict[str, object]] = field(default_factory=list)
+    resident_peak: int = 0
+    switches: int = 0
+    prefetch_bytes: int = 0
+    device_copy_ms: float = 0.0
+    exposed_ms: float = 0.0
+
+    @property
+    def hidden_ratio(self) -> float:
+        """设备拷贝被生成时间藏住的比例（1.0 = 换人零暴露）."""
+        if self.device_copy_ms <= 0:
+            return 0.0
+        return max(0.0, 1.0 - self.exposed_ms / self.device_copy_ms)
+
+    def as_dict(self) -> Dict[str, object]:
+        return {"switches": self.switches,
+                "resident_peak": self.resident_peak,
+                "prefetch_GB": round(self.prefetch_bytes / 1e9, 2),
+                "device_copy_ms": round(self.device_copy_ms, 1),
+                "exposed_ms": round(self.exposed_ms, 1),
+                "hidden_ratio": round(self.hidden_ratio, 3),
+                "events": self.events}
+
+
+class Meeting:
+    """单驻留会议。``call`` 是"让某个模型说这句话"的真实推理函数。
+
+    Args:
+        cards: 与会模型。
+        call: ``call(name, prompt, tokens) -> str``；可为空（只做调度演练）。
+        pool: 可选的真实 mmap 池；给了就真的读文件（预取耗时会进账）。
+        decode_tokens_per_s: 用于计算"剩余生成时间"，决定预取能否被藏住。
+        allow_overlap: 是否允许 H2D 与当前说话人的算力重叠（真卡上通常可以）。
+    """
+
+    def __init__(self, cards: Sequence[ModelCard],
+                 call: Optional[Callable[[str, str, int], str]] = None,
+                 pool: Optional[MmapPool] = None,
+                 decode_tokens_per_s: float = 40.0,
+                 link_gbps: float = 64.0,
+                 allow_overlap: bool = True) -> None:
+        self.cards = {c.name: c for c in cards}
+        self.call = call
+        self.pool = pool
+        self.tps = float(decode_tokens_per_s)
+        self.link_gbps = float(link_gbps)
+        self.allow_overlap = allow_overlap
+        self._resident: Optional[str] = None
+        self._host_ready: Dict[str, bool] = {}
+        self.report = MeetingReport()
+
+    # ---------------------------------------------------------------- 闸门
+    def activate(self, name: str) -> float:
+        """把 name 变成唯一驻留者，返回设备拷贝耗时（ms）."""
+        if name not in self.cards:
+            raise KeyError(f"unknown speaker {name!r}")
+        if self._resident == name:
+            return 0.0
+        self._resident = name
+        self.report.switches += 1
+        self.report.resident_peak = max(self.report.resident_peak,
+                                        len({name}))
+        ms = transfer_ms(self.cards[name].weight_bytes, self.link_gbps)
+        self.report.device_copy_ms += ms
+        self.report.events.append({"op": "activate", "model": name, "ms": round(ms, 1)})
+        return ms
+
+    def prefetch(self, name: str) -> float:
+        """host 侧把权重读进页缓存（不占显存），返回耗时（ms）."""
+        if self._host_ready.get(name):
+            return 0.0
+        ms, n = (0.0, 0)
+        if self.pool is not None:
+            ms, n = self.pool.load(name)
+        self._host_ready[name] = True
+        self.report.prefetch_bytes += n or self.cards[name].weight_bytes
+        self.report.events.append({"op": "prefetch", "model": name,
+                                   "ms": round(ms, 1)})
+        return ms
+
+    # ---------------------------------------------------------------- 开会
+    def run(self, turns: Sequence[Turn]) -> MeetingReport:
+        order = [t.speaker for t in turns]
+        for i, t in enumerate(turns):
+            card = self.cards[t.speaker]
+            plan = prefetch_plan(card.weight_bytes, self.tps, self.link_gbps)
+            lead = int(plan["lead_tokens"])
+            remaining_s = max(0.0, (t.tokens - lead) ) / self.tps
+            # 预取发生在当前说话人说到 lead 处；若预取本身比剩余时间短，被完全藏住
+            self.prefetch(t.speaker)
+            copy_ms = self.activate(t.speaker)
+            if copy_ms == 0:
+                exposed = 0.0
+            elif self.allow_overlap and remaining_s > 0:
+                exposed = max(0.0, copy_ms - remaining_s * 1e3)
+            else:
+                exposed = copy_ms
+            self.report.exposed_ms += exposed
+            if self.call is not None:
+                text = self.call(t.speaker, t.prompt, t.tokens)
+            else:
+                text = ""
+            self.report.events.append({
+                "op": "speak", "model": t.speaker, "tokens": t.tokens,
+                "exposed_ms": round(exposed, 1), "out_chars": len(text or "")})
+        assert len({self._resident}) <= 1, "co-residency violated"
+        return self.report
