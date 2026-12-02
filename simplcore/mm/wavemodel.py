@@ -157,6 +157,9 @@ class WaveUnifiedConfig:
     norm: str = "rmsnorm"
     eps: float = 1e-6
     mod_embed: bool = True
+    # flow=True 时给视觉塔加"时间步 + 文本条件"的 adaLN 调制与速度头，
+    # 让它能直接当 flow-matching 去噪器用（图/视频生成）。文本塔仍然 SGC。
+    flow: bool = False
 
 
 class _FFN(nn.Module):
@@ -167,8 +170,13 @@ class _FFN(nn.Module):
         self.up = nn.Linear(dim, hidden, bias=False)
         self.down = nn.Linear(hidden, dim, bias=False)
 
-    def forward(self, x) -> torch.Tensor:
+    def forward(self, x, mod=None) -> torch.Tensor:
         h = self.norm(x)
+        if mod is not None:                 # 先归一化再调制（adaLN 的口径）
+            shift, scale = mod
+            # mod 是 (B,D)，x 可能是 (B,*grid,D)：按网格维数展开再广播
+            shape = (shift.shape[0],) + (1,) * (x.dim() - 2) + (shift.shape[-1],)
+            h = h * (1.0 + scale.reshape(shape)) + shift.reshape(shape)
         return self.down(F.silu(self.gate(h)) * self.up(h))
 
 
@@ -211,9 +219,39 @@ class _VisBlock(nn.Module):
                                   residual=False)   # 残差由本块统一加，避免双残差
         self.ffn = ffn if ffn is not None else _FFN(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
         self.axes = axes
+        # flow 模式才建调制头：6 路 = (mixer shift/scale/gate) + (ffn shift/scale/gate)
+        self.mod = None
+        self.cond_coef = None
+        if cfg.flow:
+            self.mod = nn.Sequential(nn.SiLU(), nn.Linear(cfg.dim, 6 * cfg.dim))
+            nn.init.zeros_(self.mod[1].weight)
+            nn.init.zeros_(self.mod[1].bias)
+            # 条件 → 波基读出增量（M×D），零初始化；与 SGC 的 cmix 同口径
+            self.cond_coef = nn.Linear(cfg.dim, cfg.num_bases * cfg.dim)
+            nn.init.zeros_(self.cond_coef.weight)
+            nn.init.zeros_(self.cond_coef.bias)
 
-    def forward(self, x, grid):
-        return x + self.ffn(self.mix(x, grid=grid))
+    def forward(self, x, grid, cond=None):
+        mix_mod = ffn_mod = gate_mix = gate_ffn = None
+        if self.mod is not None and cond is not None:
+            p = self.mod(cond)
+            sh1, sc1, g1, sh2, sc2, g2 = p.chunk(6, dim=-1)
+            mix_mod, ffn_mod = (sh1, sc1), (sh2, sc2)
+            gate_mix, gate_ffn = (1.0 + g1).unsqueeze(1), (1.0 + g2).unsqueeze(1)
+        cd = None
+        if self.cond_coef is not None and cond is not None:
+            cd = self.cond_coef(cond).reshape(cond.shape[0], self.mix.bases.num_bases, -1)
+        h = self.mix(x, grid=grid, mod=mix_mod, coef_delta=cd)
+        if gate_mix is not None:
+            x = x + gate_mix.reshape(gate_mix.shape[0], *([1] * (x.dim() - 2)), -1) * h
+        else:
+            x = x + h
+        y = self.ffn(x, mod=ffn_mod)
+        if gate_ffn is not None:
+            x = x + gate_ffn.reshape(gate_ffn.shape[0], *([1] * (x.dim() - 2)), -1) * y
+        else:
+            x = x + y
+        return x
 
 
 class WaveUnifiedModel(nn.Module):
@@ -240,6 +278,11 @@ class WaveUnifiedModel(nn.Module):
                                           for _ in range(cfg.depth)])
         self.image_blocks = nn.ModuleList([_vis(2) for _ in range(cfg.depth)])
         self.video_blocks = nn.ModuleList([_vis(3) for _ in range(cfg.depth)])
+        if cfg.flow:
+            self.t_mlp = nn.Sequential(nn.Linear(cfg.dim, cfg.dim), nn.SiLU(),
+                                       nn.Linear(cfg.dim, cfg.dim))
+            self.text_cond = nn.Sequential(nn.Linear(cfg.dim, cfg.dim), nn.SiLU(),
+                                           nn.Linear(cfg.dim, cfg.dim))
         self.norm_out = make_norm(cfg.norm, cfg.dim, eps=cfg.eps)
         self.lm_head = nn.Linear(cfg.dim, cfg.vocab, bias=False)
         self.text_head = self.lm_head
@@ -283,6 +326,60 @@ class WaveUnifiedModel(nn.Module):
             return h, grid
         return self.video_patch.unpatchify(self.video_head(h), grid)
 
+    # -- 生成通路（flow=True 时） ---------------------------------------------
+    @staticmethod
+    def timestep_embedding(t: torch.Tensor, dim: int, max_period: float = 10000.0
+                           ) -> torch.Tensor:
+        """正弦时间步嵌入（DiT/H3 同款），t ∈ [0,1]。"""
+        half = dim // 2
+        freqs = torch.exp(-math.log(max_period) * torch.arange(half, device=t.device,
+                                                               dtype=torch.float32) / half)
+        args = t.float().reshape(-1, 1) * max_period * freqs.reshape(1, -1)
+        emb = torch.cat([torch.cos(args), torch.sin(args)], dim=-1)
+        if dim % 2:
+            emb = F.pad(emb, (0, 1))
+        return emb.to(t.dtype)
+
+    def _cond(self, t: torch.Tensor, text_ids: Optional[torch.Tensor]) -> torch.Tensor:
+        """条件 = 时间步嵌入 + 文本池化（文本塔是 SGC，不是注意力）.
+
+        ``text_ids=None`` 即 CFG 的 null 条件（全零），采样时用它算 uncond。
+        """
+        B = t.shape[0]
+        c = self.t_mlp(self.timestep_embedding(t, self.cfg.dim).to(self.t_mlp[0].weight.dtype))
+        if text_ids is not None:
+            with torch.set_grad_enabled(self.training):
+                h = self.forward_text(text_ids, return_hidden=True)   # 复用 SGC 文本塔
+            c = c + self.text_cond(h.float().mean(dim=1).to(c.dtype))
+        return c
+
+    def forward_flow_image(self, x_t: torch.Tensor, t: torch.Tensor,
+                           text_ids: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """预测速度场：输入 (B,C,H,W) 潜变量 + t∈[0,1] → 同形状速度。"""
+        if not self.cfg.flow:
+            raise RuntimeError("cfg.flow=False：该模型没有时间调制与速度头")
+        x, grid = self.image_patch(x_t)
+        if self.mod_emb is not None:
+            x = x + self.mod_emb[1]
+        cond = self._cond(t, text_ids)
+        for blk in self.image_blocks:
+            x = blk(x, grid, cond=cond)
+        h = self.norm_out(x)
+        return self.image_patch.unpatchify(self.image_head(h), grid)
+
+    def forward_flow_video(self, x_t: torch.Tensor, t: torch.Tensor,
+                           text_ids: Optional[torch.Tensor] = None) -> torch.Tensor:
+        if not self.cfg.flow:
+            raise RuntimeError("cfg.flow=False：该模型没有时间调制与速度头")
+        x, grid = self.video_patch(x_t)
+        if self.mod_emb is not None:
+            x = x + self.mod_emb[2]
+        cond = self._cond(t, text_ids)
+        for blk in self.video_blocks:
+            x = blk(x, grid, cond=cond)
+        h = self.norm_out(x)
+        return self.video_patch.unpatchify(self.video_head(h), grid)
+
     # -- 检查用 --------------------------------------------------------------
     def dispersion(self) -> List[Dict[str, object]]:
         """共享基的速度/频率/衰减（文本塔用它，图像视频塔也用它）。"""
@@ -304,7 +401,10 @@ def wave_param_breakdown(cfg: WaveUnifiedConfig) -> Dict[str, float]:
     ch, (pt, ph, pw) = cfg.video_channels, cfg.video_patch
     vid = D * (mix + ffn) + ch * pt * ph * pw * d + d * ch * pt * ph * pw
     vis_ffn = ffn if cfg.share_ffn else 2 * D * ffn
-    total = (text + img + vid) - 2 * D * ffn + vis_ffn
-    return {"total_m": total / 1e6, "text_m": text / 1e6,
+    mod = 0
+    if cfg.flow:                       # t_mlp + text_cond + 每块 6D 调制头
+        mod = 2 * d * d + 2 * d * d + 2 * D * 6 * d * d
+    total = (text + img + vid) - 2 * D * ffn + vis_ffn + mod
+    return {"total_m": total / 1e6, "mod_m": mod / 1e6, "text_m": text / 1e6,
             "image_m": img / 1e6, "video_m": vid / 1e6,
             "bases_params": cfg.num_bases * (4 + 1)}

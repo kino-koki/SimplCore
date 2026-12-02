@@ -1,6 +1,6 @@
 # SimplCore：从"换掉注意力"到"自己的架构"
 
-本轮（2026-12-02）在这一版代码里落下了三件事：**波场核（Wave Field Core）**作为视觉/生成侧的新底座、**TS2SC 对齐审计**（每个参数都必须有归属，不许 unknown）、**蜂群交棒编排（swarm relay）**作为多模型协作的制度层。64 条守护测试全绿（`python3 -m simplcore.mm.run_tests`），全部数字都是本机实算，失败的尝试也写进来了。
+本轮（2026-12-02）在这一版代码里落下了三件事：**波场核（Wave Field Core）**作为视觉/生成侧的新底座、**TS2SC 对齐审计**（每个参数都必须有归属，不许 unknown）、**蜂群交棒编排（swarm relay）**作为多模型协作的制度层。73 条守护测试全绿（`python3 -m simplcore.mm.run_tests`），全部数字都是本机实算，失败的尝试也写进来了。
 
 **边界先定死**：语言主干**仍然是 SGC（纯谱卷积）**，不换成波场核；波场核只用在图像/视频塔，并且必须做到**和 SGC 一样便宜**——参数同级、每 token FLOPs 同阶、实测时间同量级。这条边界不是保守，是产品要求：文本是高频主力，任何"更贵一点但更花哨"的替换都不划算。
 
@@ -59,12 +59,14 @@ H_m(\omega)=\frac{s_m(1-\rho_m)}{1-\rho_m e^{-i(\omega\cdot d_m+\phi_m)}} \quad\
 
 - `simplcore/mm/wave.py`（波场核：`SharedWaveBases` / `WaveFieldMixer` / `wave_transfer`）
 - `simplcore/mm/wavemodel.py`（`CausalWaveMixer1D` 因果行波核（消融用）、`WaveUnifiedModel`（文本默认 SGC）、参数账）
+- `simplcore/mm/flow_wave.py`（波场视觉塔的 flow-matching：损失/训练步/CFG/euler/heun）
 - `simplcore/mm/cost.py`（成本对账：参数量 / 每 token FLOPs / 同网格实测时间）
 - `simplcore/mm/decompose.py`（探针 → 核 → 抽头 + 行波分解，`traveling_fraction`）
 - `simplcore/mm/ts2sc_align.py`（对齐审计 + 教师核初始化波场核）
 - `simplcore/mm/demo_wave.py`（可复核数字：`python3 -m simplcore.mm.demo_wave`）
 - `simplcore/swarm/`（`contracts` / `blackboard` / `gates` / `pipeline`，11 条测试）
-- `tests/test_wave.py`（9 条）、`tests/test_wavemodel.py`（8 条）、`tests/test_ts2sc.py`（12 条）
+- `simplcore/mm/demo_flow.py`（toy 生成对账：`python3 -m simplcore.mm.demo_flow`）
+- `tests/test_wave.py`（9 条）、`tests/test_wavemodel.py`（8 条）、`tests/test_ts2sc.py`（12 条）、`tests/test_waveflow.py`（9 条）
 
 单层混合器参数对账（M=8 基）：
 
@@ -112,6 +114,26 @@ SGC 教师 → 波场核：cos=0.9997  rel_err=0.054  explained=0.998
 
 `WaveUnified` 小尺寸实建（dim 64 / depth 2 / 6 基）：**0.273M** 参数（估算 0.285M），CPU 单次前向 文本 2.6ms / 图像 2.9ms / 视频 3.3ms；三模态零注意力（纯度审计带真 `MultiheadAttention` 负控）。文本塔是 SGC，图像/视频是波场核，视觉两路共用一份波基与 FFN。
 
+### 3.4 生成通路：视觉塔要能当去噪器，才是"图/视频可用新架构"
+
+光有前向编码器不算能生成。`flow=True` 给视觉塔加了四件东西，全部零注意力：
+
+1. **时间步调制**：正弦嵌入 + MLP → 每块 6 路 adaLN（mixer/FFN 各 shift/scale/gate），零初始化（初始时条件无效，DiT 的标准做法）；
+2. **文本条件走 SGC 文本塔**：prompt → 同一份 SGC 编码 → 均值池化 → MLP，叠进时间条件。视觉塔不建 cross-attention，"以文生图"不靠注意力也能做；
+3. **条件进波基读出**（`coef_delta`）：时间/文本直接改每条基的复振幅，与 SGC 的 `cmix` 同口径——这是"架构对齐"，不是新增路径；
+4. **速度头复用 patch 反解**：`image_head`/`video_head` 输出与输入同形状的速度场，不新建解码头。
+
+采样侧给了 `euler`（线性路径 50 步基线）与 `heun`（二阶，预测-校正），CFG 用"文本置空"实现，省一半显存。
+
+**toy 对账（移动光点、flow-matching 速度回归、400 步、同深度）：**
+
+| 塔 | 参数 | 首步 loss | 末步 loss | ms/step |
+|---|---|---|---|---|
+| 波场视频塔（dim 80） | 0.682M | 1.804 | 0.005 | 63.7 |
+| SGC 视觉 DiT（hidden 64） | 0.544M | 2.272 | 0.002 | 201.7 |
+
+读法要诚实：**每步快 3.2×，"便宜"成立；但同参数量下 SGC 视觉塔拟合更快更低**，波场塔要到 400 步左右才追到 0.005 量级（250 步时是 0.0115，SGC 是 0.0023）。所以"和 SGC 一样好用"目前只在 toy 规模上"同量级"，不能当作画质结论。学到的运动：`|d|max=0.626`（上限 1.0），说明运动自由度确实被用上了，不是摆设。
+
 ## 四、蜂群：交棒制，不是群聊
 
 六个模型自由聊天必然发散：谁都能改、改完没人验、验不过继续聊。制度层只做四件事，全部由代码而不是约定保证：
@@ -157,6 +179,8 @@ Batch B 的前置条件是 **HCU0 修好**：H3 单卡 66GB，现在只有 HCU1 
 
 - 波场核是**新算子 + 新自由度**，不是"已经证明比注意力强"。目前只有结构性质（稳定性、因果、分辨率无关、可辨识）、成本对账和小尺寸形状验证，**没有大规模训练对比**。
 - 文本塔没有换：它的"更强"没有任何证据，本轮的证据只支持"视觉/生成侧用波场核在成本同级的前提下多一个运动自由度"。
+- 生成侧 toy 对比里，**SGC 视觉 DiT 的拟合更快更低**（0.002 vs 0.005，同 400 步）。波场塔的优势目前只在"每步 3.2× 更快"，质量未被证明；这也是"先理解侧、再生成侧"分批迁移的另一个理由。
+- `coef_delta` 每块多 `M·D²` 参数（8 基、dim 80 时约 +0.2M），它不是免费的：关掉它 250 步 loss 从 0.0115 退到 0.0214。
 - 频域辨识对"输出截断"算子无效，只能时域响应拟合；SGD 直接学 `d` 会退化，必须先扫描辨识。
 - 文本地平线 `K` 截断（默认 64，仅 `text_mixer="wave"` 消融时生效）→ 记忆有限；非整数速度落格会有相位涂抹。
 - 教师核迁移的 `rel_err` 里有一段是**相位误差**：分解出的抽头滞后是整数格，而教师的 `d` 是分数。seed=0 那次 cos 0.9997 / rel 0.054 很漂亮，但别把它读成"任意教师都能这么准"——换一个随机教师实测曾有 0.419，守护测试只锁 `cos≥0.99 且 rel≤0.22`。

@@ -136,8 +136,14 @@ def wave_transfer(bases: SharedWaveBases, coef: torch.Tensor,
     H_reso = (1.0 - rho_v) / (1.0 - rho_v * torch.exp(-1j * phase))
     H_basis = torch.where(tap > 0.5, H_tap, H_reso)
     n_axes = H_basis.dim() - 1                    # 网格维数（不含 M）
-    num = coef.to(torch.complex64).view(M, *([1] * n_axes), -1)
-    return (num * H_basis.unsqueeze(-1)).sum(dim=0)
+    if coef.dim() == 2:
+        num = coef.to(torch.complex64).view(M, *([1] * n_axes), -1)
+        return (num * H_basis.unsqueeze(-1)).sum(dim=0)
+    if coef.dim() == 3:      # 逐样本读出（条件增量 coef_delta 用这条）
+        B, M2, Dd = coef.shape
+        num = coef.to(torch.complex64).view(B, M2, *([1] * n_axes), -1)
+        return (num * H_basis.unsqueeze(0).unsqueeze(-1)).sum(dim=1)
+    raise ValueError(f"coef 必须是 (M,D) 或 (B,M,D)，收到 {tuple(coef.shape)}")
 
 
 class WaveFieldMixer(nn.Module):
@@ -195,7 +201,8 @@ class WaveFieldMixer(nn.Module):
         """
         return torch.softmax(self.amp_logits.to(dtype), dim=0)
 
-    def transfer(self, grid: Sequence[int], dtype=torch.float32) -> torch.Tensor:
+    def transfer(self, grid: Sequence[int], dtype=torch.float32,
+                 coef_delta: Optional[torch.Tensor] = None) -> torch.Tensor:
         """给定空间网格，返回 ``(grid..., dim)`` 复传递函数（供检查/测试）。"""
         omegas = []
         for i, n in enumerate(grid):
@@ -209,6 +216,10 @@ class WaveFieldMixer(nn.Module):
             s[ax] = w.numel()
             omega_grids.append(w.reshape(s))
         coef = self.amplitude(dtype).unsqueeze(1) * self.coef.to(dtype)   # (M,D)
+        if coef_delta is not None:
+            # 条件调制直接进"读出音量"（与 SGC 的 coef_delta/cmix 同口径）：
+            # 时间步/文本只改每条基的复振幅，不新增任何 token 混合路径。
+            coef = coef + coef_delta.to(dtype)
         return wave_transfer(self.bases, coef, omega_grids)
 
     def max_gain(self, grid: Sequence[int]) -> float:
@@ -227,7 +238,8 @@ class WaveFieldMixer(nn.Module):
         return F.conv1d(up, self.local_conv.weight, groups=self.dim).transpose(1, 2)
 
     def forward(self, x: torch.Tensor, grid: Optional[Sequence[int]] = None,
-                mod: Optional[Tuple[torch.Tensor, torch.Tensor]] = None) -> torch.Tensor:
+                mod: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+                coef_delta: Optional[torch.Tensor] = None) -> torch.Tensor:
         """x: ``(B, *grid, D)``；``grid`` 为空间维（1D 文本传 ``(L,)``）。"""
         residual = x
         D = x.shape[-1]
@@ -252,7 +264,8 @@ class WaveFieldMixer(nn.Module):
             dim_ax = ax + 1
             spec = (torch.fft.rfft(spec, dim=dim_ax) if ax == len(grid) - 1
                     else torch.fft.fft(spec, dim=dim_ax))
-        H = self.transfer(grid, dtype=torch.float32).to(torch.complex64)
+        H = self.transfer(grid, dtype=torch.float32,
+                          coef_delta=coef_delta).to(torch.complex64)
         # spec: (B, grid[:-1], grid[-1]/2+1, D) —— 与 H 的网格形状对齐
         y = torch.fft.irfft(spec * H, n=grid[-1], dim=len(grid))
         # 中途做过 fft 的轴需要逆变换回实数域
