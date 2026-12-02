@@ -87,3 +87,4 @@ corpus/
 # 第三方项目（有自己的版权与许可证，随 PyPI/上游获取）
 third_party/OpenMythos/
 .archive/third_party_docs/
+data/hotswitch/

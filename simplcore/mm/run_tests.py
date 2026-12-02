@@ -26,7 +26,8 @@ _FILES = [("mm", _HERE / "tests" / "test_mm.py"),
           ("arch_ext", _HERE / "tests" / "test_arch_ext.py"),
           ("identity", _HERE.parent / "identity" / "tests" / "test_identity.py"),
           ("pool", _HERE.parent / "swarm" / "tests" / "test_pool.py"),
-          ("router_eval", _HERE.parent / "moa" / "tests" / "test_router_eval.py")]
+          ("router_eval", _HERE.parent / "moa" / "tests" / "test_router_eval.py"),
+          ("hotswitch", _HERE.parent / "swarm" / "tests" / "test_hotswitch.py")]
 
 
 def main() -> int:

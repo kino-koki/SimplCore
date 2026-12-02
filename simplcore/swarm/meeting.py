@@ -88,7 +88,9 @@ class Meeting:
                  decode_tokens_per_s: float = 40.0,
                  link_gbps: float = 64.0,
                  host_GBps: float = 8.0,
-                 allow_overlap: bool = True) -> None:
+                 allow_overlap: bool = True,
+                 adapter_bytes: int = 0,
+                 state_bytes: int = 0) -> None:
         self.cards = {c.name: c for c in cards}
         self.call = call
         self.pool = pool
@@ -98,6 +100,10 @@ class Meeting:
         # 装不下时是磁盘带宽。两者差一个数量级，必须由调用方显式给，不能默认。
         self.host_GBps = float(host_GBps)
         self.allow_overlap = allow_overlap
+        # 适配器模式：三个专家共享一份常驻主干，换人只搬 (适配器 + 会话状态)。
+        # adapter_bytes=0 表示退回"整模型换人"的老路径。
+        self.adapter_bytes = int(adapter_bytes)
+        self.state_bytes = int(state_bytes)
         self._resident: Optional[str] = None
         self._host_ready: Dict[str, bool] = {}
         self.report = MeetingReport()
@@ -113,10 +119,16 @@ class Meeting:
         self.report.switches += 1
         self.report.resident_peak = max(self.report.resident_peak,
                                         len({name}))
-        ms = transfer_ms(self.cards[name].weight_bytes, self.link_gbps)
+        ms = transfer_ms(self.switch_bytes(name), self.link_gbps)
         self.report.device_copy_ms += ms
         self.report.events.append({"op": "activate", "model": name, "ms": round(ms, 1)})
         return ms
+
+    def switch_bytes(self, name: str) -> int:
+        """这次换人真正要过的字节数."""
+        if self.adapter_bytes:
+            return self.adapter_bytes + self.state_bytes
+        return self.cards[name].weight_bytes
 
     def prefetch(self, name: str) -> float:
         """host 侧把权重读进页缓存（不占显存），返回耗时（ms）."""
@@ -134,9 +146,20 @@ class Meeting:
     # ---------------------------------------------------------------- 开会
     def requirements(self) -> Dict[str, object]:
         """这个会开得起来的前提：host 能同时装下所有模型的权重（页缓存）."""
+        if self.adapter_bytes:
+            # 适配器模式：主干常驻显存不再换；host 只需要放几份适配器（几十 MB）。
+            vram = (max(c.weight_bytes for c in self.cards.values()) + self.state_bytes) / 1e9
+            host = self.adapter_bytes * len(self.cards) / 1e9
+            ram = _ram_gb()
+            return {"switch_mode": "adapter",
+                    "vram_GB": round(vram, 2), "host_adapter_GB": round(host, 3),
+                    "host_ram_GB": round(ram, 1),
+                    "page_cache_feasible": host <= ram * 0.9,
+                    "note": "换人不碰权重：主干常驻，host 只装适配器+状态"}
         need = sum(c.weight_bytes for c in self.cards.values()) / 1e9
         ram = _ram_gb()
         return {"models_GB": round(need, 2), "host_ram_GB": round(ram, 1),
+                "switch_mode": "full-weight",
                 "page_cache_feasible": need <= ram * 0.9,
                 "note": ("host_ram 不足时预取只能走磁盘，暴露时间会从毫秒级变成百秒级"
                          if need > ram * 0.9 else "weights fit in page cache")}
@@ -145,8 +168,9 @@ class Meeting:
         for i, t in enumerate(turns):
             card = self.cards[t.speaker]
             gen_s = max(1e-6, t.tokens / self.tps)
-            host_s = card.weight_bytes / 1e9 / max(1e-6, self.host_GBps)
-            copy_ms = transfer_ms(card.weight_bytes, self.link_gbps)
+            sw = self.switch_bytes(t.speaker)
+            host_s = sw / 1e9 / max(1e-6, self.host_GBps)
+            copy_ms = transfer_ms(sw, self.link_gbps)
             # 预取必须在本轮生成期间完成，否则就是暴露
             self.prefetch(t.speaker)
             dev_ms = self.activate(t.speaker)
