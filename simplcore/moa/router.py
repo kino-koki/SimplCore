@@ -106,6 +106,11 @@ class RoutingPolicy:
         candidates: List[ExpertSpec] = []
         uncomfortable: List[ExpertSpec] = []
         for spec in registry.all():
+            # 路由前端是"决定找谁"的那一层，不是被找的人：它永远不进候选池。
+            # 否则它的低延迟/低成本会把它自己选成答案（实测：48 条里 10 条误派给它）。
+            if spec.role == "router":
+                reasons.append(f"skip {spec.name}: router is the dispatcher, not a candidate")
+                continue
             if token_estimate and token_estimate > spec.max_ctx:
                 reasons.append(f"skip {spec.name}: ctx {token_estimate} > {spec.max_ctx}")
                 continue

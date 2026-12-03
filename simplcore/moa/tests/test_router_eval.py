@@ -53,6 +53,10 @@ def test_calibration_trades_coverage_for_accuracy():
 
 
 def test_capability_audit_lists_undeclared_slots():
+    """能力分要跟着代码走：视觉塔接上 Loop 之后，它不该再被记"缺 video"。"""
     rows = {r["expert"]: r for r in audit_capabilities()}
-    assert "video" in rows["sensenova-loop-9b"]["missing"]
-    assert rows["wemm-video-9b"]["max_ctx"] > 0
+    loop = rows["sensenova-loop-9b"]
+    assert "video" not in loop["missing"], loop["missing"]
+    assert loop["max_ctx"] >= 262144
+    assert rows["overall-8b"]["max_ctx"] > 0
+    assert "qwen3.8-27b" not in rows

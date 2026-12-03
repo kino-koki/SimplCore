@@ -22,7 +22,9 @@ from .router import RoutingPolicy, extract_needs
 __all__ = ["Case", "EVAL_SET", "EvalReport", "evaluate", "calibration_curve",
            "veto_report"]
 
-LOOP, QWEN, WEMM = "sensenova-loop-9b", "qwen3.8-27b", "wemm-video-9b"
+# 变量名保留（QWEN/WEMM）以便与历史用例逐行对照，指向的模型已换成新队：
+# 快速 Agent = DaisyRose-27B；视觉并入 Loop（不再有独立视觉专家）。
+LOOP, QWEN, WEMM = "sensenova-loop-9b", "daisyrose-27b", "sensenova-loop-9b"
 
 
 @dataclass(frozen=True)
@@ -85,7 +87,7 @@ EVAL_SET: Tuple[Case, ...] = (
     _c("这个 SQL 查询为什么慢", QWEN, alt=(LOOP,)),
     _c("review 一下这段代码的风格问题", QWEN),
     _c("实现一个简单的 LRU 缓存", QWEN),
-    # —— 视觉 / 视频，gold = WeMM-Video-9B（只有它有 multimodal）
+    # —— 视觉 / 视频，gold = Loop-9B（视觉塔已接在它身上，原生看）
     _c("这张图里有什么？描述一下场景", WEMM, has_image=True),
     _c("这个截图里的报错是什么意思", WEMM, has_image=True),
     _c("对比这两张图的差异", WEMM, has_image=True),

@@ -66,11 +66,14 @@ PY
 )
   fi
   log "measured tok/s = $TOK_PER_S"
-  if [ "$TOK_PER_S" -ge 395 ]; then EK=2; EP=2
-  elif [ "$TOK_PER_S" -ge 190 ]; then EK=1; EP=1
+  # 门槛按 BW1000（FP16 标称 480 / GEMM 实测 230 TFLOPS）重标：
+  #   100 TFLOPS ≈ 1970 tok/s；60 TFLOPS ≈ 1180；再低就是软件栈没跑对
+  if [ "$TOK_PER_S" -ge 3950 ]; then EK=3; EP=3
+  elif [ "$TOK_PER_S" -ge 1970 ]; then EK=2; EP=2
+  elif [ "$TOK_PER_S" -ge 1000 ]; then EK=1; EP=1
   else EK=1; EP=0; fi
   echo "{\"tok_per_s\": $TOK_PER_S, \"epochs_knowledge\": $EK, \"epochs_persona\": $EP}" > "$STATE/plan.json"
-  PYTHONPATH="$SIMPLECORE_SRC" python3 -m plan.plan_5h --tflops 10 \
+  PYTHONPATH="$SIMPLECORE_SRC" python3 -m plan.plan_5h \
      --epochs-knowledge "$EK" --epochs-persona "$EP" >> "$RUN/plan.log" 2>&1 || true
   done_mark plan
 fi
@@ -125,7 +128,8 @@ if ! is_done train; then
   else
     log "train: knowledge($EK epoch) + persona($EP epoch) 合成一份语料"
     python3 "$SIMPLECORE_SRC/plan/make_mixed_corpus.py" \
-      --k-copies "$EK" --p-copies "$EP" --out "$RUN/train.jsonl" \
+      --authority /root/qinai-knowledge-2026/corpus/authority/train.jsonl \
+      --a-copies 4 --k-copies "$EK" --p-copies "$EP" --out "$RUN/train.jsonl" \
       >> "$RUN/train.log" 2>&1 || log "warn: 语料合成失败"
     PYTHONPATH="$SIMPLECORE_SRC" python3 -m simplcore.identity.sft9b_gpu \
       --train --ckpt "$WEIGHTS/loop9b_sgc" \

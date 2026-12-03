@@ -76,24 +76,24 @@ ROSTER: List[Expert] = [
            weakness="细粒度 OCR 弱于专用文档模型",
            note="视频理解主选；30B 版作备选上行"),
 
-    # ---- 图像生成（必须有） ----
-    Expert("qwen-image", "Qwen-Image（20B MMDiT）", "image-generation", 20.0,
+    # ---- 图像生成（必须有）：SenseNova-U1.6（2026-12-03 按用户改） ----
+    Expert("sensenova-u1_6", "SenseNova-U1.6（8B MoT 统一理解+生成）", "image-generation", 17.53,
+           0, "converted", "Apache-2.0", "sgc",
+           strengths="同一个模型既能理解又能出图，自带图像自修正（首稿+原提示再审一轮）",
+           weakness="depth=40 / latent 16ch 是反解值，需真权重校准；出图速度未实测",
+           note="生图主选。它就是队里那台已换成谱卷积 MoT 的 U1.6（15.88B），不是新加一台"),
+    Expert("qwen-image", "Qwen-Image（20B MMDiT，备选）", "image-generation", 20.0,
            0, "planned", "Apache-2.0", "hf",
-           strengths="中文文字渲染最稳，做梗图/字卡/海报不用返工",
-           weakness="20B 出图慢，适合「要一次成」而不是批量试",
-           note="图片主选；便宜档用 Kandinsky 6.0（MIT，16 GB 可跑）"),
+           strengths="中文文字渲染稳，做字卡/海报不用返工",
+           weakness="20B 出图慢",
+           note="降为备选：U1.6 出图不满意或要长中文文案时换它"),
 
-    # ---- 视频生成（必须有）：Pika H3 Flex（2026-12-03 按用户指定换） ----
-    Expert("pika-h3-flex", "Pika H3 Flex", "video-generation", 0,
-           0, "planned", "商用/API（闭源）", "api",
-           strengths="图生/文生视频质量与运镜在商用档里靠前；Flex 档按需付费、不用养卡",
-           weakness="闭源：权重不可迁、无 O(1) 状态可算；离线可用性依赖对方服务",
-           note="视频生成主选；参数量未公开故填 0。生图不变，仍是 Qwen-Image"),
-    Expert("wan22-ti2v-5b", "Wan 2.2 TI2V-5B（本地备选）", "video-generation", 5.0,
+    # ---- 视频生成（必须有）：Wan 2.2 A14B（2026-12-03 二次改，Pika 撤下） ----
+    Expert("wan22-a14b", "Wan 2.2 A14B", "video-generation", 14.0,
            0, "planned", "Apache-2.0", "hf",
-           strengths="24 GB 单卡可跑；Pika 不可用时兜底",
-           weakness="无原生音频；长视频要分段接",
-           note="降为备选：只在离线/断网/成本敏感时用"),
+           strengths="14B 档，权重可自持、可离线、可上谱卷积；不再依赖第三方服务",
+           weakness="bf16 约 28 GB，单卡要 4-bit 或分片；长视频需分段",
+           note="视频生成主选。替代上一条指定的 Pika H3 Flex（闭源 API，已从队里撤下）"),
     Expert("ltx-25", "LTX-2.5", "video-generation", 0, 0, "planned", "open", "hf",
            strengths="原生音视频同出，4K/50fps，做「有人说话」的片段省一道配音",
            weakness="参数量未公开，显存需求待实测",
@@ -148,7 +148,10 @@ REPLACEMENTS = [
     {"drop": "旧路由前端", "keep_as_fallback": False, "use": "overall-8b",
      "why": "前端专家模型路由统一走 Overall-8B：8B 做路由够快，且与主干解耦，"
             "换专家不用动主干"},
-    {"drop": "wan22-ti2v-5b（主选）", "keep_as_fallback": True, "use": "pika-h3-flex",
-     "why": "视频生成改用 Pika H3 Flex（商用 API，质量/运镜更稳、不占卡）；"
-            "Wan 2.2 留作离线兜底。生图不变"},
+    {"drop": "pika-h3-flex", "keep_as_fallback": False, "use": "wan22-a14b",
+     "why": "视频生成改用 Wan 2.2 A14B：权重自持、可离线、可迁到谱卷积，"
+            "不再依赖闭源 API（Pika 当日指定、当日撤下）"},
+    {"drop": "qwen-image（主选）", "keep_as_fallback": True, "use": "sensenova-u1_6",
+     "why": "生图改用 SenseNova-U1.6：理解与生成同一台，自带图像自修正；"
+            "Qwen-Image 留作中文长文案的备选"},
 ]

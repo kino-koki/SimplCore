@@ -34,8 +34,9 @@ def test_replacements_are_recorded_and_applied():
     assert "daisyrose-27b" in keys
     # 前端路由统一走 Overall-8B；视频生成主选 Pika H3 Flex
     assert [e.key for e in ROSTER if e.modality == "router"] == ["overall-8b"]
-    assert by_modality("video-generation")[0].key == "pika-h3-flex"
-    assert by_modality("image-generation")[0].key == "qwen-image"      # 生图不变
+    assert by_modality("video-generation")[0].key == "wan22-a14b"      # 用户二次改
+    assert by_modality("image-generation")[0].key == "sensenova-u1_6"  # 生图改 U1.6
+    assert "pika-h3-flex" not in keys
 
 
 def test_resident_sum_matches_known_scale():

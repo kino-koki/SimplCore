@@ -7,7 +7,8 @@ import torch
 
 from simplcore.moa.arbiter import Arbiter, Constraints, similarity
 from simplcore.moa.orchestrator import MoA, StateStore
-from simplcore.moa.registry import ExpertResult, default_registry, resolve
+from simplcore.moa.registry import (ExpertRegistry, ExpertResult, ExpertSpec,
+                                    default_registry, resolve)
 from simplcore.moa.router import RoutingPolicy, extract_needs
 
 
@@ -26,7 +27,7 @@ def test_router_prefers_general_for_casual():
     pol = RoutingPolicy()
     needs = extract_needs("帮我写一段朋友圈文案，轻松一点")
     d = pol.route(needs, reg, 200)
-    assert d.primary.name == "qwen3.8-27b", d.describe()
+    assert d.primary.name == "daisyrose-27b", d.describe()
     assert d.mode == "single"
 
 
@@ -35,11 +36,21 @@ def test_router_respects_context_limit():
     pol = RoutingPolicy()
     d = pol.route(extract_needs("长文档总结"), reg, token_estimate=200000)
     assert d.primary.name == "sensenova-loop-9b"   # 只有它能吃 200k
-    assert any("qwen3.8-27b" in r and "ctx" in r for r in d.reasons)
+    assert any("daisyrose-27b" in r and "ctx" in r for r in d.reasons)
 
 
 def test_router_refuses_multimodal_when_nobody_declares_it():
-    reg = default_registry()
+    """没有任何专家声明 multimodal 时，图像请求必须被拒，而不是派给"瞎子".
+
+    Loop 在 2026-12-03 之后自带视觉，所以这里**故意**构造两个纯文本专家来测拒收。
+    """
+    reg = (ExpertRegistry()
+           .add(ExpertSpec(name="t-a", role="reasoning", params_b=9.0, max_ctx=131072,
+                           cost_per_1k=1.0, latency_ms=500, priority=0,
+                           capabilities={"reasoning": 0.9, "multimodal": 0.0}))
+           .add(ExpertSpec(name="t-b", role="general", params_b=27.0, max_ctx=131072,
+                           cost_per_1k=1.0, latency_ms=500, priority=1,
+                           capabilities={"zh": 0.9, "multimodal": 0.0})))
     d = RoutingPolicy().route(extract_needs("看这张图片里有什么", has_image=True), reg, 100)
     assert d.primary is None and d.mode == "single"
     assert any("multimodal" in r for r in d.reasons)
@@ -48,16 +59,16 @@ def test_router_refuses_multimodal_when_nobody_declares_it():
 def test_aliases_resolve():
     reg = default_registry()
     assert resolve("loop", reg).name == "sensenova-loop-9b"
-    assert resolve("Qwen3.8", reg).name == "qwen3.8-27b"
+    assert resolve("DaisyRose", reg).name == "daisyrose-27b"
 
 
 def test_state_store_is_isolated_per_expert():
     st = StateStore()
     a = st.get("s1", "sensenova-loop-9b")
-    b = st.get("s1", "qwen3.8-27b")
+    b = st.get("s1", "daisyrose-27b")
     assert id(a) != id(b)
     assert st.get("s1", "sensenova-loop-9b") is a
-    st.reset("s1", "qwen3.8-27b")
+    st.reset("s1", "daisyrose-27b")
     assert st.get("s1", "sensenova-loop-9b") is a
 
 
@@ -102,7 +113,7 @@ def test_end_to_end_draft_verify_and_determinism():
     r1 = mast.run(prompt, call, session="s")
     r2 = mast.run(prompt, call, session="s")
     assert r1.decision.ok and r2.decision.text == r1.decision.text
-    assert [c.expert for c in r1.calls] == ["sensenova-loop-9b", "qwen3.8-27b"]
+    assert [c.expert for c in r1.calls] == ["sensenova-loop-9b", "daisyrose-27b"]
     assert r1.route.mode == "draft_verify"
 
 
@@ -116,4 +127,4 @@ def test_failure_transfer():
 
     r = MoA(reg).run("请证明这个结论", bad_loop, session="s2")
     assert any("failed" in n for n in r.notes)
-    assert r.decision.ok and r.decision.chosen == "qwen3.8-27b"
+    assert r.decision.ok and r.decision.chosen == "daisyrose-27b"

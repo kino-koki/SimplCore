@@ -79,12 +79,16 @@ class ExpertRegistry:
 
 
 def default_registry() -> ExpertRegistry:
-    """默认两专家配置：复杂推理走 SenseNova-Loop，日常走 Qwen3.8-27B。
+    """默认三专家：Loop-9B（推理 + **原生看视频**）/ Overall-8B（路由前端）/ DaisyRose-27B（快速 Agent）。
 
     分值来源说明（不吹）：Loop-9B 的 "longctx / reasoning / tool" 分高，是因为
     它是 loop 56 次访问 + 超长上下文的结构；27B 的 "zh / general / writing"
-    分高，是参数量与训练数据面决定的。两者都**没有**多模态分 —— 视觉塔
-    尚未迁进 SGC 主干，这条必须显式写 0，否则路由会把图像请求派给看不见的专家。
+    分高，是参数量与训练数据面决定的。
+
+    2026-12-03 改动：视觉塔（SigLIP 规格的 SGC 塔，0.543B）已经接到 Loop 上
+    （``simplcore/mm/video_vlm.py``，图像 729 token / 视频 169 token 每帧，
+    纯度审计通过），所以 Loop 的 ``multimodal`` 不再写 0 ——**能力分必须跟着代码走**，
+    否则路由永远学不会把视频派给它。Overall-8B 与 DaisyRose-27B 仍然显式 0。
     """
     return (ExpertRegistry()
             .add(ExpertSpec(
@@ -92,41 +96,48 @@ def default_registry() -> ExpertRegistry:
                 max_ctx=262144, cost_per_1k=1.4, latency_ms=900, priority=0,
                 capabilities={"reasoning": 0.95, "longctx": 0.95, "math": 0.8,
                               "code": 0.7, "tool": 0.85, "zh": 0.7,
-                              "multimodal": 0.0}))
+                              "multimodal": 0.8, "video": 0.8, "vision": 0.8}))
             .add(ExpertSpec(
-                name="qwen3.8-27b", role="general", params_b=27.0,
-                max_ctx=131072, cost_per_1k=1.0, latency_ms=500, priority=1,
-                capabilities={"reasoning": 0.6, "longctx": 0.6, "math": 0.65,
-                              "code": 0.75, "tool": 0.5, "zh": 0.95,
+                name="overall-8b", role="router", params_b=8.0,
+                max_ctx=131072, cost_per_1k=0.3, latency_ms=120, priority=1,
+                capabilities={"routing": 1.0, "reasoning": 0.55, "longctx": 0.5,
+                              "tool": 0.7, "zh": 0.8, "multimodal": 0.0}))
+            .add(ExpertSpec(
+                name="daisyrose-27b", role="general", params_b=27.0,
+                max_ctx=131072, cost_per_1k=1.0, latency_ms=250, priority=2,
+                capabilities={"reasoning": 0.62, "longctx": 0.6, "math": 0.65,
+                              "code": 0.75, "tool": 0.55, "zh": 0.95,
                               "writing": 0.9, "multimodal": 0.0})))
 
 
 def swarm_registry() -> ExpertRegistry:
-    """三模型蜂群配置（Loop-9B 推理 / Qwen3.8-27B 通用 / WeMM-Video-9B 视觉）.
+    """蜂群配置：视觉不再单列一个专家，**就在 Loop 上**.
 
-    与 ``default_registry`` 的区别只有一条：多一个真正的视觉专家。视觉分
-    必须写实数——WeMM 是多模态理解模型，所以 ``multimodal=0.9``、``vision=0.9``；
-    另外两个仍然显式 0，否则路由会把图像请求派给"看不见"的模型。这是硬约束，
-    不是打分偏好（见 ``router_eval`` 的 veto 检查）。
+    2026-12-03 之前这里有一个 ``wemm-video-9b``：一个"能看"的模型和"能推理"的
+    模型分开，视频请求要跨模型接力。现在视觉塔接在 Loop 上，接力消失：
+    一次前向里就有 729 图 token / 169×帧 视频 token，后面直接是 262k 的 SGC 主干。
+    所以这里与 ``default_registry`` 相同，保留函数名以免调用方全改。
     """
-    return (default_registry()
-            .add(ExpertSpec(
-                name="wemm-video-9b", role="vision", params_b=9.0,
-                max_ctx=65536, cost_per_1k=1.2, latency_ms=700, priority=2,
-                capabilities={"multimodal": 0.9, "video": 0.9, "reasoning": 0.55,
-                              "longctx": 0.4, "zh": 0.6, "writing": 0.4})))
+    return default_registry()
 
 
 # 预置别名：用户口语里的 "Qwen3.8" / "loop" 都能解析
 ALIASES = {
-    "qwen3.8": "qwen3.8-27b",
-    "qwen3.8-27b": "qwen3.8-27b",
+    "qwen3.8": "daisyrose-27b",
+    "qwen3.8-27b": "daisyrose-27b",
+    "qwen3-32b": "daisyrose-27b",          # 已下线，旧名指向新快速 Agent
+    "daisyrose": "daisyrose-27b",
+    "daisyrose-27b": "daisyrose-27b",
+    "overall": "overall-8b",
+    "overall-8b": "overall-8b",
+    "路由": "overall-8b",
     "loop": "sensenova-loop-9b",
     "sensenova-loop": "sensenova-loop-9b",
     "青小团": "sensenova-loop-9b",
-    "wemm": "wemm-video-9b",
-    "wemm-video": "wemm-video-9b",
-    "视觉": "wemm-video-9b",
+    "wemm": "sensenova-loop-9b",           # 视觉专家已并入 Loop
+    "wemm-video": "sensenova-loop-9b",
+    "视觉": "sensenova-loop-9b",
+    "看视频": "sensenova-loop-9b",
 }
 
 

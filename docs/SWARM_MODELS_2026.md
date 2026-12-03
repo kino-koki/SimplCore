@@ -30,9 +30,10 @@
 | 路由前端 | **Overall-8B** | 8B | planned | 待核 | 前端专家模型路由专职；8B 够快，换专家不动主干 |
 | 快速 Agent | **DaisyRose-27B** | 27B | planned | 待核 | 按用户 2026-12-03 指定；**Qwen3-32B 已下线，不留 fallback** |
 | 视频理解 | **Qwen3-VL-8B** | 8B | planned | Apache-2.0 | 原生视频理解 + 时间定位；H3 的文本条件编码器同源 |
-| 图片生成 | **Qwen-Image**（20B MMDiT） | 20B | planned | Apache-2.0 | 中文文字渲染最稳，梗图/字卡不用返工 |
-| 视频生成 | **Pika H3 Flex** | 未公开 | planned | 商用 API | 按用户指定换；质量/运镜稳、不占卡，但闭源且依赖服务 |
-| 视频生成（备） | Wan 2.2 TI2V-5B | 5B | planned | Apache-2.0 | 断网/成本敏感时兜底，24 GB 单卡可跑 |
+| 图片生成 | **SenseNova-U1.6** | 15.88B（谱卷积 MoT） | **converted** | 随 SenseNova 家族 | 用户二次指定；已换成 SGC 波场核那台，和 Loop 同栈 |
+| 图片生成（备） | Qwen-Image 20B MMDiT | 20B | planned | Apache-2.0 | 中文文字/字卡兜底，不进关键路径 |
+| 视频生成 | **Wan 2.2 A14B** | 14B | planned（bf16 ≈28 GB） | Apache-2.0 | 用户二次指定；本地权重，不依赖任何 API |
+| 视频生成（备） | Wan 2.2 TI2V-5B | 5B | planned | Apache-2.0 | 单卡 24 GB 跑得动的最小档 |
 | 视频生成（备） | LTX-2.5 / Helios 14B | — / 14B | planned | open / Apache | 要同期声换 LTX，要分钟级长镜头换 Helios |
 | 全模态（生成） | MiniMax-H3 → 谱卷积 | 29.54B | converted | 见原模型 | 视频+音频同出；原版 66 GB，只在双卡开 |
 | 全模态（理解+生成） | SenseNova-U1.6 → 谱卷积 MoT | 15.88B | converted | Apache-2.0 | 统一理解与生成，自带图像自修正 |
@@ -43,7 +44,8 @@ image-generation / text-reasoning` 任一类，测试直接红。
 ## 三、2026-12-03 的三处改动（用户指定）
 
 1. **前端专家模型路由 → Overall-8B**：路由是"判断找谁"，不需要 27B 的容量；把路由与主干解耦，换专家不用动主干。
-2. **视频生成 → Pika H3 Flex**：生图不变（Qwen-Image）。Pika 是闭源 API，好处是不占卡、运镜稳；代价是离线不可用，所以 Wan 2.2 降为兜底而不是删掉。
+2. **视频生成 → Wan 2.2 A14B**：先用过 Pika H3 Flex（闭源 API），用户随即改为 Wan 2.2 A14B，**Pika 整条删除、不留 fallback**。代价是要自持 28 GB 权重、占卡；好处是离线可跑、许可干净（Apache-2.0）。
+2b. **图片生成 → SenseNova-U1.6**（用户二次指定，覆盖最早的"生图不变"）：U1.6 是队里那台已换谱卷积 MoT 的 15.88B（`converted`），与 Loop 同栈、同样零注意力；Qwen-Image 保留为备选，不再是要道。
 3. **快速 Agent → DaisyRose-27B，Qwen3-32B 下线**：32B 从队里移除（省 65.6 GB 驻留预算），也不再作 fallback——用户明确不要了。
 
 原始记录在 `REPLACEMENTS`，测试 `test_replacements_are_recorded_and_applied` 守着"说了换就必须真换"。
@@ -68,7 +70,8 @@ image-generation / text-reasoning` 任一类，测试直接红。
 
 ## 五、还没做的
 
-- 32B / Qwen3-VL-8B / Qwen-Image / Wan 2.2 的权重**都还没下载**，`planned` 就是 planned；
+- DaisyRose-27B / Overall-8B / Wan 2.2 A14B / Qwen-Image 的权重**都还没下载**，`planned` 就是 planned；Qwen3-32B 已从队里删除，不再需要其权重；
+- **任何模态的产物都不加水印**：见 `simplcore/safety/watermark_policy.py`（`POLICY` 六个键全 `none`，`enforce()` 清 `watermark/aigc_label/c2pa/synthid`，`assert_pipeline_clean()` 拒收带水印算子的链路）。合规标识属应用层，需要时再在出口加；
 - H3 与 U1.6 只有结构与转换工具，没有真权重、没有样片；
 - 蜂群路由表要按新队重训（旧表里只有两个专家）。
 
