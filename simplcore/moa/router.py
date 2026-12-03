@@ -31,7 +31,10 @@ _REASON = re.compile(r"为什么|推导|证明|步骤|多步|分析|规划|设�
                      r"step by step|chain of thought", re.I)
 _TOOL = re.compile(r"调用|工具|搜索一下|查一下|跑一下|执行|API", re.I)
 _WRITE = re.compile(r"写一篇|文案|润色|改写|邮件|标题|脚本|README", re.I)
-_MM = re.compile(r"图片|图像|视频|音频|帧|分辨率|图生|文生图")
+# "这张图里有什么" 这种口语不会说"图片"，只加"图片"会漏派给纯文本专家
+# （实测漏了：图 → daisyrose-27b）。这里把日常说法都收进来。
+_MM = re.compile(r"图片|图像|照片|截图|截屏|画面|这张图|那张图|这张照片|"
+                 r"视频|音频|帧|分辨率|图生|文生图|看一下这|看看这")
 
 
 def extract_needs(text: str, has_image: bool = False,
@@ -39,6 +42,15 @@ def extract_needs(text: str, has_image: bool = False,
                   ) -> Dict[str, float]:
     """请求 → 需求向量（0~1；不做归一化到总和为 1，缺项就是 0）。"""
     n = token_estimate if token_estimate is not None else max(1, len(text) // 2)
+    # "在 15 万字合同里找违约条款" 这种句子字数少、要处理的东西大：句子里的
+    # "N 万字/N 千字" 直接当长度信号，否则 longctx 恒 0，长文档会被派给 131k 的通用专家。
+    m = re.search(r"(\d+(?:\.\d+)?)\s*万\s*[字词]", text)
+    if m:
+        n = max(n, int(float(m.group(1)) * 10000 * 1.55))
+    else:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*千\s*[字词]", text)
+        if m:
+            n = max(n, int(float(m.group(1)) * 1000 * 1.55))
     # 长上下文需求按"舒适区以上"归一：32k 以内不额外收费（谁都能干），
     # 到 256k 记满。之前用 n/32768，导致 2 万 token 的普通总结也被加上
     # 0.6 的 longctx 分，白送推理模型，最后贵的那次用在了不需要的地方。
@@ -78,7 +90,9 @@ class RoutingPolicy:
     Args:
         cost_lambda: 成本惩罚系数（越大越省）。
         complexity_threshold: ``reasoning + math + 0.5*longctx`` 超过它就走复核。
-        gate_keys: 只当**门槛**、不参与加分的需求项。
+        gate_keys: 只当**门槛**、不参与加分的需求项。``longctx`` **不能**放进来：
+            它一进 gate，长上下文就只剩"过/不过"、不再加分，长文档会被更便宜的
+            131k 专家按成本选走（实测：15 万字合同派给 daisyrose）。
         gate_floor: 门槛下限；低于它直接出局（原因可打印）。
 
     ``gate_keys`` 修的是一个真实错派：``zh`` 是"会不会说中文"，不是"谁更会
@@ -90,7 +104,7 @@ class RoutingPolicy:
 
     def __init__(self, cost_lambda: float = 0.3,
                  complexity_threshold: float = 1.2,
-                 gate_keys: tuple = ("zh", "longctx"),
+                 gate_keys: tuple = ("zh",),
                  gate_floor: float = 0.5,
                  comfort_factor: float = 0.5) -> None:
         self.cost_lambda = float(cost_lambda)

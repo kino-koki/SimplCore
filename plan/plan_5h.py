@@ -29,7 +29,7 @@ ASSETS = {
     "loop9b_sgc": 18.8,       # 本机现有 11 分片 / 18.832 GB
     "daisyrose-27b": 54.0,    # 27B × 2 B
     "overall-8b": 16.0,
-    "qwen3-vl-8b": 16.0,      # 视频理解
+      # 视频理解
     "siglip-so400m": 0.4,     # 视觉塔（0.543B 实算，见 video_vlm.cost_report）
     "sensenova-u1_6": 31.8,   # 生图（15.88B 谱卷积版）；不在 5h 关键路径，训练后再拉
     "wan22-a14b": 28.0,       # 视频生成 14B；同上，训练后再拉
@@ -38,8 +38,9 @@ API_ONLY: List[str] = []      # 视频改回本地 Wan 2.2 A14B 后，没有纯 
 
 # 5 小时关键路径上必须有的一批：主干、视觉塔、快速 Agent、路由前端、视频理解。
 # 生图（qwen-image 40 GB）不在关键路径上——它这轮不改，可以后拉，别让它挤掉训练窗口。
-CRITICAL = ["loop9b_sgc", "siglip-so400m", "daisyrose-27b", "overall-8b",
-            "qwen3-vl-8b"]
+# 视觉不再单列专家：Loop 自带 SGC 视觉塔（结构已在本仓，权重只需要 SigLIP-so400m
+# 的 0.4 GB 做塔的对齐初始化），因此 qwen3-vl-8b 的 16 GB 从关键路径消失。
+CRITICAL = ["loop9b_sgc", "siglip-so400m", "daisyrose-27b", "overall-8b"]
 
 # 2026-12-03 实测（plan/make_mixed_corpus.py 输出的 tokens_est 按份拆开）：
 #   权威语料 196 行 = 4 份 × 6.2 万 = 24.8 万；知识 2943 行 172 万；人设 9500 行 65.2 万

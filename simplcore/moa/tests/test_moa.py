@@ -128,3 +128,22 @@ def test_failure_transfer():
     r = MoA(reg).run("请证明这个结论", bad_loop, session="s2")
     assert any("failed" in n for n in r.notes)
     assert r.decision.ok and r.decision.chosen == "daisyrose-27b"
+
+
+def test_colloquial_image_question_goes_to_loop():
+    """口语"这张图里有什么"不含"图片"二字，也必须派给带视觉的 Loop."""
+    from simplcore.moa.registry import swarm_registry
+    from simplcore.moa.router import RoutingPolicy, extract_needs
+    reg, pol = swarm_registry(), RoutingPolicy()
+    for q in ("这张图里有什么", "把这个截图里的表格抄出来", "看看这段视频第 2 帧"):
+        d = pol.route(extract_needs(q), reg)
+        assert d.primary is not None and d.primary.name == "sensenova-loop-9b", (q, d)
+
+
+def test_long_doc_signal_from_sentence_goes_to_longctx_expert():
+    """句子里说"15 万字"但字数很短，longctx 也要起来，否则长文档派给 131k 专家."""
+    from simplcore.moa.registry import swarm_registry
+    from simplcore.moa.router import RoutingPolicy, extract_needs
+    reg, pol = swarm_registry(), RoutingPolicy()
+    d = pol.route(extract_needs("在 15 万字合同里找违约条款"), reg)
+    assert d.primary.name == "sensenova-loop-9b", d

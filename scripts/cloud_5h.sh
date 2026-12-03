@@ -96,7 +96,9 @@ dl loop9b "$WEIGHTS/loop9b" "${HF_LOOP9B:-}" || MISSING="$MISSING loop9b"
 dl siglip "$WEIGHTS/siglip" "${HF_SIGLIP:-google/siglip-so400m-patch14-384}" || MISSING="$MISSING siglip"
 dl daisyrose "$WEIGHTS/daisyrose" "${HF_DAISYROSE:-}" || MISSING="$MISSING daisyrose"
 dl overall "$WEIGHTS/overall" "${HF_OVERALL:-}" || MISSING="$MISSING overall"
-dl qwen3vl "$WEIGHTS/qwen3vl" "${HF_QWEN3VL:-}" || MISSING="$MISSING qwen3vl"
+# 视觉不再单列专家：Qwen3-VL 已撤，视觉塔是仓里的代码，只要 SigLIP 做对齐初始化
+dl wan22 "$WEIGHTS/wan22-a14b" "${HF_WAN22:-}" || MISSING="$MISSING wan22-a14b"
+dl u16 "$WEIGHTS/sensenova-u1_6" "${HF_U16:-}" || MISSING="$MISSING sensenova-u1_6"
 
 # ---------------------------------------------------------------- 4. 迁移（分片、可恢复）
 if ! is_done migrate; then

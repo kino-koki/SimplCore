@@ -40,6 +40,10 @@ class Expert:
     weakness: str = ""
     resident_gb: Optional[float] = None
     note: str = ""
+    # 一台机器能干多个槽时用它：Loop 既跑 text-reasoning，也独占 video-understanding。
+    # 之前"视频理解"单列 Qwen3-VL，等于承认视觉在别人家；现在视觉塔长在 Loop 上，
+    # 这个槽就该由 Loop 自己申报，而不是留个空位。
+    also: tuple = ()
 
     def gb(self) -> float:
         if self.resident_gb is not None:
@@ -48,12 +52,16 @@ class Expert:
 
 
 ROSTER: List[Expert] = [
-    # ---- 推理主干：正在训的那个 ----
-    Expert("sensenova-loop-9b", "SenseNova-Loop-9B（SGC 版）", "text-reasoning", 9.41,
+    # ---- 推理主干 + 看视频：同一台（2026-12-03 按用户要求，视觉不再单列专家） ----
+    Expert("sensenova-loop-9b", "SenseNova-Loop-9B（SGC 版，原生看视频）", "text-reasoning", 9.41,
            262144, "measured", "Apache-2.0", "sgc",
-           strengths="长上下文 262k、O(1) 流式状态、身份可写权重",
-           weakness="中文日常口语偏弱（0.70），需要人格语料补",
-           note="本机 857 张量 / 33 视觉张量；每 token 训练 ≈0.42 s"),
+           strengths="长上下文 262k、O(1) 流式状态、身份可写权重；"
+                     "视觉塔（SigLIP-so400m 规格的 SGC 塔 0.543B）已接在同一前向里："
+                     "图像 729 token、视频 169 token/帧",
+           weakness="中文日常口语偏弱（0.70），需要人格语料补；视频理解能力随视觉塔一起上线后才算真",
+           note="本机 857 张量 / 33 视觉张量；每 token 训练 ≈0.42 s。"
+                "video-understanding 这个槽由它独占，队里不再有 Qwen3-VL",
+           also=("video-understanding",)),
 
     # ---- 路由前端：Overall-8B（2026-12-03 按用户指定换） ----
     Expert("overall-8b", "Overall-8B（前端专家模型路由）", "router", 8.0,
@@ -68,13 +76,6 @@ ROSTER: List[Expert] = [
            strengths="27B 量级做快速 Agent：日常问答、工具编排、低延迟出第一句",
            weakness="规格未公开（ctx/训练数据/许可都要开机后核实），bf16 约 54 GB",
            note="按用户要求替换 Qwen3-32B；Qwen3-32B 已从队里移除，不再作 fallback"),
-
-    # ---- 视频理解（必须有） ----
-    Expert("qwen3-vl-8b", "Qwen3-VL-8B", "video-understanding", 8.0,
-           262144, "planned", "Apache-2.0", "hf",
-           strengths="原生视频理解、时间定位、长视频分段；H3 的文本条件编码器同源",
-           weakness="细粒度 OCR 弱于专用文档模型",
-           note="视频理解主选；30B 版作备选上行"),
 
     # ---- 图像生成（必须有）：SenseNova-U1.6（2026-12-03 按用户改） ----
     Expert("sensenova-u1_6", "SenseNova-U1.6（8B MoT 统一理解+生成）", "image-generation", 17.53,
@@ -119,7 +120,7 @@ ROSTER: List[Expert] = [
 
 
 def by_modality(modality: str) -> List[Expert]:
-    return [e for e in ROSTER if e.modality == modality]
+    return [e for e in ROSTER if e.modality == modality or modality in e.also]
 
 
 def required_modalities() -> Dict[str, List[str]]:
