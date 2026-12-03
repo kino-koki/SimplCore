@@ -30,7 +30,9 @@ _FILES = [("mm", _HERE / "tests" / "test_mm.py"),
           ("router_eval", _HERE.parent / "moa" / "tests" / "test_router_eval.py"),
           ("hotswitch", _HERE.parent / "swarm" / "tests" / "test_hotswitch.py"),
           ("lora", _HERE.parent / "identity" / "tests" / "test_lora.py"),
-          ("watermark", _HERE.parent / "safety" / "tests" / "test_watermark_policy.py")]
+          ("watermark", _HERE.parent / "safety" / "tests" / "test_watermark_policy.py"),
+          ("self_correct", _HERE.parent / "pipeline" / "tests" / "test_self_correct.py"),
+          ("char_flow", _HERE.parent / "pipeline" / "tests" / "test_char_flow.py")]
 
 
 def main() -> int:

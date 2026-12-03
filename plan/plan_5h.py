@@ -31,6 +31,7 @@ ASSETS = {
     "overall-8b": 16.0,
       # 视频理解
     "siglip-so400m": 0.4,     # 视觉塔（0.543B 实算，见 video_vlm.cost_report）
+    "z-image-turbo": 12.0,     # 人物生成主选 6B；训练后再拉，不进 5h 关键路径
     "sensenova-u1_6": 31.8,   # 生图（15.88B 谱卷积版）；不在 5h 关键路径，训练后再拉
     "wan22-a14b": 28.0,       # 视频生成 14B；同上，训练后再拉
 }

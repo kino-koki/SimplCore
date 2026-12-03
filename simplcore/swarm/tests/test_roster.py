@@ -35,7 +35,9 @@ def test_replacements_are_recorded_and_applied():
     # 前端路由统一走 Overall-8B；视频生成主选 Pika H3 Flex
     assert [e.key for e in ROSTER if e.modality == "router"] == ["overall-8b"]
     assert by_modality("video-generation")[0].key == "wan22-a14b"      # 用户二次改
-    assert by_modality("image-generation")[0].key == "sensenova-u1_6"  # 生图改 U1.6
+    # 2026-12-03 二次指定：人物生成主选 Z-Image-Turbo，U1.6 退为第二台
+    assert by_modality("image-generation")[0].key == "z-image-turbo"
+    assert "sensenova-u1_6" in [e.key for e in by_modality("image-generation")]
     assert "pika-h3-flex" not in keys
 
 

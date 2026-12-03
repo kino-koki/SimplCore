@@ -30,7 +30,8 @@
 | 路由前端 | **Overall-8B** | 8B | planned | 待核 | 前端专家模型路由专职；8B 够快，换专家不动主干 |
 | 快速 Agent | **DaisyRose-27B** | 27B | planned | 待核 | 按用户 2026-12-03 指定；**Qwen3-32B 已下线，不留 fallback** |
 | 视频理解 | **SenseNova-Loop-9B（自带 SGC 视觉塔，0.543B）** | 9.41B（含塔） | converted（塔有测试） | Apache-2.0 | 图像 729 token / 视频 169 token 每帧，同一前向里出结果；原 Qwen3-VL-8B 已从队里删除，16 GB 权重也退出关键路径 |
-| 图片生成 | **SenseNova-U1.6** | 15.88B（谱卷积 MoT） | **converted** | 随 SenseNova 家族 | 用户二次指定；已换成 SGC 波场核那台，和 Loop 同栈 |
+| 人物生成 | **Z-Image-Turbo** | 6B（S³-DiT，8 NFE） | planned | Apache-2.0 | 用户 2026-12-03 指定融入 MoA；人物写实最划算，16GB 显存可跑，中英文字渲染准 |
+| 图片生成（第二台） | **SenseNova-U1.6** | 15.88B（谱卷积 MoT） | **converted** | 随 SenseNova 家族 | 复杂构图/需要图像自修正时用；自纠错已抽成模型无关的 SelfCorrector |
 | 图片生成（备） | Qwen-Image 20B MMDiT | 20B | planned | Apache-2.0 | 中文文字/字卡兜底，不进关键路径 |
 | 视频生成 | **Wan 2.2 A14B** | 14B | planned（bf16 ≈28 GB） | Apache-2.0 | 用户二次指定；本地权重，不依赖任何 API |
 | 视频生成（备） | Wan 2.2 TI2V-5B | 5B | planned | Apache-2.0 | 单卡 24 GB 跑得动的最小档 |

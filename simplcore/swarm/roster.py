@@ -77,12 +77,23 @@ ROSTER: List[Expert] = [
            weakness="规格未公开（ctx/训练数据/许可都要开机后核实），bf16 约 54 GB",
            note="按用户要求替换 Qwen3-32B；Qwen3-32B 已从队里移除，不再作 fallback"),
 
-    # ---- 图像生成（必须有）：SenseNova-U1.6（2026-12-03 按用户改） ----
-    Expert("sensenova-u1_6", "SenseNova-U1.6（8B MoT 统一理解+生成）", "image-generation", 17.53,
+    # ---- 人物生成主选：Z-Image-Turbo（2026-12-03 按用户指定融入 MoA） ----
+    Expert("z-image-turbo", "Z-Image-Turbo（6B S³-DiT，8 步蒸馏）", "image-generation", 6.0,
+           0, "planned", "Apache-2.0", "hf",
+           strengths="人物/写实向最强性价比：6B、8 NFE、H800 上亚秒级，16GB 显存可跑；"
+                     "中英双语文字渲染准（做海报字卡不返工）",
+           weakness="只做文生图，没有内置 inpainting；1024² 封顶",
+           note="人物生成主选。走流水线：改词 → 多投 4 张 → 打分选优 → 自纠错，"
+                "见 simplcore/pipeline/char_flow.py。权重 Tongyi-MAI/Z-Image-Turbo"),
+
+    # ---- 图像生成（备）：SenseNova-U1.6（2026-12-03 按用户改） ----
+    Expert("sensenova-u1_6", "SenseNova-U1.6（统一理解+生成，自带自纠错）", "image-generation", 17.53,
            0, "converted", "Apache-2.0", "sgc",
            strengths="同一个模型既能理解又能出图，自带图像自修正（首稿+原提示再审一轮）",
            weakness="depth=40 / latent 16ch 是反解值，需真权重校准；出图速度未实测",
-           note="生图主选。它就是队里那台已换成谱卷积 MoT 的 U1.6（15.88B），不是新加一台"),
+           note="生图第二台（人物以外的复杂构图/需要图像自修正时用）。它就是队里那台"
+                "已换成谱卷积 MoT 的 U1.6（15.88B），不是新加一台。它的自纠错能力已"
+                "抽成模型无关的 SelfCorrector，Z-Image/Wan 共用"),
     Expert("qwen-image", "Qwen-Image（20B MMDiT，备选）", "image-generation", 20.0,
            0, "planned", "Apache-2.0", "hf",
            strengths="中文文字渲染稳，做字卡/海报不用返工",
@@ -143,6 +154,9 @@ def total_resident_gb(keys: Optional[List[str]] = None) -> float:
 
 
 REPLACEMENTS = [
+    {"drop": "仅 Qwen-Image 出人物", "keep_as_fallback": True, "use": "z-image-turbo",
+     "why": "用户 2026-12-03：Z-Image-Turbo 融入 MoA 做人物生成。6B/8 步比 20B 便宜一个量级，"
+            "人物写实更稳；Qwen-Image 留作字卡/长中文文案备选"},
     {"drop": "qwen3-32b", "keep_as_fallback": False, "use": "daisyrose-27b",
      "why": "用户 2026-12-03 明确：快速 Agent 用 DaisyRose-27B，不要 Qwen3-32B。"
             "32B 不再留 fallback（省 65.6 GB 的驻留预算）"},
