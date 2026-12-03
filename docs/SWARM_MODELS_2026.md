@@ -27,10 +27,12 @@
 | 角色 | 模型 | 参数 | 状态 | 许可 | 为什么是它 |
 |---|---|---:|---|---|---|
 | 文本推理（主干） | SenseNova-Loop-9B → SGC | 9.41B | measured | Apache-2.0 | 262k 上下文 + O(1) 状态 + 身份可写权重，是唯一在本机真跑过的 |
-| 文本通用 | **Qwen3-32B**（替换 qwen3.8-27B） | 32.8B | planned | Apache-2.0 | 同参数量级更强，中文不掉；27B 留作 fallback |
+| 路由前端 | **Overall-8B** | 8B | planned | 待核 | 前端专家模型路由专职；8B 够快，换专家不动主干 |
+| 快速 Agent | **DaisyRose-27B** | 27B | planned | 待核 | 按用户 2026-12-03 指定；**Qwen3-32B 已下线，不留 fallback** |
 | 视频理解 | **Qwen3-VL-8B** | 8B | planned | Apache-2.0 | 原生视频理解 + 时间定位；H3 的文本条件编码器同源 |
 | 图片生成 | **Qwen-Image**（20B MMDiT） | 20B | planned | Apache-2.0 | 中文文字渲染最稳，梗图/字卡不用返工 |
-| 视频生成 | **Wan 2.2 TI2V-5B** | 5B | planned | Apache-2.0 | 24 GB 单卡可跑，便宜到能天天出片 |
+| 视频生成 | **Pika H3 Flex** | 未公开 | planned | 商用 API | 按用户指定换；质量/运镜稳、不占卡，但闭源且依赖服务 |
+| 视频生成（备） | Wan 2.2 TI2V-5B | 5B | planned | Apache-2.0 | 断网/成本敏感时兜底，24 GB 单卡可跑 |
 | 视频生成（备） | LTX-2.5 / Helios 14B | — / 14B | planned | open / Apache | 要同期声换 LTX，要分钟级长镜头换 Helios |
 | 全模态（生成） | MiniMax-H3 → 谱卷积 | 29.54B | converted | 见原模型 | 视频+音频同出；原版 66 GB，只在双卡开 |
 | 全模态（理解+生成） | SenseNova-U1.6 → 谱卷积 MoT | 15.88B | converted | Apache-2.0 | 统一理解与生成，自带图像自修正 |
@@ -38,7 +40,15 @@
 模态覆盖由 `check_coverage()` 硬检查：缺 `video-understanding / video-generation /
 image-generation / text-reasoning` 任一类，测试直接红。
 
-## 三、为什么把 27B 换成 32B
+## 三、2026-12-03 的三处改动（用户指定）
+
+1. **前端专家模型路由 → Overall-8B**：路由是"判断找谁"，不需要 27B 的容量；把路由与主干解耦，换专家不用动主干。
+2. **视频生成 → Pika H3 Flex**：生图不变（Qwen-Image）。Pika 是闭源 API，好处是不占卡、运镜稳；代价是离线不可用，所以 Wan 2.2 降为兜底而不是删掉。
+3. **快速 Agent → DaisyRose-27B，Qwen3-32B 下线**：32B 从队里移除（省 65.6 GB 驻留预算），也不再作 fallback——用户明确不要了。
+
+原始记录在 `REPLACEMENTS`，测试 `test_replacements_are_recorded_and_applied` 守着"说了换就必须真换"。
+
+## 三之二、为什么曾经考虑把 27B 换成 32B（已作废，留档）
 
 不是"数字大一点"，是三件具体的事：
 

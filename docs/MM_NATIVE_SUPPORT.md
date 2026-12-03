@@ -160,3 +160,19 @@ moa（10）：
 3. H3/U1.6 迁移：先跑 `convert_state_dict` 出映射覆盖率报告，再逐层 `fit_response`（记录每层 `rel_err_before/after`），最后小步 flow-matching 微调 + 单帧/短视频生成对照。
 4. 视觉塔：把 Loop-9B 那 0.92B ViT 用 `SGCVisionEncoder` 迁进来做逐层蒸馏（这一步做完，9B 才真正是 9.41B）。
 5. MoA：等两个专家都有可用权重后接真实后端，跑路由准确率与仲裁一致性的离线评测。
+
+## 九、SenseNova-Loop 原生看视频（2026-12-03 新增）
+
+参照 LLaVA-OneVision-2-8B-Instruct 的分工，把视觉塔接到 Loop-9B 上：`simplcore/mm/video_vlm.py`。
+
+| 项 | 取值 | 依据 |
+|---|---|---|
+| 视觉塔 | dim 1152 / 27 层 / ffn 4304 / patch 14 | SigLIP-so400m（OneVision 用的就是它） |
+| 图像 token | 384² → 27×27 = **729** | 与 OneVision 图预算一致 |
+| 视频 token | 每帧 2×2 池化 → 13×13 = **169**（8 帧 1352） | 视频要省 token，图要细 |
+| 帧间建模 | `TemporalSGCFusion` 2 层轴分解谱卷积，网格 (T,13,13) | 原版靠 LLM 因果注意力跨帧；我们换成纯谱卷积 |
+| 投影 | 2 层 MLP（GELU），1152→4096 | LLaVA 一贯做法 |
+| 实算参数 | **0.543B**；零注意力（`audit_purity` 通过） | `cost_report()` + 测试 |
+
+诚实边界：轴分解表达不了时空斜向依赖；时间融合在池化后进行，细粒度动作会损失；
+这台机器答"发生了什么/谁先动/大概几步"，不承诺读秒级细节。

@@ -18,6 +18,7 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 _FILES = [("mm", _HERE / "tests" / "test_mm.py"),
           ("moa", _HERE.parent / "moa" / "tests" / "test_moa.py"),
+          ("video_vlm", _HERE / "tests" / "test_video_vlm.py"),
           ("wave", _HERE / "tests" / "test_wave.py"),
           ("wavemodel", _HERE / "tests" / "test_wavemodel.py"),
           ("swarm", _HERE.parent / "swarm" / "tests" / "test_swarm.py"),

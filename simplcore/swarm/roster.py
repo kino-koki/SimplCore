@@ -22,7 +22,8 @@ from typing import Dict, List, Optional
 __all__ = ["Expert", "ROSTER", "required_modalities", "check_coverage",
            "total_resident_gb", "by_modality", "REQUIRED"]
 
-REQUIRED = ("text-reasoning", "video-understanding", "video-generation", "image-generation")
+REQUIRED = ("router", "text-reasoning", "video-understanding",
+            "video-generation", "image-generation")
 
 
 @dataclass
@@ -54,12 +55,19 @@ ROSTER: List[Expert] = [
            weakness="中文日常口语偏弱（0.70），需要人格语料补",
            note="本机 857 张量 / 33 视觉张量；每 token 训练 ≈0.42 s"),
 
-    # ---- 日常通用：27B 位换成同参更强 ----
-    Expert("qwen3-32b", "Qwen3-32B（27B 位的替换）", "text-general", 32.8,
-           131072, "planned", "Apache-2.0", "hf",
-           strengths="同为 dense 30B 级，推理与代码比 27B 一档强；中文 0.95",
-           weakness="32B bf16 约 65.6 GB，单卡放不下，需 4-bit 或分片",
-           note="替换理由：同参数量级内更强，且工具调用/长文都比 27B 稳"),
+    # ---- 路由前端：Overall-8B（2026-12-03 按用户指定换） ----
+    Expert("overall-8b", "Overall-8B（前端专家模型路由）", "router", 8.0,
+           0, "planned", "用户指定，许可待核", "hf",
+           strengths="路由前端专职：判断该找谁、要不要拆两步；8B 够快",
+           weakness="上下文与训练细节未公开，路由阈值要自己标定",
+           note="替换掉原来的路由前端；ctx 未知故填 0，不编数字"),
+
+    # ---- 快速 Agent：DaisyRose-27B（2026-12-03 按用户指定，弃用 Qwen3-32B） ----
+    Expert("daisyrose-27b", "DaisyRose-27B（快速 Agent）", "text-general", 27.0,
+           0, "planned", "用户指定，许可待核", "hf",
+           strengths="27B 量级做快速 Agent：日常问答、工具编排、低延迟出第一句",
+           weakness="规格未公开（ctx/训练数据/许可都要开机后核实），bf16 约 54 GB",
+           note="按用户要求替换 Qwen3-32B；Qwen3-32B 已从队里移除，不再作 fallback"),
 
     # ---- 视频理解（必须有） ----
     Expert("qwen3-vl-8b", "Qwen3-VL-8B", "video-understanding", 8.0,
@@ -75,12 +83,17 @@ ROSTER: List[Expert] = [
            weakness="20B 出图慢，适合「要一次成」而不是批量试",
            note="图片主选；便宜档用 Kandinsky 6.0（MIT，16 GB 可跑）"),
 
-    # ---- 视频生成（必须有） ----
-    Expert("wan22-ti2v-5b", "Wan 2.2 TI2V-5B", "video-generation", 5.0,
+    # ---- 视频生成（必须有）：Pika H3 Flex（2026-12-03 按用户指定换） ----
+    Expert("pika-h3-flex", "Pika H3 Flex", "video-generation", 0,
+           0, "planned", "商用/API（闭源）", "api",
+           strengths="图生/文生视频质量与运镜在商用档里靠前；Flex 档按需付费、不用养卡",
+           weakness="闭源：权重不可迁、无 O(1) 状态可算；离线可用性依赖对方服务",
+           note="视频生成主选；参数量未公开故填 0。生图不变，仍是 Qwen-Image"),
+    Expert("wan22-ti2v-5b", "Wan 2.2 TI2V-5B（本地备选）", "video-generation", 5.0,
            0, "planned", "Apache-2.0", "hf",
-           strengths="24 GB 单卡可跑，图生视频质量在同价位最好",
+           strengths="24 GB 单卡可跑；Pika 不可用时兜底",
            weakness="无原生音频；长视频要分段接",
-           note="视频生成主选（便宜、能天天跑）"),
+           note="降为备选：只在离线/断网/成本敏感时用"),
     Expert("ltx-25", "LTX-2.5", "video-generation", 0, 0, "planned", "open", "hf",
            strengths="原生音视频同出，4K/50fps，做「有人说话」的片段省一道配音",
            weakness="参数量未公开，显存需求待实测",
@@ -129,9 +142,13 @@ def total_resident_gb(keys: Optional[List[str]] = None) -> float:
 
 
 REPLACEMENTS = [
-    {"drop": "qwen3.8-27b", "keep_as_fallback": True, "use": "qwen3-32b",
-     "why": "同参数量级内更强（推理/代码/工具调用），中文不掉；代价是 65.6 GB，"
-            "需要 4-bit 量化或分片驻留"},
-    {"drop": "无视频/图像专家", "keep_as_fallback": False, "use": "qwen3-vl-8b + wan22-ti2v-5b + qwen-image",
-     "why": "用户要求视频理解、视频生成、图片三类必须有人；三者都是 Apache-2.0，可商用"},
+    {"drop": "qwen3-32b", "keep_as_fallback": False, "use": "daisyrose-27b",
+     "why": "用户 2026-12-03 明确：快速 Agent 用 DaisyRose-27B，不要 Qwen3-32B。"
+            "32B 不再留 fallback（省 65.6 GB 的驻留预算）"},
+    {"drop": "旧路由前端", "keep_as_fallback": False, "use": "overall-8b",
+     "why": "前端专家模型路由统一走 Overall-8B：8B 做路由够快，且与主干解耦，"
+            "换专家不用动主干"},
+    {"drop": "wan22-ti2v-5b（主选）", "keep_as_fallback": True, "use": "pika-h3-flex",
+     "why": "视频生成改用 Pika H3 Flex（商用 API，质量/运镜更稳、不占卡）；"
+            "Wan 2.2 留作离线兜底。生图不变"},
 ]
