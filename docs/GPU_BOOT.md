@@ -74,3 +74,20 @@ python3 -m simplcore.swarm.hotswitch     # 用真实适配器文件重新量换�
 `hotswitch` 的 157 MB / 0.70 s（冷）、35.7 ms（热）现在是按 23.07 MB 的
 **真实形状**算的；真训练出来的适配器大小应当落在同一量级，若偏离超过 5%
 说明目标集合变了，要重新对账。
+
+## 无人值守：`scripts/arm_boot.sh`（2026-12-03 加）
+
+密码会周期性失效，人不能守着。这条链把三件事叠起来：
+
+1. watcher 每轮**重读** `~/.gpu_ssh`，改完密码下一轮生效（不用重启进程）；
+2. 默认 `--timeout 0`，一直等，不会三小时后自己放弃；
+3. `arm_boot.sh` 后台常驻并在进程退出后 30 s 重拉，同时写 `heartbeat.json`。
+
+```bash
+bash scripts/arm_boot.sh            # 装好并启动
+bash scripts/arm_boot.sh --status   # 看 pid 与最近日志
+bash scripts/arm_boot.sh --stop
+```
+
+实跑记录（2026-12-03 11:26Z）：已 armed，pid 落地，heartbeat 正常；随后每轮日志为
+`AuthenticationException`——**端口通、凭据被拒**，等新密码写入 `~/.gpu_ssh` 后自动接上。
