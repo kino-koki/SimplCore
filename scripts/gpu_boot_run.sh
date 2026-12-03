@@ -20,15 +20,25 @@ fail() { echo "[FAILED] $*"; echo "FAILED: $*" > "$OUT/FAILED"; exit 1; }
 echo "==== $(date -Is) boot_run start ===="
 echo "src=$SRC ckpt=$CKPT out=$OUT"
 nvidia-smi -L || echo "[warn] no nvidia-smi"
-python3 - <<'PY' || fail "torch/cuda 不可用"
-import torch, sys
-print("torch", torch.__version__, "cuda", torch.cuda.is_available(),
-      "n", torch.cuda.device_count())
+MODE=gpu
+if ! python3 - <<'PY'
+import sys, torch
+print("torch", torch.__version__, "cuda", torch.cuda.is_available())
 if not torch.cuda.is_available():
     sys.exit(1)
 print("dev0", torch.cuda.get_device_name(0),
       round(torch.cuda.get_device_properties(0).total_memory / 1e9, 1), "GB")
 PY
+then
+  MODE=cpu
+fi
+if [ "$MODE" = cpu ]; then
+  if [ "${SIMPLECORE_ALLOW_CPU:-0}" = "1" ]; then
+    echo "[warn] 无 GPU：按 SIMPLECORE_ALLOW_CPU=1 只跑冒烟，产物标记为 cpu-smoke"
+  else
+    fail "torch/cuda 不可用（只想冒烟请设 SIMPLECORE_ALLOW_CPU=1）"
+  fi
+fi
 
 [ -d "$CKPT" ] || fail "checkpoint dir 不存在: $CKPT"
 ls "$CKPT" | head -3
@@ -54,6 +64,23 @@ assert d["adapter_changes_logits"] is True
 print("dry-run ok: adapter", d["adapter"]["file_KB"], "KB;",
       "core", d["after_reload"]["core_rate"])
 PY
+
+if [ "$MODE" = cpu ]; then
+  python3 - <<'PY' || fail "cpu-smoke 汇总失败"
+import json
+d = json.load(open("$OUT/dryrun/dryrun_report.json", encoding="utf-8"))
+rows = [("mode", "cpu-smoke(替身模型，仅验链路)"),
+        ("adapter_KB", d["adapter"]["file_KB"]),
+        ("core_before", d["before_lora"]["core_rate"]),
+        ("core_after", d["after_reload"]["core_rate"]),
+        ("reload_consistent", d["after_lora"] == d["after_reload"]),
+        ("adapter_changes_logits", d["adapter_changes_logits"])]
+open("$OUT/SUMMARY.txt", "w").write("\n".join(f"{k}={v}" for k, v in rows) + "\n")
+print("\n".join(f"{k}={v}" for k, v in rows))
+PY
+  echo "DONE(cpu-smoke) $(date -Is)" | tee "$OUT/DONE"
+  exit 0
+fi
 
 echo "---- 真训练：9B LoRA 身份 SFT ----"
 START=$(date +%s)

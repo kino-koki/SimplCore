@@ -29,9 +29,41 @@ from typing import Dict, List, Optional, Tuple
 HOST = os.environ.get("GPU_SSH_HOST", "ssh.zzai.scnet.cn")
 PORT = int(os.environ.get("GPU_SSH_PORT", "58222"))
 PASS = os.environ.get("GPU_SSH_PASS", "")
+CRED_FILE = os.environ.get("GPU_SSH_CRED", os.path.expanduser("~/.gpu_ssh"))
 CANDIDATE_USERS = [u for u in [os.environ.get("GPU_SSH_USER", ""),
                                "zhuxinyi.2127365920907939842",
                                "zhuxinyi818.2127365920907939842"] if u]
+
+
+def _creds() -> Dict[str, object]:
+    """每次连之前**重读**凭据文件：密码换了不用重启 watcher.
+
+    上一版的毛病：凭据在进程启动时定死，而 SCNet 的密码会周期性失效——
+    改了密码还得重启等待程序，等于没有"无人值守"。这里每 90 秒重读一次
+    ``~/.gpu_ssh``（KEY=VALUE 形式），改完文件下一轮就生效。
+    """
+    conf: Dict[str, object] = {"host": HOST, "port": PORT,
+                               "users": list(CANDIDATE_USERS),
+                               "pass": PASS, "key": os.environ.get("GPU_SSH_KEY", "")}
+    if os.path.exists(CRED_FILE):
+        raw: Dict[str, str] = {}
+        for line in open(CRED_FILE, encoding="utf-8"):
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            raw[k.strip().upper()] = v.strip().strip('"').strip("'")
+        if raw.get("HOST"):
+            conf["host"] = raw["HOST"]
+        if raw.get("PORT"):
+            conf["port"] = int(raw["PORT"])
+        if raw.get("USER"):
+            conf["users"] = [raw["USER"]] + conf["users"]
+        if raw.get("PASS"):
+            conf["pass"] = raw["PASS"]
+        if raw.get("KEY"):
+            conf["key"] = raw["KEY"]
+    return conf
 REPO = "https://github.com/kino-koki/SimplCore.git"
 SRC = "/root/simplcore_src"
 OUT = "/root/runs/identity9b"
@@ -40,15 +72,16 @@ LOCAL_OUT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "identit
 
 def _connect(timeout: float = 15.0):
     import paramiko
-    key_path = os.environ.get("GPU_SSH_KEY", "")
+    conf = _creds()
+    key_path = str(conf["key"] or "")
     pkey = paramiko.RSAKey.from_private_key_file(key_path) if key_path else None
     last: Optional[Exception] = None
-    for user in CANDIDATE_USERS:
+    for user in list(conf["users"]):          # type: ignore[arg-type]
         try:
             c = paramiko.SSHClient()
             c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-            c.connect(HOST, port=PORT, username=user,
-                      password=None if pkey else PASS, pkey=pkey,
+            c.connect(str(conf["host"]), port=int(conf["port"]), username=str(user),
+                      password=None if pkey else str(conf["pass"]), pkey=pkey,
                       timeout=timeout, allow_agent=False, look_for_keys=False,
                       banner_timeout=timeout)
             return c, user
@@ -113,13 +146,16 @@ def watch(poll: float = 60.0, timeout: float = 0.0, once: bool = False) -> Dict[
             print(f"[watch] ssh ok as {user} after {int(time.time() - t0)}s", flush=True)
             break
         except Exception as exc:            # noqa: BLE001 - 机器没开就是预期内的
+            msg = str(exc)
+            bad_auth = "Authentication" in msg or "auth" in msg.lower()
             if once:
-                print(f"[watch] offline: {str(exc)[:90]}")
-                return {"state": "offline"}
+                print(f"[watch] offline: {msg[:90]}")
+                return {"state": "offline", "auth_failed": bad_auth}
             if timeout and time.time() - t0 > timeout:
                 print("[watch] gave up waiting")
                 return {"state": "timeout"}
-            print(f"[wait] {int(time.time() - t0):4d}s offline: {str(exc)[:60]}", flush=True)
+            tag = "凭据被拒（改 ~/.gpu_ssh 后下一轮自动生效）" if bad_auth else "端口未就绪"
+            print(f"[wait] {int(time.time() - t0):5d}s {tag}: {msg[:60]}", flush=True)
             time.sleep(poll)
 
     head = sync_and_launch(c)
@@ -142,6 +178,14 @@ def watch(poll: float = 60.0, timeout: float = 0.0, once: bool = False) -> Dict[
                 print(f"[done] core {d['baseline']['core_rate']} -> "
                       f"{d['trained']['core_rate']}, adapter {d['adapter']['file_MB']}MB",
                       flush=True)
+                for extra in ("SUMMARY.txt",):
+                    fetch(c, f"{OUT}/{extra}",
+                          os.path.abspath(os.path.join(LOCAL_OUT, extra)))
+                # 用真实适配器大小重量一次换人（蜂群那边的账要跟真文件对齐）
+                run(c, f"cd {SRC} && PYTHONPATH=. python3 -m simplcore.swarm.hotswitch "
+                       f"> {OUT}/hotswitch_real.log 2>&1", timeout=900)
+                fetch(c, f"{OUT}/hotswitch_real.log",
+                      os.path.abspath(os.path.join(LOCAL_OUT, "hotswitch_real.log")))
                 return {"state": "done", "head": head, "metrics": local}
         code, failed = run(c, f"test -f {OUT}/FAILED && cat {OUT}/FAILED || true")
         if failed.strip():
@@ -178,7 +222,8 @@ def main(argv: Optional[List[str]] = None) -> Dict[str, object]:
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--poll", type=float, default=60.0)
-    ap.add_argument("--timeout", type=float, default=0.0)
+    ap.add_argument("--timeout", type=float, default=0.0,
+                    help="0 = 一直等（默认）；给秒数才会放弃")
     a = ap.parse_args(argv)
     if a.probe:
         return probe()
