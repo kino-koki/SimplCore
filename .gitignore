@@ -88,3 +88,15 @@ corpus/
 third_party/OpenMythos/
 .archive/third_party_docs/
 data/hotswitch/
+
+# ── 本地归档（不入库）────────────────────────────────
+.archive/**
+!/.archive/.gitkeep
+
+# ── 论文产物（体积大，单独发布）──────────────────────
+paper/artifacts/*.pdf
+paper/artifacts/*.png
+paper/artifacts/pages/
+paper/artifacts/pdf_check_*/
+paper/artifacts/pdf_final/
+paper/artifacts/deliver_relayout/

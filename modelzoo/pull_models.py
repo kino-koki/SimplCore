@@ -1,0 +1,205 @@
+# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# -*- coding: utf-8 -*-
+"""把蜂群里还没上台的几个模型权重拉全（可断点续传、可校验、可只拉一个）.
+
+为什么单独放在 ``modelzoo/``
+---------------------------
+这些是**上游第三方模型**：代码在 GitHub、权重在 HF，各有自己的许可证。
+它们不属于 SimplCore 的运行时，也不该混进 ``simplcore/`` 包里；
+本仓库只保存"怎么把它们拉下来、怎么校验"这件事。
+
+用法::
+
+    python3 modelzoo/pull_models.py --plan            # 只打印计划与所需空间
+    python3 modelzoo/pull_models.py --only daisyrose  # 拉一个
+    python3 modelzoo/pull_models.py --all             # 拉全部
+    python3 modelzoo/pull_models.py --verify          # 只做完整性校验
+
+设计要点
+--------
+1. **镜像优先**：默认走 ``HF_ENDPOINT=https://hf-mirror.com``，可用 ``--endpoint`` 改；
+2. **断点续传**：``hf download`` 自身带续传；git 侧先 ``fetch`` 再 ``reset --hard``，
+   半截的 clone 不会被当成完成；
+3. **失败不吞**：任何一个 repo 拉不到就记 ``fail`` 并继续下一个，最后汇总非零退出，
+   而不是留一个"看起来成功"的空目录；
+4. **校验以字节为准**：报告每个目录的实际字节数与文件数，和清单里的期望值比对，
+   差超过 2% 就判不完整（HF 的 LFS 文件按分块续传，大小是最便宜的一致性信号）。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_MANIFEST = ROOT / "manifest.json"
+DEFAULT_DEST = Path(os.environ.get("MODELZOO_HOME", "/root/models"))
+
+
+def run(cmd, cwd=None, env=None, timeout=60 * 60 * 6, check=False):
+    """跑一条命令，返回 (rc, 合并输出). 超时也返回 rc=124，不抛异常."""
+    e = dict(os.environ)
+    e.setdefault("GIT_TERMINAL_PROMPT", "0")
+    if env:
+        e.update(env)
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True,
+                           timeout=timeout, check=False)
+        out = (p.stdout or "") + (p.stderr or "")
+        return p.returncode, out
+    except subprocess.TimeoutExpired as exc:
+        return 124, f"timeout after {timeout}s: {exc}"
+
+
+def have(bin_name: str) -> bool:
+    return shutil.which(bin_name) is not None
+
+
+def dir_bytes(path: Path) -> tuple[int, int]:
+    n = 0
+    b = 0
+    for p in path.rglob("*"):
+        if p.is_file():
+            n += 1
+            b += p.stat().st_size
+    return n, b
+
+
+def clone_or_update(url: str, dst: Path, log) -> bool:
+    """git 侧：已有目录就 fetch+reset，不要用 pull（半截 clone 会卡住）."""
+    if (dst / ".git").exists():
+        rc1, o1 = run(["git", "-C", str(dst), "fetch", "--depth", "1", "origin"], timeout=1800)
+        rc2, o2 = run(["git", "-C", str(dst), "reset", "--hard", "FETCH_HEAD"], timeout=600)
+        log(f"  [git] fetch={rc1} reset={rc2}")
+        if rc1 != 0:
+            log("  [git] " + o1.strip().splitlines()[-1][:200] if o1.strip() else "")
+        return rc1 == 0 and rc2 == 0
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    rc, out = run(["git", "clone", "--depth", "1", "--recursive", url, str(dst)], timeout=3600)
+    log(f"  [git] clone rc={rc}")
+    if rc != 0 and out.strip():
+        log("  [git] " + out.strip().splitlines()[-1][:200])
+    return rc == 0
+
+
+def hf_download(repo: str, dst: Path, endpoint: str, log, allow: str = "") -> bool:
+    """HF 侧：优先 hf CLI（2.x），退回 huggingface-cli / hf_hub_download."""
+    dst.mkdir(parents=True, exist_ok=True)
+    env = {"HF_ENDPOINT": endpoint, "HF_HUB_ENABLE_HF_TRANSFER": "1"}
+    if have("hf"):
+        cmd = ["hf", "download", repo, "--local-dir", str(dst)]
+    elif have("huggingface-cli"):
+        cmd = ["huggingface-cli", "download", repo, "--local-dir", str(dst)]
+        env["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
+    else:
+        log("  [hf] 没有 hf / huggingface-cli，先 pip install -U huggingface_hub")
+        return False
+    if allow:
+        for pat in [x for x in allow.split(",") if x]:
+            cmd += ["--include", pat]
+    rc, out = run(cmd, env=env)
+    log(f"  [hf] {repo} rc={rc}")
+    if rc != 0:
+        tail = [l for l in out.strip().splitlines() if l.strip()][-2:]
+        for line in tail:
+            log("  [hf] " + line[:200])
+    return rc == 0
+
+
+def model_specs(manifest_path: Path) -> dict:
+    return json.loads(manifest_path.read_text(encoding="utf-8"))["models"]
+
+
+def do_one(name: str, spec: dict, dest: Path, endpoint: str, log, verify_only: bool) -> dict:
+    t0 = time.time()
+    tgt = dest / name
+    res = {"name": name, "dir": str(tgt), "git": None, "hf": [], "ok": False}
+    log(f"[pull] {name} -> {tgt}")
+    if not verify_only:
+        if spec.get("git"):
+            res["git"] = clone_or_update(spec["git"], tgt / "code", log)
+        for repo in spec.get("hf", []):
+            sub = tgt / repo.split("/")[-1].lower()
+            res["hf"].append({"repo": repo, "ok": hf_download(repo, sub, endpoint, log,
+                                                             spec.get("include", ""))})
+    n, b = dir_bytes(tgt) if tgt.exists() else (0, 0)
+    gb = b / 2 ** 30
+    expect = float(spec.get("size_gb", 0))
+    res.update({"files": n, "gb": round(gb, 2), "expect_gb": expect})
+    if expect:
+        res["ok"] = gb >= expect * 0.98
+    elif verify_only:
+        res["ok"] = n > 0
+    else:
+        res["ok"] = any(x["ok"] for x in res["hf"]) or bool(res["git"])
+    res["sec"] = round(time.time() - t0, 1)
+    log(f"[done] {name}: files={n} {gb:.1f}GB expect={expect}GB ok={res['ok']}")
+    return res
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    ap.add_argument("--dest", default=str(DEFAULT_DEST))
+    ap.add_argument("--endpoint", default=os.environ.get("HF_ENDPOINT", "https://hf-mirror.com"))
+    ap.add_argument("--only", default="")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--plan", action="store_true")
+    ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--report", default="")
+    a = ap.parse_args(argv)
+
+    specs = model_specs(Path(a.manifest))
+    dest = Path(a.dest)
+    sel = [a.only] if a.only else (list(specs) if a.all else list(specs))
+    lines = []
+    log = lambda m: (print(m, flush=True), lines.append(m))
+    log(f"[env] dest={dest} endpoint={a.endpoint} hf_cli={have('hf')} git={have('git')} "
+        f"transfer={have('hf_transfer_dummy')}")
+
+    if a.plan:
+        total = 0.0
+        for k in sel:
+            s = specs[k]
+            log(f"  - {k:14s} {s.get('size_gb', 0):7.1f} GB  git={s.get('git', '-')}  "
+                f"hf={','.join(s.get('hf', [])) or '-'}")
+            total += float(s.get("size_gb", 0))
+        log(f"[plan] 合计 {total:.1f} GB（含 code；权重按 bf16 估算）")
+        probe = dest
+        while True:
+            try:
+                probe.stat()
+                break
+            except PermissionError:
+                probe = probe.parent
+                continue
+            except FileNotFoundError:
+                if probe == probe.parent:
+                    break
+                probe = probe.parent
+                continue
+        free = shutil.disk_usage(probe).free / 2 ** 30
+        log(f"[plan] 目标盘空闲 {free:.1f} GB -> {'够' if free > total * 1.1 else '不够，先清盘'}")
+        return 0
+
+    results = [do_one(k, specs[k], dest, a.endpoint, log, a.verify) for k in sel]
+    ok = sum(1 for r in results if r["ok"])
+    print(f"[summary] {ok}/{len(results)} 完整")
+    for r in results:
+        if not r["ok"]:
+            print(f"  [miss] {r['name']} {r['gb']}GB/{r['expect_gb']}GB")
+    if a.report:
+        Path(a.report).write_text(json.dumps({"when": time.strftime("%FT%TZ", time.gmtime()),
+                                              "results": results},
+                                             ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[report] {a.report}")
+    return 0 if ok == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

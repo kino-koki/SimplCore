@@ -1,0 +1,168 @@
+{
+  "brief": "一位扎马尾的年轻女性，特写",
+  "prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark",
+  "negative": "低清, 模糊, 多手指, 畸形手, 多余肢体, 脸崩, 塑料皮肤, 水印, 签名, logo, 文字, 边框",
+  "candidates": [
+    {
+      "round": 0,
+      "idx": 0,
+      "path": "/home/user/ts2sc_work/SimplCore/.loop_frames/flow_hknuep08/cand_013.png",
+      "seed": 13,
+      "prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark",
+      "score": {
+        "total": 0.8613,
+        "align": 0.2021,
+        "sharp": 1.0,
+        "contrast": 0.782,
+        "subject": 1.0,
+        "notes": [
+          "视觉塔未训：align 仅验通路"
+        ]
+      },
+      "ms": 19.9,
+      "backend": "procedural"
+    },
+    {
+      "round": 0,
+      "idx": 1,
+      "path": "/home/user/ts2sc_work/SimplCore/.loop_frames/flow_hknuep08/cand_932.png",
+      "seed": 7932,
+      "prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark",
+      "score": {
+        "total": 0.8691,
+        "align": 0.2029,
+        "sharp": 1.0,
+        "contrast": 0.8105,
+        "subject": 1.0,
+        "notes": [
+          "视觉塔未训：align 仅验通路"
+        ]
+      },
+      "ms": 21.1,
+      "backend": "procedural"
+    }
+  ],
+  "chosen": {
+    "round": 0,
+    "idx": 1,
+    "path": "/home/user/ts2sc_work/SimplCore/.loop_frames/flow_hknuep08/cand_932.png",
+    "seed": 7932,
+    "prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark",
+    "score": {
+      "total": 0.8691,
+      "align": 0.2029,
+      "sharp": 1.0,
+      "contrast": 0.8105,
+      "subject": 1.0,
+      "notes": [
+        "视觉塔未训：align 仅验通路"
+      ]
+    },
+    "ms": 21.1,
+    "backend": "procedural"
+  },
+  "video": {
+    "path": "/home/user/ts2sc_work/SimplCore/.loop_frames/flow_hknuep08/clip.mp4",
+    "frames": 5,
+    "fps": 8,
+    "seconds": 0.62,
+    "first_frame": "/home/user/ts2sc_work/SimplCore/.loop_frames/flow_hknuep08/cand_932.png",
+    "backend": "procedural"
+  },
+  "review": {
+    "total": 0.6648,
+    "motion": 0.2552,
+    "stability": 1.0,
+    "align": 0.3434,
+    "verdict": "accept",
+    "per_frame": [
+      0.3633,
+      0.3515,
+      0.3433,
+      0.3339,
+      0.325
+    ],
+    "notes": [
+      "视觉塔未训：分数为结构验证"
+    ]
+  },
+  "stages": [
+    {
+      "stage": "refine_prompt",
+      "ms": 0.0,
+      "backend": "static-rules",
+      "chars": 197
+    },
+    {
+      "stage": "sample_round_0",
+      "ms": 41.0,
+      "n": 2,
+      "best": 0.8691,
+      "mean": 0.8652
+    },
+    {
+      "stage": "self_correct_image",
+      "ms": 385.8,
+      "defects_before": 0,
+      "defects_after": 0,
+      "swapped": false
+    },
+    {
+      "stage": "animate_0",
+      "ms": 245.7,
+      "frames": 5,
+      "fps": 8,
+      "ms_encode": 245.7,
+      "verdict": "accept",
+      "total": 0.6648
+    },
+    {
+      "stage": "self_correct_video",
+      "ms": 348.3,
+      "defects_before": 0,
+      "defects_after": 0,
+      "swapped": false
+    }
+  ],
+  "total_ms": 1020.8,
+  "corrections": {},
+  "manifest": "",
+  "ok": true,
+  "notes": [],
+  "policy": {
+    "watermark_policy": "none",
+    "modalities": [
+      "text",
+      "image",
+      "video",
+      "audio"
+    ]
+  },
+  "self_correct": {
+    "enabled": true,
+    "corrections": {
+      "image": {
+        "before_seed": 7932,
+        "after_seed": 7932,
+        "defects_before": 0,
+        "defects_after": 0,
+        "trace": [],
+        "repaired_prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark"
+      },
+      "video": {
+        "defects_before": 0,
+        "defects_after": 0,
+        "trace": [],
+        "repaired_prompt": "一位扎马尾的年轻女性，特写, soft key light from camera-left, gentle rim light, 85mm lens, f/2.0, shallow depth of field, close-up portrait, shoulders, photorealistic, natural skin texture, no text, no watermark"
+      }
+    }
+  },
+  "reproduce": {
+    "brief": "一位扎马尾的年轻女性，特写",
+    "n_candidates": 2,
+    "size": 160,
+    "steps": 4,
+    "seconds": 0.6,
+    "fps": 8
+  }
+}

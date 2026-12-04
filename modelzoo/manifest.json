@@ -1,0 +1,39 @@
+{
+  "_comment": "蜂群第三方模型清单。size_gb 是 bf16 权重 + 代码的估算值，用于校验『是否真的拉全』；实际以 HF 页面为准。",
+  "models": {
+    "daisyrose": {
+      "repo": "RadixArk/DaisyRose-27B",
+      "role": "快速 Agent（蜂群入口，负责对话与轻任务）",
+      "git": "",
+      "hf": ["RadixArk/DaisyRose-27B"],
+      "include": "*.json,*.safetensors,*.py,*.txt,*.md,*.model",
+      "size_gb": 56.0,
+      "license": "以 HF 仓库卡片为准（拉之前先读 LICENSE）"
+    },
+    "zimage": {
+      "repo": "Tongyi-MAI/Z-Image",
+      "role": "文生图（Turbo 版，秒级出图）",
+      "git": "https://github.com/Tongyi-MAI/Z-Image.git",
+      "hf": ["Tongyi-MAI/Z-Image-Turbo"],
+      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
+      "size_gb": 14.0
+    },
+    "wan22": {
+      "repo": "Wan-Video/Wan2.2",
+      "role": "图生视频 / 文生视频（A14B 双专家）",
+      "git": "https://github.com/Wan-Video/Wan2.2.git",
+      "hf": ["Wan-AI/Wan2.2-T2V-A14B", "Wan-AI/Wan2.2-I2V-A14B"],
+      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
+      "size_gb": 112.0
+    },
+    "minimaxh3": {
+      "repo": "MiniMax-AI/MiniMax-H3",
+      "role": "视频专家（H3，长镜头/运动）",
+      "git": "https://github.com/MiniMax-AI/MiniMax-H3.git",
+      "hf": ["MiniMaxAI/MiniMax-H3"],
+      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
+      "size_gb": 34.0,
+      "note": "权重仓库 id 未在 GitHub README 中固定，脚本失败会明确报『hf 侧未命中』而不是留空目录；命中后把真实 id 回填这里"
+    }
+  }
+}

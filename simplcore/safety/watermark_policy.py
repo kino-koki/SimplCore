@@ -38,7 +38,8 @@ POLICY: Dict[str, Any] = {
 # 这些键一旦出现在产物描述里，说明有人在上游加了标记，要清掉
 WATERMARK_KEYS = ("watermark", "watermark_id", "invisible_watermark", "aigc_label",
                   "ai_generated_label", "c2pa", "content_credentials", "synthid",
-                  "digital_watermark", "水印")
+                  "digital_watermark", "水印", "logo_brand", "brand_mark",
+                  "watermark_text")
 
 # 生成链路里**不允许**出现的模块/参数名（出现即视为把水印焊进了模型）
 FORBIDDEN_MODULE_HINTS = ("watermarkembed", "watermarkencoder", "synthid",
