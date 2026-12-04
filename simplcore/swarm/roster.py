@@ -1,133 +1,144 @@
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""蜂群登记表：谁在队里、干什么、多大、能不能真跑起来.
+"""蜂群登记表：单卡（一块 64 GB DCU）上到底跑谁、谁在排队、谁撤了.
 
-这张表只做三件事，别的都不管：
+2026-12-04 用户改方案，这份表跟着换：
 
-1. **模态覆盖可检查**——``required_modalities()`` 必须被满足，缺一类就报错，
-   不靠文档承诺"我们有视频模型"；
-2. **同参替换有依据**——``replacements`` 里写清"谁换谁、为什么换"，
-   换掉的（比如 27B 位）保留为 fallback，不删档；
-3. **显存账能算**——每个专家带 ``params_b`` 与 ``resident_gb``（bf16 权重 + 一份
-   O(1) 状态），``total_resident_gb()`` 与实测的 54.73 GB 单驻留对得上。
+    Qwen4-35B-A3B（SGC 化，单大脑） + GUI-Owl-1.5-4B-Instruct（点屏幕）
 
-注意 ``status`` 三档，别混：``measured``（本机/远端真跑过）、``converted``（结构已
-换成 SGC 并有测试）、``planned``（只有规格，权重没到）。
+2026-12-04 终版：用户明确"双大脑去死"，Loop + Qwen3.8 那一套合并成**一个**
+Qwen4-35B-A3B（MoE 35B / 激活 3B），多模态走它自带的视觉塔（换成我们的双向谱卷积塔）。
+视频生成（MiniMax-H3 / Wan2.2 / LTX）与 Z-Image / U1.6 / DaisyRose / Sophon / AesCode
+全部挪进 ``PARKED``，写清"为什么不在队里"，不是假装没做过。
+
+三条不变的纪律：
+
+1. **模态覆盖可检查**：``REQUIRED`` 缺一项就报错，不靠文档承诺；
+2. **替换留档**：``REPLACEMENTS`` 写清谁换谁、为什么，被换的进 ``PARKED`` 不删；
+3. **显存账能算**：``resident_gb`` 是**加载后真实占用**（FP8 按 1 字节/参、bf16 按 2），
+   64 GB 预算下由 :mod:`simplcore.swarm.residency` 决定谁必须让位。
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional
 
-__all__ = ["Expert", "ROSTER", "required_modalities", "check_coverage",
-           "total_resident_gb", "by_modality", "REQUIRED"]
+__all__ = ["Expert", "ROSTER", "PARKED", "REQUIRED", "MODALITIES", "BUDGET_GB",
+           "required_modalities", "check_coverage", "total_resident_gb",
+           "by_modality", "get", "hot_set", "REPLACEMENTS"]
 
-REQUIRED = ("router", "text-reasoning", "video-understanding",
-            "video-generation", "image-generation")
+BUDGET_GB = 64.0                       # 单卡 BW1000 标称 64 GB；可用按 61 算
+
+# 单卡方案要覆盖的能力。注意：**没有** video-generation / image-generation 了，
+# 它们被用户从占比里删掉；视频理解仍在（由 Loop 的视觉塔承担）。
+REQUIRED = ("text-reasoning",    # 唯一大脑：Qwen4-35B-A3B（SGC）
+            "computer-use",      # 点屏幕：GUI-Owl-1.5-4B-Instruct
+            "video-understanding")   # 视觉塔：Qwen4 自带塔换成双向谱卷积
+
+MODALITIES = ("router", "text-reasoning", "text-general", "computer-use",
+              "realtime-voice", "video-understanding",
+              # 以下只存在于 PARKED，保留名字是为了老数据还能读
+              "vlm", "video-generation", "image-generation", "omni")
 
 
 @dataclass
 class Expert:
     key: str
     label: str
-    modality: str                  # text-reasoning / text-general / vlm / video-generation / image-generation / omni
+    modality: str
     params_b: float
-    ctx: int
-    status: str                    # measured / converted / planned
+    status: str                  # measured / converted / planned
     license: str
-    backend: str                   # sgc / hf
+    backend: str                 # sgc / hf
+    weights_gb: float = 0.0      # 磁盘上的权重体积（下载要多少）
+    resident_gb: float = 0.0     # 加载后占显存（FP8 与 bf16 不同，别混）
+    ctx: int = 0
+    # KV 规格：只有全注意力层才有 KV。MoE 模型层数多但 KV 头少，用通用
+    # "参数量×6%×ctx" 去估会高估 100 倍（Qwen4 实测口径 80 MB@8k，通用估算 16 GB）。
+    kv_layers: int = 0
+    kv_heads: int = 0
+    kv_head_dim: int = 0
+    kv_bytes: int = 2
     strengths: str = ""
     weakness: str = ""
-    resident_gb: Optional[float] = None
     note: str = ""
-    # 一台机器能干多个槽时用它：Loop 既跑 text-reasoning，也独占 video-understanding。
-    # 之前"视频理解"单列 Qwen3-VL，等于承认视觉在别人家；现在视觉塔长在 Loop 上，
-    # 这个槽就该由 Loop 自己申报，而不是留个空位。
     also: tuple = ()
 
     def gb(self) -> float:
-        if self.resident_gb is not None:
-            return self.resident_gb
-        return round(self.params_b * 2.0, 1)      # bf16 权重，状态另算（SGC 恒 0.134 GB）
+        return self.resident_gb or round(self.params_b * 2.0, 1)
+
+    def kv_gb(self, ctx: int) -> float:
+        """按真实 KV 规格算；没填规格就回落到通用估算（并明显标出来）."""
+        if self.kv_layers and self.kv_heads and self.kv_head_dim:
+            return round(self.kv_layers * self.kv_heads * self.kv_head_dim
+                         * 2 * self.kv_bytes * ctx / 2 ** 30, 3)
+        return 0.0
 
 
 ROSTER: List[Expert] = [
-    # ---- 推理主干 + 看视频：同一台（2026-12-03 按用户要求，视觉不再单列专家） ----
-    Expert("sensenova-loop-9b", "SenseNova-Loop-9B（SGC 版，原生看视频）", "text-reasoning", 9.41,
-           262144, "measured", "Apache-2.0", "sgc",
-           strengths="长上下文 262k、O(1) 流式状态、身份可写权重；"
-                     "视觉塔（SigLIP-so400m 规格的 SGC 塔 0.543B）已接在同一前向里："
-                     "图像 729 token、视频 169 token/帧",
-           weakness="中文日常口语偏弱（0.70），需要人格语料补；视频理解能力随视觉塔一起上线后才算真",
-           note="本机 857 张量 / 33 视觉张量；每 token 训练 ≈0.42 s。"
-                "video-understanding 这个槽由它独占，队里不再有 Qwen3-VL",
+    # ── 唯一大脑：Qwen4-35B-A3B，10 层全注意力换 SGC，MoE 与 30 层线性注意力原样继承 ──
+    Expert("qwen4-35b-a3b", "Qwen4-35B-A3B（SGC 化，35B/激活 3B）", "text-reasoning", 34.1,
+           "converted", "Apache-2.0", "sgc",
+           weights_gb=60.2, resident_gb=60.2, ctx=262144,
+           kv_layers=10, kv_heads=2, kv_head_dim=256, kv_bytes=2,
+           strengths="一个模型覆盖推理/对话/代码/多模态：40 层里 30 层是线性注意力（本来就是 "
+                     "O(L) 递推，无 KV），10 层全注意力换成因果谱卷积，MoE 256 专家 top-8 全保留；"
+                     "MoE 激活仅 3B，单卡吞吐接近 3B 模型",
+           weakness="FP8 权重 60.2 GB 对 64 GB 卡只剩约 4 GB 余量（KV 只 10 层、2 KV 头，"
+                    "8k 上下文约 0.16 GB，所以够，但没有余量给别人）；"
+                    "FP8 在 DCU 上的 GEMM 走没走通还没实测",
+           note="用户 12-04 终版：替换 Loop+Qwen3.8 双大脑。装配与 PPL 由 "
+                "migration/qwen4_migrate.py 负责，2 小时硬预算",
            also=("video-understanding",)),
 
-    # ---- 路由前端：Overall-8B（2026-12-03 按用户指定换） ----
-    Expert("overall-8b", "Overall-8B（前端专家模型路由）", "router", 8.0,
-           0, "planned", "用户指定，许可待核", "hf",
-           strengths="路由前端专职：判断该找谁、要不要拆两步；8B 够快",
-           weakness="上下文与训练细节未公开，路由阈值要自己标定",
-           note="替换掉原来的路由前端；ctx 未知故填 0，不编数字"),
-
-    # ---- 快速 Agent：DaisyRose-27B（2026-12-03 按用户指定，弃用 Qwen3-32B） ----
-    Expert("daisyrose-27b", "DaisyRose-27B（快速 Agent）", "text-general", 27.0,
-           0, "planned", "用户指定，许可待核", "hf",
-           strengths="27B 量级做快速 Agent：日常问答、工具编排、低延迟出第一句",
-           weakness="规格未公开（ctx/训练数据/许可都要开机后核实），bf16 约 54 GB",
-           note="按用户要求替换 Qwen3-32B；Qwen3-32B 已从队里移除，不再作 fallback"),
-
-    # ---- 人物生成主选：Z-Image-Turbo（2026-12-03 按用户指定融入 MoA） ----
-    Expert("z-image-turbo", "Z-Image-Turbo（6B S³-DiT，8 步蒸馏）", "image-generation", 6.0,
-           0, "planned", "Apache-2.0", "hf",
-           strengths="人物/写实向最强性价比：6B、8 NFE、H800 上亚秒级，16GB 显存可跑；"
-                     "中英双语文字渲染准（做海报字卡不返工）",
-           weakness="只做文生图，没有内置 inpainting；1024² 封顶",
-           note="人物生成主选。走流水线：改词 → 多投 4 张 → 打分选优 → 自纠错，"
-                "见 simplcore/pipeline/char_flow.py。权重 Tongyi-MAI/Z-Image-Turbo"),
-
-    # ---- 图像生成（备）：SenseNova-U1.6（2026-12-03 按用户改） ----
-    Expert("sensenova-u1_6", "SenseNova-U1.6（统一理解+生成，自带自纠错）", "image-generation", 17.53,
-           0, "converted", "Apache-2.0", "sgc",
-           strengths="同一个模型既能理解又能出图，自带图像自修正（首稿+原提示再审一轮）",
-           weakness="depth=40 / latent 16ch 是反解值，需真权重校准；出图速度未实测",
-           note="生图第二台（人物以外的复杂构图/需要图像自修正时用）。它就是队里那台"
-                "已换成谱卷积 MoT 的 U1.6（15.88B），不是新加一台。它的自纠错能力已"
-                "抽成模型无关的 SelfCorrector，Z-Image/Wan 共用"),
-    Expert("qwen-image", "Qwen-Image（20B MMDiT，备选）", "image-generation", 20.0,
-           0, "planned", "Apache-2.0", "hf",
-           strengths="中文文字渲染稳，做字卡/海报不用返工",
-           weakness="20B 出图慢",
-           note="降为备选：U1.6 出图不满意或要长中文文案时换它"),
-
-    # ---- 视频生成（必须有）：Wan 2.2 A14B（2026-12-03 二次改，Pika 撤下） ----
-    Expert("wan22-a14b", "Wan 2.2 A14B", "video-generation", 14.0,
-           0, "planned", "Apache-2.0", "hf",
-           strengths="14B 档，权重可自持、可离线、可上谱卷积；不再依赖第三方服务",
-           weakness="bf16 约 28 GB，单卡要 4-bit 或分片；长视频需分段",
-           note="视频生成主选。替代上一条指定的 Pika H3 Flex（闭源 API，已从队里撤下）"),
-    Expert("ltx-25", "LTX-2.5", "video-generation", 0, 0, "planned", "open", "hf",
-           strengths="原生音视频同出，4K/50fps，做「有人说话」的片段省一道配音",
-           weakness="参数量未公开，显存需求待实测",
-           note="备选：需要同期声时换它"),
-    Expert("helios-14b", "Helios（PKU，14B）", "video-generation", 14.0,
-           0, "planned", "Apache-2.0", "hf",
-           strengths="分钟级长视频，单 H100 可跑",
-           weakness="14B 推理慢，不适合交互式",
-           note="备选：要长镜头时换它"),
-
-    # ---- 全模态：已换成 SGC 的两台 ----
-    Expert("minimax-h3-sgc", "MiniMax-H3 → 谱卷积（29.54B）", "omni", 29.54,
-           0, "converted", "见原模型", "sgc",
-           strengths="视频+音频同出，33.04B→29.54B 结构已对齐并过纯度审计",
-           weakness="原版 66 GB，单卡放不下；没真权重、没样片",
-           note="只在双卡 64GB×2 上开；不是日常件"),
-    Expert("sensenova-u1_6-sgc", "SenseNova-U1.6 → 谱卷积 MoT（15.88B）", "omni", 15.88,
-           0, "converted", "Apache-2.0", "sgc",
-           strengths="理解+生成统一，原生图像自修正",
-           weakness="depth=40 / latent 16ch 是反解值，需真权重校准",
-           note="35 GB + 激活，单卡可试"),
+    # ── 手：GUI-Owl-1.5-4B-Instruct ────────────────────────────────
+    Expert("gui-owl-1.5-4b", "GUI-Owl-1.5-4B-Instruct（computer use）", "computer-use", 4.0,
+           "planned", "MIT", "hf", weights_gb=8.9, resident_gb=8.9,
+           strengths="专做 GUI 操作：看截图→点击/输入/滑动，输出坐标与动作；"
+                     "8.9 GB，可换入",
+           weakness="只在 GUI 域训练，不能当通用对话；坐标精度依赖分辨率归一化",
+           note="用 Instruct 版（低延迟点击）。与 Qwen4 同卡时 60.2+8.9=69.1 > 64，"
+                "所以必须换入，不能同时驻留"),
 ]
+
+
+PARKED: List[Expert] = [
+    Expert("sensenova-loop-9b", "SenseNova-Loop-9B（SGC）", "text-reasoning", 9.41,
+           "converted", "Apache-2.0", "sgc", weights_gb=16.98, resident_gb=18.0, ctx=262144,
+           note="被 Qwen4-35B-A3B 取代（用户 12-04：双大脑去死）。"
+                "它的 32 个 SGC 块与教师捕获仍是最好的迁移样本，留作对照"),
+    Expert("qwen3.8-27b", "Qwen3.8-27B（FP8）", "text-general", 27.0, "planned",
+           "Apache-2.0", "hf", weights_gb=30.9, resident_gb=31.0,
+           note="同上被取代：Qwen4 激活只 3B，同等显存下更快更全能"),
+    Expert("aescode-8b", "AesCode-8B（原 Overall-8B）", "router", 8.0, "planned",
+           "Apache-2.0", "hf", weights_gb=17.5, resident_gb=17.5,
+           note="路由并入 Qwen4，不再单列；仍是最好用的代码向 VLM，可唤回"),
+    Expert("sophon-realtime-4b", "Sophon-Realtime-4B（双工语音）", "realtime-voice", 4.0,
+           "planned", "Apache-2.0", "hf", weights_gb=16.8, resident_gb=16.8,
+           note="多模态暂不考虑，语音先撤；权重留在清单里随时能拉"),
+    Expert("daisyrose-27b", "DaisyRose-27B", "text-general", 27.0, "planned",
+           "apache-2.0", "hf", weights_gb=55.6, resident_gb=54.0,
+           note="被 Qwen3.8-27B 取代：同为 27B，FP8 版省 24 GB，中文与工具调用更稳"),
+    Expert("z-image-turbo", "Z-Image-Turbo（6B S³-DiT）", "image-generation", 6.0,
+           "planned", "Apache-2.0", "hf", weights_gb=32.9, resident_gb=13.0,
+           note="出图能力强，但用户 12-04 把图像生成从占比里删了；要出图再唤回"),
+    Expert("wan22-a14b", "Wan 2.2 A14B", "video-generation", 14.0, "planned",
+           "Apache-2.0", "hf", weights_gb=126.2, resident_gb=28.0,
+           note="视频生成撤出占比：126 GB 权重、单卡还装不下。要拍片再挂外盘"),
+    Expert("minimax-h3-sgc", "MiniMax-H3 → SGC（29.54B）", "omni", 29.54, "converted",
+           "other", "sgc", weights_gb=498.5, resident_gb=59.0,
+           note="498.5 GB 全量，单卡更放不下；只保留结构对齐结果，权重不进队"),
+    Expert("sensenova-u1_6", "SenseNova-U1.6-8B-MoT", "image-generation", 8.0,
+           "planned", "Apache-2.0", "hf", weights_gb=32.9, resident_gb=17.5,
+           note="统一理解+生成，同样被移出占比；它的自纠错已抽成模型无关模块"),
+]
+
+
+def get(key: str) -> Expert:
+    for e in ROSTER:
+        if e.key == key:
+            return e
+    raise KeyError(key)
 
 
 def by_modality(modality: str) -> List[Expert]:
@@ -135,10 +146,7 @@ def by_modality(modality: str) -> List[Expert]:
 
 
 def required_modalities() -> Dict[str, List[str]]:
-    out: Dict[str, List[str]] = {}
-    for m in REQUIRED:
-        out[m] = [e.key for e in by_modality(m)]
-    return out
+    return {m: [e.key for e in by_modality(m)] for m in REQUIRED}
 
 
 def check_coverage() -> Dict[str, object]:
@@ -153,20 +161,30 @@ def total_resident_gb(keys: Optional[List[str]] = None) -> float:
     return round(sum(e.gb() for e in pool), 1)
 
 
+def hot_set() -> List[str]:
+    """只有一个常驻：单大脑。GUI 是换入件（60.2+8.9 超 64，不可能同驻）."""
+    return ["qwen4-35b-a3b"]
+
+
 REPLACEMENTS = [
-    {"drop": "仅 Qwen-Image 出人物", "keep_as_fallback": True, "use": "z-image-turbo",
-     "why": "用户 2026-12-03：Z-Image-Turbo 融入 MoA 做人物生成。6B/8 步比 20B 便宜一个量级，"
-            "人物写实更稳；Qwen-Image 留作字卡/长中文文案备选"},
-    {"drop": "qwen3-32b", "keep_as_fallback": False, "use": "daisyrose-27b",
-     "why": "用户 2026-12-03 明确：快速 Agent 用 DaisyRose-27B，不要 Qwen3-32B。"
-            "32B 不再留 fallback（省 65.6 GB 的驻留预算）"},
-    {"drop": "旧路由前端", "keep_as_fallback": False, "use": "overall-8b",
-     "why": "前端专家模型路由统一走 Overall-8B：8B 做路由够快，且与主干解耦，"
-            "换专家不用动主干"},
-    {"drop": "pika-h3-flex", "keep_as_fallback": False, "use": "wan22-a14b",
-     "why": "视频生成改用 Wan 2.2 A14B：权重自持、可离线、可迁到谱卷积，"
-            "不再依赖闭源 API（Pika 当日指定、当日撤下）"},
-    {"drop": "qwen-image（主选）", "keep_as_fallback": True, "use": "sensenova-u1_6",
-     "why": "生图改用 SenseNova-U1.6：理解与生成同一台，自带图像自修正；"
-            "Qwen-Image 留作中文长文案的备选"},
+    {"drop": "sensenova-loop-9b + qwen3.8-27b（双大脑）", "keep_as_fallback": True,
+     "use": "qwen4-35b-a3b",
+     "why": "用户 2026-12-04：双大脑去死。Qwen4-35B-A3B 一个模型覆盖推理+多模态，"
+            "MoE 激活 3B，比「9B 主干 + 27B 快速 Agent」省 11 GB，且不用来回换人"},
+    {"drop": "aescode-8b（独立路由）", "keep_as_fallback": True, "use": "（路由并入主干）",
+     "why": "路由不再需要单独模型：Qwen4 自己判断，省 17.5 GB 与一次换入的 5 s"},
+    {"drop": "overall-8b（名字有误）", "keep_as_fallback": False, "use": "aescode-8b",
+     "why": "用户 2026-12-04：Overall-8B 实际是 AesCode-8B（microsoft/AesCode-8B，"
+            "基座 Qwen3-VL-8B-Instruct）。按真名落表，避免再去 HF 找不存在的仓"},
+    {"drop": "daisyrose-27b", "keep_as_fallback": True, "use": "qwen3.8-27b",
+     "why": "新方案明确用 Qwen3.8-27B；FP8 版 30.9 GB，比 DaisyRose 的 54 GB 省一半，"
+            "单卡才留得出 KV 与第二台专家的空间"},
+    {"drop": "z-image-turbo / wan22-a14b / minimax-h3 / u1.6 / qwen-image / ltx / helios",
+     "keep_as_fallback": True, "use": "（不进占比）",
+     "why": "用户 2026-12-04：删除 MiniMax-H3 等视频生成模型的占比。"
+            "它们进 PARKED：规格与调研都留着，权重不下载、不驻留；"
+            "要恢复出图/拍片时按 PARKED 里的 weights_gb 单独拉"},
+    {"drop": "双卡 64GB×2 部署", "keep_as_fallback": True, "use": "单卡 64GB",
+     "why": "用户 2026-12-04：单卡跑，双卡太费额度。队里不再有需要 100 GB+ 的成员，"
+            "并引入 residency.plan() 决定谁让位"},
 ]

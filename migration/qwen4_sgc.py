@@ -1,0 +1,190 @@
+# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# -*- coding: utf-8 -*-
+"""把一层全注意力拟合成**因果低秩 FIR 谱卷积**，以及运行时的模块替换.
+
+为什么不用"频域逐点相乘"
+------------------------
+先写了一版 FFT 分带拟合，本地 512 token 合成信号上测出两个硬问题：
+
+1. 频带平均把相邻频点混在一起，时域表现为**振铃**——改最后一个 token，
+   前面 token 的输出跟着变 0.0127，因果性破了；
+2. 逐频点闭式解是 (D×D) 规模、D=2048、1025 个频点，每层体积 GB 级，装不进包。
+
+所以换成**时域低秩因果 FIR**：``y_t = Σ_{lag<L} K[lag] · (U x_{t-lag})``。
+这个形式天生因果（只回看 L-1 步）、天生 O(1) 流式（留 L 个 r 维状态）、
+体积只有 ``L·r·D`` 个数（L=16/r=16/D=2048 时 2 MB）。
+
+拟合仍是闭式（岭回归，不做反向传播），10 层十几秒能跑完：把
+``[x_t, x_{t-1}, …, x_{t-L+1}]`` 的 r 维投影拼成特征，解 ``(L·r)×(L·r)`` 线性系统，
+所有输出维共用同一个 Gram。
+
+已知边界（不粉饰）
+------------------
+注意力是**内容相关**的（softmax(QK) 随输入变），线性 FIR 只能拟合"这批捕获 token
+上的平均传输"。所以捕获语料要杂、PPL 必须实测；PPL 不过就退回"只换 k/v 投影、
+保留 o 投影"的保守版，而不是硬说迁移成功。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Dict, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+# ────────────────────────── 拟合（闭式岭回归） ──────────────────────────
+def fit_causal_fir(x: torch.Tensor, y: torch.Tensor, *, rank: int = 16,
+                   taps: int = 16, ridge: float = 1e-2,
+                   causal: bool = True) -> Dict[str, torch.Tensor]:
+    """``x/y``: (N, D) float32 → ``{"proj": (D,r), "kern": (L,r,D), "taps", "rank"}``."""
+    if x.dim() != 2 or y.shape != x.shape:
+        raise ValueError(f"x/y 形状要一致，得到 {tuple(x.shape)} / {tuple(y.shape)}")
+    n, d = x.shape
+    u, s, vh = torch.linalg.svd(x.float(), full_matrices=False)
+    r = max(1, min(rank, int((s > 1e-8).sum())))
+    proj = vh[:r].T.contiguous()                       # (D, r)
+    xp = x.float() @ proj                              # (N, r)
+
+    feats = _shift_stack(xp, taps, causal)             # (N, L, r)
+    feats = feats.reshape(n, taps * r)
+    gram = feats.T @ feats + ridge * torch.eye(taps * r)
+    sol = torch.linalg.solve(gram, feats.T @ y.float())       # (L*r, D)
+    kern = sol.reshape(taps, r, d).contiguous()
+    return {"proj": proj, "kern": kern, "taps": torch.tensor(taps),
+            "rank": torch.tensor(r), "causal": torch.tensor(bool(causal))}
+
+
+def _shift_stack(xp: torch.Tensor, taps: int, causal: bool) -> torch.Tensor:
+    """把 ``xp`` 堆成 (N, L, r)：因果版只回看；双向版前后各半（视觉塔用）."""
+    n = xp.shape[0]
+    if causal:
+        return torch.stack([F.pad(xp, (0, 0, lag, 0))[:n] for lag in range(taps)], dim=1)
+    half = taps // 2
+    out = []
+    for lag in range(-half, taps - half):
+        if lag >= 0:
+            out.append(F.pad(xp, (0, 0, lag, 0))[:n])
+        else:
+            out.append(F.pad(xp, (0, 0, 0, -lag))[-lag:])
+    return torch.stack(out, dim=1)
+
+
+class SGCConvMixer(nn.Module):
+    """运行时替换件：接口对齐 HF 的 attention 模块（返回 ``(out, None)``）."""
+
+    def __init__(self, hidden: int, kern: torch.Tensor, proj: torch.Tensor,
+                 taps: int, causal: bool = True) -> None:
+        super().__init__()
+        self.hidden = hidden
+        self.taps = int(taps)
+        self.causal = bool(causal)
+        self.register_buffer("proj", proj.float())
+        self.register_buffer("kern", kern.float())
+
+    def forward(self, hidden_states, *args, **kwargs):
+        x = hidden_states
+        squeeze = False
+        if x.dim() == 2:
+            x = x.unsqueeze(0)
+            squeeze = True
+        b, n, d = x.shape
+        xp = torch.einsum("bnd,dr->bnr", x.float(), self.proj)      # (B,N,r)
+        feats = _shift_stack(xp[0], self.taps, self.causal).unsqueeze(0)   # (1,N,L,r)
+        y = torch.einsum("bnlr,lrd->bnd", feats, self.kern)
+        y = y.to(x.dtype)
+        return (y.squeeze(0) if squeeze else y), None
+
+    # ---- 流式：只留 L 个 r 维历史，状态 O(1) ----
+    def step(self, x_t: torch.Tensor, state) -> Tuple[torch.Tensor, torch.Tensor]:
+        b, d = x_t.shape
+        xp = x_t.float() @ self.proj
+        hist = (state if state is not None
+                else torch.zeros(b, self.taps, xp.shape[-1], device=x_t.device))
+        hist = torch.cat([xp.unsqueeze(1), hist[:, :-1]], dim=1)
+        y = torch.einsum("blr,lrd->bd", hist, self.kern)
+        return y.to(x_t.dtype), hist
+
+
+# ────────────────────────── 运行时替换 ──────────────────────────
+def patch_model(model, payload: Dict[int, dict], *, verbose: bool = True) -> int:
+    """把 payload 里每层的谱核装进对应 decoder layer，替换 ``self_attn``."""
+    layers = getattr(getattr(model, "model", model), "layers", None)
+    if layers is None:
+        raise RuntimeError("找不到 model.layers，模型结构与预期不符")
+    n = 0
+    for i, spec in payload.items():
+        layer = layers[i]
+        if not hasattr(layer, "self_attn"):
+            raise RuntimeError(f"第 {i} 层没有 self_attn")
+        old = layer.self_attn
+        hidden = (getattr(old, "head_dim", 0) * getattr(old, "num_heads", 0)) \
+            or getattr(layer, "hidden_size", 2048)
+        mixer = SGCConvMixer(hidden, spec["kern"], spec["proj"], int(spec["taps"]),
+                             bool(spec.get("causal", torch.tensor(True)).item()))
+        try:
+            dev = next(old.parameters()).device
+        except StopIteration:
+            dev = torch.device("cpu")
+        mixer = mixer.to(dev)
+        layer.self_attn = mixer
+        n += 1
+        if verbose:
+            print(f"  [patch] layer {i}: attention -> SGCConvMixer "
+                  f"(L={mixer.taps}, rank={mixer.proj.shape[1]}, "
+                  f"{mixer.kern.numel() * 4 / 2 ** 20:.1f} MB)", flush=True)
+    return n
+
+
+def patch_vision(model, payload: Dict[int, dict], *, verbose: bool = True) -> int:
+    """视觉塔：把每块的 ``attn`` 换成**双向**谱卷积（看视频没有因果约束）."""
+    vit = None
+    for name, mod in model.named_modules():
+        if "visual" in name and hasattr(mod, "blocks"):
+            vit = mod
+            break
+    if vit is None:
+        raise RuntimeError("找不到视觉塔（含 visual 且带 blocks 的模块）")
+    n = 0
+    for i, spec in payload.items():
+        blk = vit.blocks[i]
+        old = getattr(blk, "attn", None) or getattr(blk, "self_attn", None)
+        if old is None:
+            raise RuntimeError(f"视觉块 {i} 没有 attn")
+        hidden = getattr(old, "hidden_size", None) or getattr(old, "embed_dim", 1152)
+        mixer = SGCConvMixer(hidden, spec["kern"], spec["proj"], int(spec["taps"]),
+                             causal=False)
+        try:
+            dev = next(old.parameters()).device
+        except StopIteration:
+            dev = torch.device("cpu")
+        mixer = mixer.to(dev)
+        if hasattr(blk, "attn"):
+            blk.attn = mixer
+        else:
+            blk.self_attn = mixer
+        n += 1
+        if verbose:
+            print(f"  [patch/vision] block {i} -> 双向 SGC (L={mixer.taps}, "
+                  f"rank={mixer.proj.shape[1]})", flush=True)
+    return n
+
+
+def payload_mb(payload: Dict[int, dict]) -> float:
+    return round(sum(v["kern"].numel() + v["proj"].numel() for v in payload.values())
+                 * 4 / 2 ** 20, 1)
+
+
+def save_payload(payload: Dict[int, dict], out_dir: Path) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    blob = {f"layer{i}": {k: (v if not torch.is_tensor(v) else v.clone())
+                          for k, v in spec.items()} for i, spec in payload.items()}
+    p = out_dir / "sgc_filters.pt"
+    torch.save(blob, p)
+    return p
+
+
+def load_payload(path: Path) -> Dict[int, dict]:
+    blob = torch.load(path, map_location="cpu", weights_only=False)
+    return {int(k.replace("layer", "")): v for k, v in blob.items()}

@@ -1,119 +1,194 @@
 {
-  "_comment": "蜂群第三方模型清单。size_gb 已按 HF 真实 usedStorage 核对（2026-12-04 从 API 读到的分目录字节数），不是估算。tier 用来控制『一次到底拉多少』：core 只拉蜂群现在链路里真正会用到的。",
+  "_comment": "单卡蜂群方案的权重清单（2026-12-04 改版）。**只要权重，不要代码仓**：上游推理代码各自 pip 装或按需 clone，权重统一从这里拉。体积全部来自 HF API 的真实 usedStorage，不是估算。",
   "tiers": {
     "core": [
-      "daisyrose",
-      "zimage",
-      "wan22-i2v"
+      "qwen4-35b-a3b-fp8",
+      "gui-owl-1.5-4b"
     ],
-    "video": [
-      "daisyrose",
-      "zimage",
-      "wan22-i2v",
-      "minimaxh3-lite"
+    "alt": [
+      "qwen4-35b-a3b-bf16"
     ],
-    "all": [
-      "daisyrose",
-      "zimage",
+    "parked": [
+      "sensenova-loop-9b",
+      "qwen3.8-27b-fp8",
+      "aescode-8b",
+      "sophon-realtime-4b",
+      "daisyrose-27b",
+      "z-image-turbo",
       "wan22-i2v",
       "wan22-t2v",
-      "minimaxh3-lite",
-      "minimaxh3-full"
+      "minimaxh3-lite"
     ]
   },
   "models": {
-    "daisyrose": {
+    "qwen3.8-27b-fp8": {
+      "repo": "Qwen/Qwen3.8-27B-FP8",
+      "role": "PARKED：被 Qwen4-35B-A3B 取代",
+      "hf": [
+        "Qwen/Qwen3.8-27B-FP8"
+      ],
+      "size_gb": 30.9,
+      "resident_gb": 31.0,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors",
+        "config.json",
+        "tokenizer_config.json"
+      ],
+      "note": "FP8 版：55.6 GB → 30.9 GB，单卡才装得下。别下成 Qwen3.8-27B 的 bf16（那是 alt）（12-04 起不进占比）"
+    },
+    "aescode-8b": {
+      "repo": "microsoft/AesCode-8B",
+      "role": "PARKED：被 Qwen4-35B-A3B 取代",
+      "hf": [
+        "microsoft/AesCode-8B"
+      ],
+      "size_gb": 17.5,
+      "resident_gb": 17.5,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors",
+        "config.json"
+      ],
+      "note": "基座 Qwen3-VL-8B-Instruct，带视觉塔：17.5 GB 不是纯文本 8B 的 16 GB（12-04 起不进占比）"
+    },
+    "sophon-realtime-4b": {
+      "repo": "adventists-ai/Sophon-Realtime-4B-Flash",
+      "role": "PARKED：被 Qwen4-35B-A3B 取代",
+      "hf": [
+        "adventists-ai/Sophon-Realtime-4B-Flash"
+      ],
+      "size_gb": 16.8,
+      "resident_gb": 16.8,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors",
+        "*.json"
+      ],
+      "note": "Flash=实时档；Tag/E2E 更大更慢。16.8 GB 含音频编解码与声码器（12-04 起不进占比）"
+    },
+    "gui-owl-1.5-4b": {
+      "repo": "mPLUG/GUI-Owl-1.5-4B-Instruct",
+      "role": "computer use：看截图点屏幕",
+      "hf": [
+        "mPLUG/GUI-Owl-1.5-4B-Instruct"
+      ],
+      "size_gb": 8.9,
+      "resident_gb": 8.9,
+      "license": "mit",
+      "verify": [
+        "*.safetensors",
+        "config.json"
+      ],
+      "note": "Instruct 版（低延迟点击）。Think 版是另一个仓，别混"
+    },
+    "daisyrose-27b": {
       "repo": "RadixArk/DaisyRose-27B",
-      "role": "快速 Agent（蜂群入口，负责对话与轻任务）",
-      "git": "",
+      "role": "PARKED：被 Qwen3.8-27B 取代",
       "hf": [
         "RadixArk/DaisyRose-27B"
       ],
-      "include": "",
       "size_gb": 55.6,
+      "resident_gb": 54.0,
       "license": "apache-2.0",
       "verify": [
         "*.safetensors"
-      ]
+      ],
+      "note": "不进占比，只有要复现旧结果时才拉"
     },
-    "zimage": {
-      "repo": "Tongyi-MAI/Z-Image",
-      "role": "文生图（Turbo 版，秒级出图）",
-      "git": "https://github.com/Tongyi-MAI/Z-Image.git",
+    "z-image-turbo": {
+      "repo": "Tongyi-MAI/Z-Image-Turbo",
+      "role": "PARKED：文生图（已移出占比）",
       "hf": [
         "Tongyi-MAI/Z-Image-Turbo"
       ],
-      "include": "",
       "size_gb": 32.9,
+      "resident_gb": 13.0,
       "license": "apache-2.0",
       "verify": [
-        "transformer/*.safetensors",
-        "vae/*.safetensors"
-      ]
+        "transformer/*.safetensors"
+      ],
+      "note": "要出人物图时再唤回；单卡 13 GB 装得下"
     },
     "wan22-i2v": {
-      "repo": "Wan-Video/Wan2.2",
-      "role": "图生视频（A14B 双专家，人物流水线在用）",
-      "git": "https://github.com/Wan-Video/Wan2.2.git",
+      "repo": "Wan-AI/Wan2.2-I2V-A14B",
+      "role": "PARKED：图生视频",
       "hf": [
         "Wan-AI/Wan2.2-I2V-A14B"
       ],
-      "include": "",
       "size_gb": 126.2,
+      "resident_gb": 28.0,
       "license": "apache-2.0",
       "verify": [
         "high_noise_model/*.pth",
-        "low_noise_model/*.pth",
         "models_t5_umt5-xxl-enc-bf16.pth"
-      ]
+      ],
+      "note": "126 GB 权重 + 单卡 28 GB 驻留；用户已把它从占比里删了"
     },
     "wan22-t2v": {
-      "repo": "Wan-Video/Wan2.2",
-      "role": "文生视频（与 i2v 共用一份代码目录，权重另存）",
-      "git": "",
+      "repo": "Wan-AI/Wan2.2-T2V-A14B",
+      "role": "PARKED：文生视频",
       "hf": [
         "Wan-AI/Wan2.2-T2V-A14B"
       ],
-      "include": "",
       "size_gb": 126.2,
+      "resident_gb": 28.0,
       "license": "apache-2.0",
       "verify": [
-        "high_noise_model/*.pth",
-        "low_noise_model/*.pth"
-      ]
+        "high_noise_model/*.pth"
+      ],
+      "note": "同上"
     },
     "minimaxh3-lite": {
-      "repo": "MiniMax-AI/MiniMax-H3",
-      "role": "视频专家（只装 FL2VA 这一条流水线：首末帧→视频+音轨）",
-      "git": "https://github.com/MiniMax-AI/MiniMax-H3.git",
+      "repo": "MiniMaxAI/MiniMax-H3",
+      "role": "PARKED：只装 FL2VA 一条线的 234 GB 子集",
       "hf": [
         "MiniMaxAI/MiniMax-H3"
       ],
-      "include": "FL2VA/*,text_encoder/*,vae/*,audio_vae/*,scheduler/*,audio_scheduler/*,tokenizer/*,processor/*,transformer/*,*.json,*.md,LICENSE",
       "size_gb": 234.0,
-      "license": "other（其他/自定义，拉之前读 LICENSE）",
-      "verify": [
-        "FL2VA/*.safetensors",
-        "text_encoder/*.safetensors",
-        "vae/*.safetensors"
-      ],
-      "note": "FL2VA 144.1 + text_encoder 66.7 + transformer 66.3 三者共用，vae 10.4。Ref2VA 与 transformer_ref 各再 144.1/66.3 GB，默认不装。"
-    },
-    "minimaxh3-full": {
-      "repo": "MiniMax-AI/MiniMax-H3",
-      "role": "视频专家全量（FL2VA + Ref2VA 参考主体一致性）",
-      "git": "",
-      "hf": [
-        "MiniMaxAI/MiniMax-H3"
-      ],
-      "include": "",
-      "size_gb": 498.5,
+      "resident_gb": 59.0,
       "license": "other",
       "verify": [
-        "FL2VA/*.safetensors",
-        "Ref2VA/*.safetensors"
-      ]
+        "FL2VA/*.safetensors"
+      ],
+      "note": "498.5 GB 全量里剔掉 Ref2VA（另 144 GB）。已从占比删除，留档而已"
+    },
+    "qwen4-35b-a3b-fp8": {
+      "repo": "Qwen/Qwen4-35B-A3B-FP8",
+      "role": "唯一大脑：推理/对话/代码/多模态（迁移后换 SGC）",
+      "hf": [
+        "Qwen/Qwen4-35B-A3B-FP8"
+      ],
+      "size_gb": 60.2,
+      "resident_gb": 60.2,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors",
+        "config.json",
+        "tokenizer_config.json"
+      ],
+      "note": "FP8：60.2 GB，卡 64 GB 只剩约 4 GB（KV 仅 10 层、0.16 GB@8k，所以够）。别拉 bf16 的 113.7 GB"
+    },
+    "qwen4-35b-a3b-bf16": {
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "role": "bf16 原版（做精度对照/离线反解时才用）",
+      "hf": [
+        "Qwen/Qwen4-35B-A3B"
+      ],
+      "size_gb": 113.7,
+      "resident_gb": 113.0,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors"
+      ],
+      "note": "单卡放不下，必须 device_map 分层或只抽层。默认不下"
     }
   },
-  "_budget_note": "机器根盘 461 GB 空闲（另有旧 checkpoint 若干）。core=214.7 GB、video=448.7 GB（贴着上限，需要先清旧 ckpt）、all=1021.2 GB（必须外挂盘）。--plan 会按 tier 累加并直接告警。include 为空=整仓拉全；只有 MiniMax-H3 需要过滤（498.5 GB 里有 288 GB 是 Ref2VA 分支）。"
+  "_budget": {
+    "core_total_gb": 69.1,
+    "single_card_gb": 64,
+    "verdict": "69.1 GB 权重 > 64 GB：大脑单独装（60.2+KV 0.16），GUI 必须换入（踢大脑=失去推理，需 allow_hot_evict）",
+    "disk": "69.1 GB 对 461 GB 空闲无压力"
+  },
+  "_loop_note": "SGC 权重（旧 Loop 版）仍可用 modelzoo/restore_sgc.py 恢复（已进 PARKED，仅作对照）。"
 }

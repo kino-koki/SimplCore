@@ -164,6 +164,7 @@ def main(argv=None) -> int:
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--report", default="")
+    ap.add_argument("--xcheck", action="store_true", help="和 simplcore.swarm.roster 对体积账")
     a = ap.parse_args(argv)
 
     specs, tiers = load_manifest(Path(a.manifest))
@@ -178,6 +179,27 @@ def main(argv=None) -> int:
     if unknown:
         print(f"[fail] 清单里没有这些 key：{unknown}")
         return 2
+    if getattr(a, "xcheck", False):
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from simplcore.swarm import roster
+        except Exception as exc:                     # 不在仓库里跑就跳过
+            print(f"[xcheck] 读不到 roster（{exc}），跳过")
+        else:
+            bad = []
+            for k in sel:
+                e = next((x for x in roster.ROSTER + roster.PARKED if x.key == k), None)
+                if e is None:
+                    continue
+                sp = specs[k]
+                if abs(e.weights_gb - float(sp.get("size_gb", 0))) > 0.5:
+                    bad.append((k, e.weights_gb, sp.get("size_gb")))
+                if abs(e.gb() - float(sp.get("resident_gb", 0))) > 0.5:
+                    bad.append((k + "/resident", e.gb(), sp.get("resident_gb")))
+            print("[xcheck] " + ("清单与 roster 一致" if not bad else f"不一致：{bad}"))
+            if bad:
+                return 3
+
     lines = []
     log = lambda m: (print(m, flush=True), lines.append(m))
     log(f"[env] dest={dest} endpoint={a.endpoint} hf_cli={have('hf')} git={have('git')} "
@@ -186,18 +208,24 @@ def main(argv=None) -> int:
     if a.plan:
         total = 0.0
         need = 0.0
+        resident = 0.0
         for k in sel:
             s = specs[k]
             exp = float(s.get("size_gb", 0))
             got = safe_size(dest / k)
             delta = max(0.0, exp - got)
+            res_gb = float(s.get("resident_gb") or 0.0)
             total += exp
             need += delta
+            resident += res_gb
             state = "已全" if delta <= 0 else (f"已有 {got:.1f}" if got else "未拉")
-            log(f"  - {k:15s} {exp:7.1f} GB  [{state}]  git={s.get('git', '-') or '-'}  "
-                f"hf={','.join(s.get('hf', [])) or '-'}")
-        log(f"[plan] tier={a.only or ('all' if a.all else a.tier)} 清单合计 {total:.1f} GB，"
-            f"本次还需 {need:.1f} GB")
+            log(f"  - {k:19s} {exp:7.1f} GB  [{state}]  驻留 {res_gb:5.1f} GB  "
+                f"{','.join(s.get('hf', [])) or '-'}")
+        log(f"[plan] tier={a.only or ('all' if a.all else a.tier)} 权重合计 {total:.1f} GB，"
+            f"本次还需 {need:.1f} GB，全驻留要 {resident:.1f} GB")
+        if resident > 64:
+            log(f"[plan] {resident:.1f} GB > 单卡 64 GB：不能同时驻留，"
+                f"按 simplcore.swarm.residency 决定谁让位")
         probe = dest
         while True:
             try:
@@ -215,7 +243,7 @@ def main(argv=None) -> int:
         verdict = "够" if free > need * 1.1 else f"不够（差 {need * 1.1 - free:.1f} GB），先清盘或换 tier"
         log(f"[plan] 目标盘空闲 {free:.1f} GB -> {verdict}")
         if free <= need * 1.1:
-            log("[plan] 提醒：video/all 这两个 tier 会吃掉全部余量；core 是蜂群当前链路真正用到的")
+            log("[plan] 提醒：先拉 core；parked 里是留档的，别一起拉")
         return 0
 
     results = [do_one(k, specs[k], dest, a.endpoint, log, a.verify) for k in sel]
