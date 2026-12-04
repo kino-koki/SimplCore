@@ -15,6 +15,20 @@
 复杂度 `O(L log L)` 训练、`O(1)` 状态流式推理，**无位置嵌入表、无 `max_len` 截断、
 无 KV 缓存**。
 
+### 仓库目录（2026-12-04 归位）
+
+```
+simplcore/     # 运行时包（推理 / 训练 / 蜂群 / 多模态 / 身份）
+docs/          # 架构与设计文档
+scripts/ tools/ # 运维与工具
+migration/     # 迁移工具：ts2sc、教师捕获、SGC 装配
+modelzoo/      # 第三方模型与自研权重的取用/校验（pull_models.py, restore_sgc.py）
+paper/         # 论文构建脚本（build/）、报告（reports/）、产物（artifacts/，不入库）
+.archive/      # 历史交付包与一次性结果（不入库）
+```
+
+权重取用：`bash modelzoo/bootstrap.sh`（详见 `modelzoo/README.md`）。
+
 ### 运行前自检
 
 ```bash
