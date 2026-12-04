@@ -37,13 +37,15 @@ import torch
 
 
 def block_files(d: Path) -> list[Path]:
-    if not d.exists():
+    """列块文件；目录不存在或没权限都返回空，由调用方统一报 fail."""
+    try:
+        pats = ("*.pt", "*.pth", "*.safetensors", "*.bin")
+        out: list[Path] = []
+        for pat in pats:
+            out += list(d.glob(pat))
+        return sorted(out)
+    except OSError:
         return []
-    pats = ("*.pt", "*.pth", "*.safetensors", "*.bin")
-    out = []
-    for pat in pats:
-        out += list(d.glob(pat))
-    return sorted(out)
 
 
 def layer_idx(p: Path) -> int:

@@ -60,6 +60,16 @@ def have(bin_name: str) -> bool:
     return shutil.which(bin_name) is not None
 
 
+def safe_size(path: Path) -> float:
+    """目录已存在时返回 GB；无权限/不存在一律 0，不让 --plan 崩在权限上."""
+    try:
+        if not path.exists():
+            return 0.0
+        return dir_bytes(path)[1] / 2 ** 30
+    except OSError:
+        return 0.0
+
+
 def dir_bytes(path: Path) -> tuple[int, int]:
     n = 0
     b = 0
@@ -111,8 +121,9 @@ def hf_download(repo: str, dst: Path, endpoint: str, log, allow: str = "") -> bo
     return rc == 0
 
 
-def model_specs(manifest_path: Path) -> dict:
-    return json.loads(manifest_path.read_text(encoding="utf-8"))["models"]
+def load_manifest(manifest_path: Path) -> tuple[dict, dict]:
+    doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+    return doc["models"], doc.get("tiers", {})
 
 
 def do_one(name: str, spec: dict, dest: Path, endpoint: str, log, verify_only: bool) -> dict:
@@ -147,16 +158,26 @@ def main(argv=None) -> int:
     ap.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     ap.add_argument("--dest", default=str(DEFAULT_DEST))
     ap.add_argument("--endpoint", default=os.environ.get("HF_ENDPOINT", "https://hf-mirror.com"))
-    ap.add_argument("--only", default="")
-    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--only", default="", help="只处理这一个 key")
+    ap.add_argument("--tier", default="core", help="core / video / all，见 manifest.json")
+    ap.add_argument("--all", action="store_true", help="等于 --tier all")
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--report", default="")
     a = ap.parse_args(argv)
 
-    specs = model_specs(Path(a.manifest))
+    specs, tiers = load_manifest(Path(a.manifest))
     dest = Path(a.dest)
-    sel = [a.only] if a.only else (list(specs) if a.all else list(specs))
+    if a.only:
+        sel = [a.only]
+    elif a.all:
+        sel = tiers.get("all", list(specs))
+    else:
+        sel = tiers.get(a.tier, list(specs))
+    unknown = [k for k in sel if k not in specs]
+    if unknown:
+        print(f"[fail] 清单里没有这些 key：{unknown}")
+        return 2
     lines = []
     log = lambda m: (print(m, flush=True), lines.append(m))
     log(f"[env] dest={dest} endpoint={a.endpoint} hf_cli={have('hf')} git={have('git')} "
@@ -164,16 +185,23 @@ def main(argv=None) -> int:
 
     if a.plan:
         total = 0.0
+        need = 0.0
         for k in sel:
             s = specs[k]
-            log(f"  - {k:14s} {s.get('size_gb', 0):7.1f} GB  git={s.get('git', '-')}  "
+            exp = float(s.get("size_gb", 0))
+            got = safe_size(dest / k)
+            delta = max(0.0, exp - got)
+            total += exp
+            need += delta
+            state = "已全" if delta <= 0 else (f"已有 {got:.1f}" if got else "未拉")
+            log(f"  - {k:15s} {exp:7.1f} GB  [{state}]  git={s.get('git', '-') or '-'}  "
                 f"hf={','.join(s.get('hf', [])) or '-'}")
-            total += float(s.get("size_gb", 0))
-        log(f"[plan] 合计 {total:.1f} GB（含 code；权重按 bf16 估算）")
+        log(f"[plan] tier={a.only or ('all' if a.all else a.tier)} 清单合计 {total:.1f} GB，"
+            f"本次还需 {need:.1f} GB")
         probe = dest
         while True:
             try:
-                probe.stat()
+                shutil.disk_usage(probe).free
                 break
             except PermissionError:
                 probe = probe.parent
@@ -184,7 +212,10 @@ def main(argv=None) -> int:
                 probe = probe.parent
                 continue
         free = shutil.disk_usage(probe).free / 2 ** 30
-        log(f"[plan] 目标盘空闲 {free:.1f} GB -> {'够' if free > total * 1.1 else '不够，先清盘'}")
+        verdict = "够" if free > need * 1.1 else f"不够（差 {need * 1.1 - free:.1f} GB），先清盘或换 tier"
+        log(f"[plan] 目标盘空闲 {free:.1f} GB -> {verdict}")
+        if free <= need * 1.1:
+            log("[plan] 提醒：video/all 这两个 tier 会吃掉全部余量；core 是蜂群当前链路真正用到的")
         return 0
 
     results = [do_one(k, specs[k], dest, a.endpoint, log, a.verify) for k in sel]

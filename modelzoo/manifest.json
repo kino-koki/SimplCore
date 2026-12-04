@@ -1,39 +1,119 @@
 {
-  "_comment": "蜂群第三方模型清单。size_gb 是 bf16 权重 + 代码的估算值，用于校验『是否真的拉全』；实际以 HF 页面为准。",
+  "_comment": "蜂群第三方模型清单。size_gb 已按 HF 真实 usedStorage 核对（2026-12-04 从 API 读到的分目录字节数），不是估算。tier 用来控制『一次到底拉多少』：core 只拉蜂群现在链路里真正会用到的。",
+  "tiers": {
+    "core": [
+      "daisyrose",
+      "zimage",
+      "wan22-i2v"
+    ],
+    "video": [
+      "daisyrose",
+      "zimage",
+      "wan22-i2v",
+      "minimaxh3-lite"
+    ],
+    "all": [
+      "daisyrose",
+      "zimage",
+      "wan22-i2v",
+      "wan22-t2v",
+      "minimaxh3-lite",
+      "minimaxh3-full"
+    ]
+  },
   "models": {
     "daisyrose": {
       "repo": "RadixArk/DaisyRose-27B",
       "role": "快速 Agent（蜂群入口，负责对话与轻任务）",
       "git": "",
-      "hf": ["RadixArk/DaisyRose-27B"],
-      "include": "*.json,*.safetensors,*.py,*.txt,*.md,*.model",
-      "size_gb": 56.0,
-      "license": "以 HF 仓库卡片为准（拉之前先读 LICENSE）"
+      "hf": [
+        "RadixArk/DaisyRose-27B"
+      ],
+      "include": "",
+      "size_gb": 55.6,
+      "license": "apache-2.0",
+      "verify": [
+        "*.safetensors"
+      ]
     },
     "zimage": {
       "repo": "Tongyi-MAI/Z-Image",
       "role": "文生图（Turbo 版，秒级出图）",
       "git": "https://github.com/Tongyi-MAI/Z-Image.git",
-      "hf": ["Tongyi-MAI/Z-Image-Turbo"],
-      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
-      "size_gb": 14.0
+      "hf": [
+        "Tongyi-MAI/Z-Image-Turbo"
+      ],
+      "include": "",
+      "size_gb": 32.9,
+      "license": "apache-2.0",
+      "verify": [
+        "transformer/*.safetensors",
+        "vae/*.safetensors"
+      ]
     },
-    "wan22": {
+    "wan22-i2v": {
       "repo": "Wan-Video/Wan2.2",
-      "role": "图生视频 / 文生视频（A14B 双专家）",
+      "role": "图生视频（A14B 双专家，人物流水线在用）",
       "git": "https://github.com/Wan-Video/Wan2.2.git",
-      "hf": ["Wan-AI/Wan2.2-T2V-A14B", "Wan-AI/Wan2.2-I2V-A14B"],
-      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
-      "size_gb": 112.0
+      "hf": [
+        "Wan-AI/Wan2.2-I2V-A14B"
+      ],
+      "include": "",
+      "size_gb": 126.2,
+      "license": "apache-2.0",
+      "verify": [
+        "high_noise_model/*.pth",
+        "low_noise_model/*.pth",
+        "models_t5_umt5-xxl-enc-bf16.pth"
+      ]
     },
-    "minimaxh3": {
+    "wan22-t2v": {
+      "repo": "Wan-Video/Wan2.2",
+      "role": "文生视频（与 i2v 共用一份代码目录，权重另存）",
+      "git": "",
+      "hf": [
+        "Wan-AI/Wan2.2-T2V-A14B"
+      ],
+      "include": "",
+      "size_gb": 126.2,
+      "license": "apache-2.0",
+      "verify": [
+        "high_noise_model/*.pth",
+        "low_noise_model/*.pth"
+      ]
+    },
+    "minimaxh3-lite": {
       "repo": "MiniMax-AI/MiniMax-H3",
-      "role": "视频专家（H3，长镜头/运动）",
+      "role": "视频专家（只装 FL2VA 这一条流水线：首末帧→视频+音轨）",
       "git": "https://github.com/MiniMax-AI/MiniMax-H3.git",
-      "hf": ["MiniMaxAI/MiniMax-H3"],
-      "include": "*.json,*.safetensors,*.py,*.txt,*.md",
-      "size_gb": 34.0,
-      "note": "权重仓库 id 未在 GitHub README 中固定，脚本失败会明确报『hf 侧未命中』而不是留空目录；命中后把真实 id 回填这里"
+      "hf": [
+        "MiniMaxAI/MiniMax-H3"
+      ],
+      "include": "FL2VA/*,text_encoder/*,vae/*,audio_vae/*,scheduler/*,audio_scheduler/*,tokenizer/*,processor/*,transformer/*,*.json,*.md,LICENSE",
+      "size_gb": 234.0,
+      "license": "other（其他/自定义，拉之前读 LICENSE）",
+      "verify": [
+        "FL2VA/*.safetensors",
+        "text_encoder/*.safetensors",
+        "vae/*.safetensors"
+      ],
+      "note": "FL2VA 144.1 + text_encoder 66.7 + transformer 66.3 三者共用，vae 10.4。Ref2VA 与 transformer_ref 各再 144.1/66.3 GB，默认不装。"
+    },
+    "minimaxh3-full": {
+      "repo": "MiniMax-AI/MiniMax-H3",
+      "role": "视频专家全量（FL2VA + Ref2VA 参考主体一致性）",
+      "git": "",
+      "hf": [
+        "MiniMaxAI/MiniMax-H3"
+      ],
+      "include": "",
+      "size_gb": 498.5,
+      "license": "other",
+      "verify": [
+        "FL2VA/*.safetensors",
+        "Ref2VA/*.safetensors"
+      ]
     }
-  }
+  },
+  "_budget_note": "机器根盘 461 GB 空闲（另有旧 checkpoint 若干）。core=214.7 GB、video=448.7 GB（贴着上限，需要先清旧 ckpt）、all=1021.2 GB（必须外挂盘）。--plan 会按 tier 累加并直接告警。include 为空=整仓拉全；只有 MiniMax-H3 需要过滤（498.5 GB 里有 288 GB 是 Ref2VA 分支）。"
 }

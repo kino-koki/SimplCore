@@ -9,6 +9,25 @@
 | `restore_sgc.py` | 把自研 SGC 权重按 release sha256 恢复成**未污染**的一版 | 需网络（约 16 GB） |
 | `bootstrap.sh` | 上机后一条命令跑完上面两件 + 装配预检 | 机器上 |
 
+## 真实体积（2026-12-04 从 HF API 逐目录核过，不是估算）
+
+| key | 装的是什么 | 真实体积 |
+|---|---|---|
+| `daisyrose` | RadixArk/DaisyRose-27B（apache-2.0） | 55.6 GB |
+| `zimage` | Z-Image-Turbo（transformer 24.6 + text_encoder 8.0 + vae） | 32.9 GB |
+| `wan22-i2v` | Wan2.2-I2V-A14B（双专家各 57.2 GB + T5 11.4 GB） | 126.2 GB |
+| `wan22-t2v` | Wan2.2-T2V-A14B（同上，另一份权重） | 126.2 GB |
+| `minimaxh3-lite` | H3 只装 FL2VA 一条线（FL2VA 144 + text_encoder 66.7 + transformer 66.3 + vae 10.4） | 234.0 GB |
+| `minimaxh3-full` | H3 全量（再加 Ref2VA + transformer_ref） | 498.5 GB |
+
+三个 tier：
+
+- `core`（默认）= 214.7 GB —— 蜂群现在链路里真正在跑的三个；
+- `video` = 448.7 GB —— 加 H3 FL2VA，**贴着 461 GB 上限**，要先清旧 checkpoint；
+- `all` = 1021.2 GB —— 必须外挂盘，机器根盘放不下。
+
+`--plan` 会按 tier 累加、减掉已拉的部分、再对着目标盘判够不够，不够就停在那儿而不是闷头写满。
+
 ## 一条命令
 
 ```bash
