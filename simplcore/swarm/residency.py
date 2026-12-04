@@ -38,6 +38,8 @@ def expert_kv_gb(key: str, ctx: int, kv_ratio: float = 0.06) -> float:
     if not _known(key):
         return 0.0
     e = get(key)
+    if e.no_kv:                      # SGC 蜂：迁移后真的没有 KV，不能拿通用公式蒙
+        return 0.0
     exact = e.kv_gb(ctx)
     if exact:
         return exact

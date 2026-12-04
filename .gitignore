@@ -100,3 +100,7 @@ paper/artifacts/pages/
 paper/artifacts/pdf_check_*/
 paper/artifacts/pdf_final/
 paper/artifacts/deliver_relayout/
+
+# 循环帧/一次性帧暂存
+.loop_frames/
+runs/nb43_caps/

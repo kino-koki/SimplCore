@@ -75,15 +75,66 @@ class SGCConvMixer(nn.Module):
     """运行时替换件：接口对齐 HF 的 attention 模块（返回 ``(out, None)``）."""
 
     def __init__(self, hidden: int, kern: torch.Tensor, proj: torch.Tensor,
-                 taps: int, causal: bool = True) -> None:
+                 taps: int, causal: bool = True, out_arity: int = 2,
+                 scales: int = 1, factor: int = 16) -> None:
         super().__init__()
+        # scales>1 走多速率金字塔（10M 上下文），=1 就是原始单级 FIR
+        self.scales = int(scales)
+        self.factor = int(factor)
+        self._msf = None
+        self._stream_mode = False
+        self._live = None
         self.hidden = hidden
         self.taps = int(taps)
         self.causal = bool(causal)
+        # HF 各版本对 attention 返回元组的要求不同（2 元 / 3 元），装配时按实测选
+        self.out_arity = int(out_arity)
         self.register_buffer("proj", proj.float())
         self.register_buffer("kern", kern.float())
+        if self.scales > 1:                    # 提前建好，span 等属性可直接查
+            from simplcore.sgc.context import MultiScaleFIR
+            self._msf = MultiScaleFIR(self.kern, self.proj, self.taps,
+                                      scales=self.scales, factor=self.factor,
+                                      out_dim=self.kern.shape[-1])
+
+
+    def reset_stream(self):
+        self._live = None
 
     def forward(self, hidden_states, *args, **kwargs):
+        if self._live is not None or (self.scales > 1 and self._stream_mode):
+            # 流式：一次一个 token，金字塔状态自己往前滚（10M 上下文就是靠这条）
+            x = hidden_states
+            sq = x.dim() == 2
+            x = x.unsqueeze(0) if sq else x
+            if x.shape[1] != 1:
+                raise RuntimeError(f"流式模式下只接受单 token，收到 {tuple(x.shape)}")
+            if self._msf is None:
+                from simplcore.sgc.context import MultiScaleFIR
+                self._msf = MultiScaleFIR(self.kern, self.proj, self.taps,
+                                          scales=self.scales, factor=self.factor,
+                                          out_dim=self.kern.shape[-1])
+            if self._live is None:
+                self._live = self._msf.init_state(x.shape[0], device=x.device)
+            y, self._live = self._msf.push(x[:, 0], self._live)
+            out = y.unsqueeze(1)
+            out = out.squeeze(0) if sq else out
+            return (out, None) if self.out_arity == 2 else (out, None, None)
+        if self.scales > 1 and hidden_states.dim() >= 2 and hidden_states.shape[-2] > 0:
+            x2 = hidden_states
+            sq = x2.dim() == 2
+            x2 = x2.unsqueeze(0) if sq else x2
+            ys = []
+            for b in range(x2.shape[0]):
+                st = None
+                seq = []
+                for t in range(x2.shape[1]):
+                    y, st = self.step(x2[b, t:t + 1], st)
+                    seq.append(y)
+                ys.append(torch.cat(seq, 0))
+            out = torch.stack(ys, 0)
+            out = out.squeeze(0) if sq else out
+            return (out, None) if self.out_arity == 2 else (out, None, None)
         x = hidden_states
         squeeze = False
         if x.dim() == 2:
@@ -94,10 +145,20 @@ class SGCConvMixer(nn.Module):
         feats = _shift_stack(xp[0], self.taps, self.causal).unsqueeze(0)   # (1,N,L,r)
         y = torch.einsum("bnlr,lrd->bnd", feats, self.kern)
         y = y.to(x.dtype)
-        return (y.squeeze(0) if squeeze else y), None
+        out = y.squeeze(0) if squeeze else y
+        return (out, None) if self.out_arity == 2 else (out, None, None)
 
     # ---- 流式：只留 L 个 r 维历史，状态 O(1) ----
     def step(self, x_t: torch.Tensor, state) -> Tuple[torch.Tensor, torch.Tensor]:
+        if self.scales > 1:                                   # 多速率金字塔（10M）
+            if self._msf is None:
+                from simplcore.sgc.context import MultiScaleFIR
+                self._msf = MultiScaleFIR(self.kern, self.proj, self.taps,
+                                          scales=self.scales, factor=self.factor,
+                                          out_dim=self.kern.shape[-1])
+            st = state if state is not None else self._msf.init_state(
+                x_t.shape[0], device=x_t.device, dtype=torch.float32)
+            return self._msf.push(x_t, st)
         b, d = x_t.shape
         xp = x_t.float() @ self.proj
         hist = (state if state is not None
@@ -108,7 +169,9 @@ class SGCConvMixer(nn.Module):
 
 
 # ────────────────────────── 运行时替换 ──────────────────────────
-def patch_model(model, payload: Dict[int, dict], *, verbose: bool = True) -> int:
+def patch_model(model, payload: Dict[int, dict], *, verbose: bool = True,
+                arity: int = 2, scales: int = 6, factor: int = 16) -> int:
+    """``scales>1`` 时装多速率金字塔（10M 上下文）；``scales=1`` 退回单级 FIR."""
     """把 payload 里每层的谱核装进对应 decoder layer，替换 ``self_attn``."""
     layers = getattr(getattr(model, "model", model), "layers", None)
     if layers is None:
@@ -116,19 +179,22 @@ def patch_model(model, payload: Dict[int, dict], *, verbose: bool = True) -> int
     n = 0
     for i, spec in payload.items():
         layer = layers[i]
-        if not hasattr(layer, "self_attn"):
-            raise RuntimeError(f"第 {i} 层没有 self_attn")
-        old = layer.self_attn
+        # transformers 5.x 有的实现叫 attn，有的叫 self_attn，两种都认
+        attr = "self_attn" if hasattr(layer, "self_attn") else ("attn" if hasattr(layer, "attn") else None)
+        if attr is None:
+            raise RuntimeError(f"第 {i} 层既没有 self_attn 也没有 attn")
+        old = getattr(layer, attr)
         hidden = (getattr(old, "head_dim", 0) * getattr(old, "num_heads", 0)) \
             or getattr(layer, "hidden_size", 2048)
         mixer = SGCConvMixer(hidden, spec["kern"], spec["proj"], int(spec["taps"]),
-                             bool(spec.get("causal", torch.tensor(True)).item()))
+                             bool(spec.get("causal", torch.tensor(True)).item()),
+                             out_arity=arity, scales=scales, factor=factor)
         try:
             dev = next(old.parameters()).device
         except StopIteration:
             dev = torch.device("cpu")
         mixer = mixer.to(dev)
-        layer.self_attn = mixer
+        setattr(layer, attr, mixer)
         n += 1
         if verbose:
             print(f"  [patch] layer {i}: attention -> SGCConvMixer "

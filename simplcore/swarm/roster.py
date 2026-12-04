@@ -2,12 +2,15 @@
 # -*- coding: utf-8 -*-
 """蜂群登记表：单卡（一块 64 GB DCU）上到底跑谁、谁在排队、谁撤了.
 
-2026-12-04 用户改方案，这份表跟着换：
+2026-12-04 终版（第 4 次改口后定稿）：
 
-    Qwen4-35B-A3B（SGC 化，单大脑） + GUI-Owl-1.5-4B-Instruct（点屏幕）
+    Nanbeige4.3-33B（SGC 化，主脑）
+  + Loop-9B（SGC，v9b 干净版，快脑/说话）
+  + GUI-Owl-1.5-4B-Instruct（手）
+  + 视觉塔（0.543B，双向谱卷积，接到主脑）
 
-2026-12-04 终版：用户明确"双大脑去死"，Loop + Qwen3.8 那一套合并成**一个**
-Qwen4-35B-A3B（MoE 35B / 激活 3B），多模态走它自带的视觉塔（换成我们的双向谱卷积塔）。
+每个蜂的上下文都开到 **10M**（SGC 侧靠 6 级金字塔状态，GUI 侧靠环形 KV+滚动摘要）。
+不再做身份微调。
 视频生成（MiniMax-H3 / Wan2.2 / LTX）与 Z-Image / U1.6 / DaisyRose / Sophon / AesCode
 全部挪进 ``PARKED``，写清"为什么不在队里"，不是假装没做过。
 
@@ -31,9 +34,9 @@ BUDGET_GB = 64.0                       # 单卡 BW1000 标称 64 GB；可用按 
 
 # 单卡方案要覆盖的能力。注意：**没有** video-generation / image-generation 了，
 # 它们被用户从占比里删掉；视频理解仍在（由 Loop 的视觉塔承担）。
-REQUIRED = ("text-reasoning",    # 唯一大脑：Qwen4-35B-A3B（SGC）
+REQUIRED = ("text-reasoning",    # 主脑：Nanbeige4.3-33B（SGC）
             "computer-use",      # 点屏幕：GUI-Owl-1.5-4B-Instruct
-            "video-understanding")   # 视觉塔：Qwen4 自带塔换成双向谱卷积
+            "video-understanding")   # 视觉塔：Loop 那套 0.543B 塔换双向谱卷积后接到主脑
 
 MODALITIES = ("router", "text-reasoning", "text-general", "computer-use",
               "realtime-voice", "video-understanding",
@@ -59,6 +62,8 @@ class Expert:
     kv_heads: int = 0
     kv_head_dim: int = 0
     kv_bytes: int = 2
+    ctx_window: int = 0          # >0 表示"逻辑上下文靠窗口+摘要"，KV 只按窗口算
+    no_kv: bool = False          # SGC 迁移后没有 KV；必须显式声明，否则会被通用估算蒙上
     strengths: str = ""
     weakness: str = ""
     note: str = ""
@@ -70,39 +75,58 @@ class Expert:
     def kv_gb(self, ctx: int) -> float:
         """按真实 KV 规格算；没填规格就回落到通用估算（并明显标出来）."""
         if self.kv_layers and self.kv_heads and self.kv_head_dim:
+            real = min(ctx, self.ctx_window) if self.ctx_window else ctx
             return round(self.kv_layers * self.kv_heads * self.kv_head_dim
-                         * 2 * self.kv_bytes * ctx / 2 ** 30, 3)
+                         * 2 * self.kv_bytes * real / 2 ** 30, 3)
         return 0.0
 
 
 ROSTER: List[Expert] = [
-    # ── 唯一大脑：Qwen4-35B-A3B，10 层全注意力换 SGC，MoE 与 30 层线性注意力原样继承 ──
-    Expert("qwen4-35b-a3b", "Qwen4-35B-A3B（SGC 化，35B/激活 3B）", "text-reasoning", 34.1,
+    # ── 主脑：Nanbeige4.3-33B，稠密 52 层全注意力 → **52 层全换**因果谱卷积 ──
+    Expert("nanbeige-33b", "Nanbeige4.3-33B（SGC 化，稠密 33B）", "text-reasoning", 33.0,
            "converted", "Apache-2.0", "sgc",
-           weights_gb=60.2, resident_gb=60.2, ctx=262144,
-           kv_layers=10, kv_heads=2, kv_head_dim=256, kv_bytes=2,
-           strengths="一个模型覆盖推理/对话/代码/多模态：40 层里 30 层是线性注意力（本来就是 "
-                     "O(L) 递推，无 KV），10 层全注意力换成因果谱卷积，MoE 256 专家 top-8 全保留；"
-                     "MoE 激活仅 3B，单卡吞吐接近 3B 模型",
-           weakness="FP8 权重 60.2 GB 对 64 GB 卡只剩约 4 GB 余量（KV 只 10 层、2 KV 头，"
-                    "8k 上下文约 0.16 GB，所以够，但没有余量给别人）；"
-                    "FP8 在 DCU 上的 GEMM 走没走通还没实测",
-           note="用户 12-04 终版：替换 Loop+Qwen3.8 双大脑。装配与 PPL 由 "
-                "migration/qwen4_migrate.py 负责，2 小时硬预算",
+           weights_gb=35.5, resident_gb=35.5, ctx=10_000_000,
+           # 52 层全换谱卷积后**没有 KV**；kv_layers=0 是迁移后的真实状态
+           kv_layers=0, kv_heads=0, kv_head_dim=0, no_kv=True,
+           strengths="稠密 33B（52 层、hidden 7168、56 头/8 KV 头、ffn 22016、原生 512K）："
+                     "52 层 softmax 注意力全部换因果低秩 FIR，隐层/FFN 原样继承，"
+                     "FP8 常驻 35.5 GB（30.7 GB 线性层 1 字节/参 + 4.8 GB bf16 embed/lm_head）；上下文靠 6 级金字塔状态到 10M，显存不随长度涨",
+           weakness="稠密模型没有 MoE 的稀疏加速，单卡吞吐低于同尺寸 MoE；"
+                    "10M 上下文是「多速率状态」而非逐 token 精确注意力；"
+                    "FP8 是自压的 per-channel scale，非官方量化",
+           note="用户 12-04 终版：替代 Qwen4-35B-A3B。装配与验收由 migration/nb43_migrate.py "
+                "负责，单卡 120 分钟硬预算；fp8 由 tools/quant_fp8.py 现压",
            also=("video-understanding",)),
+
+    # ── 快脑/说话：Loop 9B（**更早那版干净的**，v9b 分片恢复，非身份微调版）──
+    Expert("loop-9b", "SenseNova-Loop-9B（SGC，v9b 干净版）", "text-general", 9.41,
+           "converted", "Apache-2.0", "sgc",
+           weights_gb=16.98, resident_gb=18.0, ctx=10_000_000,
+           kv_layers=0, kv_heads=0, kv_head_dim=0, no_kv=True,
+           strengths="32 个 SGC 块（cos 0.999954、16.98 GB、9 分片）已在 GitHub release v9b；"
+                     "短句、口语、身份句都能正常输出——这是「更早没有问题的那一版」",
+           weakness="9B 规模，长推理不如 33B；身份句贪心会复读，验收要查退化",
+           note="用 modelzoo/restore_sgc.py 从 release v9b 恢复；**不做身份微调**，"
+                "避免再污染一版能说话的权重"),
 
     # ── 手：GUI-Owl-1.5-4B-Instruct ────────────────────────────────
     Expert("gui-owl-1.5-4b", "GUI-Owl-1.5-4B-Instruct（computer use）", "computer-use", 4.0,
-           "planned", "MIT", "hf", weights_gb=8.9, resident_gb=8.9,
-           strengths="专做 GUI 操作：看截图→点击/输入/滑动，输出坐标与动作；"
-                     "8.9 GB，可换入",
-           weakness="只在 GUI 域训练，不能当通用对话；坐标精度依赖分辨率归一化",
-           note="用 Instruct 版（低延迟点击）。与 Qwen4 同卡时 60.2+8.9=69.1 > 64，"
-                "所以必须换入，不能同时驻留"),
+           "planned", "MIT", "hf", weights_gb=8.9, resident_gb=8.9, ctx=10_000_000,
+           kv_layers=36, kv_heads=8, kv_head_dim=128, kv_bytes=2, ctx_window=8192,
+           strengths="看截图→点击/输入/滑动，输出坐标与动作；8.9 GB，可与 33B 同驻",
+           weakness="只在 GUI 域训练，不能当通用对话；未换谱卷积，10M 靠环形 KV+滚动摘要",
+           note="保留注意力（改它收益低、风险高）：10M 上下文用 window=8192 环形 KV "
+                "（1.2 GB）+ 64 个滚动摘要槽，属于「摘要级 10M」，验收里单独标注"),
 ]
 
 
 PARKED: List[Expert] = [
+    Expert("qwen4-35b-a3b", "Qwen4-35B-A3B（SGC 化，上一版主脑）", "text-reasoning", 34.1,
+           "converted", "Apache-2.0", "sgc",
+           weights_gb=60.2, resident_gb=60.2, ctx=262144,
+           kv_layers=10, kv_heads=2, kv_head_dim=256, kv_bytes=2,
+           note="被 Nanbeige4.3-33B 取代（用户 12-04 第 4 次定稿：用稠密 33B + 52 层全换）。"
+                "旧版迁到 10 层全注意力，做不满「完全 SimplCore」；代码 migration/qwen4_migrate.py 存档"),
     Expert("sensenova-loop-9b", "SenseNova-Loop-9B（SGC）", "text-reasoning", 9.41,
            "converted", "Apache-2.0", "sgc", weights_gb=16.98, resident_gb=18.0, ctx=262144,
            note="被 Qwen4-35B-A3B 取代（用户 12-04：双大脑去死）。"
@@ -162,11 +186,20 @@ def total_resident_gb(keys: Optional[List[str]] = None) -> float:
 
 
 def hot_set() -> List[str]:
-    """只有一个常驻：单大脑。GUI 是换入件（60.2+8.9 超 64，不可能同驻）."""
-    return ["qwen4-35b-a3b"]
+    """主脑 + 快脑常驻（34+18=52 GB），GUI 手按需换入（+8.9 仍 ≤64，不必踢人）."""
+    return ["nanbeige-33b", "loop-9b"]
 
 
 REPLACEMENTS = [
+    {"drop": "qwen4-35b-a3b（MoE 35B/激活 3B，只换 10 层）", "keep_as_fallback": True,
+     "use": "nanbeige-33b",
+     "why": "用户 2026-12-04 第 4 次定稿：要『完全成为 SimpleCore 模型』。Qwen4 只有 10 层"
+            "全注意力可换、30 层线性注意力保留，做不满；Nanbeige 是稠密 52 层，全换才叫完全。"},
+    {"drop": "身份微调（9B 身份 SFT 那一版）", "keep_as_fallback": True,
+     "use": "loop-9b（v9b 干净版）",
+     "why": "用户本轮：这次不需要再做身份微调。所以用没被身份训练污染的那一版，"
+            "说话能力验收到身份句能正常答即可"},
+
     {"drop": "sensenova-loop-9b + qwen3.8-27b（双大脑）", "keep_as_fallback": True,
      "use": "qwen4-35b-a3b",
      "why": "用户 2026-12-04：双大脑去死。Qwen4-35B-A3B 一个模型覆盖推理+多模态，"

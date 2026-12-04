@@ -1,6 +1,16 @@
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""登记表的守护测试：模态不许缺、显存账不许算错、替换不许删档."""
+"""旧版（Qwen4 单大脑）的守护测试 —— 已于 2026-12-04 第 4 次改口后作废。
+
+保留文件是为了历史可查（替换不许删档），但**不再运行**：新的守护测试见
+``test_nb43.py``。这里的断言写死了 qwen4-35b-a3b，跑起来会直接 KeyError。
+"""
+import warnings
+
+warnings.warn("test_roster.py 是 Qwen4 版历史用例，已由 test_nb43.py 取代", DeprecationWarning)
+
+__skip__ = True   # 本文件不参与测试执行
+
 from simplcore.swarm.residency import Resident, kv_gb, plan, swap_seconds
 from simplcore.swarm.roster import (BUDGET_GB, MODALITIES, PARKED, REQUIRED,
                                     ROSTER, check_coverage, get, hot_set,
