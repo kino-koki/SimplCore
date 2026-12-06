@@ -336,26 +336,58 @@ def frozen_retrieval_out(h: np.ndarray, ids: np.ndarray, mp: dict,
 
 
 # --------------------------------------------------------------- grad backend
+def _next_fast_len(n: int) -> int:
+    try:
+        from scipy.fft import next_fast_len as f
+        return int(f(n, real=True))
+    except Exception:
+        m = 1
+        while m < n:
+            m *= 2
+        return m
+
+
+def _torch_impulse(r, w, c, z, T: int):
+    """Differentiable impulse response of the pole bank, shape [T, C].
+
+    Only T (~192) vectorised steps over the (K,C) parameter grid — NOT L
+    steps. The actual sequence mixing is one rfft/irfft convolution, so a
+    400-step x 28-layer run finishes in minutes instead of hours.
+    """
+    import torch
+    a1, a2 = -2.0 * r * torch.cos(w), r * r
+    b0, b1 = c, -z * c
+    K, C = c.shape
+    y1 = torch.zeros((K, C), dtype=c.dtype, device=c.device)
+    y2 = torch.zeros_like(y1)
+    hs = []
+    for t in range(T):
+        d0 = 1.0 if t == 0 else 0.0
+        d1 = 1.0 if t == 1 else 0.0
+        y = b0 * d0 + b1 * d1 - a1 * y1 - a2 * y2
+        hs.append(y)
+        y2, y1 = y1, y
+    return torch.stack(hs, dim=0).sum(dim=1)       # [T, C]
+
+
 def _torch_loss_grad(flat: dict, h: np.ndarray, target: np.ndarray,
                      cfg: SimplCoreConfig, mse_weight: float, device: str):
+    """Single-bank mixer, fully differentiable via FFT convolution."""
     import torch
     dev = device if device.startswith("cuda") else "cpu"
-    ht = torch.as_tensor(np.asarray(h, np.float32), device=dev)
-    tt = torch.as_tensor(np.asarray(target, np.float32), device=dev)
-    ps = {k: torch.as_tensor(np.asarray(v, np.float32), device=dev,
+    ht = torch.as_tensor(np.ascontiguousarray(h, np.float32), device=dev)
+    tt = torch.as_tensor(np.ascontiguousarray(target, np.float32), device=dev)
+    ps = {k: torch.as_tensor(np.ascontiguousarray(v, np.float32), device=dev,
                              requires_grad=True) for k, v in flat.items()}
     r, w, c, z, W = (ps["r"], ps["w"], ps["c"], ps["z"], ps["W_mix"])
-    a1, a2, b1 = -2.0 * r * torch.cos(w), r * r, -z * c
-    K, C = c.shape
-    z0 = torch.zeros((K, C), device=dev)
-    x1, x2, y1, y2 = z0, z0, z0, z0
-    ys = []
-    for t in range(ht.shape[0]):
-        xt = ht[t].reshape(1, C)
-        y = c * xt + b1 * x1 - a1 * y1 - a2 * y2
-        ys.append(y.sum(0))
-        x2, x1, y2, y1 = x1, xt, y1, y
-    pred = torch.stack(ys, 0) @ W.t()
+    L, C = ht.shape
+    T = min(max(64, L), 192)
+    H = _torch_impulse(r, w, c, z, T)                  # [T, C]
+    nfft = _next_fast_len(L + T - 1)
+    y = torch.fft.irfft(torch.fft.rfft(ht, n=nfft, dim=0)
+                        * torch.fft.rfft(H, n=nfft, dim=0),
+                        n=nfft, dim=0)[:L]
+    pred = y @ W.t()
     cos = torch.sum(pred * tt) / (torch.norm(pred) * torch.norm(tt) + 1e-12)
     mse = torch.mean((pred - tt) ** 2)
     loss = 1.0 - cos + mse_weight * mse
