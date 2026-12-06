@@ -27,6 +27,7 @@ import argparse
 import json
 import math
 import os
+import unicodedata
 import sys
 from typing import Dict, List, Optional
 
@@ -43,6 +44,20 @@ from simplcore.core.training.data.dataset import load_split
 
 _ALPHA = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
              "0123456789 \n.,!?;:'\"-")
+
+# 排版字符归一：语料里的弯引号/长破折号/省略号会让 "don’t" 被切成 "don"+"t"，
+# 从而把 word_valid 无端压低。归一后再切词，判据才对得上"是不是真词"。
+_PUNCT_MAP = {
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u2013": "-", "\u2014": "-", "\u2015": "-", "\u2010": "-", "\u2011": "-",
+    "\u2026": ".", "\u00a0": " ", "\u2022": "\n", "\u2003": " ",
+}
+
+
+def _norm(text: str) -> str:
+    """NFKC + 弯引号/破折号归一到 ASCII，用于统计口径（不改生成本身）。"""
+    t = unicodedata.normalize("NFKC", text)
+    return "".join(_PUNCT_MAP.get(ch, ch) for ch in t)
 
 
 def _load(ckpt_path: str, device: torch.device):
@@ -115,7 +130,7 @@ def _ref_vocab(windows: torch.Tensor, vocab: CharVocab,
     """从 held-out 文本建参考词表 —— 生成里有多少"真词"的直接判据。"""
     counts: Dict[str, int] = {}
     for row in windows.tolist():
-        for w in _words(vocab.decode(row)):
+        for w in _words(_norm(vocab.decode(row))):
             counts[w] = counts.get(w, 0) + 1
     top = sorted(counts.items(), key=lambda kv: -kv[1])[:limit]
     return {w for w, _ in top if len(w) >= 2}
@@ -126,6 +141,9 @@ def _text_metrics(gen: List[int], prompt_len: int,
                   ) -> Dict[str, float]:
     body = gen[prompt_len:]
     text = vocab.decode(body) if body else ""
+    # 文档分隔符（私用区哨兵）不是乱码：它在语料里就是"段落边界"，渲染成换行
+    text = text.replace("\ue000", "\n\n")
+    text = _norm(text)
     unk = sum(1 for t in body if t == 0)
     alpha = sum(1 for ch in text if ch in _ALPHA)
     grams = _ngrams(gen, 4)
@@ -172,7 +190,7 @@ def main(argv=None) -> int:
         prompt = x[i, :args.prompt_len].tolist()
         gen = _generate(model, prompt, max_new=args.max_new)
         m = _text_metrics(gen, len(prompt), vocab, ref)
-        m["prompt"] = vocab.decode(prompt)
+        m["prompt"] = _norm(vocab.decode(prompt)).replace("\ue000", "\n")
         samples.append(m)
 
     agg = {

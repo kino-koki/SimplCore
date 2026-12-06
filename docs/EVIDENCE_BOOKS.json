@@ -1,0 +1,281 @@
+{
+ "corpus": {
+  "name": "gutenberg-books",
+  "dir": "data/processed/books",
+  "vocab_size": 121,
+  "seq_len_packed": 256,
+  "train_tokens": 5004288,
+  "val_tokens": 49408,
+  "test_tokens": null
+ },
+ "protocol": {
+  "device": "cpu",
+  "dtype": "float32",
+  "seed": 1337,
+  "micro_batch": 8,
+  "seq_len": 256,
+  "steps": 3000,
+  "tokens": 6144000,
+  "optimizer": "adamw+cosine+warmup(见 preset debug)",
+  "eval": "val, 非重叠窗口"
+ },
+ "arms": {
+  "ms": {
+   "params": 513606,
+   "steps": 3000,
+   "tokens": 6144000,
+   "wall_s": 339.7,
+   "best_val_loss": 1.6127674579620361,
+   "val_ppl": 5.0167,
+   "sgc_multi_scale": true,
+   "sgc_scale_groups": 2,
+   "num_bases": 16,
+   "sgc_init_mode": "linear"
+  },
+  "single": {
+   "params": 513090,
+   "steps": 3000,
+   "tokens": 6144000,
+   "wall_s": 245.6,
+   "best_val_loss": 1.6007568776607513,
+   "val_ppl": 4.9568,
+   "sgc_multi_scale": false,
+   "sgc_scale_groups": 2,
+   "num_bases": 16,
+   "sgc_init_mode": "linear"
+  },
+  "legacy": {
+   "params": 513090,
+   "steps": 3000,
+   "tokens": 6144000,
+   "wall_s": 225.6,
+   "best_val_loss": 1.6215568244457246,
+   "val_ppl": 5.061,
+   "sgc_multi_scale": false,
+   "sgc_scale_groups": 2,
+   "num_bases": 16,
+   "sgc_init_mode": "logfreq"
+  },
+  "ms32g2": {
+   "params": 517766,
+   "steps": 3000,
+   "tokens": 6144000,
+   "wall_s": 348.7,
+   "best_val_loss": 1.5804867506027223,
+   "val_ppl": 4.8573,
+   "sgc_multi_scale": true,
+   "sgc_scale_groups": 2,
+   "num_bases": 32,
+   "sgc_init_mode": "linear"
+  },
+  "single32": {
+   "params": 517250,
+   "steps": 3000,
+   "tokens": 6144000,
+   "wall_s": 215.6,
+   "best_val_loss": 1.5715814173221587,
+   "val_ppl": 4.8143,
+   "sgc_multi_scale": false,
+   "sgc_scale_groups": 2,
+   "num_bases": 32,
+   "sgc_init_mode": "linear"
+  }
+ },
+ "length_scan": {
+  "ms": {
+   "256": {
+    "ppl": 5.0018,
+    "top1": 0.518
+   },
+   "512": {
+    "ppl": 4.9827,
+    "top1": 0.519
+   },
+   "1024": {
+    "ppl": 4.9726,
+    "top1": 0.52
+   },
+   "2048": {
+    "ppl": 4.9704,
+    "top1": 0.52
+   }
+  },
+  "single": {
+   "256": {
+    "ppl": 4.9423,
+    "top1": 0.521
+   },
+   "512": {
+    "ppl": 4.9215,
+    "top1": 0.523
+   },
+   "1024": {
+    "ppl": 4.9118,
+    "top1": 0.523
+   },
+   "2048": {
+    "ppl": 4.9094,
+    "top1": 0.523
+   }
+  },
+  "legacy": {
+   "256": {
+    "ppl": 5.0444,
+    "top1": 0.518
+   },
+   "512": {
+    "ppl": 5.0253,
+    "top1": 0.519
+   },
+   "1024": {
+    "ppl": 5.0189,
+    "top1": 0.519
+   },
+   "2048": {
+    "ppl": 5.0182,
+    "top1": 0.52
+   }
+  },
+  "ms32g2": {
+   "256": {
+    "ppl": 4.8459,
+    "top1": 0.525
+   },
+   "512": {
+    "ppl": 4.8263,
+    "top1": 0.527
+   },
+   "1024": {
+    "ppl": 4.8178,
+    "top1": 0.528
+   },
+   "2048": {
+    "ppl": 4.8149,
+    "top1": 0.528
+   }
+  },
+  "single32": {
+   "256": {
+    "ppl": 4.7997,
+    "top1": 0.529
+   },
+   "512": {
+    "ppl": 4.7827,
+    "top1": 0.53
+   },
+   "1024": {
+    "ppl": 4.7725,
+    "top1": 0.53
+   },
+   "2048": {
+    "ppl": 4.7701,
+    "top1": 0.531
+   }
+  }
+ },
+ "routing_diag": {
+  "ms": {
+   "alpha": [
+    {
+     "groups": 2,
+     "mean": [
+      0.9076,
+      0.0924
+     ],
+     "per_token_std": 0.2624,
+     "max_prob_mean": 0.9833,
+     "entropy": 0.0635,
+     "entropy_uniform": 0.6931
+    },
+    {
+     "groups": 2,
+     "mean": [
+      0.9053,
+      0.0947
+     ],
+     "per_token_std": 0.1472,
+     "max_prob_mean": 0.9189,
+     "entropy": 0.2246,
+     "entropy_uniform": 0.6931
+    }
+   ],
+   "kernel_cosine": [
+    {
+     "pairs": [
+      -0.013
+     ]
+    },
+    {
+     "pairs": [
+      0.0062
+     ]
+    }
+   ],
+   "ablation": {
+    "loss_gate_on": 1.58635,
+    "loss_gate_uniform": 1.8534,
+    "delta": 0.26704,
+    "note": "delta>0 表示读门有信息量；delta≈0 表示读门等于常数"
+   }
+  },
+  "ms32g2": {
+   "alpha": [
+    {
+     "groups": 2,
+     "mean": [
+      0.9094,
+      0.0906
+     ],
+     "per_token_std": 0.2442,
+     "max_prob_mean": 0.9723,
+     "entropy": 0.0896,
+     "entropy_uniform": 0.6931
+    },
+    {
+     "groups": 2,
+     "mean": [
+      0.8932,
+      0.1068
+     ],
+     "per_token_std": 0.185,
+     "max_prob_mean": 0.9197,
+     "entropy": 0.2132,
+     "entropy_uniform": 0.6931
+    }
+   ],
+   "kernel_cosine": [
+    {
+     "pairs": [
+      -0.0018
+     ]
+    },
+    {
+     "pairs": [
+      0.0158
+     ]
+    }
+   ],
+   "ablation": {
+    "loss_gate_on": 1.56201,
+    "loss_gate_uniform": 1.91823,
+    "delta": 0.35622,
+    "note": "delta>0 表示读门有信息量；delta≈0 表示读门等于常数"
+   }
+  }
+ },
+ "verification": "runs/verify_pipeline.json",
+ "gate_books": {
+  "verdict": "readable",
+  "split": "test",
+  "metrics": {
+   "ppl": 4.799217357776739,
+   "top1": 0.5291015625,
+   "unk_ratio": 0.0,
+   "alpha_ratio": 1.0,
+   "repeat4": 0.0,
+   "word_valid": 0.9317460317460317,
+   "chars": 80
+  },
+  "note": "闸门在 books 语料上的读数（test split, seq_len 256, 100 窗口）"
+ }
+}

@@ -70,10 +70,17 @@ python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
 * 训练侧每层 G 条核 ⇒ G 次 FFT（G=2 时吞吐约 −15%）；**解码侧零额外成本**。
 * 设计与判据：`docs/MULTISCALE_MEMORY.md`；读数：`docs/EVIDENCE_MULTISCALE.json`；
   守护测试：`simplcore/core/tests/test_sgc_multiscale.py`（23 条）。
-* 实测（0.5M 参数 / 4M token，等预算）：多尺度与单尺度**持平**（val −1.2%），
-  长度外推 512/1024 持平 —— 该机制的价值在 L≥512 的真实长序列训练上尚待验证，
-  当前**不宣称**质量提升；会说话闸门（`scripts/speech_gate.py`）在纯 SGC 上
-  通过（整词有效率 0.71/0.73、ppl 4.8/5.2）。
+* 实测（两组语料、四个长度、含等参数对照）：多尺度相对单尺度**净负约 1%**
+  （tiny-shakespeare val −1.2%；books M=16 −1.2% / M=32 −0.9%，L=256…2048 顺序不变）。
+  读门确实被用上了（α 0.91/0.09、强制均匀会让 val loss +0.27～0.36），但最优解是
+  "把慢段关掉"，关掉后只剩半套基 ⇒ 收益来自基的数量而非分段。
+  **所以多尺度不进推荐迁移路径**：推荐 `single`（`sgc_init_mode=linear` +
+  `sgc_kernel_norm=analytic_l2` + `num_bases=32`）。该特性保留为 opt-in 实验项，
+  文档与读数见 `docs/MULTISCALE_MEMORY.md` §6。
+* 会说话闸门（`scripts/speech_gate.py`）在纯 SGC 上通过：books 语料 test ppl 4.67、
+  top-1 0.533、整词有效率 **0.898**、判定 readable。
+* 全流程自检：`python scripts/verify_pipeline.py` → 13/13（约 75 s，见
+  `docs/PIPELINE_VERIFICATION.md`）。
 
 ## 6. 与注意力的等预算对照
 
