@@ -28,7 +28,7 @@ tqdm
 pyyaml
 
 # ---- 以下为历史路线遗留的可选项，主线 train.py **不使用** ----
-# deepspeed / accelerate / transformers：仅 research/ 归档路线引用；
+# deepspeed / accelerate / transformers：仅历史路线（已从本仓库移出）引用；
 # gradio / fastapi / uvicorn / tensorrt / onnx：部署演示用，按需自装。
 # deepspeed>=0.12.0
 # accelerate>=0.24.0

@@ -444,7 +444,7 @@ class SimplCoreConfig:
 
 # ----------------------------------------------------------------------------
 # Presets.  Sized for the stated target compute: 1 x RTX 4090D (24 GB)
-# (128 GB HBM2e, bf16), sequence length 4096, AdamW.  Parameter counts come
+# (24 GB GDDR6X, bf16 autocast), sequence length 4096, AdamW.  Parameter counts come
 # from `analytic_params()` / `simplcore-presets` (analytic, not instantiated).
 # ----------------------------------------------------------------------------
 def _p(**kw) -> SimplCoreConfig:
