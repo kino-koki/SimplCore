@@ -79,9 +79,11 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 
 - **只验证了机制正确性，没有验证规模化的质量**。仓库里的训练证据最大到
   几万 token 级 smoke；「能降 loss」不等于「能训出可用模型」。
-- 与注意力的等预算对照目前只在 synthetic smoke 上跑过：ppl 比 0.937，
-  但 **token 吞吐仅 0.504×**（dim=32 的 CPU 上 FFT 常数开销主导）。
-  这个比值既不是胜利也不是失败，它说明成本闸门在小尺寸上会先拦下结论。
+- 与注意力的对照目前只在 synthetic 上跑过：smoke（dim=32）ppl 比 0.937、32/32 窗；
+  small（dim=256，8 层）ppl 比 0.617，但参数偏差 5.69% 且语料是合成的 → 不可引用。
+- **解码吞吐有交叉点**（CPU，`--preset small`，8 层）：L=512 时 SGC 0.56×，
+  L=2048 时 1.19×；SGC 每 token 时间随 L 恒定，Transformer 随 KV 增长。
+  这是这套架构真正的价值主张：长上下文解码，而不是短序列训练。
 - O(1) 流式是真的（状态字节数与 L 无关），但整段训练前向仍会随 L 物化激活；
   需要梯度窗口就用 `--train-chunk`（块间 detach）。
 - 单层状态对 1M token 的精确检索 SNR < 1（见 `docs/RETRIEVAL_BOUND.md`）：
