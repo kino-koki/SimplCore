@@ -724,3 +724,25 @@ class _TinyTokenizer:
 
     def decode(self, ids):
         return "".join(chr(int(i)) for i in ids)
+
+
+def test_pack_records_charvocab_size(tmp_path):
+    """CharVocab 只暴露 size()：manifest 必须写下真实词表大小。
+
+    回归：vocab_size=0 会让训练端把 embedding 建成 0 行，第一次 index_select
+    就抛 RuntimeError（axis dim should be positive），而打包脚本本身是"成功"的。
+    """
+    from simplcore.core.model.tokenization import CharVocab
+
+    docs = ["一二三四五六七八九十" * 12, "abcdefghij" * 12, "混合文本abc" * 12]
+    sentinel = "\ue000"
+    vocab = CharVocab.train(docs, extra_chars=sentinel)
+    out = tmp_path / "packed"
+    from simplcore.core.training.data.types import CleanConfig
+    result = D.pack_documents(docs, vocab, seq_len=32, out_dir=out,
+                              clean_cfg=CleanConfig(min_chars=8),
+                              eos_id=vocab.encode(sentinel)[0])
+    import json
+    manifest = json.loads((out / "index.json").read_text(encoding="utf-8"))
+    assert manifest["vocab_size"] == vocab.size() > 0
+    assert result is not None

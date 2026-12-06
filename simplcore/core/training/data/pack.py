@@ -301,6 +301,12 @@ def pack_documents(
         get_vocab = getattr(tokenizer, "get_vocab", None)
         if callable(get_vocab):
             vocab_size = len(get_vocab())
+    if vocab_size == 0:
+        # CharVocab 之类只暴露 size()：manifest 里的 vocab_size=0 会让训练端
+        # 把 embedding 建成 0 行，第一次 index_select 就崩。
+        size_fn = getattr(tokenizer, "size", None)
+        if callable(size_fn):
+            vocab_size = int(size_fn())
     if vocab_size and adapter.eos_id >= vocab_size:
         raise ValueError(f"eos_id {adapter.eos_id} outside vocab (size {vocab_size})")
     if np_dtype == np.dtype("uint16") and (vocab_size == 0 or vocab_size >= 65535):

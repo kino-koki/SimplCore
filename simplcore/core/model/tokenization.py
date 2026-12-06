@@ -110,6 +110,11 @@ class CharTokenizer(Tokenizer):
     def size(self) -> int:
         return len(self._chars)
 
+    @property
+    def vocab_size(self) -> int:
+        """``len(vocab)`` 的只读别名——打包/训练侧按属性名取词表大小。"""
+        return len(self._chars)
+
     def max_token_len(self) -> int:
         return 1
 
