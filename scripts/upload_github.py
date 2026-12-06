@@ -115,15 +115,24 @@ def single_commit(repo: str, branch: str, files: list, token: str,
         return {"ok": False, "where": "repo_info", "status": st,
                 "detail": info.get("error", "")[:200]}
     default = info.get("default_branch", "main")
-    base = base_hint or default
     print(f"Repo        : {info.get('full_name')} "
           f"(default={default}, admin={info.get('permissions', {}).get('admin')})")
 
-    st, ref = request("GET", f"{rp}/git/ref/heads/{base}", token)
-    if st != 200 or "object" not in ref:
-        return {"ok": False, "where": "base_ref", "status": st,
-                "detail": str(ref.get("error", ""))[:200]}
-    base_sha = ref["object"]["sha"]
+    # If the target branch already exists, base the new commit on ITS tip.
+    # Otherwise a re-run would create a commit whose parent is main and the
+    # force=false PATCH would be rejected as non-fast-forward.
+    st, tref = request("GET", f"{rp}/git/ref/heads/{branch}", token)
+    if st == 200 and "object" in tref:
+        base = branch
+        base_sha = tref["object"]["sha"]
+        print(f"Re-run      : target branch exists, using it as parent")
+    else:
+        base = base_hint or default
+        st, ref = request("GET", f"{rp}/git/ref/heads/{base}", token)
+        if st != 200 or "object" not in ref:
+            return {"ok": False, "where": "base_ref", "status": st,
+                    "detail": str(ref.get("error", ""))[:200]}
+        base_sha = ref["object"]["sha"]
     st, cm = request("GET", f"{rp}/git/commits/{base_sha}", token)
     if st != 200:
         return {"ok": False, "where": "base_commit", "status": st,
@@ -173,8 +182,9 @@ def single_commit(repo: str, branch: str, files: list, token: str,
                 "detail": str(rr.get("error", ""))[:200]}
 
     return {"ok": True, "branch": branch, "action": action,
-            "commit": new_sha, "base": base_sha,
-            "files": len(files), "base_untouched": branch != base}
+            "commit": new_sha, "parent": base_sha,
+            "files": len(files),
+            "default_branch_untouched": branch != default}
 
 
 def per_file(repo: str, branch: str, files: list, token: str,

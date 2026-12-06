@@ -1,5 +1,13 @@
 # SimplCore v0.5 — A2.0 全栈 TS2SC 迁移
 
+代码位置：<https://github.com/kino-koki/SimplCore/tree/a2-qwen3-06b>
+（基于 `main` 新建的分支，`main` 的 105 commits 与上游文件未改动）
+
+```bash
+git clone -b a2-qwen3-06b https://github.com/kino-koki/SimplCore.git simplcore_reforged
+cd simplcore_reforged && pip install -e .
+```
+
 目标：**真正做出来一个会说话、功能正常的 SimplCore 模型**。
 上游 [`kino-koki/TS2SC`](https://github.com/kino-koki/TS2SC) 的 A2.0 协议是
 唯一可信的路线，本仓库按它实现完整五阶段。
