@@ -317,6 +317,8 @@ class SpectralGlobalConv(nn.Module):
         rho_param: str = "sigmoid",
         linear_floor: float = 0.3,
         kernel_norm: str = "none",
+        multi_scale: bool = False,
+        scale_groups: int = 2,
     ) -> None:
         super().__init__()
         if dim <= 0:
@@ -405,9 +407,41 @@ class SpectralGlobalConv(nn.Module):
         self.out_proj = nn.Linear(dim, dim, bias=False)
 
         # --- long-range oscillator bank --------------------------------------
-        rho0, theta0 = _init_oscillator_grid(
-            num_bases, decay_max, mode=self.init_mode,
-            theta_floor=self.linear_floor)
+        # multi_scale：多尺度分层记忆（默认关，关闭时与历史路径逐位等价）
+        #   * 极点按 **时间尺度** 分组：第 g 组的衰减常数 λ 落在
+        #     [decay_max^(g/G), decay_max^((g+1)/G)]（几何分段），
+        #     第 0 组是最快（局部短语），第 G-1 组最慢（跨段/全局锚点）。
+        #   * 组内 θ 用**线性**栅格而非 logfreq：logfreq 把最慢基周期配到
+        #     decay_max，使 θ_min = π/decay_max → 1/|sinθ| 发散、字典塌缩
+        #     （实测 M=32 秩 24/32、cond 1.9e16）。多尺度分段后每组 θ 区间
+        #     的下界是 π/(2G) 量级（G=2 时 π/4），条件数天然良好。
+        #   * 每组有独立读出门 α_g(h_t)（softmax over G，逐 token 因果）。
+        #     写入门仍是 content_gate（乘在 u 上），读出门独立 → "读写分离"。
+        # 关键契约：α_g 只缩放 **已算好的逐组卷积结果**，是当前 token 的
+        #   因果函数，因此并行(FFT) / 分块 / 流式(IIR) 三种形式同算子；
+        #   递推状态仍是逐基的 (y1,y2)∈(B,M,D)，**字节数完全不变**。
+        if multi_scale and int(num_kernels) > 1:
+            raise ValueError(
+                "multi_scale=True is incompatible with num_kernels>1 "
+                "(both re-use the kernel axis; pick one)")
+        if scale_groups < 1:
+            raise ValueError("scale_groups must be >= 1")
+        self.multi_scale = bool(multi_scale)
+        self.scale_groups = int(scale_groups)
+        self._band_slices: Tuple[slice, ...] = ()
+        if self.multi_scale:
+            if self.scale_groups < 2:
+                raise ValueError("multi_scale needs scale_groups >= 2")
+            if num_bases < self.scale_groups:
+                raise ValueError(
+                    f"num_bases={num_bases} < scale_groups={self.scale_groups}")
+            rho0, theta0 = _init_multiscale_grid(
+                num_bases, decay_max, self.scale_groups,
+                theta_floor=self.linear_floor)
+        else:
+            rho0, theta0 = _init_oscillator_grid(
+                num_bases, decay_max, mode=self.init_mode,
+                theta_floor=self.linear_floor)
         # θ 钳制下界在构造时冻结（跟随 decay_max，见 theta_clamp_floor）
         self._theta_floor = theta_clamp_floor(decay_max)
         if rho_param == "logspace":
@@ -419,7 +453,31 @@ class SpectralGlobalConv(nn.Module):
         self.raw_theta = nn.Parameter(_logit(theta0 / math.pi))
         # Small non-zero init so that d/d(rho), d/d(theta) are live from step 0
         # (with coef == 0 the kernel does not depend on rho/theta at all).
-        self.coef = nn.Parameter(torch.randn(num_bases, dim) * 0.02)
+        # multi_scale 下乘以 G：α 均匀(=1/G)时 Σ_g α_g·conv(u,K_g) 等于
+        # 全基卷积，初始化幅度不因分组而衰减（仍可学到 one-hot 选择）。
+        coef_std = 0.02 * (self.scale_groups if self.multi_scale else 1)
+        self.coef = nn.Parameter(torch.randn(num_bases, dim) * coef_std)
+
+        # --- multi_scale: 逐尺度读出门 ----------------------------------------
+        # α = softmax(W h_t) 是当前 token 的因果函数（与 content_gate /
+        # path_gate 同构），只缩放"已算好的逐组卷积"，不参与递推内部，
+        # 因此 FFT / chunk / IIR 三种形式严格同算子。
+        # 与写入门（content_gate，乘在 u 上）是两组独立参数 → 读写分离。
+        self.scale_route: Optional[nn.Linear] = None
+        if self.multi_scale:
+            sizes = _band_sizes(num_bases, self.scale_groups)
+            off = 0
+            sl = []
+            for n in sizes:
+                sl.append(slice(off, off + n))
+                off += n
+            self._band_slices = tuple(sl)
+            self.scale_route = nn.Linear(dim, self.scale_groups, bias=True)
+            with torch.no_grad():
+                # 小随机打破对称（同 MoK router 的理由：zero-init + 相同子核
+                # 会让各尺度收到同一梯度，永不分化）。
+                self.scale_route.weight.normal_(0, 0.01)
+                self.scale_route.bias.zero_()
 
         # --- MoK: Mixture-of-Kernels（逐位置内容路由，修复 pairwise 缺陷）----
         #
@@ -557,6 +615,22 @@ class SpectralGlobalConv(nn.Module):
                 state_dict[prefix + "kernel_route.bias"] = torch.zeros(
                     self.num_kernels, dtype=coef.dtype, device=coef.device)
 
+        if self.multi_scale and self.scale_route is not None:
+            # 单尺度 checkpoint 热启动到 multi_scale：补上读门参数（全零 →
+            # softmax 均匀 = 1/G）。此时 Σ_g α_g K_g = (1/G)·K_full，
+            # 长程注入幅度会小 G 倍，属**近似**热启动（与 MoK 热启动同性质）：
+            # 不丢基/系数/极点，只是初始混合偏保守，训练会立刻学出各段权重。
+            kw = prefix + "scale_route.weight"
+            kb = prefix + "scale_route.bias"
+            if kw not in state_dict and kb not in state_dict:
+                w = state_dict.get(prefix + "coef")
+                dev = w.device if w is not None else torch.device("cpu")
+                dt = w.dtype if w is not None else torch.float32
+                state_dict[kw] = torch.zeros(self.scale_groups, self.dim,
+                                             dtype=dt, device=dev)
+                state_dict[kb] = torch.zeros(self.scale_groups,
+                                             dtype=dt, device=dev)
+
         old = prefix + "raw_rho"
         new = prefix + "raw_rho_log"
         if self.rho_param == "logspace" and old in state_dict and new not in state_dict:
@@ -668,6 +742,33 @@ class SpectralGlobalConv(nn.Module):
         kernel = c.t() @ psi                                                     # (D, M) @ (M, L)
         return kernel.t().contiguous()                                           # (L, D)
 
+    def _build_band_kernel(self, band: int, length: int,
+                           device=None, dtype=None) -> torch.Tensor:
+        """第 ``band`` 尺度组的核 ``(length, D)``（multi_scale 专用）。
+
+        与 :meth:`build_kernel` 的唯一差别：``psi`` 与 ``coef`` 都只取该组的
+        基切片。卷积算子本身不变（仍是纯因果卷积），因此对偶与 O(1) 状态
+        不受影响。
+        """
+        sl = self._band_slices[band]
+        rho, theta = self.oscillator_params()
+        rho_b, theta_b = rho[sl], theta[sl]
+        device = device if device is not None else self.coef.device
+        dtype = dtype if dtype is not None else self.coef.dtype
+        tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)
+        log_rho = torch.log(rho_b.to(dtype)).unsqueeze(1)
+        psi = torch.exp(log_rho * tau) * torch.sin(
+            (tau + 1.0) * theta_b.to(dtype).unsqueeze(1))                        # (M_g, L)
+        c = self._coef_eff(dtype)[sl]                                            # (M_g, D)
+        return (c.t() @ psi).t().contiguous()
+
+    def _scale_alpha(self, h: torch.Tensor) -> torch.Tensor:
+        """逐 token 逐尺度读门 ``α``，shape ``(B, L, G)``，沿 G 归一。
+
+        当前 token 的因果函数（只看 ``h_t``）→ 并行/流式同算子。
+        """
+        return torch.softmax(self.scale_route(h), dim=-1)
+
     def build_kernels(self, length: int, device=None, dtype=None) -> torch.Tensor:
         """物化 MoK 核栈，shape ``(K, length, D)``。
 
@@ -718,6 +819,14 @@ class SpectralGlobalConv(nn.Module):
             for k in range(self.num_kernels):
                 long = long + g[..., k:k + 1] * fft_causal_conv(
                     u, kernels[k], self.fft_dtype)
+        elif self.multi_scale:
+            # 多尺度分层读：每尺度一条核，逐 token 逐尺度门 α 混合。
+            alpha = self._scale_alpha(h)                                       # (B,L,G)
+            long = torch.zeros_like(u)
+            for gi in range(self.scale_groups):
+                kg = self._build_band_kernel(gi, L, device=u.device, dtype=u.dtype)
+                long = long + alpha[..., gi:gi + 1] * fft_causal_conv(
+                    u, kg, self.fft_dtype)
         else:
             kernel = self.build_kernel(L, device=u.device, dtype=u.dtype)
             long = fft_causal_conv(u, kernel, self.fft_dtype)
@@ -777,12 +886,15 @@ class SpectralGlobalConv(nn.Module):
 
     def _free_response(self, u: torch.Tensor,
                         state: LayerStreamState,
-                        g: Optional[torch.Tensor] = None) -> torch.Tensor:
+                        g: Optional[torch.Tensor] = None,
+                        band: Optional[int] = None) -> torch.Tensor:
         """上一块状态在本块上的**齐次响应**，形状 (B, T, D)。
 
         与 ``fft_causal_conv(u, K)`` 的零初值部分相加，得到与整段并行/逐
         token 流式完全相同的 ``long`` —— 这是 chunk 间状态能"无损前向"的
         数学基础（梯度仍按块截断，见 ``forward_chunk``）。
+
+        ``band`` 非 None 时只取该尺度组的基/系数（multi_scale 的分块形式）。
         """
         B, T, D = u.shape
         rd = state.y1.dtype
@@ -803,6 +915,10 @@ class SpectralGlobalConv(nn.Module):
         # 状态 (y1,y2) 与核无关（共享 psi），但 readout 依赖核：
         # MoK 下自由响应必须按同一组逐位置路由权重 g 加权，
         # 否则 chunk 形式与 full forward 在跨块处不一致。
+        if band is not None:
+            sl = self._band_slices[band]
+            p, q = p[sl], q[sl]
+            a_eff, b_eff = a_eff[:, sl], b_eff[:, sl]
         if g is not None and self.num_kernels > 1:
             coefs = self._coefs_eff(rd)                               # (K,M,D)
             a_k = a_eff.unsqueeze(1) * coefs.unsqueeze(0)              # (B,K,M,D)
@@ -812,6 +928,8 @@ class SpectralGlobalConv(nn.Module):
             h = torch.einsum("bktd,btk->btd", h_k, g.to(rd))
         else:
             coef = self._coef_eff(rd)
+            if band is not None:
+                coef = coef[self._band_slices[band]]
             h = torch.einsum("mt,bmd->btd", p, a_eff * coef.unsqueeze(0))
             h = h + torch.einsum("mt,bmd->btd", q, b_eff * coef.unsqueeze(0))
         return h.to(u.dtype)
@@ -881,7 +999,16 @@ class SpectralGlobalConv(nn.Module):
             u = u * torch.sigmoid(self.gate_proj(h))
 
         g = None
-        if self.num_kernels > 1:
+        if self.multi_scale:
+            alpha = self._scale_alpha(h)                                      # (B,T,G)
+            long = torch.zeros_like(u)
+            for gi in range(self.scale_groups):
+                kg = self._build_band_kernel(gi, T, device=u.device, dtype=u.dtype)
+                lg = fft_causal_conv(u, kg, self.fft_dtype)
+                if state is not None and state.length > 0:
+                    lg = lg + self._free_response(u, state, band=gi)
+                long = long + alpha[..., gi:gi + 1] * lg
+        elif self.num_kernels > 1:
             kernels = self.build_kernels(T, device=u.device, dtype=u.dtype)   # (K,T,D)
             g = self._kernel_route_weights(h)                                  # (B,T,K)
             long = torch.zeros_like(u)
@@ -891,7 +1018,9 @@ class SpectralGlobalConv(nn.Module):
         else:
             kernel = self.build_kernel(T, device=u.device, dtype=u.dtype)
             long = fft_causal_conv(u, kernel, self.fft_dtype)
-        if state is not None and state.length > 0:
+        if state is not None and state.length > 0 and not self.multi_scale:
+            # multi_scale 已在逐 band 循环内按组注入齐次响应（必须按组加权，
+            # 否则 α 与历史贡献的配对会错位），这里不再重复叠加整段响应。
             long = long + self._free_response(u, state, g)
 
         buf = state.conv_buf if state is not None else None
@@ -1024,7 +1153,7 @@ class SpectralGlobalConv(nn.Module):
         # C++/CUDA。非 fp32 精度由 ops.mixer_stream 在 Python 层归一化为 fp32 后再计算
         # （IIR 递推恒在 fp32 执行、输出 cast 回原精度），因此 bf16 的推理/服务
         # 也能用上融合算子；其余情况（扩展未构建、(B,D) 直调）回退纯 PyTorch。
-        if (self.use_mixer_stream and not squeeze
+        if (self.use_mixer_stream and not squeeze and not self.multi_scale
                 and x_t.dtype in (torch.float32, torch.bfloat16, torch.float16)):
             from ...ops import is_available, mixer_stream_step
             if is_available():
@@ -1052,7 +1181,18 @@ class SpectralGlobalConv(nn.Module):
         y_new = a.view(1, M, 1) * state.y1 + b.view(1, M, 1) * state.y2 + c.view(1, M, 1) * um
         state.y2, state.y1 = state.y1, y_new
 
-        if self.num_kernels > 1:
+        if self.multi_scale:
+            # 逐尺度读：状态按基分组切片读出，再用当前 token 的 α 混合。
+            # 状态形状/字节与单尺度完全一致（只是读出时按组切），
+            # 故 O(1) 常驻内存不变。
+            coef = self._coef_eff(rd)
+            alpha = self._scale_alpha(h)                                     # (B,1,G)
+            nxt = torch.zeros(B, 1, D, device=u.device, dtype=rd)
+            for gi, sl in enumerate(self._band_slices):
+                ng = torch.einsum("bmd,md->bd",
+                                  y_new[:, sl], coef[sl]).unsqueeze(1)
+                nxt = nxt + alpha[..., gi:gi + 1].to(rd) * ng
+        elif self.num_kernels > 1:
             # MoK readout：状态递推与核无关（共享 psi），故 y1/y2 形状不变，
             # 多核只体现在 readout 的 K 路 einsum + 逐位置路由加权。
             nxt_k = torch.einsum("bmd,kmd->bkd", y_new, self._coefs_eff(rd))     # (B,K,D)
@@ -1094,7 +1234,9 @@ class SpectralGlobalConv(nn.Module):
                 f"uncertainty_gate={self.uncertainty_gate}, "
                 f"path_gate={self.path_gate}, inst_nonlin={self.inst_nonlin}, "
                 f"num_kernels={self.num_kernels}, init_mode={self.init_mode!r}, "
-                f"kernel_norm={self.kernel_norm!r}")
+                f"kernel_norm={self.kernel_norm!r}, "
+                f"multi_scale={self.multi_scale}, "
+                f"scale_groups={self.scale_groups}")
 
     def streaming_state_bytes(self, batch: int, dtype=torch.float32) -> int:
         """Bytes of constant streaming state, independent of sequence length.
@@ -1518,6 +1660,70 @@ def _assert_no_common_zero(theta: torch.Tensor, num_bases: int) -> None:
             f"the kernel is (nearly) identically zero there for every coef "
             f"(unfixable time blind spot). Use init_mode='logfreq' or a "
             f"different grid.")
+
+
+def _band_sizes(num_bases: int, groups: int) -> Tuple[int, ...]:
+    """把 ``num_bases`` 个基均分成 ``groups`` 段，返回各段长度（余数给前面）。
+
+    multi_scale 的"尺度组"就是 Ψ/coef 在 **M 维上的连续切片**，因此
+    分组不改变任何状态张量的形状 —— 这是 O(1) 状态逐字节不变的原因。
+    """
+    if groups < 1:
+        raise ValueError("groups must be >= 1")
+    base, rem = divmod(num_bases, groups)
+    return tuple(base + (1 if i < rem else 0) for i in range(groups))
+
+
+def _init_multiscale_grid(num_bases: int, decay_max: float, groups: int,
+                          theta_floor: float = 0.3
+                          ) -> Tuple[torch.Tensor, torch.Tensor]:
+    """多尺度极点网格：λ 按时间尺度分段，θ 用**全局线性正交栅格**。
+
+    为什么这样分（对着实测缺陷，不是堆模块）
+    ----------------------------------------
+    1. **λ 分段**（本函数唯一新增的结构）：把 M 个极点按衰减时间常数
+       几何分段 —— 第 g 段 λ ∈ [decay_max^(g/G), decay_max^((g+1)/G)]。
+       段 0 = 短记忆（短语/词形），段 G-1 = 长记忆（跨句、跨段锚点）。
+       这样每个"尺度组"在时间轴上是同质的，逐 token 的读门 α_g 才能
+       被解释为"这一步该看近处还是远处"。
+    2. **θ 不跟着分段**：这是刻意的。仓库自己的归因修正（见
+       ``_init_oscillator_grid`` 文档）已经实测出——起作用的是**基的正交
+       性**，不是"周期与衰减窗口配对"的振荡先验；而 logfreq 把最慢基周期
+       配到 decay_max，正把 θ_min 压到 π/decay_max，制造 cond≈1e16、秩
+       24/32 的塌缩。分段 θ 会重现同类问题（段边界对齐 → 共线，实测
+       M=32/G=2 时 rank 16/32、cond 6e242）。
+       所以 θ 一律用全局线性栅格 [floor, π−floor]（实测 cond≈1.04、
+       秩满），分段只作用于 λ 与 readout。
+    3. **零额外状态**：分组只是 M 维上的连续切片，递推状态仍是
+       (B, M, D) —— multi_scale 的 O(1) 状态字节与单尺度**逐字节相同**。
+
+    Returns (rho0, theta0)，均为 (M,)，rho0∈(0,1)、theta0∈(0,π)。
+    """
+    if groups < 2:
+        raise ValueError("_init_multiscale_grid needs groups >= 2")
+    if num_bases < groups:
+        raise ValueError("num_bases must be >= groups")
+    sizes = _band_sizes(num_bases, groups)
+    lam_edges = torch.exp(torch.linspace(0.0, math.log(max(decay_max, 2.0)),
+                                         groups + 1, dtype=torch.float64))
+    rhos = []
+    for g, n in enumerate(sizes):
+        lam_lo = float(lam_edges[g])
+        lam_hi = float(lam_edges[g + 1])
+        if n == 1:
+            lam = torch.tensor([math.sqrt(lam_lo * lam_hi)], dtype=torch.float64)
+        else:
+            lam = torch.exp(torch.linspace(math.log(lam_lo), math.log(lam_hi),
+                                           n, dtype=torch.float64))
+        rhos.append(torch.exp(-1.0 / lam))
+    # θ：全局线性正交栅格（(m+0.5)/M 避开端点代数结构），条件数≈1。
+    f = float(theta_floor)
+    u = (torch.arange(num_bases, dtype=torch.float64) + 0.5) / num_bases
+    theta0 = (f + (math.pi - 2.0 * f) * u).to(torch.float32)
+    rho0 = torch.cat(rhos).to(torch.float32)
+    _assert_no_common_zero(theta0, num_bases)
+    _assert_numerical_rank(theta0, num_bases)
+    return rho0, theta0
 
 
 def _init_oscillator_grid(num_bases: int, decay_max: float,

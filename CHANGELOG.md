@@ -1,3 +1,24 @@
+## 2026-12-06 — 多尺度分层记忆（纯 SGC）
+
+**新增（全部 opt-in，默认关 ⇒ 与历史路径逐位等价）**
+
+* `SpectralGlobalConv(multi_scale=True, scale_groups=G)`：极点按时间尺度几何分段，
+  每段独立 readout + 逐 token 读门 `alpha=softmax(scale_route(h))`；
+  写入门（`content_gate`）不变 ⇒ 读写分离。
+* `_init_multiscale_grid`：λ 分段、θ 用全局线性正交栅格（避开 `logfreq` 在
+  `θ→0` 的 1/|sinθ| 塌缩，实测 cond 1.02–1.08、秩满）。
+* `SimplCoreConfig.sgc_multi_scale / sgc_scale_groups` + validate 守卫
+  （G≥2、`num_bases≥G`、与 `num_kernels>1` 互斥、仅限基础 SGC mixer）。
+* `scripts/distill.py`（冻结教师 → 纯 SGC 学生，KD+CE，保存前纯度断言）。
+* `scripts/speech_gate.py`（会说话闸门：ppl / top1 / unk / 重复 4-gram / 整词有效率）。
+* 测试 `test_sgc_multiscale.py`（23 条：默认关逐位等价、FFT↔IIR 对偶、
+  chunk 一致、严格因果、状态字节不变、全参数梯度、旧 ckpt strict 热启动、网格条件数）。
+
+**修复**
+
+* `--override` 原先用 `store + nargs="*"`，多个 `--override` 互相覆盖（只剩最后一个）
+  → 改为 `action="extend"`。这曾导致 A/B 实验静默没开开关。
+
 # 变更日志
 
 只记录当前仓库的状态，不保留投稿过程与历史战役流水。更早的逐条记录在 git

@@ -204,6 +204,15 @@ class SimplCoreConfig:
     #: （每振荡基按无限长 L2 能量归一 readout 系数，消除注入幅度随序列
     #: 长度的漂移；闭式、与 L 无关，FFT/IIR 对偶保持）。零新增参数。
     sgc_kernel_norm: str = "none"
+    #: **多尺度分层记忆（opt-in，默认关，关闭时与旧路径逐位等价）**：
+    #: 把 M 个极点按时间尺度几何分段（段 0 短记忆、段 G-1 长记忆），
+    #: θ 用全局线性正交栅格（避开 logfreq 的 1/|sinθ| 病态），每段有独立的
+    #: 逐 token 读出门 α_g(h_t)。写入门仍是内容门 → 读写分离。
+    #: 流式状态字节与单尺度**完全相同**（分组只切 M 维）；FFT/IIR 对偶保持
+    #: （α 是当前 token 的因果函数，只缩放已算好的逐段卷积）。
+    sgc_multi_scale: bool = False
+    #: 尺度段数 G（≥2）；num_bases 不必整除 G（余数给前段）。
+    sgc_scale_groups: int = 2
     #: ``snn-sgc`` 的 LIF 膜电位泄漏、阈值与 surrogate 梯度斜率。
     #: 只在实验性脉冲 mixer 中消费，其他 mixer 的行为不受影响。
     snn_decay: float = 0.9
@@ -400,6 +409,23 @@ class SimplCoreConfig:
             raise ValueError(
                 "sgc_rho_param='logspace' 仅支持 SGC 家族 mixer "
                 f"(sgc/sgc-nogate/sgc-nolocal/sgc-r/snn-sgc)，got {self.mixer!r}")
+        if getattr(self, "sgc_multi_scale", False):
+            groups = int(getattr(self, "sgc_scale_groups", 2))
+            if groups < 2:
+                raise ValueError(
+                    f"sgc_scale_groups must be >= 2, got {groups}")
+            if self.num_bases < groups:
+                raise ValueError(
+                    f"num_bases={self.num_bases} < sgc_scale_groups={groups}")
+            if int(getattr(self, "num_kernels", 1)) > 1:
+                raise ValueError(
+                    "sgc_multi_scale 与 num_kernels>1 不能同时开启"
+                    "（两者都占用核轴，语义会互相覆盖）")
+            if self.mixer not in ("sgc", "sgc-nogate", "sgc-nolocal"):
+                raise ValueError(
+                    "sgc_multi_scale 仅支持基础 SGC mixers "
+                    "(sgc/sgc-nogate/sgc-nolocal)，"
+                    f"got {self.mixer!r}")
         if self.mixer == "sgc-r":
             groups = getattr(self, "sgc_route_groups", 4)
             topk = getattr(self, "sgc_route_topk", 2)

@@ -105,6 +105,8 @@ def _build_sgc(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        multi_scale=getattr(cfg, "sgc_multi_scale", False),
+        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 
@@ -129,6 +131,8 @@ def _build_sgc_nogate(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        multi_scale=getattr(cfg, "sgc_multi_scale", False),
+        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 
@@ -153,6 +157,8 @@ def _build_sgc_nolocal(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        multi_scale=getattr(cfg, "sgc_multi_scale", False),
+        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 

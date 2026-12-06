@@ -85,7 +85,11 @@ def parse_args(argv=None):
                     help="ignore data, train on random tokens, for stack validation")
     ap.add_argument("--skip-hash-check", action="store_true",
                     help="skip SHA-256 verification of the corpus shards (faster startup)")
-    ap.add_argument("--override", type=str, nargs="*", default=[],
+    # action="extend"：允许 ``--override a=1 b=2`` 也可重复传多个
+    # ``--override``。历史实现用 store + nargs="*"，多个 --override 会互相
+    # 覆盖（只剩最后一个）—— 那是静默失效，会让"A/B 实验其实没开开关"。
+    ap.add_argument("--override", type=str, nargs="*", action="extend",
+                    default=[],
                     help="config overrides, e.g. dim=512 num_layers=8")
     # ---- 早停 / 最佳检查点（与 sft.py 对齐；默认全关保持旧行为）--------
     ap.add_argument("--early-stop-patience", type=int, default=0,

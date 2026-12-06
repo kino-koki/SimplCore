@@ -52,7 +52,26 @@ python -m simplcore.core.train --preset debug \
 `tuan-30m` / `srf-30m` / `tuan-1b` / `tuan-2b` / `tuan-870m` / `tuan-120b`。
 `python -m simplcore.core.model.config` 打印参数账。
 
-## 5. 与注意力的等预算对照
+## 5. 多尺度分层记忆（`sgc_multi_scale`，可选）
+
+把 M 个极点按时间尺度分成 G 段（段 0 短记忆、段 G-1 长记忆），段间用
+**逐 token 的读出门**混合，写入门仍是内容门（读写分离）。默认关，关闭时与
+历史路径逐位等价；开启时流式状态字节与单尺度**完全相同**（分组只切 M 维）。
+
+```bash
+python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
+  --seq-len 128 --max-steps 4000 --micro-batch 8 --out-dir runs/ab/ms \
+  --override sgc_multi_scale=true sgc_scale_groups=2 \
+             sgc_init_mode=linear sgc_kernel_norm=analytic_l2
+```
+
+* 新训练建议同时开 `sgc_init_mode=linear`（cond≈1.04、秩满）与
+  `sgc_kernel_norm=analytic_l2`（消除注入幅度随长度漂移）。
+* 训练侧每层 G 条核 ⇒ G 次 FFT（G=2 时吞吐约 −15%）；**解码侧零额外成本**。
+* 设计与判据：`docs/MULTISCALE_MEMORY.md`；守护测试：
+  `simplcore/core/tests/test_sgc_multiscale.py`。
+
+## 6. 与注意力的等预算对照
 
 ```bash
 python -m simplcore.core.eval.equal_budget --preset smoke --tokens 12000 --out runs/eq.json
