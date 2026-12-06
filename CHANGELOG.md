@@ -1,3 +1,35 @@
+## 2026-12-06 — 两版合并：云端多尺度 + 本地公平性审计/理论收敛
+
+**合并方式**：先 `ff-only` 到云端 `5cb6cfd`（12 个新文件零改动），
+本地内容全部为新增文件；唯一共享文件本 CHANGELOG 采用顶部追加，
+云端 21 行原文完整保留。详见 `docs/retrieval/MERGE_NOTE.md`。
+
+**新增（本地补充版 v5→v8）**
+* `docs/theory/THEORY_CONSOLIDATED.md`：训练成本理论单一权威入口
+  （T1–T9 + Ω + Ω′，含 §6 作废口径表）；v1–v4 移入 `docs/theory/legacy/` 仅溯源。
+* `APPLICATION.md` + `docs/retrieval/APPLICATION.patch.md`：申请骨架与口径补丁。
+* `docs/retrieval/`：公平性审计（旧「0.398 vs 1.000」确认为任务定义不同 /
+  单 seed / 预算不对称）、定容绑定旁路方案、训练式 8-seed 复现、
+  Qwen3 兼容层说明、v2–v8 材料总索引、README 口径补丁（**未自动套用**）。
+* `scripts/analysis/`：11 个纯标准库复算脚本 + 10 份结果 JSON +
+  `verify_all.py` 一键自检（语法 / JSON / 全链数值 / 作废口径 / 凭证泄漏 /
+  云端文件完整性）。
+* `compat/attention_compatible_mixer_v2.py`：对齐仓库真实
+  `BindingSpectralConv.forward(x)` 签名与 `Hq·D→hidden_size` 形状桥；
+  v7 初版作废并移入 `compat/legacy/`（附 README 说明）。
+
+**核心结论**：云端多尺度修「尺度选择 / 字典塌缩 / 读写耦合」，
+本地定容绑定旁路修「key→value 精确检索」——两者在主干内外互补、不冲突。
+仓库 `mixer="sgc-bind"` 3 seeds 0.785 vs TS 0.325
+（Δ=+0.460 CI95 [+0.390,+0.505]）；训练式 8 seeds 从 L=64 外推到 L=4096
+不掉点（+0.007），同预算 attention 衰减 −0.087，配对
+Δ=+0.333 CI95 [+0.314,+0.350]。
+
+**边界**：云端多尺度 0.5M/4M token 等预算持平、不宣称质量提升；
+本地训练式为 toy 规模，attention 臂 0.210 是同配置未训好，
+不得解读为「attention 弱」；下一关仍是 340M from-scratch 多 seed A/B。
+引理 A / 定理 Ω / Ω′ 不变，被推翻的是「把 Ω(L) 误用到任务条件化检索」。
+
 ## 2026-12-06 — 多尺度分层记忆（纯 SGC）
 
 **新增（全部 opt-in，默认关 ⇒ 与历史路径逐位等价）**

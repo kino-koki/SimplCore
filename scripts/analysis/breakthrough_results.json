@@ -1,0 +1,142 @@
+{
+ "config": {
+  "N": 7068449316,
+  "N_nonemb": 6953761316,
+  "L_layers": 36,
+  "c_per_token": 41882815704.0,
+  "D_chinchilla": 141368986320,
+  "C_6ND": 5.920931200301857e+21
+ },
+ "T9_variants": [
+  {
+   "variant": "T1  全局链式反传 BP (v1 硬墙前提)",
+   "coef_times_N": 6.0,
+   "C": 5.920931200301857e+21,
+   "hours_L5": 230.85496479632815,
+   "gpu_hours": 1846.8397183706252,
+   "note": "当前",
+   "full_param_from_scratch": "是",
+   "saving_vs_6ND": 0.0
+  },
+  {
+   "variant": "FF  双前向正负对比 (Hinton)",
+   "coef_times_N": 6.0,
+   "C": 5.920931200301857e+21,
+   "hours_L5": 230.85496479632815,
+   "gpu_hours": 1846.8397183706252,
+   "note": "省显存不省算力",
+   "full_param_from_scratch": "是",
+   "saving_vs_6ND": 0.0
+  },
+  {
+   "variant": "T9  单次前向局部监督 (LBP/SLL/DGL)",
+   "coef_times_N": 4.0,
+   "C": 3.9472874668679045e+21,
+   "hours_L5": 153.90330986421876,
+   "gpu_hours": 1231.22647891375,
+   "note": "冲线：dgrad 项消失",
+   "full_param_from_scratch": "是",
+   "saving_vs_6ND": 0.33333333333333337
+  },
+  {
+   "variant": "局部 + 稀疏更新 n≪N (PEFT类)",
+   "coef_times_N": 2.0,
+   "C": 1.9736437334339522e+21,
+   "hours_L5": 76.95165493210938,
+   "gpu_hours": 615.613239456875,
+   "note": "≈2N，但非全参 from-scratch",
+   "full_param_from_scratch": "否",
+   "saving_vs_6ND": 0.6666666666666667
+  },
+  {
+   "variant": "全 activation checkpointing (误开)",
+   "coef_times_N": 8.0,
+   "C": 7.894574933735809e+21,
+   "hours_L5": 307.8066197284375,
+   "gpu_hours": 2462.4529578275,
+   "note": "反而 +33%",
+   "full_param_from_scratch": "是",
+   "saving_vs_6ND": -0.33333333333333326
+  }
+ ],
+ "hardware_floor": [
+  {
+   "coef": 6,
+   "hours": 103.88473415834768,
+   "gpu_hours": 831.0778732667815
+  },
+  {
+   "coef": 4,
+   "hours": 69.25648943889844,
+   "gpu_hours": 554.0519155111875
+  },
+  {
+   "coef": 2,
+   "hours": 34.62824471944922,
+   "gpu_hours": 277.02595775559377
+  }
+ ],
+ "conditional_products": {
+  "warning": "以下为【条件乘积】不是已验证收益；每项需单独实测，禁止连乘报预算",
+  "base_4ND_L5_hours": 153.90330986421876,
+  "x_MoE_r0.15": 42.631216832388596,
+  "x_MoE_x_Fano_state": 10.041944541535567,
+  "x_MoE_x_Fano_empirical": 2.261699221066569,
+  "multipliers": {
+   "m_coef_6to4": 0.6666666666666666,
+   "m_MoE": 0.277,
+   "m_Fano_state": 0.2355537863490284,
+   "m_Fano_emp": 0.053052654583114506
+  }
+ },
+ "memory": {
+  "BP_activations_bytes": 1056964608,
+  "local_objective_activations_bytes": 29360128,
+  "reduction_factor": 36,
+  "note": "SLL 实测：BP 显存随深度线性，局部学习恒定；LBP 报告相对 CNN-BP 省 48%"
+ },
+ "carrier_ladder": [
+  {
+   "carrier": "数字 CMOS (现状 8×H800)",
+   "efficiency_gain": 1,
+   "E_J": 18420192000.0
+  },
+  {
+   "carrier": "模拟存内计算 全口径 (含ADC/DAC)",
+   "efficiency_gain": 10,
+   "E_J": 1842019200.0,
+   "source": "1–10 pJ/op vs GPU 10–100 pJ/op；NSFC 实测 7.58–9.65 pJ/bit"
+  },
+  {
+   "carrier": "模拟存内计算 阵列口径 (宣传值)",
+   "efficiency_gain": 1000,
+   "E_J": 18420192.0,
+   "source": "0.01 pJ/op 阵列；不可当系统能效"
+  },
+  {
+   "carrier": "绝热可逆 CMOS 路线图",
+   "efficiency_gain": 4000,
+   "E_J": 4605048.0,
+   "source": "Vaire 路线图 4000× / 10–15 年；Ice River 实测回收因子 1.77/1.41"
+  },
+  {
+   "carrier": "L1 Landauer 擦除界",
+   "efficiency_gain": 1.7459897630331754e+19,
+   "E_J": 1.055e-09,
+   "source": "物理下界，需逻辑可逆 + 准静态驱动"
+  }
+ ],
+ "carrier_gap": {
+  "E_actual_J": 18420192000.0,
+  "E_landauer_J": 1.055e-09,
+  "ratio": 1.7459897630331754e+19
+ },
+ "falsifiable_prediction": {
+  "claim": "局部目标 (4ND) 的 held-out ppl 与 BP 的差距随层数 L 单调增大",
+  "reason": "层间表示分布漂移导致 error floor +  pairwise kernel 秩一塌缩",
+  "test": "L ∈ {4, 8, 18, 36} 各跑 4ND 与 BP，同参数同 token，配对 CI",
+  "accept_if": "L=36 时 ppl 差 ≤5% 且 32K 外推不掉点",
+  "reject_if": "gap 随 L 单调显著增大 → 4ND 只适用浅层/端侧",
+  "extra_risk": "SGC 是跨序列 FFT 全局算子，长程结构逐层累积，对层间无梯度耦合可能比 Transformer 更敏感"
+ }
+}

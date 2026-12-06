@@ -1,0 +1,276 @@
+{
+ "known": {
+  "SGC_state_B": 36868,
+  "attention_1M_KV_B": 128849018880,
+  "probe_2layer": {
+   "SGC": 0.398,
+   "local_conv": 0.427,
+   "attention": 1.0,
+   "chance": 0.125
+  },
+  "slot_B": 512,
+  "d_slot": 128
+ },
+ "note": "HOLA(arXiv 2607.02303) 340M/15Btok 的 PPL 22.92 vs Transformer++ 26.88 是【外部可行性锚点】，不是本仓库结果，禁止写入申请表作为已达成指标。",
+ "state_ledger": {
+  "rows": [
+   {
+    "B_slots": 256,
+    "sidecar_B": 131072,
+    "total_B": 167940,
+    "total_KiB": 164.00390625,
+    "vs_1M_KV_ratio": 767232.4573061807,
+    "vs_pure_SGC_growth": 4.555169794944125
+   },
+   {
+    "B_slots": 512,
+    "sidecar_B": 262144,
+    "total_B": 299012,
+    "total_KiB": 292.00390625,
+    "vs_1M_KV_ratio": 430915.87922892725,
+    "vs_pure_SGC_growth": 8.11033958988825
+   },
+   {
+    "B_slots": 2048,
+    "sidecar_B": 1048576,
+    "total_B": 1085444,
+    "total_KiB": 1060.00390625,
+    "vs_1M_KV_ratio": 118706.27953169394,
+    "vs_pure_SGC_growth": 29.441358359553
+   },
+   {
+    "B_slots": 4096,
+    "sidecar_B": 2097152,
+    "total_B": 2134020,
+    "total_KiB": 2084.00390625,
+    "vs_1M_KV_ratio": 60378.54325638935,
+    "vs_pure_SGC_growth": 57.882716719106
+   }
+  ],
+  "verdict": "B 固定 ⇒ 常驻状态仍与序列长度 L 无关（对 L 是 O(1)），但不再是 36,868 B。申请表必须改写为「核心状态 36,868 B 恒定 + 有界旁路 B×512 B」，禁止再写绝对「无 KV 缓存 / 无外部记忆」。",
+  "B_recommended": 512,
+  "total_at_B512_KiB": 292.00390625
+ },
+ "Omega2_task_conditioned": {
+  "statement": "引理 A 禁止 H(X|θ)=0（无损记忆全序列）；若定义任务失真 ε 只要求保留 K 个关键关联（K≪L），则 I_mem ≥ R(ε) ≈ K·log2(L) + K·v，与 L 仅【对数】相关。有界旁路 B≥K 即可，不必 Ω(L)，不违反引理 A。",
+  "rows": [
+   {
+    "L": 8192,
+    "K": 1,
+    "index_bits": 13.0,
+    "payload_bits": 4096,
+    "R_eps_bit": 4109.0,
+    "R_eps_KiB": 0.5015869140625,
+    "B_min_slots": 1,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 8192,
+    "K": 4,
+    "index_bits": 52.0,
+    "payload_bits": 16384,
+    "R_eps_bit": 16436.0,
+    "R_eps_KiB": 2.00634765625,
+    "B_min_slots": 4,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 8192,
+    "K": 16,
+    "index_bits": 208.0,
+    "payload_bits": 65536,
+    "R_eps_bit": 65744.0,
+    "R_eps_KiB": 8.025390625,
+    "B_min_slots": 16,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 32768,
+    "K": 1,
+    "index_bits": 15.0,
+    "payload_bits": 4096,
+    "R_eps_bit": 4111.0,
+    "R_eps_KiB": 0.5018310546875,
+    "B_min_slots": 1,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 32768,
+    "K": 4,
+    "index_bits": 60.0,
+    "payload_bits": 16384,
+    "R_eps_bit": 16444.0,
+    "R_eps_KiB": 2.00732421875,
+    "B_min_slots": 4,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 32768,
+    "K": 16,
+    "index_bits": 240.0,
+    "payload_bits": 65536,
+    "R_eps_bit": 65776.0,
+    "R_eps_KiB": 8.029296875,
+    "B_min_slots": 16,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 131072,
+    "K": 1,
+    "index_bits": 17.0,
+    "payload_bits": 4096,
+    "R_eps_bit": 4113.0,
+    "R_eps_KiB": 0.5020751953125,
+    "B_min_slots": 1,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 131072,
+    "K": 4,
+    "index_bits": 68.0,
+    "payload_bits": 16384,
+    "R_eps_bit": 16452.0,
+    "R_eps_KiB": 2.00830078125,
+    "B_min_slots": 4,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   },
+   {
+    "L": 131072,
+    "K": 16,
+    "index_bits": 272.0,
+    "payload_bits": 65536,
+    "R_eps_bit": 65808.0,
+    "R_eps_KiB": 8.033203125,
+    "B_min_slots": 16,
+    "B512_sufficient": true,
+    "scaling_in_L": "log2(L)"
+   }
+  ],
+  "v_bits_per_assoc": 4096,
+  "why_beats_naive_Omega_L": "仓库 SNR≈√(S/L) 与「需 Ω(L) 状态」是对【任意序列无损指向】的界；needle/MQAR 类任务的失真函数只对 K 个关联计损，率失真 R(ε) 远小于 H(X)。",
+  "honest_scope": "「超越 attention」的合法含义 = 同等算力/显存预算 + 长度外推下的比较；不是表达力层级的超越（后者被 Ye et al. arXiv 2602.01763 严格禁止：0 层 full 严格弱于有 full，有 full 严格弱于纯 full）。"
+ },
+ "falsification_protocol": {
+  "design": "冻结语料 / 参数偏差 ≤5% / 同 token 预算 / ≥5 seeds / 配对 bootstrap CI（复用 core/eval/equal_budget.py）",
+  "baselines": [
+   "同参 full softmax attention",
+   "Mamba2",
+   "Gated DeltaNet (或 KDA)"
+  ],
+  "tasks": [
+   "MQAR",
+   "Needle-in-a-Haystack @8K/32K/128K（训练 2K–8K，测 16× 外推）",
+   "FDA / SWDE / SQuAD 精确提取",
+   "逐字长串复制",
+   "Wikitext PPL"
+  ],
+  "accept_criteria": [
+   "32K needle ≥ full-attention 均值 − 1σ（配对 CI 下界）",
+   "128K 外推衰减小于 full attention（长度鲁棒性）",
+   "PPL 不劣于 full attention +2%",
+   "delta_sidecar 显著 > 0（旁路真的参与前向，非 teacher 独撑）",
+   "B=512 时总常驻状态 ≤ 300 KiB，且对 L 恒定"
+  ],
+  "reject_criteria": [
+   "只在短序列赢、128K 掉点",
+   "delta_sidecar ≈ 0（等价于没换 mixer）",
+   "去掉 RMSNorm-γ 锐化后收益消失 → 说明只是平均不是检索",
+   "去掉 surprise 淘汰改 recency 后无差异 → 写入策略无贡献"
+  ],
+  "ablations": [
+   "去 sidecar（纯 SGC）",
+   "去 surprise 淘汰（改 recency）",
+   "去 RMSNorm-γ 锐化（复用 L2 归一化 q/k）",
+   "门控 g_t 固定 0.5"
+  ],
+  "sample_size_two_prop": [
+   {
+    "baseline_acc": 0.8,
+    "target_delta": 0.02,
+    "n_per_arm": 6040
+   },
+   {
+    "baseline_acc": 0.8,
+    "target_delta": 0.05,
+    "n_per_arm": 907
+   },
+   {
+    "baseline_acc": 0.8,
+    "target_delta": 0.1,
+    "n_per_arm": 201
+   },
+   {
+    "baseline_acc": 0.9,
+    "target_delta": 0.02,
+    "n_per_arm": 3215
+   },
+   {
+    "baseline_acc": 0.9,
+    "target_delta": 0.05,
+    "n_per_arm": 436
+   },
+   {
+    "baseline_acc": 0.9,
+    "target_delta": 0.1,
+    "n_per_arm": 75
+   },
+   {
+    "baseline_acc": 0.95,
+    "target_delta": 0.02,
+    "n_per_arm": 1507
+   },
+   {
+    "baseline_acc": 0.95,
+    "target_delta": 0.05,
+    "n_per_arm": 154
+   },
+   {
+    "baseline_acc": 0.95,
+    "target_delta": 0.1,
+    "n_per_arm": 0
+   }
+  ],
+  "note": "配对设计实际所需 n 通常小于上表独立两比例近似；上表仅作量级规划。"
+ },
+ "scale_ladder": [
+  {
+   "stage": "S0 已有",
+   "scale": "202,036 参数 / 2 核 CPU",
+   "purpose": "机制可实现 + gradcheck",
+   "claims_allowed": "可训练性"
+  },
+  {
+   "stage": "S1 检索 A/B【推荐先做】",
+   "scale": "340M from-scratch / 15B tok",
+   "purpose": "对齐 HOLA 外部锚点，冻结语料跑 §3 全套判据",
+   "claims_allowed": "检索精度比较（归因干净）",
+   "why": "迁移模型能力来自 teacher，不能证架构"
+  },
+  {
+   "stage": "S2 迁移兼容 demo",
+   "scale": "Qwen3-1.7B → SimplCore",
+   "purpose": "接口兼容 + 数值等价 + delta_sidecar 防假迁移",
+   "claims_allowed": "兼容性/可训练性，不作精度证据"
+  },
+  {
+   "stage": "S3",
+   "scale": "1B×24h 对照 Mamba2 / 单张 4090D",
+   "purpose": "不占申请额度",
+   "claims_allowed": "同预算对照"
+  },
+  {
+   "stage": "S4 主预算",
+   "scale": "7B from-scratch / 141.4B tok / 8×H800 ≈38 天",
+   "purpose": "规模泛化 + 长序列 + 多卡扩展效率",
+   "claims_allowed": "需多 seed 配对 CI"
+  }
+ ]
+}
