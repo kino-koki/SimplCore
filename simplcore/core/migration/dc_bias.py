@@ -46,7 +46,7 @@ Attention / 非 Attention 的赛道问题——是**架构其他地方的静态
   * 修复的是**分布漂移**，不是内容寻址。静态平均注意力 profile 的
     表达力上限实测仅 cos 0.3695（首层 0.8846，中后层 0.25），
     模长比 2~7；把 v_proj / o_proj / input_layernorm 全部逐位直搬
-    也补不上 pairwise 缺口。详见 docs/TS2SC_coherence_audit.md。
+    也补不上 pairwise 缺口。
   * b_i 从有限语料估计，是**语料相关的固定估计**；换域可重估。
   * 不能让 base model 学会「回答」：teacher 自己对
     「华为是什么公司」的输出也是续写式追问。那是 SFT / instruct

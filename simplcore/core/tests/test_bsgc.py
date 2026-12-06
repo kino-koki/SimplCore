@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """``sgc-bind``（BindingSpectralConv）的守护测试 —— R1 修复的 mixer 级落地.
 
-对应 ``docs/REPRODUCTION_REPORT.md`` 的三条教训与本 mixer 的四条不变式：
+对应 2026-10-31 复现的三条教训与本 mixer 的四条不变式：
 
 1. **双形式一致**：FFT（并行）与 IIR+绑定 scan（流式）在 fp32 内一致
    —— 绑定读/写是逐位置确定性同序操作，对偶性不得被辅助通路破坏；

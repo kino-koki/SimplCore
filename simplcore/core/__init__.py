@@ -293,7 +293,6 @@ from .backend.backend_bridge import (
     load_backend,
     symbol_report,
 )
-from .eval.paper_audit import run_audit
 from .deploy.deploy_budget import (
     DeployRow,
     DEPLOY_LADDER,
@@ -564,7 +563,6 @@ __all__ = [
     "load_backend",
     "symbol_report",
     # 论文/战役账目交叉审计
-    "run_audit",
     "BackendOp",
     "ConformanceCheck",
     "DEFAULT_CONTRACT",

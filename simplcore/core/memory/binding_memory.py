@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """定容绑定记忆（R1，0.1-α 实验件）—— 修复轴 D 的 key→value 绑定缺陷.
 
-背景（2026-10-31 复现报告，``docs/REPRODUCTION_REPORT.md``）：
+背景（2026-10-31 复现报告）：
 * MQAR 对照（G=4，2 层，3000 步）：attention 0.500 vs SGC 0.3125 vs
   chance 0.125，加上精确指向 1.000 vs 0.398——**SGC 缺的不是感受野，
   是 key→value 绑定能力**；

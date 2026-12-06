@@ -61,7 +61,6 @@ _OLD_TO_NEW = {
     "model": "simplcore.core.model.model",
     "nonlinear": "simplcore.core.model.nonlinear",
     "numerical_stability": "simplcore.core.arch.numerical_stability",
-    "paper_audit": "simplcore.core.eval.paper_audit",
     "phase1_train": "simplcore.core.training.phase1_train",
     "probes": "simplcore.core.eval.probes",
     "purity": "simplcore.core.arch.purity",

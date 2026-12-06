@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Adafactor（R-edge）的守护测试——2GB 级机器上 1 亿参数可训的机制锁定.
 
-端侧实测背景（2026-10-31，`docs/EDGE_TRAINING_REPORT.md`）：AdamW 需要
+端侧实测背景（2026-10-31）：AdamW 需要
 16 B/参数，1.085 亿参数直接爆 2 GB；Adafactor 的 factored 二阶矩把
 优化器状态从 O(m·n) 压到 O(m+n)——实测 1.085M 参数模型 300 步真实训练
 （train −63.8% / val −43.8%），且 O(1) 流式状态字节全程恒定
@@ -83,4 +83,4 @@ def test_cli_optimizer_contract() -> None:
     assert '"--optimizer"' in cli and "adafactor" in cli
     main = (root / "simplcore" / "core" / "training" / "train" / "main.py") \
         .read_text(encoding="utf-8")
-    assert "Adafactor" in main and "EDGE_TRAINING_REPORT" in main
+    assert "Adafactor" in main

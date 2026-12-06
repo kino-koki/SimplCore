@@ -1,289 +1,182 @@
 # -*- coding: utf-8 -*-
-"""
-快速验证脚本 — 检查所有模块的 import 和基础逻辑是否正常。
+"""独立架构自检 —— 不依赖任何外部权重，只验 SimplCore 自身。
 
-用法:
-    python scripts/validate_imports.py
+用法::
 
-在有 Python 环境的机器上运行（目标训练服务器）。
+    python scripts/validate_imports.py            # 全量（约 1–2 分钟 CPU）
+    python scripts/validate_imports.py --quick    # 跳过训练与流式对偶
+
+检查项（全部只依赖本仓库代码）：
+
+1. 核心包与子包可导入；
+2. 全部预设通过 ``config.validate()``；
+3. 前向 / 反向可跑，梯度非空；
+4. 严格因果：改动末位 token 不影响前文 logits；
+5. 双形式对偶：整段 FFT 前向 与 逐 token IIR 递推 逐位一致；
+6. 纯度：配置 + 实例 + 源码三层无注意力；
+7. 训练可下降：debug 预设跑 5 步，loss 必须下降。
+
+退出码 0 = 全过；1 = 有失败项（CI 可直接用）。
 """
+from __future__ import annotations
+
+import argparse
 import sys
-import os
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+import torch
 
-errors = []
-warnings = []
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+FAILURES: list[tuple[str, str]] = []
 
 
 def check(name: str, fn):
     try:
         fn()
         print(f"  [PASS] {name}")
-    except Exception as e:
-        errors.append((name, str(e)))
-        print(f"  [FAIL] {name}: {e}")
-
-
-# --------------------------------------------------------------------------- #
-# 1. qxt.model.config — 12B/100B 配置
-# --------------------------------------------------------------------------- #
-print("\n=== qxt.model.config ===")
-
-
-def test_qxt_config():
-    from qxt.model.config import QXTConfig, get_current_max_seq_len
-    cfg = QXTConfig()
-    assert cfg.max_position_embeddings == 1048576, f"max_pos={cfg.max_position_embeddings}"
-    assert cfg.rope_theta == 1_000_000.0, f"rope_theta={cfg.rope_theta}"
-    assert cfg.attention_mode == "standard"
-    assert cfg.progressive_length_warmup["enabled"] == True
-
-    # get_current_max_seq_len
-    for step, expected in [(0, 4096), (999, 4096), (1000, 16384), (4999, 16384), (5000, 65536)]:
-        got = get_current_max_seq_len(cfg, step)
-        assert got == expected, f"step={step}: expected={expected}, got={got}"
-
-    cfg12 = QXTConfig.get_12b_dense_config("csa_hca")
-    assert cfg12.attention_mode == "csa_hca"
-    assert cfg12.num_experts == 1  # Dense: MoE 禁用
-    assert cfg12.max_position_embeddings == 1048576
-
-
-def test_qxt_config_presets():
-    from qxt.model.config import QXTConfig
-    cfg100 = QXTConfig.get_100b_moe_config("ring_csa")
-    assert cfg100.num_experts == 64
-    assert cfg100.num_experts_per_tok == 8
-    assert cfg100.use_ring_attention == True
-    assert cfg100.num_ring_devices == 8
-    assert cfg100.attention_mode == "ring_csa"
-
-
-check("QXTConfig 基本字段 + progressive_length_warmup", test_qxt_config)
-check("QXTConfig.get_100b_moe_config 预设", test_qxt_config_presets)
-
-
-# --------------------------------------------------------------------------- #
-# 2. qingxiaotuan.configuration_qingxiaotuan — HF 兼容配置
-# --------------------------------------------------------------------------- #
-print("\n=== qingxiaotuan.configuration_qingxiaotuan ===")
-
-
-def test_qing_config():
-    from qingxiaotuan.configuration_qingxiaotuan import QingxiaotuanConfig
-    cfg = QingxiaotuanConfig()
-    assert cfg.max_position_embeddings == 1048576, f"HF max_pos={cfg.max_position_embeddings}"
-    assert cfg.rope_theta == 1_000_000.0, f"HF rope_theta={cfg.rope_theta}"
-    assert cfg.attention_mode == "standard"
-    assert cfg.progressive_length_warmup["enabled"] == True
-
-    cfg_csa = QingxiaotuanConfig(attention_mode="csa_hca")
-    assert cfg_csa.attention_mode == "csa_hca"
-
-    cfg12 = QingxiaotuanConfig.get_12b_dense(attention_mode="hca")
-    assert cfg12.hidden_size == 5120
-    assert cfg12.num_hidden_layers == 40
-    assert cfg12.num_experts == 1
-    assert cfg12.attention_mode == "hca"
-
-
-check("QingxiaotuanConfig 1M 上下文 + CSA/HCA", test_qing_config)
-
-
-# --------------------------------------------------------------------------- #
-# 3. qingxiaotuan.modeling_qingxiaotuan — 注意力工厂
-# --------------------------------------------------------------------------- #
-print("\n=== qingxiaotuan.modeling_qingxiaotuan ===")
-
-
-def test_modeling_hf():
-    from qingxiaotuan.configuration_qingxiaotuan import QingxiaotuanConfig
-    from qingxiaotuan.modeling_qingxiaotuan import (
-        QingxiaotuanAttention,
-        QingxiaotuanAttentionWithCSA,
-        QingxiaotuanDecoderLayer,
-        _build_attention_module,
-    )
-    import torch
-
-    # standard 模式
-    cfg_std = QingxiaotuanConfig(attention_mode="standard")
-    attn_std = _build_attention_module(cfg_std)
-    assert isinstance(attn_std, QingxiaotuanAttention)
-    assert attn_std.attention_mode == "standard"
-
-    # csa_hca 模式
-    cfg_csa = QingxiaotuanConfig(attention_mode="csa_hca")
-    attn_csa = _build_attention_module(cfg_csa)
-    assert isinstance(attn_csa, QingxiaotuanAttentionWithCSA)
-    assert attn_csa.attention_mode == "csa_hca"
-
-    # DecoderLayer 注入
-    layer = QingxiaotuanDecoderLayer(cfg_csa, layer_idx=0)
-    assert isinstance(layer.self_attn, QingxiaotuanAttentionWithCSA)
-    assert layer.self_attn.attention_mode == "csa_hca"
-
-    # RoPE 参数验证 (YaRN 1M)
-    rotary = layer.self_attn.rotary_emb
-    assert rotary.max_position_embeddings == 1048576, f"rotary max_pos={rotary.max_position_embeddings}"
-    assert rotary.base == 1_000_000.0, f"rotary base={rotary.base}"
-
-
-check("QingxiaotuanAttention 工厂 + CSA/HCA 注入", test_modeling_hf)
-
-
-# --------------------------------------------------------------------------- #
-# 4. qxt.model.modeling — 独立实现的工厂函数
-# --------------------------------------------------------------------------- #
-print("\n=== qxt.model.modeling ===")
-
-
-def test_qxt_modeling_factory():
-    from qxt.model.config import QXTConfig
-    from qxt.model.modeling import QXTDecoderLayer, _build_attention_module
-    cfg = QXTConfig(attention_mode="csa_hca")
-    layer = QXTDecoderLayer(cfg)
-    # 注意: qxt/model/modeling.py 依赖 qxt/model/csa_hca_ablation
-    # 如果 csa_hca_ablation 不存在，会回退到 QXTAttention
-    from qxt.model.attention import QXTAttention
-    assert layer.self_attn is not None
-
-
-check("qxt.modeling._build_attention_module 工厂", test_qxt_modeling_factory)
-
-
-# --------------------------------------------------------------------------- #
-# 5. CSA/HCA 消融实验框架
-# --------------------------------------------------------------------------- #
-print("\n=== qxt.model.csa_hca_ablation ===")
-
-
-def test_csa_hca_ablation():
-    from qxt.model.csa_hca_ablation import (
-        get_attention_module,
-        ATTENTION_MODES,
-        StandardAttention,
-        CSAAttention,
-        HCAAttention,
-    )
-    assert "standard" in ATTENTION_MODES
-    assert "csa" in ATTENTION_MODES
-    assert "hca" in ATTENTION_MODES
-    assert "csa_hca" in ATTENTION_MODES
-
-    attn_std = get_attention_module("standard", 8, 2, 64)
-    assert isinstance(attn_std, StandardAttention)
-
-    attn_csa = get_attention_module("csa", 8, 2, 64)
-    assert isinstance(attn_csa, CSAAttention)
-
-    attn_hca = get_attention_module("hca", 8, 2, 64)
-    assert isinstance(attn_hca, HCAAttention)
-
-
-check("csa_hca_ablation 框架 (get_attention_module + ATTENTION_MODES)", test_csa_hca_ablation)
-
-
-# --------------------------------------------------------------------------- #
-# 6. YaRN RoPE 1M
-# --------------------------------------------------------------------------- #
-print("\n=== qxt.model.yarn_rope ===")
-
-
-def test_yarn_rope():
-    from qxt.model.yarn_rope import YaRNRotaryEmbedding, create_yarn_from_config
-    from qxt.model.config import QXTConfig
-    import torch
-
-    yarn = YaRNRotaryEmbedding(
-        dim=128,
-        max_position_embeddings=1048576,
-        original_max_position_embeddings=32768,
-        scaling_factor=32.0,
-        theta=1_000_000.0,
-    )
-    assert yarn.max_position_embeddings == 1048576
-    assert yarn.base == 1_000_000.0
-
-    pos_ids = torch.arange(8).unsqueeze(0)
-    cos, sin = yarn(pos_ids)
-    assert cos.shape == sin.shape == (1, 8, 128)
-
-    cfg = QXTConfig()
-    yarn2 = create_yarn_from_config(cfg)
-    assert yarn2.max_position_embeddings == 1048576
-
-
-check("YaRN RoPE 1M forward (cos/sin 形状)", test_yarn_rope)
-
-
-# --------------------------------------------------------------------------- #
-# 7. training/sft/train_sft.py — SFTArguments 新参数
-# --------------------------------------------------------------------------- #
-print("\n=== training/sft/train_sft.py ===")
-
-
-def test_train_sft_args():
-    # 读取文件检查新参数是否存在
-    import ast
-    sft_path = os.path.join(ROOT, "training", "sft", "train_sft.py")
-    with open(sft_path, "r", encoding="utf-8") as f:
-        src = f.read()
-
-    required = [
-        "attention_mode",
-        "enable_progressive_length_warmup",
-        "model_size",
-        "ProgressiveLengthCallback",
-    ]
-    for name in required:
-        assert name in src, f"缺少参数: {name}"
-
-
-check("train_sft.py 包含 attention_mode + ProgressiveLengthCallback", test_train_sft_args)
-
-
-# --------------------------------------------------------------------------- #
-# 8. distillation_data 文件
-# --------------------------------------------------------------------------- #
-print("\n=== distillation_data ===")
-
-
-def test_distillation_data():
-    import json
-    folder = os.path.join(ROOT, "distillation_data")
-
-    for fname in ["general.jsonl", "code.jsonl", "math.jsonl", "creative.jsonl", "logic.jsonl"]:
-        path = os.path.join(folder, fname)
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                for i, line in enumerate(f):
-                    if i >= 1:
-                        break
-                    d = json.loads(line)
-                    assert "instruction" in d or "messages" in d, f"{fname}: 缺少 instruction"
-                    print(f"  [SKIP] {fname}: {i+1} 条样本 (存在)")
-
-
-check("distillation_data jsonl 文件格式", test_distillation_data)
-
-
-# --------------------------------------------------------------------------- #
-# 总结
-# --------------------------------------------------------------------------- #
-print("\n" + "=" * 60)
-if errors:
-    print(f"  ❌ {len(errors)} 个检查失败:")
-    for name, msg in errors:
-        print(f"     - {name}: {msg}")
-    sys.exit(1)
-else:
-    print("  ✅ 所有检查通过！")
-    print("")
-    print("  下一步:")
-    print("    1) python scripts/merge_2100_instructions.py  # 合并指令")
-    print("    2) python scripts/distill_with_agnes.py       # 蒸馏")
-    print("    3) python training/sft/train_sft.py ...        # 训练")
-    sys.exit(0)
+    except Exception as exc:  # noqa: BLE001 —— 自检脚本要汇总所有失败
+        FAILURES.append((name, f"{type(exc).__name__}: {exc}"))
+        print(f"  [FAIL] {name}: {type(exc).__name__}: {exc}")
+
+
+def _debug_model():
+    from simplcore.core.model.config import get_preset
+    from simplcore.core.model.model import SimplCoreModel
+    torch.manual_seed(0)
+    cfg = get_preset("debug")
+    return cfg, SimplCoreModel(cfg)
+
+
+def check_core_import():
+    import importlib
+    for m in ("simplcore.core", "simplcore.core.arch", "simplcore.core.model",
+              "simplcore.core.training.train", "simplcore.core.eval.equal_budget",
+              "simplcore.core.memory", "simplcore.core.theory"):
+        importlib.import_module(m)
+
+
+def check_subpackages_import():
+    import importlib
+    for m in ("simplcore.mm", "simplcore.unity",
+              "simplcore.identity", "simplcore.ops", "simplcore.lab",
+              "simplcore.safety"):
+        importlib.import_module(m)
+
+
+def check_presets():
+    from simplcore.core.model.config import SIMPLCORE_PRESETS, get_preset
+    for name in SIMPLCORE_PRESETS:
+        get_preset(name).validate()
+
+
+def check_forward_backward():
+    cfg, model = _debug_model()
+    x = torch.randint(0, cfg.vocab_size, (2, 32))
+    y = torch.randint(0, cfg.vocab_size, (2, 32))
+    logits, loss = model(x, y)
+    assert logits.shape == (2, 32, cfg.vocab_size), logits.shape
+    assert torch.isfinite(loss), loss
+    loss.backward()
+    grads = [p.grad for p in model.parameters() if p.requires_grad]
+    assert any(g is not None and torch.isfinite(g).all() and g.abs().sum() > 0
+               for g in grads), "没有任何非零有限梯度"
+
+
+def check_causality():
+    _, model = _debug_model()
+    model.eval()
+    x = torch.randint(0, model.config.vocab_size, (1, 16))
+    with torch.no_grad():
+        a = model(x)
+        x2 = x.clone()
+        x2[0, -1] = (x2[0, -1] + 7) % model.config.vocab_size
+        b = model(x2)
+    delta = (a[:, :-1] - b[:, :-1]).abs().max().item()
+    assert delta < 1e-5, f"因果泄漏超出 fp32 重排噪声：max|Δ|={delta:.2e}"
+
+
+def check_dual_form():
+    """整段前向（FFT 并行）与逐 token 递推（IIR 流式）必须逐位一致。"""
+    _, model = _debug_model()
+    model.eval()
+    x = torch.randint(0, model.config.vocab_size, (1, 8))
+    with torch.no_grad():
+        full = model(x)                          # logits[t] 预测 x[t+1]
+        state = model.init_stream(1, x.device, torch.float32)
+        steps = []
+        for t in range(8):
+            logits, state = model.stream_step(x[:, t], state)
+            steps.append(logits)          # (B, V)
+    streamed = torch.stack(steps, dim=1)          # (1, 8, V)
+    # stream_step(t) 的输出应与 full[:, t] 相同（都预测 x[t+1]）
+    max_diff = (streamed - full).abs().max().item()
+    assert max_diff < 1e-4, f"双形式不一致：max|Δ|={max_diff:.2e}"
+
+
+def check_purity():
+    from simplcore.core.arch.purity import assert_architecture_pure
+    cfg, model = _debug_model()
+    assert_architecture_pure(config=cfg, model=model)
+
+
+def check_training_decreases():
+    cfg, model = _debug_model()
+    x = torch.randint(0, cfg.vocab_size, (4, 32))
+    y = torch.randint(0, cfg.vocab_size, (4, 32))
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+    first = last = None
+    for step in range(5):
+        _, loss = model(x, y)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        if step == 0:
+            first = float(loss.detach())
+        last = float(loss.detach())
+    assert last < first, f"5 步内 loss 未下降：{first:.4f} → {last:.4f}"
+    print(f"      loss {first:.4f} → {last:.4f}")
+
+
+CHECKS = [
+    ("核心包导入", check_core_import),
+    ("子包导入", check_subpackages_import),
+    ("全部预设 validate()", check_presets),
+    ("前向/反向 + 梯度", check_forward_backward),
+    ("严格因果", check_causality),
+    ("纯度三层守卫", check_purity),
+]
+
+SLOW_CHECKS = [
+    ("FFT/IIR 双形式对偶", check_dual_form),
+    ("5 步训练 loss 下降", check_training_decreases),
+]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="SimplCore 独立架构自检")
+    ap.add_argument("--quick", action="store_true", help="跳过流式对偶与训练检查")
+    args = ap.parse_args(argv)
+    torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
+
+    print("SimplCore 独立架构自检（无外部权重）")
+    for name, fn in CHECKS:
+        check(name, fn)
+    if not args.quick:
+        for name, fn in SLOW_CHECKS:
+            check(name, fn)
+
+    print("=" * 60)
+    if FAILURES:
+        print(f"❌ {len(FAILURES)} 项失败：")
+        for name, err in FAILURES:
+            print(f"   - {name}: {err}")
+        return 1
+    print("✅ 全部通过：这套架构可以独立导入、训练、因果前向、O(1) 流式")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

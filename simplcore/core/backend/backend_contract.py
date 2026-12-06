@@ -167,7 +167,7 @@ DEFAULT_CONTRACT = BackendContract(
     ops=SIMPLCORE_BACKEND_OPS,
     precision_policy=[
         "计算 bf16；GEMM/卷积/归一化统计/cumsum/损失 一律 fp32 累加",
-        "优化器 master 权重与 m/v 全 fp32（16 B/参数口径，见 docs/RTX4090D_TRAINING.md §2）",
+        "优化器 master 权重与 m/v 全 fp32（16 B/参数口径）",
         "O(1) 流式状态 fp32 常驻；与序列长度无关",
         "误差预算：任一内核 fp32 参考对照 max|Δ| ≤ 1e-2（bf16 计算口径）",
     ],

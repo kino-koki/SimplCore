@@ -24,7 +24,7 @@ from typing import Optional
 class Adafactor(torch.optim.Optimizer):
     r"""Adafactor（Shazeer & Stern 2018, 算法 5 的工程简化版）.
 
-    动机（2026-10-31 端侧实测，`docs/EDGE_TRAINING_REPORT.md`）：AdamW 需要
+    动机（2026-10-31 端侧实测）：AdamW 需要
     16 B/参数（fp32 参数+梯度+动量+二阶矩），1.085 亿参数直接爆 2 GB；
     Adafactor 的二阶矩只存**行/列因子**（$O(m+n)$ 而非 $O(mn)$），
     108.5M × (4 权重 + 4 梯度) ≈ 0.87 GB——**1 亿参数塞进 2 GB 的路径**。

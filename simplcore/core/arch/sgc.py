@@ -582,7 +582,7 @@ class SpectralGlobalConv(nn.Module):
             z = rho^2, c = cos(2 theta).
 
         推导：sin^2(a)=(1-cos 2a)/2，几何级数 SUM z^t e^{2i(t+1)theta} 取实部。
-        数值核对见 docs/kernel_norm_fix.md（m=31: 闭式 354.4743 =
+        数值核对（m=31: 闭式 354.4743 =
         L=8192 数值 354.4710）。
 
         为什么需要它（实测架构缺陷）

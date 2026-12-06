@@ -17,14 +17,14 @@
 > | `core/memory/` | 记忆与自进化：memory / dream/（子包）/ code_exec / smm / **sidecar（三层精确引用：L1 旁路档案 + L2 指针取回，O(1) 寻址器 + O(N) 精确档案在 Host RAM）** / sidecar_exact_attn（局部精确注意力实验件，purity 定义级白名单豁免） | → model |
 > | `core/dialogue/` | 对话域：chat / dialogue_data / dialogue_runtime / dialogue_eval / reasoning | → memory, model |
 > | `core/training/` | 训练域：data/（子包）/ train/（子包）/ trainer / phase1_train / training_integration / sft / ab / seqlen_curriculum / gate2 / envlearn | → model, memory, eval* |
-> | `core/eval/` | 评测与账本：eval / probes / bench / memprobe / scaling / equal_budget / longctx_eval / throughput_eval / extrapolation / code_passk_eval / claims_audit / mathproof / paper_audit / retrieval_bound / **world_probe（O(1) 状态的未来信息线性可读出探针：fp64 闭式岭回归 + 置换/多数类基线，测量而非宣称）** | → 各层 |
+> | `core/eval/` | 评测与账本：eval / probes / bench / memprobe / scaling / equal_budget / longctx_eval / throughput_eval / extrapolation / code_passk_eval / claims_audit / mathproof / retrieval_bound / **world_probe（O(1) 状态的未来信息线性可读出探针：fp64 闭式岭回归 + 置换/多数类基线，测量而非宣称）** | → 各层 |
 > | `core/backend/` | 后端契约：backend_contract / backend_bridge / conformance_runner | → arch |
 > | `core/deploy/` | 战役与部署：campaign / deploy_budget | → backend, model, training, eval |
 >
 > 实验性模块（jitrl / pilot / conditions_ledger）隔离在 `simplcore/lab/`，
 > **core 不得 import lab**（`test_impl_isolation.py` 守护）。
 > 受控跨界（模块级无环，仅包级互引）：`training/gate2.py → eval/longctx_eval`、
-> `eval/equal_budget.py → training/data`、`eval/paper_audit·mathproof → deploy/campaign`。
+> `eval/equal_budget.py → training/data`、`eval/mathproof → deploy/campaign`。
 > 旧平铺路径（``simplcore.core.sgc`` 等）由 ``_compat_aliases.py`` 的 sys.modules
 > 别名继续兼容；同名子包（model/memory/eval）的 ``__init__`` 另有全量 re-export。
 > 新代码一律使用新路径。
@@ -209,7 +209,7 @@ SRFN（`mixer="srf"`）在 SGC 之上叠加 `SelectiveSpectralSSM`：复对角 S
 ## 10. 训练 / 评测 / 诚实纪律
 
 - `train.py` / `data.py`：bf16/TF32、梯度累积、warmup+cosine、断点续训、JSONL 指标、
-  文档级无泄漏切分。目标硬件单张 RTX 4090D（24 GB）。
+  文档级无泄漏切分。目标硬件：单卡 24 GB（示例卡 RTX 4090D）。
   **训练窗口预算**：主路径有两种前向模式。
   * **整段并行**（默认，`--train-chunk 0`）：每个 block 物化 `(L, D)` fp32 核
     （`sgc.build_kernel`），训练显存 `O(L·D)`；`--max-kernel-gib`（默认 4 GiB）

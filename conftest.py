@@ -19,14 +19,14 @@ for _mod_name in ("sitecustomize", "codebuddy_safe_delete", "codearts_safe_delet
         if callable(_setter):
             _setter(False)
 
-# C 盘容量紧张：测试期间产生的临时文件一律写缓存盘（simplcore/_cache_env.py
-# 自动选仓库同盘等非系统盘，不再依赖固定盘符）。
-# 必须在任何业务模块导入之前 apply：tempfile.tempdir 一旦被算出来就会缓存。
+# 临时目录统一：Linux/macOS 用系统 tempfile；Windows 若 C 盘紧张，用
+# ``SIMPLCORE_CACHE_ROOT`` 把 TMPDIR 指到别的盘（不再写死盘符，也不再往
+# 仓库里塞 "E:\\SimplCore\\cache" 这种非法路径）。
 import tempfile
 
-from simplcore import _cache_env
+_cache_override = os.environ.get("SIMPLCORE_CACHE_ROOT")
+if _cache_override:
+    _tmp = os.path.join(_cache_override, "tmp")
+    os.makedirs(_tmp, exist_ok=True)
+    os.environ["TMPDIR"] = os.environ["TEMP"] = os.environ["TMP"] = _tmp
 
-_cache_env.apply()
-
-_base = tempfile.gettempdir()
-assert not _base.upper().startswith("C:"), f"临时目录仍指向 C 盘：{_base}"

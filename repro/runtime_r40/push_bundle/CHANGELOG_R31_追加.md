@@ -1,1 +1,0 @@
-- R31 独立复现：F=800 逐位置/可复制性/词频归因诊断（H_CAP_or_optimization，pooled 均值两次误判被逐 seed 符号判据拦下）、抓捕并作废一次标签泄露（DEPRECATED_LABEL_LEAK）、严格因果 last-occurrence sidecar（640 浮点 MAC/步，起点逐位等于 R29）、八臂等步数与三档等算力 CTT（F200/400 保住、F800 仍未解决）、逐桶证伪检验确认诊断预测。结论：该动主干或承认边界，停止叠旁路。

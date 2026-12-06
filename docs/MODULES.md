@@ -124,7 +124,7 @@
 ## 训练 / 评测 / 数据
 
 - **`train.py`** — 训练循环（bf16/TF32、梯度累积、warmup+cosine、断点续训、JSONL 指标）；
-  目标硬件单张 RTX 4090D-24GB。
+  目标硬件：单卡 24 GB 级（示例卡 RTX 4090D）。
 - **`data.py`** — 语料构建、文档级无泄漏切分、打包（修复后不静默丢 token）。
 - **`eval.py`** — 探针任务（长程检索、可解性）、流式一致性、显存记账
   （张量记账，非恒 0 的 RSS 探测）、吞吐。
@@ -282,15 +282,6 @@ Dreaming 巩固与不回归门、纯度守卫。三者互不耦合、可单独�
   真实 CUDA 后端到位后 `load_backend(path)` drop-in，先过 conformance 再进训练。
   测试用 `FakeCLib` 经**真实 ctypes 指针**读写缓冲验证编组（数学委托参考适配器），
   含 AdapterModel 全链路 parity。
-- **`paper_audit.py`** — **论文/战役账目交叉审计**：把 SimplCore_Paper.md 与
-  campaign 里的数字当"引用"、代码当"事实源"，逐项重算对照（部署账/流式状态/
-  FLOPs/KV/Chinchilla/硬停日历/证明数/守卫数/测试数/CLI 数），任一不符非零码退出。
-  曾当场抓出 §7 "TS KV ≈60 GB" 只计了 K/V 一半（单一事实源 120 GiB）。
-  **状态字节断言（S01–S05）必须声明配置**（preset 或 M/D/layers/K/batch），
-  按量级分档：相对偏差 ≤0.1% PASS、≤1% WARN、>1% FAIL、≥10× 或未声明配置硬失败；
-  文档里出现未登记的"流式/常驻状态 X 单位"数字同样硬失败（防止不同配置的
-  状态字节被并列引用后再次造成量级误读）。
-  CLI `python -m simplcore.core.paper_audit`（产出 runs/paper_audit.json）。
 - **`deploy_budget.py`** — 部署侧 HBM 账本：**1M 上下文完整放下 ≤ 2 GiB、翻倍增量 ≤ 1 GiB
   （结构性为 0）**。四项占用（bf16 权重 1.888 GiB + O(1) 流式状态 **30.36 MiB**
   （tuan-1b，batch=1，fp32，15 层）+

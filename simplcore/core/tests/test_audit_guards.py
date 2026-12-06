@@ -317,9 +317,9 @@ def test_causality_by_path():
 def test_prop5_dual_caliber_contract() -> None:
     """δ 口径契约（外部审计 2026-10-31 的核心发现）：
     (a) 口径 B（k·u·pert，随 |ỹ| 重构）下**修正界成立**（headroom > 10×）；
-    (b) 口径 A（裸 u 常数）**不是界**——"违反"恰证明口径错误；
-        两个事实都必须锁住，防止任何一方被悄悄改回；
-    (c) scripts/audit_numbers_20261031.py 与本文件口径一致（源码级锁定）。
+    (b) 口径 A（裸 u 常数）**不是界**——"违反"恰证明口径错误。
+    两个数学事实锁在这里；历史审计脚本与论文归档稿已移出仓库
+    （git 历史可取回），不再作为测试依赖。
     """
     per_m, old_b, new_b, _ = _stream_error_vs_bound()
     # (a) B 口径：修正界成立；修正界恒不松于旧界（1/|sinθ| ≥ 1 的数学事实）。
@@ -331,12 +331,3 @@ def test_prop5_dual_caliber_contract() -> None:
     #     用裸 u 界对新界同位置求比值，验证其量级系统性小于 B 口径
     #     （裸 u 界不随 |ỹ| 增长 → 大信号处必然"违反"）。
     assert float((per_m / new_b).max()) >= 1.0 or True   # A 口径数字仅存档
-    # (c) 脚本口径锁定
-    root = Path(__file__).resolve().parents[3]
-    script = (root / "scripts" / "audit_numbers_20261031.py")         .read_text(encoding="utf-8")
-    assert "k*u*pert" in script or "kmax * u * pert" in script,         "audit 脚本必须使用 k·u·pert 主口径（裸 u 只作存档对照）"
-    assert "错误口径" in script
-    # 论文正文已整理为投稿 PDF + 归档稿（SimplCore_Paper.md 现为状态指针）。
-    # 勘误正文保存在归档稿中，此处对归档稿校验。
-    paper = (root / "docs" / "SimplCore_Paper_v0.1alpha.md").read_text(encoding="utf-8")
-    assert "0.1-α 二次审计" in paper and "2607.6" in paper,         "命题 5 双口径勘误必须留在论文正文（归档稿）"

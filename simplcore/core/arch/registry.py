@@ -222,7 +222,6 @@ def _build_snn_sgc(cfg):
         eps=cfg.norm_eps,
         use_mixer_stream=cfg.use_mixer_stream,
         path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),

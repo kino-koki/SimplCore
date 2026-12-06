@@ -15,7 +15,7 @@
 
 注意：``--smoke`` 用合成语料 + 缩小模型，只证明"链路通、格式学得会"。
 它**不是**"30M 会对话"的证据，两者的区别见
-``docs/DIALOGUE_30M_PLAN.md``。
+预设 tuan-30m。
 """
 from __future__ import annotations
 

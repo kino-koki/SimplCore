@@ -524,7 +524,7 @@ SIMPLCORE_PRESETS = {
     "srf-30m": _p(vocab_size=12288, dim=512, num_layers=10, num_bases=32,
                   decay_max=4096, local_kernel=4, num_heads=8, ffn_ratio=2.0,
                   mixer="srf", srf_heads=8, srf_chunk=32),
-    # 1B 效率目标（单卡满预算训练，预算口径见 docs/RTX4090D_TRAINING.md）：
+    # 1B 效率目标（单卡 24 GB 满预算训练，预算口径由 deploy_budget 给出）：
     # SimplCore 1B 与同等预算的传统 attention 1B 的受控 A/B（1013M vs 1005M）。
     "tuan-1b": _p(vocab_size=32000, dim=2048, num_layers=15, num_bases=128,
                  decay_max=16384, local_kernel=4, num_heads=16, ffn_ratio=4.0,
@@ -534,7 +534,7 @@ SIMPLCORE_PRESETS = {
     # 宽深比 66，嵌入占比 3.1%。按 25% MFU 的 30 天预算约 13B tokens：
     # 这是"欠训但可用"的 2B，不是 Chinchilla-optimal（20× = 40B，需 ~92 天）。
     # 4M 课程占末段 10%（_CTX_2B_4M）。4090D-24GB 跑法：--train-chunk 4096 +
-    # Adafactor（见 docs/RTX4090D_TRAINING.md）。
+    # Adafactor（24 GB 卡上唯一可行的优化器组合）。
     "tuan-2b": _p(vocab_size=32000, dim=2048, num_layers=31, num_bases=128,
                   decay_max=4_000_000, local_kernel=4, num_heads=16, ffn_ratio=4.0,
                   sgc_init_mode="logfreq", sgc_rho_param="logspace",

@@ -28,7 +28,7 @@
 本模块是**计划与守门**，不是训练结果。24h × 4090D 在诚实 MFU 下只喂得动
 ~0.3B tokens（tokens/param ≈ 0.15）——这是**欠训档**：训的是"完整 2B 参数"
 （全参参与更新、loss 稳定下降），不是 Chinchilla-optimal 2B（40B tokens
-需 ~55 个 24h）。所有质量数字以实机实测为准，见 ``docs/RTX4090D_TRAINING.md``。
+需 ~55 个 24h）。所有质量数字以实机实测为准（仓库不含实机跑数，文档只记录口径）。
 
 **运行时**：``simplcore/core/training/train``（PyTorch + bf16 autocast + TF32 +
 torch.compile + CUDA Graph + Adafactor）是默认训练路径；自研 CUDA 后端为可选

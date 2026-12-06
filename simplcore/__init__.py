@@ -1,9 +1,5 @@
-# 必须在任何子模块导入 torch / tempfile 之前执行：C 盘容量紧张，
-# 缓存一律写非系统盘（自动选仓库同盘等，不依赖固定盘符）。
-# 详见 simplcore/_cache_env.py 里的原因说明。
-from . import _cache_env as _cache_env
+import os
 
-_cache_env.apply()
 
 __author__ = "青奈科技青小团团队"
 __version__ = "0.1-α"
@@ -19,8 +15,15 @@ __all__ = [
 
 
 def cache_root() -> str:
-    """返回当前仓库强制使用的缓存根目录。"""
-    return _cache_env.cache_root()
+    """缓存根目录：默认平台用户缓存，可用 ``SIMPLCORE_CACHE_ROOT`` 覆盖。
+
+    这里不写死任何盘符——早期 ``_cache_env`` 会把 ``E:\\SimplCore\\cache``
+    当根目录，在非 Windows 机器上变成一个非法路径并把临时文件塞进仓库。
+    """
+    root = os.environ.get("SIMPLCORE_CACHE_ROOT")
+    if root:
+        return os.path.abspath(os.path.expanduser(root))
+    return os.path.join(os.path.expanduser("~"), ".cache", "simplcore")
 
 
 def report_environment() -> dict[str, object]:

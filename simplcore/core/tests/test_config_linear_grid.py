@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """P0-1 / P0-3 回归守护：频率网格修复在主路径可用、默认路径有可审计警告。
 
-上游待修清单（`docs/upstream_fixlist.md`）：
+上游待修清单（已并入本测试）：
 
 * P0-1 ``init_mode="linear"`` 在算子层已实现且有 10 项守护，但
   ``SimplCoreConfig.validate()`` 的历史白名单漏了它，导致

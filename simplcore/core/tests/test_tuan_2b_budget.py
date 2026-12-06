@@ -90,16 +90,3 @@ def test_adamw_path_cannot_fit_24gib(cfg) -> None:
     assert optimizer_state_bytes(params) > 24 * (1024 ** 3)
 
 
-def test_launcher_and_plan_exist_and_are_consistent() -> None:
-    script = ROOT / "scripts" / "train_tuan_2b_4090d.sh"
-    plan = ROOT / "docs" / "RTX4090D_TRAINING.md"
-    assert script.exists() and plan.exists()
-    text = script.read_text(encoding="utf-8")
-    assert "--train-chunk" in text
-    assert "--preset" in text and "tuan-2b" in text
-    assert "--time-budget-min" in text and "1440" in text   # 24h 硬停
-    assert "--optimizer adafactor" in text                  # 24GB 唯一可行组合
-    doc = plan.read_text(encoding="utf-8")
-    assert "0.2B" in doc
-    assert "Chinchilla" in doc
-    assert "未实测" in doc or "欠训" in doc

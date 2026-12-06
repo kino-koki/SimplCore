@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """BindingSpectralConv（``mixer="sgc-bind"``）—— SGC + 定容绑定记忆辅助通道.
 
-针对的已确诊缺陷（2026-10-31 独立复现，``docs/REPRODUCTION_REPORT.md``）
+针对的已确诊缺陷（2026-10-31 独立复现）
 --------------------------------------------------------------------------
 MQAR 前哨（G=4，2 层，3000 步）：attention 0.500 vs SGC 0.3125（chance
 0.125）；精确指向 1.000 vs 0.398。SGC 缺的不是感受野，是 **key→value
