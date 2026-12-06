@@ -68,8 +68,12 @@ python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
 * 新训练建议同时开 `sgc_init_mode=linear`（cond≈1.04、秩满）与
   `sgc_kernel_norm=analytic_l2`（消除注入幅度随长度漂移）。
 * 训练侧每层 G 条核 ⇒ G 次 FFT（G=2 时吞吐约 −15%）；**解码侧零额外成本**。
-* 设计与判据：`docs/MULTISCALE_MEMORY.md`；守护测试：
-  `simplcore/core/tests/test_sgc_multiscale.py`。
+* 设计与判据：`docs/MULTISCALE_MEMORY.md`；读数：`docs/EVIDENCE_MULTISCALE.json`；
+  守护测试：`simplcore/core/tests/test_sgc_multiscale.py`（23 条）。
+* 实测（0.5M 参数 / 4M token，等预算）：多尺度与单尺度**持平**（val −1.2%），
+  长度外推 512/1024 持平 —— 该机制的价值在 L≥512 的真实长序列训练上尚待验证，
+  当前**不宣称**质量提升；会说话闸门（`scripts/speech_gate.py`）在纯 SGC 上
+  通过（整词有效率 0.71/0.73、ppl 4.8/5.2）。
 
 ## 6. 与注意力的等预算对照
 

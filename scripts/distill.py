@@ -20,10 +20,10 @@ attention/mHC 参数，保存前用纯度断言再验一遍。
 * 本脚本产出的"会说话"证据是**字符级小模型**级别的（可读率、EOS 命中、
 重复率、与教师的 top-1 一致率），不等于"9B 教师能力已迁入学生"。
 * 真实 9B 蒸馏需要 GPU + 千万级 token；脚本把流水线做对，规模另算。
-* 教师可以是任意能出 logits 的模型。这里支持两种来源：
-  1. ``--teacher-ckpt``：本地 SimplCore checkpoint（config 存在里面）；
-  2. ``--teacher-hf``：HuggingFace 因果 LM（需装 transformers，9B 需 GPU）。
-  两者都只被用于 ``no_grad`` 前向。
+* 教师来源：``--teacher-ckpt`` 本地 SimplCore checkpoint（config 存在里面）。
+  外部教师（如 SenseNova Loop-9B）请先用它自己的框架把 logits 落盘，再把它
+  导出成同词表的 SimplCore 教师 ckpt —— 学生侧永远不需要加载教师的
+  attention / mHC 权重，这也是"纯 SGC 学生"的前提。
 
 用法::
 
@@ -98,23 +98,6 @@ def _load_teacher(path: str, device: torch.device):
     return model, cfg, int(ck.get("step", -1)), float(ck.get("best_val", float("nan")))
 
 
-class _HFTeacher:
-    """可选：HuggingFace 因果 LM 教师（仅前向，梯度全关）。"""
-
-    def __init__(self, name_or_path: str, device: torch.device):
-        from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: F401
-        self.tok = AutoTokenizer.from_pretrained(name_or_path)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            name_or_path, torch_dtype=torch.float32)
-        self.model.to(device).eval()
-        for p in self.model.parameters():
-            p.requires_grad_(False)
-
-    def __call__(self, ids: torch.Tensor) -> torch.Tensor:
-        with torch.no_grad():
-            return self.model(input_ids=ids).logits
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="冻结教师 → 纯 SGC 学生蒸馏")
     ap.add_argument("--teacher-ckpt", required=True,
@@ -170,6 +153,29 @@ def main(argv=None) -> int:
     log = open(log_path, "w", encoding="utf-8")
     t0 = time.time()
 
+    @torch.no_grad()
+    def _eval(model, tag):
+        del tag
+        model.eval()
+        nll, agree, sep = 0.0, 0.0, 0.0
+        cnt = 0
+        for i in range(0, n_va, args.batch):
+            xb = x_va[i:i + args.batch].to(device)
+            yb = y_va[i:i + args.batch].to(device)
+            sl = model(xb)
+            tl = teacher(xb)
+            nll += float(F.cross_entropy(sl.reshape(-1, sl.shape[-1]),
+                                         yb.reshape(-1), reduction="sum"))
+            sa = sl.argmax(-1)
+            ta = tl.argmax(-1)
+            agree += float((sa == ta).float().sum())
+            sep += float((sa == yb).float().sum())
+            cnt += int(yb.numel())
+        return {"ppl": math.exp(nll / cnt), "teacher_agree": agree / cnt,
+                "student_top1": sep / cnt, "tokens": cnt}
+
+    before = _eval(student, "before")   # 未训练学生的基线（必须在训练前取）
+    student.train()
     step_metrics = []
     g = torch.Generator().manual_seed(args.seed)
     for step in range(args.steps):
@@ -212,27 +218,6 @@ def main(argv=None) -> int:
                   f"tok/s {rec['tok_s']:.0f}", flush=True)
 
     # ---- 评测：ppl、与教师 top-1 一致率（能力迁移的直接读数） ----------------
-    @torch.no_grad()
-    def _eval(model, tag):
-        model.eval()
-        nll, agree, sep = 0.0, 0.0, 0.0
-        cnt = 0
-        for i in range(0, n_va, args.batch):
-            xb = x_va[i:i + args.batch].to(device)
-            yb = y_va[i:i + args.batch].to(device)
-            sl = model(xb)
-            tl = teacher(xb)
-            nll += float(F.cross_entropy(sl.reshape(-1, sl.shape[-1]),
-                                         yb.reshape(-1), reduction="sum"))
-            sa = sl.argmax(-1)
-            ta = tl.argmax(-1)
-            agree += float((sa == ta).float().sum())
-            sep += float((sa == yb).float().sum())
-            cnt += int(yb.numel())
-        return {"ppl": math.exp(nll / cnt), "teacher_agree": agree / cnt,
-                "student_top1": sep / cnt, "tokens": cnt}
-
-    before = _eval(student, "before")   # 未训练学生的随机基线（诚实对照）
     after = _eval(student, "after")
     teacher_ppl = math.exp(float(F.cross_entropy(
         teacher(x_va[:args.batch].to(device)).reshape(-1, scfg.vocab_size),

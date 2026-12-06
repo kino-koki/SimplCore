@@ -44,6 +44,7 @@ logs/
 
 # ── 数据与语料（由 scripts/download_corpus.py + build_corpus.py 重建）
 data/raw/
+data/*.txt
 data/processed/
 tokenized_cache/
 corpus/
