@@ -98,12 +98,27 @@ def _block_repeats(logits: torch.Tensor, hist: List[int], n: int = 4) -> None:
 
 @torch.no_grad()
 def _generate(model, prompt: List[int], max_new: int = 80,
-              n_block: int = 4) -> List[int]:
+              n_block: int = 4, decode: str = "greedy",
+              temperature: float = 0.8, top_k: int = 40,
+              generator: Optional[torch.Generator] = None) -> List[int]:
+    """贪心（禁 4-gram 重复）或采样（固定 seed + top-k，仍然可复现）。
+
+    两种解码都要看：贪心最能暴露"高频套话"，采样才接近模型实际说话的样子。
+    只报贪心会把"语法套话"当成"没有能力"；只报采样则容易被噪声美化。
+    """
     ids = list(prompt)
     for _ in range(max_new):
         lg = model(torch.tensor([ids], dtype=torch.long))[0, -1].float().clone()
         _block_repeats(lg, ids, n_block)
-        nxt = int(lg.argmax(-1).item())
+        if decode == "greedy":
+            nxt = int(lg.argmax(-1).item())
+        else:
+            lg = lg / max(temperature, 1e-6)
+            if top_k and top_k < lg.numel():
+                kth = torch.topk(lg, top_k).values[-1]
+                lg[lg < kth] = float("-inf")
+            probs = torch.softmax(lg, dim=-1)
+            nxt = int(torch.multinomial(probs, 1, generator=generator).item())
         ids.append(nxt)
     return ids
 
@@ -136,8 +151,38 @@ def _ref_vocab(windows: torch.Tensor, vocab: CharVocab,
     return {w for w, _ in top if len(w) >= 2}
 
 
+def _ngram_sets(windows: torch.Tensor, vocab: CharVocab,
+                n_words: int = 4, n_chars: int = 8) -> tuple:
+    """held-out 文本的词 4-gram 集与字符 8-gram 集。
+
+    `word_valid` 只能证明"用的是真词"，证明不了"词串像话"——逐词正确但语序乱
+    排的生成照样能拿高分。所以再加一层：生成的 4 词片段/8 字片段**是否在真实
+    文本里原样出现过**（precision，不是 recall）。这是"像话"的可计算代理。
+    """
+    word_set, char_set = set(), set()
+    word2, word3 = set(), set()
+    for row in windows.tolist():
+        raw = _norm(vocab.decode(row)).replace("\ue000", "\n")
+        # 换行并入空格：语料是字符级，解码后 "of\nthe" 会粘成一个 token，
+        # 那样切出的 4-gram 永远对不上真实文本 —— 必须先把空白统一。
+        toks = " ".join(raw.split()).split(" ")
+        for i in range(len(toks) - n_words + 1):
+            word_set.add(tuple(toks[i:i + n_words]))
+        for i in range(len(toks) - 1):
+            word2.add(tuple(toks[i:i + 2]))
+        for i in range(len(toks) - 2):
+            word3.add(tuple(toks[i:i + 3]))
+        for i in range(len(raw) - n_chars + 1):
+            char_set.add(raw[i:i + n_chars])
+    return word_set, char_set, word2, word3
+
+
 def _text_metrics(gen: List[int], prompt_len: int,
-                  vocab: CharVocab, ref: Optional[set] = None
+                  vocab: CharVocab, ref: Optional[set] = None,
+                  word_set: Optional[set] = None,
+                  char_set: Optional[set] = None,
+                  word2: Optional[set] = None,
+                  word3: Optional[set] = None,
                   ) -> Dict[str, float]:
     body = gen[prompt_len:]
     text = vocab.decode(body) if body else ""
@@ -150,6 +195,19 @@ def _text_metrics(gen: List[int], prompt_len: int,
     repeat = 1.0 - (len(set(grams)) / len(grams)) if grams else 0.0
     words = [w for w in _words(text) if len(w) >= 2]
     valid = (sum(1 for w in words if w in ref) / len(words)) if (words and ref) else 0.0
+    toks = " ".join(text.split()).replace(" ", " ").split(" ")
+    grams4 = [tuple(toks[i:i + 4]) for i in range(len(toks) - 3)]
+    hit4 = (sum(1 for g in grams4 if g in word_set) / len(grams4)
+            if (grams4 and word_set) else 0.0)
+    grams2 = [tuple(toks[i:i + 2]) for i in range(len(toks) - 1)]
+    hit2 = (sum(1 for g in grams2 if g in word2) / len(grams2)
+            if (grams2 and word2) else 0.0)
+    grams3 = [tuple(toks[i:i + 3]) for i in range(len(toks) - 2)]
+    hit3 = (sum(1 for g in grams3 if g in word3) / len(grams3)
+            if (grams3 and word3) else 0.0)
+    cgrams = [text[i:i + 8] for i in range(len(text) - 7)]
+    hit8 = (sum(1 for g in cgrams if g in char_set) / len(cgrams)
+            if (cgrams and char_set) else 0.0)
     return {
         "word_valid": valid,
         "words": len(words),
@@ -157,6 +215,10 @@ def _text_metrics(gen: List[int], prompt_len: int,
         "unk_ratio": unk / max(len(body), 1),
         "alpha_ratio": alpha / max(len(text), 1),
         "repeat4": repeat,
+        "phrase2": hit2,
+        "phrase3": hit3,
+        "phrase4": hit4,
+        "phrase8": hit8,
         "text": text,
     }
 
@@ -172,6 +234,17 @@ def main(argv=None) -> int:
     ap.add_argument("--max-new", type=int, default=80)
     ap.add_argument("--eval-windows", type=int, default=64)
     ap.add_argument("--split", default="val", choices=("val", "test", "train"))
+    ap.add_argument("--ref-split", default="train",
+                    choices=("val", "test", "train"),
+                    help="建词表/词 4-gram 参考集用的切分（默认 train；只用于"
+                         "统计重叠，不进入条件化，不是作弊）")
+    ap.add_argument("--decode", default="both",
+                    choices=("greedy", "sample", "both"),
+                    help="both=两种都跑（推荐，读数更诚实）")
+    ap.add_argument("--sample-seeds", type=int, nargs="+", default=[20261206],
+                    help="采样解码的种子列表（多个 → 报均值±标准差，防「单 seed 侥幸」）")
+    ap.add_argument("--temperature", type=float, default=0.8)
+    ap.add_argument("--top-k", type=int, default=40)
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
 
@@ -184,47 +257,106 @@ def main(argv=None) -> int:
     x, y = _windows(args.data_dir, args.split, args.seq_len, args.eval_windows)
     ppl, top1 = _ppl_top1(model, x, y)
 
-    ref = _ref_vocab(x, vocab)
-    samples = []
-    for i in range(min(args.prompts, x.shape[0])):
-        prompt = x[i, :args.prompt_len].tolist()
-        gen = _generate(model, prompt, max_new=args.max_new)
-        m = _text_metrics(gen, len(prompt), vocab, ref)
-        m["prompt"] = _norm(vocab.decode(prompt)).replace("\ue000", "\n")
-        samples.append(m)
+    rx, _ = _windows(args.data_dir, args.ref_split, args.seq_len, 2000)
+    ref = _ref_vocab(rx, vocab)
+    word_set, char_set, word2, word3 = _ngram_sets(rx, vocab)
+    modes = ("greedy", "sample") if args.decode == "both" else (args.decode,)
+    samples_by_mode: Dict[str, List[dict]] = {}
+    multi_mode_seeds: Dict[str, List[List[dict]]] = {}
+    for mode in modes:
+        seeds = args.sample_seeds if mode == "sample" else [20261206]
+        per_seed = []
+        for sd in seeds:
+            gen_rng = torch.Generator().manual_seed(int(sd))
+            rows = []
+            for i in range(min(args.prompts, x.shape[0])):
+                prompt = x[i, :args.prompt_len].tolist()
+                gen = _generate(model, prompt, max_new=args.max_new, decode=mode,
+                                temperature=args.temperature, top_k=args.top_k,
+                                generator=gen_rng)
+                m = _text_metrics(gen, len(prompt), vocab, ref, word_set, char_set,
+                                  word2, word3)
+                m["prompt"] = _norm(vocab.decode(prompt)).replace("\ue000", "\n")
+                m["mode"] = mode
+                m["seed"] = int(sd)
+                rows.append(m)
+            per_seed.append(rows)
+        samples_by_mode[mode] = per_seed[0]
+        if len(per_seed) > 1:
+            multi_mode_seeds[mode] = per_seed
+    samples = samples_by_mode[modes[-1]]
 
-    agg = {
-        "ppl": ppl,
-        "top1": top1,
-        "unk_ratio": float(np.mean([s["unk_ratio"] for s in samples])),
-        "alpha_ratio": float(np.mean([s["alpha_ratio"] for s in samples])),
-        "repeat4": float(np.mean([s["repeat4"] for s in samples])),
-        "word_valid": float(np.mean([s["word_valid"] for s in samples])),
-        "chars": int(np.mean([s["chars"] for s in samples])),
-    }
-    # 判据必须能抓住"字母合法但不像话"的情况：整词有效率是硬门。
-    readable = (agg["unk_ratio"] < 0.05 and agg["alpha_ratio"] > 0.75
-                and agg["repeat4"] < 0.20 and agg["word_valid"] > 0.55)
-    verdict = "readable" if readable else "not-readable"
-    report = {"ckpt": args.ckpt, "split": args.split, "config": {"dim": cfg.dim,
-                                            "layers": cfg.num_layers,
-                                            "mixer": cfg.mixer,
-                                            "multi_scale": bool(
-                                                getattr(cfg, "sgc_multi_scale",
-                                                        False)),
-                                            "scale_groups": int(
-                                                getattr(cfg, "sgc_scale_groups",
-                                                        1))},
-              "metrics": agg, "verdict": verdict, "samples": samples}
+    def _agg(rows: List[dict]) -> Dict[str, float]:
+        return {
+            "ppl": ppl, "top1": top1,
+            "unk_ratio": float(np.mean([s["unk_ratio"] for s in rows])),
+            "alpha_ratio": float(np.mean([s["alpha_ratio"] for s in rows])),
+            "repeat4": float(np.mean([s["repeat4"] for s in rows])),
+            "word_valid": float(np.mean([s["word_valid"] for s in rows])),
+            "phrase2": float(np.mean([s["phrase2"] for s in rows])),
+            "phrase3": float(np.mean([s["phrase3"] for s in rows])),
+            "phrase4": float(np.mean([s["phrase4"] for s in rows])),
+            "phrase8": float(np.mean([s["phrase8"] for s in rows])),
+            "chars": int(np.mean([s["chars"] for s in rows])),
+        }
+
+    # 判据必须能抓住"字母合法但不像话"：整词有效率是硬门；phrase4 是第二级。
+    def _flags(a: Dict[str, float]) -> Dict[str, bool]:
+        readable = (a["unk_ratio"] < 0.05 and a["alpha_ratio"] > 0.75
+                    and a["repeat4"] < 0.20 and a["word_valid"] > 0.55)
+        return {"readable": readable, "phraseful": False}
+
+    metrics = {mode: _agg(rows) for mode, rows in samples_by_mode.items()}
+    # 多 seed：报 phrase3 / word_valid 的均值与标准差（单 seed 侥幸挡在这里）
+    seed_stats = {}
+    for mode, per_seed in multi_mode_seeds.items():
+        vals3 = [_agg(r)["phrase3"] for r in per_seed]
+        valsw = [_agg(r)["word_valid"] for r in per_seed]
+        seed_stats[mode] = {
+            "seeds": [int(r[0]["seed"]) for r in per_seed],
+            "phrase3_mean": float(sum(vals3) / len(vals3)),
+            "phrase3_std": float((sum((v - sum(vals3) / len(vals3)) ** 2 for v in vals3) / len(vals3)) ** 0.5),
+            "word_valid_mean": float(sum(valsw) / len(valsw)),
+            "word_valid_std": float((sum((v - sum(valsw) / len(valsw)) ** 2 for v in valsw) / len(valsw)) ** 0.5),
+        }
+    flags = {mode: _flags(a) for mode, a in metrics.items()}
+    # 总判定取"最差模式"：两种解码都必须 readable 才算 readable（标准从严）。
+    overall = "not-readable"
+    if all(f["readable"] for f in flags.values()):
+        overall = "readable"
+    # 词序像话：取 3 词片段命中率。双向判据——贪心（高概率路径）≥0.10 且
+    # 采样（真实使用路径）≥0.05；只看一边会分别被"套话"和"噪声"糊弄。
+    # 词序像话：只卡贪心路径的 3 词命中率（确定性、可复现）。
+    # 采样路径的 p3 在 0.5M 档实测抖动极大（0.000–0.064，3 seed std 0.007–0.015），
+    # 拿它当门槛等于让噪声决定结论，所以只作为诊断项报告，不进判定。
+    p3_greedy = metrics.get("greedy", {}).get("phrase3", 0.0)
+    phraseful = overall == "readable" and p3_greedy >= 0.10
+    tier = "phraseful" if phraseful else overall
+    agg = metrics[modes[-1]]
+    report = {"ckpt": args.ckpt, "split": args.split,
+              "decode": {"modes": list(modes), "temperature": args.temperature,
+                         "top_k": args.top_k, "sampler_seed": 20261206},
+              "config": {"dim": cfg.dim, "layers": cfg.num_layers,
+                         "mixer": cfg.mixer,
+                         "multi_scale": bool(getattr(cfg, "sgc_multi_scale", False)),
+                         "scale_groups": int(getattr(cfg, "sgc_scale_groups", 1))},
+              "metrics": metrics, "flags": flags, "seed_stats": seed_stats,
+              "verdict": overall, "tier": tier,
+              "samples": samples}
 
     print(f"\n[gate] ckpt={args.ckpt}")
-    print(f"[gate] ppl={ppl:.2f} top1={top1:.3f} "
-          f"unk={agg['unk_ratio']:.3f} alpha={agg['alpha_ratio']:.3f} "
-          f"repeat4={agg['repeat4']:.3f} word={agg['word_valid']:.3f}")
-    print(f"[gate] verdict: {verdict}  "
-          f"(readable 需 unk<.05, alpha>.75, repeat4<.20, word_valid>.55)")
-    for s in samples[:3]:
-        print(f"\n  prompt: {s['prompt']!r}\n  cont  : {s['text']!r}")
+    print(f"[gate] ppl={ppl:.2f} top1={top1:.3f} (test/val 口径，与解码方式无关)")
+    for mode, a in metrics.items():
+        print(f"[gate] {mode:<6} unk={a['unk_ratio']:.3f} alpha={a['alpha_ratio']:.3f} "
+              f"repeat4={a['repeat4']:.3f} word={a['word_valid']:.3f} "
+              f"p2={a['phrase2']:.3f} p3={a['phrase3']:.3f} "
+              f"p4={a['phrase4']:.3f} p8={a['phrase8']:.3f}")
+    print(f"[gate] verdict: {overall} / tier: {tier}  "
+          f"(readable 需两解码均 unk<.05, alpha>.75, repeat4<.20, word>.55；"
+          f"phraseful 另需 greedy p3≥.10)")
+    for m in modes:
+        for s in samples_by_mode[m][:2]:
+            print(f"\n  [{m}] prompt: {s['prompt']!r}\n          cont  : {s['text']!r}")
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)

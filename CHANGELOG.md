@@ -30,6 +30,33 @@
 不得解读为「attention 弱」；下一关仍是 340M from-scratch 多 seed A/B。
 引理 A / 定理 Ω / Ω′ 不变，被推翻的是「把 Ω(L) 误用到任务条件化检索」。
 
+## 2026-12-06 — 会说话分级（phrase3）+ 长训练/蒸馏读数 + KD 缩放修复
+
+**新增**
+
+* `speech_gate.py` 升级：双解码对照（贪心禁重复 / 采样 T=0.8 top-k=40，多 seed），
+  新增 `phrase2/3/4/8`（生成词串在 train 语料中出现过的 precision）、
+  二级判定 `readable → phraseful`（贪心 phrase3 ≥ 0.10），
+  文本归一（NFKC + 弯引号）、文档哨兵渲染为换行、`--ref-split`。
+* `docs/SPEECH_EVIDENCE.md` + `docs/EVIDENCE_SPEECH.json`：7 个臂 × 两解码 × 六指标的读数、
+  分级定义、指标互相打架时的口径、复现命令与边界。
+* `simplcore/core/tests/test_distill_kd_scale.py`：3 条 KD 尺度回归测试。
+
+**修正（真 bug）**
+
+* `distill.py` 的 KD 项用 `reduction="batchmean"` 算在 (B,L,V) 上：只按 batch 除，
+  漏除 L ⇒ books（L=256）实测 kd≈520 而 ce≈2.6，α=0.7 实际≈1，CE 完全不参与，
+  再叠加 grad-clip 退化为"只沿教师方向"。改为逐 token 平均后 kd≈4.5、ce≈2.6。
+
+**实测（books 语料，test split）**
+
+| 臂 | 参数 | token | test ppl | 整词率 | 贪心 p3 | 判定 |
+|---|---|---|---|---|---|---|
+| single32 6.1M | 0.517M | 6.1M | 4.20 | 0.958 | 0.158 | phraseful |
+| single32 24.6M | 0.517M | 24.6M | 4.02 | 0.991 | 0.100 | readable（临界） |
+| big192 | 1.705M | 10.2M | 3.93 | 0.945 | 0.162 | phraseful |
+| student（蒸馏 3.3× 压缩） | 0.517M | 6.1M | 4.38 | 0.956 | 0.123 | phraseful |
+
 ## 2026-12-06 — 流程自检 13 条 + L≥256 复测（第二组语料）
 
 **新增**

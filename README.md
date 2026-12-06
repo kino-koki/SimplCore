@@ -77,8 +77,10 @@ python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
   **所以多尺度不进推荐迁移路径**：推荐 `single`（`sgc_init_mode=linear` +
   `sgc_kernel_norm=analytic_l2` + `num_bases=32`）。该特性保留为 opt-in 实验项，
   文档与读数见 `docs/MULTISCALE_MEMORY.md` §6。
-* 会说话闸门（`scripts/speech_gate.py`）在纯 SGC 上通过：books 语料 test ppl 4.67、
-  top-1 0.533、整词有效率 **0.898**、判定 readable。
+* 会说话闸门（`scripts/speech_gate.py`，两级判定）：books 语料上 0.517M 参数 /
+  24.6M token 拿到 test ppl **4.02**、整词有效率 **0.991**；1.705M 参数拿到 3.93；
+  1.705M→0.517M 蒸馏（3.3× 压缩）拿到 4.38、教师 top-1 一致率 84%、判定 **phraseful**。
+  分级定义、7 个臂的全部读数、指标互相打架时的口径：`docs/SPEECH_EVIDENCE.md`。
 * 全流程自检：`python scripts/verify_pipeline.py` → 13/13（约 75 s，见
   `docs/PIPELINE_VERIFICATION.md`）。
 

@@ -87,6 +87,22 @@ def _build_student(teacher_cfg: SimplCoreConfig, args) -> SimplCoreConfig:
     return cfg
 
 
+def kd_loss(student_logits: torch.Tensor, teacher_logits: torch.Tensor,
+            T: float) -> torch.Tensor:
+    """逐 token 平均的蒸馏损失（KL，按 T² 还原梯度尺度）。
+
+    注意：**不能用** ``F.kl_div(..., reduction="batchmean")``——它在 (B, L, V) 上
+    是按第一维（batch）除的，等于把 (L) 个位置的 KL 累加了却没除 L，实测会让
+    KD 项放大 ~L 倍（books L=256 时 kd≈520，ce≈2.6），α 名义上是 0.7、实际上
+    等于 1（CE 完全不起作用），再叠加 grad-clip=1.0 就变成"只学教师方向"。
+    这里显式对 (B, L) 求均值，保证 kd 与 ce 同量级。
+    """
+    logp = F.log_softmax(student_logits / T, dim=-1)
+    p = F.softmax(teacher_logits / T, dim=-1)
+    per_pos = F.kl_div(logp, p, reduction="none").sum(-1)     # (B, L)
+    return per_pos.mean() * (T * T)
+
+
 def _load_teacher(path: str, device: torch.device):
     ck = torch.load(path, map_location="cpu", weights_only=False)
     cfg = SimplCoreConfig.from_dict(ck["config"])
@@ -194,10 +210,7 @@ def main(argv=None) -> int:
         ce = F.cross_entropy(s_logits.reshape(-1, s_logits.shape[-1]),
                              yb.reshape(-1))
         T = args.temp
-        kd = F.kl_div(
-            F.log_softmax(s_logits / T, dim=-1),
-            F.softmax(t_logits / T, dim=-1),
-            reduction="batchmean") * (T * T)
+        kd = kd_loss(s_logits, t_logits, T)
         loss = args.alpha * kd + (1.0 - args.alpha) * ce
 
         opt.zero_grad(set_to_none=True)
