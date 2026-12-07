@@ -45,6 +45,8 @@ __all__ = [
     "DEFAULT_CONTRACT",
     "conformance_checks",
     "main",
+    "HOST_BOOKKEEPING_OPS", "ABI_SYMBOL_MAP",
+    "abi_symbols", "backend_acceptance_plan",
 ]
 
 
@@ -239,3 +241,79 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ---------------------------------------------------------------------------
+# R42 · ABI 符号映射与后端验收计划（单一事实源）
+#
+# 契约列 16 个算子，但 **ABI v1 只覆盖 14 个设备内核**：
+#   * evidence_uncertainty_gate 在 ABI 里拆成 3 个符号
+#     （evidence_gate_parallel / evidence_gate_chunk / uncertainty_gate）；
+#   * 4 个宿主簿记算子由 backend_bridge 原生实现，按设计**不进 ABI**。
+# 因此「16/16 个 sc_* 符号全命中」是错误表述；正确口径是
+# 「14 ABI 键全命中 + 4 簿记宿主侧 + 1 版本符号」。
+# 与 scripts/validate_backend.py 的 V2 断言一一对应。
+# ---------------------------------------------------------------------------
+
+HOST_BOOKKEEPING_OPS = frozenset({
+    "stream_state_init", "stream_state_serialize",
+    "weight_decay_exempt", "shard_allreduce",
+})
+
+ABI_SYMBOL_MAP: dict[str, tuple[str, ...]] = {
+    "emb_lookup":                 ("sc_emb_lookup",),
+    "rmsnorm":                   ("sc_rmsnorm",),
+    "gemm":                      ("sc_gemm",),
+    "swiglu":                    ("sc_swiglu",),
+    "residual_add":              ("sc_residual_add",),
+    "causal_depthwise_conv":     ("sc_causal_depthwise_conv",),
+    "spectral_causal_conv":      ("sc_spectral_causal_conv",),
+    "chunked_iir_scan":          ("sc_chunked_iir_scan",),
+    "content_gate":              ("sc_content_gate",),
+    "evidence_uncertainty_gate": ("sc_evidence_gate_parallel",
+                                  "sc_evidence_gate_chunk",
+                                  "sc_uncertainty_gate"),
+    "ce_loss":                   ("sc_ce_loss",),
+    "adamw_frozen_mask":         ("sc_adamw_frozen_mask",),
+}
+
+ABI_VERSION_SYMBOL = "sc_abi_version"
+
+
+def abi_symbols() -> tuple[str, ...]:
+    """ABI v1 要求的全部设备符号（含版本符号），供 dlopen 校验。"""
+    out = [ABI_VERSION_SYMBOL]
+    for syms in ABI_SYMBOL_MAP.values():
+        out.extend(syms)
+    return tuple(out)
+
+
+def backend_acceptance_plan(backend_kind: str) -> dict:
+    """按部署期探测到的后端生成验收清单；不 import torch、不绑定任何卡型号。
+
+    backend_kind: ``cpu_ref`` / ``cuda`` / ``hip_dcu``（见 device_portability）。
+    """
+    base = [
+        "dlopen 符号校验: " + ", ".join(abi_symbols()),
+        "16-op 契约文本逐位不变",
+        "purity.py / SimplCoreConfig.validate() 未改",
+        "FFT↔IIR 双形式、分块状态携带、回滚逐位恢复",
+    ]
+    if backend_kind == "cpu_ref":
+        return {"backend": backend_kind, "local_verifiable": True,
+                "checks": base + ["-ffp-contract=off 编译",
+                                  "5 算子 ctypes 数值冒烟",
+                                  "scripts/validate_backend.py 全绿"],
+                "device_only": []}
+    if backend_kind == "hip_dcu":
+        return {"backend": backend_kind, "local_verifiable": False,
+                "checks": base + ["hipcc / DTK 编译（/opt/dtk，非社区 ROCm）",
+                                  "wavefront=64 下 sc_block_reduce 与 32 宽束一致",
+                                  "hy-smi 容器内设备枚举",
+                                  "9 项 conformance_runner 对照 torch oracle"],
+                "device_only": ["HSACO 编译", "wavefront 分化与寄存器占用",
+                                "arch 相关性能", "多卡 RCCL 扩展"]}
+    return {"backend": "cuda", "local_verifiable": False,
+            "checks": base + ["nvcc 编译", "9 项 conformance_runner 对照 torch oracle"],
+            "device_only": ["PTX/SASS 生成", "warp=32 归约与 host 模拟一致",
+                            "arch 相关性能"]}

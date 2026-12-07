@@ -46,7 +46,9 @@ BACKEND=hip  bash scripts/build_backend.sh     # 海光 DTK / DCU
 
 验收清单（与 `backend_contract.py` 的 9 项一致性检查对齐）：
 
-- [ ] `dlopen` 符号校验：16 个 `sc_*` 全命中
+- [x] `dlopen` 符号校验：**14 个 ABI 设备内核 + 1 个版本符号**全命中
+  （契约 16 op 中 `evidence_uncertainty_gate` 拆 3 个 ABI 符号，
+  4 个宿主簿记按设计不进 ABI；详见 `backend_contract.ABI_SYMBOL_MAP`）
 - [ ] FFT↔IIR 双形式逐位一致、分块状态携带、回滚逐位恢复
 - [ ] 32 宽与 64 宽束下 `sc_block_reduce` 结果一致（同 seed、容差 1e-4）
 - [ ] 纯度守卫仍 `PURE`（无 Q/K/V、无 SDPA、无 KV cache、无位置表）
@@ -63,3 +65,64 @@ BACKEND=hip  bash scripts/build_backend.sh     # 海光 DTK / DCU
 - 历史留档（`CHANGELOG`、`paper/reports/REVISION_LOG.md`、`atlas/`、
   `artifacts/` 证据 JSON）里仍保留当时的卡型号字样，那是**读数记录**，
   不代表现行架构支持或绑定该型号，本轮刻意不篡改证据。
+
+
+---
+
+## 五、R42 补充：本地可判定项已全部跑实（2026-12-07）
+
+上一版的诚实边界写的是「未编译任何设备二进制、未在 DCU 实跑」。
+本轮把其中**所有在无 GPU 机器上能判定**的部分补成一条命令：
+
+```bash
+BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh
+# 或
+python3 scripts/validate_backend.py
+```
+
+`scripts/validate_backend.py` 纯标准库 + numpy，**零 torch / 零 GPU / 零 DTK**，
+26 项断言分七组：
+
+| 组 | 补实了什么 |
+|---|---|
+| V1 | CPU 参考后端**真编译**；修了上一版脚本漏掉的 `-ffp-contract=off`（契约 `P0-chunked-carry` 禁止 FMA 收缩的硬要求，漏了会让分块 vs 整段无法逐位一致） |
+| V2 | 真 `dlopen` + `sc_abi_version()==1` + **14 个 ABI 设备符号**全命中；并显式断言 4 个宿主簿记不进 ABI |
+| V3 | 5 个算子走**真 ctypes 编组**（指针 / shape / dtype / 输出回填），与 numpy 参考对照，max\|Δ\| < 1e-5 |
+| V4 | `sc_block_reduce` 的 32 宽 warp 与 64 宽 wavefront **数值等价**：8 trials，`worst_rel=2.47e-07`、`worst_cross=4.93e-07`；并断言设备版与模拟版共用结构宏 |
+| V5 | 后端探测：override 优先级、`hy-smi` DCU 桩、`nvcc` CUDA 桩、无工具链 CPU 回退、`warp_hint` 32/64 |
+| V6 | 16-op 契约对 HEAD 逐位不变、`purity.py`/`config.py` 未改、改造层零具体卡型号 |
+| V7 | 全仓零真 token / 零沙盒绝对路径 |
+
+报告输出到 `docs/BACKEND_VALIDATION.json`。
+
+### 两处口径修正（比新增断言更重要）
+
+**① 「16/16 个 `sc_*` 符号全命中」是错的。** 契约的 16 个 op 里：
+`evidence_uncertainty_gate` 在 ABI v1 拆成 `evidence_gate_parallel` /
+`evidence_gate_chunk` / `uncertainty_gate` 三个符号；
+`stream_state_init` / `stream_state_serialize` / `weight_decay_exempt` /
+`shard_allreduce` 是**宿主侧簿记**，按 `backend_bridge.py` 的设计约定不进 ABI。
+所以 `16 - 1 - 4 + 3 = 14` 个 ABI 键 + 1 个版本符号才是正确口径。
+单一事实源已写进 `backend_contract.ABI_SYMBOL_MAP` 与 `abi_symbols()`。
+
+**② 上一版只做了 `g++ -fsyntax-only`，没验数值。** 那版 host 分支的
+`sc_shfl_down_sync` 是恒等 `(v)`，归约根本没真跑。本轮新增
+`sc_block_reduce_host_sim`：按 `__shfl_down` 语义（源 lane 越界返回自身值）
+逐轮双缓冲模拟，设备版与模拟版共用 `SC_NWARPS` / `SC_WARP_FIRST_OFFSET` /
+`SC_WARP2_FIRST_OFFSET` 三个结构宏，改结构必须改宏，不许各改一份。
+
+### `backend_acceptance_plan(kind)`
+
+`backend_contract.py` 新增按探测后端生成验收清单的函数（不 import torch、
+不绑定卡型号）：`cpu_ref` 全本地可验；`hip_dcu` 追加 hipcc/DTK 编译、
+wavefront=64 归约一致、`hy-smi` 设备枚举；`cuda` 追加 nvcc 与 warp=32 对照。
+与 `device_portability.probe_backend()` 串起来就是「部署期决定后端 → 自动生成该后端的验收表」。
+
+### 仍未做（不因本地全绿而抹掉）
+
+- 无 `nvcc` / `hipcc` / DTK / torch → **未编译任何设备二进制、未在 BW1000 DCU 实跑**；
+  V4 是 host 数值模拟，不是设备执行。
+- 9 项 `conformance_runner` 对照 torch oracle 仍须目标机跑（该模块 import torch）。
+- `hipify` 不覆盖内联 PTX / NVIDIA 专有库扩展 / 部分 launch_bounds 语义；
+  arch 参数、wavefront 分化、寄存器占用、RCCL 多卡扩展都在部署侧 [citation:10][citation:13]。
+- **不承诺性能等价**。本地全绿只证明数学契约与可移植结构自洽。

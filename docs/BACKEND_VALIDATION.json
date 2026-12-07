@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "name": "V1 CPU 参考后端真编译 (-ffp-contract=off)",
+      "ok": true,
+      "detail": "build/backend/libsc_ref.so"
+    },
+    {
+      "name": "V2 ABI 版本 == 1",
+      "ok": true,
+      "detail": "got 1"
+    },
+    {
+      "name": "V2 14 个设备内核符号全命中",
+      "ok": true,
+      "detail": "ABI_SPEC=14 keys, missing=[]"
+    },
+    {
+      "name": "V2 契约 16 op 与 ABI 映射闭合",
+      "ok": true,
+      "detail": "ops=16 abi=14"
+    },
+    {
+      "name": "V2 4 个宿主簿记不进 ABI（不是缺实现）",
+      "ok": true,
+      "detail": "shard_allreduce, stream_state_init, stream_state_serialize, weight_decay_exempt"
+    },
+    {
+      "name": "V2 evidence_uncertainty_gate 拆为 3 个 ABI 符号",
+      "ok": true,
+      "detail": "parallel / chunk / uncertainty"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 emb_lookup",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 rmsnorm",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 gemm",
+      "ok": true,
+      "detail": "max|Δ|=4.768e-07"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 swiglu",
+      "ok": true,
+      "detail": "max|Δ|=5.960e-08"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 residual_add",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V4 host 数值测试编译",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V4 32/64 宽束归约数值等价 (8 trials)",
+      "ok": true,
+      "detail": "== worst_rel=2.466e-07 worst_cross=4.932e-07 failures=0 =="
+    },
+    {
+      "name": "V4 设备版归约共用结构宏（无 16/8 硬编码）",
+      "ok": true,
+      "detail": "同源宏单一事实源"
+    },
+    {
+      "name": "V5 无任何工具链 -> CPU_REF 回退",
+      "ok": true,
+      "detail": "backend=cpu_ref compiler=cc warp_hint=32 toolkit=- evidence=未探测到设备工具链，回退 fp32 CPU 参考后端"
+    },
+    {
+      "name": "V5 override=hip -> hip_dcu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 override=cuda -> cuda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 override=cpu -> cpu_ref",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 hy-smi 桩 -> HIP_DCU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 nvcc 桩 -> CUDA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 显式 override 优先于 DCU 工具链",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 warp_hint: CUDA=32 / DCU=64",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V6 16-op 契约对 HEAD 逐位不变",
+      "ok": true,
+      "detail": "sha=f117b3951b9d"
+    },
+    {
+      "name": "V6 purity.py / config.py 未改",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V6 改造层零具体卡型号硬编码",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "V7 全仓零真 token / 零沙盒绝对路径",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "timestamp": "2026-12-07T21:58:13",
+  "summary": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"
+  }
+}

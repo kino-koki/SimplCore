@@ -1,3 +1,38 @@
+## 2026-12-07 — 后端完善：把「本地能判定的」全部跑实
+
+承接上一条（删除单卡专项 + CUDA/HIP 同源迁移）。上一版诚实边界写的是
+「未编译任何设备二进制、未在 DCU 实跑」，本轮把其中**无 GPU 机器上可判定**
+的部分全部补成可复跑断言：
+
+- 新增 `scripts/validate_backend.py`（纯标准库 + numpy，零 torch/GPU/DTK），
+  **26/26 PASS**，报告 `docs/BACKEND_VALIDATION.json`：
+  CPU 参考后端真编译、真 `dlopen` + 14 个 ABI 设备符号全命中、
+  5 个算子真 ctypes 编组数值冒烟（max|Δ| < 1e-5）、
+  32 宽 warp 与 64 宽 wavefront 归约数值等价（8 trials，
+  `worst_rel=2.47e-07` / `worst_cross=4.93e-07`）、
+  后端探测优先级与 DCU/CUDA 桩、契约与纯度未改、全仓零凭据。
+- **修一个真 bug**：`build_backend.sh` 漏了 `-ffp-contract=off`。契约
+  `P0-chunked-carry` 明令禁止 FMA 收缩，否则分块扫描 vs 整段扫描无法
+  逐位一致；脚本同时补 `-lm`、VERIFY 流程与 cuda/hip 的目标机完整命令，
+  无编译器时明确 `SKIPPED_ON_HOST`，不假装编译成功。
+- `device_runtime.h` 新增 `sc_block_reduce_host_sim`：按 `__shfl_down` 语义
+  双缓冲模拟，设备版与模拟版共用三个结构宏（单一事实源）；
+  新增 `csrc/test_device_runtime.cpp` 编译成可执行文件真跑数值。
+- **修一处过度声明**：旧文写「16 个 `sc_*` 全命中」不对。契约 16 op 中
+  `evidence_uncertainty_gate` 拆 3 个 ABI 符号、4 个宿主簿记按设计不进 ABI，
+  正确口径是 **14 ABI 键 + 1 版本符号**。单一事实源写进
+  `backend_contract.ABI_SYMBOL_MAP` / `abi_symbols()`，并新增
+  `backend_acceptance_plan(kind)` 按探测后端生成验收清单。
+- `docs/BACKEND_PORTABILITY.md` 补第五节，逐条列出本地已跑实与仍须目标机的项。
+
+**16-op `sc_*` 契约逐位不变**，`purity.py`、`config.py`、FFT↔IIR 双形式
+一字未改。历史留档里的卡型号字样仍按读数记录保留，不篡改。
+
+⚠️ 仍未做：无 nvcc/hipcc/DTK/torch，未编译设备二进制、未在 BW1000 DCU 实跑；
+9 项 conformance_runner 对照 torch oracle 仍须目标机；不承诺性能等价。
+
+---
+
 ## 2026-12-07 — 后端可移植化：删除单卡专项，接入海光 BW1000 DCU
 
 按「只要架构、不要某一张卡的专项优化」收敛现行运行入口：

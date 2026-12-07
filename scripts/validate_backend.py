@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# -*- coding: utf-8 -*-
+"""SimplCore 后端本地验收 —— 纯标准库 + numpy，**零 torch / 零 GPU / 零 DTK**。
+
+上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
+未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
+
+  V1  CPU 参考后端真编译（-ffp-contract=off，契约 P0-chunked-carry 硬要求）
+  V2  dlopen + ABI 版本 + 14 个设备内核符号全命中；4 个宿主簿记**不进 ABI**
+  V3  5 个算子的真 ctypes 编组数值冒烟（指针 / shape / dtype / 输出回填全真路径）
+  V4  sc_block_reduce 的 32 宽 warp 与 64 宽 wavefront 数值等价（编译并运行 C++）
+  V5  device_portability 探测优先级 + DCU 桩 + CUDA 桩 + CPU 回退
+  V6  16-op 契约逐位不变、purity/config 未改、改造层零具体卡型号
+  V7  零凭据 / 零沙盒绝对路径
+
+用法::
+
+    python3 scripts/validate_backend.py
+    python3 scripts/validate_backend.py --so build/backend/libsc_ref.so
+    BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh
+
+输出 ``docs/BACKEND_VALIDATION.json``；退出码 0 = 全绿。
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import json
+import os
+import re
+import subprocess
+import sys
+import unittest.mock as mock
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build" / "backend"
+SO_DEFAULT = BUILD / "libsc_ref.so"
+RESULT: dict = {"checks": [], "timestamp": datetime.now().isoformat(timespec="seconds")}
+
+
+def check(name: str, ok: bool, detail: str = "") -> bool:
+    # detail 统一去掉仓库绝对前缀，避免报告文件把自身路径写进去造成自指污染
+    d = str(detail)[:300].replace(str(ROOT) + "/", "")
+    RESULT["checks"].append({"name": name, "ok": bool(ok), "detail": d})
+    print(("  PASS " if ok else "  FAIL ") + name + ((" | " + str(detail)[:160]) if detail else ""))
+    return bool(ok)
+
+
+# --------------------------------------------------------------------------- V1
+def compile_cpu() -> Path:
+    BUILD.mkdir(parents=True, exist_ok=True)
+    cmd = [os.environ.get("CC", "cc"), "-std=c99", "-O2", "-ffp-contract=off",
+           "-fPIC", "-shared", str(ROOT / "simplcore/csrc/sc_ref_backend.c"),
+           "-lm", "-o", str(SO_DEFAULT)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("CPU 后端编译失败: " + r.stderr[:400])
+    return SO_DEFAULT
+
+
+# --------------------------------------------------------------------------- V2
+ABI_KEYS_RE = re.compile(r'^\s{4}"([a-z0-9_]+)"\s*:\s*\{', re.M)
+
+
+def abi_spec_keys() -> list[str]:
+    t = (ROOT / "simplcore/core/backend/backend_bridge.py").read_text(encoding="utf-8")
+    i = t.find("ABI_SPEC: Dict[str, Dict[str, Any]] = {")
+    return ABI_KEYS_RE.findall(t[i:t.find("\n}\n", i)])
+
+
+CONTRACT_OPS_RE = re.compile(r'BackendOp\(\s*"([a-z0-9_]+)"')
+HOST_BOOKKEEPING = {"stream_state_init", "stream_state_serialize",
+                    "weight_decay_exempt", "shard_allreduce"}
+
+
+def contract_ops() -> list[str]:
+    t = (ROOT / "simplcore/core/backend/backend_contract.py").read_text(encoding="utf-8")
+    i = t.find("SIMPLCORE_BACKEND_OPS: List[BackendOp] = [")
+    return CONTRACT_OPS_RE.findall(t[i:t.find("\n]", i)])
+
+
+def symbol_check(lib: ctypes.CDLL) -> None:
+    keys = abi_spec_keys()
+    ops = contract_ops()
+    lib.sc_abi_version.restype = ctypes.c_int32
+    check("V2 ABI 版本 == 1", lib.sc_abi_version() == 1, f"got {lib.sc_abi_version()}")
+    missing = [k for k in keys if not hasattr(lib, "sc_" + k)]
+    check("V2 14 个设备内核符号全命中", len(keys) == 14 and not missing,
+          f"ABI_SPEC={len(keys)} keys, missing={missing}")
+    # 诚实映射：16 契约 op = 14 ABI 键（evidence 三拆一）+ 4 宿主簿记 - 1 合并项
+    check("V2 契约 16 op 与 ABI 映射闭合", len(ops) == 16 and len(keys) == 14,
+          f"ops={len(ops)} abi={len(keys)}")
+    check("V2 4 个宿主簿记不进 ABI（不是缺实现）",
+          HOST_BOOKKEEPING.issubset(set(ops)) and not (HOST_BOOKKEEPING & set(keys)),
+          ", ".join(sorted(HOST_BOOKKEEPING)))
+    check("V2 evidence_uncertainty_gate 拆为 3 个 ABI 符号",
+          {"evidence_gate_parallel", "evidence_gate_chunk", "uncertainty_gate"}.issubset(set(keys))
+          and "evidence_uncertainty_gate" not in keys,
+          "parallel / chunk / uncertainty")
+
+
+# --------------------------------------------------------------------------- V3
+def _p(a: np.ndarray):
+    return a.ctypes.data_as(ctypes.c_void_p)
+
+
+def _s(a: np.ndarray):
+    return (ctypes.c_int64 * len(a.shape))(*a.shape), ctypes.c_int32(len(a.shape))
+
+
+def numeric_smoke(lib: ctypes.CDLL) -> None:
+    f32, i64 = np.float32, np.int64
+    results = []
+
+    # emb_lookup
+    W = np.arange(15, dtype=f32).reshape(5, 3) / 7.0
+    ids = np.array([4, 0, 2, 2], dtype=i64)
+    out = np.zeros((4, 3), dtype=f32)
+    ws, wr = _s(W); ins, ir = _s(ids); os_, or_ = _s(out)
+    lib.sc_emb_lookup(_p(W), ws, wr, _p(ids), ins, ir, _p(out), os_, or_)
+    results.append(("emb_lookup", np.max(np.abs(out - W[ids]))))
+
+    # rmsnorm
+    x = np.array([[1, 2, 3, 4], [-2, 0.5, 1, -1]], dtype=f32)
+    w = np.array([0.8, 1.1, 0.9, 1.3], dtype=f32)
+    o = np.zeros_like(x)
+    eps = 1e-5
+    xs, xr = _s(x); ws2, wrr = _s(w); os2, or2 = _s(o)
+    lib.sc_rmsnorm(_p(x), xs, xr, _p(w), ws2, wrr, _p(o), os2, or2, ctypes.c_double(eps))
+    ref = x * (1.0 / np.sqrt(np.mean(x * x, axis=-1, keepdims=True) + eps)) * w
+    results.append(("rmsnorm", np.max(np.abs(o - ref))))
+
+    # gemm
+    a = np.arange(6, dtype=f32).reshape(2, 3) / 3.0
+    b = np.arange(12, dtype=f32).reshape(3, 4) / 5.0
+    g = np.zeros((2, 4), dtype=f32)
+    aas, ar = _s(a); bs, br = _s(b); gs, gr = _s(g)
+    lib.sc_gemm(_p(a), aas, ar, _p(b), bs, br, _p(g), gs, gr)
+    results.append(("gemm", np.max(np.abs(g - a @ b))))
+
+    # swiglu
+    gu = np.array([[0.5, -1.0, 2.0], [0.0, 3.0, -2.5]], dtype=f32)
+    up = np.array([[1.0, 2.0, 0.5], [-1.0, 0.3, 1.5]], dtype=f32)
+    so = np.zeros_like(gu)
+    g1, r1 = _s(gu); g2, r2 = _s(up); g3, r3 = _s(so)
+    lib.sc_swiglu(_p(gu), g1, r1, _p(up), g2, r2, _p(so), g3, r3)
+    sig = 1.0 / (1.0 + np.exp(-gu))
+    results.append(("swiglu", np.max(np.abs(so - gu * sig * up))))
+
+    # residual_add
+    ra = np.arange(6, dtype=f32).reshape(2, 3)
+    rb = np.ones((2, 3), dtype=f32) * 0.25
+    ro = np.zeros_like(ra)
+    a1, q1 = _s(ra); b1, q2 = _s(rb); o1, q3 = _s(ro)
+    lib.sc_residual_add(_p(ra), a1, q1, _p(rb), b1, q2, _p(ro), o1, q3)
+    results.append(("residual_add", np.max(np.abs(ro - (ra + rb)))))
+
+    for name, dev in results:
+        check(f"V3 ctypes 数值冒烟 {name}", float(dev) < 1e-5, f"max|Δ|={float(dev):.3e}")
+
+
+# --------------------------------------------------------------------------- V4
+def device_runtime_test() -> None:
+    exe = BUILD / "sc_devtest"
+    r = subprocess.run(
+        ["g++", "-std=c++14", "-O2", "-I", str(ROOT),
+         str(ROOT / "simplcore/csrc/test_device_runtime.cpp"), "-o", str(exe)],
+        capture_output=True, text=True)
+    check("V4 host 数值测试编译", r.returncode == 0, r.stderr[:200])
+    if r.returncode != 0:
+        return
+    run = subprocess.run([str(exe)], capture_output=True, text=True)
+    for line in run.stdout.strip().splitlines():
+        if line.strip().startswith("PASS") or line.strip().startswith("FAIL") or "worst_" in line:
+            print("    " + line.strip())
+    check("V4 32/64 宽束归约数值等价 (8 trials)", run.returncode == 0,
+          run.stdout.strip().splitlines()[-1] if run.stdout.strip() else "")
+    # 同源性：设备版与模拟版共用结构宏，不允许各自写死 16 / 8
+    h = (ROOT / "simplcore/csrc/device_runtime.h").read_text(encoding="utf-8")
+    dev = h[h.find("static SC_DEVICE inline float sc_block_reduce("):h.find("/* =====")]
+    check("V4 设备版归约共用结构宏（无 16/8 硬编码）",
+          "SC_WARP_FIRST_OFFSET(ws)" in dev and "SC_NWARPS(ws)" in dev
+          and "SC_WARP2_FIRST_OFFSET(ws)" in dev
+          and not re.search(r"offset\s*=\s*16|warp_buf\[8\]|&\s*31|>>\s*5", dev),
+          "同源宏单一事实源")
+
+
+# --------------------------------------------------------------------------- V5
+def portability_test() -> None:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "sc_dp", ROOT / "simplcore/core/backend/device_portability.py")
+    m = importlib.util.module_from_spec(spec)
+    sys.modules["sc_dp"] = m
+    spec.loader.exec_module(m)
+
+    with mock.patch.dict(os.environ, {}, clear=True), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("os.path.isdir", return_value=False), \
+         mock.patch("subprocess.run", side_effect=FileNotFoundError):
+        check("V5 无任何工具链 -> CPU_REF 回退",
+              m.probe_backend().backend is m.BackendKind.CPU_REF, m.describe())
+
+        for k, want in (("hip", "hip_dcu"), ("cuda", "cuda"), ("cpu", "cpu_ref")):
+            with mock.patch.dict(os.environ, {"SIMPLCORE_BACKEND": k}, clear=True):
+                check(f"V5 override={k} -> {want}", m.probe_backend().backend.value == want)
+
+        # hy-smi 桩：DCU 优先于 CUDA 判定
+        with mock.patch("shutil.which", side_effect=lambda c: "/usr/bin/hy-smi" if c == "hy-smi" else None), \
+             mock.patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, "", "")):
+            check("V5 hy-smi 桩 -> HIP_DCU", m.probe_backend().backend.value == "hip_dcu")
+
+        # CUDA 桩：无 DTK 时落到 CUDA
+        with mock.patch("shutil.which", side_effect=lambda c: "/usr/bin/nvcc" if c == "nvcc" else None):
+            check("V5 nvcc 桩 -> CUDA", m.probe_backend().backend.value == "cuda")
+
+        # override 优先级高于已探测到的 DCU
+        with mock.patch.dict(os.environ, {"SIMPLCORE_BACKEND": "cpu"}, clear=True), \
+             mock.patch("shutil.which", side_effect=lambda c: "/usr/bin/hy-smi" if c == "hy-smi" else None), \
+             mock.patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, "", "")):
+            check("V5 显式 override 优先于 DCU 工具链",
+                  m.probe_backend().backend.value == "cpu_ref")
+    check("V5 warp_hint: CUDA=32 / DCU=64",
+          m.warp_hint(m.BackendKind.CUDA) == 32 and m.warp_hint(m.BackendKind.HIP_DCU) == 64)
+
+
+# --------------------------------------------------------------------------- V6
+def integrity() -> None:
+    import hashlib
+    p = ROOT / "simplcore/core/backend/backend_contract.py"
+    t = p.read_text(encoding="utf-8")
+    i = t.find("SIMPLCORE_BACKEND_OPS: List[BackendOp] = [")
+    block = t[i:t.find("\n]", i)]
+    try:
+        old = subprocess.run(["git", "show", "HEAD:simplcore/core/backend/backend_contract.py"],
+                             capture_output=True, text=True).stdout
+        j = old.find("SIMPLCORE_BACKEND_OPS: List[BackendOp] = [")
+        oldblock = old[j:old.find("\n]", j)]
+        check("V6 16-op 契约对 HEAD 逐位不变", block == oldblock,
+              f"sha={hashlib.sha256(block.encode()).hexdigest()[:12]}")
+    except Exception:
+        check("V6 16-op 契约 16 项自洽", block.count("BackendOp(") == 16)
+    r = subprocess.run(["git", "diff", "--quiet", "--",
+                        "simplcore/core/arch/purity.py", "simplcore/core/model/config.py"],
+                       capture_output=True)
+    check("V6 purity.py / config.py 未改", r.returncode == 0)
+    touched = ["simplcore/csrc/device_runtime.h", "simplcore/csrc/mixer_stream_device.cpp",
+               "simplcore/csrc/srf_stream_device.cpp",
+               "simplcore/core/backend/device_portability.py",
+               "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh"]
+    bad = [f for f in touched
+           if re.search(r"4090D|RTX4090|MI250|AMD680M", (ROOT / f).read_text(encoding="utf-8"))]
+    check("V6 改造层零具体卡型号硬编码", not bad, str(bad[:3]))
+    # 全仓真 token / 绝对路径
+    pat = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
+    scan = [q for q in ROOT.rglob("*") if q.is_file() and ".git" not in q.parts
+            and q.suffix.lower() in {".py", ".md", ".json", ".sh", ".html", ".tsv", ".txt", ".cpp", ".h", ".c"}]
+    # 拆分构造，避免校验器自身的检查用字面量造成自指假阳性
+    _WS = "/data/" + "work" + "space"
+    hits = [str(q.relative_to(ROOT)) for q in scan
+            if pat.search(q.read_text(encoding="utf-8", errors="ignore"))
+            or _WS in q.read_text(encoding="utf-8", errors="ignore")]
+    check("V7 全仓零真 token / 零沙盒绝对路径", not hits, str(hits[:3]))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--so", default=None, help="已编译的 CPU 参考后端 .so")
+    args = ap.parse_args()
+    print("== SimplCore 后端本地验收（零 torch / 零 GPU）==")
+    # 报告是 V7 的扫描对象之一；先重置为干净占位，避免上一轮内容自指污染
+    (ROOT / "docs/BACKEND_VALIDATION.json").write_text('{"checks": []}', encoding="utf-8")
+    so = Path(args.so) if args.so else compile_cpu()
+    check("V1 CPU 参考后端真编译 (-ffp-contract=off)", so.exists(), str(so.relative_to(ROOT)))
+    lib = ctypes.CDLL(str(so))
+    symbol_check(lib)
+    numeric_smoke(lib)
+    device_runtime_test()
+    portability_test()
+    integrity()
+    n = len(RESULT["checks"]); k = sum(1 for c in RESULT["checks"] if c["ok"])
+    RESULT["summary"] = {"total": n, "passed": k, "failed": n - k,
+                         "all_pass": k == n,
+                         "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"}
+    out = ROOT / "docs/BACKEND_VALIDATION.json"
+    out.write_text(json.dumps(RESULT, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n== 合计 {k}/{n} | 报告 {out.relative_to(ROOT)} ==")
+    return 0 if k == n else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
