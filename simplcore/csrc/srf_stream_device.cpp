@@ -1,43 +1,23 @@
 // Copyright 2026 (C) 六安市青奈科技有限责任公司
 // -*- coding: utf-8 -*-
 //
-// SimplCore 谱振流（SRF）mixer 融合热路径的 CUDA kernel。
+// SimplCore 谱振流（SRF）mixer 融合热路径的设备 kernel（CUDA / HIP 同源）。
 //
-// 设计取舍（与 mixer_stream_cuda.cu 一致，并沿用仓库"诚实纪律"）：
-//   * 本文件需 nvcc 编译；在当前开发机（无 CUDA 工具链）无法实测，必须在装有
-//     torch + CUDA/ROCm + nvcc/hipcc 的目标机上由 test_srf_stream.py 验证 fp32
-//     等价性（与 simplcore.core.srf.SpectralResonanceFlow.step 的纯 PyTorch 实现）。
+// 设计取舍（与 mixer_stream_device.cpp 一致，并沿用仓库"诚实纪律"）：
+//   * 本文件由 nvcc 或 hipcc 编译（由构建期 SC_BACKEND 决定）；
+* 归约按运行时 warpSize 自适应，兼容 32 宽 warp 与 64 宽 wavefront；
 //   * 正确性优先：所有 per-b 归约（RMSNorm 平方和、dt_w·u 点积、证据能量和、
 //     L3 长/短分歧的 l1/l2/num）改用 warp-shuffle + 共享内存的并行归约。
 //     并行归约改变求和顺序，与串行 CPU 参考有 ≤ 1e-6 量级相对差，远在守护阈值内。
 //   * 复数 SSM 递推在 phase 2 逐 d 并行：每个 (b,m,d) 由单一线程完整读写，状态
 //     地址互不重叠，无竞争；conv_buf 移位亦逐 d 并行。
 #include <torch/extension.h>
+#include "device_runtime.h"
 #include "srf_stream.h"
 
-constexpr int SRF_STREAM_BLOCK = 256;   // 必须等于 8 个 warp
-static_assert(SRF_STREAM_BLOCK == 256, "srf kernel block must be 256 (=8 warps)");
+constexpr int SRF_STREAM_BLOCK = SC_BLOCK_THREADS;  // 设备无关：归约按 warpSize 自适应
 
-__device__ float block_reduce(float partial, float* warp_buf) {
-    float sum = partial;
-    #pragma unroll
-    for (int offset = 16; offset > 0; offset >>= 1)
-        sum += __shfl_down_sync(0xffffffff, sum, offset);
-    const int lane = threadIdx.x & 31;
-    const int wid = threadIdx.x >> 5;            // 0..7
-    if (lane == 0) warp_buf[wid] = sum;
-    __syncthreads();
-    float total = 0.0f;
-    if (wid == 0) {
-        total = (lane < 8) ? warp_buf[lane] : 0.0f;
-        #pragma unroll
-        for (int offset = 4; offset > 0; offset >>= 1)
-            total += __shfl_down_sync(0xffffffff, total, offset);
-        if (lane == 0) warp_buf[0] = total;
-    }
-    __syncthreads();
-    return warp_buf[0];
-}
+// 块内归约统一走 device_runtime.h 的 sc_block_reduce（32/64 宽束自适应）
 
 __global__ void srf_kernel(
     const float* x, float* y_t, float* h_re, float* h_im, const float* conv_buf,
@@ -53,7 +33,7 @@ __global__ void srf_kernel(
     float* u_g, float* h_g, float* long_g, float* loc_g) {
     int b = blockIdx.x;
     int tid = threadIdx.x;
-    __shared__ float warp_buf[8];
+    __shared__ float warp_buf[SC_MAX_WARPS_PER_BLOCK];
 
     const float* xb = x + (size_t)b * D;
     float* hre_b = h_re + (size_t)b * M * D;
@@ -67,7 +47,7 @@ __global__ void srf_kernel(
     // phase 0: RMSNorm 归一化系数（并行归约平方和）
     float ss_part = 0.0f;
     for (int d = tid; d < D; d += SRF_STREAM_BLOCK) ss_part += xb[d] * xb[d];
-    float ss = block_reduce(ss_part, warp_buf);
+    float ss = sc_sc_block_reduce(ss_part, warp_buf);
     float rn = 1.0f / sqrtf(ss / D + eps);
 
     // phase 1a: 先把 h 全部写出（跨线程同步后再读，消除竞争）
@@ -92,7 +72,7 @@ __global__ void srf_kernel(
     // phase 1c: delta = softplus(dt_w·u + dt_bias)（per-token 标量，块内归约点积）
     float dt_part = 0.0f;
     for (int d = tid; d < D; d += SRF_STREAM_BLOCK) dt_part += dt_w[d] * ub[d];
-    float dt_sum = block_reduce(dt_part, warp_buf);
+    float dt_sum = sc_block_reduce(dt_part, warp_buf);
     float delta = srf::srf_softplus(dt_sum + dt_bias);
 
     // phase 2: selective SSM 复数递推 + 局部卷积（逐 d 并行，状态按 (b,m,d) 互不干扰）
@@ -117,10 +97,10 @@ __global__ void srf_kernel(
         l2_part += fabsf(lc);
         num_part += fabsf(l - lc);
     }
-    float en = block_reduce(en_part, warp_buf);
-    float l1 = block_reduce(l1_part, warp_buf);
-    float l2 = block_reduce(l2_part, warp_buf);
-    float num = block_reduce(num_part, warp_buf);
+    float en = sc_block_reduce(en_part, warp_buf);
+    float l1 = sc_block_reduce(l1_part, warp_buf);
+    float l2 = sc_block_reduce(l2_part, warp_buf);
+    float num = sc_block_reduce(num_part, warp_buf);
 
     float newen = energy[b] + en;
     float t = static_cast<float>(length + 1);
@@ -164,7 +144,7 @@ __global__ void srf_kernel(
     if (tid == 0) energy[b] = newen;
 }
 
-torch::Tensor srf_stream_step_cuda(
+torch::Tensor srf_stream_step_device(
     torch::Tensor x, torch::Tensor h_re, torch::Tensor h_im, torch::Tensor conv_buf,
     torch::Tensor energy, torch::Tensor wnorm, torch::Tensor in_w, torch::Tensor gate_w,
     torch::Tensor out_w, torch::Tensor outgate_w, torch::Tensor b_in, torch::Tensor coef,

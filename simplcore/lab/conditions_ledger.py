@@ -52,7 +52,7 @@ vs 无上限在线），C2/C3/C4 的闭环才有统计意义。120B 是把该假
 --------
 本模块输出"条件就绪度"，不是"智能已诞生"。诞生与否只能由行为验收
 （持续改进曲线 + 保留集泛化 + 独立 verifier）判定。120B 档位
-**单张 24GB 卡（RTX 4090D）不可训练**，最小硬件配置见 :func:`scale_ledger`。
+**单张 24GB 卡（目标加速设备）不可训练**，最小硬件配置见 :func:`scale_ledger`。
 """
 from __future__ import annotations
 
@@ -73,9 +73,9 @@ from ..core.eval.scaling import (
 __all__ = [
     "HORIZON_2B_TOKENS",
     "GIB",
-    "HBM_PER_4090D_GIB",
+    "HBM_PER_目标加速设备_GIB",
     "OPTIMIZER_BYTES_PER_PARAM",
-    "RTX4090D_PEAK_TFLOPS",
+    "RTX目标加速设备_PEAK_TFLOPS",
     "SPRINT_UTIL",
     "PRESET_NAME",
     "CONDITIONS",
@@ -88,11 +88,11 @@ __all__ = [
 #: "2B 上下文" 的 token 口径：2³¹ = 2,147,483,648 token。
 HORIZON_2B_TOKENS = 2 ** 31
 GIB = 1024 ** 3
-#: 参考硬件单卡 HBM：RTX 4090D = 24 GB GDDR6X（口径同 campaign.py）。
-HBM_PER_4090D_GIB = 24.0
+#: 参考硬件单卡 HBM：目标加速设备 = 24 GB GDDR6X（口径同 campaign.py）。
+HBM_PER_目标加速设备_GIB = 24.0
 OPTIMIZER_BYTES_PER_PARAM = 16   # bf16 权重2+梯度2 + fp32 master4 + Adam m4+v4（同 campaign.py）
-#: RTX 4090D bf16 稠密峰值（规格估算，实机以 Phase 0 实测为准）。见 campaign.py。
-RTX4090D_PEAK_TFLOPS = 157.0
+#: 目标加速设备 bf16 稠密峰值（规格估算，实机以 Phase 0 实测为准）。见 campaign.py。
+RTX目标加速设备_PEAK_TFLOPS = 157.0
 SPRINT_UTIL = 0.65
 PRESET_NAME = "tuan-120b"
 CHUNK_TRAIN_SEQ = 8192           # 主训练 chunk（长上下文课程另计）
@@ -211,7 +211,7 @@ def scale_ledger(
     fpt = train_flops_per_token(cfg, CHUNK_TRAIN_SEQ)
     tokens = 20.0 * params
     total_flops = tokens * fpt
-    per_gpu_rate = RTX4090D_PEAK_TFLOPS * 1e12 * mfu * SPRINT_UTIL
+    per_gpu_rate = RTX目标加速设备_PEAK_TFLOPS * 1e12 * mfu * SPRINT_UTIL
     deadline_rows = []
     for days in deadlines_days:
         gpus_compute = math.ceil(total_flops / (per_gpu_rate * days * 86400.0))
@@ -219,7 +219,7 @@ def scale_ledger(
 
     # -- 显存下限（ZeRO-3：权重+优化器状态均分；激活分块与 L 无关）-------------
     train_bytes = params * (2 + 2) + params * 12   # bf16 权重+梯度 + fp32 master+m+v = 16 B/参
-    gpus_memory = math.ceil(train_bytes / (HBM_PER_4090D_GIB * GIB))
+    gpus_memory = math.ceil(train_bytes / (HBM_PER_目标加速设备_GIB * GIB))
     state = stream_state_bytes(cfg, 1)
 
     return {
@@ -241,7 +241,7 @@ def scale_ledger(
         "mfu_assumed": mfu,
         "gpus_memory_floor_zero3": gpus_memory,
         "gpu_note": (f"{gpus_memory} 卡为显存下限（{train_bytes/GIB:.0f} GiB 训练态 / "
-                     f"{HBM_PER_4090D_GIB:.0f} GiB 卡）；时限见 gpus_by_deadline，"
+                     f"{HBM_PER_目标加速设备_GIB:.0f} GiB 卡）；时限见 gpus_by_deadline，"
                      "实际取二者较大值并留 20% 余量"),
         "gpus_by_deadline": deadline_rows,
         "hbm_compare_transformer_kv": {

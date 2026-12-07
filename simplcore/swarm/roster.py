@@ -19,10 +19,11 @@
 1. **模态覆盖可检查**：``REQUIRED`` 缺一项就报错，不靠文档承诺；
 2. **替换留档**：``REPLACEMENTS`` 写清谁换谁、为什么，被换的进 ``PARKED`` 不删；
 3. **显存账能算**：``resident_gb`` 是**加载后真实占用**（FP8 按 1 字节/参、bf16 按 2），
-   64 GB 预算下由 :mod:`simplcore.swarm.residency` 决定谁必须让位。
+   预算下由 :mod:`simplcore.swarm.residency` 决定谁必须让位。
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
@@ -30,7 +31,8 @@ __all__ = ["Expert", "ROSTER", "PARKED", "REQUIRED", "MODALITIES", "BUDGET_GB",
            "required_modalities", "check_coverage", "total_resident_gb",
            "by_modality", "get", "hot_set", "REPLACEMENTS"]
 
-BUDGET_GB = 64.0                       # 单卡 BW1000 标称 64 GB；可用按 61 算
+# 显存预算由部署环境注入，不绑定任何具体加速卡型号；64.0 仅为缺省占位
+BUDGET_GB = float(os.environ.get("SIMPLCORE_DEVICE_MEMORY_GB", "64.0"))
 
 # 单卡方案要覆盖的能力。注意：**没有** video-generation / image-generation 了，
 # 它们被用户从占比里删掉；视频理解仍在（由 Loop 的视觉塔承担）。

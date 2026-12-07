@@ -1,16 +1,16 @@
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""2B×24h 战役计划 —— 把"单张 RTX 4090D-24GB 在 24h 以内训练完整 2B 参数"
+"""2B×24h 战役计划 —— 把"单张 目标加速设备-24GB 在 24h 以内训练完整 2B 参数"
 的硬指标变成可执行、可审计、带硬停闸门的阶段计划。
 
 > 历史口径（2026-12-06 仓库收敛后保留）：本模块是**解析账本与守门示例**，
 > 不是当前训练目标，也不代表已取得任何实机训练结果。当前证据口径以
-> ``docs/ARCH_VERDICT.md`` 与 ``README.md`` 为准；24h / 4090D / 2B 的硬指标
+> ``docs/ARCH_VERDICT.md`` 与 ``README.md`` 为准；24h / 目标加速设备 / 2B 的硬指标
 > 仅用于演示显存与 token 预算的计算方法。
 
 用户给定的硬指标（原文口径）
 ----------------------------
-1. 目标硬件：**单张 RTX 4090D（24 GB GDDR6X）**，24 小时以内；
+1. 目标硬件：**单张 目标加速设备（24 GB GDDR6X）**，24 小时以内；
 2. 训练对象：**完整 2B 参数**（tuan-2b 预设，2023M total / 1957M non-emb）；
 3. 到点硬停：24h 强制冻结最优 checkpoint，无延期。
 
@@ -30,7 +30,7 @@
 
 诚实边界
 --------
-本模块是**计划与守门**，不是训练结果。24h × 4090D 在诚实 MFU 下只喂得动
+本模块是**计划与守门**，不是训练结果。24h × 目标加速设备 在诚实 MFU 下只喂得动
 ~0.3B tokens（tokens/param ≈ 0.15）——这是**欠训档**：训的是"完整 2B 参数"
 （全参参与更新、loss 稳定下降），不是 Chinchilla-optimal 2B（40B tokens
 需 ~55 个 24h）。所有质量数字以实机实测为准（仓库不含实机跑数，文档只记录口径）。
@@ -61,7 +61,7 @@ from ..eval.scaling import (
 
 __all__ = [
     "GIB",
-    "HBM_4090D_BYTES",
+    "HBM_目标加速设备_BYTES",
     "OPTIMIZER_BYTES_PER_PARAM",
     "ADAFACTOR_BYTES_PER_PARAM",
     "TOTAL_BUDGET_DAYS",
@@ -91,9 +91,9 @@ __all__ = [
 # 硬件与战役常量
 # ---------------------------------------------------------------------------
 GIB = 1024 ** 3
-#: RTX 4090D = 24 GB GDDR6X，单设备单卡（CUDA 上下文自身占 ~0.5 GiB，
+#: 目标加速设备 = 24 GB GDDR6X，单设备单卡（CUDA 上下文自身占 ~0.5 GiB，
 #: 账本以 24 GiB 为硬上限、闸门按 23 GiB 实测线执行）。
-HBM_4090D_BYTES = 24 * GIB
+HBM_目标加速设备_BYTES = 24 * GIB
 #: Adam 混合精度优化器状态：bf16 权重 2 + bf16 梯度 2 + fp32 master 4
 #: + Adam m 4 + Adam v 4 = 16 B/参数（mathproof P12 的 AdamW 口径）。
 OPTIMIZER_BYTES_PER_PARAM = 16
@@ -115,9 +115,9 @@ CONTEXT_LADDER: Tuple[int, ...] = (
 )
 #: 结构性主张：上下文翻倍，训练显存增加 ≤ 1 GiB。
 CONTEXT_CLAIM_GIB = 1.0
-#: RTX 4090D bf16 稠密峰值（tensor core，fp32 累加口径）。4090 公称 165.2，
-#: 4090D ≈ 0.95×；按规格表估算，实机以 Phase 0 实测为准。
-RTX4090D_PEAK_TFLOPS = 157.0
+#: 目标加速设备 bf16 稠密峰值（tensor core，fp32 累加口径）。4090 公称 165.2，
+#: 目标加速设备 ≈ 0.95×；按规格表估算，实机以 Phase 0 实测为准。
+RTX目标加速设备_PEAK_TFLOPS = 157.0
 
 
 # ---------------------------------------------------------------------------
@@ -174,7 +174,7 @@ def adapter_train_flops_per_token(
 
 def effective_flops(
     days: float, mfu: float = 0.30, util: float = 0.65,
-    peak_tflops: float = RTX4090D_PEAK_TFLOPS,
+    peak_tflops: float = RTX目标加速设备_PEAK_TFLOPS,
 ) -> float:
     """有效训练 FLOPs = 天数 × 86400 × 有效占比 × 峰值 × MFU。
 
@@ -217,7 +217,7 @@ def doubling_report(
             seq_len=int(seq_len),
             stream_bytes=sb, stream_delta=sb - prev_stream if prev_stream else 0,
             chunked_bytes=cb, chunked_delta=cb - prev_chunked if prev_chunked else 0,
-            naive_bytes=nb, naive_fits_hbm=nb <= HBM_4090D_BYTES,
+            naive_bytes=nb, naive_fits_hbm=nb <= HBM_目标加速设备_BYTES,
         ))
         prev_stream, prev_chunked = sb, cb
     return rows
@@ -387,7 +387,7 @@ class CampaignPlan:
         lines: List[str] = []
         b = self.budget
         sched = self.schedule_check()
-        lines.append(f"=== 2B×24h·4090D 战役计划（preset={self.preset}） ===")
+        lines.append(f"=== 2B×24h·目标加速设备 战役计划（preset={self.preset}） ===")
         lines.append(
             f"权重预算: base={b.base_params/1e9:.0f}B(冻结) + learned<={b.max_learned/1e9:.0f}B"
             f" | 总上限={b.total_cap/1e9:.0f}B | 显存只算可学={b.vram_params()/1e9:.2f}B")
@@ -404,7 +404,7 @@ class CampaignPlan:
             stop = f"硬停 {p.max_days} 天" if p.hard_stop else (
                 f"{p.max_days} 天" if p.max_days else "无独立预算")
             lines.append(f"\n-- {p.name}（{stop}）: {p.objective}")
-            lines.append(f"   峰值显存估算: {p.hbm_bytes/GIB:.1f} GiB / {HBM_4090D_BYTES/GIB:.0f} GiB")
+            lines.append(f"   峰值显存估算: {p.hbm_bytes/GIB:.1f} GiB / {HBM_目标加速设备_BYTES/GIB:.0f} GiB")
             if p.token_budget:
                 lines.append(f"   token 预算: ~{p.token_budget/1e9:.1f}B tokens")
             for s in p.steps:
@@ -440,7 +440,7 @@ def build_plan(
     chunk: int = 4096,
     mfu: float = 0.30,
 ) -> CampaignPlan:
-    """把"2B×24h×单张 4090D"硬指标组装成可审计的战役计划（纯解析，不建模型）。"""
+    """把"2B×24h×单张 目标加速设备"硬指标组装成可审计的战役计划（纯解析，不建模型）。"""
     if cfg is None:
         cfg = get_preset(preset)
     analytic_total = embedding_params(cfg) + non_embedding_params(cfg)
@@ -487,7 +487,7 @@ def build_plan(
 
     phase1 = Phase(
         name="Phase 1 · 2B 基座（24h）",
-        objective="单张 RTX 4090D-24GB 训练完整 2B 参数，24h 硬停（用户口径：24h 以内）",
+        objective="单张 目标加速设备-24GB 训练完整 2B 参数，24h 硬停（用户口径：24h 以内）",
         max_days=PHASE1_MAX_DAYS, hard_stop=True,
         steps=[
             "bf16 autocast 前向 + fp32 参数/梯度 + Adafactor 因子化二阶矩"
@@ -502,7 +502,7 @@ def build_plan(
         gates=[
             Gate("P1-oom-free",
                  f"24GB 内 OOM-free（解析估算 {p1_hbm/GIB:.1f} GiB / "
-                 f"{HBM_4090D_BYTES/GIB:.0f} GiB）"),
+                 f"{HBM_目标加速设备_BYTES/GIB:.0f} GiB）"),
             Gate("P1-doubling-claim",
                  f"实测上下文翻倍显存增量 <= {CONTEXT_CLAIM_GIB} GiB（解析预期 0）"),
             Gate("P1-stream-consistency", "流式与整段评测结果一致"),
@@ -581,7 +581,7 @@ def build_plan(
             "python -m pytest simplcore/core/tests/test_stream_precision.py -q", owner="Phase 1"),
         ShowcaseItem(
             "S7-honest-token-budget",
-            "24h 单卡 4090D 只喂得动 ~0.3B tokens（tokens/param ≈ 0.15）——欠训档主动呈现，不宣称 SOTA",
+            "24h 单卡 目标加速设备 只喂得动 ~0.3B tokens（tokens/param ≈ 0.15）——欠训档主动呈现，不宣称 SOTA",
             "python -m simplcore.core.campaign  # token 预算行", kind="honest", owner="Phase 1"),
         ShowcaseItem(
             "S8-reproducible", "任何人 5 分钟复验数学与账本：全仓 pytest + 13 项数学证明",
@@ -602,7 +602,7 @@ def build_plan(
 # ---------------------------------------------------------------------------
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI：``python -m simplcore.core.campaign`` —— 打印完整战役计划与账本。"""
-    ap = argparse.ArgumentParser(description="SimplCore 2B×24h·4090D 战役计划（解析账本，不占显存）")
+    ap = argparse.ArgumentParser(description="SimplCore 2B×24h·目标加速设备 战役计划（解析账本，不占显存）")
     ap.add_argument("--preset", default="tuan-2b", choices=sorted(SIMPLCORE_PRESETS))
     ap.add_argument("--mfu", type=float, default=0.30, help="假设的 MFU（0-1）")
     ap.add_argument("--chunk", type=int, default=8192, help="分块训练 chunk 长度")

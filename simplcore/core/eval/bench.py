@@ -506,7 +506,7 @@ def compare_snn_sgc_training(
         "limitations": [
             "Synthetic held-out loss is not evidence of general capability improvement.",
             "24-hour token projection is a throughput extrapolation, not a completed run.",
-            "A 4090D target is verified only when this report is run on that hardware.",
+            "A 目标加速设备 target is verified only when this report is run on that hardware.",
         ],
     }
 

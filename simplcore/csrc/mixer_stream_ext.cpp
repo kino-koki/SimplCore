@@ -4,8 +4,8 @@
 // SimplCore 流式热路径的 torch C++ 扩展入口。
 //
 // 暴露一个自定义算子 mixer_stream_step：把整批一步的融合 mixer 计算下沉到 C++，
-// CPU 后端直接调用 mixer_stream.h 的 mixer_stream_step_host；CUDA 后端（见
-// mixer_stream_cuda.cu，仅当以 -DMIXER_STREAM_BUILD_CUDA 编译时链接）走 GPU kernel。
+// CPU 后端直接调用 mixer_stream.h 的 mixer_stream_step_host；设备后端（见
+// mixer_stream_device.cpp，仅当以 -DMIXER_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
 //
 // 约定：
 //   * 所有张量 fp32、contiguous；x/y_t 形状 (B, D)，状态 y1/y2 (B,M,D)、
@@ -15,8 +15,8 @@
 #include <torch/extension.h>
 #include "mixer_stream.h"
 
-#ifdef MIXER_STREAM_BUILD_CUDA
-torch::Tensor mixer_stream_step_cuda(
+#ifdef MIXER_STREAM_BUILD_DEVICE
+torch::Tensor mixer_stream_step_device(
     torch::Tensor x, torch::Tensor y1, torch::Tensor y2, torch::Tensor conv_buf,
     torch::Tensor energy, torch::Tensor wnorm, torch::Tensor in_w, torch::Tensor gate_w,
     torch::Tensor out_w, torch::Tensor outgate_w, torch::Tensor coef, torch::Tensor rho,
@@ -85,8 +85,8 @@ torch::Tensor mixer_stream_step(
     double out_scale, double eps, double gate_eps, double ev_gain, double ev_pos_gain,
     double ev_bias, double unc_logit) {
     if (x.device().is_cuda()) {
-#ifdef MIXER_STREAM_BUILD_CUDA
-        return mixer_stream_step_cuda(x, y1, y2, conv_buf, energy, wnorm, in_w, gate_w,
+#ifdef MIXER_STREAM_BUILD_DEVICE
+        return mixer_stream_step_device(x, y1, y2, conv_buf, energy, wnorm, in_w, gate_w,
                                     out_w, outgate_w, coef, rho, theta, local_w, feed,
                                     length, content_gate, evidence_gate,
                                     uncertainty_gate, out_gate, out_scale, eps, gate_eps,

@@ -8,7 +8,7 @@
 //   * 目的：让 ``backend_bridge.load_backend`` 路径首次跑通一个**真实编译的
 //     共享库**（而非 FakeCLib 替身），使 conformance_runner 的 9 项检查第一次
 //     锻炼真实的 dlopen / 符号校验 / ctypes 编组链路。
-//   * 它**不是** MI250 生产后端：fp32 CPU、spectral_causal_conv 用直接时域
+//   * 它**不是** HIP 设备 生产后端：fp32 CPU、spectral_causal_conv 用直接时域
 //     因果卷积（契约允许"或等效直接卷积"，O(T²·D)），仅供 CI profile
 //     （L≈4096）规模的一致性验收；full profile（L=4M）必须用 FFT 后端。
 //   * 数学逐式对齐 ``conformance_runner.TorchReferenceAdapter`` 与

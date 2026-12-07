@@ -1,12 +1,11 @@
 // Copyright 2026 (C) 六安市青奈科技有限责任公司
 // -*- coding: utf-8 -*-
 //
-// SimplCore 流式热路径的 CUDA kernel。
+// SimplCore 流式热路径的设备 kernel（CUDA / HIP 同源，不再绑定单一后端）。
 //
 // 设计取舍（与仓库"诚实纪律"一致）：
-//   * 本文件需 nvcc 编译；在当前开发机（无 CUDA 工具链）无法实测，必须在装有
-//     torch + CUDA + nvcc 的目标机上由 test_mixer_stream.py 验证 fp32 等价性。
-//   * 正确性优先，但**不再用 thread0 串行**——所有 per-b 归约（RMSNorm 平方和、
+//   * 本文件由 nvcc 或 hipcc 编译（由构建期 SC_BACKEND 决定）；
+* 归约按运行时 warpSize 自适应，兼容 32 宽 warp 与 64 宽 wavefront；
 //     证据能量和、L3 长/短分歧的 l1/l2/num）改用 warp-shuffle + 共享内存的并行
 //     归约；conv_buf 移位也逐 d 并行。并行归约改变了求和顺序，与串行 CPU 参考
 //     会有 ≤ 1e-6 量级的相对差，远在守护阈值 1e-4 之内（详见 docs/MIXER_STREAM.md §5）。
@@ -18,36 +17,14 @@
 //   参考无此问题；而本机无 nvcc 导致 pytest 一直 skip，该 bug 从未暴露。
 //   现把 h 的写与矩阵的读拆成两趟 + 同步，彻底消除竞争。
 #include <torch/extension.h>
+#include "device_runtime.h"
 #include "mixer_stream.h"
 
-constexpr int MIXER_STREAM_BLOCK = 256;   // 必须等于 8 个 warp（见 block_reduce）
-static_assert(MIXER_STREAM_BLOCK == 256, "kernel block must be 256 (=8 warps)");
+constexpr int MIXER_STREAM_BLOCK = SC_BLOCK_THREADS;  // 设备无关：归约按 warpSize 自适应
 
 /// 块内全归约：把每个线程的 partial 求和后返回给所有线程。
-/// 用 warp-shuffle 做 warp 内归约，再用 8 个 warp 的部分和做第二级归约。
-__device__ float block_reduce(float partial, float* warp_buf) {
-    // 1) warp 内 shuffle 归约（每个 warp 32 线程）
-    float sum = partial;
-    #pragma unroll
-    for (int offset = 16; offset > 0; offset >>= 1)
-        sum += __shfl_down_sync(0xffffffff, sum, offset);
-    // lane 0 持有本 warp 的局部和
-    const int lane = threadIdx.x & 31;
-    const int wid = threadIdx.x >> 5;            // 0..7
-    if (lane == 0) warp_buf[wid] = sum;
-    __syncthreads();
-    // 2) warp 0 归约 8 个 warp 局部和（warp_buf 仅 8 项）
-    float total = 0.0f;
-    if (wid == 0) {
-        total = (lane < 8) ? warp_buf[lane] : 0.0f;
-        #pragma unroll
-        for (int offset = 4; offset > 0; offset >>= 1)
-            total += __shfl_down_sync(0xffffffff, total, offset);
-        if (lane == 0) warp_buf[0] = total;     // 仅 lane 0 写最终结果
-    }
-    __syncthreads();
-    return warp_buf[0];                          // 广播给全块
-}
+/// 用束内 shuffle 归约，再按运行时束数做第二级归约。
+// 块内归约统一走 device_runtime.h 的 sc_block_reduce（32/64 宽束自适应）
 
 __global__ void mixer_kernel(
     const float* x, float* y_t, float* y1, float* y2, const float* conv_buf, float* energy,
@@ -61,7 +38,7 @@ __global__ void mixer_kernel(
     float* u_g, float* h_g, float* long_g, float* loc_g) {
     int b = blockIdx.x;
     int tid = threadIdx.x;
-    __shared__ float warp_buf[8];
+    __shared__ float warp_buf[SC_MAX_WARPS_PER_BLOCK];
 
     const float* xb = x + (size_t)b * D;
     float* y1b = y1 + (size_t)b * M * D;
@@ -75,7 +52,7 @@ __global__ void mixer_kernel(
     // phase 0: RMSNorm 归一化系数（并行归约平方和）
     float ss_part = 0.0f;
     for (int d = tid; d < D; d += MIXER_STREAM_BLOCK) ss_part += xb[d] * xb[d];
-    float ss = block_reduce(ss_part, warp_buf);
+    float ss = sc_sc_block_reduce(ss_part, warp_buf);
     float rn = 1.0f / sqrtf(ss / D + eps);
 
     // phase 1a: 先把 h 全部写出（跨线程同步后再读，消除竞争）
@@ -118,10 +95,10 @@ __global__ void mixer_kernel(
         l2_part += fabsf(lc);
         num_part += fabsf(l - lc);
     }
-    float en = block_reduce(en_part, warp_buf);
-    float l1 = block_reduce(l1_part, warp_buf);
-    float l2 = block_reduce(l2_part, warp_buf);
-    float num = block_reduce(num_part, warp_buf);
+    float en = sc_block_reduce(en_part, warp_buf);
+    float l1 = sc_block_reduce(l1_part, warp_buf);
+    float l2 = sc_block_reduce(l2_part, warp_buf);
+    float num = sc_block_reduce(num_part, warp_buf);
 
     float newen = energy[b] + en;
     float t = static_cast<float>(length + 1);
@@ -165,7 +142,7 @@ __global__ void mixer_kernel(
     if (tid == 0) energy[b] = newen;
 }
 
-torch::Tensor mixer_stream_step_cuda(
+torch::Tensor mixer_stream_step_device(
     torch::Tensor x, torch::Tensor y1, torch::Tensor y2, torch::Tensor conv_buf,
     torch::Tensor energy, torch::Tensor wnorm, torch::Tensor in_w, torch::Tensor gate_w,
     torch::Tensor out_w, torch::Tensor outgate_w, torch::Tensor coef, torch::Tensor rho,

@@ -1,3 +1,41 @@
+## 2026-12-07 — 后端可移植化：删除单卡专项，接入海光 BW1000 DCU
+
+按「只要架构、不要某一张卡的专项优化」收敛现行运行入口：
+
+**删除（4 项）**：`scripts/bench_train_throughput.py`（含「4090D 主用 bf16」单卡账本）、
+`scripts/train_tuan_local_proof.ps1`（单卡/A100/Windows 专项）、
+`data/identity/gpu/arm_boot.pid`（启动残留）、
+`docs/AUDIT_CUDA_BACKEND.md`（标题即绑 MI250 + 4090D，由
+`docs/BACKEND_PORTABILITY.md` 取代）。通用的 `bench_streaming.py` 保留
+（测 O(1) 状态与流式等价，与型号无关）。
+
+**迁移（核心）**：`mixer_stream_cuda.cu` / `srf_stream_cuda.cu` →
+`mixer_stream_device.cpp` / `srf_stream_device.cpp`，同一份源码由 nvcc 或 hipcc
+编译。新增 `csrc/device_runtime.h`：把原来写死的 warp=32
+（`&31` / `>>5` / `offset=16` / `warp_buf[8]` / `__shfl_down_sync(0xffffffff,…)`）
+换成按运行时设备内建变量 `warpSize` 自适应的 `sc_block_reduce`，
+兼容 CUDA 32 宽 warp 与海光 DCU 64 宽 wavefront。**kernel 主体数学一行未改**。
+
+**设备无关契约**：`backend_contract.py` 头部删掉「目标硬件为单张 RTX 4090D」，
+改为「CPU 参考 / CUDA / HIP（海光 DTK，含 BW1000 DCU）三类实现共享同一份
+16-op `sc_*` ABI」；新增 `core/backend/device_portability.py` 在部署期探测后端
+（显式 override > DTK/DCU > CUDA > CPU_REF），**不 import torch、不写死 arch /
+显存 / 束宽常量**。原因：DTK 的 torch fork 把 DCU 暴露成 `device.type=="cuda"`，
+不能用 `torch.cuda` 判定。新增中性构建入口 `scripts/build_backend.sh BACKEND=cpu|cuda|hip`。
+
+`configs/*.json`、`APPLICATION.md`、`roster.py` 的显存预算与单卡阶梯改为
+中性/环境注入；现行 docs 的型号字面中性化。
+**16-op 契约逐位不变**，`purity.py` 与 `SimplCoreConfig.validate()` 一字未改。
+历史留档（`atlas/`、`paper/reports/REVISION_LOG.md`、`artifacts/` 证据 JSON、
+本文件下方旧条目）里的卡型号仅为当时读数记录，刻意不篡改。
+
+诚实边界：沙盒无 nvcc / hipcc / DTK / torch，**未编译任何设备二进制、未在 DCU
+实跑**；本轮只交付源码级可移植改造 + host 分支语法自检 + 探测模块离线验证。
+设备编译、32/64 宽束下的归约一致性与性能验收须在目标机完成，
+清单见 `docs/BACKEND_PORTABILITY.md`。
+
+---
+
 ## 2026-12-07 — 误删资产恢复：三版本对照与原路径归位（append-only，零删除）
 
 承接上一轮 `atlas/`（本地手册与源码归位）。本轮回答「12-06 收敛到底误伤了

@@ -1,12 +1,16 @@
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""自研 CUDA/C++ 后端算子契约 —— SimplCore 跑上非 PyTorch 运行时的**单一事实源**。
+"""设备后端算子契约 —— SimplCore 跑上非 PyTorch 运行时的**单一事实源**。
 
 背景
 ----
-战役运行时可选**自研 CUDA/C++ 后端**（fp32 CPU 参考实现已就绪，
-见 ``docs/REF_BACKEND.md``；目标硬件为单张 RTX 4090D；PyTorch 路径
-``simplcore/core/training/train`` 是默认训练路径，自研后端为可选加速）。
+运行时可选**自研设备后端**；同一份 16-op 契约由三类实现共享：
+fp32 CPU 参考（``csrc/sc_ref_backend.c``，见 ``docs/REF_BACKEND.md``）、
+CUDA（nvcc）与 HIP（hipcc / 海光 DTK，含 BW1000 DCU）。
+具体设备由 ``device_portability.probe_backend()`` 在部署期探测决定，
+**契约层不绑定任何具体加速卡型号、显存容量或 arch 参数**。
+PyTorch 路径 ``simplcore/core/training/train`` 是默认训练路径，
+自研后端为可选加速。
 仓库内的 torch 参考实现**保留为冻结的数值规格（oracle）**——它是后端要逐位
 对齐的数学定义，不参与训练部署。本文件是后端团队与架构之间的接口契约：
 

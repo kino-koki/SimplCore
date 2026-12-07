@@ -141,3 +141,16 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 
 `docs/RESTORE_REPORT.md` 说明 12-06 收敛中被一并扫掉、但仍有引用或承载
 证据链的 313 个文件如何按原路径归位；主架构与纯度守卫未改。
+
+---
+
+## 附：设备后端可移植性（2026-12-07）
+
+架构层不再绑定任何具体加速卡。同一份 16-op 算子契约由 **CPU 参考 / CUDA /
+HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
+`simplcore/csrc/*_device.cpp` 由 nvcc 或 hipcc 编译，归约按运行时 `warpSize`
+自适应（32 宽 warp 与 64 宽 wavefront 均正确）。后端由
+`simplcore.core.backend.device_portability.probe_backend()` 在部署期探测，
+构建入口 `BACKEND=cpu|cuda|hip bash scripts/build_backend.sh`。
+
+说明与验收清单见 `docs/BACKEND_PORTABILITY.md`；单卡专项脚本已删除。

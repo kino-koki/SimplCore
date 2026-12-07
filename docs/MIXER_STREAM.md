@@ -28,7 +28,7 @@ RMSNorm → in_proj → 内容门控(L1) → IIR 振荡递推 → 局部卷积
 |---|---|
 | `simplcore/csrc/mixer_stream.h` | 零依赖核心（只 include `<cmath>/<cstring>`）：`MixerStreamWeights`、`resonator_conv_and_local`、`mixer_stream_step_host`（CPU 参考） |
 | `simplcore/csrc/mixer_stream_ext.cpp` | torch C++ 扩展入口，pybind 注册 `mixer_stream_step`，设备分发 |
-| `simplcore/csrc/mixer_stream_cuda.cu` | CUDA kernel（`mixer_kernel`，block=256/batch；并行归约 + 无跨线程竞争，v2） |
+| `simplcore/csrc/mixer_stream_device.cpp` | 设备 kernel（`mixer_kernel`，block=256/batch；并行归约 + 无跨线程竞争，v2） |
 | `simplcore/csrc/test_mixer_stream.cpp` | 独立数值核验（与头文件不同代码路径的 reference 交叉验证） |
 | `simplcore/ops/mixer_stream.py` | JIT 加载 + `mixer_stream_step()` / `is_available()` / `self_test()` |
 | `simplcore/core/tests/test_mixer_stream.py` | pytest 守护：等价性 / 严格因果 / 末位扰动不影响前文 |
@@ -81,7 +81,7 @@ time-invariant IIR。二者数学不同，故融合也分模块、分守护测�
 |---|---|
 | `simplcore/csrc/srf_stream.h` | SRF 融合零依赖核心：`SrfStreamWeights`、`srf_recurrence_and_local`（复数 SSM 递推+局部卷积）、`srf_stream_step_host`（CPU 参考） |
 | `simplcore/csrc/srf_stream_ext.cpp` | SRF 融合 torch 扩展入口，pybind 注册 `srf_stream_step`，CPU/CUDA 分发 |
-| `simplcore/csrc/srf_stream_cuda.cu` | SRF 融合 CUDA kernel `srf_kernel`（与 SGC 同款并行归约；多一个 `delta` 的块内点积归约相位） |
+| `simplcore/csrc/srf_stream_device.cpp` | SRF 融合 设备 kernel `srf_kernel`（与 SGC 同款并行归约；多一个 `delta` 的块内点积归约相位） |
 | `simplcore/ops/srf_stream.py` | SRF 融合 JIT 加载 + `srf_stream_step()` / `srf_is_available()` / `srf_self_test()` |
 | `simplcore/core/tests/test_srf_stream.py` | pytest 守护：fp32 融合 vs 纯 PyTorch（≤1e-3）、bf16 可运行性（扩展未构建时 skip） |
 
@@ -96,7 +96,7 @@ time-invariant IIR。二者数学不同，故融合也分模块、分守护测�
 | 层级 | 命令 | 环境 | 期望 |
 |---|---|---|---|
 | 独立核验 | `g++ -std=c++17 -O2 -I. simplcore/csrc/test_mixer_stream.cpp -o t && ./t` | 任意 C++17 编译器（无需 torch） | `worst\|Δ\| = 0.000e+00` PASS |
-| pytest 守护 | `pytest simplcore/core/tests/test_mixer_stream.py` | torch（首次自动 JIT 构建扩展；CUDA 另需 nvcc） | 3 项通过或（未构建时）skip |
+| pytest 守护 | `pytest simplcore/core/tests/test_mixer_stream.py` | torch（首次自动 JIT 构建扩展；CUDA 另需 nvcc 或 hipcc） | 3 项通过或（未构建时）skip |
 | pytest 守护（SRF） | `pytest simplcore/core/tests/test_srf_stream.py` | torch（首次自动 JIT 构建 `srf_stream` 扩展） | fp32 等价 + bf16 可运行，未构建时 skip |
 | 运行时自检 | `python -c "from simplcore.ops import self_test; print(self_test())"` | torch | `True` |
 | 运行时自检（SRF） | `python -c "from simplcore.ops import srf_self_test; print(srf_self_test())"` | torch | `True` |
@@ -108,7 +108,7 @@ time-invariant IIR。二者数学不同，故融合也分模块、分守护测�
 
 - **CPU 路径数学已证明**：独立 reference（先算 long 再统一推进 IIR，与融合实现的
   原地推进是两条不同代码路径）交叉验证，fp32 零误差（`worst|Δ|=0`）。
-- **CUDA kernel 未在本机实测**（开发机无 nvcc）：源码以正确性 + 效率并重编写，
+- **设备 kernel 未在本机实测**（开发机无 nvcc）：源码以正确性 + 效率并重编写，
   **v2 修复了一处真实的跨线程竞争**——初版的 phase-1 在"写 `hb[d]` 的同时读
   `hb[j]`（j 属其它线程）"，而 `__syncthreads()` 在循环之后，`hb` 又是未初始化的
   全局 scratch，跨线程会读到垃圾，CUDA 路径会产出错误结果（纯 PyTorch / CPU 串行

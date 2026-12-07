@@ -48,10 +48,10 @@ def _build() -> None:
         sources = [os.path.join(_csrc_dir(), "mixer_stream_ext.cpp")]
         define_macros = []
         if torch.cuda.is_available():
-            cu = os.path.join(_csrc_dir(), "mixer_stream_cuda.cu")
+            cu = os.path.join(_csrc_dir(), "mixer_stream_device.cpp")
             if os.path.exists(cu):
                 sources.append(cu)
-                define_macros.append(("MIXER_STREAM_BUILD_CUDA", "1"))
+                define_macros.append(("MIXER_STREAM_BUILD_DEVICE", "1"))
         _EXT = load(
             name="mixer_stream_hotpath",
             sources=sources,
