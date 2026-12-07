@@ -14,7 +14,8 @@ import types
 
 import pytest
 
-from simplcore.core.config import SimplCoreConfig, get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.model import SimplCoreModel
 from simplcore.core.purity import (
     assert_attention_free,
@@ -51,7 +52,7 @@ def test_default_sgc_is_attention_free() -> None:
 
 
 def test_sgc_1b_preset_is_pure() -> None:
-    cfg = get_preset("tuan-1b")
+    cfg = _cfg.model(**_cfg.W1B)
     assert_pure_config(cfg)  # 只查配置，不实例化 1B
 
 

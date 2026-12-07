@@ -19,7 +19,8 @@ import math
 import pytest
 import torch
 
-from simplcore.core.config import SimplCoreConfig, get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.sgc import SpectralGlobalConv, fft_causal_conv
 from simplcore.core.model import SimplCoreModel
 
@@ -181,7 +182,7 @@ def test_oscillator_params_get_gradient_through_kernel():
 
 
 def test_no_positional_embedding_table():
-    cfg = get_preset("debug")
+    cfg = _cfg.model()
     m = SimplCoreModel(cfg)
     names = dict(m.named_parameters())
     assert not any("pos_emb" in n or "position" in n for n in names), \
@@ -205,9 +206,9 @@ def test_model_forward_backward():
             assert torch.isfinite(p.grad).all(), f"non-finite grad in {name}"
 
 
-@pytest.mark.parametrize("preset", ["debug", "toy"])
-def test_preset_builds_and_runs(preset):
-    cfg = get_preset(preset)
+@pytest.mark.parametrize("widths", [{}, dict(dim=256, num_layers=4)])
+def test_config_builds_and_runs(widths):
+    cfg = _cfg.model(**widths)
     m = SimplCoreModel(cfg)
     idx = torch.randint(0, cfg.vocab_size, (1, 24))
     with torch.no_grad():
@@ -269,7 +270,7 @@ def test_analytic_params_matches_real_model():
     (1.3B/3B); this test anchors that formula against real construction for every
     mixer kind, plus a scaled-up config with ``out_gate`` enabled.
     """
-    from simplcore.core.config import analytic_params, SIMPLCORE_PRESETS
+    from simplcore.core.config import analytic_params, load_config
 
     for mixer, extra in [("sgc", {}), ("sgc-nogate", {}), ("sgc-nolocal", {}),
                          ("snn-sgc", {}),
@@ -283,6 +284,6 @@ def test_analytic_params_matches_real_model():
                      decay_max=1024, local_kernel=4, out_gate=True)
     assert analytic_params(cfg) == SimplCoreModel(cfg).num_params()
 
-    for name in SIMPLCORE_PRESETS:
-        c = SimplCoreConfig.from_dict(SIMPLCORE_PRESETS[name].to_dict())
+    for path in ("configs/ci/tiny.yaml", "configs/pretrain/general-350m.yaml"):
+        c = load_config(path)
         assert analytic_params(c) > 0

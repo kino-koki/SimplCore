@@ -12,7 +12,7 @@ import random
 import numpy as np
 import torch
 
-from ...model.config import SimplCoreConfig, get_preset
+from ...model.config import SimplCoreConfig
 
 
 

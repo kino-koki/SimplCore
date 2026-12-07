@@ -6,7 +6,7 @@
 1. 算子清单覆盖 SimplCore 全部内核需求（mixer 三件套 / 闸门 / 优化器 / 状态 / 双 GCD）；
 2. 算子名唯一、精度策略齐全（bf16 计算 + fp32 累加）；
 3. 禁止项显式点名注意力家族 / KV cache / 位置表（purity 同款红线）；
-4. 一致性检查全为硬闸门，且被 campaign.build_plan 的 Phase 0 自动继承；
+4. 一致性检查全为硬闸门（campaign 战役模块已随预设表下线）；
 5. FFT↔IIR 双形式、分块携带、回滚逐位恢复三条逐位一致性必须在契约里。
 """
 import pytest
@@ -18,7 +18,6 @@ from simplcore.core.backend_contract import (
     BackendOp,
     conformance_checks,
 )
-from simplcore.core.campaign import build_plan
 
 REQUIRED_OPS = (
     "emb_lookup", "rmsnorm", "gemm", "swiglu", "residual_add",
@@ -69,17 +68,6 @@ def test_conformance_checks_all_hard():
     assert len(checks) >= 7
     assert all(c.kind == "hard" for c in checks)
 
-
-def test_campaign_phase0_inherits_contract_gates():
-    """campaign.build_plan 的 Phase 0 闸门必须自动包含契约一致性检查。"""
-    plan = build_plan()
-    p0 = plan.phase("Phase 0 栈验收")
-    p0_names = {g.name for g in p0.gates}
-    for c in conformance_checks():
-        assert c.name in p0_names, f"Phase 0 缺少契约闸门 {c.name}"
-    # 运行时口径必须写进 Phase 0 目标（PyTorch 默认路径 + 可选自研后端）
-    assert "训练栈" in p0.objective
-    assert "dry-run" in p0.objective
 
 
 def test_contract_format_and_json():

@@ -1,3 +1,8 @@
+> **已失效（2026-12-07）**：本页描述的 `scripts/ab_compare.py` 与 `--preset` 口径
+> 已随预设表一起删除。等预算对照现在只有两条入口：`simplcore.core.eval.equal_budget`
+> （语言建模，`--config`）与 `simplcore.core.eval.mqar`（内容寻址召回，见
+> `docs/MQAR_PROTOCOL.md`）。本页保留为历史设计记录。
+
 # SGC vs Attention：受控 A/B 的方法与本次实测
 
 > 这份文档记录的是**一次具体的对照实验**，不是架构主张。

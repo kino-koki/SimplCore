@@ -332,6 +332,11 @@ class SimplCoreModel(nn.Module):
         for name, p in self.named_parameters():
             if name.endswith("out_proj.weight") or name.endswith("down.weight"):
                 nn.init.normal_(p, mean=0.0, std=config.init_std / math.sqrt(2 * config.num_layers))
+        # 结构自带初值的子模块必须在泛化 init 之后重放，否则被 N(0, init_std)
+        # 覆盖。目前只有 delta 记忆需要（key/query 的自同构是它能立刻寻址的前提）。
+        for m in self.modules():
+            if hasattr(m, "reinit_identity"):
+                m.reinit_identity()
 
 
     def _init_weights(self, m: nn.Module) -> None:
@@ -919,12 +924,12 @@ SimplCoreForCausalLM = SimplCoreModel
 if __name__ == "__main__":
     import sys
 
-    from .config import get_preset, report_presets
+    from .config import load_config, config_main
 
-    if "--report-presets" in sys.argv:
-        raise SystemExit(report_presets())
+    if "--print-config" in sys.argv:
+        raise SystemExit(config_main())
     else:
-        cfg = get_preset("toy")
+        cfg = load_config("configs/ci/tiny.yaml")
         m = SimplCoreModel(cfg)
         x = torch.randint(0, cfg.vocab_size, (2, 64))
         logits, loss = m(x, x)

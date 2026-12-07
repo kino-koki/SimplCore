@@ -42,8 +42,8 @@ _install_compat_aliases()
 
 from .model.config import (
     SimplCoreConfig,
-    SIMPLCORE_PRESETS,
-    get_preset,
+    load_config,
+    config_main,
     MODEL_NAME,
     MODEL_CODENAME,
 )
@@ -302,23 +302,6 @@ from .deploy.deploy_budget import (
     deployment_report,
     deploy_verdict,
 )
-from .deploy.campaign import (
-    CampaignPlan,
-    DoublingRow,
-    Gate,
-    Phase,
-    ShowcaseItem,
-    CONTEXT_LADDER,
-    HBM_4090D_BYTES,
-    PHASE0_MAX_DAYS,
-    PHASE1_MAX_DAYS,
-    PHASE2_MAX_DAYS,
-    RETROSPECT_MAX_DAYS,
-    TOTAL_BUDGET_DAYS,
-    build_plan,
-    claim_verdict,
-    doubling_report,
-)
 from .eval.mathproof import (
     ProofResult,
     run_all as run_math_proofs,
@@ -339,8 +322,8 @@ __all__ = [
     "PhysicsWorldModel",
     "PhysicsEvent",
     "PhysicsConstraints",
-    "SIMPLCORE_PRESETS",
-    "get_preset",
+    "load_config",
+    "config_main",
     "MODEL_NAME",
     "MODEL_CODENAME",
     "SpectralGlobalConv",
@@ -577,19 +560,6 @@ __all__ = [
     "deployment_report",
     "deploy_verdict",
     # 1B→3B 战役计划（硬停闸门 + HBM 账本 + 真实输出验收协议）
-    "CampaignPlan",
-    "ShowcaseItem",
-    "TOTAL_BUDGET_DAYS",
-    "DoublingRow",
-    "Gate",
-    "Phase",
-    "CONTEXT_LADDER",
-    "HBM_4090D_BYTES",
-    "PHASE1_MAX_DAYS",
-    "PHASE2_MAX_DAYS",
-    "build_plan",
-    "claim_verdict",
-    "doubling_report",
     "ProofResult",
     "run_math_proofs",
 ]

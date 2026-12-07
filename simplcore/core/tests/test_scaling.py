@@ -14,7 +14,8 @@ import math
 
 import pytest
 
-from simplcore.core.config import SimplCoreConfig, analytic_params, get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig, analytic_params
 from simplcore.core.scaling import (CostLedger, aspect_ratio, budget_table,
                                    chinchilla_tokens, compute_budget,
                                    cost_ledger, embedding_params,
@@ -205,20 +206,20 @@ def test_plan_budget_respects_max_layers() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 预设：30M / 1B
+# 参考规模：30M / 1B（显式字段，不查预设表）
 # ---------------------------------------------------------------------------
 def test_sgc_30m_is_about_30m() -> None:
-    cfg = get_preset("tuan-30m")
+    cfg = _cfg.model(**_cfg.W30)
     assert 28e6 < analytic_params(cfg) < 33e6
 
 
 def test_sgc_1b_is_about_1b() -> None:
-    cfg = get_preset("tuan-1b")
+    cfg = _cfg.model(**_cfg.W1B)
     assert 0.95e9 < analytic_params(cfg) < 1.10e9
 
 
 def test_budget_table_renders_rows() -> None:
-    table = budget_table({"tuan-30m": get_preset("tuan-30m"),
-                          "tuan-1b": get_preset("tuan-1b")}, 4096)
-    assert "tuan-30m" in table and "tuan-1b" in table
+    table = budget_table({"w30": _cfg.model(**_cfg.W30),
+                          "w1b": _cfg.model(**_cfg.W1B)}, 4096)
+    assert "w30" in table and "w1b" in table
     assert table.count("\n") >= 3

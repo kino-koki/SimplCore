@@ -95,6 +95,13 @@ class TSDecoder:
         q = q.view(B, L, self.n_heads, self.hd).transpose(1, 2)
         k = k.view(B, L, self.n_heads, self.hd).transpose(1, 2)
         v = v.view(B, L, self.n_heads, self.hd).transpose(1, 2)
+        # RoPE 按**绝对位置**旋转（与整段前向一致）：新 token 的位置是
+        # [self.length, self.length+L)，KV cache 里存的已是各自绝对位置旋转过的 K。
+        from .equal_budget import _rope_cos_sin, _rotate
+        pos = self.length
+        cos, sin = _rope_cos_sin(pos + L, self.hd, x.device, q.dtype)
+        q = _rotate(q, cos[pos:pos + L], sin[pos:pos + L])
+        k = _rotate(k, cos[pos:pos + L], sin[pos:pos + L])
         if new_cache:
             self.kv.append((k, v))
         else:
@@ -257,8 +264,9 @@ def run_throughput_eval(*, preset: str = "smoke",
                      ffn_ratio=4.0, local_kernel=4, decay_max=4096.0,
                      tie_embeddings=True)
     elif preset == "1b":
-        from ..model.config import get_preset
+        from ..model.config import load_config
         sc_kw = None
+        _GENERAL_1B = load_config("configs/pretrain/general-1b.yaml")
     else:
         raise ValueError(f"unknown preset {preset!r}")
 
@@ -267,7 +275,7 @@ def run_throughput_eval(*, preset: str = "smoke",
     rows: List[Dict[str, Any]] = []
     for L in lengths:
         L = int(L)
-        cfg = (SimplCoreConfig(**sc_kw) if sc_kw is not None else get_preset("tuan-1b"))
+        cfg = (SimplCoreConfig(**sc_kw) if sc_kw is not None else _GENERAL_1B)
         ledger = analytic_decode_ledger(cfg, cfg.num_layers, cfg.dim, L)
         ts_runnable = ledger["ts_kv_cache_bytes"] <= max_dev
         row: Dict[str, Any] = {"seq_len": L, "analytic": ledger,
@@ -332,8 +340,8 @@ def run_throughput_eval(*, preset: str = "smoke",
         sc_flat = sc_flat_ratio <= 1.5
     # 解析账：真实 1B 形态在 1M 下的倍数（不依赖 tiny 实测）
     try:
-        from ..model.config import get_preset
-        cfg_1b = get_preset("tuan-1b")
+        from ..model.config import load_config
+        cfg_1b = load_config("configs/pretrain/general-1b.yaml")
         analytic_1m = analytic_decode_ledger(cfg_1b, cfg_1b.num_layers,
                                              cfg_1b.dim, 1048576)
     except Exception:

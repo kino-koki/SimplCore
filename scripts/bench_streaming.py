@@ -33,13 +33,14 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from simplcore.core.config import SimplCoreConfig, get_preset
+from simplcore.core.config import SimplCoreConfig, load_config
 from simplcore.core.model import SimplCoreModel
 
 
 def build(mixer: str, reason_attn_every=None, dim=320, layers=6,
           num_heads=8, num_kv_heads=2, attn_window=256, vocab=494) -> SimplCoreModel:
-    cfg = SimplCoreConfig.from_dict(get_preset("tuan-30m").to_dict())
+    cfg = load_config(os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "configs", "pretrain", "general-350m.yaml"))
     cfg.vocab_size = vocab
     cfg.dim = dim
     cfg.num_layers = layers

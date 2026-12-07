@@ -466,8 +466,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
               f"H={c.hidden:5d} M={c.num_bases:3d}  aspect={p.aspect:4.1f}")
 
     if args.compare:
-        from ..model.config import get_preset
-        cfgs = {n: get_preset(n) for n in args.compare}
+        from ..model.config import load_config
+        cfgs = {n: load_config(n) for n in args.compare}
         print()
         print(budget_table(cfgs, args.seq_len))
     return 0

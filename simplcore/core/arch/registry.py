@@ -187,6 +187,40 @@ def _build_sgc_routed(cfg):
     )
 
 
+def _build_sgc_d(cfg):
+    """SGC + delta 规则内容寻址（``sgc-d``）。"""
+    from .cad import ContentAddressedSGC
+    return ContentAddressedSGC(
+        dim=cfg.dim,
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        content_gate=cfg.content_gate,
+        out_gate=cfg.out_gate,
+        evidence_gate=cfg.evidence_gate,
+        uncertainty_gate=cfg.uncertainty_gate,
+        norm=cfg.norm,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        eps=cfg.norm_eps,
+        use_mixer_stream=False,          # 融合算子不含 delta 通路，显式回退
+        path_gate=getattr(cfg, "sgc_path_gate", False),
+        num_kernels=int(getattr(cfg, "num_kernels", 1)),
+        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+        init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
+        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
+        kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        multi_scale=getattr(cfg, "sgc_multi_scale", False),
+        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
+        delta_heads=int(getattr(cfg, "sgc_delta_heads", 8)),
+        delta_chunk=int(getattr(cfg, "sgc_delta_chunk", 64)),
+        delta_gate_init=float(getattr(cfg, "sgc_delta_gate_init", 0.0)),
+        delta_shift=int(getattr(cfg, "sgc_delta_shift", 0)),
+        base_scale_init=float(getattr(cfg, "sgc_base_scale_init", 0.1)),
+        content_scale_init=float(getattr(cfg, "sgc_content_scale_init", 1.0)),
+        delta_only=bool(getattr(cfg, "sgc_delta_only", False)),
+    )
+
+
 def _build_sgc_bind(cfg):
     from .bsgc import BindingSpectralConv
     return BindingSpectralConv(
@@ -291,6 +325,12 @@ def _register_builtin() -> None:
             docstring="SGC + 定容绑定记忆辅助通路（key/value 分离读写，修复 MQAR 绑定缺陷）",
         ),
         MixerSpec(
+            name="sgc-d",
+            build=_build_sgc_d,
+            family="sgc",
+            docstring="SGC + delta 规则矩阵状态内容寻址（读写分离、O(1) 流式）",
+        ),
+        MixerSpec(
             name="snn-sgc",
             build=_build_snn_sgc,
             family="sgc",
@@ -316,6 +356,7 @@ _MIXER_CLASS_PATHS = {
     "sgc-nolocal": ("sgc", "SpectralGlobalConv"),
     "sgc-r": ("sgc", "RoutedSpectralGlobalConv"),
     "sgc-bind": ("bsgc", "BindingSpectralConv"),
+    "sgc-d": ("cad", "ContentAddressedSGC"),
     "snn-sgc": ("snn_sgc", "SpikingSpectralGlobalConv"),
     "srf": ("srf", "SpectralResonanceFlow"),
 }

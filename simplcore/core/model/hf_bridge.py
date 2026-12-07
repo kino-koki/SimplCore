@@ -45,7 +45,7 @@ from typing import Dict, List, Mapping, Optional, Tuple
 import torch
 import torch.nn as nn
 
-from .config import SimplCoreConfig, get_preset
+from .config import SimplCoreConfig, load_config
 from .model import SimplCoreModel, SimplCoreBlock
 
 
@@ -235,7 +235,7 @@ def migrate_embeddings_and_ffn(sgc: SimplCoreModel,
 # 一键入口
 # =============================================================================
 def init_simplcore_from_hf(hf_model_or_state,
-                           target_preset: str = "tuan-150m",
+                           target_config: str = "configs/ci/tiny.yaml",
                            conservative: bool = True,
                            cfg_override: Optional[SimplCoreConfig] = None
                            ) -> Tuple[SimplCoreModel, MigrationReport]:
@@ -244,11 +244,11 @@ def init_simplcore_from_hf(hf_model_or_state,
     Args:
         hf_model_or_state: 一个 ``torch.nn.Module``（取它的 state_dict）
             或一个 ``state_dict`` 映射（HF 的 safetensors 加载结果）。
-        target_preset: 目标 SimplCore preset（决定宽深/M 基/振荡基数量）。
+        target_config: 目标 config（YAML 路径，决定宽深/M 基/振荡基数量）。
         conservative: True（默认）时**只**做安全的 embedding/FFN/norms 1:1 搬运，
             绝不触碰源的注意力 QKV / 位置编码（SimplCore 没有对应接收端）；
             形状错配一律跳过并记录，不污染权重。
-        cfg_override: 完整 SimplCoreConfig；指定时覆盖 target_preset，
+        cfg_override: 完整 SimplCoreConfig；指定时覆盖 target_config，
             直接按该配置构建 SimplCoreModel。
 
     Returns:
@@ -269,7 +269,7 @@ def init_simplcore_from_hf(hf_model_or_state,
     if cfg_override is not None:
         cfg = cfg_override
     else:
-        cfg = get_preset(target_preset)
+        cfg = load_config(target_config)
     sgc = SimplCoreModel(cfg)
 
     report = MigrationReport()
@@ -343,7 +343,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--src", required=True,
                    help="HF safetensors 路径 / torch .bin / 含 state_dict 的目录")
-    ap.add_argument("--preset", default="tuan-150m")
+    ap.add_argument("--config", default="configs/ci/tiny.yaml")
     ap.add_argument("--out", default="hf_bridge_out")
     ap.add_argument("--no-conservative", action="store_true")
     args = ap.parse_args(argv)
@@ -361,7 +361,7 @@ def main(argv=None) -> int:
         st = load_file(args.src)
 
     sgc, report = init_simplcore_from_hf(
-        st, target_preset=args.preset,
+        st, target_config=args.config,
         conservative=not args.no_conservative,
     )
     os.makedirs(args.out, exist_ok=True)

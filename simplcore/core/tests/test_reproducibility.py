@@ -21,7 +21,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from simplcore.core.config import get_preset                      # noqa: E402
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig                      # noqa: E402
 from simplcore.core.model import SimplCoreModel                        # noqa: E402
 from simplcore.core.train import (                                 # noqa: E402
     build_param_groups,
@@ -35,7 +36,7 @@ from simplcore.core.train import (                                 # noqa: E402
 # 训练辅助
 # ---------------------------------------------------------------------------
 def _make_model_cfg():
-    cfg = get_preset("debug")
+    cfg = _cfg.model()
     cfg.vocab_size = 64
     return cfg
 

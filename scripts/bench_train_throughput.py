@@ -21,7 +21,7 @@
 用法::
 
     python scripts/bench_train_throughput.py --seq-lens 512 2048 --steps 30
-    python scripts/bench_train_throughput.py --preset tuan-30m --precision bf16
+    python scripts/bench_train_throughput.py --config configs/pretrain/general-350m.yaml --precision bf16
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ import torch
 sys.path.insert(0, __import__("os").path.dirname(
     __import__("os").path.dirname(__file__)))
 
-from simplcore.core.config import SimplCoreConfig, get_preset
+from simplcore.core.config import SimplCoreConfig, load_config
 from simplcore.core.model import SimplCoreModel
 
 
@@ -96,7 +96,7 @@ def bench_config(cfg: SimplCoreConfig, seq_len: int, batch: int, steps: int,
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="训练吞吐基准（tokens/s，诚实口径）")
-    ap.add_argument("--preset", type=str, default="tuan-30m")
+    ap.add_argument("--config", type=str, default="configs/pretrain/general-350m.yaml")
     ap.add_argument("--dim", type=int, default=None)
     ap.add_argument("--layers", type=int, default=None)
     ap.add_argument("--seq-lens", type=int, nargs="+", default=[512, 2048])
@@ -110,7 +110,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    cfg = SimplCoreConfig.from_dict(get_preset(args.preset).to_dict())
+    cfg = load_config(args.config)
     if args.dim:
         cfg.dim = args.dim
     if args.layers:

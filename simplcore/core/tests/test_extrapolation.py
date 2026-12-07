@@ -21,7 +21,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from simplcore.core.config import get_preset, SimplCoreConfig          # noqa: E402
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig          # noqa: E402
 from simplcore.core.extrapolation import (                          # noqa: E402
     extrapolation_probe,
     decay_ablation,
@@ -33,7 +34,7 @@ from simplcore.core.extrapolation import (                          # noqa: E402
 
 
 def _tiny_cfg(dim=32, layers=2):
-    cfg = get_preset("debug")
+    cfg = _cfg.model()
     cfg.dim = dim
     cfg.num_layers = layers
     cfg.num_heads = 4

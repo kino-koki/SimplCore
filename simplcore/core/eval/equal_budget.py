@@ -314,8 +314,35 @@ class TSConfig:
                     dropout=self.dropout)
 
 
+def _rope_cos_sin(length: int, head_dim: int, device, dtype=None):
+    """RoPE 的 cos/sin 表（``(L, hd/2)``）。"""
+    half = head_dim // 2
+    inv = 1.0 / (10000 ** (torch.arange(0, half, device=device,
+                                     dtype=torch.float32) / half))
+    t = torch.arange(length, device=device, dtype=torch.float32)
+    ang = torch.outer(t, inv)
+    cos, sin = ang.cos(), ang.sin()
+    if dtype is not None:
+        cos, sin = cos.to(dtype), sin.to(dtype)
+    return cos, sin
+
+
+def _rotate(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    """相邻两维成对旋转（GPT-NeoX 口径）；``x`` 为 ``(B, H, L, hd)``。"""
+    d = x.shape[-1]
+    x1, x2 = x[..., :d // 2], x[..., d // 2:]
+    cos, sin = cos[None, None], sin[None, None]
+    return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+
+
 class _TSBlock(nn.Module):
-    """pre-LN 因果注意力 + SwiGLU（与 SimplCoreBlock 的宏观残差结构一致）。"""
+    """pre-LN 因果注意力 + SwiGLU（与 SimplCoreBlock 的宏观残差结构一致）。
+
+    2026-12 修正：**必须带 RoPE**。历史版本的对照臂既无位置嵌入也无旋转位置
+    编码，纯因果掩码在"按内容取址"类任务上无法区分早/晚出现的同名 key，
+    于是所有"attention 在 MQAR 上只有 0.30"的读数都是**被削弱**的对照臂测出来的。
+    这里补上 RoPE（decoder-only 的标准做法），使对照臂成为可引用的基线。
+    """
 
     def __init__(self, cfg: TSConfig) -> None:
         super().__init__()
@@ -337,6 +364,8 @@ class _TSBlock(nn.Module):
         q = q.view(B, L, self.n_heads, hd).transpose(1, 2)
         k = k.view(B, L, self.n_heads, hd).transpose(1, 2)
         v = v.view(B, L, self.n_heads, hd).transpose(1, 2)
+        cos, sin = _rope_cos_sin(L, hd, x.device, q.dtype)
+        q, k = _rotate(q, cos, sin), _rotate(k, cos, sin)   # RoPE
         # is_causal=True：严格下三角因果掩码，未来 token 对过去位置零贡献
         a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         a = a.transpose(1, 2).reshape(B, L, D)

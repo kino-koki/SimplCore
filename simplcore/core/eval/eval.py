@@ -34,11 +34,11 @@ Design rules
 
 Usage::
 
-    python -m simplcore.core.eval evaluate   --preset debug --dataset synthetic --out r.json
+    python -m simplcore.core.eval evaluate   --config configs/ci/tiny.yaml --dataset synthetic --out r.json
     python -m simplcore.core.eval probe      --task selective-copy --steps 400 --out p.json
-    python -m simplcore.core.eval throughput --preset debug --seq-lens 64,128,256,512 --backward
-    python -m simplcore.core.eval streaming  --preset debug --lengths 64,256,1024
-    python -m simplcore.core.eval compare    --preset debug --tasks ppl,selective-copy
+    python -m simplcore.core.eval throughput --config configs/ci/tiny.yaml --seq-lens 64,128,256,512 --backward
+    python -m simplcore.core.eval streaming  --config configs/ci/tiny.yaml --lengths 64,256,1024
+    python -m simplcore.core.eval compare    --config configs/ci/tiny.yaml --tasks ppl,selective-copy
     python -m simplcore.core.eval self-test
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..model.config import SimplCoreConfig, SIMPLCORE_PRESETS, get_preset
+from ..model.config import SimplCoreConfig, load_config
 from ..model.model import SimplCoreModel
 
 # ---------------------------------------------------------------------------
@@ -312,8 +312,12 @@ def self_test_report(device: str = "cpu", dtype: str = "float32") -> Dict[str, A
 def _resolve_config(args: argparse.Namespace, device: Any, dtype: Any) -> SimplCoreConfig:
     if getattr(args, "config_json", None):
         cfg = SimplCoreConfig.from_json(args.config_json)
+    elif getattr(args, "config", None):
+        cfg = load_config(args.config)
     else:
-        cfg = SimplCoreConfig.from_dict(SIMPLCORE_PRESETS[getattr(args, "preset", "debug")].to_dict())
+        # 没有预设表了：默认就是 SimplCoreConfig 的字段默认值（768/12），
+        # 不做隐式选档。评测脚本的真实用法永远应该显式给 --config。
+        cfg = SimplCoreConfig()
     over: Dict[str, Any] = {}
     if getattr(args, "mixer", None):
         over["mixer"] = args.mixer
@@ -336,8 +340,8 @@ def _resolve_config(args: argparse.Namespace, device: Any, dtype: Any) -> SimplC
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--preset", default="debug", choices=sorted(SIMPLCORE_PRESETS),
-                   help="SGC preset to start from (default: debug)")
+    p.add_argument("--config", default=None,
+                   help="configs/ 下的 YAML（例如 configs/ci/tiny.yaml）")
     p.add_argument("--config-json", default=None, help="SimplCoreConfig JSON file (overrides --preset)")
     p.add_argument("--mixer", default=None, choices=list(MIXER_KINDS),
                    help="override the mixer kind")
@@ -594,7 +598,7 @@ def _cmd_streaming(args: argparse.Namespace, device: torch.device, dtype: torch.
 
 def _cmd_compare(args: argparse.Namespace, device: torch.device, dtype: torch.dtype) -> Dict[str, Any]:
     base = (SimplCoreConfig.from_json(args.config_json) if args.config_json
-            else SimplCoreConfig.from_dict(SIMPLCORE_PRESETS[args.preset].to_dict()))
+            else load_config(args.config) if args.config else SimplCoreConfig())
     mixers = [m.strip() for m in args.mixers.split(",") if m.strip()]
     protocols = [p.strip() for p in args.protocols.split(",") if p.strip()]
     return compare_mixers(base=base, mixers=mixers, protocols=protocols, device=device,

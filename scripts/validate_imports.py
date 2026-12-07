@@ -9,7 +9,7 @@
 检查项（全部只依赖本仓库代码）：
 
 1. 核心包与子包可导入；
-2. 全部预设通过 ``config.validate()``；
+2. ``configs/**/*.yaml`` 每份配方通过 ``config.validate()``；
 3. 前向 / 反向可跑，梯度非空；
 4. 严格因果：改动末位 token 不影响前文 logits；
 5. 双形式对偶：整段 FFT 前向 与 逐 token IIR 递推 逐位一致；
@@ -42,10 +42,10 @@ def check(name: str, fn):
 
 
 def _debug_model():
-    from simplcore.core.model.config import get_preset
+    from simplcore.core.model.config import load_config
     from simplcore.core.model.model import SimplCoreModel
     torch.manual_seed(0)
-    cfg = get_preset("debug")
+    cfg = load_config(str(ROOT / "configs" / "ci" / "tiny.yaml"))
     return cfg, SimplCoreModel(cfg)
 
 
@@ -66,9 +66,15 @@ def check_subpackages_import():
 
 
 def check_presets():
-    from simplcore.core.model.config import SIMPLCORE_PRESETS, get_preset
-    for name in SIMPLCORE_PRESETS:
-        get_preset(name).validate()
+    """遍历 ``configs/**/*.yaml`` 并逐份 ``validate()``。
+
+    这里原来叫"全部预设"：预设表删除后，规模档位由配置文件承担，自检要跟着
+    改成"每份配方都合法"，否则自检会随代码一起腐化（历史版本就是这样——它
+    一直在验证一张已经不存在的表）。
+    """
+    from simplcore.core.model.config import load_config
+    for path in sorted((ROOT / "configs").rglob("*.yaml")):
+        load_config(str(path)).validate()
 
 
 def check_forward_backward():
@@ -143,7 +149,7 @@ def check_training_decreases():
 CHECKS = [
     ("核心包导入", check_core_import),
     ("子包导入", check_subpackages_import),
-    ("全部预设 validate()", check_presets),
+    ("全部配方 validate()", check_presets),
     ("前向/反向 + 梯度", check_forward_backward),
     ("严格因果", check_causality),
     ("纯度三层守卫", check_purity),

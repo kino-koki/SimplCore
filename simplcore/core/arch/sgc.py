@@ -112,6 +112,8 @@ class LayerStreamState:
         bind_slots: 仅 ``sgc-bind`` mixer 使用——定容绑定记忆的
             ``(slot_k, slot_v, u_prev)`` 三元组（O(S·D) + O(D)，与 L 无关）。
             其它 mixer 恒为 ``None``。用 ``Any`` 标型避免与 ``bsgc.py`` 循环导入。
+        delta_state: 仅 ``sgc-d`` mixer 使用——delta 规则联想记忆的矩阵状态
+            ``(B, H, d, d)``（fp32，与 L 无关）。其它 mixer 恒为 ``None``。
     """
 
     y1: torch.Tensor
@@ -122,6 +124,7 @@ class LayerStreamState:
     ssm_state: Optional[Any] = None
     spike_membrane: Optional[torch.Tensor] = None
     bind_slots: Optional[Any] = None
+    delta_state: Optional[Any] = None
 
 
 @dataclass
@@ -803,6 +806,50 @@ class SpectralGlobalConv(nn.Module):
             return self.feed * F.silu(u)
         return self.feed * u
 
+    # -- 三路混合的幅度缩放（子类钩子；基类恒为恒等） ---------------------
+    def _scale_base(self, y: torch.Tensor) -> torch.Tensor:
+        """对"长程+局部+瞬时"三路混合做的幅度缩放。
+
+        基类返回原值（前向逐位不变）。``sgc-d`` 覆盖它，用一个**从 0.1 起步**
+        的可学标量把三路压低：长程通路是"bag-of-tokens"平均，它在 MQAR 这类
+        按内容取址的任务上会先学到"哪几个 value 出现在上下文里"的捷径
+        （loss 停在 ln G），而梯度下降会停在那儿。把这条路一开始压小，
+        绑定通路（delta 记忆）先学出来，长程再自己长回去。
+        """
+        return y
+
+    def _content_residual(self, res: torch.Tensor,
+                          content: Optional[torch.Tensor]) -> torch.Tensor:
+        """内容通路**自带的残差读出**（子类钩子；基类恒等）。
+
+        为什么不能只靠 ``out_proj``：``out_proj`` 以 0.02 初始化，三路混合的
+        输出因此比残差小 ~50×；把 delta 读出也塞进同一个 ``out_proj``，它同样
+        被压到 1/50，梯度上要先把整个矩阵放大 50 倍才能让"取到的 value"在
+        logits 里有分量。实测就是训练停在 ln G（只学到"上下文里出现过哪些
+        value"，学不到"哪个 key 对应哪个 value"）。内容通路于是有自己的
+        读出尺度（默认 1.0），进残差时不与三路混合抢同一个投影。
+        """
+        return res
+
+    def _content_branch(self, h: torch.Tensor) -> Optional[torch.Tensor]:
+        """内容寻址通路的**整段**读出（B,L,D）；无此通路时返回 None。
+
+        基类不实现内容寻址（谱核时不变、无成对打分），因此返回 None，
+        前向与历史路径逐位不变。``sgc-d`` 的
+        :class:`~simplcore.core.arch.cad.ContentAddressedSGC` 覆盖本方法。
+        """
+        return None
+
+    def _content_chunk(self, h: torch.Tensor, state: Optional[LayerStreamState]
+                       ) -> Tuple[Optional[torch.Tensor], Optional[Any]]:
+        """内容寻址通路的**分块**读出 + 新状态（跨块续接）。"""
+        return None, None
+
+    def _content_step(self, h: torch.Tensor, state: LayerStreamState
+                      ) -> Tuple[Optional[torch.Tensor], Optional[Any]]:
+        """内容寻址通路的**逐 token** 读出 + 新状态（O(1) 流式）。"""
+        return None, None
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         residual = x
         B, L, D = x.shape
@@ -844,11 +891,19 @@ class SpectralGlobalConv(nn.Module):
                  + w[..., 2:3] * inst)
         else:
             y = long + local + inst
+        y = self._scale_base(y)
+
+        # 内容寻址通路（仅 sgc-d）：delta 规则记忆的整段读出，加性进入
+        # 三路混合之后的残差流。基类返回 None，前向逐位不变。
+        content = self._content_branch(h)
+        if content is not None:
+            y = y + content
 
         out = self.out_proj(y)
         if self.out_gate:
             out = out * torch.sigmoid(self.out_gate_proj(h))
-        return residual + self.out_scale * out
+        res = residual + self.out_scale * out
+        return self._content_residual(res, content)
 
     # -- chunked / stateful parallel form --------------------------------------
     def _homogeneous(self, state: LayerStreamState, rd: torch.dtype):
@@ -1044,11 +1099,18 @@ class SpectralGlobalConv(nn.Module):
                  + w[..., 2:3] * inst)
         else:
             y = long + local + inst
+        y = self._scale_base(y)
+
+        # 内容寻址通路（仅 sgc-d）：分块读出 + 跨块状态续接。
+        content, new_delta = self._content_chunk(h, state)
+        if content is not None:
+            y = y + content
 
         out = self.out_proj(y)
         if self.out_gate:
             out = out * torch.sigmoid(self.out_gate_proj(h))
         y = residual + self.out_scale * out
+        y = self._content_residual(y, content)
         if state is None or not update_state:
             return y, state
 
@@ -1059,7 +1121,8 @@ class SpectralGlobalConv(nn.Module):
             conv_buf=(new_buf.detach() if new_buf is not None
                       and new_buf.shape[1] > 0 else None),
             length=state.length + T,
-            energy_sum=(new_energy.detach() if new_energy is not None else None))
+            energy_sum=(new_energy.detach() if new_energy is not None else None),
+            delta_state=(new_delta.detach() if new_delta is not None else None))
         return y, new_state
 
     def _local_conv_full(self, u: torch.Tensor) -> torch.Tensor:
@@ -1218,12 +1281,18 @@ class SpectralGlobalConv(nn.Module):
                  + w[..., 2:3] * inst)
         else:
             y = nxt + loc + inst
+        y = self._scale_base(y)
+
+        content, state.delta_state = self._content_step(h, state)
+        if content is not None:
+            y = y + content
 
         out = self.out_proj(y)
         if self.out_gate:
             out = out * torch.sigmoid(self.out_gate_proj(h))
         state.length += 1
         y_t = x_t + self.out_scale * out
+        y_t = self._content_residual(y_t, content)
         return (y_t.squeeze(1) if squeeze else y_t), state
 
     # -- introspection --------------------------------------------------------
@@ -1615,6 +1684,7 @@ class RoutedSpectralGlobalConv(SpectralGlobalConv):
             out = out * torch.sigmoid(self.out_gate_proj(h))
         state.length += 1
         y_t = x_t + self.out_scale * out
+        y_t = self._content_residual(y_t, content)
         return (y_t.squeeze(1) if squeeze else y_t), state
 
     # -- introspection --------------------------------------------------------

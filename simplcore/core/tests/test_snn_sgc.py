@@ -478,7 +478,7 @@ def test_ncm_sidecars_reach_training_cli(tmp_path, chunk_size: int) -> None:
     }
     (data_dir / "index.json").write_text(json.dumps(manifest), encoding="utf-8")
     args = [
-        "--preset", "debug",
+        "--config", "configs/ci/tiny.yaml",
         "--data-dir", str(data_dir),
         "--out-dir", str(out_dir),
         "--seq-len", "4",

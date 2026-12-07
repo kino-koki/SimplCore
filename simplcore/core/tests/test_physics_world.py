@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from simplcore.core.model.config import SIMPLCORE_PRESETS, SimplCoreConfig
+from simplcore.core.model.config import SimplCoreConfig
 from simplcore.core.model.model import SimplCoreModel
 from simplcore.core.model.physics_world import (PhysicsConstraints,
                                                 PhysicsEvent,
@@ -37,10 +37,13 @@ ROOT = Path(__file__).resolve().parents[3]
 # ---------------------------------------------------------------------------
 def test_opt_in_default_off_and_presets_never_enable() -> None:
     assert SimplCoreConfig().use_physics_world_model is False
-    # 全部预设（含 tuan-2b）不置 True ——「tuan-2b 训练时完全不使用」
-    for name, preset in SIMPLCORE_PRESETS.items():
+    # 仓库里所有 configs/*.yaml 都不得默认开启实验性物理世界模型
+    from simplcore.core.model.config import load_config
+    import pathlib as _pl
+    for path in sorted(_pl.Path("configs").rglob("*.yaml")):
+        preset = load_config(str(path))
         assert preset.use_physics_world_model is False, \
-            f"preset {name} 不得默认开启实验性物理世界模型"
+            f"{path} 不得默认开启实验性物理世界模型"
     # 显式开启才可用
     assert SimplCoreConfig(use_physics_world_model=True) \
         .use_physics_world_model is True

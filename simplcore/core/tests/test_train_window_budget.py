@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from simplcore.core.config import get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.train import (
     assert_train_window_fits,
     train_window_bytes,
@@ -40,11 +41,22 @@ def test_zero_budget_disables_check() -> None:
     assert_train_window_fits(4_000_000, 2048, 0)
 
 
-def test_preset_4m_curriculum_is_not_silently_trainable() -> None:
-    """tuan-1b 自带 4M 课程；默认预算下必须显式失败，而不是训到一半 OOM。"""
-    cfg = get_preset("tuan-1b")
-    assert cfg.context is not None
-    max_len = max(st["seq_len"] for st in cfg.context["curriculum"])
-    assert max_len == 4_000_000
-    with pytest.raises(SystemExit):
-        assert_train_window_fits(max_len, cfg.dim, 4.0)
+def test_no_config_silently_trains_a_4m_window() -> None:
+    """仓库里任何 configs/*.yaml 都不得把 4M 当成静默默认窗口。
+
+    契约：4M 只能写在 ``train.seq_len_curriculum`` 里（显式课程），且一旦
+    真要跑 4M 整段 FFT，预算检查必须显式失败，而不是训到一半 OOM。
+    """
+    import pathlib as _pl
+    from simplcore.core.model.config import load_config, recipe_sections
+
+    for path in sorted(_pl.Path("configs").rglob("*.yaml")):
+        cfg = load_config(str(path))
+        recipe = recipe_sections(str(path)).get("train", {}) or {}
+        assert int(recipe.get("seq_len", 0)) < 1_048_576, \
+            f"{path}: 4M 级窗口只能走 seq_len_curriculum，不能当默认 seq_len"
+        curriculum = recipe.get("seq_len_curriculum")
+        if curriculum:
+            max_len = max(int(st["seq_len"]) for st in curriculum)
+            with pytest.raises(SystemExit):
+                assert_train_window_fits(max_len, cfg.dim, 4.0)

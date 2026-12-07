@@ -35,8 +35,9 @@ from typing import Callable, List, Optional, Tuple
 
 import torch
 
-from ..deploy.campaign import OPTIMIZER_BYTES_PER_PARAM, chunked_train_bytes, optimizer_state_bytes
-from ..model.config import SimplCoreConfig, get_preset
+from ..deploy.deploy_budget import (OPTIMIZER_BYTES_PER_PARAM, chunked_train_bytes,
+                                    optimizer_state_bytes)
+from ..model.config import SimplCoreConfig, load_config
 from ..deploy.deploy_budget import (DEPLOY_HBM_CAP_1M, DEFAULT_CHUNK, DEFAULT_WORKSPACE_TENSORS,
                             deploy_bytes)
 from ..training.envlearn import WeightBudget
@@ -601,7 +602,7 @@ def _proof_ledger_algebra() -> ProofResult:
     (b) campaign 分块训练：16 B/参数 × P + 单 chunk 激活 == chunked_train_bytes。
     (c) WeightBudget：allocate 守卫（2B 可学 / 3B 总上限）+ 显存只算可学。
     """
-    cfg = get_preset("tuan-1b")
+    cfg = load_config("configs/pretrain/general-1b.yaml")
     P = embedding_params(cfg) + non_embedding_params(cfg)
     total = deploy_bytes(cfg, params=P)
     # v1.1.1：融合单缓冲——激活 workspace 与 logits 复用同一块（峰值取较大者）；

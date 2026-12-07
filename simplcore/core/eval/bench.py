@@ -16,7 +16,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..common import SyntheticDataset, resolve_device
-from ..model.config import SIMPLCORE_PRESETS, SimplCoreConfig, get_preset
+from ..model.config import SimplCoreConfig
 from .memprobe import mb, tensor_peak_bytes
 from ..model.model import SimplCoreModel
 from .probes import (AssociativeRecallTask, IntervalRecallTask, ProbeNet, ProbeTask,
@@ -559,14 +559,16 @@ def compare_mixers(configs: Optional[Sequence[Any]] = None, base: Optional[Simpl
 
     Args:
         configs: explicit configs; when given, ``base``/``mixers`` are ignored.
-        base: template config (defaults to the ``debug`` preset).
+        base: template config (defaults to a 2-layer 128-wide fixture).
         protocols: any of ``"ppl"``, ``"selective-copy"``, ``"associative-recall"``,
             ``"interval-recall"`` or ``"probe:<name>"``.
     """
     device = resolve_device("auto") if device is None else torch.device(device)
     dtype = dtype or torch.float32
     if base is None:
-        base = SimplCoreConfig.from_dict(SIMPLCORE_PRESETS["debug"].to_dict())
+        base = SimplCoreConfig(dim=128, num_layers=2, num_bases=16,
+                               decay_max=256, local_kernel=4, num_heads=4,
+                               vocab_size=1024)
     if configs is None:
         cfgs = [_cfg_from_base(base, m) for m in mixers]
     else:

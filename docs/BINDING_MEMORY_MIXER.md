@@ -1,3 +1,11 @@
+> **口径更正（2026-12-07）**：本页出现的"attention 基线 0.30 / 0.500"**不可引用**。
+> 那些读数来自 `equal_budget.py` / `throughput_eval.py` 里的 `_TSBlock`，
+> 它在 2026-12 之前**没有任何位置信息**（无 RoPE、无位置嵌入），在 MQAR 上
+> 连"末位"都分不清。两处已补 RoPE，`simplcore/core/eval/mqar.py` 的参考臂
+> 从一开始就用 RoPE。当前的、可引用的召回读数见 `docs/MQAR_PROTOCOL.md`
+> （`sgc-d` 1.000 vs 同预算 RoPE 参考臂 0.242，pairs=4）。本页保留为设计
+> 与证伪过程的记录，`sgc-bind` 与 `sgc-d` 的区别见该页 §5。
+
 # SGC-Bind：定容绑定记忆辅助通路 —— 轴 D 绑定缺陷的 mixer 级修复（R1 三期）
 
 > **状态（0.1-α，2026-11-15）**：`mixer="sgc-bind"` 已落地产品线

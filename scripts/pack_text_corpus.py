@@ -17,7 +17,7 @@
     python scripts/pack_text_corpus.py --src corpus.txt --out data/processed/demo \\
         --seq-len 128
     # 之后
-    python -m simplcore.core.train --preset debug --data-dir data/processed/demo \\
+    python -m simplcore.core.train --config configs/ci/tiny.yaml --data-dir data/processed/demo \\
         --seq-len 128 --max-steps 200
 
 词表大小由语料决定（脚本会打印），训练时 manifest 里的 ``vocab_size`` 会覆盖
@@ -113,7 +113,7 @@ def main(argv: List[str] | None = None) -> int:
 
     print(f"文档 {len(docs)} 篇 | 字符词表 {vocab.size()} | seq_len {args.seq_len}")
     print(f"输出: {out_dir}")
-    print(f"训练: python -m simplcore.core.train --preset debug "
+    print(f"训练: python -m simplcore.core.train --config configs/ci/tiny.yaml "
           f"--data-dir {out_dir} --seq-len {args.seq_len} --max-steps 200")
     return 0
 

@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from typing import Iterator, Optional
 
 
-from ...model.config import SimplCoreConfig, get_preset
+from ...model.config import SimplCoreConfig, load_config, recipe_sections
 
 
 
@@ -19,10 +20,40 @@ from ...model.config import SimplCoreConfig, get_preset
 # main
 # ---------------------------------------------------------------------------
 def parse_args(argv=None):
+    """解析命令行；**YAML 的 train:/data: 段是命令行默认值**。
+
+    优先级：命令行显式给出 > 配置文件 > 代码默认。两遍解析实现：
+    第一遍只认 ``--config``，把配方里的训练超参写成 parser 默认值，
+    第二遍正常解析，于是命令行里出现过的键自然覆盖配方。这样
+    ``python -m simplcore.core.train --config configs/pretrain/general-1b.yaml``
+    就能真的按 1B 配方训练，而不需要把 15 个超参在命令行里复述一遍——
+    否则"配置是数据"只是一句口号，配方里的 lr/seq_len/batch 全是死字段。
+    """
+    ap = _build_parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--config", default=None)
+    known, _ = pre.parse_known_args(argv)
+    if known.config:
+        path = known.config
+        try:
+            sections = (recipe_sections(path) if os.path.exists(path) else {})
+        except Exception:                     # 坏 YAML 交给第二遍去报错
+            sections = {}
+        train_sec = dict(sections.get("train") or {})
+        train_sec.update(sections.get("data") or {})
+        dests = {a.dest for a in ap._actions}
+        valid = {k: v for k, v in train_sec.items()
+                 if k in dests and v is not None}
+        if valid:
+            ap.set_defaults(**valid)
+    return ap.parse_args(argv)
+
+
+def _build_parser():
     ap = argparse.ArgumentParser(description="Train an SGC language model.")
     ap.add_argument("--config", type=str, default=None,
-                    help="path to a JSON config, or a preset name (e.g. tuan-150m)")
-    ap.add_argument("--preset", type=str, default=None, help="preset name")
+                    help="configs/ 下的 YAML（模型 + train/data 段）")
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--out-dir", type=str, default="runs/sgc")
     ap.add_argument("--seq-len", type=int, default=4096)
@@ -137,7 +168,7 @@ def parse_args(argv=None):
                     help="自适应课程的就绪度阈值（0~1）：低于该值则推迟阶段推进")
     ap.add_argument("--bio-readiness-grace", type=int, default=200,
                     help="自适应课程的宽限步数：越过阶段边界超过该步数仍未达阈值则强制推进")
-    return ap.parse_args(argv)
+    return ap
 
 
 def _load_enhance_prompts(path: Optional[str]) -> Optional[List[str]]:
@@ -152,14 +183,12 @@ def _load_enhance_prompts(path: Optional[str]) -> Optional[List[str]]:
 
 
 def build_config(args) -> SimplCoreConfig:
-    if args.config and os.path.exists(args.config):
-        cfg = SimplCoreConfig.from_json(args.config)
-    elif args.preset:
-        cfg = get_preset(args.preset)
-    elif args.config:
-        cfg = get_preset(args.config)
-    else:
-        cfg = get_preset("tuan-150m")
+    if not args.config:
+        raise SystemExit(
+            "missing --config: 模型规模只由配置文件决定（configs/**/*.yaml），"
+            "代码里不再有预设表。例：--config configs/pretrain/general-350m.yaml")
+    cfg = load_config(args.config) if os.path.exists(args.config) \
+        else SimplCoreConfig.from_json(args.config)
     for item in args.override:
         if "=" not in item:
             raise SystemExit(f"--override expects key=value, got {item!r}")

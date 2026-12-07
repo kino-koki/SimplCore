@@ -9,7 +9,8 @@
 """
 import pytest
 
-from simplcore.core.config import get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.deploy_budget import (
     DEPLOY_DOUBLING_CAP,
     DEPLOY_HBM_CAP_1M,
@@ -24,7 +25,7 @@ from simplcore.core.scaling import embedding_params, non_embedding_params
 
 @pytest.fixture(scope="module")
 def cfg():
-    return get_preset("tuan-1b")
+    return _cfg.model(**_cfg.W1B)
 
 
 @pytest.fixture(scope="module")

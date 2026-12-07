@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from simplcore.core.config import get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.retrieval_bound import (
     capacity_ratio, ledger, linear_readout_snr,
 )
@@ -17,7 +18,7 @@ from simplcore.core.scaling import stream_state_bytes
 
 def test_tuan_1b_capacity_is_not_the_bottleneck() -> None:
     """30.4 MiB 状态对 1M×V=32000 的容量比 > 1：信息论上够存。"""
-    cfg = get_preset("tuan-1b")
+    cfg = _cfg.model(**_cfg.W1B)
     floats = stream_state_bytes(cfg, batch=1) // 4
     ratio = capacity_ratio(floats, 1_048_576, 32000)
     assert ratio > 1.0, (floats, ratio)
@@ -27,7 +28,7 @@ def test_tuan_1b_capacity_is_not_the_bottleneck() -> None:
 
 
 def test_ledger_keeps_both_views_separate() -> None:
-    cfg = get_preset("tuan-1b")
+    cfg = _cfg.model(**_cfg.W1B)
     floats = stream_state_bytes(cfg, batch=1) // 4
     row = ledger(floats, 1_048_576, 32000)
     assert row.capacity_ratio > 1.0
@@ -44,7 +45,7 @@ def test_snr_is_monotone_in_state_and_sequence() -> None:
 
 def test_small_state_hits_interference_regime() -> None:
     """单层状态（2·M·D）对 1M token：SNR < 1，检索会被干扰淹没。"""
-    cfg = get_preset("tuan-1b")
+    cfg = _cfg.model(**_cfg.W1B)
     per_layer = 2 * cfg.num_bases * cfg.dim  # y1/y2
     assert linear_readout_snr(per_layer, 1_048_576) < 1.0
 

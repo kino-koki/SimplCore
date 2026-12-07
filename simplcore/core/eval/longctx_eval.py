@@ -256,8 +256,8 @@ def run_longctx_eval(*, preset: str = "smoke", mixer: str = "sgc",
                      ffn_ratio=4.0, local_kernel=4, decay_max=65536.0,
                      mixer=mixer, tie_embeddings=True)
     elif preset == "1b":
-        from ..model.config import get_preset
-        sc_cfg = get_preset("tuan-1b")
+        from ..model.config import load_config
+        sc_cfg = load_config("configs/pretrain/general-1b.yaml")
         sc_kw = None
     else:
         raise ValueError(f"unknown preset {preset!r}")

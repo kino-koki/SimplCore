@@ -28,8 +28,8 @@ python scripts/validate_imports.py          # 8 项独立架构自检，全 PASS
 python scripts/validate_imports.py --quick  # 跳过训练与流式两项
 ```
 
-自检内容：核心包导入 → 子包导入 → 全部预设 `validate()` → 前向/反向+梯度 →
-严格因果 → 纯度三层 → FFT/IIR 双形式对偶 → 5 步训练 loss 下降。
+自检内容：核心包导入 → 子包导入 → `configs/**/*.yaml` 全部 `validate()` →
+前向/反向+梯度 → 严格因果 → 纯度三层 → FFT/IIR 双形式对偶 → 5 步训练 loss 下降。
 
 ## 3. 从文本到能训的目录
 
@@ -43,14 +43,25 @@ python scripts/pack_text_corpus.py --src corpus.txt --out data/processed/demo --
 ## 4. 训练
 
 ```bash
-python -m simplcore.core.train --preset debug \
-  --data-dir data/processed/demo --seq-len 128 \
+python -m simplcore.core.train --config configs/ci/tiny.yaml \
+  --data-dir data/processed/demo --seq-len 512 \
   --max-steps 200 --micro-batch 4 --eval-every 20 --out-dir runs/demo
 ```
 
-可用预设：`debug` / `toy` / `tuan-150m` / `tuan-350m` / `tuan-1_3b` / `tuan-3b` /
-`tuan-30m` / `srf-30m` / `tuan-1b` / `tuan-2b` / `tuan-870m` / `tuan-120b`。
-`python -m simplcore.core.model.config` 打印参数账。
+模型规模**只由配置文件决定**，代码里没有预设表（`--preset` 已删除）：
+
+| 文件 | total | non-embed | 定位 |
+|---|---|---|---|
+| `configs/ci/tiny.yaml` | 0.2M | 0.2M | 测试夹具（任何质量数字都不能用它） |
+| `configs/pretrain/general-350m.yaml` | 342.6M | 309.9M | 单卡 24 GB / bf16 / seq 4096 |
+| `configs/pretrain/general-1b.yaml` | 1013.9M | 948.4M | 单卡 80 GB 或多卡 |
+| `configs/pretrain/general-3b.yaml` | 3491.7M | 3409.8M | 多卡 / 分块 BPTT |
+
+`train:` 段里的键是命令行默认值（命令行显式给出即覆盖）。参数账：
+`python -m simplcore.core.model.config configs/pretrain/general-1b.yaml`。
+配方与预算推导见 `docs/CONFIGS.md`、`docs/TRAINING.md`。
+**这三份配方在本机（2 vCPU / 3 GB / 无 GPU）没有真的训过**，它们是可执行的数据，
+不是已完成的实验。
 
 ## 5. 多尺度分层记忆（`sgc_multi_scale`，可选）
 
@@ -59,9 +70,9 @@ python -m simplcore.core.train --preset debug \
 历史路径逐位等价；开启时流式状态字节与单尺度**完全相同**（分组只切 M 维）。
 
 ```bash
-python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
-  --seq-len 128 --max-steps 4000 --micro-batch 8 --out-dir runs/ab/ms \
-  --override sgc_multi_scale=true sgc_scale_groups=2 \
+python -m simplcore.core.train --config configs/ci/tiny.yaml \
+  --data-dir data/processed/demo --seq-len 512 --max-steps 400 --micro-batch 8 \
+  --out-dir runs/ab/ms --override sgc_multi_scale=true sgc_scale_groups=2 \
              sgc_init_mode=linear sgc_kernel_norm=analytic_l2
 ```
 
@@ -84,10 +95,33 @@ python -m simplcore.core.train --preset debug --data-dir data/processed/demo \
 * 全流程自检：`python scripts/verify_pipeline.py` → 13/13（约 75 s，见
   `docs/PIPELINE_VERIFICATION.md`）。
 
-## 6. 与注意力的等预算对照
+## 6. 内容寻址召回：X-mqar 协议
+
+SGC 的三条通路是时不变卷积，结构上**没有成对打分**，所以"按内容取址"（给定 q
+取出历史上对应 k 的 v）必须另加一条通路。`mixer="sgc-d"` 用 delta 规则矩阵状态
+补上这一条：
 
 ```bash
-python -m simplcore.core.eval.equal_budget --preset smoke --tokens 12000 --out runs/eq.json
+python -m simplcore.core.eval.mqar --arms sgc-d,ref --pairs 4 \
+  --steps 1200 --batch 96 --dim 64 --layers 2 --lr 2e-3 --delta-shift 1 --out /tmp/mqar.json
+```
+
+读数（CPU，dim 64 / 2 层 / batch 96 / 1200 步，非嵌入参数对齐、参考臂带 RoPE、
+新数据流 512 条）：
+
+| pairs | sgc-d | RoPE attention 参考臂 | 随机 |
+|---|---|---|---|
+| 4 | **1.000**（300 步内 loss 0.000） | 0.242（loss 停在 1.41 ≈ ln 4） | 0.0625 |
+
+协议的三条闸门（`X-above-chance` / `X-param-budget` / 参考臂必须有位置编码）与
+已证伪路径见 `docs/MQAR_PROTOCOL.md`。**这个读数只说明"联想召回达到了 attention
+级，且在同预算下更快"，不说明语言建模质量**。
+
+## 7. 与注意力的等预算对照
+
+```bash
+python -m simplcore.core.eval.equal_budget --config configs/ci/tiny.yaml \
+  --tokens 12000 --out runs/eq.json
 ```
 
 对照口径：同参数量（非嵌入权重，±5%）、同 token 预算、配对验证窗；
@@ -98,7 +132,7 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 | 路径 | 内容 |
 |---|---|
 | `simplcore/core/arch/` | SGC / SGC-R / SNN / SRF 等 mixer 与纯度守卫 |
-| `simplcore/core/model/` | 模型、配置与预设、流式状态、导出 |
+| `simplcore/core/model/` | 模型、配置加载（`configs/*.yaml`）、流式状态、导出 |
 | `simplcore/core/training/` | 训练循环、数据管线、优化器、课程 |
 | `simplcore/core/eval/` | 等预算对照、长上下文、吞吐、数学证明脚本 |
 | `simplcore/core/deploy/`、`backend/` | 显存/吞吐账本、后端契约与一致性检查 |
@@ -113,7 +147,7 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
   几万 token 级 smoke；「能降 loss」不等于「能训出可用模型」。
 - 与注意力的对照目前只在 synthetic 上跑过：smoke（dim=32）ppl 比 0.937、32/32 窗；
   small（dim=256，8 层）ppl 比 0.617，但参数偏差 5.69% 且语料是合成的 → 不可引用。
-- **解码吞吐有交叉点**（CPU，`--preset small`，8 层）：L=512 时 SGC 0.56×，
+- **解码吞吐有交叉点**（CPU，dim 256 / 8 层，历史读数见 `docs/`）：L=512 时 SGC 0.56×，
   L=2048 时 1.19×；SGC 每 token 时间随 L 恒定，Transformer 随 KV 增长。
   这是这套架构真正的价值主张：长上下文解码，而不是短序列训练。
 - O(1) 流式是真的（状态字节数与 L 无关），但整段训练前向仍会随 L 物化激活；
@@ -122,6 +156,12 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
   容量够、读出结构是瓶颈，这是结构性的，不靠调参解决。
 - 任何"追平/超过 attention"的说法都必须过 `simplcore.core.eval.equal_budget`
   的配对区间与吞吐闸门；synthetic 数据上的数字只能当集成测试。
+- **召回可以局部证、全局不可证**。在低秩聚合任务上，delta 记忆的矩阵状态
+  （`d×d`、与 L 无关）结构上优于"读不出成对打分"的时不变卷积；在需要按任意
+  负载精确索引的任务上，任何固定状态（`d×d` 或 S 个槽）都必然在负载超过
+  `O(d)` 后饱和——这两条是定理级的。但"通用模型能力超过 transformer 及其变体"
+  不是可以证明的命题：它取决于数据、规模、优化器与预算，只能靠**预注册实验**
+  证伪/证实，不能靠论证。
 
 ## 8. 许可
 

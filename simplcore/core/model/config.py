@@ -257,6 +257,28 @@ class SimplCoreConfig:
     #: 槽写入模式：``"bound"``（默认，硬 FIFO one-hot，探针实证可学）|
     #: ``"soft"``（逐槽 σ 门控——**失败对照**，探针实证槽内容趋同、梯度相消）。
     sgc_bind_mode: str = "bound"
+    # -- SGC-D delta 规则内容寻址（mixer="sgc-d"）----------------------------
+    #: delta 记忆的头数 H（``dim % H == 0``）；每头独立一个 ``d×d`` 矩阵状态，
+    #: ``d = dim/H``。状态字节 = ``H·d²`` = ``dim²/H``（与序列长度无关）。
+    sgc_delta_heads: int = 8
+    #: 分块并行（训练路径）的块长 C：块内一次 ``C×C`` 单位下三角求解，
+    #: 块间只传递 ``d×d`` 状态。C 越大 matmul 越省、三角求解越贵（O(C³)）。
+    sgc_delta_chunk: int = 64
+    #: 记忆注入门 ``mem_gate`` 的初始 logit（默认 0 → σ=0.5，记忆立即可用）。
+    # sgc-d：delta 记忆的 key 通道移位（0=不移位；1=key 取上一 token）。
+    # MQAR 的 [k_i, v_i] 相邻配对需要它，等价于宽度 2 的因果短卷积。
+    sgc_delta_shift: int = 0
+    # sgc-d：记忆注入门的 logit 初值（0 → sigmoid=0.5，立即可用）。
+    sgc_delta_gate_init: float = 0.0
+    # sgc-d：三路混合（长程/局部/瞬时）的初始幅度。0.1 = 先学绑定、后学长程。
+    sgc_base_scale_init: float = 0.1
+    # sgc-d：内容通路**自带的残差读出尺度**。``out_proj`` 以 0.02 初始化，
+    # 三路混合的输出因此比残差小 ~50×；内容读出若共用同一个 ``out_proj``
+    # 会被压到 1/50，训练只停在 ln G。1.0 = 与残差同量级。
+    sgc_content_scale_init: float = 1.0
+    # sgc-d：本层只留内容通路（三路基线乘 0）。用于"绑定层 / SGC 层"交错，
+    # 也用于隔离实验：证明 MQAR 上的 ln G 捷径确实来自三路混合的 bag-of-tokens。
+    sgc_delta_only: bool = False
 
     @classmethod
     def from_gate_policy(cls, gate: "GateConfig", **kw) -> "SimplCoreConfig":
@@ -360,6 +382,13 @@ class SimplCoreConfig:
                 raise ValueError("dim must be divisible by srf_heads")
             if self.srf_chunk < 1:
                 raise ValueError("srf_chunk must be >= 1")
+        if self.mixer == "sgc-d":
+            if self.dim % self.sgc_delta_heads:
+                raise ValueError(
+                    f"dim must be divisible by sgc_delta_heads "
+                    f"(dim={self.dim}, heads={self.sgc_delta_heads})")
+            if self.sgc_delta_chunk < 1:
+                raise ValueError("sgc_delta_chunk must be >= 1")
         if self.use_ncm:
             if self.ncm_dim <= 0 or self.ncm_dim > self.dim:
                 raise ValueError(f"ncm_dim must be in (0, dim], got {self.ncm_dim}")
@@ -468,124 +497,88 @@ class SimplCoreConfig:
         return self
 
 
-# ----------------------------------------------------------------------------
-# Presets.  Sized for the stated target compute: 1 x RTX 4090D (24 GB)
-# (24 GB GDDR6X, bf16 autocast), sequence length 4096, AdamW.  Parameter counts come
-# from `analytic_params()` / `simplcore-presets` (analytic, not instantiated).
-# ----------------------------------------------------------------------------
-def _p(**kw) -> SimplCoreConfig:
-    cfg = SimplCoreConfig(**kw)
+# ---------------------------------------------------------------------------
+# Config I/O：YAML 是唯一入口（没有代码内预设表）
+# ---------------------------------------------------------------------------
+# 历史版本在 ``config.py`` 里维护了一张 ``SIMPLCORE_PRESETS`` 表（tuan-30m /
+# tuan-1b / tuan-2b …），训练脚本、评测脚本、口径测试都按名字去查那张表。
+# 结果是：**模型规模是代码常量**——想改宽度/深度要么改代码，要么用 preset 名
+# 隐式带入一堆没写进实验记录的字段；而"预设"这个名字又让"这是不是玩具实验"
+# 变得无法从仓库外部判断。
+#
+# 现在规模只由配置文件决定：``configs/`` 下是数据（YAML），加载路径只有一条。
+# 没有 ``get_preset``、没有默认 preset——不给 ``--config`` 就直接报错，而不是
+# 悄悄替你选一个 150M 的模型。
+
+def load_config(path: str) -> "SimplCoreConfig":
+    """从 YAML/JSON 读一个 config。
+
+    两种写法都接受：
+
+    1. 扁平（整份文件就是 ``SimplCoreConfig`` 的字段）::
+
+           dim: 1024
+           num_layers: 20
+           mixer: sgc-d
+
+    2. 分段（``model:`` 下是模型字段，其余段落由训练器自己消费）::
+
+           model: {dim: 1024, num_layers: 20, mixer: sgc-d}
+           train: {lr: 3e-4, max_steps: 100000}
+           data:  {seq_len: 4096, data_dir: data/processed/zh}
+    """
+    import os
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"config not found: {path}")
+    if path.endswith(".json"):
+        with open(path, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    else:
+        import yaml
+        with open(path, "r", encoding="utf-8") as fh:
+            raw = yaml.safe_load(fh)
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: config must be a mapping, got {type(raw)}")
+    model = raw.get("model", raw)
+    # 分段写法里 model 段之外的键不属于 SimplCoreConfig
+    model = {k2: v for k2, v in model.items() if k2 in
+             SimplCoreConfig.__dataclass_fields__}
+    cfg = SimplCoreConfig.from_dict(model)
+    cfg.validate()
     return cfg
 
 
-# 超长上下文课程（SimplCore 卖点"总上下文 4M"）：SGC 无 max_len、因果谱卷积 O(1)
-# 状态，因此 4M 在**架构上**可行，唯一约束是训练显存。课程先短后长，把基础学稳
-# 再拉伸到 4M 做长上下文专项收敛。这是训练编排元信息（context），模型结构 / 推理
-# 完全忽略；预设不附带、且 --seq-len-curriculum 未给时退化为固定 --seq-len（零回归）。
-_CTX_LONGCTX_4M = {
-    "max_seq_len": 4_000_000,
-    "curriculum": [
-        {"seq_len": 4096,    "until_frac": 0.10},
-        {"seq_len": 16384,   "until_frac": 0.25},
-        {"seq_len": 65536,   "until_frac": 0.45},
-        {"seq_len": 262144,  "until_frac": 0.65},
-        {"seq_len": 1048576, "until_frac": 0.85},
-        {"seq_len": 4000000},
-    ],
-}
-
-# 2B 长上下文课程的定容基准（until_frac 相对口径与总时长/硬件无关）。
-# 预算口径：30d × 86400 × 0.65 × 362.1 TFLOPS × 25% MFU ≈ 1.53e20 FLOPs；
-# 2.02B 每 token ≈ 11.8e9 FLOPs → ~13B tokens。until_frac 直接等于 token 占比
-# （global_batch_tokens 固定时，步数占比 = token 占比）。
-# 4M 段占 10% ≈ 1.3B tokens ≈ 325 个 4M 窗口 —— 这是"4M 可运行 + 基础长程检索"
-# 的预算，不是"4M 能力完全收敛"。要真正收敛 4M，需要再一个 30 天周期。
-_CTX_2B_4M = {
-    "max_seq_len": 4_000_000,
-    "curriculum": [
-        {"seq_len": 4096,    "until_frac": 0.18},
-        {"seq_len": 16384,   "until_frac": 0.36},
-        {"seq_len": 65536,   "until_frac": 0.54},
-        {"seq_len": 262144,  "until_frac": 0.70},
-        {"seq_len": 1048576, "until_frac": 0.90},
-        {"seq_len": 4000000},
-    ],
-}
+def recipe_sections(path: str) -> dict:
+    """读配置里的非模型段（train / data / eval），原样返回给训练器。"""
+    import os
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"config not found: {path}")
+    if path.endswith(".json"):
+        with open(path, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    else:
+        import yaml
+        with open(path, "r", encoding="utf-8") as fh:
+            raw = yaml.safe_load(fh) or {}
+    return {k2: v for k2, v in raw.items() if k2 != "model"}
 
 
-SIMPLCORE_PRESETS = {
-    # local CPU / unit-test sizes
-    "debug": _p(vocab_size=1024, dim=128, num_layers=2, num_bases=16, decay_max=256,
-                local_kernel=4, num_heads=4),
-    "toy": _p(vocab_size=4096, dim=256, num_layers=4, num_bases=32, decay_max=1024,
-              local_kernel=4, num_heads=8),
-    # 1 x A100 80GB targets (bf16, seq 4096)
-    "tuan-150m": _p(vocab_size=32000, dim=768, num_layers=12, num_bases=64,
-                    decay_max=8192, local_kernel=4, num_heads=12),
-    "tuan-350m": _p(vocab_size=32000, dim=1024, num_layers=20, num_bases=64,
-                    decay_max=8192, local_kernel=4, num_heads=16),
-    "tuan-1_3b": _p(vocab_size=32000, dim=2048, num_layers=20, num_bases=128,
-                    decay_max=16384, local_kernel=4, num_heads=16, ffn_ratio=4.0,
-                    context=_CTX_LONGCTX_4M),
-    "tuan-3b": _p(vocab_size=32000, dim=2560, num_layers=32, num_bases=128,
-                  decay_max=16384, local_kernel=4, num_heads=20, ffn_ratio=4.0,
-                  context=_CTX_LONGCTX_4M),
-    # ------------------------------------------------------------------
-    # 对话能力阶梯：30M 起步 + 1B 效率目标
-    #
-    # 这一组不是"把 150m 等比缩小"的产物 —— 那样会掉进大词表陷阱：
-    # V=32000, d=512, L=10 是 44.1M，其中 16.4M（37%）只在嵌入表上，
-    # 而 30M 级模型的数据量（<1B token）根本训不充分 32k 行的低频尾。
-    # 这里 V=12288 把嵌入压到 21%，省下的 10M 全部落到 10 层可学习参数上。
-    # 见 ``simplcore/core/scaling.py`` 的 ``plan_budget``。
-    #
-    # A/B 配对（同词表、同宽深比、总参数差 <1%）：
-    #   tuan-30m  = 30.1M total / 23.8M non-emb / d512 L10
-    #   srf-30m  = 与 tuan-30m 完全同宽度/深度/词表，只换 mixer（SRFN）
-    # ------------------------------------------------------------------
-    "tuan-30m": _p(vocab_size=12288, dim=512, num_layers=10, num_bases=32,
-                  decay_max=4096, local_kernel=4, num_heads=8, ffn_ratio=2.0),
-    # 谱振流网络（SRFN）：与 tuan-30m 完全同宽度/深度/词表，只换 mixer。
-    # 这是"融入 SSM 之后到底有没有变好"的唯一合法对照。
-    "srf-30m": _p(vocab_size=12288, dim=512, num_layers=10, num_bases=32,
-                  decay_max=4096, local_kernel=4, num_heads=8, ffn_ratio=2.0,
-                  mixer="srf", srf_heads=8, srf_chunk=32),
-    # 1B 效率目标（单卡 24 GB 满预算训练，预算口径由 deploy_budget 给出）：
-    # SimplCore 1B 与同等预算的传统 attention 1B 的受控 A/B（1013M vs 1005M）。
-    "tuan-1b": _p(vocab_size=32000, dim=2048, num_layers=15, num_bases=128,
-                 decay_max=16384, local_kernel=4, num_heads=16, ffn_ratio=4.0,
-                 context=_CTX_LONGCTX_4M),
-    # 2B 主干（2B 交付档）：2023M total / 1957M non-emb，
-    # 与 tuan-1b 同宽（d=2048，kernel/调优可复用）、深度翻倍（31 层），
-    # 宽深比 66，嵌入占比 3.1%。按 25% MFU 的 30 天预算约 13B tokens：
-    # 这是"欠训但可用"的 2B，不是 Chinchilla-optimal（20× = 40B，需 ~92 天）。
-    # 4M 课程占末段 10%（_CTX_2B_4M）。4090D-24GB 跑法：--train-chunk 4096 +
-    # Adafactor（24 GB 卡上唯一可行的优化器组合）。
-    "tuan-2b": _p(vocab_size=32000, dim=2048, num_layers=31, num_bases=128,
-                  decay_max=4_000_000, local_kernel=4, num_heads=16, ffn_ratio=4.0,
-                  sgc_init_mode="logfreq", sgc_rho_param="logspace",
-                  context=_CTX_2B_4M),
-    # 降档档位：~0.87B，每 token FLOPs
-    # 更低，用于实测 MFU 低于下限时换回 ≥15B token 预算——交付出一个训完的
-    # 0.87B，好过一个没训完的 1B。
-    "tuan-870m": _p(vocab_size=32000, dim=1728, num_layers=18, num_bases=128,
-                   decay_max=16384, local_kernel=4, num_heads=24, ffn_ratio=4.0,
-                   context=_CTX_LONGCTX_4M),
-    # 原生智能阈值档（simplcore/core/conditions_ledger.py，纯解析 preset，
-    # 单张 24GB 卡不可训练——账本给出最小 GPU 数）：
-    # 120B 主干 + 选择性 SRF mixer（输入相关 Δ，非注意力）+ 2B(2^31) token
-    # 上下文视野（O(1) 流式状态，结构上与 L 无关）。SGC v1.2 增强全开。
-    "tuan-120b": _p(vocab_size=32000, dim=8192, num_layers=118, num_bases=256,
-                   decay_max=1048576.0, local_kernel=4, num_heads=64, ffn_ratio=4.0,
-                   mixer="srf", srf_heads=64, srf_chunk=64,
-                   sgc_init_mode="logfreq", sgc_path_gate=True, sgc_inst_nonlin=True),
-}
+def config_main(argv=None) -> int:
+    """``simplcore-config <file.yaml>``：打印解析后的 config 与解析式参数量。"""
+    import argparse
+    ap = argparse.ArgumentParser(prog="simplcore-config",
+                                 description="解析 config（YAML）并给出解析式参数量")
+    ap.add_argument("config", help="configs/ 下的 YAML 路径")
+    a = ap.parse_args(argv)
+    cfg = load_config(a.config)
+    n = analytic_params(cfg)
+    print(f"config     : {a.config}")
+    print(f"model      : dim={cfg.dim} layers={cfg.num_layers} "
+          f"vocab={cfg.vocab_size} mixer={cfg.mixer}")
+    print(f"params     : {n:,} ({n * 2 / 1e9:.2f} GB bf16 weights)")
+    print(f"non-embed  : {n - cfg.vocab_size * cfg.dim:,}")
+    return 0
 
-
-def get_preset(name: str) -> SimplCoreConfig:
-    if name not in SIMPLCORE_PRESETS:
-        raise KeyError(f"unknown preset {name!r}; available: {sorted(SIMPLCORE_PRESETS)}")
-    return SimplCoreConfig.from_dict(SIMPLCORE_PRESETS[name].to_dict())
 
 
 # ---------------------------------------------------------------------------
@@ -665,6 +658,11 @@ def analytic_params(cfg: SimplCoreConfig) -> int:
         # SGC-Bind 定容绑定记忆辅助通路：addr_key/addr_value/addr_query 三个
         # D×D 投影 + 读出锐度 τ(1) + 注入强度标量 1；soft 模式另有写入门
         # W(2D→S)+b(S)（bound 模式无写入门参数）。
+        # SGC-D delta 规则内容寻址：key/val/qry 三个 D×D 投影 + β 投影
+        # D→H + 三个标量（记忆注入门 mem_gate、三路幅度 base_scale、
+        # 内容通路残差尺度 content_scale）。状态是激活，不是参数。
+        if cfg.mixer == "sgc-d":
+            per += 3 * d * d + d * cfg.sgc_delta_heads + 3
         if cfg.mixer == "sgc-bind":
             per += 3 * d * d + 2
             if cfg.sgc_bind_mode == "soft":
@@ -686,12 +684,3 @@ def analytic_params(cfg: SimplCoreConfig) -> int:
     return total
 
 
-def report_presets(names=None) -> int:
-    """Console entry point (``simplcore-presets``): print the preset table."""
-    print(f"{'preset':14s} {'params':>14s} {'bf16 weights':>13s}  mixer  dim/depth/M")
-    for name in (names or SIMPLCORE_PRESETS):
-        cfg = SimplCoreConfig.from_dict(SIMPLCORE_PRESETS[name].to_dict())
-        n = analytic_params(cfg)
-        print(f"{name:14s} {n:14,d} {n * 2 / 1e9:12.2f}G  {cfg.mixer:6s} "
-              f"{cfg.dim}/{cfg.num_layers}/{cfg.num_bases}")
-    return 0

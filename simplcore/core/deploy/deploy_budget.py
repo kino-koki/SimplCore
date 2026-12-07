@@ -47,7 +47,7 @@ import json
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence
 
-from ..model.config import SIMPLCORE_PRESETS, get_preset
+from ..model.config import SimplCoreConfig, load_config
 from ..eval.scaling import embedding_params, non_embedding_params, stream_state_bytes
 
 __all__ = [
@@ -177,12 +177,12 @@ def deploy_verdict(rows: List[DeployRow]) -> Dict[str, object]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI：``python -m simplcore.core.deploy_budget``。"""
     ap = argparse.ArgumentParser(description="部署侧 HBM 账本（1M≤2GB，翻倍≤+1GB）")
-    ap.add_argument("--preset", default="tuan-1b", choices=sorted(SIMPLCORE_PRESETS))
+    ap.add_argument("--config", default="configs/pretrain/general-1b.yaml")
     ap.add_argument("--chunk", type=int, default=DEFAULT_CHUNK)
     ap.add_argument("--batch", type=int, default=1)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
-    cfg = get_preset(args.preset)
+    cfg = load_config(args.config)
     rows = deployment_report(cfg, chunk=args.chunk, batch=args.batch)
     verdict = deploy_verdict(rows)
     if args.json:
@@ -190,7 +190,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           "rows": [r.__dict__ for r in rows]},
                          ensure_ascii=False, indent=2))
         return 0
-    print(f"=== 部署 HBM 账本（preset={args.preset}, chunk={args.chunk}, batch={args.batch}）===")
+    print(f"=== 部署 HBM 账本（config={args.config}, chunk={args.chunk}, batch={args.batch}）===")
     w = rows[0]
     print(f"权重(bf16)={w.weights_bytes/GIB:.3f} GiB | 流式状态={w.state_bytes/1024:.1f} KiB"
           f" | chunk workspace+logits={w.workspace_bytes/GIB:.3f} GiB")
@@ -209,3 +209,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# ---------------------------------------------------------------------------
+# 显存账本的最小公共口径（原在 campaign.py；campaign 已随预设战役一并下线，
+# 这三个函数被 eval/mathproof 与 deploy 报告共用，故落在 deploy_budget）
+# ---------------------------------------------------------------------------
+#: AdamW 混合精度：fp32 参数 4 + fp32 梯度 4 + fp32 一阶矩 4 + fp32 二阶矩 4。
+OPTIMIZER_BYTES_PER_PARAM = 16
+#: Adafactor 因子化：fp32 参数 4 + fp32 梯度 4 + 行列因子（O(m+n)，按 0 计）。
+ADAFACTOR_BYTES_PER_PARAM = 8
+BYTES_BF16 = 2
+
+
+def optimizer_state_bytes(params: int) -> int:
+    """Adam 混合精度优化器状态 = 16 B/参数。"""
+    return int(params) * OPTIMIZER_BYTES_PER_PARAM
+
+
+def chunked_train_bytes(cfg: SimplCoreConfig, params: int, chunk: int = 8192,
+                        act_tensors: int = 8, bytes_per_param: Optional[int] = None
+                        ) -> int:
+    """分块流式训练峰值 = 优化器状态 + **单个 chunk** 的激活（与总长 L 无关）。"""
+    bpp = (int(bytes_per_param) if bytes_per_param is not None
+           else OPTIMIZER_BYTES_PER_PARAM)
+    act = cfg.num_layers * int(chunk) * cfg.dim * act_tensors * BYTES_BF16
+    return int(params) * bpp + act
+

@@ -29,9 +29,9 @@ SimplCore 的核心差异化主张：**没有位置嵌入表、没有 ``max_len`
 
 用法::
 
-    python -m simplcore.core.extrapolation probe --preset debug --train-len 64 \\
+    python -m simplcore.core.extrapolation probe --config configs/ci/tiny.yaml --train-len 64 \\
         --scale 1,2,4,8 --task selective-copy --out x.json
-    python -m simplcore.core.extrapolation decay --preset debug --train-len 64 \\
+    python -m simplcore.core.extrapolation decay --config configs/ci/tiny.yaml --train-len 64 \\
         --decay-maxes 64,256,1024,4096 --out d.json
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import torch
 import torch.nn as nn
 
-from ..model.config import SimplCoreConfig, get_preset
+from ..model.config import SimplCoreConfig, load_config
 from ..model.model import SimplCoreModel
 from . import eval as _eval
 
@@ -233,7 +233,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_probe = sub.add_parser("probe", help="length-extrapolation probe")
-    p_probe.add_argument("--preset", default="debug")
+    p_probe.add_argument("--config", default="configs/ci/tiny.yaml")
     p_probe.add_argument("--task", default="selective-copy",
                          choices=["selective-copy", "interval-recall",
                                   "associative-recall"])
@@ -244,7 +244,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_probe.add_argument("--out", default=None)
 
     p_decay = sub.add_parser("decay", help="decay_max ablation")
-    p_decay.add_argument("--preset", default="debug")
+    p_decay.add_argument("--config", default="configs/ci/tiny.yaml")
     p_decay.add_argument("--task", default="selective-copy")
     p_decay.add_argument("--train-len", type=int, default=64)
     p_decay.add_argument("--decay-maxes", default="64,256,1024,4096")
@@ -253,7 +253,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_decay.add_argument("--out", default=None)
 
     args = ap.parse_args(argv)
-    cfg = get_preset(args.preset)
+    cfg = load_config(args.config)
 
     if args.cmd == "probe":
         scales = tuple(int(x) for x in args.scale.split(","))

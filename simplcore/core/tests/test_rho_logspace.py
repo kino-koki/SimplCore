@@ -15,7 +15,8 @@ from __future__ import annotations
 import pytest
 import torch
 
-from simplcore.core.config import SimplCoreConfig, get_preset
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig
 from simplcore.core.sgc import SpectralGlobalConv
 
 
@@ -69,7 +70,7 @@ def test_default_is_sigmoid_no_regression() -> None:
 
 
 def test_tuan_2b_enables_logspace_for_4m() -> None:
-    cfg = get_preset("tuan-2b")
+    cfg = _cfg.model(**_cfg.W2B)
     assert cfg.sgc_rho_param == "logspace"
     assert cfg.sgc_init_mode == "logfreq"
     assert cfg.decay_max == 4_000_000

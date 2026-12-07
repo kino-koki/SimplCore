@@ -21,7 +21,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from simplcore.core.config import get_preset                            # noqa: E402
+from simplcore.core.tests import _cfg
+from simplcore.core.config import SimplCoreConfig                            # noqa: E402
 from simplcore.core.hf_bridge import (                                    # noqa: E402
     init_simplcore_from_hf,
     migrate_embeddings_and_ffn,
@@ -70,7 +71,7 @@ def _assert_causal(model, L=32, split=16):
 # ---------------------------------------------------------------------------
 def test_1to1_components_migrated():
     state = _gpt2_style_state_dict()
-    sgc, report = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, report = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     # embedding 被搬
     assert torch.equal(sgc.tok_emb.weight.detach(), state["wte.weight"])
     # FFN down 被搬
@@ -89,7 +90,7 @@ def test_shape_mismatch_is_skipped_not_corrupted():
     state = _gpt2_style_state_dict()
     # 故意把 embedding 改成错误形状 (V 翻倍)
     state["wte.weight"] = torch.randn(2048, 128)
-    sgc, report = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, report = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     # 错配被记录, 未被搬运
     assert any("tok_emb" in s[0] for s in report.skipped_shape)
     # 模型结构完好, 因果性未被破坏
@@ -98,7 +99,7 @@ def test_shape_mismatch_is_skipped_not_corrupted():
 
 def test_missing_keys_do_not_crash():
     """源 state_dict 缺键时必须优雅降级 (不搬), 不抛异常。"""
-    sgc = SimplCoreModel(get_preset("debug"))
+    sgc = SimplCoreModel(_cfg.model())
     report = migrate_embeddings_and_ffn(sgc, {}, None)
     # 没有源, 全部走默认初始化, 但模型仍可前向
     idx = torch.randint(0, sgc.config.vocab_size, (1, 16))
@@ -110,7 +111,7 @@ def test_missing_keys_do_not_crash():
 def test_attention_keys_are_never_touched():
     """源的注意力权重不应被搬进 SimplCore（没有对应接收端，必须跳过）。"""
     state = _gpt2_style_state_dict()
-    sgc, report = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, report = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     # 没有任何 q_proj 被搬的记录
     assert not any("q_proj" in m for m in report.moved)
     # 报告里也不应出现暖启动（SimplCore 不做注意力暖启动）
@@ -122,15 +123,15 @@ def test_attention_keys_are_never_touched():
 # ---------------------------------------------------------------------------
 def test_migration_preserves_strict_causality():
     state = _gpt2_style_state_dict()
-    sgc, _ = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, _ = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     _assert_causal(sgc)
 
 
 def test_migration_preserves_streaming_state_invariant():
     """迁移不改变 O(1) 流式状态字节数 (结构未动)。"""
     state = _gpt2_style_state_dict()
-    sgc, _ = init_simplcore_from_hf(state, target_preset="debug")
-    fresh = SimplCoreModel(get_preset("debug"))
+    sgc, _ = init_simplcore_from_hf(state, cfg_override=_cfg.model())
+    fresh = SimplCoreModel(_cfg.model())
     assert sgc.stream_bytes(1) == fresh.stream_bytes(1), "stream state changed by migration"
 
 
@@ -139,7 +140,7 @@ def test_migration_preserves_streaming_state_invariant():
 # ---------------------------------------------------------------------------
 def test_hf_eval_bridge_generate_and_stream_bytes():
     state = _gpt2_style_state_dict()
-    sgc, _ = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, _ = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     bridge = sgc_to_hf_eval_bridge(sgc)
     idx = torch.randint(0, sgc.config.vocab_size, (1, 8))
     out = bridge.generate(idx, max_new_tokens=4, temperature=0.0, use_state=True)
@@ -150,7 +151,7 @@ def test_hf_eval_bridge_generate_and_stream_bytes():
 
 def test_eval_bridge_state_reflects_constant_state_bytes():
     state = _gpt2_style_state_dict()
-    sgc, _ = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, _ = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     st = sgc.init_stream(2)
     info = simplcore_stream_state_for_eval(sgc, st, batch=2)
     assert info["state_bytes"] == torch.tensor(st.num_bytes())
@@ -162,7 +163,7 @@ def test_eval_bridge_state_reflects_constant_state_bytes():
 # ---------------------------------------------------------------------------
 def test_report_is_auditable():
     state = _gpt2_style_state_dict()
-    sgc, report = init_simplcore_from_hf(state, target_preset="debug")
+    sgc, report = init_simplcore_from_hf(state, cfg_override=_cfg.model())
     s = report.summary()
     # 每类计数都能在 summary 里看到
     for label in ("moved", "skipped shape", "skipped unk", "warmstart"):
