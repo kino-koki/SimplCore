@@ -1,3 +1,17 @@
+## 2026-12-07 · 完全便宜下的内容寻址：6-seeds 正式判定（v22）
+
+新增 `research/cheap_content_addressing/`：REPORT_v22.md / DEPRECATED_v22.md /
+SEED_BIAS_AUDIT.md / verify_results.py + 23 份原始结果 JSON 与扫描日志。
+
+- 严格因果 MQAR（gap=96 > ring 窗口 64、随机 key→value、零前瞻、泄漏探针）
+- 最公平对照：ring baseline 自由 Wq/Wk；内容臂 tied-embedding 约束（自由参数 5,057 < 10,113）
+- **检索质量轴真正超越**：EM 0.854 vs 0.015；Δnll −2.5336，6-seeds CI[−2.6145,−2.4635] 上界 < 0，p=0
+- 泛化 EM 0.192（无先验）、泄漏 EM 0.029（≈chance）、崩塌 0/6
+- 状态恒 16,384 B、纯 CPU / 纯 NumPy、零 GPU / 零外部权重 / 零 ℳℐ 外挂
+- **通用 LM 质量轴未超越**（bpc 混 +0.658 / 纯 +0.750），如实登记为结构性权衡
+- 同步登记 v5→v22 累计作废口径与四次自我推翻；定向值不作结论
+- 合并云端 7 个 commit（0f64ba9 → 6f6d804），append-only，云端文件零改动
+
 ## 2026-12-07 — 后端完善：把「本地能判定的」全部跑实
 
 承接上一条（删除单卡专项 + CUDA/HIP 同源迁移）。上一版诚实边界写的是
