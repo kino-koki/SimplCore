@@ -126,3 +126,11 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 ## 8. 许可
 
 见 `LICENSE`。
+
+---
+
+## 附：完整架构手册与本地源码（2026-12-07 合并）
+
+`atlas/` 收录五版架构 PDF、生成源码、ICML 重构稿、本地全部源码与结论，
+以及《完整 SimplCore 架构口径说明》，说明 12-06 仓库收敛后架构本体仍然完整。
+全部为 append-only 增量，SHA-256 清单见 `atlas/MANIFEST.sha256`。
