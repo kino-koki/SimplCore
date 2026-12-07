@@ -1,3 +1,33 @@
+## 2026-12-07 — 误删资产恢复：三版本对照与原路径归位（append-only，零删除）
+
+承接上一轮 `atlas/`（本地手册与源码归位）。本轮回答「12-06 收敛到底误伤了
+什么」：实时下载 slim 前 `199e084` 与 slim 后 `82bca3c` 两棵完整树，
+与沙盒内两份本地快照做三层集合 + 逐文件 SHA-256 对照，把 **313 个真正有用**
+的资产加回**原路径**（3.9 MiB，占被删量约 12%）：
+
+- `paper/reports/` 28 —— `APPLICATION.md` / `docs/retrieval/*` 仍在引用的
+  `claim_registry.md`、`number_freeze.md`、`proof_audit.md` 等悬空出处；
+- `theory_work/` 24、G3 `artifacts/` 55 —— 可执行理论链与全部实测证据 JSON；
+- `repro/` 核心 117、`train/superposition_probe/` 8 —— 独立复现入口；
+- `configs/` 6 —— README/docs 里 20 / 19 次引用的 `tuan-1b` / `tuan-2b` 预设；
+- `simplcore/{moa,pipeline,swarm,runtime,sgc}` 37 —— `mm/run_tests.py` 指向的子包；
+- 根级验收脚本 17、精选 `docs/` 12、`paper/artifacts/` 纯文本 9。
+
+**未恢复**（有理由）：`.loop_frames/` 936、第三方迁移 92、`modelzoo/`、权重、
+图片/PDF/视频帧、旧 0.1-α/0.2-β 稿、`repro/runtime_r34/35/r40`（git 历史 +
+`atlas/` 已存本地源码）。`paper_audit.py` 也不恢复——slim 已修掉它的三处出口。
+
+`pytest.ini` 的 `testpaths` 只含 `core/tests` 与 `safety/tests`，恢复的
+`moa/pipeline/swarm` tests 不进 CI，不会重演 slim 修掉的 26 条红。
+主架构 `simplcore/core/`、8 项自检、两道纯度防线**一行未改**。
+
+对照报告 `docs/RESTORE_REPORT.md`；逐文件哈希 `atlas/RESTORE_HASH_COMPARE.tsv`；
+9 个内容有演进的本地较新副本在 `atlas/local_variants/`（不覆盖原路径）；
+历史路径脱敏见 `atlas/RESTORE_REDACTION_NOTE.md`。
+沙盒无 torch/pytest，8 项自检与全量 pytest 未在沙盒实跑，由云端 CI 承担。
+
+---
+
 ## 2026-12-07 — 完整架构手册与本地源码合并（append-only）
 
 新增 `atlas/`：五版架构 PDF、五版 PDF 全部生成源码、ICML 口径重构稿、

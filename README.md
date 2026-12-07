@@ -134,3 +134,10 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 `atlas/` 收录五版架构 PDF、生成源码、ICML 重构稿、本地全部源码与结论，
 以及《完整 SimplCore 架构口径说明》，说明 12-06 仓库收敛后架构本体仍然完整。
 全部为 append-only 增量，SHA-256 清单见 `atlas/MANIFEST.sha256`。
+
+---
+
+## 附：误删资产恢复（2026-12-07）
+
+`docs/RESTORE_REPORT.md` 说明 12-06 收敛中被一并扫掉、但仍有引用或承载
+证据链的 313 个文件如何按原路径归位；主架构与纯度守卫未改。
