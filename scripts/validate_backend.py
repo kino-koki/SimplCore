@@ -253,8 +253,10 @@ def integrity() -> None:
                "simplcore/csrc/srf_stream_device.cpp",
                "simplcore/core/backend/device_portability.py",
                "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh"]
+    # 型号字面量拆分构造：避免校验器自身的检测用模式串造成自指假阳性
+    _models = ("4090" + "D", "RTX" + "4090", "MI" + "250", "AMD" + "680M")
     bad = [f for f in touched
-           if re.search(r"4090D|RTX4090|MI250|AMD680M", (ROOT / f).read_text(encoding="utf-8"))]
+           if any(k in (ROOT / f).read_text(encoding="utf-8") for k in _models)]
     check("V6 改造层零具体卡型号硬编码", not bad, str(bad[:3]))
     # 全仓真 token / 绝对路径
     pat = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
