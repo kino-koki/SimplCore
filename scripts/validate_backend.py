@@ -230,6 +230,26 @@ def portability_test() -> None:
 
 
 # --------------------------------------------------------------------------- V6
+def ops_suite(so: Path) -> None:
+    """V8：调用全算子套件，把 24 项展开成主报告的 check。"""
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/validate_backend_ops.py"), "--so", str(so)],
+        capture_output=True, text=True)
+    last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
+    check("V8 全算子套件进程退出 0", r.returncode == 0, last)
+    try:
+        rep = json.loads((ROOT / "docs/BACKEND_OPS_VALIDATION.json").read_text(encoding="utf-8"))
+    except Exception as e:
+        check("V8 报告可读", False, str(e))
+        return
+    for it in rep["items"]:
+        note = (" | " + it["note"]) if it["note"] else ""
+        check("V8 " + it["name"], it["ok"],
+              f"dev={it['dev']:.3e} tol={it['tol']:.1e}{note}")
+    s = rep["summary"]
+    check("V8 全算子合计 24/24", s["all_pass"], f"{s['passed']}/{s['total']}")
+
+
 def integrity() -> None:
     import hashlib
     p = ROOT / "simplcore/core/backend/backend_contract.py"
@@ -284,6 +304,7 @@ def main() -> int:
     numeric_smoke(lib)
     device_runtime_test()
     portability_test()
+    ops_suite(so)
     integrity()
     n = len(RESULT["checks"]); k = sum(1 for c in RESULT["checks"] if c["ok"])
     RESULT["summary"] = {"total": n, "passed": k, "failed": n - k,

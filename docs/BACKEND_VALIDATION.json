@@ -111,6 +111,136 @@
       "detail": ""
     },
     {
+      "name": "V8 全算子套件进程退出 0",
+      "ok": true,
+      "detail": "== 合计 24/24 | 报告 docs/BACKEND_OPS_VALIDATION.json =="
+    },
+    {
+      "name": "V8 op emb_lookup",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06 | 真指针/int64 ids"
+    },
+    {
+      "name": "V8 op rmsnorm",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op gemm",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05 | 顺序 fp32 累加"
+    },
+    {
+      "name": "V8 op swiglu",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op residual_add",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06"
+    },
+    {
+      "name": "V8 op spectral_causal_conv",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | O(T²D) 直接时域因果卷积"
+    },
+    {
+      "name": "V8 op causal_depthwise_conv [with_buf]",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "V8 op causal_depthwise_conv [null_buf]",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "V8 op chunked_iir_scan [use_coef=0]",
+      "ok": true,
+      "detail": "dev=2.980e-08 tol=1.0e-05 | 含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "V8 op chunked_iir_scan [use_coef=1]",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05 | 含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "V8 op content_gate",
+      "ok": true,
+      "detail": "dev=5.960e-08 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op evidence_gate_parallel",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op evidence_gate_chunk",
+      "ok": true,
+      "detail": "dev=5.960e-08 tol=1.0e-05 | 带 energy_sum 初值 + length"
+    },
+    {
+      "name": "V8 op uncertainty_gate",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op ce_loss",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | max-shift logsumexp / -100 跳过"
+    },
+    {
+      "name": "V8 op adamw_frozen_mask",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | 冻结位 + bias-correction"
+    },
+    {
+      "name": "V8 H1 P0-chunked-carry 分块 vs 整段逐位",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | -ffp-contract=off 禁止 FMA 的直接体现"
+    },
+    {
+      "name": "V8 H2 因果性 [spectral] 改未来不影响过去",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00"
+    },
+    {
+      "name": "V8 H2 因果性 [depthwise] 改未来不影响过去",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00"
+    },
+    {
+      "name": "V8 H3 FFT↔IIR 双形式一致 (二阶冲激核)",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=4.0e-05 | 契约 C-dual-form 容差口径"
+    },
+    {
+      "name": "V8 H4 evidence parallel ≡ chunk 携带",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 H5 AdamW 冻结位逐位不动",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | 3 个冻结位"
+    },
+    {
+      "name": "V8 H6 ce_loss -100 忽略 == 有效子集 mean",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06"
+    },
+    {
+      "name": "V8 H7 参考后端零注意力算子符号",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | 扫描 9 个禁用名 / hits=[]"
+    },
+    {
+      "name": "V8 全算子合计 24/24",
+      "ok": true,
+      "detail": "24/24"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -131,10 +261,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-07T21:59:49",
+  "timestamp": "2026-12-08T18:42:52",
   "summary": {
-    "total": 26,
-    "passed": 26,
+    "total": 52,
+    "passed": 52,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

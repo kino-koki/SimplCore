@@ -126,3 +126,65 @@ wavefront=64 归约一致、`hy-smi` 设备枚举；`cuda` 追加 nvcc 与 warp=
 - `hipify` 不覆盖内联 PTX / NVIDIA 专有库扩展 / 部分 launch_bounds 语义；
   arch 参数、wavefront 分化、寄存器占用、RCCL 多卡扩展都在部署侧 [citation:10][citation:13]。
 - **不承诺性能等价**。本地全绿只证明数学契约与可移植结构自洽。
+
+
+---
+
+## 六、R43：全 14 个 ABI 算子 + 7 条契约硬项（2026-12-07）
+
+上一轮 V3 只冒烟了 5 个最简单的算子（emb/rmsnorm/gemm/swiglu/residual）。
+本轮新增 `scripts/validate_backend_ops.py`，**把 ABI_SPEC 的 14 个设备内核
+全部**走一遍真 ctypes 编组，与 numpy 数值规格逐项对照；`validate_backend.py`
+以 V8 组把它接入主链，一条命令即 50 项：
+
+```bash
+BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh   # 26 + 24 = 50 项
+python3 scripts/validate_backend_ops.py              # 单独跑全算子套件
+```
+
+### 与上一轮的差别
+
+| | R42 | R43 |
+|---|---|---|
+| ctypes 编组 | 隐式参数转换 | **14 个函数全部显式 `argtypes`/`restype`**（张量数 / double 数 / int64 数逐一对 C 声明） |
+| 覆盖算子 | 5 | **14（ABI_SPEC 全量）** |
+| 数值规格 | 5 个 numpy 表达式 | 14 个显式 fp32 顺序累加 oracle（不用 BLAS 并行求和） |
+| 契约硬项 | host 归约模拟 | 7 条，见下 |
+
+### 7 条硬项（此前只在目标机 / import torch 才能验）
+
+| | 项 | 实测 |
+|---|---|---|
+| H1 | `P0-chunked-carry`：IIR 整段 vs 分两段带状态，**输出与终态逐位一致** | `dev = 0.0` |
+| H2 | 因果性：`spectral` / `depthwise` 改未来输入不影响过去输出（各 1 项） | `dev = 0.0` / `0.0` |
+| H3 | **FFT↔IIR 双形式**：二阶递推冲激响应核 `K[τ]` 与时域谱卷积一致 | `dev = 1.19e-07`（契约容差 4e-5） |
+| H4 | `evidence_gate_parallel ≡ chunk` 分块携带 | `dev = 0.0` |
+| H5 | AdamW 冻结位 `p/m/v` 逐位不动 | `dev = 0.0`（3 位） |
+| H6 | `ce_loss` 的 `-100` 忽略 == 有效子集 mean | `dev = 0.0` |
+| H7 | 参考后端零注意力算子符号（扫 9 个禁用名） | `hits=[]` |
+
+H1 是上一轮修的 `-ffp-contract=off` 的**直接数值证据**：禁止 FMA 收缩后，
+分块与整段的浮点运算序列完全相同。H3 则把契约 `C-dual-form` 从"目标机
+跑 torch oracle 才知道"变成"纯 numpy + ctypes 本地可验"——构造
+`K[0]=c, K[1]=ac, K[τ]=aK[τ-1]+bK[τ-2]`，单振荡器 `use_coef=1` 的 IIR
+输出与 `spectral_causal_conv(u,K)` 在 1.19e-07 内一致。
+
+### 三处口径修正
+
+1. **`weight(D,1,K)` 是三维**：`causal_depthwise_conv` 的 C 实现读
+   `wsh[2]` 取 `K`，拍平成 `(D,1,K)`；首版 oracle 误用二维 `(D,K)`，
+   导致 `K` 越界读到垃圾、`new_buf_len=0`。改回三维后两臂 `dev=0.0`。
+2. **`energy_sum(b)` 是标量**：`evidence_gate_chunk` 的初值须按 `es0[b,0]`
+   取标量，写成 `es0[b]` 会把 `(1,)` 数组一路传播到最后赋值报错。
+3. **显式签名才叫契约**：上一轮靠 ctypes 默认转换虽能过，但 int64 标量
+   与 `int64_t*` 出参混用有静默风险；本轮逐函数钉死 `argtypes`。
+
+报告：`docs/BACKEND_OPS_VALIDATION.json`（24 项逐条带 dev/tol/note）。
+
+### 仍然不做（不因 50 项全绿而抹掉）
+
+- 验的是 **fp32 CPU 参考后端自身的数学正确性**，不是 nvcc / hipcc 编译产物，
+  也不是海光 DCU 上的执行结果。它的意义是让目标机 9 项
+  `conformance_runner` 的**对照对象可信**。
+- 设备二进制编译、DCU 实跑、wavefront 分化 / arch 优化 / RCCL 多卡扩展、
+  性能等价 —— 全部仍须目标机，清单见 `backend_acceptance_plan(kind)`。

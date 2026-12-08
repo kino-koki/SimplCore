@@ -1,3 +1,37 @@
+## 2026-12-07 — 后端全算子验收：14/14 ABI + 7 条契约硬项
+
+承接上一条（本地可判定项 26/26）。上一轮 V3 只冒烟了 5 个最简单算子，
+本轮把 **ABI_SPEC 的 14 个设备内核全部**走真 ctypes 编组，与 numpy
+数值规格逐项对照，并补上此前只能在目标机 / import torch 才能验的 7 条硬项。
+
+- 新增 `scripts/validate_backend_ops.py`（纯 numpy + ctypes，零 torch/GPU/DTK），
+  **24/24 PASS**，报告 `docs/BACKEND_OPS_VALIDATION.json`；接入
+  `validate_backend.py` 的 V8 组后，`BACKEND=cpu VERIFY=1 bash
+  scripts/build_backend.sh` 一条命令共 **50 项**。
+- **14 个函数全部显式 `argtypes`/`restype`**（张量数 / double 数 / int64 数
+  逐一对 C 声明），从隐式 ctypes 转换升级为契约级编组；14 个 numpy oracle
+  一律显式 fp32 顺序累加，不用 BLAS 并行求和。
+- **7 条硬项**：`P0-chunked-carry` 分块 vs 整段逐位 `dev=0.0`（上一轮
+  `-ffp-contract=off` 的直接数值证据）；`spectral`/`depthwise` 因果性
+  `dev=0.0`；**FFT↔IIR 双形式**用二阶冲激核 `K[τ]=aK[τ-1]+bK[τ-2]`
+  验到 `dev=1.19e-07`（契约容差 4e-5）；`evidence parallel ≡ chunk`
+  `dev=0.0`；AdamW 冻结位逐位不动；`ce_loss` `-100` 忽略；参考后端零
+  注意力算子符号。
+- 三处口径修正留档：`causal_depthwise_conv` 的 `weight(D,1,K)` 是三维
+  （首版 oracle 用二维导致 `K` 越界、`new_buf_len=0`）；
+  `energy_sum(b)` 须取标量；显式签名才叫契约。
+- `docs/BACKEND_PORTABILITY.md` 补第六节，逐条列出已跑实与仍须目标机的项。
+
+**16-op `sc_*` 契约逐位不变**，`purity.py`、`config.py`、`backend_bridge.py`
+一字未改；本轮纯增量、零删除。历史留档与其它研究提交（含
+`cheap_content_addressing/`）原样保留。
+
+⚠️ 验的是 **fp32 CPU 参考后端自身的数学正确性**，不是设备二进制、不是
+BW1000 DCU 实跑；意义是让目标机 9 项 `conformance_runner` 的对照对象可信。
+设备编译、DCU 执行、arch 优化、RCCL 多卡、性能等价仍须目标机，不承诺。
+
+---
+
 ## 2026-12-07 · 完全便宜下的内容寻址：6-seeds 正式判定（v22）
 
 新增 `research/cheap_content_addressing/`：REPORT_v22.md / DEPRECATED_v22.md /
