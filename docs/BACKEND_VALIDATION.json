@@ -481,6 +481,36 @@
       "detail": "改进器策略被数据替换并持久继承的 L3 雏形，不是 L4/L5，不是 RSI"
     },
     {
+      "name": "V14 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L3 雏形 + 跨进程持久；不声称递归自改进 =="
+    },
+    {
+      "name": "V14 合计 38/38",
+      "ok": true,
+      "detail": "38/38"
+    },
+    {
+      "name": "V14 非平凡 独立重放与模块自报表逐项一致（不读 counterf",
+      "ok": true,
+      "detail": "max_dev=0.00e+00"
+    },
+    {
+      "name": "V14 非平凡 跨进程恢复后决策与导出前一致（改进机制真被继承）",
+      "ok": true,
+      "detail": "chosen=c_good"
+    },
+    {
+      "name": "V14 非平凡 改进速度无持续上升：Δ 序列非正（饱和而非加速）",
+      "ok": true,
+      "detail": "deltas=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"
+    },
+    {
+      "name": "V14 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 基础设施 + L3 雏形（含跨进程持久）；L4/L5/严格 RSI 结构性不可达，不是未做"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -501,10 +531,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-08T21:29:26",
+  "timestamp": "2026-12-08T21:55:37",
   "summary": {
-    "total": 100,
-    "passed": 100,
+    "total": 106,
+    "passed": 106,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

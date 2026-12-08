@@ -285,3 +285,31 @@ L4/L5 在「无梯度回路 / 禁止代码自修改 / 无证明器 / 改进者�
 python3 scripts/validate_l3_improver.py   # 36/36
 BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh   # 主链（含 V13）
 ```
+
+
+---
+
+## 8 R47：独立审计与跨进程持久（不修改 L3 决策逻辑）
+
+远端 `1ee8331`（R46）已落地受控 L3 实验态与治理①修订，本轮**不改它一行**，
+只做两件事：
+
+1. **`simplcore/core/memory/l3_state.py`**：把「跨轮持久」从同进程内存收紧到
+   可序列化、可跨进程、可校验。导出只含标识与观测（policy 只存 `name`，
+   恢复按名从冻结 `POLICY_SPACE` 查回），canonical 校验和 + 逐条
+   `RoundRecord.checksum` 重算；新进程恢复后 `fingerprint()` 与导出时逐位
+   一致、决策与导出前一致。伪造 policy 名、伪造规则字段、篡改 checksum
+   全部抛 `StateTamper`。**不搬规则、不搬代码、不搬权重。**
+2. **`scripts/audit_r47_rsi_boundary.py`**：38/38 独立审计，不读模块自报
+   `counterfactual`。独立重放与模块 `table` max_dev=0；反事实
+   0.3000→0.9000（+0.6000）非平凡；回滚是真比较（非 `fp==fp`）；
+   ledger 只增存证不随 L3 回滚（口径收窄）；连续 8 轮增益
+   `deltas=[0.0]×7`、后 4 轮 `no_change=True` → **饱和而非加速**。
+
+三条口径收窄与终版判定表见 `docs/RSI_STOP_CONDITIONS.md` §9。
+主链 V14 聚合接入，`BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh`
+**106/106**（V11 53 / V12 32 / V13 36 / V14 38 + 后端 25/14 + 聚合项）。
+
+**仍是 L3 雏形，不是 RSI**：元改进器固定、POLICY_SPACE 有限、无权重/代码
+自改、无自主目标、无加速。全部为固定 seed 合成探针；跨进程恢复的是人
+预注册空间里的一个选择，不是新规则。

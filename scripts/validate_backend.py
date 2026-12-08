@@ -317,9 +317,9 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11/V12：L2 经验账本 + 候选 C 工作流，两套纯标准库验收。
+    """V11–V14：L2 账本 + 候选 C 工作流 + L3 受控态 + R47 独立审计。
 
-    不把 85 条逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
+    不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
     各自的 JSON 报告里，可独立复跑。
     """
@@ -336,6 +336,10 @@ def memory_suite() -> None:
          ["有趋势数据下 policy 确实改变（no_change=False）",
           "反事实对照有真实区分力（非 0≥0）",
           "连续两轮退化自动熔断回守界态"]),
+        ("V14", "audit_r47_rsi_boundary.py", "R47_RSI_AUDIT.json",
+         ["独立重放与模块自报表逐项一致（不读 counterfactual）",
+          "跨进程恢复后决策与导出前一致（改进机制真被继承）",
+          "改进速度无持续上升：Δ 序列非正（饱和而非加速）"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -386,7 +390,10 @@ def integrity() -> None:
                "scripts/validate_backend.py", "scripts/validate_backend_ops.py",
                "scripts/validate_backend_edges.py", "scripts/validate_l2_memory.py",
                "scripts/validate_workflow.py", "scripts/validate_l3_improver.py",
+               "scripts/audit_r47_rsi_boundary.py",
                "simplcore/core/memory/l2_ledger.py",
+               "simplcore/core/memory/l3_improver.py",
+               "simplcore/core/memory/l3_state.py",
                "simplcore/core/memory/workflow.py",
                "simplcore/core/memory/l3_improver.py"]
     # 型号字面量拆分构造：避免校验器自身的检测用模式串造成自指假阳性

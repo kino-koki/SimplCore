@@ -1,3 +1,51 @@
+## 2026-12-08 — R47：RSI 停止条件的独立审计与终版登记（主链 106/106）
+
+用户指令「一直做，直到真正的自进化 RSI」。**结论先行：没做到，而且在这套
+架构里做不到**——不是进度问题，是定义要件不成立。本轮不朝 RSI 再加任何
+模块，而是把「不可达」从文档断言升级为可跑的独立数据，并终止这条路径。
+
+先确认实时状态：远端 main 已是 **`1ee8331`（R46，非本会话推送）**，已落地
+`l3_improver.py` 受控 L3 实验态、`L3_RISK_AND_ROLLBACK_CONTRACT.md`、
+`RSI_STOP_CONDITIONS.md`、36/36 验收与治理①修订，主链 100/100。本轮基于
+最新 HEAD 工作，**未覆盖 R46 任何内容**，未触碰注意力文件，未改
+`l3_improver.py` / `l2_ledger.py` / `workflow.py` / `smm.py` 一行。
+
+**独立审计 `scripts/audit_r47_rsi_boundary.py` 38/38**（不读模块自报结论）：
+- 独立重放 6 policy × 4 轮历史，与模块 `table` **max_dev=0.00e+00**；
+  反事实 0.3000→0.9000（+0.6000），两臂选不同配置，手工聚合（不调用
+  `_aggregate`/`choose_with_policy`）复核 P0→`c_overfit`、P1→`c_good`
+  → R46 的「改进器策略被数据替换」成立，不是 0≥0 假胜；
+- POLICY_SPACE 冻结：重算 checksum 的伪造 policy 名仍被拒、伪造规则字段
+  被拒、源码零 `eval`/`exec`/`setattr`；
+- 回滚是真比较（非 `fp==fp`）；`ledger` 只增存证不随 L3 回滚，
+  口径收窄做成断言；熔断首轮不触发、连续两轮触发、恒好数据永不触发；
+  train/held-out 同源与非 meta 标识注入均被拒。
+
+**跨进程持久桥接 `simplcore/core/memory/l3_state.py`**（R46 原为同进程内存
+对象，进程重启即丢失）：导出只含标识与观测，policy **只存 name**、恢复按名
+从冻结 `POLICY_SPACE` 查回；canonical 校验和 + 逐条 `RoundRecord.checksum`
+重算；**新进程** `import_state` 后 `fingerprint()` 与导出时逐位一致、决策
+与导出前一致、历史完整。伪造 policy 名（含重算 checksum）、伪造规则字段、
+篡改 checksum 全部抛 `StateTamper`。不搬规则/代码/权重。
+
+**「无加速证据」从文献推断升级为实测**：连续 8 轮 `meta_update`，
+`gains=[0.6]×8`、`deltas=[0.0]×7`、后 4 轮全部 `no_change=True`
+→ POLICY_SPACE 仅 6 个预注册 policy，选中最优即**饱和**，不是递归加速。
+
+**终版判定**（`docs/RSI_STOP_CONDITIONS.md` §9，原文 87 行一字未改）：
+L2 已验、L3 雏形（含跨进程持久）已验；**L3 完整 / L4 / L5 / 严格 RSI
+四项结构性不可达**（无梯度回路、禁代码自修改、无证明器、改进者不强于
+任务模型、Δ 实测为平、HarnessDev/S³Gym 反面证据）。新增 S7/S8 停止条件，
+S1–S6 逐字不变。「一直做」剩下的正确形态是 G1–G7 实证债
+（10M token 等算力、MQAR 紧性、1B logits 逐位 oracle、触发精度、
+DCU 设备二进制、第三方复现），**做完仍不是 RSI**。
+
+主链 V14 聚合接入 → **106/106**（V11 53 / V12 32 / V13 36 / V14 38
++ 后端 25/14 + 聚合项）。对外表述固定为「L2 基础设施 + L3 雏形，
+不声称递归自改进」。
+
+---
+
 ## 2026-12-08 — R46：受控 L3 实验态（改进器被数据改进）+ RSI 停止条件登记
 
 用户指令「继续，直到真正的 RSI 级别自进化」，并同时选择「守界做到 L3 门口」
