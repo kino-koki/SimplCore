@@ -1,0 +1,265 @@
+{
+  "items": [
+    {
+      "group": "S",
+      "name": "默认 l3_enabled=False 且 policy=DEFAULT",
+      "ok": true,
+      "value": "False / P0_default",
+      "note": ""
+    },
+    {
+      "group": "S",
+      "name": "守界态调用 meta_update 抛 L3Disabled",
+      "ok": true,
+      "value": "L3Disabled",
+      "note": ""
+    },
+    {
+      "group": "S",
+      "name": "守界态与 L3+DEFAULT 的 chosen/detail 逐位一致",
+      "ok": true,
+      "value": "chosen=c_overfit",
+      "note": ""
+    },
+    {
+      "group": "S",
+      "name": "守界态与 L3+DEFAULT 的 RoundRecord.checksum 逐位一致",
+      "ok": true,
+      "value": "c7cb5b536634",
+      "note": ""
+    },
+    {
+      "group": "S",
+      "name": "守界态不触发 auto_meta",
+      "ok": true,
+      "value": "auto_meta=False",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "三组标识默认两两互斥",
+      "ok": true,
+      "value": "无异常",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "meta 与 held-out 同源 → IsolationViolation",
+      "ok": true,
+      "value": "R2 结构防线",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "meta 分布集为空 → IsolationViolation",
+      "ok": true,
+      "value": "禁止用 train 分数自评",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "候选 future 含非 meta 标识（train 分数注入）→ 拒绝",
+      "ok": true,
+      "value": "对抗注入被挡",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "enable_l3 必须带 reason/operator",
+      "ok": true,
+      "value": "禁止匿名开启",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "meta_update 只从 future_by_dist 取分（不含 scores）",
+      "ok": true,
+      "value": "train 分数不进 meta 评价",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "有趋势数据下 policy 确实改变（no_change=False）",
+      "ok": true,
+      "value": "P0_default → P1_last3",
+      "note": "防恒等假胜"
+    },
+    {
+      "group": "L3",
+      "name": "policy 变更产出机器可读 diff（changed 非空）",
+      "ok": true,
+      "value": "['agg', 'name']",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "diff.from/to 与实际前后 policy 一致",
+      "ok": true,
+      "value": "P0_default → P1_last3",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "反事实对照有真实区分力（非 0≥0）",
+      "ok": true,
+      "value": "default=0.3150 updated=0.9050 差=0.5900",
+      "note": "用 choose_with_policy 独立重放，不读 counterfactual 字段"
+    },
+    {
+      "group": "L3",
+      "name": "连续 3 个未见分布逐项不劣于 default",
+      "ok": true,
+      "value": "{'d_unseen_1': 0.905, 'd_unseen_2': 0.915, 'd_unseen_3': 0.895}",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "两臂确实选出不同配置（不是同一答案换名字）",
+      "ok": true,
+      "value": "['c_overfit', 'c_overfit', 'c_overfit'] vs ['c_good', 'c_good', 'c_good']",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "policy 跨轮持久继承（下一轮仍用新 policy）",
+      "ok": true,
+      "value": "policy=P1_last3",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "被改进的选择规则确实改变了后续决策",
+      "ok": true,
+      "value": "c_overfit → c_good",
+      "note": "RSI 定义第三项的 L3 版证据"
+    },
+    {
+      "group": "L3",
+      "name": "平稳数据下返回 no_change=True（防凑数改进）",
+      "ok": true,
+      "value": "chosen=P0_default",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "前两轮不触发、第 3 轮自动触发 meta_update",
+      "ok": true,
+      "value": "[False, False, True]",
+      "note": ""
+    },
+    {
+      "group": "L3",
+      "name": "自动触发后 policy 确实被替换",
+      "ok": true,
+      "value": "policy=P1_last3",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "import 行零 torch / 零 LLM 客户端 / 零注意力",
+      "ok": true,
+      "value": "7 条 import",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "结构禁止 eval/exec/setattr/自改写（不是 L4）",
+      "ok": true,
+      "value": "无代码自修改能力",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "POLICY_SPACE 冻结：meta_update 不构造新 policy（不是 L4）",
+      "ok": true,
+      "value": "只能从人预注册空间里选",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "元改进器固定，不改进它自己（不是 L5）",
+      "ok": true,
+      "value": "无二阶 meta 状态",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "首轮退化只告警不熔断",
+      "ok": true,
+      "value": "strikes=1",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "连续两轮退化自动熔断回守界态",
+      "ok": true,
+      "value": "l3_enabled=False policy=P0_default",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "熔断事件留审计",
+      "ok": true,
+      "value": "1 条",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "disable_l3 一键回守界态",
+      "ok": true,
+      "value": "ok",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "回滚后指纹 == 目标快照（真比较）",
+      "ok": true,
+      "value": "fp=b05b7f88e631…",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "回滚 diff 的 from/to/changed 语义正确",
+      "ok": true,
+      "value": "P4_loose → P1_last3 changed=4",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "回滚恢复 l3_enabled 与 policy",
+      "ok": true,
+      "value": "True/P1_last3",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "逐行扫描：所有 RSI 宣称均是否定语境，无肯定式宣称",
+      "ok": true,
+      "value": "1 行宣称 / 1 行路径引用 / 0 行例外",
+      "note": "比『含某个短语』更严格，且正确处理否定句"
+    },
+    {
+      "group": "G",
+      "name": "停止条件登记与风险契约均已落盘",
+      "ok": true,
+      "value": "两份文档",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "未触碰注意力相关文件（用户自行处理）",
+      "ok": true,
+      "value": "仅新增独立模块",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-08T21:36:26",
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "固定 seed 合成探针环境；policy 更优是相对合成分布的定义，不是真实任务收益",
+    "verdict": "改进器策略被数据替换并持久继承的 L3 雏形，不是 L4/L5，不是 RSI"
+  }
+}

@@ -3,7 +3,7 @@
 #
 # 用法:
 #   BACKEND=cpu bash scripts/build_backend.sh                 # 真编译 CPU 参考后端
-#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 94 项本地验收（含全 14 算子 / 边界 / 编译分派 / L2 记忆）
+#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 100 项本地验收（含全 14 算子 / 边界 / 编译分派 / L2 记忆）
 #   BACKEND=cuda|hip bash scripts/build_backend.sh            # 打印目标机可执行命令
 #   bash scripts/build_backend.sh --verify                    # 只跑本地验收
 #

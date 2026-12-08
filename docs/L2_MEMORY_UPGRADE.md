@@ -97,6 +97,14 @@ scripts/build_backend.sh` 现为 **94/94**（V11/V12 聚合接入）。
 三层回滚：配置级（τ / 策略 `rollback()`）、数据级（冷存版本 `_versions`）、
 系统级（关闭通道即退化为无记忆主干，I0 保证逐位一致）。
 
+> **R46 治理①修订**：上述 G1–G5 在 L2 默认态下**逐字不变**。用户显式授权
+> 越界后新增的受控 L3 例外只作用于 `l3_improver.py` 的**改进器策略对象**
+> （冻结 `POLICY_SPACE` 内被数据替换 + 跨轮持久继承），带物理隔离、3 个未见
+> 分布门禁、自动熔断与原子回滚；**不改探针集、门控代码、主干更新律、模型
+> 权重**，也不改本模块。完整条款见 `docs/L3_RISK_AND_ROLLBACK_CONTRACT.md`，
+> L4/L5 停止条件见 `docs/RSI_STOP_CONDITIONS.md`。默认 `l3_enabled=False`，
+> 守界态与本模块行为逐位一致（V13 验收项 S 组）。
+
 ## 3 为什么它仍不是 RSI（必读）
 
 按 Yampolskiy 与 2026 路线图，RSI 要求「经验转化为对自身的持久改变，
@@ -218,4 +226,62 @@ python3 -m py_compile simplcore/core/memory/l2_ledger.py
 python3 scripts/validate_l2_memory.py     # 53/53
 python3 scripts/validate_workflow.py      # 32/32
 BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh   # 94/94（V11/V12 聚合）
+```
+
+
+---
+
+## 8 R46：从 L2 到 L3 雏形（受控实验态）
+
+用户要求「继续，直到真正的 RSI 级别自进化」，并同时选择「守界做到 L3 门口」
+与「授权越界做 L3 原型」。两者由**默认守界 + 显式 opt-in 受控实验态**兼容，
+而不是推翻治理规则。**先落盘风险与回滚契约，再写码**（契约文件时间戳早于模块）。
+
+### 达到的位置
+
+`simplcore/core/memory/l3_improver.py`：`ImproverPolicy`（如何聚合分数、退让
+容忍度、晋升门槛、同分决胜）这个**选择规则本身**被历史轮次在 3 个未见分布
+上的外部可验证表现替换，并跨轮持久继承。`scripts/validate_l3_improver.py`
+**36/36**，关键非平凡证据：
+
+- 反事实独立重放（不读模块自报字段）：固定 default policy **0.3150** vs
+  更新后 policy **0.9050**，差 **+0.5900**，且 3 个未见分布逐项不劣；
+- 两臂**确实选出不同配置**（`c_overfit` ×3 vs `c_good` ×3），不是同一答案换名字；
+- policy 跨轮持久继承，下一轮决策从 `c_overfit → c_good`；
+- 平稳数据下返回 `no_change=True`（防止「永远改点什么」的凑数改进）；
+- 在线周期性：第 3 轮自动触发 `meta_update` 并替换 policy。
+
+### 守界没有被削弱
+
+- 默认 `l3_enabled=False`，`RoundRecord.checksum` 与守界态逐位一致；
+- train / held-out / meta 三组标识物理隔离，同源注入、train 分数注入均被拒；
+- 连续两轮 held-out 退化自动熔断回 `DEFAULT_POLICY` + 关闭 L3；
+- policy 只能从**冻结**的 `POLICY_SPACE` 选，元改进器固定不改进自己；
+- 每次变更机器可读 diff + 原子回滚（指纹回到目标快照，真比较）。
+
+### 诚实边界（不因 36/36 全绿而抹掉）
+
+全部验收都在**固定 seed 的合成探针环境**里：「policy 更优」是相对合成分布
+的定义，**不是真实任务收益**；主干仍由纯函数 digest 表示，LM logits 逐位
+一致仍须目标机 torch oracle；未做真实多步任务、语义级归纳、任何性能测量。
+反事实数值 0.3150→0.9050 是合成环境里的差值，不是模型质量提升。
+
+### 仍然不是 RSI
+
+L4/L5 在「无梯度回路 / 禁止代码自修改 / 无证明器 / 改进者不更强 / 2026 反面
+证据」五条下**结构不可达**，已登记 S1–S6 停止条件。本仓达到的是 **L3 雏形**：
+改进器策略被替换了一次并影响后续决策，但元改进器固定、无权重/代码自改、
+无自主目标形成、无改进速度加速证据。
+
+对外表述固定为：
+
+> SimplCore 提供可证伪、可回放、可回滚的 L2 经验持久化与门控自适应，
+> 并在受控实验态下验证了改进器策略被数据替换的 L3 雏形。当前不声称
+> 递归自改进；L4/L5 在本架构与治理约束下不可达，已登记停止条件。
+
+### 复跑
+
+```bash
+python3 scripts/validate_l3_improver.py   # 36/36
+BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh   # 主链（含 V13）
 ```

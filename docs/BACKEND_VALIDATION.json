@@ -451,6 +451,36 @@
       "detail": "L2 多步经验归纳（候选 C），不是 RSI，不是自发自进化"
     },
     {
+      "name": "V13 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L3 雏形；不宣称递归自改进 =="
+    },
+    {
+      "name": "V13 合计 36/36",
+      "ok": true,
+      "detail": "36/36"
+    },
+    {
+      "name": "V13 非平凡 有趋势数据下 policy 确实改变（no_chan",
+      "ok": true,
+      "detail": "P0_default → P1_last3"
+    },
+    {
+      "name": "V13 非平凡 反事实对照有真实区分力（非 0≥0）",
+      "ok": true,
+      "detail": "default=0.3150 updated=0.9050 差=0.5900"
+    },
+    {
+      "name": "V13 非平凡 连续两轮退化自动熔断回守界态",
+      "ok": true,
+      "detail": "l3_enabled=False policy=P0_default"
+    },
+    {
+      "name": "V13 判定不宣称 RSI",
+      "ok": true,
+      "detail": "改进器策略被数据替换并持久继承的 L3 雏形，不是 L4/L5，不是 RSI"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -471,10 +501,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-08T21:01:00",
+  "timestamp": "2026-12-08T21:29:26",
   "summary": {
-    "total": 94,
-    "passed": 94,
+    "total": 100,
+    "passed": 100,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

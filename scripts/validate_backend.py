@@ -332,6 +332,10 @@ def memory_suite() -> None:
          ["三臂步数非平凡：无wf=单步=6、wf<6",
           "三臂成功率必须全为 1.0（禁止 0 分假胜）",
           "退化对照：值混进骨架后对抗分布显著失败"]),
+        ("V13", "validate_l3_improver.py", "L3_VALIDATION.json",
+         ["有趋势数据下 policy 确实改变（no_change=False）",
+          "反事实对照有真实区分力（非 0≥0）",
+          "连续两轮退化自动熔断回守界态"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -381,8 +385,10 @@ def integrity() -> None:
                "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh",
                "scripts/validate_backend.py", "scripts/validate_backend_ops.py",
                "scripts/validate_backend_edges.py", "scripts/validate_l2_memory.py",
-               "scripts/validate_workflow.py", "simplcore/core/memory/l2_ledger.py",
-               "simplcore/core/memory/workflow.py"]
+               "scripts/validate_workflow.py", "scripts/validate_l3_improver.py",
+               "simplcore/core/memory/l2_ledger.py",
+               "simplcore/core/memory/workflow.py",
+               "simplcore/core/memory/l3_improver.py"]
     # 型号字面量拆分构造：避免校验器自身的检测用模式串造成自指假阳性
     _models = ("4090" + "D", "RTX" + "4090", "MI" + "250", "AMD" + "680M")
     bad = [f for f in touched

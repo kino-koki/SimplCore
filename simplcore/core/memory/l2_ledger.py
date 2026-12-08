@@ -32,7 +32,12 @@ G2 重要性只来自外部可验证量（校验和、契约断言、重放成�
    主干输出熵或任何自评分当重要性；
 G3 每次变更产出机器可读 diff + 变更前后探针全集对比，无法产出即拒绝；
 G4 连续两轮 held-out 退化自动回滚并告警；
-G5 对外文档禁止用「自进化 / 自我改进 / RSI」描述本模块。
+G5 对外文档禁止用「自进化 / 自我改进 / RSI」肯定式描述本模块
+   （否定/限定语境如「不是 RSI」允许）。
+
+R46 注：治理①的受控 L3 例外只作用于 ``l3_improver.py`` 的改进器策略对象，
+**不改变本模块任何规则**；本模块仍是 L2 守界态的默认实现。详见
+``docs/L3_RISK_AND_ROLLBACK_CONTRACT.md``。
 
 用法（两种加载方式，按环境选）
 ------------------------------
@@ -134,7 +139,7 @@ class Experience:
 
     key: str
     value: str
-    kind: str = "fact"                     # fact / lesson / workflow
+    kind: str = "fact"                     # fact / lesson / workflow / policy
     provenance: Dict[str, Any] = field(default_factory=dict)
     verified: bool = False                 # 外部判据：校验和 / 契约断言 / 重放成功
     checksum: str = ""
@@ -282,8 +287,8 @@ class L2Ledger:
             return False
         if pol == "success_plus_lesson" and not (success or kind == "lesson"):
             return False
-        if kind not in ("fact", "lesson", "workflow"):
-            raise ValueError("kind 必须是 fact / lesson / workflow")
+        if kind not in ("fact", "lesson", "workflow", "policy"):
+            raise ValueError("kind 必须是 fact / lesson / workflow / policy")
 
         prov = dict(provenance or {})
         checksum = external_checksum or _sha({"key": key, "value": value, "prov": prov})
