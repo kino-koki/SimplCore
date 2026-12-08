@@ -391,6 +391,66 @@
       "detail": "14/14"
     },
     {
+      "name": "V11 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L2 经验持久化与门控自适应；不宣称递归自改进 =="
+    },
+    {
+      "name": "V11 合计 53/53",
+      "ok": true,
+      "detail": "53/53"
+    },
+    {
+      "name": "V11 非平凡 同故障复现率下降 ≥ 50%",
+      "ok": true,
+      "detail": "100.00% → 0.00%"
+    },
+    {
+      "name": "V11 非平凡 网格标定非平凡：低 tau 误触发显著高于高 tau",
+      "ok": true,
+      "detail": "τ0.5=100.00% vs τ0.8=0.00%"
+    },
+    {
+      "name": "V11 非平凡 存在赢家时选优确实应用（非平凡路径）",
+      "ok": true,
+      "detail": "chosen=c_roomy applied=True"
+    },
+    {
+      "name": "V11 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 记忆基础设施，不是 RSI，不是自发自进化"
+    },
+    {
+      "name": "V12 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L2 多步经验归纳；不宣称递归自改进 =="
+    },
+    {
+      "name": "V12 合计 32/32",
+      "ok": true,
+      "detail": "32/32"
+    },
+    {
+      "name": "V12 非平凡 三臂步数非平凡：无wf=单步=6、wf<6",
+      "ok": true,
+      "detail": "none=6.0 single=6.0 wf=1.0"
+    },
+    {
+      "name": "V12 非平凡 三臂成功率必须全为 1.0（禁止 0 分假胜）",
+      "ok": true,
+      "detail": "none=1.000 single=1.000 wf=1.000"
+    },
+    {
+      "name": "V12 非平凡 退化对照：值混进骨架后对抗分布显著失败",
+      "ok": true,
+      "detail": "正常=1.000 退化=0.000 差=1.000"
+    },
+    {
+      "name": "V12 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 多步经验归纳（候选 C），不是 RSI，不是自发自进化"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -411,10 +471,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-08T19:04:31",
+  "timestamp": "2026-12-08T21:01:00",
   "summary": {
-    "total": 82,
-    "passed": 82,
+    "total": 94,
+    "passed": 94,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

@@ -1,0 +1,242 @@
+{
+  "items": [
+    {
+      "group": "C1",
+      "name": "全局值冷存：所有 field key 外部确证可取",
+      "ok": true,
+      "value": "7200 条",
+      "note": "门控与取值分离（fetch 精确 key）"
+    },
+    {
+      "group": "C0",
+      "name": "3 族 × 200 条成功轨迹全部入归纳",
+      "ok": true,
+      "value": "600 条",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "产出 3 条族内 + 1 条共享 workflow",
+      "ok": true,
+      "value": "4 条",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "support 为真实统计值且 ≥ min_support",
+      "ok": true,
+      "value": "[('family', 200), ('family', 200), ('family', 200), ('shared', 600)]",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "族内骨架 = 预注册 6 步、共享骨架 = 3 步前缀",
+      "ok": true,
+      "value": "('open', 'auth', 'validate')",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "同输入两次归纳逐位一致（确定性）",
+      "ok": true,
+      "value": "规则固定，无随机性",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "workflow 骨架零具体值泄漏",
+      "ok": true,
+      "value": "值一律走 key→value 冷存",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "无成功轨迹时拒绝凭空造工作流",
+      "ok": true,
+      "value": "G1 前置",
+      "note": ""
+    },
+    {
+      "group": "C0",
+      "name": "提高 min_support 后结果确实变化（非硬编码）",
+      "ok": true,
+      "value": "min_support=3 -> 4 条, 500 -> 1 条",
+      "note": ""
+    },
+    {
+      "group": "C1",
+      "name": "三臂各 100 个 held-out 任务全部跑通",
+      "ok": true,
+      "value": "100 × 3 臂",
+      "note": ""
+    },
+    {
+      "group": "C1",
+      "name": "三臂步数非平凡：无wf=单步=6、wf<6",
+      "ok": true,
+      "value": "none=6.0 single=6.0 wf=1.0",
+      "note": "防止『三臂其实一样』的假胜"
+    },
+    {
+      "group": "C1",
+      "name": "workflow 臂平均步数下降 ≥20%",
+      "ok": true,
+      "value": "83.3%（6 → 1）",
+      "note": "合成环境规则定义，非真实收益"
+    },
+    {
+      "group": "C1",
+      "name": "三臂成功率必须全为 1.0（禁止 0 分假胜）",
+      "ok": true,
+      "value": "none=1.000 single=1.000 wf=1.000",
+      "note": "首版误用模糊门控取值 → 全 0 分却判『不低于』通过"
+    },
+    {
+      "group": "C1",
+      "name": "workflow 臂成功率不低于单步经验臂",
+      "ok": true,
+      "value": "wf=1.000 single=1.000",
+      "note": ""
+    },
+    {
+      "group": "C1",
+      "name": "workflow 臂全部命中门控且为族内 scope",
+      "ok": true,
+      "value": "100/100",
+      "note": ""
+    },
+    {
+      "group": "C2",
+      "name": "对抗分布（值全换）成功率不降",
+      "ok": true,
+      "value": "held=1.000 adv=1.000",
+      "note": ""
+    },
+    {
+      "group": "C2",
+      "name": "对抗分布步数压缩不变",
+      "ok": true,
+      "value": "1.0 → 1.0",
+      "note": "证明工作流只依赖骨架"
+    },
+    {
+      "group": "C2",
+      "name": "退化对照：值混进骨架后对抗分布显著失败",
+      "ok": true,
+      "value": "正常=1.000 退化=0.000 差=1.000",
+      "note": "证明『值走冷存』不是空话"
+    },
+    {
+      "group": "C2",
+      "name": "install 直接拒绝含值骨架的 workflow",
+      "ok": true,
+      "value": "G2 结构防线",
+      "note": ""
+    },
+    {
+      "group": "C2",
+      "name": "换分布后 workflow 仍优于单步经验（排序不翻转）",
+      "ok": true,
+      "value": "1.0 < 6",
+      "note": ""
+    },
+    {
+      "group": "C3",
+      "name": "form 用族内 workflow，另两族回退共享前缀",
+      "ok": true,
+      "value": "{'form': ['family'], 'checkout': ['shared'], 'search': ['shared']}",
+      "note": ""
+    },
+    {
+      "group": "C3",
+      "name": "跨任务族迁移成功率下降 ≤5 个百分点",
+      "ok": true,
+      "value": "form=1.000 checkout=1.000 search=1.000 drop=0.000",
+      "note": ""
+    },
+    {
+      "group": "C3",
+      "name": "跨族步数降幅如实收窄（不隐瞒）",
+      "ok": true,
+      "value": "form=1.0 checkout=4.0 基线=6.0",
+      "note": "降幅收窄是真实代价，文档已登记"
+    },
+    {
+      "group": "G",
+      "name": "import 行零 torch / 零 LLM 客户端 / 零注意力",
+      "ok": true,
+      "value": "9 条 import",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "结构禁止 eval/exec/自改写归纳规则",
+      "ok": true,
+      "value": "归纳器固定",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "门控采用唯一候选契约（歧义即弃答）",
+      "ok": true,
+      "value": "与弃答一致",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "同族多骨架时门控 ABSTAIN（不任意挑一条）",
+      "ok": true,
+      "value": "ambiguous",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "每次 install 的 diff 语义正确（R45 修复回归）",
+      "ok": true,
+      "value": "['checkout', 'form', 'search']",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "回滚后指纹逐位一致且 diff 报 removed",
+      "ok": true,
+      "value": "removed=['wf:family:extra']",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "回滚后内存索引与冷存一致",
+      "ok": true,
+      "value": "4 条",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "模块不宣称已实现自进化 / RSI",
+      "ok": true,
+      "value": "诚实边界",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "未触碰注意力相关文件（用户自行处理）",
+      "ok": true,
+      "value": "仅新增独立模块",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-08T21:02:27",
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "合成 3 族 × 6 步任务环境；步数压缩由环境规则定义，不是真实任务收益",
+    "verdict": "L2 多步经验归纳（候选 C），不是 RSI，不是自发自进化",
+    "arms": {
+      "none_steps": 6.0,
+      "workflow_steps": 1.0,
+      "step_reduction": 0.8333333333333334
+    }
+  }
+}

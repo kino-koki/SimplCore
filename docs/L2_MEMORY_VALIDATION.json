@@ -293,12 +293,89 @@
       "ok": true,
       "value": "仅新增独立模块",
       "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：三次写入各报 added=[单条]、removed=[]",
+      "ok": true,
+      "value": "[(['a'], []), (['b'], []), (['c'], [])]",
+      "note": "修复前把新增误报成删除（反查未入档指纹得空集）"
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：覆盖写报 changed=['b']",
+      "ok": true,
+      "value": "([], [], ['b'])",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：回滚报 removed=['d']",
+      "ok": true,
+      "value": "['d']",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "回滚后指纹回到变更前（真比较，非自比较）",
+      "ok": true,
+      "value": "fp=31a588873f08…",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "同分候选按 key 字典序确定性选择",
+      "ok": true,
+      "value": "matched_key=aaa",
+      "note": "修复前取 hits[0]，随插入序漂移"
+    },
+    {
+      "group": "R45",
+      "name": "高度相似值 token 的模糊门控确实 ABSTAIN",
+      "ok": true,
+      "value": "Jaccard≈0.667，tau=0.6；门控与取值是两件事",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "fetch 精确 key 不受多义弃答影响",
+      "ok": true,
+      "value": "V0/V1",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "fetch 拒绝未外部确证条目（G2）",
+      "ok": true,
+      "value": "ABSTAIN",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 一次灌 500 条且全部可取",
+      "ok": true,
+      "value": "500 条",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 产出一条覆盖全部新增的机器可读 diff",
+      "ok": true,
+      "value": "added=500",
+      "note": "G3 不降可审计性"
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 只产生一条审计记录（非 O(n²) 逐条）",
+      "ok": true,
+      "value": "1 条",
+      "note": ""
     }
   ],
-  "timestamp": "2026-12-08T19:30:00",
+  "timestamp": "2026-12-08T21:01:47",
   "summary": {
-    "total": 42,
-    "passed": 42,
+    "total": 53,
+    "passed": 53,
     "failed": 0,
     "all_pass": true,
     "scope": "系统层旁路确定性语义；LM 主干 logits 逐位一致 / 真实任务收益 / 设备行为不在范围",

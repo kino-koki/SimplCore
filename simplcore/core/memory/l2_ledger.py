@@ -15,6 +15,12 @@
 * 本模块**永不**修改自身更新律、探针集或门控代码；任何"选优"只能在
   人工预注册的候选集内进行（见 :meth:`L2Ledger.select_candidate`）。
 
+R45 修复记录（2026-12-08）：``diff()`` 曾靠「按指纹反查 _versions」还原行
+数据，而 ``observe()`` 的前后指纹都尚未入档，反查得到空集 → 把新增误报成
+删除；R44 的 G3 验收只检查 diff 有 5 个字段、未检查内容，构成语义假胜。
+现改由调用方传真实行快照。``recall()`` 亦补上「最高分 + 字典序」确定性
+选择，避免同分候选的 matched_key 随插入序漂移。
+
 它对应 2023–2026 记忆类工作中**不改权重、可确定性验收**的那一层：
 MemGPT 式主存/辅存分页、AWM 式工作流门控注入、Reflexion/ExpeL 式经验缓冲、
 回放+重要性保护抗遗忘。它提升的是 L2 记忆质量，不是 RSI。
@@ -175,18 +181,36 @@ class L2Ledger:
     # ------------------------------------------------------------------
     # 指纹 / 版本 / 回滚（G3、G4）
     # ------------------------------------------------------------------
-    def fingerprint(self) -> str:
-        """冷存 + 配置的逐位指纹；回滚后必须与此前完全一致。"""
-        rows = sorted(
+    def _rows(self) -> List[Tuple]:
+        """当前冷存的结构化行快照（tuple，按 key 排序）。
+
+        与 ``_parse_fingerprint`` 输出同格式，专供 ``diff`` 使用。**不要**
+        用指纹反查来做 diff：``observe()`` 里的 ``before``/``after`` 指纹
+        都还没写进 ``_versions``，反查会得到空集，把「新增」误报成「删除」
+        （R45 实证修复前的真实行为）。
+        """
+        return sorted(
             (e.key, e.value, e.kind, e.checksum, e.verified, e.hit_count, e.created_step)
             for e in self._store.values()
         )
+
+    def fingerprint(self) -> str:
+        """冷存 + 配置的逐位指纹；回滚后必须与此前完全一致。"""
+        rows = self._rows()
         return _sha({"rows": rows, "config": asdict(self.config)})
 
-    def diff(self, before: str, after: str) -> Dict[str, Any]:
-        """机器可读变更报告：added / removed / changed + 指纹。"""
-        b = {r[0]: r for r in self._parse_fingerprint(before)}
-        a = {r[0]: r for r in self._parse_fingerprint(after)}
+    def diff(self, before: str, after: str,
+             before_rows: Optional[Sequence[Tuple]] = None,
+             after_rows: Optional[Sequence[Tuple]] = None) -> Dict[str, Any]:
+        """机器可读变更报告：added / removed / changed + 指纹。
+
+        调用方应传**变更前/后真实的行快照**；仅在未传时才回退到按指纹反查
+        历史版本（兼容旧调用）。指纹本身只是相等性凭据，不能反推行数据。
+        """
+        bsrc = before_rows if before_rows is not None else self._parse_fingerprint(before)
+        asrc = after_rows if after_rows is not None else self._parse_fingerprint(after)
+        b = {r[0]: tuple(r) for r in bsrc}
+        a = {r[0]: tuple(r) for r in asrc}
         added = sorted(set(a) - set(b))
         removed = sorted(set(b) - set(a))
         changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
@@ -221,6 +245,7 @@ class L2Ledger:
     def rollback(self, index: Optional[int] = None) -> Dict[str, Any]:
         """原子回滚到指定版本（默认上一版本）；返回机器可读 diff。"""
         before = self.fingerprint()
+        before_rows = self._rows()
         target = self._versions[-2] if index is None else next(
             (v for v in self._versions if v["index"] == index), None)
         if target is None or len(self._versions) < 2:
@@ -237,7 +262,7 @@ class L2Ledger:
         self._frozen_tau = target["frozen_tau"]
         self._audit_log.append({"event": "rollback", "from": before,
                                 "to": self.fingerprint(), "target_index": target["index"]})
-        return self.diff(before, self.fingerprint())
+        return self.diff(before, self.fingerprint(), before_rows, self._rows())
 
     # ------------------------------------------------------------------
     # 写入 / 淘汰（候选 B）
@@ -263,17 +288,49 @@ class L2Ledger:
         prov = dict(provenance or {})
         checksum = external_checksum or _sha({"key": key, "value": value, "prov": prov})
         before = self.fingerprint()
+        before_rows = self._rows()
         self._store[key] = Experience(
             key=key, value=value, kind=kind, provenance=prov,
             verified=bool(verified), checksum=checksum, created_step=self._step)
         self._enforce_capacity()
         after = self.fingerprint()
+        after_rows = self._rows()
         self._audit_log.append({
             "event": "observe", "key": key, "kind": kind, "verified": bool(verified),
-            "step": self._step, "diff": self.diff(before, after),
+            "step": self._step,
+            "diff": self.diff(before, after, before_rows, after_rows),
         })
         self._snapshot("observe:" + key)
         return True
+
+    def bulk_load(self, entries: Sequence[Tuple[str, str]], *,
+                  kind: str = "fact", verified: bool = True,
+                  external_checksum_prefix: str = "") -> Dict[str, Any]:
+        """批量装载经验：一次指纹 / 一次 diff / 一次快照，语义等价于逐条 observe。
+
+        逐条 ``observe()`` 每条都要算全库指纹 + 全库行快照 + 一次版本快照，
+        灌 1 万条冷存会退化成 O(n²)（R45 候选 C 验收首版实测跑不完）。
+        批量装载把这三件事各做一次；G3 仍产出**一条**覆盖全部新增的机器
+        可读 diff，不降低可审计性。
+
+        只供离线灌库 / 回放预热；运行时经验仍应走 ``observe()``。
+        """
+        before = self.fingerprint()
+        before_rows = self._rows()
+        n = 0
+        for key, value in entries:
+            self._step += 1
+            checksum = (external_checksum_prefix + key) if external_checksum_prefix \
+                else _sha({"key": key, "value": value, "bulk": True})
+            self._store[key] = Experience(
+                key=key, value=value, kind=kind, provenance={"bulk": True, "external": True},
+                verified=bool(verified), checksum=checksum, created_step=self._step)
+            n += 1
+        self._enforce_capacity()
+        d = self.diff(before, self.fingerprint(), before_rows, self._rows())
+        self._audit_log.append({"event": "bulk_load", "n": n, "diff": d})
+        self._snapshot("bulk_load")
+        return {"n": n, "diff": d, "size": self.size}
 
     def _enforce_capacity(self) -> None:
         if len(self._store) <= self.config.capacity:
@@ -301,6 +358,22 @@ class L2Ledger:
             return 0.0
         return len(qt & kt) / len(qt | kt)
 
+    def fetch(self, key: str) -> Any:
+        """按**精确 key** 取 value，不经过模糊门控。
+
+        门控（该不该注入）与取值（按 key 拿具体值）是两件事：工作流执行时
+        已知确切的 field key，若误用 :meth:`recall` 的 Jaccard 模糊匹配，
+        高度相似的值 token 会产生多个候选 → ``ABSTAIN``，把"值明明在库里"
+        误判成取不到（R45 候选 C 验收首版踩过，导致成功率全 0 的假胜）。
+
+        只有外部确证（``verified``）的条目可取；未确证一律 ``ABSTAIN``，
+        与 G2「重要性/可用性只来自外部可验证量」一致。
+        """
+        e = self._store.get(key)
+        if e is None or not e.verified:
+            return ABSTAIN
+        return e.value
+
     def recall(self, query: Query, tau: Optional[float] = None) -> Tuple[Any, Dict[str, Any]]:
         """返回 ``(value, diag)``；无请求 / 无候选 / 多义 / 低于阈值 → ABSTAIN。
 
@@ -310,15 +383,18 @@ class L2Ledger:
         t = self.config.tau if tau is None else tau
         scored = [(self._score(query, k), k, e) for k, e in self._store.items()]
         best = max((s for s, _, _ in scored), default=0.0)
-        hits = [(k, e) for s, k, e in scored if s >= t]
-        distinct_values = {e.value for _, e in hits}
+        hits = [(s, k, e) for s, k, e in scored if s >= t]
+        # 确定性选择：最高分优先，同分按 key 字典序。此前直接取 hits[0]，
+        # 结果依赖 dict 插入顺序；回滚重建 store 后 matched_key 可能漂移。
+        hits.sort(key=lambda x: (-x[0], x[1]))
+        distinct_values = {e.value for _, _, e in hits}
         diag = {"tau": t, "best_score": best, "n_candidates": len(hits),
                 "n_distinct_values": len(distinct_values), "decision": ""}
 
         if not hits or len(distinct_values) != 1:
             diag["decision"] = "ABSTAIN"
             return ABSTAIN, diag
-        key, exp = hits[0]
+        _, key, exp = hits[0]
         exp.hit_count += 1
         exp.last_hit_step = self._step
         diag["decision"] = "ANSWER"
@@ -490,10 +566,13 @@ class L2Ledger:
         applied = False
         if chosen["name"] != "default":
             before = self.fingerprint()
+            before_rows = self._rows()
             self.config = L2Config(**{**asdict(self.config), **chosen["config"]})
             self._snapshot("candidate:" + chosen["name"])
             self._audit_log.append({"event": "select_candidate",
-                                    "chosen": chosen["name"], "diff": self.diff(before, self.fingerprint())})
+                                    "chosen": chosen["name"],
+                                    "diff": self.diff(before, self.fingerprint(),
+                                                      before_rows, self._rows())})
             applied = True
         return {"candidates": results, "chosen": chosen["name"],
                 "applied": applied, "default": "default",

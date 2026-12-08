@@ -427,6 +427,70 @@ def check_governance() -> None:
     add("G", "未触碰注意力相关文件（用户自行处理）",
         all((ROOT / f).exists() for f in attn), "仅新增独立模块")
 
+    # ---- R45 语义回归：G3 不能只查「diff 有没有字段」，要查内容 ----
+    led = L2Ledger(L2Config(capacity=64))
+    obs = []
+    for k in ("a", "b", "c"):
+        led.observe(k, "v:" + k, verified=True, external_checksum="x")
+        obs.append([x for x in led.audit_log if x["event"] == "observe"][-1]["diff"])
+    add("R45", "diff 语义：三次写入各报 added=[单条]、removed=[]",
+        all(d["added"] == [k] and d["removed"] == []
+            for d, k in zip(obs, ("a", "b", "c"))),
+        str([(d["added"], d["removed"]) for d in obs]),
+        "修复前把新增误报成删除（反查未入档指纹得空集）")
+    led.observe("b", "NEW", verified=True, external_checksum="y")
+    d = [x for x in led.audit_log if x["event"] == "observe"][-1]["diff"]
+    add("R45", "diff 语义：覆盖写报 changed=['b']",
+        d["changed"] == ["b"] and d["added"] == [] and d["removed"] == [],
+        str((d["added"], d["removed"], d["changed"])))
+    led.snapshot()
+    fp_before = led.fingerprint()
+    led.observe("d", "v", verified=True, external_checksum="z")
+    r = led.rollback()
+    add("R45", "diff 语义：回滚报 removed=['d']",
+        r["removed"] == ["d"] and r["added"] == [], str(r["removed"]))
+    add("R45", "回滚后指纹回到变更前（真比较，非自比较）",
+        led.fingerprint() == fp_before, f"fp={fp_before[:12]}…")
+
+    # ---- recall 确定性：同分按字典序，不依赖 dict 插入序 ----
+    l2 = L2Ledger(L2Config(capacity=64))
+    l2.observe("zzz", "SAME", verified=True, external_checksum="x")
+    l2.observe("aaa", "SAME", verified=True, external_checksum="y")
+    _, diag = l2.recall(Query(text="aaa"), tau=0.0)
+    add("R45", "同分候选按 key 字典序确定性选择",
+        diag["matched_key"] == "aaa", f"matched_key={diag['matched_key']}",
+        "修复前取 hits[0]，随插入序漂移")
+
+    # ---- fetch：精确 key 取值，与模糊门控分离 ----
+    l3 = L2Ledger(L2Config(capacity=64))
+    l3.observe("h_form_0000_00_1234", "V0", verified=True, external_checksum="x")
+    l3.observe("h_form_0000_01_1234", "V1", verified=True, external_checksum="y")
+    # 两 key 的 Jaccard = 4/6 ≈ 0.667；tau=0.9 时不会多义（首版写错了阈值，
+    # 断言必然失败）。调到 0.6 才真正制造「多候选不同 value → ABSTAIN」。
+    amb, _ = l3.recall(Query(text="h_form_0000_00_1234"), tau=0.6)
+    add("R45", "高度相似值 token 的模糊门控确实 ABSTAIN", amb is M.ABSTAIN,
+        "Jaccard≈0.667，tau=0.6；门控与取值是两件事")
+    add("R45", "fetch 精确 key 不受多义弃答影响",
+        l3.fetch("h_form_0000_00_1234") == "V0"
+        and l3.fetch("h_form_0000_01_1234") == "V1", "V0/V1")
+    l3.observe("unverified", "U", verified=False)
+    add("R45", "fetch 拒绝未外部确证条目（G2）", l3.fetch("unverified") is M.ABSTAIN,
+        "ABSTAIN")
+
+    # ---- bulk_load：一次 diff 覆盖全部新增，语义等价 ----
+    l4 = L2Ledger(L2Config(capacity=10000))
+    rows = [(f"k{i:04d}", "v" + str(i)) for i in range(500)]
+    rep = l4.bulk_load(rows, verified=True, external_checksum_prefix="v:")
+    add("R45", "bulk_load 一次灌 500 条且全部可取",
+        rep["n"] == 500 and rep["size"] == 500
+        and all(l4.fetch(k) == v for k, v in rows), f"{rep['size']} 条")
+    add("R45", "bulk_load 产出一条覆盖全部新增的机器可读 diff",
+        len(rep["diff"]["added"]) == 500 and not rep["diff"]["removed"],
+        f"added={len(rep['diff']['added'])}", "G3 不降可审计性")
+    add("R45", "bulk_load 只产生一条审计记录（非 O(n²) 逐条）",
+        len([x for x in l4.audit_log if x["event"] == "bulk_load"]) == 1,
+        "1 条")
+
 
 def main() -> int:
     print("== L2 经验账本本地验收（纯标准库 / 零 torch / 零注意力）==")

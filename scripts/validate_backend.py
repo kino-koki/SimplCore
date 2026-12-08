@@ -316,6 +316,45 @@ def ops_suite(so: Path) -> None:
           f"{s['passed']}/{s['total']}")
 
 
+def memory_suite() -> None:
+    """V11/V12：L2 经验账本 + 候选 C 工作流，两套纯标准库验收。
+
+    不把 85 条逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
+    合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
+    各自的 JSON 报告里，可独立复跑。
+    """
+    specs = [
+        ("V11", "validate_l2_memory.py", "L2_MEMORY_VALIDATION.json",
+         ["同故障复现率下降 ≥ 50%",
+          "网格标定非平凡：低 tau 误触发显著高于高 tau",
+          "存在赢家时选优确实应用（非平凡路径）"]),
+        ("V12", "validate_workflow.py", "WORKFLOW_VALIDATION.json",
+         ["三臂步数非平凡：无wf=单步=6、wf<6",
+          "三臂成功率必须全为 1.0（禁止 0 分假胜）",
+          "退化对照：值混进骨架后对抗分布显著失败"]),
+    ]
+    for tag, script, report, keys in specs:
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
+                           capture_output=True, text=True, timeout=180)
+        last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
+        check(f"{tag} 套件进程退出 0", r.returncode == 0, last)
+        try:
+            rep = json.loads((ROOT / "docs" / report).read_text(encoding="utf-8"))
+        except Exception as e:
+            check(f"{tag} 报告可读", False, str(e))
+            continue
+        s = rep["summary"]
+        check(f"{tag} 合计 {s['passed']}/{s['total']}", s["all_pass"],
+              f"{s['passed']}/{s['total']}")
+        items = {x["name"]: x for x in rep["items"]}
+        for name in keys:
+            it = items.get(name)
+            check(f"{tag} 非平凡 {name[:26]}", bool(it and it["ok"]),
+                  str(it["value"])[:80] if it else "缺项")
+        check(f"{tag} 判定不宣称 RSI", ("不是" in s["verdict"]
+              and "RSI" in s["verdict"]), s["verdict"][:70])
+
+
 def integrity() -> None:
     import hashlib
     p = ROOT / "simplcore/core/backend/backend_contract.py"
@@ -341,7 +380,9 @@ def integrity() -> None:
                "simplcore/core/backend/device_portability.py",
                "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh",
                "scripts/validate_backend.py", "scripts/validate_backend_ops.py",
-               "scripts/validate_backend_edges.py"]
+               "scripts/validate_backend_edges.py", "scripts/validate_l2_memory.py",
+               "scripts/validate_workflow.py", "simplcore/core/memory/l2_ledger.py",
+               "simplcore/core/memory/workflow.py"]
     # 型号字面量拆分构造：避免校验器自身的检测用模式串造成自指假阳性
     _models = ("4090" + "D", "RTX" + "4090", "MI" + "250", "AMD" + "680M")
     bad = [f for f in touched
@@ -376,6 +417,7 @@ def main() -> int:
     ops_suite(so)
     build_dispatch_check()
     edges_suite(so)
+    memory_suite()
     integrity()
     n = len(RESULT["checks"]); k = sum(1 for c in RESULT["checks"] if c["ok"])
     RESULT["summary"] = {"total": n, "passed": k, "failed": n - k,
