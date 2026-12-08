@@ -230,6 +230,71 @@ def portability_test() -> None:
 
 
 # --------------------------------------------------------------------------- V6
+def build_dispatch_check() -> None:
+    """V9：设备源码的编译器分派 + 两条 CPU 参考热路径真编译真跑。"""
+    csrc = ROOT / "simplcore/csrc"
+
+    dev = sorted(csrc.glob("*_device.cu"))
+    check("V9 两个设备源码后缀为 .cu", len(dev) == 2,
+          ", ".join(x.name for x in dev))
+    for q in dev:
+        s = q.read_text(encoding="utf-8")
+        check(f"V9 {q.name} 含 __global__ / <<< / 可移植头 / sc_block_reduce",
+              "__global__" in s and "<<<" in s
+              and '#include "device_runtime.h"' in s and "sc_block_reduce(" in s)
+
+    bad = [q.name for q in csrc.glob("*.cpp")
+           if "__global__" in q.read_text(encoding="utf-8")]
+    check("V9 无 .cpp 残留 __global__（避免 g++ 接管设备码）", not bad, str(bad[:3]))
+
+    for name, macro in (("mixer_stream", "MIXER_STREAM_BUILD_DEVICE"),
+                        ("srf_stream", "SRF_STREAM_BUILD_DEVICE")):
+        py = (ROOT / f"simplcore/ops/{name}.py").read_text(encoding="utf-8")
+        ext = (csrc / f"{name}_ext.cpp").read_text(encoding="utf-8")
+        check(f"V9 ops/{name}.py 指向 .cu 且有后缀守卫",
+              f"{name}_device.cu" in py and 'endswith(".cu")' in py
+              and "extra_cuda_cflags" in py)
+        check(f"V9 {name}_ext.cpp 设备宏 + is_cuda 分发",
+              f"#ifdef {macro}" in ext and ".is_cuda()" in ext)
+
+    h = (csrc / "device_runtime.h").read_text(encoding="utf-8")
+    check("V9 device_runtime.h 双工具链分支", "__HIPCC__" in h and "__CUDACC__" in h
+          and "SC_BACKEND_HIP" in h and "SC_BACKEND_CUDA" in h)
+
+    # 两条纯 host CPU 参考热路径：真编译 + 真运行
+    for stem, label in (("test_mixer_stream.cpp", "mixer 融合 step"),
+                        ("test_srf_stream.cpp", "srf host 结构 smoke")):
+        exe = BUILD / ("sc_" + stem.replace(".cpp", ""))
+        r = subprocess.run(["g++", "-std=c++17", "-O2", "-I", str(ROOT),
+                            "-I", str(csrc), str(csrc / stem), "-o", str(exe)],
+                           capture_output=True, text=True)
+        check(f"V9 {label} 真编译", r.returncode == 0, r.stderr[:160])
+        if r.returncode == 0:
+            run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+            tail = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else ""
+            check(f"V9 {label} 真运行 PASS", run.returncode == 0, tail[:120])
+
+
+def edges_suite(so: Path) -> None:
+    """V10：把边界/鲁棒性套件展开成主报告的 check。"""
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/validate_backend_edges.py"), "--so", str(so)],
+        capture_output=True, text=True, timeout=180)
+    last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
+    check("V10 边界套件进程退出 0", r.returncode == 0, last)
+    try:
+        rep = json.loads((ROOT / "docs/BACKEND_EDGES_VALIDATION.json").read_text(encoding="utf-8"))
+    except Exception as e:
+        check("V10 报告可读", False, str(e))
+        return
+    for it in rep["items"]:
+        check("V10 " + it["name"], it["ok"],
+              (str(it["value"]) + (" | " + it["note"] if it["note"] else ""))[:200])
+    s = rep["summary"]
+    check(f"V10 边界套件合计 {s['passed']}/{s['total']}", s["all_pass"],
+          f"{s['passed']}/{s['total']}")
+
+
 def ops_suite(so: Path) -> None:
     """V8：调用全算子套件，把 24 项展开成主报告的 check。"""
     r = subprocess.run(
@@ -247,7 +312,8 @@ def ops_suite(so: Path) -> None:
         check("V8 " + it["name"], it["ok"],
               f"dev={it['dev']:.3e} tol={it['tol']:.1e}{note}")
     s = rep["summary"]
-    check("V8 全算子合计 24/24", s["all_pass"], f"{s['passed']}/{s['total']}")
+    check(f"V8 全算子合计 {s['passed']}/{s['total']}", s["all_pass"],
+          f"{s['passed']}/{s['total']}")
 
 
 def integrity() -> None:
@@ -269,10 +335,13 @@ def integrity() -> None:
                         "simplcore/core/arch/purity.py", "simplcore/core/model/config.py"],
                        capture_output=True)
     check("V6 purity.py / config.py 未改", r.returncode == 0)
-    touched = ["simplcore/csrc/device_runtime.h", "simplcore/csrc/mixer_stream_device.cpp",
-               "simplcore/csrc/srf_stream_device.cpp",
+    touched = ["simplcore/csrc/device_runtime.h", "simplcore/csrc/mixer_stream_device.cu",
+               "simplcore/csrc/srf_stream_device.cu", "simplcore/csrc/sc_ref_backend.c",
+               "simplcore/csrc/test_srf_stream.cpp",
                "simplcore/core/backend/device_portability.py",
-               "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh"]
+               "simplcore/core/backend/backend_contract.py", "scripts/build_backend.sh",
+               "scripts/validate_backend.py", "scripts/validate_backend_ops.py",
+               "scripts/validate_backend_edges.py"]
     # 型号字面量拆分构造：避免校验器自身的检测用模式串造成自指假阳性
     _models = ("4090" + "D", "RTX" + "4090", "MI" + "250", "AMD" + "680M")
     bad = [f for f in touched
@@ -281,7 +350,7 @@ def integrity() -> None:
     # 全仓真 token / 绝对路径
     pat = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
     scan = [q for q in ROOT.rglob("*") if q.is_file() and ".git" not in q.parts
-            and q.suffix.lower() in {".py", ".md", ".json", ".sh", ".html", ".tsv", ".txt", ".cpp", ".h", ".c"}]
+            and q.suffix.lower() in {".py", ".md", ".json", ".sh", ".html", ".tsv", ".txt", ".cpp", ".h", ".c", ".cu"}]
     # 拆分构造，避免校验器自身的检查用字面量造成自指假阳性
     _WS = "/data/" + "work" + "space"
     hits = [str(q.relative_to(ROOT)) for q in scan
@@ -305,6 +374,8 @@ def main() -> int:
     device_runtime_test()
     portability_test()
     ops_suite(so)
+    build_dispatch_check()
+    edges_suite(so)
     integrity()
     n = len(RESULT["checks"]); k = sum(1 for c in RESULT["checks"] if c["ok"])
     RESULT["summary"] = {"total": n, "passed": k, "failed": n - k,

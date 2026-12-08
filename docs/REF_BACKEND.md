@@ -9,7 +9,7 @@
 
 | 维度 | 参考后端（本文件） | 生产后端（HIP，待移植） |
 |------|------|------|
-| 语言/平台 | 纯 C99，CPU，无依赖 | HIP（由 `mixer_stream_device.cpp` 起） |
+| 语言/平台 | 纯 C99，CPU，无依赖 | HIP（由 `mixer_stream_device.cu` 起） |
 | 精度 | fp32 单一契约 | bf16 计算 / fp32 累加（目标加速设备） |
 | 谱卷积 | 直接时域因果卷积 O(T²·D)（契约允许的等效形式） | FFT O(L log L)（rocFFT） |
 | 适用规模 | CI profile（L≈4096）一致性验收 | full profile（L=4M）+ 训练/服务 |

@@ -28,7 +28,7 @@ RMSNorm → in_proj → 内容门控(L1) → IIR 振荡递推 → 局部卷积
 |---|---|
 | `simplcore/csrc/mixer_stream.h` | 零依赖核心（只 include `<cmath>/<cstring>`）：`MixerStreamWeights`、`resonator_conv_and_local`、`mixer_stream_step_host`（CPU 参考） |
 | `simplcore/csrc/mixer_stream_ext.cpp` | torch C++ 扩展入口，pybind 注册 `mixer_stream_step`，设备分发 |
-| `simplcore/csrc/mixer_stream_device.cpp` | 设备 kernel（`mixer_kernel`，block=256/batch；并行归约 + 无跨线程竞争，v2） |
+| `simplcore/csrc/mixer_stream_device.cu` | 设备 kernel（`mixer_kernel`，block=256/batch；并行归约 + 无跨线程竞争，v2） |
 | `simplcore/csrc/test_mixer_stream.cpp` | 独立数值核验（与头文件不同代码路径的 reference 交叉验证） |
 | `simplcore/ops/mixer_stream.py` | JIT 加载 + `mixer_stream_step()` / `is_available()` / `self_test()` |
 | `simplcore/core/tests/test_mixer_stream.py` | pytest 守护：等价性 / 严格因果 / 末位扰动不影响前文 |
@@ -81,7 +81,7 @@ time-invariant IIR。二者数学不同，故融合也分模块、分守护测�
 |---|---|
 | `simplcore/csrc/srf_stream.h` | SRF 融合零依赖核心：`SrfStreamWeights`、`srf_recurrence_and_local`（复数 SSM 递推+局部卷积）、`srf_stream_step_host`（CPU 参考） |
 | `simplcore/csrc/srf_stream_ext.cpp` | SRF 融合 torch 扩展入口，pybind 注册 `srf_stream_step`，CPU/CUDA 分发 |
-| `simplcore/csrc/srf_stream_device.cpp` | SRF 融合 设备 kernel `srf_kernel`（与 SGC 同款并行归约；多一个 `delta` 的块内点积归约相位） |
+| `simplcore/csrc/srf_stream_device.cu` | SRF 融合 设备 kernel `srf_kernel`（与 SGC 同款并行归约；多一个 `delta` 的块内点积归约相位） |
 | `simplcore/ops/srf_stream.py` | SRF 融合 JIT 加载 + `srf_stream_step()` / `srf_is_available()` / `srf_self_test()` |
 | `simplcore/core/tests/test_srf_stream.py` | pytest 守护：fp32 融合 vs 纯 PyTorch（≤1e-3）、bf16 可运行性（扩展未构建时 skip） |
 

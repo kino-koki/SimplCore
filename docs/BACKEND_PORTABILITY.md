@@ -6,7 +6,7 @@
 
 | 项 | 改前 | 改后 |
 |---|---|---|
-| 算子源码 | `mixer_stream_cuda.cu` / `srf_stream_cuda.cu`（仅 nvcc） | `mixer_stream_device.cpp` / `srf_stream_device.cpp`（nvcc 或 hipcc 同源编译） |
+| 算子源码 | `mixer_stream_cuda.cu` / `srf_stream_cuda.cu`（仅 nvcc） | `mixer_stream_device.cu` / `srf_stream_device.cu`（nvcc 或 hipcc 同源编译） |
 | 归约假设 | 硬编码 warp=32：`&31`、`>>5`、`offset=16`、`__shared__ warp_buf[8]`、`__shfl_down_sync(0xffffffff,…)` | `csrc/device_runtime.h` 的 `sc_block_reduce`，按运行时设备内建变量 `warpSize` 自适应 |
 | 后端选择 | 契约头部写死「目标硬件为单张 目标加速设备」 | `core/backend/device_portability.py` 在部署期探测；契约层零型号 |
 | 构建入口 | 单卡战役脚本 | `scripts/build_backend.sh BACKEND=cpu\|cuda\|hip`，arch 由工具链给出 |
@@ -188,3 +188,96 @@ H1 是上一轮修的 `-ffp-contract=off` 的**直接数值证据**：禁止 FMA
   `conformance_runner` 的**对照对象可信**。
 - 设备二进制编译、DCU 实跑、wavefront 分化 / arch 优化 / RCCL 多卡扩展、
   性能等价 —— 全部仍须目标机，清单见 `backend_acceptance_plan(kind)`。
+
+
+---
+
+## 七、R44：编译分派回归修复 + 三个真 bug（2026-12-08）
+
+前几节里的「26 项」「50 项」是当时快照；**当前主验收链为 82/82**：
+`BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh`。
+
+本轮不是继续加断言数量，而是**抓出并修掉三个会让目标机出问题的真缺陷**。
+
+### Bug 1（结构性回归）：`.cu` 被我上一轮改名成 `.cpp`
+
+R41 把 `mixer_stream_cuda.cu` / `srf_stream_cuda.cu` 改成 `*_device.cpp` 时，
+只考虑了「源码内容可移植」，**没考虑 PyTorch `cpp_extension.load()` 按文件后缀
+分派编译器**：`.cpp` 交给 g++，`.cu` 才交给 nvcc；ROCm / 海光 DTK 下 `.cu`
+由 hipcc 接管。设备源码含 `__global__` / `<<<>>>` / `__shared__` / `threadIdx`，
+用 g++ 编译必然失败 —— 而 `ops/*_stream.py` 的 `_build()` 会 catch 异常后
+保守降级，**在 GPU / DCU 机器上融合热路径会静默不可用**。
+
+修复：
+- 两个设备源码改回 `.cu` 后缀（`mixer_stream_device.cu` / `srf_stream_device.cu`），
+  内容仍是可移植的 `device_runtime.h` + `sc_block_reduce`；
+- `ops/*_stream.py` 的 `sources` 指向 `.cu` 并加 `endswith(".cu")` 守卫；
+- 保留 `torch.cuda.is_available()` 判定并补注释：DTK 把 DCU 暴露成
+  `device.type=="cuda"`，该分支在海光机器上同样命中；
+- 新增 **V9 编译分派静态检查**：设备源码必须是 `.cu`、含启动语法与可移植头、
+  所有 `.cpp` 不得残留 `__global__`、`*_ext.cpp` 的 BUILD_DEVICE 宏与
+  `is_cuda()` 分发齐全、`device_runtime.h` 双工具链分支齐全。
+
+### Bug 2：空块 `seq==0` 整数除零（SIGFPE）
+
+参考后端 5 处把 batch 维算成 `sc_numel(ush,ur) / (seq * D)`；当
+`T==0` / `C==0` / `L==0`（空块）时 `seq*D == 0`，**整数除零 → 子进程 exit -8**。
+分块扫描在流式推理里完全可能遇到空块（末尾对齐、空 batch、回滚到 chunk 边界）。
+
+修复：
+- 5 处 B 一律改为直接读 `ush[0]`（ABI_SPEC 的 u 固定 `(B,seq,D)` 三维，
+  `ush[0]` 就是 B，合法输入下与旧式逐位相同）；
+- `chunked_iir_scan` / `evidence_gate_chunk` 加 `C==0` 早退：
+  IIR 终态逐位等于初态、evidence 能量初值原样带回；
+- `spectral_causal_conv` / `causal_depthwise_conv` 空块返回 0；
+- **E7 把这四条钉成回归测试**，报告里明写「修复前子进程 exit -8」。
+
+### Bug 3：`adamw_frozen_mask(step=0)` 静默产出 inf
+
+`bc1 = 1 - beta1^0 = 0` → `mnew/bc1` 得 inf/NaN，但函数仍返回 0（成功）。
+契约里 step 是 1-based bias-correction 步数，step<1 属于调用方错误，
+应显式报错而非静默污染参数。修复：`step < 1` 返回错误码 **3**，
+由 `backend_bridge.CtypesBackendAdapter` 转成带算子名的 RuntimeError；E8 验 `rc==3`。
+
+### 新增：边界/鲁棒性套件 14 项（V10）
+
+`scripts/validate_backend_edges.py`，纯 numpy + ctypes：
+
+| | 项 | 实测 |
+|---|---|---|
+| E1 | **P0-bf16-accum**：bf16 输入 / fp32 累加 vs fp64 真值 ≤1e-2，纯 bf16 累加必须超容差 | `0.000e+00` / `9.022e-01` |
+| E2 | **L=4096** FFT↔IIR 双形式（把 H3 从 T=14 推到 CI profile 规模） | `2.384e-07` < 4e-5，误差不随 T 增长 |
+| E3 | IIR **5 段随机切分**携带，输出与终态逐位一致 | `0.0`，切点 `[0,9,13,14,22,23]` |
+| E4 | evidence **5 段**携带 ≡ parallel | `0.0` |
+| E5 | K=1 / `conv_buf=nullptr` 退化深度卷积 | `0.0`，`new_buf_len=0` |
+| E6 | `ce_loss` 全 -100 → NaN（契约语义）、D=1 rmsnorm | 通过 |
+| E7 | **空块回归**（4 条，见 Bug 2） | 通过 |
+| E8 | adamw step<1 → `rc=3`（见 Bug 3） | 通过 |
+| E9 | 参考后端 `-Wall -Wextra -Wpedantic` **零告警**编译 | 0 字符输出 |
+| E10 | 全零输入产出有限值（无 NaN/Inf） | 通过 |
+
+E1 的纯 bf16 误差在本构造下是 90.2%（大数吃小数，累加几乎停滞），
+契约文档在另一构造下记 ~9% —— 量级不同但都远超 1e-2 容差，
+如实登记，不包装成"复现了 9%"。
+
+### 新增：SRF CPU 参考热路径 smoke（V9 真编译真跑）
+
+`csrc/test_srf_stream.cpp`（纯 host，无需 torch/GPU/DTK）编译成可执行文件真跑：
+6 步输出/状态/能量/conv_buf 全有限、复数状态被原地推进、energy 单调不减、
+**同初态重放逐位一致**、四门全关可跑、K=1 无 buf 可跑。
+原有的 `test_mixer_stream.cpp`（独立 reference 交叉验证）也一并接入 V9。
+
+> 测试自身也修了一个坑：首版 smoke 两次重放共用同一个 `std::mt19937`，
+> 随机数被消耗导致两次**输入不同**，误判成"实现不确定"。改用局部固定种子后
+> 6/6 PASS。留档是因为这类"测试假红"很容易被误当成架构缺陷。
+
+### 仍须目标机（不因 82/82 全绿而抹掉）
+
+- V9 验证的是**编译器分派的文件/宏事实**与**纯 host CPU 参考路径**，
+  不是 nvcc / hipcc 真的编出了设备二进制。
+- 全部数值项验的是 **fp32 CPU 参考后端自身**；海光 BW1000 DCU 上的
+  HSACO 编译、wavefront=64 归约实跑、9 项 `conformance_runner` 对照
+  torch oracle、arch 优化、RCCL 多卡、性能等价 —— 仍按
+  `backend_acceptance_plan("hip_dcu")` 在目标机完成。
+- `hipify` 不覆盖内联 PTX / NVIDIA 专有库扩展 / 部分 launch_bounds 语义；
+  本项目 kernel 未用这些特性，但不等于目标机零工作量。

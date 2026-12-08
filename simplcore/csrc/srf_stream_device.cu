@@ -3,7 +3,7 @@
 //
 // SimplCore 谱振流（SRF）mixer 融合热路径的设备 kernel（CUDA / HIP 同源）。
 //
-// 设计取舍（与 mixer_stream_device.cpp 一致，并沿用仓库"诚实纪律"）：
+// 设计取舍（与 mixer_stream_device.cu 一致，并沿用仓库"诚实纪律"）：
 //   * 本文件由 nvcc 或 hipcc 编译（由构建期 SC_BACKEND 决定）；
 * 归约按运行时 warpSize 自适应，兼容 32 宽 warp 与 64 宽 wavefront；
 //   * 正确性优先：所有 per-b 归约（RMSNorm 平方和、dt_w·u 点积、证据能量和、

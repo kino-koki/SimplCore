@@ -167,12 +167,19 @@
       "dev": 0.0,
       "tol": 0.0,
       "note": "扫描 9 个禁用名 / hits=[]"
+    },
+    {
+      "name": "H8 全部 ABI 调用返回码 == 0",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": "共 31 次调用 / 非零返回 []"
     }
   ],
-  "timestamp": "2026-12-08T18:42:54",
+  "timestamp": "2026-12-08T19:04:33",
   "summary": {
-    "total": 24,
-    "passed": 24,
+    "total": 25,
+    "passed": 25,
     "failed": 0,
     "all_pass": true,
     "scope": "fp32 CPU 参考后端数学正确性；设备二进制 / DCU 实跑 / 性能仍须目标机"

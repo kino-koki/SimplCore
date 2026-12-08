@@ -100,9 +100,24 @@ def sig(fn, n_tensors: int, doubles: int = 0, i64s: int = 0, pi64: bool = False)
     return fn
 
 
+RC_LOG: list = []
+
+
+class Checked:
+    """包装 ctypes 函数，记录每次调用的 int32 错误码（契约：0 = 成功）。"""
+
+    def __init__(self, fn, name):
+        self.fn, self.name = fn, name
+
+    def __call__(self, *args):
+        rc = self.fn(*args)
+        RC_LOG.append((self.name, int(rc)))
+        return rc
+
+
 def bind(lib) -> dict:
     """为 14 个 ABI 内核设显式签名。张量数 / double 数 / int64 数逐一对 C 声明。"""
-    return {
+    raw = {
         "emb_lookup":            sig(lib.sc_emb_lookup, 3),
         "rmsnorm":               sig(lib.sc_rmsnorm, 3, doubles=1),
         "gemm":                  sig(lib.sc_gemm, 3),
@@ -118,6 +133,7 @@ def bind(lib) -> dict:
         "ce_loss":               sig(lib.sc_ce_loss, 3),
         "adamw_frozen_mask":     sig(lib.sc_adamw_frozen_mask, 8, doubles=5, i64s=1),
     }
+    return {k: Checked(v, k) for k, v in raw.items()}
 
 
 # ---------------------------------------------------------------------------
@@ -544,6 +560,11 @@ def run_hard_items(F: dict) -> None:
     hits = [k for k in banned if k in low]
     add("H7 参考后端零注意力算子符号", not hits, float(len(hits)), 0.0,
         f"扫描 {len(banned)} 个禁用名 / hits={hits}")
+
+    # H8 全部 ctypes 调用返回码 == 0（契约：非 0 由桥接层转成 RuntimeError）
+    bad = [(n, rc) for n, rc in RC_LOG if rc != 0]
+    add("H8 全部 ABI 调用返回码 == 0", not bad, float(len(bad)), 0.0,
+        f"共 {len(RC_LOG)} 次调用 / 非零返回 {bad[:3]}")
 
 
 def main() -> int:

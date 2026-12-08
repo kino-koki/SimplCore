@@ -3,7 +3,7 @@
 #
 # 用法:
 #   BACKEND=cpu bash scripts/build_backend.sh                 # 真编译 CPU 参考后端
-#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 50 项本地验收（含全 14 算子）
+#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 82 项本地验收（含全 14 算子 / 边界 / 编译分派）
 #   BACKEND=cuda|hip bash scripts/build_backend.sh            # 打印目标机可执行命令
 #   bash scripts/build_backend.sh --verify                    # 只跑本地验收
 #
@@ -41,10 +41,10 @@ case "$BACKEND" in
     if [[ "$BACKEND" == "cuda" ]]; then
       echo "    nvcc -O3 -arch=\${SC_DEVICE_ARCH:-native} -DMIXER_STREAM_BUILD_DEVICE \\"
       echo "         -I\$(python -c 'import torch;print(torch.utils.cpp_extension.include_paths())') \\"
-      echo "         -c simplcore/csrc/mixer_stream_device.cpp -o mixer_stream_device.o"
+      echo "         -c simplcore/csrc/mixer_stream_device.cu -o mixer_stream_device.o"
     else
       echo "    hipcc -O3 --offload-arch=\${SC_DEVICE_ARCH:-gfx936} -DMIXER_STREAM_BUILD_DEVICE \\"
-      echo "          -I/opt/dtk/include -c simplcore/csrc/mixer_stream_device.cpp -o mixer_stream_device.o"
+      echo "          -I/opt/dtk/include -c simplcore/csrc/mixer_stream_device.cu -o mixer_stream_device.o"
       echo "    # DTK 路径通常是 /opt/dtk，不是社区 ROCm 的 /opt/rocm"
     fi
     echo "    python -m simplcore.core.backend_contract   # 16-op 契约 + 一致性清单"

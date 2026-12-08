@@ -4,8 +4,8 @@
 // SimplCore 谱振流（SRF）mixer 融合热路径的 torch C++ 扩展入口。
 //
 // 暴露自定义算子 srf_stream_step：把整批一步的融合 SRF mixer 计算下沉到 C++，
-// CPU 后端调用 srf_stream.h 的 srf_stream_step_host；设备后端（见
-// srf_stream_device.cpp，仅当 -DSRF_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
+// 主机 CPU 后端调用 srf_stream.h 的 srf_stream_step_host；设备后端（见
+// srf_stream_device.cu，仅当 -DSRF_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
 //
 // 约定（与 mixer_stream_ext.cpp 一致）：
 //   * 所有张量 fp32、contiguous；x/y_t 形状 (B, D)，复数状态 h_re/h_im (B,M,D)、

@@ -148,7 +148,7 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 
 架构层不再绑定任何具体加速卡。同一份 16-op 算子契约由 **CPU 参考 / CUDA /
 HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
-`simplcore/csrc/*_device.cpp` 由 nvcc 或 hipcc 编译，归约按运行时 `warpSize`
+`simplcore/csrc/*_device.cu` 由 nvcc 或 hipcc 编译，归约按运行时 `warpSize`
 自适应（32 宽 warp 与 64 宽 wavefront 均正确）。后端由
 `simplcore.core.backend.device_portability.probe_backend()` 在部署期探测，
 构建入口 `BACKEND=cpu|cuda|hip bash scripts/build_backend.sh`。

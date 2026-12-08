@@ -1,3 +1,51 @@
+## 2026-12-08 — 后端：修编译分派回归与 3 个真 bug，主链 82/82
+
+承接前三条（CUDA/HIP 同源迁移 → 本地 26 项 → 全 14 算子 52 项）。
+本轮不是继续堆断言，而是抓出并修掉三个会让目标机出问题的真缺陷。
+
+**Bug 1 · `.cu` 被改名 `.cpp`（上一轮引入的结构性回归）**：PyTorch
+`cpp_extension.load()` 按后缀分派编译器，`.cpp` 走 g++、`.cu` 才走 nvcc；
+ROCm / 海光 DTK 下 `.cu` 由 hipcc 接管。设备源码含 `__global__` / `<<<>>>`，
+用 g++ 必失败，而 `ops/*_stream.py` 会 catch 后保守降级 —— **GPU/DCU 机器上
+融合热路径静默不可用**。改回 `*_device.cu` 后缀（内容仍是可移植的
+`device_runtime.h` + `sc_block_reduce`），加载器加 `endswith(".cu")` 守卫，
+新增 V9 静态分派检查（含「所有 .cpp 不得残留 __global__」）。
+
+**Bug 2 · 空块 `seq==0` 整数除零 SIGFPE**：参考后端 5 处把 batch 算成
+`numel/(seq*D)`，`C==0` 时子进程 exit -8。5 处改为直接读 `ush[0]`；
+`chunked_iir_scan` / `evidence_gate_chunk` 加 `C==0` 早退（IIR 终态逐位等于
+初态、能量初值原样带回）；E7 把 4 条空块钉成回归测试。
+
+**Bug 3 · `adamw_frozen_mask(step=0)` 静默 inf**：`bc1=1-beta1^0=0` 产出
+inf/NaN 却返回 0。改为 `step<1` 返回错误码 3，由桥接层转 RuntimeError；E8 验。
+
+**新增**：
+- `scripts/validate_backend_edges.py` —— 14 项边界套件（V10）：
+  `P0-bf16-accum`（fp32 累加 `0.000e+00` / 纯 bf16 `9.022e-01`，闸门有效）、
+  **L=4096** FFT↔IIR 双形式 `2.384e-07`、IIR/evidence 各 5 段随机切分
+  逐位一致、K=1 无 buf、全 -100 → NaN、D=1 退化、空块回归、
+  step<1 错误码、`-Wall -Wextra -Wpedantic` 零告警、全零输入有限。
+- `csrc/test_srf_stream.cpp` —— SRF CPU 参考热路径纯 host smoke
+  （6 步有限 / 状态推进 / energy 单调 / 重放逐位一致 / 四门全关 / K=1），
+  与既有 `test_mixer_stream.cpp` 一起在 V9 **真编译真跑**。
+- `validate_backend_ops.py` 全部 ctypes 调用加返回码记录（H8，31 次全 0）。
+
+主验收链 `BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh` 现为 **82/82**，
+报告 `docs/BACKEND_VALIDATION.json` / `BACKEND_OPS_VALIDATION.json` /
+`BACKEND_EDGES_VALIDATION.json`。
+
+**16-op 契约逐位不变**，`purity.py` / `config.py` / `backend_bridge.py`
+一字未改；本轮纯增量、零删除；他人研究提交原样保留。
+`sc_ref_backend.c` 的改动只涉及 batch 读取、空块早退与 step 守卫，
+合法输入下数学逐位不变（25/25 全算子回归通过）。
+
+⚠️ V9 验的是编译器分派的文件/宏事实与纯 host CPU 路径，**不是** nvcc/hipcc
+真编出设备二进制；全部数值项验的是 fp32 CPU 参考后端自身。
+海光 DCU 上的 HSACO 编译、wavefront=64 实跑、9 项 conformance_runner、
+arch 优化、RCCL 多卡、性能等价仍须目标机，不承诺。
+
+---
+
 ## 2026-12-07 — 后端全算子验收：14/14 ABI + 7 条契约硬项
 
 承接上一条（本地可判定项 26/26）。上一轮 V3 只冒烟了 5 个最简单算子，

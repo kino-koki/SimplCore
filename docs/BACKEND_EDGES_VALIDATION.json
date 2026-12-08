@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "name": "E1 P0-bf16-accum fp32 累加 ≤1e-2",
+      "ok": true,
+      "value": "rel=0.000e+00",
+      "note": "fp64 真值 2638.1 / 4096 项"
+    },
+    {
+      "name": "E1 纯 bf16 累加必须超 1e-2（闸门有效）",
+      "ok": true,
+      "value": "rel=9.022e-01",
+      "note": "契约文档在另一构造下记 ~9%；本构造大数吃小数更极端"
+    },
+    {
+      "name": "E2 L=4096 FFT↔IIR 双形式 <4e-5",
+      "ok": true,
+      "value": "dev=2.384e-07",
+      "note": "CI profile 规模；误差不随 T 线性增长"
+    },
+    {
+      "name": "E3 IIR 5 段随机切分逐位一致",
+      "ok": true,
+      "value": "dev=0.000e+00",
+      "note": "切点 [0, np.int64(9), np.int64(13), np.int64(14), np.int64(22), 23] / 共 23 token"
+    },
+    {
+      "name": "E4 evidence 5 段携带 ≡ parallel",
+      "ok": true,
+      "value": "dev=0.000e+00",
+      "note": "段长 3/5/1/6/2"
+    },
+    {
+      "name": "E5 K=1 无 buf 退化分支",
+      "ok": true,
+      "value": "dev=0.000e+00",
+      "note": "new_buf_len=0"
+    },
+    {
+      "name": "E6 ce_loss 全 -100 -> NaN（契约语义）",
+      "ok": true,
+      "value": "out=nan",
+      "note": "cnt=0 时 0.0f/0.0f，桥接层须按 NaN 处理"
+    },
+    {
+      "name": "E6 D=1 rmsnorm 退化形状",
+      "ok": true,
+      "value": "dev=0.000e+00",
+      "note": ""
+    },
+    {
+      "name": "E7 IIR 空块 C=0 不 SIGFPE / 状态原样",
+      "ok": true,
+      "value": "rc=0",
+      "note": "修复前子进程 exit -8 (SIGFPE)"
+    },
+    {
+      "name": "E7 evidence 空块能量初值原样带回",
+      "ok": true,
+      "value": "rc=0, es=2.5",
+      "note": ""
+    },
+    {
+      "name": "E7 spectral / depthwise 空块返回 0",
+      "ok": true,
+      "value": "rc=0,0",
+      "note": "depthwise new_buf_len=0"
+    },
+    {
+      "name": "E8 adamw step<1 返回错误码 3（不再静默 inf）",
+      "ok": true,
+      "value": "rc=3",
+      "note": "契约 step 为 1-based bias-correction 步数"
+    },
+    {
+      "name": "E9 参考后端 -Wall -Wextra -Wpedantic 零告警",
+      "ok": true,
+      "value": "rc=0, 输出 0 字符",
+      "note": ""
+    },
+    {
+      "name": "E10 全零输入产出有限值（无 NaN/Inf）",
+      "ok": true,
+      "value": "evidence=0.4215, ce=1.6094",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-08T19:04:47",
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "fp32 CPU 参考后端边界；设备二进制 / DCU 实跑仍须目标机"
+  }
+}

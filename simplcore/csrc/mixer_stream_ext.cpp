@@ -4,8 +4,8 @@
 // SimplCore 流式热路径的 torch C++ 扩展入口。
 //
 // 暴露一个自定义算子 mixer_stream_step：把整批一步的融合 mixer 计算下沉到 C++，
-// CPU 后端直接调用 mixer_stream.h 的 mixer_stream_step_host；设备后端（见
-// mixer_stream_device.cpp，仅当以 -DMIXER_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
+// 主机 CPU 后端直接调用 mixer_stream.h 的 mixer_stream_step_host；设备后端（见
+// mixer_stream_device.cu，仅当以 -DMIXER_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
 //
 // 约定：
 //   * 所有张量 fp32、contiguous；x/y_t 形状 (B, D)，状态 y1/y2 (B,M,D)、
