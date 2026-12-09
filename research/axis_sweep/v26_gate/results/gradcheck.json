@@ -1,0 +1,27 @@
+{
+ "none_c05": {
+  "max_abs_err": 4.6322419544505807e-10,
+  "pass_": true
+ },
+ "wmax_c05": {
+  "max_abs_err": 4.828514734380352e-10,
+  "pass_": true
+ },
+ "wmax_c10": {
+  "max_abs_err": 3.504755123135339e-10,
+  "pass_": true
+ },
+ "wmax_c08c03": {
+  "max_abs_err": 3.6249004965827687e-10,
+  "pass_": true
+ },
+ "wmax_c15": {
+  "max_abs_err": 5.4606528223218e-10,
+  "pass_": true
+ },
+ "wmax_c2only": {
+  "max_abs_err": 6.072331435423572e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

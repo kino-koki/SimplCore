@@ -1,0 +1,65 @@
+{
+ "O1_state": {
+  "L": [
+   8,
+   64,
+   128,
+   512,
+   2048,
+   8192
+  ],
+  "bytes": [
+   16384,
+   16384,
+   16384,
+   16384,
+   16384,
+   16384
+  ],
+  "slot_dims": [
+   [
+    [
+     64,
+     32
+    ],
+    [
+     64,
+     32
+    ]
+   ]
+  ],
+  "pass_": true
+ },
+ "non_transformer": {
+  "softmax_shape": [
+   2,
+   128,
+   64
+  ],
+  "is_token_by_token": false,
+  "cos_shape": [
+   2,
+   128,
+   64
+  ],
+  "qkT": false,
+  "rope": false,
+  "pos_table": false,
+  "kv_growth": false,
+  "second_storage": false,
+  "pass_": true
+ },
+ "src_scan_clean": true,
+ "causal": {
+  "future_logit_diff": 0.0,
+  "future_state_diff": 0.0,
+  "prefix_delta": 0.0,
+  "pass_": true
+ },
+ "param_count": {
+  "value": 10113,
+  "independent_of_L": true
+ },
+ "gradcheck_all_pass": true,
+ "all_pass": true
+}

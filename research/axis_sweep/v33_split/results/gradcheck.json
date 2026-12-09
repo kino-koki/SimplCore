@@ -1,0 +1,23 @@
+{
+ "BL16": {
+  "max_abs_err": 4.743764826347632e-10,
+  "pass_": true
+ },
+ "BL24": {
+  "max_abs_err": 6.51284241604867e-10,
+  "pass_": true
+ },
+ "BL32": {
+  "max_abs_err": 4.479996346870563e-10,
+  "pass_": true
+ },
+ "BL40": {
+  "max_abs_err": 3.764255076907526e-10,
+  "pass_": true
+ },
+ "BL48": {
+  "max_abs_err": 5.564102309965787e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

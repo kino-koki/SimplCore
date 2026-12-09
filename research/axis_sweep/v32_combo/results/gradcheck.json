@@ -1,0 +1,23 @@
+{
+ "ov_none": {
+  "max_abs_err": 8.278556199747437e-10,
+  "pass_": true
+ },
+ "ov_gate03": {
+  "max_abs_err": 2.9253861454490884e-10,
+  "pass_": true
+ },
+ "ov_gate08": {
+  "max_abs_err": 5.285432034261069e-10,
+  "pass_": true
+ },
+ "ov_gate08c2": {
+  "max_abs_err": 6.506546938569774e-10,
+  "pass_": true
+ },
+ "decay_gate08": {
+  "max_abs_err": 5.145795412530836e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

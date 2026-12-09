@@ -1,0 +1,9 @@
+  ring     seed=7202 reps10=3.7461 全量=3.7658 192.2s
+  ring     seed=7000 reps10=3.6805 全量=3.7585 193.6s
+  ring     seed=7404 reps10=3.7595 全量=3.7732 194.8s
+  ring     seed=7303 reps10=3.9081 全量=3.7879 192.1s
+→ r23 .json 已落盘
+  ring     seed=7101 reps10=3.6689 全量=3.7521 192.0s
+→ r01 .json 已落盘
+  ring     seed=7505 reps10=3.7125 全量=3.7463 196.0s
+→ r45 .json 已落盘

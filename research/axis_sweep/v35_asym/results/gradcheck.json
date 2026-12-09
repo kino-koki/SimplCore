@@ -1,0 +1,15 @@
+{
+ "ha20": {
+  "max_abs_err": 4.978382011849663e-10,
+  "pass_": true
+ },
+ "ha24": {
+  "max_abs_err": 5.177038513864713e-10,
+  "pass_": true
+ },
+ "ha28": {
+  "max_abs_err": 5.002842478494726e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

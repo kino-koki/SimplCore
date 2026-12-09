@@ -1,0 +1,19 @@
+{
+ "kind": "content",
+ "steps": 800,
+ "tag": "c45",
+ "per_seed": [
+  {
+   "seed": 7404,
+   "pure_bpc_reps10": 3.7864055730112636,
+   "pure_bpc_full": 3.763819626551024,
+   "wall": 81.6
+  },
+  {
+   "seed": 7505,
+   "pure_bpc_reps10": 3.7238841008055634,
+   "pure_bpc_full": 3.7574849757763946,
+   "wall": 82.2
+  }
+ ]
+}

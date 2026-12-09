@@ -1,0 +1,23 @@
+{
+ "c0": {
+  "max_abs_err": 5.566478493898293e-10,
+  "pass_": true
+ },
+ "c1_03": {
+  "max_abs_err": 2.609832007385989e-10,
+  "pass_": true
+ },
+ "c1_10": {
+  "max_abs_err": 2.9299035854396917e-10,
+  "pass_": true
+ },
+ "c1c2": {
+  "max_abs_err": 3.4715447149874523e-10,
+  "pass_": true
+ },
+ "c2_only": {
+  "max_abs_err": 3.812219642610262e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

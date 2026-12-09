@@ -1,0 +1,57 @@
+{
+ "N_redundant": {
+  "max_diff": 0.0,
+  "pass_": true,
+  "note": "N 置零后 logits/w/Ck/Cv 逐位不变 ⇒ N 非状态，只是训练中间量"
+ },
+ "O1_state": {
+  "L": [
+   8,
+   64,
+   128,
+   512,
+   2048,
+   8192
+  ],
+  "bytes": [
+   16384,
+   16384,
+   16384,
+   16384,
+   16384,
+   16384
+  ],
+  "slot_shapes": [
+   [
+    [
+     64,
+     32
+    ],
+    [
+     64,
+     32
+    ]
+   ]
+  ],
+  "pass_": true
+ },
+ "causal": {
+  "future_logit_diff": 0.0,
+  "future_state_diff": 0.0,
+  "pass_": true
+ },
+ "non_transformer": {
+  "softmax_shape": [
+   2,
+   512,
+   64
+  ],
+  "is_token_by_token": false,
+  "qkT": false,
+  "rope": false,
+  "pos_table": false,
+  "kv_growth": false,
+  "pass_": true
+ },
+ "all_pass": true
+}

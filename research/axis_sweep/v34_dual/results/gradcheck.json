@@ -1,0 +1,23 @@
+{
+ "rb64_b1": {
+  "max_abs_err": 5.200741072741927e-10,
+  "pass_": true
+ },
+ "rb48_b1": {
+  "max_abs_err": 5.754855390639993e-10,
+  "pass_": true
+ },
+ "rb32_b1": {
+  "max_abs_err": 4.986016893549503e-10,
+  "pass_": true
+ },
+ "rb64_b05": {
+  "max_abs_err": 5.278220406725693e-10,
+  "pass_": true
+ },
+ "rb64_b2": {
+  "max_abs_err": 6.502212556764751e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

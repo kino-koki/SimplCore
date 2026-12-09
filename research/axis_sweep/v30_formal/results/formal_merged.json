@@ -1,0 +1,106 @@
+{
+ "meta": {
+  "tag": "v25_tiedfix",
+  "tiedfix": true,
+  "state_bytes": 16384,
+  "lam": 0.995,
+  "gamma": 3.0,
+  "c_bigram": 0.0,
+  "c_trigram": 0.0,
+  "gate": "none",
+  "mode": "p0",
+  "V": 62,
+  "L": 128,
+  "min_gap": 96,
+  "ring_window": 64,
+  "chance_em": 0.016129032258064516,
+  "probes": 120,
+  "seeds": 6,
+  "steps": 500,
+  "note": "唯一差异：g[Wk]+=g[Wq]; g[E]+=g[O].T（补回 tied 绑定被 project 丢弃的梯度）"
+ },
+ "ring_source": "v22_mqar/results/f_ring.json（同协议复用）",
+ "v23_source": "v23_formal_merged.json",
+ "arms": {
+  "ring_kv": {
+   "em_main": 0.015277777777777777,
+   "std_em": 0.007479395565464589,
+   "em_gen": 0.02916666666666667,
+   "em_leak": 0.018055555555555557,
+   "nll_main": 4.3584450432850925,
+   "bpc_mix": 3.8909011687961055,
+   "bpc_pure": 3.7409293582918894,
+   "collapsed": 0
+  },
+  "v23_strict": {
+   "em_main": 0.9208333333333334,
+   "std_em": 0.05437992208458858,
+   "em_gen": 0.21666666666666665,
+   "em_leak": 0.03472222222222222,
+   "nll_main": 2.1197796211060553,
+   "bpc_mix": 4.662175846535008,
+   "bpc_pure": 4.6151710952895835,
+   "collapsed": 0
+  },
+  "v25_tiedfix": {
+   "em_main": 0.9333333333333332,
+   "std_em": 0.023073955174772433,
+   "em_gen": 0.23611111111111116,
+   "em_leak": 0.03333333333333333,
+   "nll_main": 2.324589568024708,
+   "bpc_mix": 4.498366888999145,
+   "bpc_pure": 4.406057252519374,
+   "collapsed": 0
+  }
+ },
+ "paired": {
+  "nll_probe": {
+   "delta": -2.0338554752603857,
+   "ci95": [
+    -2.188159860453569,
+    -1.8899321589833806
+   ],
+   "p_neg": 0.0
+  },
+  "nll_seed": {
+   "delta": -2.0338554752603852,
+   "ci95": [
+    -2.1257865064806993,
+    -1.9407600448068145
+   ],
+   "p_neg": 0.0
+  },
+  "bpc_mix_seed": {
+   "delta": 0.6074657202030395,
+   "ci95": [
+    0.5927046019458961,
+    0.6193287948594617
+   ],
+   "p_neg": 1.0
+  },
+  "bpc_pure_seed": {
+   "delta": 0.665127894227484,
+   "ci95": [
+    0.6414398504781483,
+    0.69571658863889
+   ],
+   "p_neg": 1.0
+  }
+ },
+ "improvement_vs_v23": {
+  "bpc_mix": -0.16380895753586255,
+  "bpc_pure": -0.2091138427702095,
+  "em_main": 0.012499999999999845,
+  "note": "负值=改善；零成本且检索轴不退化才算有效"
+ },
+ "verdict": {
+  "strict_state_16384": true,
+  "retrieval_axis_beat": true,
+  "no_leak": true,
+  "generalization": true,
+  "zero_collapse": true,
+  "general_lm_axis_beat": false,
+  "bpc_gap_vs_ring": 0.6074657202030398,
+  "both_axes_beat": false
+ }
+}
