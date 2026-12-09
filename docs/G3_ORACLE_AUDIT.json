@@ -267,7 +267,7 @@
       "note": ""
     }
   ],
-  "timestamp": "2026-12-09T20:13:46",
+  "timestamp": "2026-12-09T20:39:42",
   "evidence_ladder": {
     "E1_weight_copy_219_219": "上游已宣称（权重字节级），不是 logits",
     "E2_switch_law_early_return": "上游 SWITCH_LAW.md 结构律，不是实测 logits",

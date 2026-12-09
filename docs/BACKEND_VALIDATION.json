@@ -606,6 +606,41 @@
       "detail": "P2 独立验证器物理隔离已达成；不是 RSI，严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
     },
     {
+      "name": "V18 套件进程退出 0",
+      "ok": true,
+      "detail": "== M3 沙盒 E3 已真跑（含 E3b 真负面）；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V18 合计 60/60",
+      "ok": true,
+      "detail": "60/60"
+    },
+    {
+      "name": "V18 非平凡 ★ E3b 双形式逐位**不成立**（真负面结果，不",
+      "ok": true,
+      "detail": "max_ulp=34 不等=150/256 abs=8.882e-16"
+    },
+    {
+      "name": "V18 非平凡 ★ 子进程未加载被验证的 oracle 模块",
+      "ok": true,
+      "detail": "oracle=False backbone=True"
+    },
+    {
+      "name": "V18 非平凡 ★ E3b 独立重算同样为「逐位 False + 容",
+      "ok": true,
+      "detail": "bit=False tol=True"
+    },
+    {
+      "name": "V18 非平凡 ★ 报告层把容差通过谎报为逐位 → 与独立重算不一致",
+      "ok": true,
+      "detail": "report=True vs recomputed=False"
+    },
+    {
+      "name": "V18 判定不宣称 RSI",
+      "ok": true,
+      "detail": "M3 沙盒可做部分已真跑（E3a/E3c 逐位成立，E3b 逐位不成立）；本 oracle 不是 RSI、G3 1B 仍 BLOCKED；严"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -626,10 +661,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T20:12:51",
+  "timestamp": "2026-12-09T20:38:48",
   "summary": {
-    "total": 125,
-    "passed": 125,
+    "total": 132,
+    "passed": 132,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

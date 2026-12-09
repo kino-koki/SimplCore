@@ -289,3 +289,86 @@ R49 的 `SELF_RESEARCH_VALIDATION.json`（`NOT_ACHIEVED`）、
 R50 的 `RSI_LIKE_VALIDATION.json`（分层新状态）均保留不改，
 R51 的 `INDEPENDENT_VERIFIER_VALIDATION.json` 是第三份分层状态，
 三者不矛盾。
+
+
+---
+
+## 12 R52：M3 沙盒可做部分已真跑（§0–§11 原文保留）
+
+用户「继续」→ 按 §7 自己登记的第一件实证债 **M3** 推进。
+契约先于代码（`docs/SELF_BACKBONE_ORACLE_CONTRACT.md`），
+`simplcore/core/memory/self_backbone_oracle.py` +
+`scripts/oracle_verifier_entry.py`，验收 60/60（主链 V18 → 132/132）。
+
+### 12.1 ★ 口径修正：M3 不必等目标机
+
+§7 原文写「M3：用 SimplCore 自己的 PyTorch 主干跑 logits 逐位 oracle
+（沙盒 BLOCKED，须目标机）」。那个判断沿用了 G3 的框架前提：
+**上游 1B attention teacher 权重 + torch + safetensors + 2.013 GiB**。
+换成「本仓自己的主干」后：本仓 `numpy_lm.SimplCoreV7` 是纯 NumPy fp64、
+无 `N×N` attention、无 KV cache，沙盒 `numpy`/`scipy` 可用 ——
+**沙盒可做部分可以真跑**。§7 原文不删，此处登记收窄。
+
+### 12.2 §4 里程碑 / §5 前置条件更新
+
+| 段 | R51 | **R52** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| **M3 沙盒可做部分** | 未做 | **已真跑**（E3a ✔ / E3b ✘ / E3c ✔） |
+| **M3 1B / 目标机 / 设备二进制** | BLOCKED | **仍 BLOCKED（新增 G8）** |
+| M4 强义递归 | 未做 | 不变 |
+
+P1–P6 表**不变**：P1/P2 已补齐，P3 改进者不强于被改进者、
+P4 递归加速无观测、P5 无开放世界反馈、P6 无梯度/无证明器/禁代码自改
+**四项定义性不成立一项未动**。logits 数值规格证据不改变改进者与
+主干的力量关系。
+
+### 12.3 ★ 真负面结果（不许只报绿的）
+
+| 子项 | 实测 |
+|---|---|
+| E3a 确定性逐位 | **True**（fp64 `(2,8,32)`，`tobytes()`） |
+| **E3b 稠密 Toeplitz ↔ O(1) streaming 逐位** | **False**：34 ULP / 150/256 不等元素 / `8.88e-16` |
+| E3c gate 关闭零贡献逐位 | **True**（独立第二实现 vs 主路径逐位一致，Δmax=1.0134） |
+| `all_bitwise` 三项真值合取 | **False** |
+
+本仓 `check_stream_equivalence()` 用 `max_rel_err < 1e-9` 容差判
+`passed=True`（2.44e-16），**不是逐位**。`backend_contract.py` 要求的
+「FFT↔IIR 双形式逐位一致性」在 fp64 参考路径上**未达标**。
+口径：契约针对 bf16/fp32 设备后端，NumPy fp64 只是规格参考，
+不能据此断言设备后端不达标；但「逐位」本身不成立 → **G8 实证债**，
+须目标机设备二进制复跑。不把容差通过包装成逐位通过（S9/S17）。
+
+### 12.4 三条「自进化」线互不冒充（声明口径对齐）
+
+`paper/reports/claim_registry.md` 开篇：「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」。本轮读原文核对，登记三条独立线：
+
+| | SE1–SE5 / CT7(c) | R50–R51 RSI-like | **R52 M3** |
+|---|---|---|---|
+| 对象 | SGC 码本正交登记 | 元规则 / policy 选择 | 主干 logits 数值规格 |
+| 结论 | 有限过程上检索准确率恒等于登记比例 | 改进机制成为可写状态 | 确定性/零贡献逐位；双形式不逐位 |
+| 证据 | 代数恒等式 + 27/27 守恒 | 独立重放 + 子进程验证器 | 独立子进程重算 + 5 判定器负例 |
+| 真实任务收益 | 文档自认**未跑** | **未跑** | **未跑** |
+| 严格 RSI | 未声称 | `NOT_ACHIEVED` | `NOT_ACHIEVED` |
+
+既有 `docs/SMM_SGC_SELF_EVOLUTION.md` 自认「训练/实验全部停止」
+「≥10M token 主实验全部未跑」；`创世级架构路线图.md` 自评
+「C2/C3/C4 未通过……现在不是创世级」。
+用户贴的页面 HEAD 是 `00bac40`（Dec 3），这些文件在当前 main 的
+`paper/reports/` 与 `docs/` 下（非根目录），本轮**一行未改**。
+
+### 12.5 分层报告（四份，互不矛盾）
+
+R49 `SELF_RESEARCH_VALIDATION.json`（`NOT_ACHIEVED`，历史）、
+R50 `RSI_LIKE_VALIDATION.json`（RSI-like 达成 / 严格 RSI 未达成）、
+R51 `INDEPENDENT_VERIFIER_VALIDATION.json`（P2 达成）、
+R52 `SELF_BACKBONE_ORACLE_VALIDATION.json`（M3 沙盒 E3 含真负面）
+均保留不改，是**定义分层与债务推进**的结果，不是判定翻案。
+
+### 12.6 下一件
+
+**G8**：目标机在设备二进制上复跑 FFT↔IIR 逐位一致性（bf16/fp32）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（设备二进制与第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**

@@ -413,3 +413,40 @@ V14 恢复 38/38。详见 `docs/RSI_STOP_CONDITIONS.md` §13.2。
 **不是 RSI**：验证器提高的是可验证性，不改变改进者与主干的力量关系；
 P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6 对外表述
 原文不删，§13 补充分层表述与 S14/S15。
+
+
+---
+
+## 12 R52：治理④ —— 只加外挂 oracle 工具，不改任何既有条款
+
+用户「继续」。按 §11 后自己登记的 M3 实证债，补**本仓自研主干
+logits 逐位 oracle**（沙盒可做部分）。沿用 R46/R50/R51 范式：
+默认守界 + 先落契约再写码。
+
+- 契约：`docs/SELF_BACKBONE_ORACLE_CONTRACT.md`（先于代码）。
+- 模块：`simplcore/core/memory/self_backbone_oracle.py`，加载本仓
+  `numpy_lm.SimplCoreV7`（纯 NumPy fp64、零上游权重、零 torch）。
+- 隔离：`scripts/oracle_verifier_entry.py`，**独立 OS 子进程**，
+  `oracle_module_loaded=false`，从原始 `(config, tokens)` 独立重算。
+- 验收：`scripts/validate_self_backbone_oracle.py` **60/60**
+  （E3a/E3c 逐位成立、E3b 逐位不成立如实登记、判定器五负例、
+  9/9 污染负例 REJECT、口径对齐）。
+- 主链 V18 接入 → **132/132**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、S1–S15 **逐字不变**。`numpy_lm.py`、`sgc.py`、`smm.py`、
+`backend_contract.py`、`rsi_like_improver.py`、
+`independent_verifier.py`、`endogenous_probe.py`、本模块、
+`paper/reports/*`、`docs/SMM_SGC_SELF_EVOLUTION.md`、注意力文件、
+主干更新律、模型权重 **一行不改**。验证器是把 R51 已达成的 P2 能力
+**部署到 M3**，不是新增里程碑。
+
+**真负面结果**：稠密 Toeplitz ↔ O(1) streaming 在 fp64 参考路径
+**逐位不成立**（34 ULP / 150/256 元素），本仓容差口径判 `passed=True`
+但逐位为 `False`；`backend_contract.py` 的「双形式逐位一致性」
+参考路径未达标 → 新增 **G8** 实证债，须目标机设备二进制复跑。
+不把容差通过包装成逐位通过（S9/S17）。
+
+**不是 RSI**：数值规格证据不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§14 补充分层表述与 S16/S17。

@@ -1,3 +1,86 @@
+## 2026-12-09 — R52：M3 本仓自研主干 logits 逐位 oracle 真跑（主链 132/132，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」。按 §13.7 / `docs/SELF_RESEARCH_PATH.md` §7 自己登记的
+第一件实证债 **M3** 推进。契约先于代码
+（`docs/SELF_BACKBONE_ORACLE_CONTRACT.md`），沿用 R46/R50/R51
+「默认守界 + 先契约后写码」范式。**严格 RSI 仍未达到，不翻案。**
+
+**★ 先认账：R48 把 M3 判成「沙盒 BLOCKED」是框架前提错了**。
+R48 的理由（torch/transformers/safetensors 全缺、磁盘 0.42 GiB <
+2.013 GiB）针对的是**上游 1B attention teacher 权重**（G3 协议）。
+M3 的定义是「SimplCore **自己**的主干」：本仓 `numpy_lm.SimplCoreV7`
+是纯 NumPy fp64、无 N×N attention、无 KV cache，沙盒实测
+`numpy=YES`/`scipy=YES`（torch/transformers/safetensors 仍 NO）。
+换成本仓主干后两个理由都不成立，**M3 沙盒可做部分本轮真跑**。
+§7 原文不删，收窄登记见自研路径 §12.1。
+**G3（1B 权重 / 目标机 torch / 设备二进制）仍 `BLOCKED` /
+`logits_unverified`**，报告逐字保留不改。
+
+**`simplcore/core/memory/self_backbone_oracle.py`**：加载本仓冻结数值
+规格 `numpy_lm.SimplCoreV7`，取 softmax 之前的 fp64 logits；判定器用
+`tobytes()` 而非 `np.array_equal`（后者放过 `-0.0`）；ULP 用整数位型
+差；`forward_gate_off()` 是**独立第二实现**（不调用 `_block_forward`）。
+
+**实测 60/60**（`docs/SELF_BACKBONE_ORACLE_VALIDATION.json`）：
+- **E3a 确定性逐位 = True**（fp64 `(2,8,32)`，有限，digest 可复算）；
+- **★ E3b 稠密 Toeplitz ↔ O(1) streaming 逐位 = False**：
+  最大 **34 ULP**、**150/256** 不等元素、`max_abs_err=8.88e-16`；
+  本仓 `check_stream_equivalence()` 用 `max_rel_err<1e-9` 容差判
+  `passed=True`（2.44e-16）—— **不把容差通过包装成逐位通过**；
+- **E3c gate 关闭零贡献逐位 = True**：两层 `y==local`、独立第二实现
+  vs 主路径 logits 逐位一致、开关 Δmax=1.0134（防恒等假胜）；
+- `all_bitwise` 三项真值合取 = **False**（不硬编码、不挑数字报）；
+- 判定器五负例（`-0.0` / 1 ULP / shape / dtype / NaN）全被抓。
+
+**★ 真负面结果 → 新增 G8 实证债**：`backend_contract.py` 要求
+「FFT↔IIR 双形式逐位一致性」，fp64 NumPy 参考路径**未达标**。
+口径收窄：契约针对 bf16 计算 / fp32 累加的设备后端，NumPy fp64
+只是规格参考，不能据此断言设备后端不达标；但「逐位」本身不成立，
+须目标机设备二进制复跑 → **G8**。
+
+**`scripts/oracle_verifier_entry.py`**：把 R51 已达成的 P2「验证者 ≠
+被验证者」能力**部署到 M3**。独立 OS 子进程只加载 `numpy_lm.py` +
+标准库，`oracle_module_loaded=false`，从 `(config, tokens)` 独立重算；
+E3a digest、E3b ULP/不等元素数/「逐位 False + 容差 True」、
+E3c gate-off digest 与 oracle 模块**逐项一致**；**9/9 污染负例
+全 `REJECT`**（自评分 / 自报结论 / 权重字段 / token 越界 / 非矩形 /
+未知 format / 篡改 checksum / `bitwise_override` 把容差冒充逐位）；
+报告层谎报 `all_bitwise=True` 也被独立重算检出。
+不新增里程碑、不改 P1–P6 判定表。
+
+**声明口径对齐（仓库自己最在意的治理点）**：用户贴的页面 HEAD 是
+`00bac40`（Dec 3），其中 `SMM_SGC_SELF_EVOLUTION.md` /
+`SMM_SGC_FUSION_THEORY.md` / `创世级架构路线图.md` / `claim_registry.md`
+等在当前 main 的 **`paper/reports/` 与 `docs/`** 下（非根目录），
+本轮逐一读原文、**一行未改**。`claim_registry.md` 开篇即
+「失败模式几乎从不是定理不够多，而是声明体系互相打架」。
+登记三条互不冒充的线：SE1–SE5/CT7(c) 有限过程自进化（既有文档自认
+「训练/实验全部停止」「≥10M token 主实验全部未跑」）、
+R50–R51 RSI-like 有界二阶、R52 M3 数值规格 logits —— **三者都没有
+真实任务收益**。
+
+**判定分层（不翻案）**：M3 沙盒可做部分已真跑；M3 1B/目标机/设备
+二进制仍 BLOCKED（新增 G8）；P1/P2 已补齐；**P3–P6 四项定义性
+不成立一项未动**。§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、
+S1–S15 **逐字保留、一字未删**；新增 S16（禁止把 logits 证据表述成
+已实现严格 RSI）/ S17（禁止把 E3b 容差通过或省略 34 ULP 表述成
+双形式逐位一致 / backend_contract 已达标）。
+
+**治理④**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、S1–S15 逐字不变；`numpy_lm.py`、`sgc.py`、`smm.py`、
+`backend_contract.py`、`rsi_like_improver.py`、
+`independent_verifier.py`、`endogenous_probe.py`、`paper/reports/*`、
+`docs/SMM_SGC_SELF_EVOLUTION.md`、注意力文件、主干更新律、模型权重
+**一行不改**（V18 D/E 组静态断言）。
+
+主链 V18 接入 → **132/132**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 / V17 47 / V18 60 + 后端 25/14 + 聚合项）。
+R49–R51 三份分层报告保留不改，R52 是第四份。
+**下一件：G8**（目标机设备二进制 bf16/fp32 逐位复跑）、
+G1–G7 实证债、M3 的 1B 目标机 oracle —— 做完仍不是严格 RSI。
+
+---
+
 ## 2026-12-08 — R51：P2 独立验证器物理隔离达成（主链 125/125，严格 RSI 仍 NOT_ACHIEVED）
 
 用户指令「继续」。按 R50 §10 / §12 **自己登记的下一件实证债**推进：

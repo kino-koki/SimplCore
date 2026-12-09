@@ -317,7 +317,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V17：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 独立验证器。
+    """V11–V18：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -354,6 +354,12 @@ def memory_suite() -> None:
           "★ 重算 checksum 的伪造信号仍被 REJECT（V3 有区分力）",
           "★ REJECT 真的撤销改进：恢复后 fingerprint 与 gate 前逐位一致",
           "★ 严格 RSI 仍 NOT_ACHIEVED（不因验证器翻案）"]),
+        ("V18", "validate_self_backbone_oracle.py",
+         "SELF_BACKBONE_ORACLE_VALIDATION.json",
+         ["★ E3b 双形式逐位**不成立**（真负面结果，不许只报绿）",
+          "★ 子进程未加载被验证的 oracle 模块",
+          "★ E3b 独立重算同样为「逐位 False + 容差 True」",
+          "★ 报告层把容差通过谎报为逐位 → 与独立重算不一致被检出"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -409,6 +415,9 @@ def integrity() -> None:
                "simplcore/core/memory/rsi_like_improver.py",
                "scripts/validate_independent_verifier.py", "scripts/verifier_entry.py",
                "simplcore/core/memory/independent_verifier.py",
+               "scripts/validate_self_backbone_oracle.py",
+               "scripts/oracle_verifier_entry.py",
+               "simplcore/core/memory/self_backbone_oracle.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

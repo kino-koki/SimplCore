@@ -1,0 +1,454 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "E3a 本仓 fp64 logits 两次前向 tobytes() 逐位一致",
+      "ok": true,
+      "value": "digest=dd333ac15fac shape=[2, 8, 32]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "E3a logits 是 fp64 且有限（非 NaN/Inf 撞通过）",
+      "ok": true,
+      "value": "float64",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ E3b 双形式逐位**不成立**（真负面结果，不许只报绿）",
+      "ok": true,
+      "value": "max_ulp=34 不等=150/256 abs=8.882e-16",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ E3b 容差口径 passed=True 但逐位 False（不包装成逐位通过）",
+      "ok": true,
+      "value": "rel=2.439e-16 tol=True bit=False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ E3b 偏差非平凡（ULP>0 且不等元素>0，不是恒等假胜）",
+      "ok": true,
+      "value": "34 ULP / 150 元素",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "E3b 流式常驻状态与 L 无关（本仓 O(1) 主张）",
+      "ok": true,
+      "value": "2048 B",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "E3c gate 关闭后每层 y==local 逐位一致",
+      "ok": true,
+      "value": "a=[0.0, 0.0] per_layer=[True, True]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ E3c 独立第二实现 vs 主路径 logits 逐位一致",
+      "ok": true,
+      "value": "01c9d5c835ff",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "E3c gate 开/关 logits 确实不同（防恒等假胜）",
+      "ok": true,
+      "value": "Δmax=1.0134",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ all_bitwise 是三项真值合取且为 False（不硬编码结论）",
+      "ok": true,
+      "value": "{'e3a': True, 'e3b': False, 'e3c': True, 'all_bitwise': False}",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "零借壳：config 是本仓随机初始化规格，不含上游权重路径",
+      "ok": true,
+      "value": "V=32 合成",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "正例：相同数组 bitwise_equal=True",
+      "ok": true,
+      "value": "True",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例1 -0.0 vs 0.0 被 tobytes 抓到（array_equal 会放过）",
+      "ok": true,
+      "value": "tobytes 抓到",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例2 单个 1 ULP 偏差被抓到",
+      "ok": true,
+      "value": "ULP=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例3 shape 不一致被拒",
+      "ok": true,
+      "value": "shape",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例4 dtype 不一致被拒（fp64 vs fp32）",
+      "ok": true,
+      "value": "dtype",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例5 NaN 被拒（即使 tobytes 相同）",
+      "ok": true,
+      "value": "finite 闸门",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "ulp_report 对逐位相等数组报 max_ulp=0 / n_unequal=0",
+      "ok": true,
+      "value": "0/0",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "witness 只含原始输入（config/tokens），零自报结论",
+      "ok": true,
+      "value": "['checksum', 'config', 'format', 'tokens', 'version']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 子进程未加载被验证的 oracle 模块",
+      "ok": true,
+      "value": "oracle=False backbone=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "子进程从原始输入独立重算成功（非接收自报值）",
+      "ok": true,
+      "value": "三项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ E3a logits digest 与独立重算逐字符一致",
+      "ok": true,
+      "value": "dd333ac15fac",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ E3b 最大 ULP / 不等元素数与独立重算一致",
+      "ok": true,
+      "value": "34 ULP / 150",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ E3b 独立重算同样为「逐位 False + 容差 True」",
+      "ok": true,
+      "value": "bit=False tol=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ E3c gate-off digest 与独立重算一致",
+      "ok": true,
+      "value": "01c9d5c835ff",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ E3c 独立重算确认 y==local 且开关不同",
+      "ok": true,
+      "value": "一致",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 篡改 token 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | no_self_repor"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 注入 logits_digest 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['logits_digest'] | no_self_re"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 注入 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_self_reported"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 config 多出权重字段 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "no_self_reported_verdict: 含自报结论/权重/判定字段 ['weight'] |"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 token 越界 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tokens_range: token 越界或形状非法"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 非矩形 tokens + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tokens_rectangular: 各序列长度不一致或过短"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version 不匹配"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 ★ 注入 bitwise_override（把容差通过冒充逐位通过）+ 重算 check",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bitwise_override'] | no_self"
+    },
+    {
+      "group": "C",
+      "name": "★ 9/9 污染负例全被 REJECT",
+      "ok": true,
+      "value": "9/9",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 报告层把容差通过谎报为逐位 → 与独立重算不一致被检出",
+      "ok": true,
+      "value": "report=True vs recomputed=False",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：docs/SMM_SGC_SELF_EVOLUTION.md",
+      "ok": true,
+      "value": "19653 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "  SMM_SGC_SELF_EVOLUTION.md 原文含 训练/实验全部停止…",
+      "ok": true,
+      "value": "原文核对",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：paper/reports/SMM_SGC_FUSION_THEORY.md",
+      "ok": true,
+      "value": "11702 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "  SMM_SGC_FUSION_THEORY.md 原文含 自进化可证正结果…",
+      "ok": true,
+      "value": "原文核对",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：paper/reports/创世级架构路线图.md",
+      "ok": true,
+      "value": "14896 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "  创世级架构路线图.md 原文含 C2/C3/C4 未通过…",
+      "ok": true,
+      "value": "原文核对",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：paper/reports/claim_registry.md",
+      "ok": true,
+      "value": "5832 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "  claim_registry.md 原文含 声明体系互相打架…",
+      "ok": true,
+      "value": "原文核对",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：paper/reports/GOVERNANCE_SUMMARY.md",
+      "ok": true,
+      "value": "7671 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "既有理论文档存在：paper/reports/ARCH_FINAL_REPORT.md",
+      "ok": true,
+      "value": "4745 B",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "用户贴的旧快照文件在当前 main 的 paper/reports/ 与 docs/ 下（非根目录）",
+      "ok": true,
+      "value": "根目录命中 []",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 本轮 E3 是数值规格线，不冒充 SE1–SE5 有限过程自进化",
+      "ok": true,
+      "value": "口径登记",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 既有理论文档 / numpy_lm / sgc / smm / backend_contract 一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3（上游 1B 权重 oracle）仍 BLOCKED / logits_unverified",
+      "ok": true,
+      "value": "M3 ≠ G3，不冒充",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI「结构不可达」原文未翻案",
+      "ok": true,
+      "value": "P3–P6 仍成立",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "S1–S15 停止条件逐字仍在",
+      "ok": true,
+      "value": "S1–S15",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "自研路径原文仍登记 M3 须目标机（本轮收窄口径不删原文）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 改进器 / 验证器 / 自研主干 / 注意力文件全部一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：不引用上游仓库名 / 权重文件 / manifest（ast 精确判定）",
+      "ok": true,
+      "value": "imports=['__future__', 'hashlib', 'importlib.util', 'json', 'math', 'sys', 'pathlib', 'typing', 'numpy']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "模块明写不是 RSI / 不是 G3 1B oracle",
+      "ok": true,
+      "value": "否定语境",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增 oracle 零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED（不因 logits 证据翻案）",
+      "ok": true,
+      "value": "NOT_ACHIEVED",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T20:39:52",
+  "summary": {
+    "total": 60,
+    "passed": 60,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "本仓 numpy_lm.SimplCoreV7 纯 NumPy fp64 合成主干；零上游权重；E3b 逐位不成立如实登记；不含真实任务收益",
+    "verdict": "M3 沙盒可做部分已真跑（E3a/E3c 逐位成立，E3b 逐位不成立）；本 oracle 不是 RSI、G3 1B 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+  },
+  "m3": {
+    "e3a_determinism_bitwise": true,
+    "e3b_dual_form_bitwise": false,
+    "e3b_max_ulp": 34,
+    "e3b_n_unequal": 150,
+    "e3b_tolerance_pass": true,
+    "e3c_zero_contribution_bitwise": true,
+    "all_bitwise": false,
+    "negative_result_registered": true,
+    "g3_1b_status": "STILL_BLOCKED"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "logits 数值规格证据不改变改进者与主干的力量关系"
+  }
+}
