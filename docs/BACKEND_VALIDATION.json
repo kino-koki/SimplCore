@@ -641,6 +641,41 @@
       "detail": "M3 沙盒可做部分已真跑（E3a/E3c 逐位成立，E3b 逐位不成立）；本 oracle 不是 RSI、G3 1B 仍 BLOCKED；严"
     },
     {
+      "name": "V19 套件进程退出 0",
+      "ok": true,
+      "detail": "== G8-a PARTIAL（D1 真负面 / D2 D3 成立）；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V19 合计 61/61",
+      "ok": true,
+      "detail": "61/61"
+    },
+    {
+      "name": "V19 非平凡 ★ D1 双形式逐位**不成立**（真负面，与 R5",
+      "ok": true,
+      "detail": "ULP=34 不等=150/256"
+    },
+    {
+      "name": "V19 非平凡 ★ D2 分块状态携带逐位成立（4 种切分、含最终状",
+      "ok": true,
+      "detail": "4 切分 / 0 ULP"
+    },
+    {
+      "name": "V19 非平凡 ★ D3 回滚逐位恢复成立（5 个回滚点、含最终状态",
+      "ok": true,
+      "detail": "5 点 / 0 ULP"
+    },
+    {
+      "name": "V19 非平凡 ★ G8 整体不销账（g8_cleared=Fals",
+      "ok": true,
+      "detail": "不销账"
+    },
+    {
+      "name": "V19 判定不宣称 RSI",
+      "ok": true,
+      "detail": "G8-a cpu_ref 数值规格层已真跑但仅为部分达成；本探针不是 RSI，G8-b/G8-c 与 G3 1B 仍 BLOCKED；严格 "
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -661,10 +696,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T20:38:48",
+  "timestamp": "2026-12-09T20:57:40",
   "summary": {
-    "total": 132,
-    "passed": 132,
+    "total": 139,
+    "passed": 139,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

@@ -646,3 +646,132 @@ S1–S15 **逐字不变**。`numpy_lm.py`、`sgc.py`、`smm.py`、
 > 确定性与零贡献结构律逐位成立，稠密↔流式双形式**逐位不成立**
 > （34 ULP / 150 元素，已登记 G8）。**G3 1B 权重 oracle 仍 BLOCKED，
 > 严格 RSI / L4 / L5 仍未达到**；P3–P6 定义性不成立，不声称递归自加速。
+
+
+---
+
+## 15 R53：G8 拆分 —— cpu_ref 数值规格层真跑；严格 RSI 仍未达到
+
+> 用户指令「继续」。按 §14.3 / `docs/SELF_RESEARCH_PATH.md` §12.6
+> 自己登记的下一件实证债 **G8** 推进。契约先于代码：
+> `docs/G8_CPU_REF_CONTRACT.md`。主链 **139/139**（V19 61/61）。
+> 主干、backend_contract、R52 模块、既有理论文档 **一行未改**。
+
+### 15.1 ★ 先认账：R52 把整条 G8 挂「须目标机」是口径过宽
+
+R52 §14.3 写「G8：目标机在设备二进制上复跑 FFT↔IIR 逐位一致性
+（bf16/fp32）」。但 `simplcore/core/backend/backend_contract.py` 的
+`backend_acceptance_plan()` **自己**把 `cpu_ref` 标为
+`local_verifiable: True`，其 base 清单第四项原文是
+**「FFT↔IIR 双形式、分块状态携带、回滚逐位恢复」**；
+只有 `cuda` / `hip_dcu` 才标 `local_verifiable: False` + `device_only` 非空。
+
+R52 只测了第一项（双形式逐位，得真负面），却把**整条 G8** 挂到
+「须目标机设备二进制」。本轮收窄：G8 拆三段，
+**其中 cpu_ref 的数值规格层本轮沙盒真跑**。
+
+### 15.2 G8 三段拆分（不销账）
+
+| 段 | 内容 | 本轮状态 |
+|---|---|---|
+| **G8-a** | cpu_ref **数值规格层**：双形式 / 分块状态携带 / 回滚逐位恢复 | **已真跑 → PARTIAL** |
+| **G8-b** | cpu_ref **编译层**：`-ffp-contract=off` 编译 + 5 算子 ctypes 冒烟 | **仍 BLOCKED**：`csrc/sc_ref_backend.c` 当前 main 不存在 |
+| **G8-c** | **设备二进制** cuda / hip_dcu：nvcc/hipcc 编译、PTX/HSACO、warp/wavefront 归约、9 项 conformance_runner | **仍 BLOCKED**：契约自标 `local_verifiable: False` |
+
+`g8.status = PARTIAL_CPU_REF_ONLY`、`g8_cleared = false`。
+**G8 整体仍不销账**；S17 的「G8 未销账前不得关闭该债」继续有效。
+
+### 15.3 三项实测（D1 真负面 + D2/D3 跨路径正面）
+
+固定规格 `V=32,d=16,R=2,K=3,n_layers=2,rho=0.90,seed=7`、
+`(2,8)` 合成 tokens、fp64、第 0 层 SGC 分支，判定一律 `tobytes()`：
+
+| # | 判据 | 实测 |
+|---|---|---|
+| **D1** | FFT↔IIR 双形式逐位 | **False**：34 ULP / 150 of 256 元素；容差口径 `passed=True` |
+| **D2** | **分块状态携带逐位** | **True**：4 种切分（`{2}` / `{3,6}` / `{1,3,5,7}` / 逐点）、0 ULP、含最终状态 |
+| **D3** | **回滚逐位恢复** | **True**：5 个回滚点（t=1,3,5,6,7）、0 ULP、含最终状态 |
+
+D2/D3 是**跨路径**判定（整段 ↔ 快照/恢复后继续；直接尾段 ↔ 快照重放），
+不是同一段代码自比较。恒真对照（同段代码跑两次）逐位 True，
+但显式标 `health_gate_informative: false` —— **不提供区分力**
+（延续 R51/R52 口径）。
+
+### 15.4 ★ D1 加深：不是换求和顺序能修，34 ULP 也不是常数
+
+- **15 组 seed×rho 复核全为 `False`**，ULP 范围 **34–17377**；
+  R52 的 34 只是 `seed=7/rho=0.9` 单点值，**不是普适常数**；
+- 归因逐层拆开：`einsum(optimize=True)` vs `False` 在**同一输入**下
+  S 层就有 **1152 ULP** 差、ys 层 23 ULP；`rho**(t-u)` 预计算幂
+  vs `rho*S` 递归加权另有 **1664 ULP** 差；
+- 构造「同序规范候选」（pow 展开按 u 升序 + 无 optimize einsum）
+  与流式仍差 **45 ULP / 99 元素** —— **候选失败，如实登记**。
+
+结论：偏差是**多条浮点运算路径的组合差异**，不是单一求和顺序问题。
+这对设备后端反而更不利：不同 arch 的归约顺序、FMA 收缩策略
+（`-ffp-contract=off` 正是为此）会再引入一层。
+**不把容差通过、也不把 D2/D3 的绿包装成 D1 逐位通过**（S9/S17）。
+
+### 15.5 独立验证器部署（延续 R51 已达成能力）
+
+`scripts/g8_verifier_entry.py` 起**独立 OS 子进程**，只加载本仓冻结规格
+`numpy_lm.py` + 标准库，`probe_module_loaded=false`，从原始
+`(config, tokens, boundaries, rollback_points)` 独立重算 D1/D2/D3：
+
+- D1 的 34 ULP / 150 元素 / 「逐位 False + 容差 True」、
+  D2 4 切分、D3 5 点 —— 与探针模块**逐项一致**；
+- **11/11 污染负例全 `REJECT`**：自评分、自报结论、
+  **`g8_cleared:true`**（把绿包装成销账）、`device_verified`、
+  权重字段、token 越界、boundaries/回滚点非法、未知 format、
+  `bitwise_override`（容差冒充逐位）；
+- 报告层谎报「D1 翻绿 / G8 销账 / 状态 ACHIEVED」全被独立重算检出；
+- **D2/D3 为绿也未触发销账**（硬规则，不是自报）。
+
+这不是新增里程碑，是把已达成的 P2 能力继续部署到 G8-a。
+
+### 15.6 判定分层（不因本轮翻案）
+
+| | R52 | **R53** |
+|---|---|---|
+| G8 cpu_ref 数值规格层 | 未测 | **已真跑：D2/D3 ✔、D1 ✘（PARTIAL）** |
+| G8 cpu_ref 编译层 / 设备二进制 | BLOCKED | **仍 BLOCKED（G8-b / G8-c）** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+| 真实任务收益 | 无 | **仍无** |
+| P1 / P2 | 已补齐 | 不变 |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S17
+**逐字保留、一字未删**。本轮跑出的是**参考层数值规格证据**，
+不是能力变强、不是递归加速、不是开放世界反馈。
+
+### 15.7 新增停止条件
+
+- **S18** 把「D2/D3 逐位成立」「cpu_ref 数值规格层已真跑」
+  「主链通过数增加」表述成「G8 已销账 / backend_contract 全达标 /
+  设备后端已验」→ **按 S5 拒绝提交，不翻案**；
+  `g8_cleared` 在 G8-b/G8-c 未销账前恒为 `false`。
+- **S19** 把恒真同序对照当成区分力、省略 D1 的 15 组合真负面、
+  或把 34 ULP 当成普适常数固定引用 → **按 S5 与 S9 拒绝提交**；
+  D1 未逐位达标前不得表述成「FFT↔IIR 双形式逐位一致」。
+
+### 15.8 治理⑤：只加外挂探针，不动既有条款
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、R51 治理③、
+R52 治理④、S1–S17 **逐字不变**。`numpy_lm.py`、
+`backend_contract.py`、`sgc.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`endogenous_probe.py`、
+`paper/reports/*`、`docs/SMM_SGC_SELF_EVOLUTION.md`、
+注意力文件、主干更新律、模型权重 **一行不改**
+（V19 D/E 组静态断言）。R49–R52 四份分层报告 **不改写结论**，
+R53 是第五份。
+
+### 15.9 对外表述（在 §14.9 后补一句，原句不删）
+
+> 另把 G8 拆成 cpu_ref 数值规格层 / 编译层 / 设备二进制三段，
+> 并在本仓纯 NumPy fp64 参考层真跑了第一段：分块状态携带与回滚
+> 逐位恢复成立，FFT↔IIR 双形式逐位**仍不成立**（15 组组合全负面，
+> 已归因）。**G8 整体未销账，G3 1B 权重 oracle 仍 BLOCKED，
+> 严格 RSI / L4 / L5 仍未达到**；P3–P6 定义性不成立，
+> 不声称递归自加速。

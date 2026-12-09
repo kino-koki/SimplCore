@@ -317,7 +317,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V18：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle。
+    """V11–V19：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -360,6 +360,11 @@ def memory_suite() -> None:
           "★ 子进程未加载被验证的 oracle 模块",
           "★ E3b 独立重算同样为「逐位 False + 容差 True」",
           "★ 报告层把容差通过谎报为逐位 → 与独立重算不一致被检出"]),
+        ("V19", "validate_g8_cpu_ref.py", "G8_CPU_REF_VALIDATION.json",
+         ["★ D1 双形式逐位**不成立**（真负面，与 R52 一致）",
+          "★ D2 分块状态携带逐位成立（4 种切分、含最终状态）",
+          "★ D3 回滚逐位恢复成立（5 个回滚点、含最终状态）",
+          "★ G8 整体不销账（g8_cleared=False）"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -418,6 +423,8 @@ def integrity() -> None:
                "scripts/validate_self_backbone_oracle.py",
                "scripts/oracle_verifier_entry.py",
                "simplcore/core/memory/self_backbone_oracle.py",
+               "scripts/validate_g8_cpu_ref.py", "scripts/g8_verifier_entry.py",
+               "simplcore/core/memory/g8_cpu_ref_probe.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

@@ -450,3 +450,40 @@ R51 治理③、S1–S15 **逐字不变**。`numpy_lm.py`、`sgc.py`、`smm.py`�
 **不是 RSI**：数值规格证据不改变改进者与主干的力量关系；
 P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
 对外表述原文不删，§14 补充分层表述与 S16/S17。
+
+
+---
+
+## 13 R53：治理⑤ —— 只加外挂 G8 探针，不改任何既有条款
+
+用户「继续」。按 §12 后自己登记的 G8 实证债，把一条模糊的
+「须目标机」拆成可证伪三段，真跑其中 `backend_contract.py`
+**自标 `local_verifiable: True`** 的 cpu_ref 数值规格层。
+沿用 R46/R50/R51/R52 范式：默认守界 + 先落契约再写码。
+
+- 契约：`docs/G8_CPU_REF_CONTRACT.md`（先于代码，含 G8-a/b/c 与 V1–V5）。
+- 探针：`simplcore/core/memory/g8_cpu_ref_probe.py`，加载本仓
+  `numpy_lm.SimplCoreV7`（纯 NumPy fp64、零上游权重、零 torch）。
+- 隔离：`scripts/g8_verifier_entry.py`，**独立 OS 子进程**，
+  `probe_module_loaded=false`，从原始输入独立重算 D1/D2/D3。
+- 验收：`scripts/validate_g8_cpu_ref.py` **61/61**
+  （D1 真负面 + D2/D3 跨路径正面 + 判定器五负例 + 11/11 污染 REJECT
+  + 口径对齐）。主链 V19 接入 → **139/139**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、S1–S17 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`sgc.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`endogenous_probe.py`、本模块、
+`paper/reports/*`、`docs/SMM_SGC_SELF_EVOLUTION.md`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+
+**结果不销账**：D2（4 切分）/ D3（5 回滚点）逐位成立，
+D1 双形式逐位仍**不成立**（15 组组合全负面，34–17377 ULP，
+归因显示同序规范候选亦失败）。`g8.status=PARTIAL_CPU_REF_ONLY`、
+`g8_cleared=false`；G8-b（编译层，`csrc/sc_ref_backend.c` 缺件）
+与 G8-c（设备二进制）**仍 BLOCKED**。新增 S18/S19。
+
+**不是 RSI**：参考层数值规格证据不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§15 补充分层表述。

@@ -372,3 +372,87 @@ R52 `SELF_BACKBONE_ORACLE_VALIDATION.json`（M3 沙盒 E3 含真负面）
 以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
 G5–G7（设备二进制与第三方复现）、M3 的 1B 目标机 oracle。
 **做完仍不是严格 RSI。**
+
+
+---
+
+## 13 R53：G8 拆分，cpu_ref 数值规格层已真跑（§0–§12 原文保留）
+
+用户「继续」→ 按 §12.6 自己登记的下一件 **G8** 推进。
+契约先于代码（`docs/G8_CPU_REF_CONTRACT.md`），
+`simplcore/core/memory/g8_cpu_ref_probe.py` +
+`scripts/g8_verifier_entry.py`，验收 61/61（主链 V19 → 139/139）。
+
+### 13.1 ★ 口径修正：G8 不必整条等目标机
+
+§12.6 原文写「G8：目标机在设备二进制上复跑 FFT↔IIR 逐位一致性
+（bf16/fp32）」。但 `backend_contract.py::backend_acceptance_plan`
+自己把 `cpu_ref` 标 `local_verifiable: True`，base 清单第四项即
+「FFT↔IIR 双形式、分块状态携带、回滚逐位恢复」；
+`cuda`/`hip_dcu` 才标 `local_verifiable: False`。
+所以 R52 把**整条** G8 挂「须目标机」是口径过宽 —— §12.6 原文不删，
+此处登记收窄。
+
+### 13.2 §12.2 里程碑 / 债务表更新
+
+| 段 | R52 | **R53** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| M3 沙盒 E3 | 已真跑 | 不变 |
+| **G8-a cpu_ref 数值规格层** | 未测 | **已真跑 → PARTIAL**（D2/D3 ✔、D1 ✘） |
+| **G8-b cpu_ref 编译层** | — | **BLOCKED**（`csrc/sc_ref_backend.c` 不存在） |
+| **G8-c 设备二进制** | BLOCKED | **仍 BLOCKED**（契约自标 `local_verifiable: False`） |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+**G8 整体不销账**（`g8.status=PARTIAL_CPU_REF_ONLY`，
+`g8_cleared=false`）。P1–P6 表**不变**：P1/P2 已补齐，
+P3–P6 四项定义性不成立一项未动。
+
+### 13.3 三项实测与归因
+
+| # | 实测 |
+|---|---|
+| D1 双形式逐位 | **False**（34 ULP / 150 of 256；容差口径 `passed=True`） |
+| D2 分块状态携带逐位 | **True**（4 切分、0 ULP、含最终状态） |
+| D3 回滚逐位恢复 | **True**（5 回滚点、0 ULP、含最终状态） |
+| 恒真对照 | True，但 `health_gate_informative=false` |
+
+D1 在 **15 组 seed×rho 全为 False**，ULP 范围 **34–17377** ——
+34 不是普适常数。归因：`einsum optimize` 路径本身 S 层 1152 ULP、
+pow 幂 vs 递归加权 1664 ULP；构造「同序规范候选」仍差
+45 ULP / 99 元素，**候选失败**。偏差是多路径浮点组合差异，
+不是换求和顺序能修。设备后端的 arch 归约与 FMA 收缩会再引入一层。
+
+### 13.4 四条线互不冒充（延续 §12.4）
+
+`paper/reports/claim_registry.md` 开篇：「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」。R52 §12.4 登记三条，本轮补第四条：
+
+| | SE1–SE5 / CT7(c) | R50–R51 RSI-like | R52 M3 | **R53 G8-a** |
+|---|---|---|---|---|
+| 对象 | SGC 码本正交登记 | 元规则 / policy | 主干 logits 规格 | 参考层状态一致性 |
+| 结论 | 有限过程检索恒等式 | 改进机制可写 | 确定性/零贡献逐位 | D2/D3 逐位、D1 真负面 |
+| 真实任务收益 | 未跑 | 未跑 | 未跑 | **未跑** |
+| 严格 RSI | 未声称 | NOT_ACHIEVED | NOT_ACHIEVED | **NOT_ACHIEVED** |
+
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 13.5 分层报告（五份，互不矛盾）
+
+R49 `SELF_RESEARCH_VALIDATION.json`、R50 `RSI_LIKE_VALIDATION.json`、
+R51 `INDEPENDENT_VERIFIER_VALIDATION.json`、
+R52 `SELF_BACKBONE_ORACLE_VALIDATION.json` 均保留不改；
+R53 `G8_CPU_REF_VALIDATION.json` 是第五份（`g8.status=PARTIAL_CPU_REF_ONLY`）。
+这是**定义分层与债务推进**，不是判定翻案。
+
+### 13.6 下一件
+
+**G8-b**：补 `csrc/sc_ref_backend.c`，做 `-ffp-contract=off` 编译
+与 5 算子 ctypes 冒烟；**G8-c**：目标机 cuda/hip_dcu 设备二进制
+（nvcc/hipcc、warp/wavefront 归约、9 项 conformance_runner）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
