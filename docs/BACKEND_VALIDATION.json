@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.425 GiB weight=2.013 GiB"
+      "detail": "free=0.426 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -539,6 +539,36 @@
       "name": "V15 判定不宣称 RSI",
       "ok": true,
       "detail": "G3 协议已交付、沙盒失败已如实记录；logits 仍未验证，不是 RSI 证据；RSI 终版判定不变"
+    },
+    {
+      "name": "V16 套件进程退出 0",
+      "ok": true,
+      "detail": "== RSI-like 达成；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V16 合计 57/57",
+      "ok": true,
+      "detail": "57/57"
+    },
+    {
+      "name": "V16 非平凡 ★ 二阶传导：元规则改变导致下一轮 policy 与",
+      "ok": true,
+      "detail": "policy=K3_wide vs cf=K0_default"
+    },
+    {
+      "name": "V16 非平凡 5 个元规则独立重放全部一致（不调用模块计算函数）",
+      "ok": true,
+      "detail": "deviations=0"
+    },
+    {
+      "name": "V16 非平凡 ★ 报告明写严格 RSI 未达到（不把分数记成范畴跃",
+      "ok": true,
+      "detail": "strict_rsi.status = NOT_ACHIEVED"
+    },
+    {
+      "name": "V16 判定不宣称 RSI",
+      "ok": true,
+      "detail": "已达成 RSI-like 有界二阶自进化；不是严格 RSI，不宣称递归自加速或自改权重代码"
     },
     {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
@@ -561,10 +591,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T19:00:13",
+  "timestamp": "2026-12-09T19:39:11",
   "summary": {
-    "total": 112,
-    "passed": 112,
+    "total": 118,
+    "passed": 118,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

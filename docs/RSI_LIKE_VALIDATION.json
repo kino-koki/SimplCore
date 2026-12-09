@@ -1,0 +1,433 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "元规则本身被经验替换（改进机制成为可写状态）",
+      "ok": true,
+      "value": "M0_locked → M2_nontrivial_max",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 二阶传导：元规则改变导致下一轮 policy 与旧元规则反事实不同",
+      "ok": true,
+      "value": "policy=K3_wide vs cf=K0_default",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "无恒等假胜：meta 改了但 policy 没改的轮次为 0",
+      "ok": true,
+      "value": "0 轮",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "稳定后 no_change=True（防凑数改进）",
+      "ok": true,
+      "value": "[False, True, True, True]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "最终状态确为非默认元规则 + 非默认配置",
+      "ok": true,
+      "value": "M2_nontrivial_max / K3_wide",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M0_locked 的 policy 序列一致",
+      "ok": true,
+      "value": "picks=['K0_default', 'K0_default', 'K0_default', 'K0_default']… coverage=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M0_locked 的 3 族活跃度一致",
+      "ok": true,
+      "value": "meta=80 total=248",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M1_replay_max 的 policy 序列一致",
+      "ok": true,
+      "value": "picks=['K0_default', 'K0_default', 'K0_default', 'K0_default']… coverage=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M1_replay_max 的 3 族活跃度一致",
+      "ok": true,
+      "value": "meta=80 total=248",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M2_nontrivial_max 的 policy 序列一致",
+      "ok": true,
+      "value": "picks=['K3_wide', 'K3_wide', 'K3_wide', 'K3_wide']… coverage=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M2_nontrivial_max 的 3 族活跃度一致",
+      "ok": true,
+      "value": "meta=144 total=416",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M3_recency 的 policy 序列一致",
+      "ok": true,
+      "value": "picks=['K3_wide', 'K3_wide', 'K3_wide', 'K3_wide']… coverage=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M3_recency 的 3 族活跃度一致",
+      "ok": true,
+      "value": "meta=144 total=416",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M4_rotate 的 policy 序列一致",
+      "ok": true,
+      "value": "picks=['K0_default', 'K1_damped', 'K2_osc', 'K3_wide']… coverage=4",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放 M4_rotate 的 3 族活跃度一致",
+      "ok": true,
+      "value": "meta=116 total=338",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "5 个元规则独立重放全部一致（不调用模块计算函数）",
+      "ok": true,
+      "value": "deviations=0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "独立重放确认 winner 选择依据可复算",
+      "ok": true,
+      "value": "winner=M2_nontrivial_max",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 未见 meta 族偏好与 train 族不同（门禁非恒真）",
+      "ok": true,
+      "value": "train→K2_osc meta→K3_wide",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "最终配置服从未见 meta 族偏好（非单分布过拟合）",
+      "ok": true,
+      "value": "final=K3_wide",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "固定臂 8 轮 policy 恒为默认（元规则锁死）",
+      "ok": true,
+      "value": "['K0_default', 'K0_default', 'K0_default']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "可改臂 policy 序列确实变化（两臂非同一答案换名字）",
+      "ok": true,
+      "value": "['K0_default', 'K0_default', 'K3_wide', 'K3_wide', 'K3_wide', 'K3_wide', 'K3_wide', 'K3_wide']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "两臂 policy 序列逐项不同处 ≥ 1",
+      "ok": true,
+      "value": "6/8 处",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "可改臂在 held/meta 上可验证断言不劣于固定臂",
+      "ok": true,
+      "value": "Q5 反事实对照",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "注入 confidence=0.99 被 TypeError 拒绝（治理 G2）",
+      "ok": true,
+      "value": "family_signal() got an unexpected keyword argument 'confidence'",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "family_signal 签名无 score/confidence/weight",
+      "ok": true,
+      "value": "(cfg, family: 'str', sequences: 'Sequence[Sequence[int]]') -> 'FamilySignal'",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "meta_update 不读 history.signals（table 全部现算）",
+      "ok": true,
+      "value": "现算，存证只入 RSIRound",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "篡改 history 信号存证不改变元规则选择",
+      "ok": true,
+      "value": "M2_nontrivial_max == M2_nontrivial_max",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "train/held 序列同源被拒（Q2 物理隔离）",
+      "ok": true,
+      "value": "IsolationViolation",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "缺少 held/meta 隔离族被拒",
+      "ok": true,
+      "value": "IsolationViolation",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "匿名开启被拒（reason/operator 必填）",
+      "ok": true,
+      "value": "ValueError",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "META_SPACE 冻结：运行时新规则不在空间内",
+      "ok": true,
+      "value": "5 个人预注册",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "导出状态只存名字、不含规则代码/权重",
+      "ok": true,
+      "value": "meta_name=M2_nontrivial_max",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "恢复后 fingerprint 与导出时逐位一致（真比较）",
+      "ok": true,
+      "value": "721fc3ef7e09",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新进程 restore 退出 0",
+      "ok": true,
+      "value": "{\"meta\": \"M2_nontrivial_max\", \"policy\": \"K3_wide\", \"fp\": \"721fc3ef7e09d4b242661c4c5972b23383dc421ccb",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "跨进程：fingerprint 与导出时逐位一致",
+      "ok": true,
+      "value": "721fc3ef7e09",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "跨进程：非默认元规则/配置被继承",
+      "ok": true,
+      "value": "M2_nontrivial_max/K3_wide",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "跨进程：改进决策与本地一致（元规则真被继承）",
+      "ok": true,
+      "value": "M2_nontrivial_max/K3_wide",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "跨进程：历史轮次完整",
+      "ok": true,
+      "value": "8 轮",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "篡改拒绝：改 round_id",
+      "ok": true,
+      "value": "StateTamper",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "篡改拒绝：加伪造规则字段",
+      "ok": true,
+      "value": "StateTamper",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "篡改拒绝：改 RoundRecord checksum",
+      "ok": true,
+      "value": "StateTamper",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "重算 checksum 的伪造元规则名仍被拒（冻结空间不可绕过）",
+      "ok": true,
+      "value": "StateTamper",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "回滚后 fingerprint 真回到目标快照（非 fp==fp 自比较）",
+      "ok": true,
+      "value": "fp=c2f83edd7080…",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "首轮因果违规只告警、连续两轮自动熔断回守界",
+      "ok": true,
+      "value": "disable_rsi_like + 守界态",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "恒无违规不熔断且不误回退（防恒触发假胜）",
+      "ok": true,
+      "value": "meta=M2_nontrivial_max strikes=0",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 二阶差分实测：改进速度无持续上升（饱和而非加速）",
+      "ok": true,
+      "value": "changes=[1, 0, 0, 0] d1=[-1, 0, 0] d2=[1, 0] 持续上升=False",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "META_SPACE 有限且冻结 → 有界二阶有结构天花板",
+      "ok": true,
+      "value": "5 元规则 / 4 配置",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "零 eval/exec/setattr（无代码自修改，S2 守住）",
+      "ok": true,
+      "value": "结构防线",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "模块明写不是严格 RSI / 不是 L4/L5",
+      "ok": true,
+      "value": "否定语境",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "零借壳：不引用上游权重/文档/manifest",
+      "ok": true,
+      "value": "证据全内生",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "守界态默认关闭且恒 M0_locked/K0_default",
+      "ok": true,
+      "value": "默认守界",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "§9.3 严格 RSI「结构不可达」原文未翻案",
+      "ok": true,
+      "value": "P3–P6 仍成立",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "S1–S11 停止条件逐字仍在",
+      "ok": true,
+      "value": "S1–S11",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "契约先于代码落盘且含 Q1–Q9",
+      "ok": true,
+      "value": "Q1–Q9",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "既有核心 + 注意力 + R49 模块全部未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "新增模块零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ 报告明写严格 RSI 未达到（不把分数记成范畴跃迁）",
+      "ok": true,
+      "value": "strict_rsi.status = NOT_ACHIEVED",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T19:40:12",
+  "summary": {
+    "total": 57,
+    "passed": 57,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "固定整数域 GF(2**61-1) 合成探针；证据全内生、零上游依赖；改进机制在冻结空间内被替换，不宣称能力变强",
+    "verdict": "已达成 RSI-like 有界二阶自进化；不是严格 RSI，不宣称递归自加速或自改权重代码"
+  },
+  "rsi_like": {
+    "achieved": true,
+    "definition": "经验 → 改进机制（元规则）的持久改变 → 该改变决定后续 policy → 新经验",
+    "bounded": "二阶有界：选元规则的规则仍固定，不递归",
+    "second_order_transmissions": 1,
+    "meta_rule_final": "M2_nontrivial_max",
+    "policy_final": "K3_wide"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速二阶差分非正",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "measured_second_delta": [
+      1,
+      0
+    ]
+  }
+}

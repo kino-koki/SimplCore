@@ -1,3 +1,66 @@
+## 2026-12-08 — R50：RSI-like 有界二阶达成（严格 RSI 仍未达到，主链 118/118）
+
+用户指令「那就直到做到，或者与 RSI 定义类似的自进化能力」。**「或者」
+分支做到了**：改进机制本身第一次成为被内生经验替换的持久状态，且该
+改变传导到后续改进决策。契约先于代码（`docs/RSI_LIKE_RISK_CONTRACT.md`
+Q1–Q9），沿用 R46「默认守界 + 显式 opt-in + 先契约后写码」范式。
+
+**定义分层**：严格 RSI（L4/L5，递归自改代码/权重 + 改进速度持续上升）
+与 RSI-like 弱二阶（经验 → 改**元规则** → 新元规则决定下一轮 policy
+→ 新经验，有界、冻结空间、可回滚）是两个目标。§9.3 「严格 RSI
+结构不可达」**不翻案**，P3–P6 四项定义性不成立仍有效；本轮落地的是
+用户给的「或者」分支。
+
+**★ 必须点名的口径收窄**：§9.3 表中「L3 完整（元改进器本身被改进）
+| 结构不可达：元改进器是固定人写规则，不暴露给数据」这一行的**理由**
+在 R50 后不再成立 —— 本轮元规则已暴露给数据（冻结 `META_SPACE` 内
+被替换、跨轮/跨进程持久）。收窄为：L3 完整（弱义/有界二阶）**已达成**，
+L3 完整（强义/递归）仍结构不可达，§9.3 严格 RSI 一行不变。
+§9.3 原文、S1–S11 **逐字保留、一字未删**，§12 如实登记，不假装没发生。
+
+**`simplcore/core/memory/rsi_like_improver.py`**（纯标准库、零上游引用、
+零 torch/numpy、零 eval/exec）：复用 R49 自研主干 `GF(2**61-1)` 确定性
+O(1) 递推，三套独立实现逐位交叉；信号只有三实现一致数、严格因果数、
+主干状态非零拍数三类可独立重算量，`family_signal()` 签名无
+`confidence`/`score`/`weight`，注入 `confidence=0.99` 直接 `TypeError`；
+`meta_update()` 的 table 全部现算，篡改 `history.signals` 不改变选择。
+
+**实测 57/57**（`docs/RSI_LIKE_VALIDATION.json`）：
+- 第 2 轮 `M0_locked → M2_nontrivial_max`，`policy K0_default → K3_wide`；
+  旧元规则反事实 policy 为 `K0_default` → `second_order_transmitted=True`、
+  `meta_changed_but_policy_same=0`（不是改标签）；
+- 验收脚本自己实现 5 个元规则语义（不调用模块计算函数）独立重放，
+  `deviations=0`；train 族偏好 `K2_osc`、未见 meta 族偏好 `K3_wide`，
+  最终服从 meta（非单分布过拟合）；`verified` 全满是健康性门槛
+  （代数自洽故恒真），区分力由 meta 族门禁承担 —— 如实登记；
+- 固定臂 8 轮恒 `K0_default` vs 可改臂 6/8 处不同，held/meta 不劣；
+- 跨进程：只存元规则名/配置名 + canonical checksum + 逐条 `RSIRound`
+  重算；新进程恢复后 fingerprint 逐位一致、非默认状态继承、改进决策
+  与本地一致、8 轮历史完整；伪造名（含重算 checksum）、伪造字段、
+  篡改 checksum 全被拒；
+- 守界态默认关闭且恒 `M0_locked/K0_default`；熔断 / 原子回滚 /
+  `no_change` / 三族物理隔离 / 匿名开启拒绝全通过。
+
+**无加速如实登记**：`changes=[1,0,0,0]`、`d1=[-1,0,0]`、`d2=[1,0]`
+（+1 是回落反弹不是加速），`sustained_upward=False`；META_SPACE 仅 5 个、
+CONFIG_SPACE 仅 4 个，有限即饱和。报告固定 `strict_rsi.status =
+NOT_ACHIEVED`，理由 P3 改进者不强于被改进者 / P4 递归加速 / P5 无
+开放世界反馈 / P6 无梯度无证明器禁代码自改。
+
+**治理①第二次修订**：G1–G5 默认态、R46 L3 例外、S1–S11 逐字不变；
+新增例外只作用于元规则对象，默认 `rsi_like_enabled=False`。新增
+S12（禁止把 RSI-like 说成已实现严格 RSI）/ S13（禁止让「选元规则的
+规则」暴露或运行时扩充空间）。§9.6 原句不删，§12 补充分层表述。
+R49 的 `SELF_RESEARCH_VALIDATION.json`（`NOT_ACHIEVED`）是历史状态保留
+不改，与 R50 的分层新状态不矛盾。
+
+主链 V16 接入 → **118/118**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 + 后端 25/14 + 聚合项）；V16 自带「报告明写严格 RSI
+未达到」断言，防止把通过数记成范畴跃迁。注意力文件、既有核心、
+R49 模块全部未改。
+
+---
+
 ## 2026-12-08 — R49：真正的自研路径（RSI 仍未达到，主链通过数 +0）
 
 用户指令「那就达到 RSI 自进化再说 / 真正的自研路径」。**结论先行：
