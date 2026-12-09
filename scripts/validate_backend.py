@@ -317,7 +317,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V16：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶闭环。
+    """V11–V17：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 独立验证器。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -348,6 +348,12 @@ def memory_suite() -> None:
          ["★ 二阶传导：元规则改变导致下一轮 policy 与旧元规则反事实不同",
           "5 个元规则独立重放全部一致（不调用模块计算函数）",
           "★ 报告明写严格 RSI 未达到（不把分数记成范畴跃迁）"]),
+        ("V17", "validate_independent_verifier.py",
+         "INDEPENDENT_VERIFIER_VALIDATION.json",
+         ["★ 独立子进程 improver_loaded=False（验证者 ≠ 被验证者）",
+          "★ 重算 checksum 的伪造信号仍被 REJECT（V3 有区分力）",
+          "★ REJECT 真的撤销改进：恢复后 fingerprint 与 gate 前逐位一致",
+          "★ 严格 RSI 仍 NOT_ACHIEVED（不因验证器翻案）"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -401,6 +407,8 @@ def integrity() -> None:
                "scripts/audit_r47_rsi_boundary.py", "scripts/audit_g3_oracle.py",
                "scripts/oracle_logits_bitwise.py", "scripts/validate_rsi_like.py",
                "simplcore/core/memory/rsi_like_improver.py",
+               "scripts/validate_independent_verifier.py", "scripts/verifier_entry.py",
+               "simplcore/core/memory/independent_verifier.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

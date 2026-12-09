@@ -11,7 +11,7 @@
       "group": "P",
       "name": "磁盘配额取祖先链最小值 0.4x GiB < 权重 2.013 GiB",
       "ok": true,
-      "value": "free=0.426 GiB weight=2.013 GiB",
+      "value": "free=0.428 GiB weight=2.013 GiB",
       "note": ""
     },
     {
@@ -46,7 +46,7 @@
       "group": "P",
       "name": "失败记录含 3 条真实理由（依赖/权重/磁盘）",
       "ok": true,
-      "value": "['缺少依赖模块：torch, transforme', '权重路径不存在：/nonexistent', '磁盘可用 0.426 GiB < 权重 2.01']",
+      "value": "['缺少依赖模块：torch, transforme', '权重路径不存在：/nonexistent', '磁盘可用 0.428 GiB < 权重 2.01']",
       "note": ""
     },
     {
@@ -267,7 +267,7 @@
       "note": ""
     }
   ],
-  "timestamp": "2026-12-09T19:40:11",
+  "timestamp": "2026-12-09T20:13:46",
   "evidence_ladder": {
     "E1_weight_copy_219_219": "上游已宣称（权重字节级），不是 logits",
     "E2_switch_law_early_return": "上游 SWITCH_LAW.md 结构律，不是实测 logits",

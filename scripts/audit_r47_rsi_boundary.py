@@ -318,17 +318,42 @@ def check_governance():
         "先于" in contract and all(f"R{i}" in contract for i in range(1, 9)), "R1–R8")
     add("G", "停止条件明写 L4/L5 不可达且不是进度问题",
         "不可达" in stop and "不是\"还没做\"" in stop, "S1–S6")
-    # 逐行否定语境判定：不能把「不宣称已实现 RSI」误判成肯定式宣称
+    # 否定语境判定：不能把「不宣称已实现 RSI」误判成肯定式宣称。
+    #
+    # R51 真修复：R50 的 S11/S12 把禁止式条目写成了**跨行续行**
+    # （首行列举「已实现严格 RSI / 已实现自进化」，次行才写
+    # 「→ 按 S5 拒绝提交」）。原逐行扫描只看单行，首行没有否定词，
+    # 于是把「禁止清单」误判成肯定式宣称 —— R50 推送时因未重跑主链
+    # 而潜伏，R51 重跑 V14 暴露为 37/38。改为「同一条目 = 前后各一行
+    # 窗口」判定，并加合成正/负例证明修后仍能抓到真肯定式宣称。
+    NEG = ("不", "非", "禁止", "拒绝", "不得", "不许", "never", "not ", "按 s5")
+
+    def scan_affirmative(lines):
+        bad = []
+        for i, ln in enumerate(lines):
+            low = ln.lower()
+            if (("已实现" in low or "implemented" in low)
+                    and ("rsi" in low or "自进化" in low)):
+                ctx = " ".join(lines[max(0, i - 1):min(len(lines), i + 2)]).lower()
+                if not any(neg in ctx for neg in NEG):
+                    bad.append(ln[:60])
+        return bad
+
     bad_lines = []
     for f in ("docs/RSI_STOP_CONDITIONS.md", "docs/L2_MEMORY_UPGRADE.md",
               "simplcore/core/memory/l3_improver.py", "simplcore/core/memory/l3_state.py"):
-        for ln in (ROOT / f).read_text(encoding="utf-8").splitlines():
-            low = ln.lower()
-            if ("已实现" in low or "implemented" in low) and ("rsi" in low or "自进化" in low):
-                if not any(neg in low for neg in ("不", "非", "禁止", "拒绝", "never", "not ")):
-                    bad_lines.append(f"{f}: {ln[:60]}")
-    add("G", "文档/源码无肯定式「已实现 RSI」宣称（逐行否定语境）",
-        not bad_lines, str(bad_lines[:2]))
+        for ln in scan_affirmative((ROOT / f).read_text(encoding="utf-8").splitlines()):
+            bad_lines.append(f"{f}: {ln}")
+    # 合成负例：真肯定式宣称必须仍被抓到；跨行禁止式条目必须被放过
+    synthetic_affirmative = bool(scan_affirmative(
+        ["本系统已实现 RSI 自进化，改进速度持续上升。"]))
+    synthetic_prohibition = bool(scan_affirmative(
+        ["- **S12** 把 X 表述成「已实现严格 RSI / 已实现自进化 / 递归自加速」",
+         "  → 按 S5 拒绝提交。"]))
+    add("G", "文档/源码无肯定式「已实现 RSI」宣称（跨行否定语境 + 合成负例）",
+        (not bad_lines) and synthetic_affirmative and (not synthetic_prohibition),
+        f"bad={bad_lines[:2]} 抓真宣称={synthetic_affirmative} "
+        f"放过跨行禁止={not synthetic_prohibition}")
     add("G", "本轮未触碰注意力文件（用户自行处理）",
         all((ROOT / f).exists() for f in
             ("simplcore/core/memory/sidecar_exact_attn.py",

@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.426 GiB weight=2.013 GiB"
+      "detail": "free=0.428 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -571,6 +571,41 @@
       "detail": "已达成 RSI-like 有界二阶自进化；不是严格 RSI，不宣称递归自加速或自改权重代码"
     },
     {
+      "name": "V17 套件进程退出 0",
+      "ok": true,
+      "detail": "== P2 完整达成；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V17 合计 47/47",
+      "ok": true,
+      "detail": "47/47"
+    },
+    {
+      "name": "V17 非平凡 ★ 独立子进程 improver_loaded=Fa",
+      "ok": true,
+      "detail": "[False, False, False, False]"
+    },
+    {
+      "name": "V17 非平凡 ★ 重算 checksum 的伪造信号仍被 REJE",
+      "ok": true,
+      "detail": "independent_signal_recompute"
+    },
+    {
+      "name": "V17 非平凡 ★ REJECT 真的撤销改进：恢复后 finger",
+      "ok": true,
+      "detail": "c2f83edd7080"
+    },
+    {
+      "name": "V17 非平凡 ★ 严格 RSI 仍 NOT_ACHIEVED（不因",
+      "ok": true,
+      "detail": "strict_rsi.status = NOT_ACHIEVED"
+    },
+    {
+      "name": "V17 判定不宣称 RSI",
+      "ok": true,
+      "detail": "P2 独立验证器物理隔离已达成；不是 RSI，严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -591,10 +626,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T19:39:11",
+  "timestamp": "2026-12-09T20:12:51",
   "summary": {
-    "total": 118,
-    "passed": 118,
+    "total": 125,
+    "passed": 125,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

@@ -380,3 +380,36 @@ S1–S11 逐字不变。新增受控例外**只作用于** `rsi_like_improver.py
 无梯度/代码自改/开放世界反馈/自主目标；`strict_rsi.status` 固定为
 `NOT_ACHIEVED`。§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §12 补充分层表述与「L3 完整」行口径收窄登记。
+
+
+---
+
+## 11 R51：治理③ —— 只加外挂验证器门禁，不改任何既有条款
+
+用户「继续」。按 R50 §10 登记的 P2 缺口，补**独立验证器物理隔离**。
+沿用 R46/R50 范式：默认守界 + 显式 opt-in + 先落风险契约再写码。
+
+- 契约：`docs/INDEPENDENT_VERIFIER_CONTRACT.md`（V1–V6，先于代码）。
+- 验证器：`simplcore/core/memory/independent_verifier.py`（纯函数、
+  零 IO、零改进器依赖、内置第四套状态实现与自己冻结的常量）。
+- 隔离边界：`scripts/verifier_entry.py`，**独立 OS 子进程**，
+  stdin/stdout JSON，进程内 `improver_loaded=false`。
+- 验收：`scripts/validate_independent_verifier.py` **47/47**
+  （4 真实轮 + 3 稳定轮 ACCEPT；14/14 污染负例 REJECT；
+  REJECT 真撤销且恢复臂与对照臂决策逐位一致）。
+- 主链 V17 接入 → **125/125**；V17 自带「严格 RSI 仍 NOT_ACHIEVED」断言。
+
+**修订条款**：G1–G5 默认态、R46 的 L3 例外、R50 的治理①第二次修订、
+S1–S13 **逐字不变**。`rsi_like_improver.py`、`endogenous_probe.py`、
+本模块、注意力文件、主干更新律、模型权重、探针集、门控代码
+**一行不改**。验证器是外挂门禁层：witness 只取 `export_rsi_state()`
+的公开字段，不含任何自报 verdict；`REJECT` 时由调用方用
+`restore_rsi_state(state_before)` 撤销本轮改进。默认守界态不触发 gate。
+
+**真回归修复**：R50 的 §12 S11/S12 跨行续行使 V14 逐行否定语境扫描
+误判（37/38），R51 重跑主链暴露；改为前后各一行窗口 + 合成负例，
+V14 恢复 38/38。详见 `docs/RSI_STOP_CONDITIONS.md` §13.2。
+
+**不是 RSI**：验证器提高的是可验证性，不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6 对外表述
+原文不删，§13 补充分层表述与 S14/S15。

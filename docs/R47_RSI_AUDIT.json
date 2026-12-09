@@ -247,9 +247,9 @@
     },
     {
       "group": "G",
-      "name": "文档/源码无肯定式「已实现 RSI」宣称（逐行否定语境）",
+      "name": "文档/源码无肯定式「已实现 RSI」宣称（跨行否定语境 + 合成负例）",
       "ok": true,
-      "value": "[]",
+      "value": "bad=[] 抓真宣称=True 放过跨行禁止=True",
       "note": ""
     },
     {
@@ -267,7 +267,7 @@
       "note": ""
     }
   ],
-  "timestamp": "2026-12-09T19:40:10",
+  "timestamp": "2026-12-09T20:13:45",
   "verdict": {
     "L1_task_adaptation": "N/A 无 LLM 回路",
     "L2_experience_persistence": "已验 53/53 + 32/32",
