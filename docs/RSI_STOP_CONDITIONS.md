@@ -950,3 +950,164 @@ R52 治理④、R53 治理⑤、S1–S19 **逐字不变**。
 > **G8 整体仍未销账**：双形式逐位不成立、设备二进制与 9 项 conformance
 > 仍须目标机。**G3 1B 权重 oracle 仍 BLOCKED，严格 RSI / L4 / L5 仍未达到**；
 > P3–P6 定义性不成立，不声称递归自加速。
+
+
+---
+
+## 17 R55：9 项 conformance 判据分层（函数入口 BLOCKED 不变，判据语义本地独立重算）
+
+> 用户指令「继续」。按 `docs/SELF_RESEARCH_PATH.md` §14.5 登记的下一件
+> **9 项 conformance / G8-c** 推进。契约先于代码：
+> `docs/G8C_CONFORMANCE_SPLIT_CONTRACT.md`。主链 **153/153**
+>（V21 74/74）。**本轮不是认错，是把声明分层**；R54 原判不变。
+> 严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 17.1 ★ 三层口径：同一件事，三种不同的声明
+
+R54 §16.3 写「9 项 `conformance_runner` → **BLOCKED（真：`import torch`）**」。
+**这个判断成立，本轮不改、不翻案、不作废**：`conformance_runner.py`
+顶层 `import torch`，`BackendAdapter` 接口全是 `torch.Tensor`，
+`CtypesBackendAdapter` 段内 `torch` 出现 111 次，沙盒实测 `torch: NO`。
+
+但「**函数入口跑不了**」与「**9 项判据的语义能否在本地独立重算**」
+是两层不同声明。R54 只登记了第一层，本轮补上第二、三层：
+
+| 层 | 对象 | 状态 |
+|---|---|---|
+| **L1** 函数入口 | `run_conformance(load_backend("…so"))` 本体 | **仍 BLOCKED**（R54 原判不变） |
+| **L2** 判据语义 | 9 项各自的判据（数值 / 逐位 / 结构审查） | **8 项本地独立重算通过，1 项真 BLOCKED** |
+| **L3** 设备二进制 | nvcc/hipcc、PTX/HSACO、warp/wavefront 归约 | **仍 BLOCKED**（G8-c，实测 `nvcc: NO` / `hipcc: NO`） |
+
+`paper/reports/claim_registry.md` 开篇「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」—— 本轮贡献是**给同一件事标清三层口径**，
+不是宣布上一轮错了。R49–R54 六份分层报告结论**一份不改**。
+
+### 17.2 ★ 最关键的纪律：独立重算 ≠ 调用既有函数
+
+本轮所有真跑都是**独立重算**：不 import `conformance_runner` /
+`backend_bridge` / `CtypesBackendAdapter`；只读本仓冻结契约文本
+（16 op / 14 ABI 键 / `OP_TO_METHODS`）+ 标准库 + NumPy + ctypes，
+真编译 `simplcore/csrc/sc_ref_backend.c`（`-ffp-contract=off`）后
+`ctypes.CDLL` 直连调用真 C 内核。输入用 **NumPy `default_rng` 固定
+seed + 小规格**（dual-form `L=512`、chunked-carry `L=64`），
+**不是**既有默认 profile（`L=4096` / `chunk=512` / `torch.Generator`）。
+
+`docs/REF_BACKEND.md` 与 `scripts/test_ref_backend.py` docstring 原文
+「torch 集成跑批（conformance_runner）在装 torch 的目标机上执行」
+**继续有效** —— 本轮跑的**不是**那个集成跑批。
+
+> **「8 项判据语义独立重算通过」不得表述成「9 项 conformance 达成」、
+> 「Phase 0 闸门达成」或「`run_conformance` 已跑」**（S22）。
+
+### 17.3 9 项逐项实测（判据原文取自 9 个 `_check_*`）
+
+| # | 检查名 | 判据 | 本轮结果 |
+|---|---|---|---|
+| 1 | P0-backend-conformance | 16 契约算子有实现且冒烟可运行 | **独立重算通过**：16 op / 14 ABI 键 / dlopen **15/15 符号** / ABI v1 / 5 算子 ctypes 冒烟 |
+| 2 | P0-stream-bitexact | psi 谱核 **FFT** ↔ 二阶 **IIR**，fp32 `max\|Δ\|<4e-5` | **独立重算通过**：NumPy 四层完整口径，`L=512`，**`max\|Δ\|=2.15e-6`**（容差） |
+| 3 | P0-chunked-carry | 分块 vs 整段，输出与终态**逐位**一致 | **独立重算通过**：5 切分、**0 ULP**、含终态；另锚定既有 C 后端字节级证据 |
+| 4 | P0-frozen-mask | 冻结位 p/m/v **逐位**不动，可训位 ≈ 手工 AdamW | **独立重算通过**：调真 C 内核 `sc_adamw_frozen_mask`（`rc=0`），冻结位逐位、可训位 `max\|Δ\|=2.38e-7` |
+| 5 | P0-bf16-accum | bf16 输入 / fp32 累加 vs fp64，≤1e-2 | **BLOCKED**：沙盒无 `torch.bfloat16` / 无 `ml_dtypes`；**不自造位截断冒充** |
+| 6 | P0-shard-2way | 2 路 **逐位**、4 路容差内 | **独立重算通过**：2 路逐位、4 路 `max\|Δ\|=4.77e-7` 在容差内 |
+| 7 | P0-no-attention | 注册表结构审查，零禁止名 | **独立重算通过**：ast 解析 **19 个 `REQUIRED_METHODS`**、禁止词命中 `[]`（**纯结构，零 torch**） |
+| 8 | C-stream-serialize | 状态 serialize→deserialize **逐位**往返 | **独立重算通过**：5 个状态张量按 dtype 打包/解包逐位，blob 910 B |
+| 9 | C-rollback | 快照→回滚→续跑 **逐位**一致 | **独立重算通过**：尾段 **0 ULP** |
+
+**汇总**：`n_independent_recompute_pass = 8`、
+`n_anchored_existing = 1`（第 3 项）、`n_blocked = 1`（第 5 项 bf16）。
+**9 项 conformance 作为整体仍不达成。**
+
+### 17.4 ★ 口径边界：两个「双形式」不是一回事
+
+| | conformance P0-stream-bitexact | **R53 D1** |
+|---|---|---|
+| 对照臂 | psi 谱核 **FFT 因果卷积** ↔ 二阶 **IIR 递推** | NumPy **稠密 Toeplitz** `einsum` ↔ `stream_step` |
+| 判据 | `max\|Δ\| < 4e-5`（**容差**） | `tobytes()` **逐位** |
+| 结果 | 本轮 `2.15e-6` → **通过** | **False**（15 组合全负面，34–17377 ULP） |
+| 关系 | **不同实体、不同判据** | **不因本轮改变** |
+
+本轮 `max|Δ| > 0` 本身就证伪了「逐位一致」。
+**不把第 2 项的容差通过说成 D1 已修复或逐位一致**（S23）。
+同理第 3 项的 NumPy IIR 逐位与 R54 锚定的
+`sc_chunked_iir_scan` 内部分块 vs 整段字节级一致，
+是**两个独立证据**，不互相替代。
+
+### 17.5 独立验证器部署（延续 R51 已达成能力）
+
+`scripts/g8c_verifier_entry.py` 起**独立 OS 子进程**，只加载标准库 +
+NumPy + ctypes，`probe_module_loaded=false`、`torch_imported=false`，
+从 witness 独立**真编译 → dlopen → 重算 9 项判据**：
+
+- 8/9 分层、dual-form `2.15e-6`、15/15 符号、19 方法
+  与探针模块**逐项一致**；
+- **15/15 污染负例全 `REJECT`**，其中专挡五条：
+  **去掉 `-ffp-contract=off`**、
+  **`run_conformance_called:true`**（独立重算冒充函数入口）、
+  **`g8_cleared:true`**（拿 8 项绿销账）、
+  **`d1_repaired:true`**（拿 dual-form 容差修 D1）、
+  **`bf16_item_passed:true`**（假跑 bf16）；
+  另含 `bitwise_override`、自评分、自报结论、9 项名替换、
+  分层计数改成 9/0/0、边界切分不覆盖 L、路径注入、未知 format；
+- 报告层谎报「9 项达成 / 入口已调 / G8 销账 / D1 修复」全被检出。
+
+这不是新增里程碑，是把已达成的 P2 能力继续部署到判据分层。
+
+### 17.6 判定分层（不因本轮翻案）
+
+| | R54 | **R55** |
+|---|---|---|
+| `run_conformance` 函数入口 | BLOCKED | **仍 BLOCKED（不变）** |
+| 9 项判据语义本地独立重算 | 未登记 | **8 项通过 / 1 项 BLOCKED（分层补登记）** |
+| G8-c 设备二进制 | BLOCKED | **仍 BLOCKED** |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| `g8_cleared` | false | **仍 false** |
+| D1 双形式逐位 | False | **仍 False** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+| 真实任务收益 | 无 | **仍无** |
+| P1 / P2 | 已补齐 | 不变 |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S21
+**逐字保留、一字未删**。本轮是**判据分层**，不是能力变强、
+不是递归加速、不是开放世界反馈。
+
+### 17.7 新增停止条件
+
+- **S22** 把「8/9 判据语义独立重算通过」「主链通过数增加」
+  表述成「9 项 conformance 达成 / Phase 0 闸门达成 /
+  `run_conformance` 已跑 / G8 已销账 / backend_contract 全达标 /
+  设备后端已验」→ **按 S5 拒绝提交，不翻案**；
+  `g8_cleared` 在 L1 入口、bf16 项、G8-c、D1 未销账前恒为 `false`。
+- **S23** 把 conformance 的 P0-stream-bitexact（psi 谱核 FFT ↔ IIR，
+  **容差** `4e-5`）表述成 R53 的 D1 双形式**逐位**成立，或把
+  `max|Δ|=2.15e-6 > 0` 包装成「逐位一致 / D1 已修复」→
+  **按 S5 与 S9 拒绝提交**；D1 未逐位达标前不得表述成
+  「FFT↔IIR 双形式逐位一致」。
+
+### 17.8 治理⑦：只做判据分层，不动既有条款
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、R51 治理③、
+R52 治理④、R53 治理⑤、R54 治理⑥、S1–S21 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`simplcore/csrc/sc_ref_backend.c`、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` 的 V1/V2/V3、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`g8b_claim_audit.py`、`endogenous_probe.py`、`docs/REF_BACKEND.md`、
+`paper/reports/*`、注意力文件、主干更新律、模型权重 **一行不改**
+（V21 D 组静态断言）。R49–R54 六份分层报告 **不改写结论**，
+R55 是第七份。本轮既有脚本**仅改 2 个**
+（`validate_backend.py` V21 聚合 / `build_backend.sh` 计数）。
+
+### 17.9 对外表述（在 §16.9 后补一句，原句不删）
+
+> 另把 9 项 conformance 拆成三层：既有 `run_conformance` 函数入口
+> 仍需装 torch 的目标机（不变）；9 项判据语义中有 8 项已在本仓
+> NumPy+ctypes 参考层独立重算通过（含 dual-form 容差 2.15e-6、
+> 分块携带与回滚逐位），bf16 项因缺 dtype 仍未跑；设备二进制
+> 仍须目标机。**9 项 conformance 作为整体未达成，G8 整体未销账，
+> 双形式逐位不成立，G3 1B 权重 oracle 仍 BLOCKED，
+> 严格 RSI / L4 / L5 仍未达到**；P3–P6 定义性不成立，
+> 不声称递归自加速。

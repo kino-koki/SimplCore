@@ -1,6 +1,6 @@
 {
   "mode": "run",
-  "timestamp": "2026-12-09T21:19:57",
+  "timestamp": "2026-12-09T21:49:46",
   "weights": "/nonexistent",
   "device": "cuda:0",
   "environment": {
@@ -11,14 +11,14 @@
       "safetensors": false,
       "huggingface_hub": false
     },
-    "disk_free_bytes": 459440128,
-    "disk_free_gib": 0.428,
+    "disk_free_bytes": 458338304,
+    "disk_free_gib": 0.427,
     "disk_sources_bytes": {
       "df:L0": 1125899906842624,
       "df:L1": 1125899906842624,
-      "df:L2": 459440128,
+      "df:L2": 458338304,
       "df:L3": 2305699840,
-      "df:L4": 10070740992,
+      "df:L4": 10069528576,
       "shutil:root": 1125899906842624,
       "statvfs:root": 1125899906842624
     },
@@ -35,7 +35,7 @@
   "reasons": [
     "缺少依赖模块：torch, transformers, safetensors, huggingface_hub",
     "权重路径不存在：/nonexistent",
-    "磁盘可用 0.428 GiB < 权重 2.013 GiB"
+    "磁盘可用 0.427 GiB < 权重 2.013 GiB"
   ],
   "verifies_model": false,
   "g3_status": "protocol_delivered / logits_unverified"

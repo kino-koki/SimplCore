@@ -317,7 +317,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V20：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏。
+    """V11–V21：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项 conformance 判据分层。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -371,6 +371,12 @@ def memory_suite() -> None:
           "★ 既有 test_ref_backend.py 17/17 全 PASS（1 ABI 版本 + 16 项数值）",
           "★ G8 纠偏：g8b=ACHIEVED、g8a=PARTIAL、g8c=BLOCKED、g8_cleared=false",
           "★ 12/12 污染负例全被 REJECT"]),
+        ("V21", "validate_g8c_conformance.py",
+         "G8C_CONFORMANCE_SPLIT_VALIDATION.json",
+         ["★ 分层：8 项独立重算通过 / 1 项既有证据锚定 / 1 项真 BLOCKED",
+          "★ nine_item_conformance_achieved = false（不冒充整体达成）",
+          "★ 三层口径 L1 函数入口仍 BLOCKED（R54 原判不变）",
+          "★ 15/15 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -433,6 +439,9 @@ def integrity() -> None:
                "simplcore/core/memory/g8_cpu_ref_probe.py",
                "scripts/validate_g8b_claim.py", "scripts/g8b_claim_audit.py",
                "scripts/g8b_verifier_entry.py",
+               "scripts/validate_g8c_conformance.py",
+               "scripts/g8c_conformance_probe.py",
+               "scripts/g8c_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

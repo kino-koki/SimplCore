@@ -532,3 +532,50 @@ G8-c 设备二进制 / 9 项 conformance / `load_backend` 完整链仍 BLOCKED�
 **不是 RSI**：声明纠偏不改变改进者与主干的力量关系；
 P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
 对外表述原文不删，§16 补充分层表述。
+
+
+---
+
+## 15 R55：治理⑦ —— 判据分层，不动任何既有条款
+
+用户「继续」。按 §14 后自己登记的 9 项 conformance / G8-c 推进。
+**本轮不是认错，是把声明分层**：R54 判「函数入口 BLOCKED」成立且
+不变（`conformance_runner.py` 顶层 `import torch`），本轮补登记
+「9 项判据语义中 8 项可在本地 NumPy+ctypes 参考层独立重算」。
+沿用 R46/R50–R54 范式：默认守界 + 先落契约再写码。
+
+- 契约：`docs/G8C_CONFORMANCE_SPLIT_CONTRACT.md`（先于代码，
+  含三层口径 + 独立重算≠函数入口 + 两个双形式边界 + 治理⑦ + V1–V6）。
+- 探针：`scripts/g8c_conformance_probe.py`，**不 import 任何 torch
+  模块**，只读冻结契约文本 + 真编译 C 源后 `ctypes.CDLL` 直连。
+- 隔离：`scripts/g8c_verifier_entry.py`，**独立 OS 子进程**
+  `probe_module_loaded=false` / `torch_imported=false`，
+  从原始 witness 独立重算 9 项判据。
+- 验收：`scripts/validate_g8c_conformance.py` **74/74**
+  （9 项分层 + 判定器五负例 + 15/15 污染 REJECT + 治理）。
+  主链 V21 接入 → **153/153**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、S1–S21
+**逐字不变**。`numpy_lm.py`、`backend_contract.py`、
+`backend_bridge.py`、`conformance_runner.py`、
+`simplcore/csrc/sc_ref_backend.c`、`build_ref_backend.sh`、
+`test_ref_backend.py`、`validate_backend.py` V1/V2/V3、
+`sgc.py`、`gates.py`、`smm.py`、`rsi_like_improver.py`、
+`independent_verifier.py`、`self_backbone_oracle.py`、
+`g8_cpu_ref_probe.py`、`g8b_claim_audit.py`、
+`endogenous_probe.py`、`docs/REF_BACKEND.md`、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+R49–R54 六份分层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：8 项判据语义独立重算通过、1 项 bf16 真 BLOCKED；
+`nine_item_conformance_achieved=false`、
+`run_conformance_entry_called=false`；
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared=false` —— 函数入口 / G8-c 设备二进制 / D1 双形式逐位
+仍不成立。新增 **S22/S23**（禁止把 8 项绿说成 9 项达成或
+函数入口已跑、禁止把 dual-form 容差说成 D1 逐位成立）。
+
+**不是 RSI**：判据分层不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§17 补充分层表述。

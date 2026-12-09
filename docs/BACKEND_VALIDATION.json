@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.428 GiB weight=2.013 GiB"
+      "detail": "free=0.427 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -711,6 +711,41 @@
       "detail": "R53 把 G8-b 判 BLOCKED 是路径写错 + 未读既有证据；本审计不是 RSI，纠偏 G8-b 为 ACHIEVED（既有），但"
     },
     {
+      "name": "V21 套件进程退出 0",
+      "ok": true,
+      "detail": "== 8/9 判据语义独立重算；函数入口与设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V21 合计 74/74",
+      "ok": true,
+      "detail": "74/74"
+    },
+    {
+      "name": "V21 非平凡 ★ 分层：8 项独立重算通过 / 1 项既有证据锚定",
+      "ok": true,
+      "detail": "8 / 1 / 1"
+    },
+    {
+      "name": "V21 非平凡 ★ nine_item_conformance_ac",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "V21 非平凡 ★ 三层口径 L1 函数入口仍 BLOCKED（R5",
+      "ok": true,
+      "detail": "R54 不变"
+    },
+    {
+      "name": "V21 非平凡 ★ 15/15 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "15/15"
+    },
+    {
+      "name": "V21 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 9 项 conformance 拆成三层：L1 函数入口仍 BLOCKED（R54 原判不变）、L2 判据语义 8 项本地独立重算通过 "
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -731,10 +766,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T21:19:03",
+  "timestamp": "2026-12-09T21:48:51",
   "summary": {
-    "total": 146,
-    "passed": 146,
+    "total": 153,
+    "passed": 153,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

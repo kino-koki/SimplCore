@@ -116,7 +116,7 @@
       "group": "A",
       "name": "★ 5 份文档曾写过错误路径（全部定位登记）",
       "ok": true,
-      "value": "{'docs/RSI_STOP_CONDITIONS.md': 8, 'docs/SELF_RESEARCH_PATH.md': 4, 'docs/G8_CPU_REF_CONTRACT.md': 3, 'docs/L2_MEMORY_UPGRADE.md': 3, 'CHANGELOG.md': 6}",
+      "value": "{'docs/RSI_STOP_CONDITIONS.md': 10, 'docs/SELF_RESEARCH_PATH.md': 4, 'docs/G8_CPU_REF_CONTRACT.md': 3, 'docs/L2_MEMORY_UPGRADE.md': 4, 'CHANGELOG.md': 8}",
       "note": ""
     },
     {
@@ -442,7 +442,7 @@
       "note": ""
     }
   ],
-  "timestamp": "2026-12-09T21:20:11",
+  "timestamp": "2026-12-09T21:49:53",
   "summary": {
     "total": 63,
     "passed": 63,
@@ -467,11 +467,11 @@
     "r53_g8b_field": "BLOCKED",
     "r53_report_unchanged": true,
     "docs_mentioning_wrong_path": {
-      "docs/RSI_STOP_CONDITIONS.md": 8,
+      "docs/RSI_STOP_CONDITIONS.md": 10,
       "docs/SELF_RESEARCH_PATH.md": 4,
       "docs/G8_CPU_REF_CONTRACT.md": 3,
-      "docs/L2_MEMORY_UPGRADE.md": 3,
-      "CHANGELOG.md": 6
+      "docs/L2_MEMORY_UPGRADE.md": 4,
+      "CHANGELOG.md": 8
     },
     "resolution": "以 §16 为准：R53 的 G8-b BLOCKED 及其理由作废；R53 脚本与报告保持不改（append-only / 历史可复跑），冲突显式登记而非抹除",
     "claim_registry_principle": "失败模式几乎从不是定理不够多，而是声明体系互相打架"

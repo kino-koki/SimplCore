@@ -532,3 +532,93 @@ PTX/HSACO、warp/wavefront 归约、9 项 conformance_runner）；
 以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
 G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
 **做完仍不是严格 RSI。**
+
+
+---
+
+## 15 R55：9 项 conformance 判据分层（§0–§14 原文保留）
+
+用户「继续」→ 按 §14.5 自己登记的下一件 **9 项 conformance /
+G8-c** 推进。契约先于代码
+（`docs/G8C_CONFORMANCE_SPLIT_CONTRACT.md`），
+`scripts/g8c_conformance_probe.py` + `scripts/g8c_verifier_entry.py`，
+验收 74/74（主链 V21 → 153/153）。
+**本轮不是认错，是把声明分层**；R54 的 BLOCKED 判断成立且不变。
+
+### 15.1 ★ 三层口径
+
+| 层 | 对象 | 状态 |
+|---|---|---|
+| **L1** 函数入口 | `run_conformance(load_backend("…so"))` 本体 | **仍 BLOCKED**（顶层 `import torch`；R54 原判不变） |
+| **L2** 判据语义 | 9 项判据（数值 / 逐位 / 结构审查） | **8 项本地独立重算通过，1 项 bf16 真 BLOCKED** |
+| **L3** 设备二进制 | nvcc/hipcc、PTX/HSACO、warp 归约 | **仍 BLOCKED**（实测 `nvcc: NO` / `hipcc: NO`） |
+
+`conformance_runner.py` 顶层 `import torch`、
+`CtypesBackendAdapter` 段内 `torch` 出现 111 次 ——
+既有函数本体在沙盒确实跑不了。本轮**不 import** 它，
+只读冻结契约文本 + NumPy + ctypes，真编译 C 源后
+`ctypes.CDLL` 直连重算判据语义。输入用 NumPy `default_rng`
+固定 seed + 小规格（dual-form `L=512`），**不是**既有默认
+`L=4096` / `torch.Generator` profile。
+
+### 15.2 9 项逐项结果
+
+| # | 检查名 | 结果 |
+|---|---|---|
+| 1 | P0-backend-conformance | 独立重算通过：16 op / 14 ABI / 15 符号 / ABI v1 / 5 冒烟 |
+| 2 | P0-stream-bitexact | 独立重算通过：NumPy 四层，`max\|Δ\|=2.15e-6 < 4e-5`（**容差**） |
+| 3 | P0-chunked-carry | 独立重算通过：5 切分 0 ULP + 既有 C 后端字节级证据锚定 |
+| 4 | P0-frozen-mask | 独立重算通过：真 C 内核，冻结位逐位 |
+| 5 | P0-bf16-accum | **BLOCKED**（无 `torch.bfloat16` / 无 `ml_dtypes`，不假跑） |
+| 6 | P0-shard-2way | 独立重算通过：2 路逐位 / 4 路容差内 |
+| 7 | P0-no-attention | 独立重算通过：19 方法零禁止名（纯结构） |
+| 8 | C-stream-serialize | 独立重算通过：5 状态张量逐位往返 |
+| 9 | C-rollback | 独立重算通过：尾段 0 ULP |
+
+`n_pass=8 / n_anchored=1 / n_blocked=1`，
+**`nine_item_conformance_achieved = false`**、
+**`run_conformance_entry_called = false`**。
+
+### 15.3 ★ 两个双形式不是一回事
+
+conformance 的 P0-stream-bitexact 是 **psi 谱核 FFT ↔ IIR 递推**、
+**容差 `4e-5`**；R53 的 **D1** 是 NumPy **稠密 Toeplitz ↔
+`stream_step`**、**`tobytes()` 逐位**（15 组合全负面）。
+`max|Δ|=2.15e-6 > 0` 本身即证伪「逐位一致」。
+**本轮通过不构成 D1 修复**（S23）。
+
+### 15.4 §14.2 债务表更新
+
+| 段 | R54 | **R55** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| **9 项 conformance 函数入口** | BLOCKED | **仍 BLOCKED（不变）** |
+| **9 项判据语义本地独立重算** | 未登记 | **8 项通过 / 1 项 BLOCKED（分层补登记）** |
+| G8-c 设备二进制 | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared = false`，**G8 整体不销账**。P1–P6 表**不变**。
+
+### 15.5 五条线互不冒充（延续 §13.4 / §14.4）
+
+§14.4 登记四条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性）。
+R54 是口径纠偏、R55 是判据分层，**两者都不是新的能力线**；
+第七份报告 `G8C_CONFORMANCE_SPLIT_VALIDATION.json` 与
+R49–R54 六份并列，均**不改写既有结论**。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 15.6 下一件（分层后）
+
+**L1**：装 torch 的目标机跑 `run_conformance(load_backend(…))`
+9 项集成跑批 + `load_backend` 完整链 + **bf16 项**；
+**L3 / G8-c**：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
