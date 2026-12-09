@@ -456,3 +456,79 @@ R53 `G8_CPU_REF_VALIDATION.json` 是第五份（`g8.status=PARTIAL_CPU_REF_ONLY`
 以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
 G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
 **做完仍不是严格 RSI。**
+
+
+---
+
+## 14 R54：G8-b 声明纠偏（§0–§13 原文保留）
+
+用户「继续」→ 按 §13.6 自己登记的下一件 **G8-b** 推进。
+契约先于代码（`docs/G8B_CLAIM_CORRECTION_CONTRACT.md`），
+`scripts/g8b_claim_audit.py` + `scripts/g8b_verifier_entry.py`，
+验收 63/63（主链 V20 → 146/146）。
+**本轮不新增能力、不新增里程碑，只做声明纠偏与既有证据锚定。**
+
+### 14.1 ★ 认账：§13.6 的「下一件」本身是错的
+
+§13.6 原文写「**G8-b**：补 `csrc/sc_ref_backend.c`，做
+`-ffp-contract=off` 编译与 5 算子 ctypes 冒烟」。
+但真实文件是 **`simplcore/csrc/sc_ref_backend.c`**（24656 B，一直在），
+而且这些事**一直在主链里真跑**：
+
+| 既有证据 | 内容 |
+|---|---|
+| `build_backend.sh` cpu 分支 | 每轮真编译（`-ffp-contract=off`） |
+| `build_ref_backend.sh` | 真编译（`-ffp-contract=off -fvisibility=hidden -Wall -Wextra`），导出全部 `sc_*` |
+| `validate_backend.py` V1/V2/V3 | 真编译 / dlopen + ABI v1 + 14 符号 / 5 算子真 ctypes 冒烟 |
+| `scripts/test_ref_backend.py` | **16 项数值自测 + 1 项 ABI 核对 = 17 个 `[PASS]`**，覆盖全 14 ABI 键，含 chunked-carry 字节级一致与冻结位逐位 |
+
+`paper/reports/claim_registry.md` 开篇「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」—— 上一轮恰好在这里翻车：
+V19 D 组用错误路径做 `Path.exists()` 得到假阴性并 `ok=True`。
+§13.6 原文不删，此处登记作废。
+
+### 14.2 §13.2 债务表更新
+
+| 段 | R53 | **R54** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| M3 沙盒 E3 | 已真跑 | 不变 |
+| G8-a cpu_ref 数值规格层 | PARTIAL（D1 真负面） | **不变** |
+| **G8-b cpu_ref 编译层** | BLOCKED（错） | **ACHIEVED（既有证据，非新增能力）** |
+| **G8-c 设备二进制** | BLOCKED | **仍 BLOCKED** |
+| **9 项 conformance / `load_backend` 完整链** | 未登记 | **BLOCKED（真：`import torch`）** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared = false`。**G8 整体不销账**（S17 继续有效）。
+P1–P6 表**不变**：P1/P2 已补齐，P3–P6 四项定义性不成立一项未动。
+
+### 14.3 口径边界（不拿编译层绿修 D1）
+
+- 17 项里**仅 2 项是逐位**（C 后端 chunked-carry 字节级一致、
+  冻结位逐位=True），其余 16 项数值是**容差 worst_rel ~1e-7**；
+- C 后端的 chunked-carry 是 `sc_chunked_iir_scan` **内部分块 vs 整段**，
+  与 R53 的 **D1（NumPy 稠密 Toeplitz ↔ `stream_step`）**
+  **不同实体、不同路径** → **不构成 D1 修复**；
+- `-ffp-contract=off` 仅约束 CPU 参考编译，nvcc/hipcc 的 FMA 策略未验。
+
+### 14.4 五条线互不冒充（延续 §13.4）
+
+§13.4 登记四条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性）。
+**R54 不是第五条能力线**，而是前四份的口径纠偏与证据锚定；
+第六份报告 `G8B_CLAIM_CORRECTION_VALIDATION.json` 与
+R49–R53 五份并列，均**不改写既有结论**。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 14.5 下一件（纠偏后）
+
+**G8-c**：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约、9 项 conformance_runner）；
+**9 项 conformance / `load_backend` 完整链**：装 torch 的目标机。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**

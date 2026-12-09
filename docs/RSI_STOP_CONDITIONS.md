@@ -775,3 +775,178 @@ R53 是第五份。
 > 已归因）。**G8 整体未销账，G3 1B 权重 oracle 仍 BLOCKED，
 > 严格 RSI / L4 / L5 仍未达到**；P3–P6 定义性不成立，
 > 不声称递归自加速。
+
+
+---
+
+## 16 R54：G8-b 声明纠偏 —— 仓库最在意的「声明体系互相打架」自查修复
+
+> 用户指令「继续」。按 §15.2 / `docs/SELF_RESEARCH_PATH.md` §13.6
+> 自己登记的下一件 **G8-b** 推进。契约先于代码：
+> `docs/G8B_CLAIM_CORRECTION_CONTRACT.md`。主链 **146/146**
+>（V20 63/63）。**本轮不新增能力，只做声明纠偏与既有证据锚定。**
+> 严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 16.1 ★ 先认账：R53 制造了一个与仓库既有事实冲突的声明
+
+`paper/reports/claim_registry.md` 开篇原文：
+
+> 这类稿件的失败模式几乎从不是「定理不够多」，而是**声明体系互相打架**。
+
+R53 的 §15.2 / §13.2 / `G8_CPU_REF_CONTRACT.md` / `L2_MEMORY_UPGRADE.md` §13 /
+`CHANGELOG` R53 段一致写：
+
+> **G8-b 仍 BLOCKED**：`csrc/sc_ref_backend.c` 当前 main 不存在
+
+**这是错的**。两个根因：
+
+1. **路径写错**：真实文件是
+   **`simplcore/csrc/sc_ref_backend.c`**（实测 24656 B，一直在实时 main）。
+   `docs/REF_BACKEND.md` 开头写的就是正确路径 —— R53 读了这份文档
+   却没核对。V19 D 组那条
+   `★ cpu_ref 编译层仍 BLOCKED：csrc/sc_ref_backend.c 不存在`
+   是**错误路径下的假阴性**，却以 `ok=True` 进了 R53 报告。
+2. **没读仓库自己的既有证据**：R53 只看了
+   `backend_acceptance_plan()` 里「5 算子 ctypes 冒烟」一句，
+   没往下读 `build_backend.sh` / `build_ref_backend.sh` /
+   `validate_backend.py` V1–V3 / `test_ref_backend.py`。
+   实际上 **G8-b 早已在主链真跑且全绿**。
+
+### 16.2 既有证据锚定（本轮真复核，非新增能力）
+
+| 既有证据 | 内容 | 本轮复核 |
+|---|---|---|
+| `build_backend.sh` cpu 分支 | 每轮 `BACKEND=cpu` 真编译：`cc -std=c99 -O2 -ffp-contract=off -fPIC -shared` | 编译 OK，20664 B `.so` |
+| `build_ref_backend.sh` | `-std=c99 -O2 -ffp-contract=off -fvisibility=hidden -Wall -Wextra -shared -fPIC` | 真跑 OK，导出全部 `sc_*` |
+| `validate_backend.py` **V1** | docstring 原文「CPU 参考后端真编译（-ffp-contract=off，契约 P0-chunked-carry 硬要求）」 | 主链既有 |
+| `validate_backend.py` **V2** | dlopen + ABI v1 + **14 个设备内核符号全命中** | **实测 ABI=1、14/14** |
+| `validate_backend.py` **V3** | **5 个算子的真 ctypes 编组数值冒烟** | 本轮独立复核 `max\|Δ\|=4.77e-07 < 1e-5` |
+| `scripts/test_ref_backend.py` | **16 项数值自测 + 1 项 ABI 版本核对**（共 **17 个 `[PASS]`**），数值覆盖**全部 14 个 ABI 键**（不止 5 个） | **真跑 17/17 全 PASS**，worst_rel 最大 1.07e-07 |
+| 其中两项硬检查 | **chunked-carry 字节级一致**、**冻结位逐位=True** | 均在 17 项里 PASS |
+
+另有一处已知工具观察：`validate_backend.py --so <相对路径>` 会触发
+`pathlib.relative_to` 异常。本轮**不改它**（append-only），审计脚本
+一律传绝对路径，如实登记，不影响结论。
+
+### 16.3 ★ 作废声明与纠偏后的 G8 状态（R53 原文保留不改）
+
+按 append-only 原则，**R53 的脚本与五段文档一字不删**，
+但以下声明**以 §16 为准、整体作废**：
+
+| 位置 | 作废内容 |
+|---|---|
+| §15.2 表格 G8-b 行 | 「仍 BLOCKED：`csrc/sc_ref_backend.c` 当前 main 不存在」 |
+| §15.2 G8-b 段 / §15.6 判定表 | G8-b 的 BLOCKED 口径 |
+| §13.2 表格 / §13.6 下一件 | 「补 `csrc/sc_ref_backend.c`」 |
+| `G8_CPU_REF_CONTRACT.md` §1/§3.3/§9 | G8-b BLOCKED 及「C 源不存在」 |
+| `L2_MEMORY_UPGRADE.md` §13 | 「G8-b（编译层，`csrc/sc_ref_backend.c` 缺件）」 |
+| `CHANGELOG` R53 段 | G8-b BLOCKED 表述与下一件 G8-b |
+| `G8_CPU_REF_VALIDATION.json` | `g8.g8b_cpu_ref_compile: BLOCKED` 与 V19 D 组那条假阴性断言 |
+
+**R53 报告保持不改**（历史可复跑）；冲突按
+`claim_registry.md` 的「冲突消解决议」范式**显式登记而非抹除**。
+
+| 段 | R53 | **R54** |
+|---|---|---|
+| G8-a cpu_ref 数值规格层 | PARTIAL（D1 真负面 / D2 D3 ✔） | **不变** |
+| **G8-b cpu_ref 编译层** | **BLOCKED（错）** | **ACHIEVED（既有证据，非本轮新增能力）** |
+| G8-c cuda/hip_dcu 设备二进制 | BLOCKED | **仍 BLOCKED（真）** |
+| 9 项 `conformance_runner` | 未登记 | **BLOCKED（真：`import torch`）** |
+| `backend_bridge.load_backend` 完整链 | 未登记 | **BLOCKED（真：`import torch`；`ctypes.CDLL` 直连 dlopen 已真跑）** |
+| 16 项数值覆盖 | 未登记 | **全 14 ABI 键 + chunked-carry 字节级 + 冻结位逐位** |
+| `g8_cleared` | false | **仍 false** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`。
+**G8 整体仍不销账**，三条理由一条未动：
+**D1 双形式逐位仍不成立**（R53 15 组合全负面，34–17377 ULP）、
+G8-c 须目标机、9 项 conformance / `load_backend` 须装 torch 的目标机。
+S17 的「G8 未销账前不得关闭该债」继续有效。
+
+### 16.4 ★ 口径边界：不拿编译层的绿去修 D1
+
+- `test_ref_backend.py` 的 16 项数值自测**绝大多数是容差口径**
+  （worst_rel 3.79e-08 ~ 1.07e-07），只有
+  **chunked-carry 字节级一致**与**冻结位逐位=True**是逐位项；
+- C 后端的「chunked-carry 字节级一致」是
+  **`sc_chunked_iir_scan` 分块 vs 整段**在 C 内核内部的对照，
+  与 R53 的 **D1（NumPy 稠密 Toeplitz ↔ `stream_step` 双形式）**
+  是**不同实体、不同路径** —— **不构成 D1 修复**；
+- `-ffp-contract=off` 只约束 **CPU 参考编译**；
+  nvcc/hipcc 的 FMA 收缩与归约顺序**未验**；
+- **不把「17/17 全绿」「G8-b ACHIEVED」「主链通过数增加」表述成
+  「G8 已销账 / D1 已修复 / backend_contract 全达标 / 设备后端已验」**；
+- **不把容差 ~1e-7 表述成逐位一致**（S9/S17 同源）。
+
+### 16.5 独立验证器部署（延续 R51 已达成能力）
+
+`scripts/g8b_verifier_entry.py` 起**独立 OS 子进程**，只加载标准库 +
+NumPy + `ctypes`，`audit_module_loaded=false`，从 witness
+（C 源 basename、编译 flags、期望 14 符号、5 算子清单）
+**独立真编译 → dlopen → ABI/符号核对 → 5 算子 ctypes 数值冒烟**：
+
+- ABI=1、14/14 符号、5 算子容差冒烟与审计模块**逐项一致**；
+- **12/12 污染负例全 `REJECT`**，其中专挡三条：
+  **去掉 `-ffp-contract=off`**（契约硬要求）、
+  **`g8_cleared:true`**（拿编译层绿销账）、
+  **`d1_repaired:true`**（拿 16 项绿修 D1）；
+  另含 `bitwise_override`、自评分、自报结论、符号/算子清单篡改、
+  路径注入（src 含 `/`）、未知 format；
+- 报告层谎报「G8 销账 / ACHIEVED / D1 已修复」全被独立重算检出；
+- 硬规则：**D2/D3 式的绿、编译层的绿都不触发销账**。
+
+这不是新增里程碑，是把已达成的 P2 能力继续部署到声明纠偏审计。
+
+### 16.6 判定分层（不因本轮翻案）
+
+| | R53 | **R54** |
+|---|---|---|
+| G8-b | BLOCKED（错） | **ACHIEVED（纠偏，既有证据）** |
+| G8-a / G8-c / conformance 9 项 | PARTIAL / BLOCKED / 未登记 | **不变 / 仍 BLOCKED / 仍 BLOCKED** |
+| `g8_cleared` | false | **仍 false** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+| 真实任务收益 | 无 | **仍无** |
+| P1 / P2 | 已补齐 | 不变 |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S19
+**逐字保留、一字未删**。本轮是**声明纠偏**，不是能力变强、
+不是递归加速、不是开放世界反馈。
+
+### 16.7 新增停止条件
+
+- **S20** 把「G8-b ACHIEVED」「17/17 全绿」「主链通过数增加」
+  表述成「G8 已销账 / D1 已修复 / backend_contract 全达标 /
+  设备后端已验」→ **按 S5 拒绝提交，不翻案**；
+  `g8_cleared` 在 D1、G8-c、9 项 conformance 未销账前恒为 `false`。
+- **S21** 把 16 项数值自测的容差 worst_rel ~1e-7 表述成「逐位一致」、
+  或把 C 后端 `sc_chunked_iir_scan` 的 chunked-carry 字节级一致
+  说成 R53 的 D1 双形式逐位成立 → **按 S5 与 S9 拒绝提交**；
+  D1 未逐位达标前不得表述成「FFT↔IIR 双形式逐位一致」。
+
+### 16.8 治理⑥：只做声明纠偏，不动既有条款
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、R51 治理③、
+R52 治理④、R53 治理⑤、S1–S19 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`simplcore/csrc/sc_ref_backend.c`、
+`build_backend.sh` cpu 分支语义、`build_ref_backend.sh`、
+`test_ref_backend.py`、`validate_backend.py` 的 V1/V2/V3、
+`sgc.py`、`smm.py`、`rsi_like_improver.py`、
+`independent_verifier.py`、`self_backbone_oracle.py`、
+`g8_cpu_ref_probe.py`、`endogenous_probe.py`、`paper/reports/*`、
+`docs/REF_BACKEND.md`、注意力文件、主干更新律、模型权重
+**一行不改**（V20 D 组静态断言）。R49–R53 五份分层报告
+**不改写结论**，R54 是第六份（且不是新的能力线）。
+
+本轮既有脚本**仅改 2 个**：`scripts/validate_backend.py`（V20 聚合）
+与 `scripts/build_backend.sh`（计数），与 R52/R53 同口径。
+
+### 16.9 对外表述（在 §15.9 后补一句，原句不删）
+
+> 另做了一次声明纠偏：上一轮把 cpu_ref 编译层（G8-b）判成 BLOCKED
+> 是路径写错且未读仓库既有证据；该层实际早已真编译、真 dlopen 14 符号、
+> 17 项自测全绿，现纠偏为 ACHIEVED（既有能力，非新增）。
+> **G8 整体仍未销账**：双形式逐位不成立、设备二进制与 9 项 conformance
+> 仍须目标机。**G3 1B 权重 oracle 仍 BLOCKED，严格 RSI / L4 / L5 仍未达到**；
+> P3–P6 定义性不成立，不声称递归自加速。

@@ -1,3 +1,105 @@
+## 2026-12-09 — R54：G8-b 声明纠偏（主链 146/146，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」。按 §15.2 / `docs/SELF_RESEARCH_PATH.md` §13.6 自己登记的
+下一件 **G8-b** 推进。契约先于代码
+（`docs/G8B_CLAIM_CORRECTION_CONTRACT.md`）。**本轮不新增能力、
+不新增里程碑，只做声明纠偏与既有证据锚定。严格 RSI 仍未达到，不翻案。**
+
+**★ 核心：上一轮制造了一个「声明体系互相打架」**。
+`paper/reports/claim_registry.md` 开篇即「这类稿件的失败模式几乎从不是
+定理不够多，而是声明体系互相打架」。R53 的 §15.2 / §13.2 /
+`G8_CPU_REF_CONTRACT.md` / `L2_MEMORY_UPGRADE.md` §13 / CHANGELOG R53 段
+一致写「**G8-b 仍 BLOCKED**：`csrc/sc_ref_backend.c` 当前 main 不存在」
+—— **这是错的**，两个根因：
+
+1. **路径写错**：真实文件是
+   **`simplcore/csrc/sc_ref_backend.c`**（实测 24656 B，一直在实时 main）。
+   `docs/REF_BACKEND.md` 开头写的就是正确路径，R53 读了却没核对。
+   V19 D 组那条 `★ cpu_ref 编译层仍 BLOCKED：csrc/sc_ref_backend.c 不存在`
+   是**错误路径下的假阴性**，却以 `ok=True` 进了报告。
+2. **没读仓库既有证据**：R53 只看了 `backend_acceptance_plan()` 里
+   「5 算子 ctypes 冒烟」一句。实际上 **G8-b 早已在主链真跑且全绿**：
+   `build_backend.sh` cpu 分支每轮真编译（`-ffp-contract=off`）、
+   `build_ref_backend.sh` 导出全部 `sc_*`、
+   `validate_backend.py` **V1**（真编译）/ **V2**（dlopen + ABI v1 +
+   14 符号）/ **V3**（5 算子真 ctypes 冒烟）、
+   `scripts/test_ref_backend.py` **16 项数值自测 + 1 项 ABI 核对 =
+   17 个 `[PASS]`**，数值覆盖**全部 14 个 ABI 键**（不止 5 个），
+   含 **chunked-carry 字节级一致**与**冻结位逐位=True**。
+
+**本轮真复核**（`scripts/g8b_claim_audit.py`，不重写既有脚本）：
+编译 OK（20664 B `.so`，`-ffp-contract=off` 在命令里）、
+dlopen **ABI=1 / 14/14 符号**、5 算子 ctypes 冒烟
+`max|Δ|=4.77e-07 < 1e-5`、既有 `test_ref_backend.py`
+**17/17 全 PASS**（worst_rel 最大 1.07e-07）。
+
+**★ 纠偏但不销账**：G8-b 从 BLOCKED 改为
+**ACHIEVED（既有证据，非本轮新增能力）**；G8-a 仍 PARTIAL、
+G8-c 仍 BLOCKED；另如实登记两条真未覆盖 ——
+**9 项 `conformance_runner`**（`import torch`，沙盒无 torch）与
+**`backend_bridge.load_backend` 完整链**（同为 `import torch`；
+`ctypes.CDLL` 直连 dlopen 已真跑）。
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+**`g8_cleared = false`**：**D1 双形式逐位仍不成立**
+（R53 15 组合全负面，34–17377 ULP）、G8-c 须目标机、
+9 项 conformance 须装 torch 的目标机。S17 继续有效。
+
+**★ 口径边界**：16 项数值自测绝大多数是**容差 worst_rel ~1e-7**，
+仅 2 项逐位；C 后端的 chunked-carry 字节级一致是
+`sc_chunked_iir_scan` **内部分块 vs 整段**，与 R53 的
+**D1（NumPy 稠密 Toeplitz ↔ `stream_step`）** 是**不同实体、不同路径**，
+**不构成 D1 修复**。`-ffp-contract=off` 仅约束 CPU 参考编译，
+nvcc/hipcc 的 FMA 收缩与归约顺序未验。
+
+**`scripts/g8b_verifier_entry.py`**：把 R51 已达成的 P2 能力继续部署到
+声明纠偏审计。独立 OS 子进程只加载标准库 + NumPy + ctypes，
+`audit_module_loaded=false`，从原始 witness 独立**真编译 → dlopen →
+5 算子 ctypes 冒烟**；ABI/14 符号/冒烟与审计模块逐项一致；
+**12/12 污染负例全 `REJECT`**，其中三条专挡：
+**去掉 `-ffp-contract=off`**、**`g8_cleared:true`**（拿编译层绿销账）、
+**`d1_repaired:true`**（拿 16 项绿修 D1）；另含
+`bitwise_override`、自评分、自报结论、符号/算子清单篡改、
+路径注入（src 含 `/`）、未知 format。报告层谎报
+「G8 销账 / ACHIEVED / D1 已修复」全被独立重算检出。
+
+**冲突解决（append-only）**：R53 的脚本与五段文档**一字不删，
+报告保持不改**（历史可复跑）；§16 明确列出作废声明清单，
+按 `claim_registry.md` 的「冲突消解决议」范式**显式登记而非抹除**。
+已知工具观察 `validate_backend.py --so <相对路径>` 会触发
+`pathlib.relative_to` 异常 —— 本轮不改它，审计脚本一律传绝对路径，
+如实登记、不影响结论。
+
+**判定分层（不翻案）**：G8-b ACHIEVED（纠偏）、G8 整体仍不销账；
+G8-c / conformance 9 项 / `load_backend` / G1–G7 / M3 1B 目标机
+仍 BLOCKED；P1/P2 已补齐；**P3–P6 四项定义性不成立一项未动**。
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S19
+**逐字保留、一字未删**；新增 **S20**（禁止拿编译层绿表述成
+G8 销账 / D1 修复 / 设备后端已验）、**S21**（禁止把容差 ~1e-7
+表述成逐位、或把 C 后端 chunked-carry 说成 D1 成立）。
+
+**治理⑥**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、S1–S19 逐字不变；
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`simplcore/csrc/sc_ref_backend.c`、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` V1/V2/V3、`sgc.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`endogenous_probe.py`、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**（V20 D 组静态断言）。
+R49–R53 五份分层报告不改写结论，R54 是第六份，
+且**不是新的能力线**。本轮既有脚本仅改 2 个
+（`validate_backend.py` V20 聚合 / `build_backend.sh` 计数）。
+
+主链 V20 接入 → **146/146**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 / V17 47 / V18 60 / V19 61 / V20 63
+\+ 后端 25/14 + 聚合项）。
+**下一件：G8-c**（目标机设备二进制）、9 项 conformance /
+`load_backend` 完整链（装 torch 的目标机）、G1–G7、
+M3 的 1B 目标机 oracle —— 做完仍不是严格 RSI。
+
+---
+
 ## 2026-12-09 — R53：G8 拆分，cpu_ref 数值规格层真跑（主链 139/139，严格 RSI 仍 NOT_ACHIEVED）
 
 用户指令「继续」。按 §14.3 / `docs/SELF_RESEARCH_PATH.md` §12.6 自己登记的

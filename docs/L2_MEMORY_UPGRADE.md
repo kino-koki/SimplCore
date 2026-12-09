@@ -487,3 +487,48 @@ D1 双形式逐位仍**不成立**（15 组组合全负面，34–17377 ULP，
 **不是 RSI**：参考层数值规格证据不改变改进者与主干的力量关系；
 P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
 对外表述原文不删，§15 补充分层表述。
+
+
+---
+
+## 14 R54：治理⑥ —— 声明纠偏，不动任何既有条款
+
+用户「继续」。按 §13 后自己登记的 G8-b 推进，结果发现
+**上一轮的「下一件」本身是错的**：C 源一直在
+`simplcore/csrc/sc_ref_backend.c`，编译 / dlopen / 冒烟 / 16 项自测
+一直在主链真跑。本轮做**声明纠偏与既有证据锚定**，沿用
+R46/R50–R53 范式：默认守界 + 先落契约再写码。
+
+- 契约：`docs/G8B_CLAIM_CORRECTION_CONTRACT.md`（先于代码，
+  含双根因认账 + 口径边界 + 治理⑥ + V1–V6）。
+- 审计：`scripts/g8b_claim_audit.py`，真编译 / dlopen / 跑既有
+  17 项自测 / 定位 R53 错误声明，**不新增能力**。
+- 隔离：`scripts/g8b_verifier_entry.py`，**独立 OS 子进程**
+  `audit_module_loaded=false`，从原始 witness 独立重编译 + 冒烟。
+- 验收：`scripts/validate_g8b_claim.py` **63/63**
+  （既有证据锚定 + 判定器五负例 + 12/12 污染 REJECT + 治理）。
+  主链 V20 接入 → **146/146**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、S1–S19 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`simplcore/csrc/sc_ref_backend.c`、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` V1/V2/V3、`sgc.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`endogenous_probe.py`、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**。
+R53 脚本与报告**保持不改**（append-only / 历史可复跑），
+冲突以 §16「冲突消解决议」显式登记而非抹除。
+
+**结果不销账**：G8-b 纠偏为 **ACHIEVED（既有证据）**，
+但 `g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared=false` —— D1 双形式逐位仍不成立、
+G8-c 设备二进制 / 9 项 conformance / `load_backend` 完整链仍 BLOCKED。
+新增 **S20/S21**（禁止拿编译层绿销账或修 D1、禁止把容差 ~1e-7
+表述成逐位）。
+
+**不是 RSI**：声明纠偏不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§16 补充分层表述。

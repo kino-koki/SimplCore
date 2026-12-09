@@ -676,6 +676,41 @@
       "detail": "G8-a cpu_ref 数值规格层已真跑但仅为部分达成；本探针不是 RSI，G8-b/G8-c 与 G3 1B 仍 BLOCKED；严格 "
     },
     {
+      "name": "V20 套件进程退出 0",
+      "ok": true,
+      "detail": "== G8-b ACHIEVED（纠偏）/ G8 仍不销账；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V20 合计 63/63",
+      "ok": true,
+      "detail": "63/63"
+    },
+    {
+      "name": "V20 非平凡 ★ 真实 C 源 simplcore/csrc/sc",
+      "ok": true,
+      "detail": "24656 B"
+    },
+    {
+      "name": "V20 非平凡 ★ 既有 test_ref_backend.py 1",
+      "ok": true,
+      "detail": "17 PASS / 0 FAIL"
+    },
+    {
+      "name": "V20 非平凡 ★ G8 纠偏：g8b=ACHIEVED、g8a=P",
+      "ok": true,
+      "detail": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED"
+    },
+    {
+      "name": "V20 非平凡 ★ 12/12 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "12/12"
+    },
+    {
+      "name": "V20 判定不宣称 RSI",
+      "ok": true,
+      "detail": "R53 把 G8-b 判 BLOCKED 是路径写错 + 未读既有证据；本审计不是 RSI，纠偏 G8-b 为 ACHIEVED（既有），但"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -696,10 +731,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T20:57:40",
+  "timestamp": "2026-12-09T21:19:03",
   "summary": {
-    "total": 139,
-    "passed": 139,
+    "total": 146,
+    "passed": 146,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"
