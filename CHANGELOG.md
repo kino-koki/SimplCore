@@ -1,3 +1,60 @@
+## 2026-12-08 — R48：G3 logits oracle 协议 + 沙盒失败记录（主链 112/112）
+
+用户指令「继续」。按 `docs/RSI_STOP_CONDITIONS.md` §9.5 的实证债清单推进
+第 3 条（G3），**结论：协议已交付，真实 logits 逐位仍未验证**。RSI 终版
+判定与对外表述一字不改；注意力文件仍未触碰；R47/§9 原文逐字保留。
+
+**先探环境（实测，非估计）**：`torch` / `transformers` / `safetensors` /
+`huggingface_hub` 四项全缺；上游 `model.safetensors.index.json`
+`metadata.total_size = 2,161,265,664 B`（2.013 GiB，单 shard，219 tensors）；
+沙盒磁盘约 **0.42 GiB 可用**。结论：沙盒**物理上跑不了** 1B logits。
+`--run` 退出码 2 / `BLOCKED` / `verifies_model=False` / 无 `results`，
+写 machine-readable 失败记录，**绝不降级成模拟数据报绿**。
+
+**一个真修复（环境谎报）**：容器 `shutil.disk_usage`、`os.statvfs`、`df`
+对 clone 子目录**一致地谎报 1 PiB**，而工作区根是 500 MiB 配额挂载。
+首版只探脚本目录 → `disk_can_hold_weights=True` → 硬闸门形同虚设
+（又一处「环境谎报造成的平凡通过」）。现沿 ROOT 祖先链逐层 df、
+取所有样本最小值，写 `disk_sources_disagree`；报告 key 只记层级编号
+（`df:L0`…），不落本机绝对路径。复测正确抓到 `≈0.42 < 2.013 GiB`。
+
+**上游真实元数据核对**（匿名 GitHub contents API，带指纹）：
+`docs/G3_UPSTREAM_MANIFEST.json` 记录 blob `cf879b05899b…` 与
+content sha256 `162add042e75abc3…`；219 张量分类 =
+**96 `self_attn` + 72 `mlp` + 49 `norm` + 2 embed/lm_head，零个
+SGC/SMM/adapter 张量**。即这 2.013 GiB 是 **attention-based teacher
+主干**，外挂分支在 `weights_v10` 的 43.7 MiB 分片与代码里。
+
+**架构错配（最重要的口径防线）**：SimplCore 是**无注意力**主干。
+即使目标机跑通，验的也是「TS2SC 融合臂零贡献」`y_off ≡ T(x)`，
+**不能冒充**「SimplCore 主干零贡献」的 logits oracle。本仓 I0 仍只在
+`backbone_digest()` 纯函数上成立，`l2_ledger.py` 原文一字未改。
+要补 SimplCore 自己的 oracle 须另跑一臂、并列记功。
+
+**三层证据隔离**：E1 219/219 权重字节 COPY（不是 logits）、E2 SWITCH LAW
+early-return 结构律（不是实测）、E3 真实 logits（UNVERIFIED）。
+上游 `SWITCH_LAW.md` 自写「不等于定理在 LM 上复现」，
+`V10_3_SCOPED_DELIVERY.md` 自写「**SMM 是显式门禁，不是自发自进化**……
+**不是模型自己学会了记忆**」—— 用户自己仓库的一手否定证据，
+与 §9 终版判定独立一致。新增 S9：把 E1/E2/判定器自检包装成
+「logits 已验证 / G3 已完成」即按 S5 拒绝提交。
+
+**交付**：`scripts/oracle_logits_bitwise.py`（`--status`/`--self-test`/
+`--run`；判定器用 `tobytes()` 逐位而非 `array_equal`，5 用例 1 正 +
+1 ULP / `-0.0` / shape / dtype 四负，严格性实测 `array_equal` 放过
+`-0.0` 而 bitwise 抓到）、`docs/G3_LOGITS_ORACLE_PROTOCOL.md`、
+`docs/G3_UPSTREAM_MANIFEST.json`、`docs/G3_LOGITS_ORACLE_RESULT.json`
+（BLOCKED 失败记录）、`scripts/audit_g3_oracle.py` + 
+`docs/G3_ORACLE_AUDIT.json`（**38/38**）、`docs/G3_ORACLE_SELFTEST.json`。
+
+主链 V15 聚合接入 → **112/112**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 + 后端 25/14 + 聚合项）。**全绿 = 边界守住、失败如实**，
+不表示 G3 完成。G3 状态固定为 `protocol_delivered / logits_unverified`；
+目标机 `--run` 是唯一能产生 E3 的路径（0=PASS / 1=logits_mismatch /
+2=BLOCKED），三种结果都不改变 RSI 终版判定。
+
+---
+
 ## 2026-12-08 — R47：RSI 停止条件的独立审计与终版登记（主链 106/106）
 
 用户指令「一直做，直到真正的自进化 RSI」。**结论先行：没做到，而且在这套

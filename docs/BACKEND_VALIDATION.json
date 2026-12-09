@@ -511,6 +511,36 @@
       "detail": "L2 基础设施 + L3 雏形（含跨进程持久）；L4/L5/严格 RSI 结构性不可达，不是未做"
     },
     {
+      "name": "V15 套件进程退出 0",
+      "ok": true,
+      "detail": "== 全绿 = 边界守住；G3 仍是 logits_unverified =="
+    },
+    {
+      "name": "V15 合计 38/38",
+      "ok": true,
+      "detail": "38/38"
+    },
+    {
+      "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
+      "ok": true,
+      "detail": "free=0.425 GiB weight=2.013 GiB"
+    },
+    {
+      "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
+      "ok": true,
+      "detail": "0 个"
+    },
+    {
+      "name": "V15 非平凡 G3 状态在协议/脚本/审计三处均为 logits_",
+      "ok": true,
+      "detail": "三处一致"
+    },
+    {
+      "name": "V15 判定不宣称 RSI",
+      "ok": true,
+      "detail": "G3 协议已交付、沙盒失败已如实记录；logits 仍未验证，不是 RSI 证据；RSI 终版判定不变"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -531,10 +561,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-08T21:55:37",
+  "timestamp": "2026-12-09T19:00:13",
   "summary": {
-    "total": 106,
-    "passed": 106,
+    "total": 112,
+    "passed": 112,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

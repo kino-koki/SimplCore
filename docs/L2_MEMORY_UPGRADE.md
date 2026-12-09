@@ -313,3 +313,41 @@ BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh   # 主链（含 V13）
 **仍是 L3 雏形，不是 RSI**：元改进器固定、POLICY_SPACE 有限、无权重/代码
 自改、无自主目标、无加速。全部为固定 seed 合成探针；跨进程恢复的是人
 预注册空间里的一个选择，不是新规则。
+
+
+---
+
+## 9 R48：G3 logits oracle 协议（状态仍为未验证）
+
+按 §9.5 的实证债清单，本轮做第 3 条里**沙盒能做的部分**：交付目标机
+可复跑协议、上游真实元数据核对、沙盒失败记录与静态契约审计，
+**没有**也**不可能**在沙盒里跑 1B logits。
+
+- `scripts/oracle_logits_bitwise.py`：`--status` 环境探测 / `--self-test`
+  判定器 5 用例（1 正例 + 1 ULP、`-0.0`、shape、dtype 四负例）/
+  `--run` 目标机真跑。沙盒 `--run` 退出 2、`BLOCKED`、
+  `verifies_model=False`，**不降级为模拟数据**。
+- `docs/G3_UPSTREAM_MANIFEST.json`：219 张量真实分类
+  （96 `self_attn` / 72 `mlp` / 49 `norm` / 2 embed-lm_head、零外挂张量），
+  带 API blob sha 与 content sha256，离线可核对。
+- `docs/G3_LOGITS_ORACLE_PROTOCOL.md`：三层证据隔离（E1 权重 COPY /
+  E2 结构律 / E3 实测 logits）、架构错配警告、目标机复跑命令。
+- `scripts/audit_g3_oracle.py` **38/38**：沙盒全绿的含义是
+  「边界守住」，不是「logits 已验证」。
+
+**真修复**：容器 `statvfs`/`shutil.disk_usage`/`df` 对 clone 子目录一致
+谎报 1 PiB，工作区根实为 500 MiB 配额。首版据此判「装得下 2.013 GiB
+权重」，硬闸门失效。现沿祖先链取最小配额（实测 ≈0.42 GiB），
+`--run` 正确 BLOCKED。
+
+**架构错配**：上游 2.013 GiB 是 attention-based teacher 主干，
+SimplCore 是无注意力主干。即使目标机跑通，验的也是「TS2SC 融合臂
+零贡献」，**不能冒充** SimplCore 主干的 logits oracle；本模块 I0
+仍只在 `backbone_digest()` 纯函数上成立，原文一字未改。
+
+上游仓库自己写「SMM 是显式门禁，**不是自发自进化**……**不是模型自己
+学会了记忆**」—— 这是与 §9 终版判定独立一致的一手证据。
+
+主链 V15 聚合接入 → **112/112**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 + 后端 25/14 + 聚合项）。**G3 状态：
+`protocol_delivered / logits_unverified`**；RSI 终版判定不变。

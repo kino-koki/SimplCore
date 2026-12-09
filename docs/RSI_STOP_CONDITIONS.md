@@ -157,3 +157,93 @@ SimplCore 的价值恰恰是**主干无注意力、O(1) 状态、零贡献可证
 > 并在受控实验态下验证了改进器策略被数据替换、可跨进程持久继承的
 > **L3 雏形**。当前不声称递归自改进；L4/L5 在本架构与治理约束下
 > 结构性不可达，已登记停止条件与独立审计。
+
+
+---
+
+## 10 R48：G3 实证债的状态登记（协议已交付，logits 仍未验证）
+
+> 本节只更新 §9.5 第 3 条的**状态**，§9.3 终版判定表与 §9.6 对外表述
+> **一字不改**。用户要求「一直做」，本轮做的是§9.5 列的第一件可在本环境
+> 推进的实证债，结论是：**推进了协议，没有推进 RSI**。
+
+### 10.1 G3 精确状态
+
+| 档 | 状态 |
+|---|---|
+| 目标机可复跑协议（`--status` / `--self-test` / `--run`） | **已交付** |
+| 上游真实元数据核对（219 张量 manifest，带 blob sha / content sha256） | **已交付** |
+| 沙盒失败记录（机器可读、非零退出、不降级模拟） | **已交付** |
+| 静态契约审计 38/38（V15） | **已交付** |
+| **E3 真实 1B logits 逐位比较** | **UNVERIFIED，须目标机 `--run`** |
+
+沙盒物理失败的三条真实理由：`torch`/`transformers`/`safetensors`/
+`huggingface_hub` 四项全缺；权重路径不存在；**磁盘约 0.42 GiB < 权重
+2.013 GiB**。`--run` 退出码 2、状态 `BLOCKED`、`verifies_model=False`、
+无 `results` 字段。**不把协议写好包装成 logits 已验证** —— 这是本轮最
+需要防的假胜。
+
+### 10.2 一个真的环境谎报（已修）
+
+容器里 `shutil.disk_usage` / `os.statvfs` / `df` 对 clone 子目录**一致地
+谎报 1 PiB**，而工作区根是 500 MiB 配额挂载。首版只探脚本目录得出
+`disk_can_hold_weights=True`，硬闸门形同虚设。现沿 `ROOT` 祖先链逐层 `df`、
+取所有样本最小值，并写 `disk_sources_disagree`；报告 key 只记层级编号
+（`df:L0`…），不落本机绝对路径。复测正确抓到 `≈0.42 < 2.013 GiB`。
+
+### 10.3 架构错配：不能拿融合臂冒充无注意力主干
+
+匿名核对上游 `model.safetensors.index.json`（blob `cf879b05899b…`）：
+219 张量 = **96 `self_attn` + 72 `mlp` + 49 `norm` + 2 embed/lm_head**，
+**零个 SGC / SMM / adapter 张量**。这 2.013 GiB 是 **attention-based
+teacher 主干**，外挂分支在 `weights_v10` 的 43.7 MiB 分片与 Python 代码里。
+
+SimplCore 是**无注意力**主干。所以即使目标机跑通，验的也是
+「**TS2SC 融合臂零贡献**」`y_off ≡ T(x)`，**不是**「SimplCore 主干零贡献」。
+SimplCore 的 I0 目前仍只在 `backbone_digest()` 纯函数上成立
+（`l2_ledger.py` 头部逐字写明「不等于 LM 主干 logits 逐位一致」）。
+要补 SimplCore 自己的 logits oracle，须用其 PyTorch 主干另跑一臂，
+与本协议**并列记功，不合并**。
+
+### 10.4 三层证据隔离（不得互相冒充）
+
+| | 证据 | 是不是 logits |
+|---|---|---|
+| **E1** | 219/219 全量 COPY 权重字节一致（上游已宣称） | **不是**，是权重文件字节 |
+| **E2** | `all_off()` ⇒ `y ≡ T(x)` 结构性 early-return（上游 SWITCH_LAW） | **不是实测**，是代码结构律 |
+| **E3** | 真实前向 `logits` 逐位 | **UNVERIFIED** |
+
+上游 `SWITCH_LAW.md` 自己写「**不等于**定理在 LM 上复现」「不是靠数值
+撞出来的」，`V10_3_SCOPED_DELIVERY.md` 写「**SMM 是显式门禁，不是自发
+自进化**……**不是训练结果、不是模型自己学会了记忆**」。
+这是**用户自己仓库的一手否定证据**，与 §9 终版判定一致且独立 ——
+连 1B 模型仓库都把「不是自进化」写进交付文档了。
+
+### 10.5 判定不变
+
+**§9.3 七项终版判定一字不改**：L2 已验、L3 雏形（含跨进程持久）已验；
+L3 完整 / L4 / L5 / 严格 RSI **四项结构性不可达**。补完 E3 只是多一条
+投稿证据，不产生范畴跃迁。S1–S8 停止条件不变；新增一条：
+
+- **S9** 任何把「权重 COPY 一致」「结构律 early-return」「判定器自检 5/5」
+  表述成「logits 已逐位验证 / G3 已完成」的说法 → 按 S5 拒绝提交。
+
+### 10.6 目标机唯一能产生 E3 的路径
+
+```bash
+pip install torch transformers safetensors huggingface_hub
+git clone https://github.com/kino-koki/MiniCPM5-1B-TS2SC.git /mnt/ts2sc
+python3 scripts/oracle_logits_bitwise.py --run \
+    --weights /mnt/ts2sc --device cuda:0 \
+    --out docs/G3_LOGITS_ORACLE_RESULT.json
+# 0=PASS(logits_verified) 1=FAIL(logits_mismatch，I0 在 LM 上被证伪) 2=BLOCKED
+```
+
+判据：`tobytes()` 逐位一致 **且** `torch.equal` 为真 **且** 当 Δ≠0 时
+两臂确实不同（防「压根没开」假绿）。详见
+`docs/G3_LOGITS_ORACLE_PROTOCOL.md`。
+
+### 10.7 对外表述
+
+**§9.6 那一句，一个字不改。** 本轮全绿只表示「边界守住、失败如实」，
+不表示 G3 完成，更不表示 RSI 有进展。

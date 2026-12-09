@@ -317,7 +317,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V14：L2 账本 + 候选 C 工作流 + L3 受控态 + R47 独立审计。
+    """V11–V15：L2 账本 + 候选 C + L3 受控态 + R47 审计 + G3 oracle 契约。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -340,6 +340,10 @@ def memory_suite() -> None:
          ["独立重放与模块自报表逐项一致（不读 counterfactual）",
           "跨进程恢复后决策与导出前一致（改进机制真被继承）",
           "改进速度无持续上升：Δ 序列非正（饱和而非加速）"]),
+        ("V15", "audit_g3_oracle.py", "G3_ORACLE_AUDIT.json",
+         ["磁盘配额取祖先链最小值 0.4x GiB < 权重 2.013 GiB",
+          "零个 SGC/SMM/adapter 张量（外挂分支不在 safetensors index）",
+          "G3 状态在协议/脚本/审计三处均为 logits_unverified"]),
     ]
     for tag, script, report, keys in specs:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
@@ -390,7 +394,8 @@ def integrity() -> None:
                "scripts/validate_backend.py", "scripts/validate_backend_ops.py",
                "scripts/validate_backend_edges.py", "scripts/validate_l2_memory.py",
                "scripts/validate_workflow.py", "scripts/validate_l3_improver.py",
-               "scripts/audit_r47_rsi_boundary.py",
+               "scripts/audit_r47_rsi_boundary.py", "scripts/audit_g3_oracle.py",
+               "scripts/oracle_logits_bitwise.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",
