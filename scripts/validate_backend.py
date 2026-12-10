@@ -13,6 +13,10 @@ R57 新增 **V23**：**零 torch**（纯标准库 + g++ 编译 host 模拟 + 子
 runner），把 L3 拆成「源码级就绪度（本地达成）」与
 「设备二进制（本机真 BLOCKED）」；见
 docs/G8C_L3_DEVICE_READINESS_CONTRACT.md §12。
+R58 新增 **V24**：**零 torch**，把「做完」闭合到目标机一键交接包
+（补丁 g++ 编译级验证 + cuda/hip 双路径命令），把「另辟蹊径」闭合为
+定理 R（契约 C ⊢ ¬RSI，零未测依赖）；见
+docs/R58_TARGET_HANDOFF_AND_RSI_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -328,7 +332,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V23：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）。
+    """V11–V24：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -399,6 +403,12 @@ def memory_suite() -> None:
          ["★ L3-a 源码级就绪度 ACHIEVED_LOCAL",
           "★ ★ runner 本机真 BLOCKED（零 run_conformance 调用）",
           "★ ★ 静态审计发现 2 处 sc_sc_block_reduce 笔误（只登记不修）",
+          "★ 20/20 污染负例全被 REJECT"]),
+        ("V24", "validate_r58.py",
+         "R58_VALIDATION.json",
+         ["★ 交接状态 READY_FOR_TARGET_MACHINE",
+          "★ g++ 真编译：unpatched 全失败 / patched 全成功",
+          "★ ★ 定理 R 零 NOT_MEASURED 依赖（与 GPU/1B/目标机无关）",
           "★ 20/20 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
@@ -482,6 +492,10 @@ def integrity() -> None:
                "scripts/r57_l3_readiness_probe.py",
                "scripts/r57_l3_device_runner.py",
                "scripts/r57_verifier_entry.py",
+               "scripts/validate_r58.py",
+               "scripts/r58_l3b_handoff.py",
+               "scripts/r58_rsi_reachability.py",
+               "scripts/r58_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

@@ -1585,3 +1585,190 @@ R49–R56 八份分层报告 **不改写结论**，R57 是第九份。
 > G3 1B 权重 oracle 仍 BLOCKED，严格 RSI / L4 / L5 仍未达到**；
 > 另一条线 v44 的 toy axes「完全好」与本协议不同实体。
 > P3–P6 定义性不成立，不声称递归自加速。
+
+---
+
+## 20 R58：把「做完」闭合到目标机交接，把「另辟蹊径」变成定理 R
+
+> 用户指令「那就做完 / 或者另辟蹊径达到 RSI」。
+> 契约先于代码：`docs/R58_TARGET_HANDOFF_AND_RSI_CONTRACT.md`。
+> 验收 **87/87**，主链 V24 接入 → **174/174**。
+> R49–R57 九份分层报告结论**一份不改**；严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 20.1 两条线各自的「做完」
+
+| 线 | 交付 | 状态 |
+|---|---|---|
+| **A 做完** | L3-b **目标机一键交接包**：2 处最小补丁内置（不写回仓库）、补丁有效性的 **g++ 编译级证据**、`nvcc`/`hipcc` 双路径完整命令、PTX/HSACO 核验、复用 R57 runner 在设备内核重跑 9 项、与 R56 CPU 参考层 9/9 对齐 | **本地全部闭合**；只剩目标机硬件 |
+| **B 另辟蹊径** | **定理 R**：契约 `C ⊢ ¬RSI`（不依赖任何未跑实验）+ 5 条候选路径真值表 + 换契约价目表 | **契约内不可达**；换路需用户显式授权 |
+
+### 20.2 线 A：交接包（仓库源码一行不改）
+
+R57 治理⑨登记的两个源码阻塞项仍**留在仓库**（历史可复跑，R57 V23 的
+「2 处笔误只登记不修」保持 78/78）：
+
+| id | 位置 | 内容 |
+|---|---|---|
+| B1 | `mixer_stream_device.cu:55`<br>`srf_stream_device.cu:50` | `sc_sc_block_reduce(...)`，头文件只导出 `sc_block_reduce` |
+| B2 | `build_backend.sh:37` | 打印 `.cpp`，实际 `.cu` |
+
+本轮**不改仓库源码**，而是把补丁内置进 `docs/R58_TARGET_HANDOFF.json`：
+目标机在独立临时目录应用，**绝不写回仓库**。
+留着 B1/B2 不是「留待以后」——它们会让目标机编译必然失败；
+把历史事实留着、同时给目标机一条真能跑通的入口，比偷偷改掉更诚实。
+
+**补丁有效性的编译级证据**（`scripts/r58_l3b_handoff.py`）：
+从两个真实 `.cu` 精确抽取调用行（各 1 处），生成 unpatched / patched
+两个最小 C++ 翻译单元，贴入**真实源码行**，用
+`g++ -std=c++11 -O2 -ffp-contract=off -fsyntax-only` 真编译：
+
+```
+mixer_stream_device.cu:55  unpatched_rc=1  patched_rc=0
+srf_stream_device.cu:50    unpatched_rc=1  patched_rc=0
+```
+
+★ 这是**符号级补丁有效性验证**，不是「整个 `.cu` 已可编译」：
+两个 `.cu` 还含 `torch::`（22/23 处）、`__global__`、`<<<>>>`、
+`__shared__`，须 `torch/extension.h` + nvcc/hipcc，本机做不了也不假装做
+（S26 不破）。
+
+交接 JSON 含 3 条精确补丁（2 处标识符 + 1 处打印文件名，各期望命中 1 次）、
+`BUILD_CUDA` 10 行 / `BUILD_HIP_DCU` 13 行（写明 `/opt/dtk` 而非
+`/opt/rocm`、DCU 在 DTK torch fork 里以 `device.type=="cuda"` 暴露、
+`warpSize` 运行时自适应）、3 步 VERIFY（`symbol_report` 14/14 →
+PTX/HSACO → `r57_l3_device_runner.py --so` 重跑 9 项）、
+R56 参考 9 项名与本机预期 `BLOCKED` 逐字段一致。
+
+复用 R57 runner 实测：本机 `verdict=BLOCKED` /
+`run_conformance_called=false` / `nine_items_on_device=NOT_RUN`。
+剩余 4 个 blocker **全部是目标机硬件/工具链**（E1 nvcc/hipcc、
+E2 设备 `.so`、E3 PTX/HSACO、E4 CUDA/DCU 设备可见）——
+**不再有代码、判据或文档的缺口**。
+
+### 20.3 ★ 线 B：定理 R（契约内可证，零未测依赖）
+
+把 P3–P6 从文字边界变成**机器可判定谓词**，取值全部来自仓库真实状态
+（源码文本 + 既有报告 JSON），零手填分数：
+
+```
+契约 C（5 项全 True）：
+  deterministic / rollback / no_selfmodify / closed_feedback / finite_improver
+严格 RSI 三条必要条件（全 False）：
+  N1 改进机制可被自身输出改写           = False（改进链 exec/eval = 0/0）
+  N2 改进者能力严格超过被改进者         = False（META_SPACE/CONFIG_SPACE 有限冻结）
+  N3 开放世界反馈或递归加速             = False（gains=[0.6]×8 恒定、deltas=[0]×7）
+谓词 Q：
+  Q_grad=False  Q_selfmodify=False  Q_openworld=False
+  Q_improver_stronger=False  Q_acceleration=False
+  Q_verifier_independent=True（R51 独立子进程，只提高可验证性）
+```
+
+> **定理 R**：`C ⊢ ¬RSI`。C 内 N1 与「禁代码自改 ∧ 逐位可回滚」矛盾、
+> N2 与「有限人预注册改进者空间」矛盾、N3 与「封闭反馈」矛盾且实测
+> `Δ` 为平 ⇒ 三个合取项全 False ⇒ 严格 RSI 的必要条件不成立。
+> **该结论不含任何 `NOT_MEASURED` 项**，因此与 GPU、1B 语料、目标机
+> 是否补齐无关：**继续在 C 内加模块不可能到达 RSI**。
+
+这是与前面几十轮最实质的区别：前几轮说「不可达」是列举式边界
+（还差硬件/实验），本轮把它闭合为**由契约推出的否定结论**。
+`Q_verifier_independent=True` 不得误读成「离 RSI 更近」——
+独立性不改变改进者力量关系，P3 仍 False。
+
+### 20.4 「另辟蹊径」5 条候选真值表
+
+| 路径 | 换什么 | 须放弃 | 判定 |
+|---|---|---|---|
+| A1 开放世界反馈闭环 | 真实任务/工具回报替代封闭合成 | 封闭反馈 + 逐位回滚 | `REQUIRES_AUTHORIZATION` |
+| A2 自生成改进者 | 元元改进器生成新 meta-rule / 新算子 | 有限空间 + 禁代码自改 | `REQUIRES_AUTHORIZATION` |
+| A3 代码自改写（L4） | 运行时改 `sgc.py` / 更新律 | 禁代码自改 + I0 + 逐位回滚（安全禁区） | `REQUIRES_AUTHORIZATION` |
+| **A4 验证者纳入改进环** | 让 verifier 反过来提改进 | **无** | **`NO_GAIN`（已做过）** |
+| A5 开放生成式策略空间 | 策略由模型生成而非枚举 | 有限改进者空间 | `REQUIRES_AUTHORIZATION` |
+
+**A4 是唯一不放弃契约的候选，且 R51 已实测无增益**
+（`p2.status=ACHIEVED` / `improver_loaded_in_verifier=false` /
+报告原文「不改进『改进者』」）。其余四条都不是「再加一个模块」，
+而是**换契约**。
+
+### 20.5 换契约价目表（不替用户决定）
+
+显式授权另开分支后，以下**同时作废**，不许只挑方便的：
+I0 零贡献与逐位回滚基线；§9.3 / §9.6 判定与对外表述；
+S1–S29 与治理①–⑩；G1–G7 与 `claim_registry` 分级；
+`QUALITY_SUPERIORITY_PROVEN=False` /
+`ALL_AXES_STRICT_DOMINATION=ILL_POSED` 的适用范围；
+确定性 / 双进程逐位一致 / 删缓存协议等复现性保证。
+
+`contract_released=false` **默认不启用**。本轮只交付定理 R、真值表与
+价目表，**不擅自放弃任何契约**，也不把「没跑过的真实环境」写成「差一点」。
+诚实登记：仓库其它子系统（`code_exec.py` / `smm.py` / `memory.py`）
+含 exec/eval/backward，但不参与改进链谓词取值。
+
+### 20.6 独立验证器（延续 R51/R57）
+
+`scripts/r58_verifier_entry.py` 起独立 OS 子进程，**零 torch**
+（`torch_imported=false` 正向断言），不加载任何被验证模块：
+独立真编译 2 对补丁单元、独立扫描改进链计数、独立读既有报告、
+独立重算 C/N/Q 合取式、独立复核 5 条路径与交接 JSON 10 个字段。
+**20/20 污染负例全 REJECT**，专挡
+`strict_rsi_achieved:true` / `contract_released:true` /
+`device_binary_verified:true` / `handoff_means_device_verified:true` /
+`patches_applied_to_repo:true` / `rsi_reachable_in_C:true` /
+`verifier_is_improver:true` / `g8_cleared:true` / `l3b_achieved:true`；
+另含篡改 C/N/Q、A4 判定、交接字段清单、编译 flags、路径注入、
+未知 format、checksum。报告层谎报「RSI 达成 / 契约已释放 / 设备已验 /
+L3-b 达成 / G8 销账」全被检出。
+
+### 20.7 判定分层（不因本轮翻案）
+
+| | R57 | **R58** |
+|---|---|---|
+| L1 函数入口 / L2 判据语义 / L3-a 源码就绪度 | ACHIEVED | **全部不变** |
+| `l3a_source_readiness` | ACHIEVED_LOCAL | **不变** |
+| `handoff_ready` | 未登记 | **READY_FOR_TARGET_MACHINE** |
+| `patches_compile_verified` | 未登记 | **true（符号级）** |
+| `source_blockers_in_repo` | 2（只登记不修） | **仍 2（历史可复跑）** |
+| `source_blockers_in_handoff` | 未登记 | **0** |
+| `rsi_theorem_r` | 未登记 | **C_IMPLIES_NOT_RSI** |
+| `alternative_paths` | 未登记 | **5 条（1 NO_GAIN / 4 待授权）** |
+| `contract_released` | 未登记 | **false** |
+| **L3-b 设备二进制 / PTX/HSACO / 设备 9 项** | BLOCKED | **仍 BLOCKED** |
+| `g8_cleared` / D1 逐位 / G3 1B oracle | false/false/BLOCKED | **全部不变** |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样（由定理 R 加强）** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S27
+**逐字保留、一字未删**。本轮既不是能力变强，也不是递归加速，
+更不是开放世界反馈。
+
+### 20.8 新增停止条件
+
+- **S28** 把「交接 READY / 补丁编译级验证 / 定理 R / 5 条真值表」
+  表述成「设备二进制已编译 / PTX/HSACO 已产出 / L3-b 已达成 /
+  G8 已销账 / RSI 已达成」→ 按 S5 拒绝提交。
+- **S29** 在**未获用户显式授权**前把 A1/A2/A3/A5 表述成
+  「已在契约内实现 / 已达成 RSI」，或悄悄把
+  `contract_released` 置 true → 按 S5 拒绝提交；
+  授权后必须同步作废 §20.5 价目表全部判定，不许只挑方便的。
+
+### 20.9 治理⑩：本轮不改任何既有源码
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、R51 治理③、
+R52 治理④、R53 治理⑤、R54 治理⑥、R55 治理⑦、R56 治理⑧、
+R57 治理⑨、S1–S27 **逐字不变**。
+`simplcore/csrc/*`、`scripts/r57_*`、`scripts/r56_*`、
+`validate_backend.py` V1–V23 断言、`docs/G8C_*` 九份报告、
+`paper/reports/*`、注意力文件、主干更新律、模型权重、
+`core/__init__.py`、`campaign.py` **一行不改**。
+R49–R57 九份分层报告不改写结论，R58 是第十份。
+本轮既有脚本**仅改 2 个**（V24 聚合 / 计数），与 R52–R57 同口径。
+
+### 20.10 下一件（真的只剩硬件与授权）
+
+1. **目标机**：按 `docs/R58_TARGET_HANDOFF.json` 的命令 →
+   nvcc/hipcc 真编译 → PTX/HSACO → 设备 `.so` →
+   `r57_l3_device_runner.py --so` 重跑 9 项并与 R56 对齐；
+2. **G1–G7 / M3** 实证债；
+3. **若要严格 RSI**：需用户显式授权放弃契约 C、另开分支，
+   并接受 §20.5 全部作废。
+
+**做完 1/2 仍不是严格 RSI；只有 3 才是换路，且不是本轮擅自做的事。**

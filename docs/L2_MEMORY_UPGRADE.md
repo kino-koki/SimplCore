@@ -699,3 +699,66 @@ G3 1B 权重 oracle / G1–G7 仍不成立。
 改进者与主干的力量关系；P3–P6 四项定义性不成立仍是原样。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §19 补充分层表述。
+
+---
+
+## 18 R58：治理⑩ —— 交接闭合 + 定理 R，不动任何既有条款
+
+用户「那就做完 / 或者另辟蹊径达到 RSI」。
+**本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了** —— 本轮不假跑，
+把「做完」闭合到**目标机一键交接**，把「另辟蹊径」闭合为
+**定理 R（契约 C ⊢ ¬RSI，不依赖任何未跑实验）**。
+
+- 契约：`docs/R58_TARGET_HANDOFF_AND_RSI_CONTRACT.md`（先于代码，
+  两条线 + 补丁编译级验证 + 双路径命令 + 定理 R + 5 路径真值表 +
+  换契约价目表 + S28/S29 + 治理⑩）。
+- 交接：`scripts/r58_l3b_handoff.py` →
+  `docs/R58_TARGET_HANDOFF.json`，`READY_FOR_TARGET_MACHINE`；
+  2 处最小补丁**内置不写回仓库**（`unpatched_rc=1 / patched_rc=0`
+  两对 g++ 真编译证据），`BUILD_CUDA` / `BUILD_HIP_DCU` 完整命令、
+  PTX/HSACO 核验、复用 R57 runner 重跑 9 项、R56 对齐。
+- 定理：`scripts/r58_rsi_reachability.py`，C 五项 / N 三条 / Q 六项
+  全部从仓库真实状态取值；`C_IMPLIES_NOT_RSI` 零未测依赖；
+  5 条候选路径 1 条 `NO_GAIN`（A4 已做过）/ 4 条
+  `REQUIRES_AUTHORIZATION`；`contract_released=false`。
+- 隔离：`scripts/r58_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**零 torch**，独立真编译 + 独立重算
+  C/N/Q + 独立复核交接字段，**20/20 污染 REJECT**。
+- 验收：`scripts/validate_r58.py` **87/87**
+  （线 A 测量 + 线 B 测量 + 判定器负例 + 20/20 污染 + 治理）。
+  主链 V24 接入 → **174/174**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、R57 治理⑨、S1–S27 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`device_portability.py`、
+`simplcore/csrc/*`（含两个 `*_device.cu`）、
+`scripts/r57_*`、`scripts/r56_*`、
+`validate_backend.py` V1–V23 断言、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`l3_improver.py`、`l3_state.py`、
+`l2_ledger.py`、`workflow.py`、`endogenous_probe.py`、
+`docs/REF_BACKEND.md`、`docs/BACKEND_PORTABILITY.md`、
+`paper/reports/*`、注意力文件、主干更新律、模型权重、
+`simplcore/core/__init__.py`、`simplcore/core/deploy/campaign.py`
+**一行不改**（V24 E 组静态断言）。
+R49–R57 九份分层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`handoff_ready=READY_FOR_TARGET_MACHINE`、
+`patches_compile_verified=true`（符号级）、
+`rsi_theorem_r=C_IMPLIES_NOT_RSI`；但
+`device_binary_verified=false`、`ptx_hsaco_present=false`、
+`nine_items_on_device=NOT_RUN`、`l3b_status=BLOCKED`、
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S28**（交接 READY / 定理 R 不得冒充设备实跑或销账）、
+**S29**（未获显式授权不得宣称换契约路径已实现，或悄悄置
+`contract_released=true`；授权后 6 项判定须同步作废）。
+
+**不是 RSI**：交接闭合与定理 R 都不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样，且本轮由定理 R 加强为
+「契约内不可达」的可判定结论。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§20 补充两条线的分层表述。

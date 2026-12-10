@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.344 GiB weight=2.013 GiB"
+      "detail": "free=0.343 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -816,6 +816,41 @@
       "detail": "把 L3 拆成两层：L3-a 本地可判定层达成（静态 9/9、32/64 双宽 host 模拟数值等价、两种独立实现一致、ABI 14 符号"
     },
     {
+      "name": "V24 套件进程退出 0",
+      "ok": true,
+      "detail": "== 交接 READY；L3-b 仍 BLOCKED；定理 R: C ⊢ ¬RSI；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V24 合计 87/87",
+      "ok": true,
+      "detail": "87/87"
+    },
+    {
+      "name": "V24 非平凡 ★ 交接状态 READY_FOR_TARGET_MA",
+      "ok": true,
+      "detail": "READY"
+    },
+    {
+      "name": "V24 非平凡 ★ g++ 真编译：unpatched 全失败 / ",
+      "ok": true,
+      "detail": "2 对"
+    },
+    {
+      "name": "V24 非平凡 ★ ★ 定理 R 零 NOT_MEASURED 依赖",
+      "ok": true,
+      "detail": "零依赖"
+    },
+    {
+      "name": "V24 非平凡 ★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "V24 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把『做完』闭合到本地全部可判定项：目标机交接包 READY（仓库源码一行不改，B1/B2 补丁内置并有 g++ 编译级证据），L3-b 设备"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -836,10 +871,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-10T20:09:52",
+  "timestamp": "2026-12-10T20:45:48",
   "summary": {
-    "total": 167,
-    "passed": 167,
+    "total": 174,
+    "passed": 174,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"
