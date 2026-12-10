@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.427 GiB weight=2.013 GiB"
+      "detail": "free=0.344 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -746,6 +746,41 @@
       "detail": "把 9 项 conformance 拆成三层：L1 函数入口仍 BLOCKED（R54 原判不变）、L2 判据语义 8 项本地独立重算通过 "
     },
     {
+      "name": "V22 套件进程退出 0",
+      "ok": true,
+      "detail": "== L1 9/9 集成跑批达成（CPU 参考层）；设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V22 合计 78/78",
+      "ok": true,
+      "detail": "78/78"
+    },
+    {
+      "name": "V22 非平凡 ★ 9/9 全通过（n_pass=9 / n_fai",
+      "ok": true,
+      "detail": "9 PASS / 0 FAIL"
+    },
+    {
+      "name": "V22 非平凡 ★ run_conformance_entry_ca",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "V22 非平凡 ★ CPU 执行：cuda_available=Fa",
+      "ok": true,
+      "detail": "2.15.0+cu132 / cpu"
+    },
+    {
+      "name": "V22 非平凡 ★ 17/17 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "17/17"
+    },
+    {
+      "name": "V22 判定不宣称 RSI",
+      "ok": true,
+      "detail": "环境补齐后 L1 函数入口真跑：9/9 集成跑批通过（默认 profile L=4096）、bf16 判据项真通过、load_backend"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -766,10 +801,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-09T21:48:51",
+  "timestamp": "2026-12-10T19:28:57",
   "summary": {
-    "total": 153,
-    "passed": 153,
+    "total": 160,
+    "passed": 160,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

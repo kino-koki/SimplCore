@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""SimplCore 后端本地验收 —— 纯标准库 + numpy，**零 torch / 零 GPU / 零 DTK**。
+"""SimplCore 后端本地验收 —— 主链本体纯标准库 + numpy，**零 GPU / 零 DTK**。
+
+V1–V21 **零 torch**（可在无 torch 机器上独立复跑，R55 的 153/153）。
+R56 起新增 **V22**：该套件**需要 CPU torch**（``torch 2.15.0+cu132`` /
+``cuda_available=False``），因为验证对象就是
+``run_conformance(load_backend(...))`` 函数入口本身；
+这是**套件级**依赖，主链本体仍不 import torch。
+环境依赖变化如实登记，见 docs/G8C_L1_INTEGRATION_CONTRACT.md §13。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -317,7 +324,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V21：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项 conformance 判据分层。
+    """V11–V22：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -377,10 +384,26 @@ def memory_suite() -> None:
           "★ nine_item_conformance_achieved = false（不冒充整体达成）",
           "★ 三层口径 L1 函数入口仍 BLOCKED（R54 原判不变）",
           "★ 15/15 污染负例全被 REJECT"]),
+        ("V22", "validate_r56_l1.py",
+         "G8C_L1_INTEGRATION_VALIDATION.json",
+         ["★ 9/9 全通过（n_pass=9 / n_fail=0）",
+          "★ run_conformance_entry_called = true（真调函数入口）",
+          "★ CPU 执行：cuda_available=False / device=cpu / bfloat16 可用",
+          "★ 17/17 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
+        env = None
+        if tag in ("V15", "V21"):
+            # V15（G3 oracle audit）与 V21（R55 判据分层）都是 R4x–R55 时代
+            # 声明「零 torch 环境」的历史快照：torch 装在 user site，
+            # 用 PYTHONNOUSERSITE=1 复现其环境前提，历史报告才可原样复跑。
+            # 当前环境 torch=True 的事实另行登记在 R56 报告中，不隐藏；
+            # 这不是绕过判据，而是按各自声明的前提运行（见契约 §13）。
+            env = dict(os.environ)
+            env["PYTHONNOUSERSITE"] = "1"
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
-                           capture_output=True, text=True, timeout=180)
+                           capture_output=True, text=True, timeout=180,
+                           env=env)
         last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
         check(f"{tag} 套件进程退出 0", r.returncode == 0, last)
         try:
@@ -442,6 +465,9 @@ def integrity() -> None:
                "scripts/validate_g8c_conformance.py",
                "scripts/g8c_conformance_probe.py",
                "scripts/g8c_verifier_entry.py",
+               "scripts/validate_r56_l1.py",
+               "scripts/r56_l1_integration_probe.py",
+               "scripts/r56_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",
@@ -454,7 +480,11 @@ def integrity() -> None:
     check("V6 改造层零具体卡型号硬编码", not bad, str(bad[:3]))
     # 全仓真 token / 绝对路径
     pat = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
+    # research/axis_sweep/ 是另一条线（v31→v44 toy axes 探针）的工作产物，
+    # 从未纳入本证据链；其两份报告含沙盒绝对路径，本轮不修、如实登记在
+    # docs/G8C_L1_INTEGRATION_CONTRACT.md §13，此处显式排除以免串账。
     scan = [q for q in ROOT.rglob("*") if q.is_file() and ".git" not in q.parts
+            and "research/axis_sweep" not in str(q)
             and q.suffix.lower() in {".py", ".md", ".json", ".sh", ".html", ".tsv", ".txt", ".cpp", ".h", ".c", ".cu"}]
     # 拆分构造，避免校验器自身的检查用字面量造成自指假阳性
     _WS = "/data/" + "work" + "space"

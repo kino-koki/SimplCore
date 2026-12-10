@@ -1,3 +1,150 @@
+## 2026-12-09 — R56：L1 函数入口真跑，9 项 conformance 集成跑批 9/9（CPU 参考层；主链 160/160，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」。按 `docs/SELF_RESEARCH_PATH.md` §15.6 自己登记的下一件
+**L1：装 torch 跑 `run_conformance(load_backend(…))` 9 项集成跑批 +
+`load_backend` 完整链 + bf16 项** 推进。契约先于代码
+（`docs/G8C_L1_INTEGRATION_CONTRACT.md`）。
+**本轮是环境补齐，不是翻案；R54 / R55 原判不变。严格 RSI 仍未达到。**
+
+**★ 环境补齐 ≠ 翻案**。R54 §16.3 / R55 三层口径写
+「L1 函数入口 → BLOCKED（真：`import torch`）」——
+**这个判断在当时成立，本轮不改、不翻案、不作废**：
+R55 实测 `torch NO / ml_dtypes NO / nvcc NO / hipcc NO`，
+`conformance_runner.py` 顶层 `import torch`，
+`CtypesBackendAdapter` 段内 `torch` 出现 111 次。
+本轮唯一变化是**环境**：PyPI 镜像可达 →
+`torch 2.15.0+cu132`（`cuda_available=False`，**纯 CPU 执行**），
+于是 §15.6 的 L1 从「须目标机」变成「本机即可真跑」。
+R49–R55 七份分层报告结论**一份不改**；R55 报告里的
+`run_conformance_entry_called: false` /
+`nine_item_conformance_achieved: false` 保持原样（append-only）。
+
+| 层 | R55 | **R56** |
+|---|---|---|
+| **L1** 函数入口 | BLOCKED | **ACHIEVED（CPU 参考层真跑）** |
+| **9 项集成跑批** | 整体未达成 | **9/9 真跑通过**（默认 `L=4096`） |
+| **bf16 判据项** | BLOCKED（无 dtype） | **真跑通过**（`torch.bfloat16`） |
+| **L2** 判据语义独立重算 | 8/9 | **不变**（R55 报告不改） |
+| **L3** 设备二进制 | BLOCKED | **仍 BLOCKED** |
+| `g8_cleared` | false | **仍 false** |
+
+**★ 真跑的是函数入口 + 完整链，不是独立重算**。R55 的 8 项是
+「不 import torch / NumPy `default_rng` / `L=512` 的判据语义独立重算」；
+本轮**恰恰相反**：
+
+```
+cc -std=c99 -O2 -ffp-contract=off -fPIC -shared
+   simplcore/csrc/sc_ref_backend.c -lm -o .so
+  symbol_report(.so) → 14/14 符号 / missing [] / ABI v1 / compatible=True
+  load_backend(.so)  → CtypesBackendAdapter（完整链，非 FakeCLib）
+  run_conformance(ad, L=4096, chunk=512, batch=2, dim=16,
+                  num_bases=8, local_kernel=4, seed=2026) → 9/9 PASS
+```
+
+输入是**既有默认 profile**（`torch.Generator`），不是 R55 的
+`L=512` 小规格；`.so` 来自 `sc_ref_backend.c`
+**fp32 CPU 参考后端**。两条证据互不替代、数值不要求相等：
+R55 dual-form `2.15e-6` 与 R56 `2.891e-6` 是不同实现 /
+不同规格下同一判据各自通过。
+
+**9 项逐项实测**（默认全口径，0.2 s）：
+`P0-backend-conformance` 16 算子冒烟通过；
+`P0-stream-bitexact` `max|Δ|=2.891e-06 < 4e-5`（**容差**，非逐位）；
+`P0-chunked-carry` 输出 / 终态逐位；`P0-frozen-mask` 冻结位逐位；
+**`P0-bf16-accum` 最差相对误差 `3.42e-03 ≤ 1e-2`
+（R55 唯一 BLOCKED 项，本轮真跑通过）**；
+`P0-shard-2way` 2 路逐位 / 4 路容差内；
+`P0-no-attention` 19 算子零禁止名；
+`C-stream-serialize` 5 张量逐位 2671 B；
+`C-rollback` 尾段逐位。
+`torch-reference` oracle 对照同 profile 亦 **9/9 PASS**
+（dual-form `2.950e-06`）。
+
+**★ CPU 参考层 ≠ 目标机 / 设备验收（S25）**。
+`torch 2.15.0+cu132` 但 `cuda_available=False` / `device=cpu`；
+`.so` 是 fp32 CPU 参考内核，不是 nvcc/hipcc 的 PTX/HSACO，
+无 warp/wavefront 归约；实测 `nvcc: NO` / `hipcc: NO` 未变。
+环境如实登记（不假装干净）：CPU-only 源 403 不可达 →
+PyPI 镜像 wheel 539.2 MB 带 CUDA 依赖声明 →
+补依赖时 `[Errno 28] No space left on device` →
+`pip cache purge` 释放 2992.1 MB → 定向补
+`nvidia-cudnn-cu13`（实装 `9.29.0.40`，torch 要求 `9.26.0.51`；
+**CPU 路径不触达 cudnn**，以 `cuda_available is False` 硬断言钉死）。
+
+**★ 包级 import 回归（只登记不修）**：
+`simplcore/core/__init__.py:305` 仍 import `HBM_4090D_BYTES`，
+而另一条线 v31→v44 已把 `deploy/campaign.py` 常量更名为
+`HBM_目标加速设备_BYTES` → `import simplcore.core` 抛 ImportError。
+本轮用**命名空间旁路加载**（注册 5 个空包 `__path__`，
+不执行 `core/__init__.py`）绕开，**不改任何既有文件**；
+这是加载方式差异，不是绕过判据。该回归如实登记，
+不计入任何销账，留给另一条线处理。
+
+**★ 与 v44「终版完全好」不同实体（S24）**。
+CHANGELOG 顶部另一条线的 v44 是 **toy axes 探针**
+（`V=62 / L=128 / 800 步 / CPU`，bpc 混 / bpc 纯 / query nll /
+检索 EM / 泛化 EM / 泄漏 EM 五轴 `5 赢 1 平 0 输`、
+`no_caveat=True`，对照同 16,384 B ring-KV），
+与 backend C-ABI 16 算子契约一致性**不同实体**。
+v44 的「完全好」不等于 conformance 达成 / G8-c 验收 /
+1B 目标机 oracle / 严格 RSI；R56 的 9/9 也不等于 toy 轴结论
+或真实任务收益。两者**不互相销账**。
+
+**`scripts/r56_verifier_entry.py`**：独立 OS 子进程从 witness
+独立真编译 → 旁路加载 → 真跑 `run_conformance`。
+**与 R55 的诚实差异**：本轮被验证对象就是 torch 函数入口，
+故**必须 import torch**（`torch_imported=true` 正确且必要，
+验收正向断言，不假装成 false）；独立性由
+`probe_module_loaded=false` + 字段白名单 + checksum +
+17 条污染负例 + 逐项布尔与 CPU 环境硬断言保证。
+9/9、14/14 符号、ABI v1、`cuda_available=False`、
+`bf16_item_pass=true`、两条适配器与探针逐项一致；
+**17/17 污染负例全 REJECT**，专挡
+`g8_cleared:true`（拿 9/9 销账）、
+`device_verified:true` / `cuda_available:true`（CPU 冒充设备）、
+`d1_repaired:true`、`v44_implies_conformance:true`（跨线串账）、
+`bf16_item_passed:false`、去掉 `-ffp-contract=off`、
+把 profile 换回 R55 的 `L=512`；报告层谎报
+「G8 销账 / 设备已验 / D1 修复 / 入口未调 / 9 项未过」全被检出。
+
+**判定分层（不翻案）**：L1 ACHIEVED_CPU_REF、9/9 集成跑批、
+bf16 真通过；L2 8/9 不变；L3 设备二进制仍 BLOCKED；
+G8-a PARTIAL / G8-b ACHIEVED 不变；
+**`g8.status` 保持 `PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`
+不升级里程碑、`g8_cleared=false`**；
+D1 双形式逐位仍 False；G1–G7 / M3 1B 目标机 /
+G3 上游 1B 权重 oracle 仍 BLOCKED；P1/P2 已补齐；
+**P3–P6 四项定义性不成立一项未动**。§9.3 「严格 RSI 结构不可达」
+一行、§9.6 对外表述、S1–S21 **逐字保留、一字未删**；
+新增 **S24**（v44 串线）、**S25**（CPU 参考层冒充设备验收）。
+
+**治理⑧**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、S1–S23 逐字不变；
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`simplcore/csrc/sc_ref_backend.c`、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` V1/V2/V3、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`g8b_claim_audit.py`、`g8c_conformance_probe.py`、
+`endogenous_probe.py`、`docs/REF_BACKEND.md`、`paper/reports/*`、
+注意力文件、主干更新律、模型权重、
+`simplcore/core/__init__.py`、`simplcore/core/deploy/campaign.py`
+**一行不改**（V22 D 组静态断言）。R49–R55 七份分层报告
+不改写结论，R56 是第八份，且**不是新的能力线**。
+本轮既有脚本仅改 2 个（`validate_backend.py` V22 聚合 /
+`build_backend.sh` 计数）。
+
+主链 V22 接入 → **160/160**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 / V17 47 / V18 60 / V19 61 / V20 63 / V21 74 /
+V22 78 加后端 25/14 与聚合项）。
+**下一件：L3 / G8-c**（目标机 cuda/hip_dcu 设备二进制 +
+在设备内核上重跑 9 项集成跑批）、G1–G7、M3 的 1B 目标机 oracle
+—— 做完仍不是严格 RSI。
+
+---
+
 ## 2026-12-09 — 终版：完全好，判定不再依赖任何口径覆盖（v44）
 
 用户指令「一直做，直到完全好，做完推送」。**结论：把正式探针数 N=120 →

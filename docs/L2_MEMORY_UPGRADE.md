@@ -579,3 +579,62 @@ R49–R54 六份分层报告**保持不改**（append-only / 历史可复跑）�
 **不是 RSI**：判据分层不改变改进者与主干的力量关系；
 P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
 对外表述原文不删，§17 补充分层表述。
+
+---
+
+## 16 R56：治理⑧ —— 环境补齐后真跑 L1，不动任何既有条款
+
+用户「继续」。按 §15.6 自己登记的 9 项 conformance / L1 推进。
+**本轮是环境补齐，不是翻案**：R54/R55 判「函数入口 BLOCKED」在当时
+成立且不变（`torch: NO`），本轮 PyPI 镜像可达 → 装上
+`torch 2.15.0+cu132`（`cuda_available=False`，纯 CPU），于是
+`run_conformance(load_backend(…))` **真跑 9/9**。
+沿用 R46/R50–R55 范式：默认守界 + 先落契约再写码。
+
+- 契约：`docs/G8C_L1_INTEGRATION_CONTRACT.md`（先于代码，
+  含三层口径推进 + CPU 参考层≠设备 + v44 隔离 + 包级回归 +
+  环境如实登记 + 治理⑧ + V1–V6 + §12 实测）。
+- 探针：`scripts/r56_l1_integration_probe.py`，**真调**
+  `symbol_report` → `load_backend` → `run_conformance`，
+  既有默认 profile `L=4096`，两条适配器 9/9。
+- 隔离：`scripts/r56_verifier_entry.py`，**独立 OS 子进程**
+  `probe_module_loaded=false`；**本轮必须 import torch**
+  （`torch_imported=true` 正确且必要，与 R55 相反，如实登记）。
+- 验收：`scripts/validate_r56_l1.py` **78/78**（9 项分层 + 判定器负例 +
+  17/17 污染 REJECT + 治理）。主链 V22 接入 → **160/160**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、R55 治理⑦、
+S1–S23 **逐字不变**。`numpy_lm.py`、`backend_contract.py`、
+`backend_bridge.py`、`conformance_runner.py`、
+`simplcore/csrc/sc_ref_backend.c`、`build_ref_backend.sh`、
+`test_ref_backend.py`、`validate_backend.py` V1/V2/V3、
+`sgc.py`、`gates.py`、`smm.py`、`rsi_like_improver.py`、
+`independent_verifier.py`、`self_backbone_oracle.py`、
+`g8_cpu_ref_probe.py`、`g8b_claim_audit.py`、
+`g8c_conformance_probe.py`、`endogenous_probe.py`、
+`docs/REF_BACKEND.md`、`paper/reports/*`、注意力文件、
+主干更新律、模型权重、`simplcore/core/__init__.py`、
+`simplcore/core/deploy/campaign.py` **一行不改**
+（包级 import 回归只登记不修）。R49–R55 七份分层报告
+**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：L1 ACHIEVED_CPU_REF、9/9 集成跑批、
+bf16 真通过；但 `device_binary_verified=false`、
+`full_conformance_including_device=false`、
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false` —— L3 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S24**（v44 toy axes 与 conformance 不同实体、不互相销账）、
+**S25**（CPU 参考层 9/9 不得冒充设备验收或 G8 销账）。
+
+**不是 RSI**：环境补齐不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍是原样。§9.3 严格 RSI 判定与 §9.6
+对外表述原文不删，§18 补充分层表述。
+
+
+**补记（治理⑧）**：主链环境依赖变化如实登记在契约 §13 ——
+V22 为套件级 CPU torch 依赖（本体仍零 torch）；
+V15 / V21 历史快照按零 torch 前提复跑，不改任何既有文件；
+V7 显式排除另一条线 `research/axis_sweep/` 并主动披露其沙盒路径；
+V6 拆分自指字面量、规则未动。三处均为**边界划分**，不是判据放宽。
