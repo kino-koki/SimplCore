@@ -1364,3 +1364,224 @@ R55 的 V1–V21 153/153 在无 torch 机器上仍可独立复跑）；
 **V6** 的自指误报以拆分旧常量名处置，规则本身未动。
 G3 `logits_unverified` 仍成立（上游 1B 权重 / transformers /
 safetensors / hub 四项仍缺，与 CPU torch 无关）。
+
+---
+
+## 19 R57：L3 设备二进制判据分层（L3-a 本地达成 / L3-b 仍真 BLOCKED）
+
+> 用户指令「继续」。按 `docs/SELF_RESEARCH_PATH.md` §16.7 登记的下一件
+> **L3 / G8-c：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、PTX/HSACO、
+> warp/wavefront 归约）+ 在设备内核上重跑 9 项集成跑批** 推进。
+> 契约先于代码：`docs/G8C_L3_DEVICE_READINESS_CONTRACT.md`。
+> 验收 **78/78**，主链 V23 接入 → **167/167**。
+> **本机真 BLOCKED，不假跑**；R56 的 L1 与 R55 原判均不变。
+> 严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 19.1 ★ 本轮不是翻案，是把 L3 拆成两层
+
+实测环境（2026-12-10）：
+
+```
+nvcc : NO      hipcc : NO      gcc : YES      clang : NO
+torch 2.15.0+cu132 / cuda_available=False / device=cpu
+probe_backend() -> CPU_REF / compiler=cc / warp_hint=32
+（evidence: 未探测到设备工具链，回退 fp32 CPU 参考后端）
+```
+
+因此 **L3 设备二进制真编译 + 设备实跑，本机物理上做不了**。
+本轮不假跑、不伪造 PTX/HSACO、不把 host 模拟说成设备验收，
+沿用 R55 已验证有效的「判据分层」范式：
+
+| 层 | R56 | **R57** |
+|---|---|---|
+| **L1** 函数入口 `run_conformance(load_backend(…))` | ACHIEVED_CPU_REF | **不变**（9/9 集成跑批，CPU 参考层） |
+| **L2** 判据语义独立重算 | 8/9（R55 报告不改） | **不变** |
+| **L3-a** 设备源码级就绪度 | 未登记 | **ACHIEVED_LOCAL**（静态审计 + host 模拟真编译/独立重算） |
+| **L3-b** 设备二进制 nvcc/hipcc / PTX/HSACO / 设备内核上重跑 9 项 | BLOCKED | **仍 BLOCKED**（本机真 BLOCKED，不假跑） |
+| `g8_cleared` | false | **仍 false** |
+
+R49–R56 **八份**分层报告结论一份不改；R56 的
+`integration_runner_9_of_9_pass: true` /
+`run_conformance_entry_called: true` 保持原样（append-only）。
+
+### 19.2 三类本地证据 + 一份本机真 BLOCKED
+
+**A. host 模拟真编译 + 真执行（不是设备代码）**：
+`g++ -std=c++11 -O2 -ffp-contract=off` 编译自包含 harness，
+include `simplcore/csrc/device_runtime.h` 的**纯 host 分支**，
+对 8 组确定性 seed 各 256 个 fp32 partial，分别以
+`ws=32`（CUDA warp）与 `ws=64`（DCU wavefront）调用
+`sc_block_reduce_host_sim`；参考值由 harness **独立**用
+`long double` 串行累加得到（不复用头文件模拟逻辑）。
+判据：两宽结果与独立串行和相对误差 ≤ `1e-4`，且 32/64 结果一致。
+
+**B. 纯 Python 独立重算**：自写两级树归约（按 `__shfl_down`
+语义、源 lane 越界返回自身当前值、逐轮双缓冲、fp32 逐次舍入），
+**不 import torch、不调用既有 V4、不 include 头文件实现**，
+与 A 的输出逐组比对；并从头文件文本静态解析三个结构宏，
+断言 `SC_NWARPS(32)=8 / (64)=4`、
+`SC_WARP_FIRST_OFFSET(32)=16 / (64)=32`、
+`SC_WARP2_FIRST_OFFSET(32)=4 / (64)=2`（单一事实源 R2）。
+
+**C. 设备源码级静态就绪度 9/9**：可移植头三件套
+（`sc_warp_size` / `sc_shfl_down_sync` / `sc_full_mask`）、
+设备版与 host 模拟共用结构宏、两个 `*_device.cu` include 头 +
+`__global__` + `sc_block_reduce`、代码行零硬编码 warp=32、
+`device_portability` 优先级 `override > DCU > CUDA > CPU_REF`、
+`warp_hint` 只给提示值、构建脚本 `SKIPPED_ON_HOST`、
+ABI v1 的 14 个内核符号 + 版本符号与契约表交叉一致。
+
+**D. 目标机 runner 本机真 BLOCKED**：
+`scripts/r57_l3_device_runner.py --local` 返回
+`verdict=BLOCKED` / `l3b_status=BLOCKED` /
+`nine_items_on_device=NOT_RUN` / `run_conformance_called=false`，
+列出 **6 个 blocker**（E1 工具链 / E2 设备 .so / E3 PTX/HSACO /
+E4 无 CUDA 设备 / B1 源码笔误 / B2 构建文件名）。
+零 `run_conformance` 调用、零自报通过。
+
+### 19.3 ★ 静态审计发现的源码阻塞项：只登记不修
+
+治理⑨要求**既有设备源码一行不改**（所有权属设备后端线；
+本机无 nvcc/hipcc，改了也无法编译验证，不能宣称「修好了」）：
+
+1. **B1 未定义标识符**：`mixer_stream_device.cu` 与
+   `srf_stream_device.cu` 的 phase-0 RMSNorm 归约写成
+   `sc_sc_block_reduce(...)`，头文件只导出 `sc_block_reduce(...)`；
+   同一文件其余 6 处调用拼写正确。`.cu` 需 `torch/extension.h`
+   + nvcc/hipcc 才能编译，本机无法验证 → 登记为**目标机编译前置阻塞项**。
+2. **B2 构建命令文件名不一致**：`build_backend.sh` 的 `cuda|hip`
+   分支打印 `{mixer,srf}_stream_device.cpp`，实际后缀是 `.cu`
+   （CHANGELOG 已登记「改回 `.cu` + 加载器 `endswith(".cu")` 守卫」）。
+3. **B3 环境缺口**：`cuda|hip` 分支只打印命令、不产出二进制，
+   脚本自身写明 `STATUS=SKIPPED_ON_HOST（不假装编译成功）` ——
+   这是**正确的诚实纪律**，列为「须目标机补的缺口」，不视为缺陷、不修改。
+
+B1/B2 是**附带发现**，不计入本轮通过项、不计入任何销账，
+留给设备后端线在目标机修复后重跑静态审计。
+
+### 19.4 ★ CPU 参考层 / host 模拟 / 静态审计都不是设备验收
+
+| | 本轮做了 | **没做** |
+|---|---|---|
+| 编译 | `g++` 编译 `device_runtime.h` 的 **host 分支** | nvcc/hipcc 编译 `.cu` |
+| 产物 | 临时 harness（不入库） | PTX / HSACO / 设备 `.so` |
+| 归约 | `sc_block_reduce_host_sim` 32/64 双宽模拟 | 真 warp / wavefront shuffle |
+| 9 项 | **未调用** `run_conformance` | 设备内核上重跑 9 项 |
+| 审计 | 纯文本静态判定 | 设备编译/链接/实跑 |
+
+`g8.status` 保持 `PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`
+**不升级里程碑**；`g8_cleared` 恒 `false`。
+
+### 19.5 目标机 runner 契约（交付给下一关）
+
+`r57_l3_device_runner.py --so <device.so>` 在目标机上做：
+1. `symbol_report` 14/14 / ABI v1 / `load_backend` 完整链；
+2. 核验 PTX 或 HSACO 段（`strings` 标记 + `cuobjdump`/`hipobjdump`）；
+3. **在设备内核上**重跑 `run_conformance` 9 项
+   （既有默认 profile `L=4096 / chunk=512`）；
+4. 与 R56 CPU 参考层 9/9 结果做**对齐检查**（同判据、不同实现，
+   数值不要求相等）；
+5. 全部满足才写 `DEVICE_VERIFIED`，否则 `PARTIAL` / `BLOCKED`；
+   **即使设备 9/9 全过，`g8_cleared` 仍 false**
+   （G1–G7 / M3 / G3 未销账前不升级）、`strict_rsi` 仍 `NOT_ACHIEVED`。
+
+### 19.6 独立验证器部署（延续 R51 已达成能力）
+
+`scripts/r57_verifier_entry.py` 起**独立 OS 子进程**，从 witness
+（头文件 basename、编译 flags、8 组 seed、`1e-4` 容差、
+结构宏期望值、9 项静态期望）**独立真编译 harness +
+独立 Python 重算 + 独立静态扫描 + 独立调用 runner --local**，
+不加载探针、不接收自报 verdict。
+
+**与 R56 的诚实差异**：R56 验证器**必须 import torch**
+（`torch_imported=true`），因为验证对象就是 torch 函数入口；
+**R57 恰好相反，验证器零 torch**（`torch_imported=false`
+为正向断言），因为验证对象是 host 模拟 / 静态审计 / runner BLOCKED。
+torch 只出现在 runner 的**另一条进程**
+（`torch.cuda.is_available()` 登记 E4 blocker）。
+三层「谁需要 torch」差异全部如实登记：R55 `false` /
+R56 `true`（必要）/ **R57 `false`**。
+
+- 独立重算 8 组、静态 9/9、宏三方一致、runner `BLOCKED`、`n_blockers=6`
+  与探针逐项一致；
+- **20/20 污染负例全 REJECT**，专挡
+  `device_binary_verified:true` / `ptx_hsaco_present:true` /
+  `host_sim_is_device:true` / `l3b_status:"ACHIEVED"` /
+  `nine_items_on_device:"PASS"` / `g8_cleared:true` /
+  `d1_repaired:true` / `blockers_fixed:true` /
+  `run_conformance_called:true` / `warp_hardcoded:true` /
+  `bitwise_override:true`，另含去掉 `-ffp-contract=off`、
+  放宽 tol、篡改结构宏、静态期望塞 False、路径注入、未知 format；
+- 报告层谎报「G8 销账 / 设备已验 / 9 项已跑 / L3 达成 /
+  笔误已修 / S26 失守」全被检出。
+
+### 19.7 判定分层（不因本轮翻案）
+
+| | R56 | **R57** |
+|---|---|---|
+| L1 `run_conformance` 函数入口 | ACHIEVED_CPU_REF | **不变** |
+| 9 项集成跑批（CPU 参考层） | 9/9 | **不变** |
+| bf16 判据项 | 真跑通过 | **不变** |
+| L2 判据语义独立重算 | 8/9 | **不变** |
+| **L3-a 源码级就绪度** | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b 设备二进制 / 设备 9 项重跑** | BLOCKED | **仍 BLOCKED** |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| `g8_cleared` | false | **仍 false** |
+| D1 双形式逐位（R53） | False | **仍 False** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+| G3 上游 1B 权重 oracle | BLOCKED | **仍 BLOCKED** |
+| 真实任务收益 | 无 | **仍无** |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S25
+**逐字保留、一字未删**。本轮是**判据分层 + 目标机 runner 固化**，
+不是能力变强、不是递归加速、不是开放世界反馈。
+
+### 19.8 新增停止条件
+
+- **S26** 把 host 模拟 32/64 数值等价、静态源码审计通过、
+  或 `sc_block_reduce_host_sim` 的双宽一致性表述成
+  「PTX/HSACO 已编译 / 设备二进制已验 / warp/wavefront 归约已在目标机实跑 /
+  G8-c 已达成」→ **按 S5 拒绝提交**。
+- **S27** 把目标机 runner 的本机 `BLOCKED` 状态表述成
+  「9 项已在设备内核上重跑 / `nine_items_on_device=PASS` /
+  `l3b_status=ACHIEVED` / `g8_cleared=true` / 严格 RSI 达成」，
+  或把 R56 CPU 参考层 9/9 与 L3-b 设备验收串账 →
+  **按 S5 拒绝提交**；`g8_cleared` 在 L3-b 与 G1–G7
+  未销账前恒为 `false`。
+
+### 19.9 治理⑨：只补登记，不动既有条款
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、S1–S25 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`device_portability.py`、
+`simplcore/csrc/*`（含 `sc_ref_backend.c`、`device_runtime.h`、
+两个 `*_device.cu`、`test_device_runtime.cpp`）、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` 的 V1/V2/V3、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`g8b_claim_audit.py`、`g8c_conformance_probe.py`、
+`r56_l1_integration_probe.py`、`endogenous_probe.py`、
+`docs/REF_BACKEND.md`、`docs/BACKEND_PORTABILITY.md`、
+`paper/reports/*`、注意力文件、主干更新律、模型权重、
+`simplcore/core/__init__.py`、`simplcore/core/deploy/campaign.py`
+**一行不改**（§19.3 的阻塞项只登记不修，V23 D 组静态断言）。
+R49–R56 八份分层报告 **不改写结论**，R57 是第九份。
+本轮既有脚本**仅改 2 个**（`validate_backend.py` V23 聚合 /
+`build_backend.sh` 计数），与 R52–R56 同口径。
+
+### 19.10 对外表述（在 §18.10 后补一句，原句不删）
+
+> L3 已拆成两层：源码级就绪度（静态 9/9、32/64 双宽 host 模拟
+> 数值等价、两种独立实现一致、ABI 14 符号交叉核对）在本机达成，
+> 并交付了目标机 runner；但设备二进制、PTX/HSACO、设备内核上的
+> 9 项重跑在本机**真 BLOCKED**（nvcc/hipcc 缺失 + 2 个源码阻塞项
+> 只登记不修）。host 模拟不是设备实跑，R56 的 CPU 参考层 9/9
+> 不是设备验收。**G8 整体未销账，D1 双形式逐位仍不成立，
+> G3 1B 权重 oracle 仍 BLOCKED，严格 RSI / L4 / L5 仍未达到**；
+> 另一条线 v44 的 toy axes「完全好」与本协议不同实体。
+> P3–P6 定义性不成立，不声称递归自加速。

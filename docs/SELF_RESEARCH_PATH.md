@@ -758,3 +758,132 @@ V15 / V21 两份历史快照按各自「零 torch」前提
 V7 发现 v44 线 `research/axis_sweep/` 两份报告含沙盒路径，
 只登记不修、显式排除并披露。详见契约 §13。
 **G3 仍 BLOCKED / 严格 RSI 仍 NOT_ACHIEVED，一项未变。**
+
+---
+
+## 17 R57：L3 判据分层（§0–§16 原文保留）
+
+用户「继续」→ 按 §16.7 自己登记的下一件
+**L3 / G8-c：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约）+ 在设备内核上重跑 9 项集成跑批**
+推进。契约先于代码
+（`docs/G8C_L3_DEVICE_READINESS_CONTRACT.md`），
+`scripts/r57_l3_readiness_probe.py` +
+`scripts/r57_l3_device_runner.py` +
+`scripts/r57_verifier_entry.py`，验收 78/78
+（主链 V23 → 167/167）。
+**本机真 BLOCKED，不假跑**；R56 的 L1 与 R55 原判均不变。
+
+### 17.1 ★ 四层口径
+
+| 层 | R56 | **R57** |
+|---|---|---|
+| **L1** 函数入口 `run_conformance(load_backend("…so"))` | ACHIEVED_CPU_REF（9/9） | **不变** |
+| **L2** 判据语义独立重算 | 8/9（R55 报告不改） | **不变** |
+| **L3-a** 设备源码级就绪度 | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b** 设备二进制 / PTX/HSACO / 设备内核 9 项重跑 | BLOCKED | **仍 BLOCKED** |
+
+实测 `nvcc: NO` / `hipcc: NO` / `probe_backend() -> CPU_REF` /
+`cuda_available=False` —— **设备二进制真编译 + 实跑本机物理上做不了**。
+本轮不假跑、不伪造 PTX/HSACO，沿用 R55 的判据分层范式：
+把 L3 拆成「本地可判定」与「真 BLOCKED」两半。
+
+### 17.2 本地三类证据（互不替代）
+
+| 证据 | 做法 | 不是什么 |
+|---|---|---|
+| **A** | `g++ -ffp-contract=off` 真编译 `device_runtime.h` 纯 host 分支，8 组 seed × 256 fp32，`sc_block_reduce_host_sim(p, 32/64)`，参考值独立 `long double` 串行累加 | 不是设备代码 / PTX / HSACO |
+| **B** | 纯 Python 自写两级树归约（`__shfl_down` 语义、fp32 逐次舍入），与 A 逐组比对；静态解析三个结构宏 | 不 import torch / 不调 V4 / 不复用头文件实现 |
+| **C** | 静态就绪度 9/9（可移植头三件套、两个 `.cu`、分派优先级、`SKIPPED_ON_HOST`、ABI 14 符号） | 不是设备编译/链接/实跑 |
+
+结构宏单一事实源 R2：`SC_NWARPS(32)=8 / (64)=4`、
+`SC_WARP_FIRST_OFFSET(32)=16 / (64)=32`、
+`SC_WARP2_FIRST_OFFSET(32)=4 / (64)=2`。
+32/64 双宽 host 模拟与独立串行和相对误差 ≤ `1e-4`，
+两种独立实现一致。
+
+### 17.3 ★ 证据 D：目标机 runner 本机真 BLOCKED
+
+`r57_l3_device_runner.py --local` 返回
+`BLOCKED / NOT_RUN / run_conformance_called=false`，
+6 个 blocker：E1 `nvcc|hipcc` 缺失、E2 无设备 `.so`、
+E3 无 PTX/HSACO、E4 `torch.cuda.is_available()=False`、
+B1 源码笔误、B2 构建文件名不一致。
+
+目标机模式 `--so <device.so>` 才做：
+`symbol_report` 14/14 → `load_backend` → PTX/HSACO 核验 →
+**在设备内核上重跑 9 项 `run_conformance`**
+（既有默认 profile `L=4096 / chunk=512`）→
+与 R56 CPU 参考层 9/9 对齐检查 → 全满足才
+`DEVICE_VERIFIED`；**即使设备 9/9 全过，`g8_cleared` 仍 false**。
+
+### 17.4 §16.4 债务表更新（L3 分层后）
+
+| 段 | R56 | **R57** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| **9 项 conformance 函数入口（CPU 参考层）** | ACHIEVED_CPU_REF | **不变** |
+| **L3-a 源码级就绪度** | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b 设备二进制 / 设备 9 项重跑** | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（**不升级里程碑**）、
+`g8_cleared = false` —— **G8 整体不销账**。
+P1–P6 表**不变**。
+
+### 17.5 ★ 静态审计发现的源码阻塞项（只登记不修）
+
+治理⑨要求既有设备源码一行不改（本机无 nvcc/hipcc，
+改了也无法编译验证，不能宣称「修好了」）：
+
+1. **B1**：`mixer_stream_device.cu` 与 `srf_stream_device.cu` 的
+   phase-0 RMSNorm 归约写成 `sc_sc_block_reduce(...)`，
+   头文件只导出 `sc_block_reduce(...)`；其余 6 处调用拼写正确。
+   登记为**目标机编译前置阻塞项**。
+2. **B2**：`build_backend.sh` 的 `cuda|hip` 分支打印
+   `{mixer,srf}_stream_device.cpp`，实际后缀为 `.cu`。
+3. **B3**：`cuda|hip` 分支只打印命令、不产出二进制，
+   脚本自身写 `SKIPPED_ON_HOST（不假装编译成功）` ——
+   正确诚实纪律，列为须目标机补的缺口，不修改。
+
+B1/B2 是附带发现，不计入通过项、不计入销账。
+
+### 17.6 五条线互不冒充（延续 §16.5）
+
+§16.5 登记五条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性、
+v31→v44 toy axes「终版完全好」）。
+R54 口径纠偏、R55 判据分层、R56 环境补齐、
+R57 **L3 分层 + 目标机 runner 固化** ——
+**四者都不是新的能力线**。
+新增 **S26**（host 模拟 / 静态审计不得冒充设备实跑）、
+**S27**（runner `BLOCKED` 不得冒充设备 9 项已跑）。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 4 份代码零
+`safetensors` / 零 `self_attn` / 零上游仓库名引用。
+既有 `paper/reports/*` 与 `docs/SMM_SGC_SELF_EVOLUTION.md`
+**一行未改**。
+
+### 17.7 验证器零 torch 的诚实差异
+
+R56 验证器必须 import torch（验证对象即 torch 函数入口）；
+**R57 验证器零 torch**（`torch_imported=false` 正向断言），
+因为验证对象是 host 模拟 / 静态审计 / runner BLOCKED。
+torch 只出现在 runner 的另一条进程（登记 E4 blocker）。
+20/20 污染负例全 REJECT，专挡
+`device_binary_verified:true` / `ptx_hsaco_present:true` /
+`l3b_status:"ACHIEVED"` / `nine_items_on_device:"PASS"` /
+`blockers_fixed:true` 等。
+
+### 17.8 下一件（L3-b 仍 BLOCKED 后）
+
+**目标机**：修复 B1/B2 → nvcc/hipcc 真编译 `*_device.cu` →
+产出 PTX / HSACO → 链接设备 `.so` →
+用 `scripts/r57_l3_device_runner.py --so ...` 在设备内核上
+**重跑 9 项集成跑批**并与 R56 CPU 参考层对齐。
+其后仍是 **G1**（≥10M token 等算力 5-seed CI）、
+**G2**（MQAR/RULER 紧性）、**G5–G7**（第三方复现）、
+**M3** 的 1B 目标机 oracle。
+v44 线 340M from-scratch 多 seed A/B 属**另一条线**，
+不在本轮证据链内。**做完仍不是严格 RSI。**

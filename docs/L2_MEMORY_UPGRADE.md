@@ -638,3 +638,64 @@ V22 为套件级 CPU torch 依赖（本体仍零 torch）；
 V15 / V21 历史快照按零 torch 前提复跑，不改任何既有文件；
 V7 显式排除另一条线 `research/axis_sweep/` 并主动披露其沙盒路径；
 V6 拆分自指字面量、规则未动。三处均为**边界划分**，不是判据放宽。
+
+---
+
+## 17 R57：治理⑨ —— L3 分层，不动任何既有条款
+
+用户「继续」。按 §16.7 自己登记的 L3 / G8-c 推进。
+**本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了** ——
+本轮不假跑，沿用 R55 范式把 L3 拆成
+「L3-a 源码级就绪度（本地可判定）」与
+「L3-b 设备二进制（真 BLOCKED）」。
+
+- 契约：`docs/G8C_L3_DEVICE_READINESS_CONTRACT.md`（先于代码，
+  含四层口径 + host 模拟 / 独立重算 / 静态审计三类证据 +
+  目标机 runner + 源码阻塞项只登记不修 + 治理⑨ + V1–V6）。
+- 探针：`scripts/r57_l3_readiness_probe.py`，
+  `g++` 真编译 `device_runtime.h` 纯 host 分支
+  （32/64 双宽 `sc_block_reduce_host_sim`），
+  纯 Python 独立重算两级树归约，静态就绪度 9/9。
+- Runner：`scripts/r57_l3_device_runner.py` ——
+  `--local` 本机**真 BLOCKED**（6 个 blocker、零 conformance 调用）；
+  `--so` 目标机模式才在设备内核上重跑 9 项、核验 PTX/HSACO。
+- 隔离：`scripts/r57_verifier_entry.py`，**独立 OS 子进程**
+  `probe_module_loaded=false`；**本轮零 torch**
+  （`torch_imported=false` 正向断言，与 R56 相反，如实登记）。
+- 验收：`scripts/validate_r57_l3.py` **78/78**
+  （测量 + 判定器负例 + 20/20 污染 REJECT + 治理）。
+  主链 V23 接入 → **167/167**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、S1–S25 **逐字不变**。
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`device_portability.py`、
+`simplcore/csrc/*`（含两个 `*_device.cu`）、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` V1/V2/V3、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`g8b_claim_audit.py`、`g8c_conformance_probe.py`、
+`r56_l1_integration_probe.py`、`endogenous_probe.py`、
+`docs/REF_BACKEND.md`、`docs/BACKEND_PORTABILITY.md`、
+`paper/reports/*`、注意力文件、主干更新律、模型权重、
+`simplcore/core/__init__.py`、`simplcore/core/deploy/campaign.py`
+**一行不改**（源码阻塞项只登记不修）。
+R49–R56 八份分层报告 **保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：L3-a ACHIEVED_LOCAL、静态 9/9、
+32/64 双宽 host 模拟等价、ABI 14 符号交叉核对；
+但 `device_binary_verified=false`、`ptx_hsaco_present=false`、
+`nine_items_on_device=NOT_RUN`、`l3b_status=BLOCKED`、
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S26**（host 模拟 / 静态审计不得冒充设备实跑）、
+**S27**（runner BLOCKED 不得冒充设备 9 项已跑）。
+
+**不是 RSI**：判据分层与目标机 runner 固化都不改变
+改进者与主干的力量关系；P3–P6 四项定义性不成立仍是原样。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§19 补充分层表述。

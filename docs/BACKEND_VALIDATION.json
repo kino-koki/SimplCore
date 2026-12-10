@@ -781,6 +781,41 @@
       "detail": "环境补齐后 L1 函数入口真跑：9/9 集成跑批通过（默认 profile L=4096）、bf16 判据项真通过、load_backend"
     },
     {
+      "name": "V23 套件进程退出 0",
+      "ok": true,
+      "detail": "== L3-a ACHIEVED_LOCAL；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V23 合计 78/78",
+      "ok": true,
+      "detail": "78/78"
+    },
+    {
+      "name": "V23 非平凡 ★ L3-a 源码级就绪度 ACHIEVED_LOC",
+      "ok": true,
+      "detail": "ACHIEVED_LOCAL"
+    },
+    {
+      "name": "V23 非平凡 ★ ★ runner 本机真 BLOCKED（零 r",
+      "ok": true,
+      "detail": "BLOCKED / NOT_RUN"
+    },
+    {
+      "name": "V23 非平凡 ★ ★ 静态审计发现 2 处 sc_sc_block",
+      "ok": true,
+      "detail": "B1 REGISTERED_NOT_FIXED"
+    },
+    {
+      "name": "V23 非平凡 ★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "V23 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 L3 拆成两层：L3-a 本地可判定层达成（静态 9/9、32/64 双宽 host 模拟数值等价、两种独立实现一致、ABI 14 符号"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -801,10 +836,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-10T19:28:57",
+  "timestamp": "2026-12-10T20:09:52",
   "summary": {
-    "total": 160,
-    "passed": 160,
+    "total": 167,
+    "passed": 167,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

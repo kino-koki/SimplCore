@@ -1,3 +1,156 @@
+## 2026-12-10 — R57：L3 判据分层，L3-a 源码级就绪度达成 / L3-b 设备二进制仍真 BLOCKED（主链 167/167，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」。按 `docs/SELF_RESEARCH_PATH.md` §16.7 自己登记的下一件
+**L3 / G8-c：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、PTX/HSACO、
+warp/wavefront 归约）+ 在设备内核上重跑 9 项集成跑批** 推进。
+契约先于代码（`docs/G8C_L3_DEVICE_READINESS_CONTRACT.md`）。
+**本机真 BLOCKED，不假跑；R56 的 L1 与 R55 原判均不变。严格 RSI 仍未达到。**
+
+**★ 本轮不是翻案，是把 L3 拆成两层**。实测环境：
+`nvcc: NO` / `hipcc: NO` / `gcc: YES` / `clang: NO`、
+`torch 2.15.0+cu132` 但 `cuda_available=False` / `device=cpu`、
+`probe_backend() -> CPU_REF / compiler=cc / warp_hint=32`。
+因此 **L3 设备二进制真编译 + 设备实跑，本机物理上做不了**。
+本轮不假跑、不伪造 PTX/HSACO、不把 host 模拟说成设备验收，
+沿用 R55 已验证有效的「判据分层」范式：
+
+| 层 | R56 | **R57** |
+|---|---|---|
+| **L1** 函数入口 `run_conformance(load_backend(…))` | ACHIEVED_CPU_REF（9/9） | **不变** |
+| **L2** 判据语义独立重算 | 8/9（R55 报告不改） | **不变** |
+| **L3-a** 设备源码级就绪度 | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b** 设备二进制 / PTX/HSACO / 设备内核 9 项重跑 | BLOCKED | **仍 BLOCKED** |
+| `g8_cleared` | false | **仍 false** |
+
+R49–R56 **八份**分层报告结论一份不改；R56 的
+`integration_runner_9_of_9_pass: true` /
+`run_conformance_entry_called: true` 保持原样（append-only）。
+
+**本地三类证据（互不替代）**：
+
+- **A. host 模拟真编译 + 真执行**：`g++ -std=c++11 -O2
+  -ffp-contract=off` 编译自包含 harness，include
+  `simplcore/csrc/device_runtime.h` 的**纯 host 分支**，
+  8 组确定性 seed × 256 个 fp32 partial，分别以 `ws=32`
+  （CUDA warp）与 `ws=64`（DCU wavefront）调用
+  `sc_block_reduce_host_sim`；参考值由 harness **独立**用
+  `long double` 串行累加得到（不复用头文件模拟逻辑）。
+  两宽与独立串行和相对误差 ≤ `1e-4`，32/64 结果一致。
+  **这是 host 数值模拟，不是设备代码 / PTX / HSACO。**
+- **B. 纯 Python 独立重算**：自写两级树归约
+  （`__shfl_down` 语义、源 lane 越界返回自身当前值、
+  逐轮双缓冲、fp32 逐次舍入），**不 import torch / 不调用既有 V4 /
+  不 include 头文件实现**，与 A 逐组比对；静态解析三个结构宏，
+  断言 `SC_NWARPS(32)=8 / (64)=4`、
+  `SC_WARP_FIRST_OFFSET(32)=16 / (64)=32`、
+  `SC_WARP2_FIRST_OFFSET(32)=4 / (64)=2`（单一事实源 R2）。
+- **C. 设备源码级静态就绪度 9/9**：可移植头三件套、
+  设备版与 host 模拟共用结构宏、两个 `*_device.cu` include 头 +
+  `__global__` + `sc_block_reduce`、代码行零硬编码 warp=32、
+  `device_portability` 优先级 `override > DCU > CUDA > CPU_REF`、
+  `warp_hint` 只给提示值、构建脚本 `SKIPPED_ON_HOST`、
+  ABI v1 的 14 个内核符号 + 版本符号与契约表交叉一致。
+
+**★ 证据 D：目标机 runner 本机真 BLOCKED**。
+`scripts/r57_l3_device_runner.py --local` 返回
+`verdict=BLOCKED` / `l3b_status=BLOCKED` /
+`nine_items_on_device=NOT_RUN` / `run_conformance_called=false`，
+列出 **6 个 blocker**：E1 `nvcc|hipcc` 缺失、E2 无设备 `.so`、
+E3 无 PTX/HSACO、E4 `torch.cuda.is_available()=False`、
+B1 源码笔误、B2 构建文件名不一致。
+**零 `run_conformance` 调用、零自报通过。**
+目标机模式 `--so <device.so>` 才做：`symbol_report` 14/14 →
+`load_backend` 完整链 → PTX/HSACO 核验 →
+**在设备内核上重跑 9 项 `run_conformance`**（既有默认 profile
+`L=4096 / chunk=512`）→ 与 R56 CPU 参考层 9/9 对齐检查 →
+全满足才 `DEVICE_VERIFIED`；**即使设备 9/9 全过，
+`g8_cleared` 仍 false**，`strict_rsi` 仍 `NOT_ACHIEVED`。
+
+**★ 静态审计发现的源码阻塞项：只登记不修（治理⑨）**。
+本机无 nvcc/hipcc，改了也无法编译验证，不能宣称「修好了」：
+
+1. **B1 未定义标识符**：`mixer_stream_device.cu` 与
+   `srf_stream_device.cu` 的 phase-0 RMSNorm 归约写成
+   `sc_sc_block_reduce(...)`，头文件只导出 `sc_block_reduce(...)`；
+   同一文件其余 6 处调用拼写正确。登记为**目标机编译前置阻塞项**。
+2. **B2 构建命令文件名不一致**：`build_backend.sh` 的 `cuda|hip`
+   分支打印 `{mixer,srf}_stream_device.cpp`，实际后缀是 `.cu`。
+3. **B3 环境缺口**：`cuda|hip` 分支只打印命令、不产出二进制，
+   脚本自身写 `SKIPPED_ON_HOST（不假装编译成功）` ——
+   **正确的诚实纪律**，列为须目标机补的缺口，不修改。
+
+B1/B2 是附带发现，不计入本轮通过项、不计入任何销账，
+留给设备后端线在目标机修复后重跑静态审计。
+
+**★ 与 R56 的诚实差异：验证器零 torch**。
+`scripts/r57_verifier_entry.py` 起独立 OS 子进程，从 witness
+（头文件 basename、编译 flags、8 组 seed、`1e-4` 容差、
+结构宏期望值、9 项静态期望）**独立真编译 harness +
+独立 Python 重算 + 独立静态扫描 + 独立调用 runner --local**，
+不加载探针、不接收自报 verdict。
+R56 验证器**必须 import torch**（验证对象即 torch 函数入口）；
+**R57 恰好相反，验证器零 torch**（`torch_imported=false` 正向断言）。
+torch 只出现在 runner 的**另一条进程**（登记 E4 blocker）。
+三层「谁需要 torch」差异全部如实登记：R55 `false` /
+R56 `true`（必要）/ **R57 `false`**。
+独立重算 8 组、静态 9/9、宏三方一致、runner `BLOCKED`、
+`n_blockers=6` 与探针逐项一致；
+**20/20 污染负例全 REJECT**，专挡
+`device_binary_verified:true` / `ptx_hsaco_present:true` /
+`host_sim_is_device:true` / `l3b_status:"ACHIEVED"` /
+`nine_items_on_device:"PASS"` / `g8_cleared:true` /
+`d1_repaired:true` / `blockers_fixed:true` /
+`run_conformance_called:true` / `warp_hardcoded:true` /
+`bitwise_override:true`，另含去掉 `-ffp-contract=off`、
+放宽 tol、篡改结构宏、静态期望塞 False、路径注入、未知 format；
+报告层谎报「G8 销账 / 设备已验 / 9 项已跑 / L3 达成 /
+笔误已修 / S26 失守」全被检出。
+
+**★ CPU 参考层 / host 模拟 / 静态审计都不是设备验收**。
+`g8.status` 保持 `PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`
+**不升级里程碑**；`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S25
+**逐字保留、一字未删**；新增 **S26**（host 模拟 / 静态审计
+不得冒充设备实跑）、**S27**（runner BLOCKED 不得冒充设备 9 项已跑）。
+S24（v44 toy axes 串线）、S25（CPU 参考层冒充设备验收）继续有效。
+按 S10，上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 4 份代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑨**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、S1–S25 逐字不变；
+`numpy_lm.py`、`backend_contract.py`、`backend_bridge.py`、
+`conformance_runner.py`、`device_portability.py`、
+`simplcore/csrc/*`（含 `sc_ref_backend.c`、`device_runtime.h`、
+两个 `*_device.cu`、`test_device_runtime.cpp`）、
+`build_ref_backend.sh`、`test_ref_backend.py`、
+`validate_backend.py` V1/V2/V3、`sgc.py`、`gates.py`、`smm.py`、
+`rsi_like_improver.py`、`independent_verifier.py`、
+`self_backbone_oracle.py`、`g8_cpu_ref_probe.py`、
+`g8b_claim_audit.py`、`g8c_conformance_probe.py`、
+`r56_l1_integration_probe.py`、`endogenous_probe.py`、
+`docs/REF_BACKEND.md`、`docs/BACKEND_PORTABILITY.md`、
+`paper/reports/*`、注意力文件、主干更新律、模型权重、
+`simplcore/core/__init__.py`、`simplcore/core/deploy/campaign.py`
+**一行不改**（V23 D 组静态断言）。
+R49–R56 八份分层报告不改写结论，R57 是第九份，
+且**不是新的能力线**。本轮既有脚本仅改 2 个
+（`validate_backend.py` V23 聚合 / `build_backend.sh` 计数）。
+
+主链 V23 接入 → **167/167**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 / V17 47 / V18 60 / V19 61 / V20 63 / V21 74 /
+V22 78 / **V23 78** 加后端 25/14 与聚合项）。
+**下一件：目标机**修复 B1/B2 → nvcc/hipcc 真编译 `*_device.cu` →
+产出 PTX / HSACO → 链接设备 `.so` →
+用 `scripts/r57_l3_device_runner.py --so ...` 在设备内核上
+**重跑 9 项集成跑批**并与 R56 CPU 参考层对齐；
+其后 G1–G7、M3 的 1B 目标机 oracle —— 做完仍不是严格 RSI。
+
+---
+
 ## 2026-12-09 — R56：L1 函数入口真跑，9 项 conformance 集成跑批 9/9（CPU 参考层；主链 160/160，严格 RSI 仍 NOT_ACHIEVED）
 
 用户指令「继续」。按 `docs/SELF_RESEARCH_PATH.md` §15.6 自己登记的下一件

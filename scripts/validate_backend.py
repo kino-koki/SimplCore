@@ -9,6 +9,10 @@ R56 起新增 **V22**：该套件**需要 CPU torch**（``torch 2.15.0+cu132`` /
 ``run_conformance(load_backend(...))`` 函数入口本身；
 这是**套件级**依赖，主链本体仍不 import torch。
 环境依赖变化如实登记，见 docs/G8C_L1_INTEGRATION_CONTRACT.md §13。
+R57 新增 **V23**：**零 torch**（纯标准库 + g++ 编译 host 模拟 + 子进程
+runner），把 L3 拆成「源码级就绪度（本地达成）」与
+「设备二进制（本机真 BLOCKED）」；见
+docs/G8C_L3_DEVICE_READINESS_CONTRACT.md §12。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -324,7 +328,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V22：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）。
+    """V11–V23：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -390,6 +394,12 @@ def memory_suite() -> None:
           "★ run_conformance_entry_called = true（真调函数入口）",
           "★ CPU 执行：cuda_available=False / device=cpu / bfloat16 可用",
           "★ 17/17 污染负例全被 REJECT"]),
+        ("V23", "validate_r57_l3.py",
+         "G8C_L3_DEVICE_READINESS_VALIDATION.json",
+         ["★ L3-a 源码级就绪度 ACHIEVED_LOCAL",
+          "★ ★ runner 本机真 BLOCKED（零 run_conformance 调用）",
+          "★ ★ 静态审计发现 2 处 sc_sc_block_reduce 笔误（只登记不修）",
+          "★ 20/20 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -468,6 +478,10 @@ def integrity() -> None:
                "scripts/validate_r56_l1.py",
                "scripts/r56_l1_integration_probe.py",
                "scripts/r56_verifier_entry.py",
+               "scripts/validate_r57_l3.py",
+               "scripts/r57_l3_readiness_probe.py",
+               "scripts/r57_l3_device_runner.py",
+               "scripts/r57_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",
