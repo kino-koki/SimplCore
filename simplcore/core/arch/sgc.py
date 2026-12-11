@@ -1684,7 +1684,6 @@ class RoutedSpectralGlobalConv(SpectralGlobalConv):
             out = out * torch.sigmoid(self.out_gate_proj(h))
         state.length += 1
         y_t = x_t + self.out_scale * out
-        y_t = self._content_residual(y_t, content)
         return (y_t.squeeze(1) if squeeze else y_t), state
 
     # -- introspection --------------------------------------------------------

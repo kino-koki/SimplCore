@@ -1,0 +1,84 @@
+{
+ "meta": {
+  "V": 62,
+  "probes": 120,
+  "d_min": 96,
+  "ring_window": 64,
+  "uniform_bpc": 5.954196310386876,
+  "param_count": 10113,
+  "state_bytes": 16384,
+  "extra_cost": 0
+ },
+ "arms": {
+  "ring_kv": {
+   "bpc96": 3.8616,
+   "long_range_nll": 3.0226,
+   "state_bytes": 16384,
+   "wall": 83.1,
+   "converged": true
+  },
+  "lam1.0_sharp": {
+   "bpc96": 4.1625,
+   "long_range_nll": 3.2787,
+   "state_bytes": 16384,
+   "wall": 41.5,
+   "converged": true
+  },
+  "lam0.99_sharp": {
+   "bpc96": 4.1601,
+   "long_range_nll": 3.0935,
+   "state_bytes": 16384,
+   "wall": 42.4,
+   "converged": true
+  },
+  "lam0.95_sharp": {
+   "bpc96": 4.1581,
+   "long_range_nll": 3.0863,
+   "state_bytes": 16384,
+   "wall": 42.2,
+   "converged": true
+  },
+  "lam0.90_sharp": {
+   "bpc96": 4.1517,
+   "long_range_nll": 3.0443,
+   "state_bytes": 16384,
+   "wall": 41.9,
+   "converged": true
+  },
+  "lam0.80_sharp": {
+   "bpc96": 4.0309,
+   "long_range_nll": 2.966,
+   "state_bytes": 16384,
+   "wall": 42.4,
+   "converged": true
+  },
+  "hyb_lam0.95": {
+   "bpc96": 3.9161,
+   "long_range_nll": 2.9094,
+   "state_bytes": 16384,
+   "wall": 42.0,
+   "converged": true
+  }
+ },
+ "verdict": {
+  "lm_quality": {
+   "ring_kv": 0.0,
+   "lam1.0_sharp": 0.3009,
+   "lam0.99_sharp": 0.2985,
+   "lam0.95_sharp": 0.2965,
+   "lam0.90_sharp": 0.2901,
+   "lam0.80_sharp": 0.1693,
+   "hyb_lam0.95": 0.0545
+  },
+  "content_addressing": {
+   "ring_kv": 0.0,
+   "lam1.0_sharp": 0.2561,
+   "lam0.99_sharp": 0.0709,
+   "lam0.95_sharp": 0.0637,
+   "lam0.90_sharp": 0.0217,
+   "lam0.80_sharp": -0.0566,
+   "hyb_lam0.95": -0.1132
+  },
+  "note": "lm_quality 负=赢；content_addressing 负=长程内容寻址赢"
+ }
+}

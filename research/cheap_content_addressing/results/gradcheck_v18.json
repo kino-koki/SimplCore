@@ -1,0 +1,23 @@
+{
+ "full": {
+  "max_abs_err": 5.198017740716204e-10,
+  "pass_": true
+ },
+ "w8": {
+  "max_abs_err": 4.2215211077642225e-10,
+  "pass_": true
+ },
+ "w8_sharp": {
+  "max_abs_err": 5.591579146340237e-10,
+  "pass_": true
+ },
+ "hybrid": {
+  "max_abs_err": 4.000095136631824e-10,
+  "pass_": true
+ },
+ "hybrid_sharp": {
+  "max_abs_err": 4.497186743993378e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

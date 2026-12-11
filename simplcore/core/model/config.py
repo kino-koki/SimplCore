@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping
+from pathlib import Path
 import warnings
 from dataclasses import dataclass, asdict, field
 from typing import Optional
@@ -498,17 +500,87 @@ class SimplCoreConfig:
 
 
 # ---------------------------------------------------------------------------
-# Config I/O：YAML 是唯一入口（没有代码内预设表）
+# Config I/O：YAML 是唯一真源（预设只是 YAML 的别名）
 # ---------------------------------------------------------------------------
-# 历史版本在 ``config.py`` 里维护了一张 ``SIMPLCORE_PRESETS`` 表（tuan-30m /
-# tuan-1b / tuan-2b …），训练脚本、评测脚本、口径测试都按名字去查那张表。
-# 结果是：**模型规模是代码常量**——想改宽度/深度要么改代码，要么用 preset 名
-# 隐式带入一堆没写进实验记录的字段；而"预设"这个名字又让"这是不是玩具实验"
-# 变得无法从仓库外部判断。
+# 历史版本在 ``config.py`` 里维护了一张 **硬编码** 的 ``SIMPLCORE_PRESETS`` 表
+# （tuan-30m / tuan-1b / tuan-2b …），42 处调用按名字去查。问题是：模型规模
+# 变成代码常量——改宽度/深度要么改 Python，要么用一个 preset 名隐式带入一堆
+# 没写进实验记录的字段。
 #
-# 现在规模只由配置文件决定：``configs/`` 下是数据（YAML），加载路径只有一条。
-# 没有 ``get_preset``、没有默认 preset——不给 ``--config`` 就直接报错，而不是
-# 悄悄替你选一个 150M 的模型。
+# 现在的分工：
+#   * ``configs/**/*.yaml`` 是**数据**，唯一的数值来源；
+#   * ``configs/legacy/*.yaml`` 把历史档位的每个字段逐字冻结（从 82bca3c 的
+#     旧表机械导出），所以 archive/复现脚本仍能拿到**逐位相同**的 config；
+#   * ``SIMPLCORE_PRESETS`` / ``get_preset`` 保留为**只读别名**：按名字去
+#     ``configs/legacy/<name>.yaml`` 惰性加载。代码里不再有任何规模数字。
+#
+# 这样 archive 里的 42 处 ``get_preset("tuan-1b")`` 不用改，而"想改规模"这件事
+# 也从"改代码"变成"改 YAML"。给新代码的入口只有 ``load_config``。
+
+_LEGACY_PRESET_DIR = (
+    Path(__file__).resolve().parents[3] / "configs" / "legacy")
+
+
+class _PresetIndex(Mapping):
+    """``name → SimplCoreConfig`` 的惰性只读映射，背后是 ``configs/legacy/*.yaml``。
+
+    ``SIMPLCORE_PRESETS[name]`` 返回 config（历史调用点都这么用），
+    ``sorted(SIMPLCORE_PRESETS)`` 给 argparse 的 choices，``.items()`` 遍历。
+    每次 ``__getitem__`` 都重新读文件（配置很小，且允许用户就地改 YAML 后立刻
+    生效）；不做缓存是为了避免"改了 YAML 但进程里还是旧值"这种静默错误。
+    """
+
+    _cache: Optional[dict] = None
+
+    def _names(self) -> list:
+        if not _LEGACY_PRESET_DIR.is_dir():
+            return []
+        return sorted(p.stem for p in _LEGACY_PRESET_DIR.glob("*.yaml"))
+
+    def __getitem__(self, name: str) -> "SimplCoreConfig":
+        path = _LEGACY_PRESET_DIR / f"{name}.yaml"
+        if not path.is_file():
+            raise KeyError(
+                f"unknown preset {name!r}; 可选：{self._names()}。"
+                f"（预设只是 configs/legacy/*.yaml 的别名，可直接给 --config）")
+        return load_config(str(path))
+
+    def __iter__(self):
+        return iter(self._names())
+
+    def __len__(self) -> int:
+        return len(self._names())
+
+    def __repr__(self) -> str:
+        return f"SIMPLCORE_PRESETS({self._names()})"
+
+
+SIMPLCORE_PRESETS: Mapping = _PresetIndex()
+
+
+def __getattr__(name: str):
+    """历史导出的两个 4M 上下文常量，改为从 legacy YAML 的 ``context`` 段取。
+
+    ``_CTX_LONGCTX_4M`` / ``_CTX_2B_4M`` 曾是写在 config.py 里的字面 dict，
+    被 campaign / mathproof / 预算测试直接 import。现在它们的数值只存在于
+    ``configs/legacy/*.yaml``，这里是**按名字延迟解析**的兼容出口（PEP 562），
+    既不复制数字，也不在 ``import simplcore`` 时多读文件。
+    """
+    if name == "_CTX_2B_4M":
+        return load_config(str(_LEGACY_PRESET_DIR / "tuan-2b.yaml")).context
+    if name == "_CTX_LONGCTX_4M":
+        return load_config(str(_LEGACY_PRESET_DIR / "tuan-1b.yaml")).context
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def get_preset(name: str) -> "SimplCoreConfig":
+    """按名字取历史档位（``configs/legacy/<name>.yaml``）。
+
+    保留本函数只为 archive / 复现脚本兼容；**新代码请用 :func:`load_config`**，
+    并把 ``--config`` 当成唯一入口。名字不存在时抛 ``KeyError``，不会静默退回
+    某个默认规模。
+    """
+    return SIMPLCORE_PRESETS[name]
 
 def load_config(path: str) -> "SimplCoreConfig":
     """从 YAML/JSON 读一个 config。

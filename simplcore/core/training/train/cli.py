@@ -33,7 +33,13 @@ def parse_args(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--config", default=None)
+    pre.add_argument("--preset", default=None)
     known, _ = pre.parse_known_args(argv)
+    if known.preset and not known.config:
+        # ``--preset NAME`` 是 archive/验收脚本的旧入口（verify_pipeline 等）：
+        # 它解析成 configs/legacy/NAME.yaml，仍然"规模来自文件"，只是少打一截路径。
+        known.config = _preset_path(known.preset)
+        argv = [a for a in argv if a != known.preset and a != "--preset"]
     if known.config:
         path = known.config
         try:
@@ -47,11 +53,17 @@ def parse_args(argv=None):
                  if k in dests and v is not None}
         if valid:
             ap.set_defaults(**valid)
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.config is None and known.config:
+        args.config = known.config
+    return args
 
 
 def _build_parser():
     ap = argparse.ArgumentParser(description="Train an SGC language model.")
+    ap.add_argument("--preset", type=str, default=None,
+                    help="已废弃：历史档位别名（= configs/legacy/<name>.yaml）。"
+                         "新脚本请用 --config。")
     ap.add_argument("--config", type=str, default=None,
                     help="configs/ 下的 YAML（模型 + train/data 段）")
     ap.add_argument("--data-dir", type=str, default=None)
@@ -182,11 +194,25 @@ def _load_enhance_prompts(path: Optional[str]) -> Optional[List[str]]:
     return [path]
 
 
+def _preset_path(name: str) -> str:
+    """``--preset`` → ``configs/legacy/<name>.yaml``；名字不存在直接报错。"""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+    path = os.path.join(root, "configs", "legacy", f"{name}.yaml")
+    if not os.path.exists(path):
+        raise SystemExit(
+            f"unknown --preset {name!r}: {path} 不存在。"
+            f"历史档位在 configs/legacy/，新配方在 configs/pretrain/。")
+    return path
+
+
 def build_config(args) -> SimplCoreConfig:
+    if not args.config and getattr(args, "preset", None):
+        args.config = _preset_path(args.preset)
     if not args.config:
         raise SystemExit(
             "missing --config: 模型规模只由配置文件决定（configs/**/*.yaml），"
-            "代码里不再有预设表。例：--config configs/pretrain/general-350m.yaml")
+            "代码里没有规模表。例：--config configs/pretrain/general-350m.yaml")
     cfg = load_config(args.config) if os.path.exists(args.config) \
         else SimplCoreConfig.from_json(args.config)
     for item in args.override:

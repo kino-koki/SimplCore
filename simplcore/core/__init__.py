@@ -44,6 +44,10 @@ from .model.config import (
     SimplCoreConfig,
     load_config,
     config_main,
+    # 只读别名：SIMPLCORE_PRESETS[name] 惰性读 configs/legacy/<name>.yaml。
+    # 保留导出是为了 archive/复现脚本，新代码请用 load_config。
+    SIMPLCORE_PRESETS,
+    get_preset,
     MODEL_NAME,
     MODEL_CODENAME,
 )
@@ -324,6 +328,8 @@ __all__ = [
     "PhysicsConstraints",
     "load_config",
     "config_main",
+    "SIMPLCORE_PRESETS",
+    "get_preset",
     "MODEL_NAME",
     "MODEL_CODENAME",
     "SpectralGlobalConv",

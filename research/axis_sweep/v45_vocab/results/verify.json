@@ -1,0 +1,7 @@
+{
+ "pass_": 12,
+ "fail": 0,
+ "state_bytes": 65536,
+ "causal_max_delta": 0.0,
+ "gradcheck_worst": 8.325725358728413e-10
+}

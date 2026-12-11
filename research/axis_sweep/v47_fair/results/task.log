@@ -1,0 +1,10 @@
+  noprior_content          EM主=0.667 bpc混=3.7775 纯全=3.6865 357.6s
+  gap32_content            EM主=0.692 bpc混=3.8091 纯全=3.7093 358.8s
+  gap48_content            EM主=0.667 bpc混=3.7828 纯全=3.6960 376.4s
+  gap16_content            EM主=0.717 bpc混=3.7827 纯全=3.6900 419.9s
+  gap64_content            EM主=0.725 bpc混=3.7895 纯全=3.7009 420.4s
+  gap48_ring               EM主=0.017 bpc混=3.8823 纯全=3.7615 434.8s
+  gap64_ring               EM主=0.033 bpc混=3.8877 纯全=3.7703 511.8s
+  gap16_ring               EM主=0.008 bpc混=3.8854 纯全=3.7676 512.1s
+  noprior_ring             EM主=0.050 bpc混=3.8731 纯全=3.7516 525.2s
+  gap32_ring               EM主=0.025 bpc混=3.8904 纯全=3.7659 525.2s

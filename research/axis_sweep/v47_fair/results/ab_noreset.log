@@ -1,0 +1,3 @@
+=== ablate noreset | 1 seeds ===
+  noreset seed=7000: EM主=0.692 bpc混=3.7820 纯全=3.7099 104.8s
+→ ab_noreset.json 已落盘

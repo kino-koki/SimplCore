@@ -47,11 +47,16 @@ def _build() -> None:
 
         sources = [os.path.join(_csrc_dir(), "mixer_stream_ext.cpp")]
         define_macros = []
+        # PyTorch cpp_extension 按**文件后缀**分派编译器：
+        #   .cpp -> 主机 C++ 编译器(g++)，.cu -> nvcc；ROCm / 海光 DTK 下 .cu 由 hipcc 接管。
+        # 设备源码含 __global__ / <<<>>>，必须以 .cu 结尾，否则会被 g++ 编译而失败、
+        # 融合热路径静默降级为不可用。DTK 把 DCU 暴露成 device.type=="cuda"，
+        # 故 torch.cuda.is_available() 在海光 DCU 上同样命中此分支。
         if torch.cuda.is_available():
-            cu = os.path.join(_csrc_dir(), "mixer_stream_cuda.cu")
-            if os.path.exists(cu):
+            cu = os.path.join(_csrc_dir(), "mixer_stream_device.cu")
+            if os.path.exists(cu) and cu.endswith(".cu"):
                 sources.append(cu)
-                define_macros.append(("MIXER_STREAM_BUILD_CUDA", "1"))
+                define_macros.append(("MIXER_STREAM_BUILD_DEVICE", "1"))
         _EXT = load(
             name="mixer_stream_hotpath",
             sources=sources,

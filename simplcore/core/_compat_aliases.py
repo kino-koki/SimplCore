@@ -33,6 +33,7 @@ _OLD_TO_NEW = {
     "backend_contract": "simplcore.core.backend.backend_contract",
     "bio_computation": "simplcore.core.bio_enhance",
     "bench": "simplcore.core.eval.bench",
+    "campaign": "simplcore.core.deploy.campaign",
     "chat": "simplcore.core.dialogue.chat",
     "code_exec": "simplcore.core.memory.code_exec",
     "code_passk_eval": "simplcore.core.eval.code_passk_eval",

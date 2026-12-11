@@ -1,0 +1,19 @@
+{
+ "kind": "content",
+ "steps": 800,
+ "tag": "c23",
+ "per_seed": [
+  {
+   "seed": 7202,
+   "pure_bpc_reps10": 3.721184970686392,
+   "pure_bpc_full": 3.7456654984457276,
+   "wall": 81.2
+  },
+  {
+   "seed": 7303,
+   "pure_bpc_reps10": 3.870889160939084,
+   "pure_bpc_full": 3.7719538302088167,
+   "wall": 81.8
+  }
+ ]
+}

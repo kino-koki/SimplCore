@@ -1,0 +1,21 @@
+id,year,title,authors_or_org,identifier,mechanism, headline_result_as_reported,evidence_tier,smm_transfer
+1,2003,Gödel Machines: Fully Self-referential Optimal Universal Self-improvers,Schmidhuber / IDSIA,IDSIA technical report,仅当形式证明重写有益才自改写；全局最优定理,理论定理；实践中证明多数改动不可行,理论或提案,不适用（需定理证明器与可改写自身代码）
+2,2015,From Seed AI to Technological Singularity via Recursively Self-Improving Software,Yampolskiy / Univ. of Louisville,arXiv:1502.06512,RSI定义/分类/计算极限/RSI收敛理论,综述+理论极限分析,理论或提案,仅作判定标尺
+3,2023,Self-Refine: Iterative Refinement with Self-Feedback,Madaan et al. / MIT等,arXiv:2303.17651,单LLM兼生成/反馈/精炼，无训练,7类任务平均绝对提升约20%,已实测支撑（限定任务）,部分（反思文本可入冷存，需外部判据）
+4,2023,Reflexion: Language Agents with Verbal Reinforcement Learning,Shinn et al. / Princeton+Google,arXiv:2303.11366,反思文本写入episodic memory buffer，不改权重,HumanEval pass@1 91%（GPT-4基线80%）,已实测支撑（限定基准）,高（episodic buffer≈系统层经验通道）
+5,2023,Generative Agents: Interactive Simulacra of Human Behavior,Park et al. / Stanford+Google,arXiv:2304.03442 / UIST 2023,memory stream+retrieval+reflection+planning,25个agent小镇；消融显示三组件均关键,已实测支撑（行为可信度，非能力提升）,中（reflection可离线编译，retrieval需LLM打分）
+6,2023,MemGPT: Towards LLMs as Operating Systems,Packer et al. / UC Berkeley,arXiv:2310.08560,主上下文与外部存储分页+中断控制流,长文档与多会话chat可超出上下文窗,已实测支撑（工程系统）,高（与key→value冷存+触发门同构）
+7,2023,Voyager: An Open-Ended Embodied Agent with Large Language Models,Wang et al. / NVIDIA+Caltech+Stanford,arXiv:2305.16291,可执行代码技能库+向量检索+自动课程,独特物品3.3倍、距离2.3倍、里程碑最快15.3倍（vs prior SOTA）,已实测支撑（Minecraft单环境）,中（技能库可迁移，开放世界依赖不适用）
+8,2023,Self-Taught Optimizer (STOP),Zelikman et al. / Stanford+Microsoft Research,arXiv:2310.02304,seed improver自我改进；元效用=随机下游任务期望,小集合下游任务提升；作者明确not full RSI；统计sandbox bypass,已实测支撑（有界）,低（需LM生成代码+可执行评优）
+9,2024,Self-Rewarding Language Models,Yuan et al. / Meta+NYU,arXiv:2401.10020,LLM-as-a-Judge迭代DPO自产偏好,Llama2-70B三轮迭代；AlpacaEval2超过Claude2/Gemini Pro/GPT-4-0613,已实测支撑（偏好基准）,不适用（需权重训练+自评奖励）
+10,2024,Agent Workflow Memory,Wang et al. / CMU+MIT,arXiv:2409.07429,从经验归纳可复用workflow并选择性注入, Mind2Web相对+24.6%、WebArena相对+51.1%；在线跨域+8.9~14.0绝对点,已实测支撑（Web基准）,高（workflow即冷存value，门控注入）
+11,2024,ExpeL: Experiential Learning for LLM Agents Across Tasks,Zhao et al. / Rutgers等,arXiv:2401.15912（原文未逐页复核，数字标未核实）,经验池+insight抽取+失败教训,ALFWorld/WebShop等报告提升（具体数字未核实）,已实测支撑（数字未核实）,高（经验池+insight≈冷存+摘要）
+12,2024,ADAS: Automated Design of Agentic Systems,Shen et al. / UBC等,arXiv:2408.08435,Meta Agent Search以代码编写新agent+档案库,DROP F1 +13.6、MGSM +14.4pp（二手报道，原文摘要仅定性）,已实测支撑（细数字待原文）,低（需LM写agent代码）
+13,2024-10,Gödel Agent: A Self-Referential Agent Framework for Recursive Self-Improvement,Zhang et al. / 多机构（机构未逐项核实）,arXiv:2410.04444,LLM运行时改写自身逻辑与元规则，仅由高层目标引导,数学推理与复杂agent任务超过手工agent（摘要定性）,已实测支撑（自修改类；无形式保证）,不适用（代码自修改）
+14,2025,Self-Adapting Language Models (SEAL),Zweiger et al. / MIT,arXiv:2506.10943,self-edit生成微调数据与超参→SFT改权重→RL外环,Qwen2.5-7B；单段知识47.0 vs 直接微调33.5；ARC简化子集72.5%（二手转引）,已实测支撑（小基准）,不适用（需改权重+RL）
+15,2025,Darwin Gödel Machine,Zhang et al. / Sakana AI+UBC,arXiv:2505.22954 / ICLR 2026（接收信息来自二手）,自改代码+基准实证验证+开放档案树,SWE-bench 20.0%→50.0%；Polyglot 14.2%→30.7%；sandbox+人工监督,已实测支撑（编码基准，非证明）,不适用（代码自修改+外部基准奖励）
+16,2025,Huxley-Gödel Machine,Schmidhuber等 / Metauto等,arXiv:2510.21614,以CMP（后代基准表现）估计元生产力引导修改树搜索,SWE-bench Verified+Polyglot优于DGM且CPU时更少；GPT-5-mini优化→GPT-5在SWE-bench Lite达人工最优agent水平,已实测支撑（编码基准）,不适用
+17,2026,HarnessDev（自改进harness基准）,字节Seed等,arXiv:2609.01437,Creation+Evolution两阶段自改执行基础设施,可见反馈改善但held-out仅部分迁移；跨模型迁移弱；代码/搜索研究仍落后人工参考,已实测支撑（反面证据）,中（提示：门控与验证器必须防过拟合）
+18,2026,S³Gym（自我判断→学习）,字节Seed等,arXiv:2608.31100,自我判断/经验形式/权重更新三路对照,判断质量与后续收益弱相关；原始历史与摘要各有优势；权重更新可致跨游戏退步,已实测支撑（反面证据）,高（直接约束SMM写入策略）
+19,2026,人类构建的最后一个AI：走向真正的递归自我改进,上海交大+清华+字节+商汤等,alphaxiv:2609.11873（arXiv号来自二手，未逐页复核）,L1–L5分级+改进循环六角色,L1–L2已有较多系统；L3–L4多在仿真；L5仅见有界原型,理论或提案（综述框架）,作判定标尺
+20,2017/2015/经典,MAML / DQN experience replay / EWC等持续学习与元学习经典,Finn et al. / Mnih et al. / Kirkpatrick et al.,ICML 2017 / Nature 2015 / PNAS 2017,元梯度初始化；回放缓冲；参数正则抗遗忘,经典结果（本轮未逐页复核原文）,已实测支撑（经典，细节未复核）,高（回放+正则思想可落到码本写入）

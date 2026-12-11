@@ -1,0 +1,23 @@
+{
+ "b0_l995": {
+  "max_abs_err": 5.161476559927724e-10,
+  "pass_": true
+ },
+ "b1_l995": {
+  "max_abs_err": 7.605681156828471e-10,
+  "pass_": true
+ },
+ "b05_l995": {
+  "max_abs_err": 5.975865834633695e-10,
+  "pass_": true
+ },
+ "b1_l999": {
+  "max_abs_err": 6.573258031582733e-10,
+  "pass_": true
+ },
+ "b2_l995": {
+  "max_abs_err": 6.119779503372725e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

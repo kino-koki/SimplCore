@@ -1,0 +1,5 @@
+=== noprior | 3 seeds ===
+  noprior seed=7000: EM主=0.050 bpc混=3.8731 纯全=3.7516 544.7s
+  noprior seed=7101: EM主=0.025 bpc混=3.8690 纯全=3.7493 312.9s
+  noprior seed=7202: EM主=0.025 bpc混=3.8846 纯全=3.7608 87.9s
+→ fm_np_r 已落盘

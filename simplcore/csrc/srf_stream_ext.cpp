@@ -4,8 +4,8 @@
 // SimplCore 谱振流（SRF）mixer 融合热路径的 torch C++ 扩展入口。
 //
 // 暴露自定义算子 srf_stream_step：把整批一步的融合 SRF mixer 计算下沉到 C++，
-// CPU 后端调用 srf_stream.h 的 srf_stream_step_host；CUDA 后端（见
-// srf_stream_cuda.cu，仅当 -DSRF_STREAM_BUILD_CUDA 编译时链接）走 GPU kernel。
+// 主机 CPU 后端调用 srf_stream.h 的 srf_stream_step_host；设备后端（见
+// srf_stream_device.cu，仅当 -DSRF_STREAM_BUILD_DEVICE 编译时链接）走 GPU kernel。
 //
 // 约定（与 mixer_stream_ext.cpp 一致）：
 //   * 所有张量 fp32、contiguous；x/y_t 形状 (B, D)，复数状态 h_re/h_im (B,M,D)、
@@ -17,8 +17,8 @@
 #include <torch/extension.h>
 #include "srf_stream.h"
 
-#ifdef SRF_STREAM_BUILD_CUDA
-torch::Tensor srf_stream_step_cuda(
+#ifdef SRF_STREAM_BUILD_DEVICE
+torch::Tensor srf_stream_step_device(
     torch::Tensor x, torch::Tensor h_re, torch::Tensor h_im, torch::Tensor conv_buf,
     torch::Tensor energy, torch::Tensor wnorm, torch::Tensor in_w, torch::Tensor gate_w,
     torch::Tensor out_w, torch::Tensor outgate_w, torch::Tensor b_in, torch::Tensor coef,
@@ -90,12 +90,12 @@ torch::Tensor srf_stream_step(
     double out_scale, double eps, double gate_eps, double ev_gain, double ev_pos_gain,
     double ev_bias, double unc_logit) {
     if (x.device().is_cuda()) {
-#ifdef SRF_STREAM_BUILD_CUDA
+#ifdef SRF_STREAM_BUILD_DEVICE
         // K==1 时 conv_buf 可能为 undefined；构造一个零长占位，kernel 不会读取它。
         torch::Tensor conv_arg = conv_buf.defined()
             ? conv_buf
             : torch::zeros({0}, x.options());
-        return srf_stream_step_cuda(x, h_re, h_im, conv_arg, energy, wnorm, in_w,
+        return srf_stream_step_device(x, h_re, h_im, conv_arg, energy, wnorm, in_w,
                                    gate_w, out_w, outgate_w, b_in, coef, skip, dt_w,
                                    dt_bias, rho, theta, local_w, length, content_gate,
                                    evidence_gate, uncertainty_gate, out_gate, out_scale,

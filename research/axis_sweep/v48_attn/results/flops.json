@@ -1,0 +1,59 @@
+{
+ "rows": [
+  {
+   "L": 128,
+   "content": 6356992,
+   "ring": 5308416,
+   "attn": 8552448,
+   "ratio": 1.3453608247422681,
+   "attn_kv_bytes": 32768,
+   "content_state_bytes": 16384
+  },
+  {
+   "L": 512,
+   "content": 25427968,
+   "ring": 21233664,
+   "attn": 86900736,
+   "ratio": 3.417525773195876,
+   "attn_kv_bytes": 131072,
+   "content_state_bytes": 16384
+  },
+  {
+   "L": 2048,
+   "content": 101711872,
+   "ring": 84934656,
+   "attn": 1190658048,
+   "ratio": 11.706185567010309,
+   "attn_kv_bytes": 524288,
+   "content_state_bytes": 16384
+  },
+  {
+   "L": 8192,
+   "content": 406847488,
+   "ring": 339738624,
+   "attn": 18251513856,
+   "ratio": 44.86082474226804,
+   "attn_kv_bytes": 2097152,
+   "content_state_bytes": 16384
+  },
+  {
+   "L": 32768,
+   "content": 1627389952,
+   "ring": 1358954496,
+   "attn": 288828162048,
+   "ratio": 177.47938144329896,
+   "attn_kv_bytes": 8388608,
+   "content_state_bytes": 16384
+  },
+  {
+   "L": 131072,
+   "content": 6509559808,
+   "ring": 5435817984,
+   "attn": 4608466354176,
+   "ratio": 707.9536082474227,
+   "attn_kv_bytes": 33554432,
+   "content_state_bytes": 16384
+  }
+ ],
+ "note": "\u89e3\u6790\u8d26\uff0cb=4/d=32/V=62/B=64\uff1b\u4e58\u52a0\u5404\u8ba1 1 flop"
+}

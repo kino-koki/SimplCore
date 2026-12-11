@@ -1,0 +1,952 @@
+{
+  "checks": [
+    {
+      "name": "V1 CPU 参考后端真编译 (-ffp-contract=off)",
+      "ok": true,
+      "detail": "build/backend/libsc_ref.so"
+    },
+    {
+      "name": "V2 ABI 版本 == 1",
+      "ok": true,
+      "detail": "got 1"
+    },
+    {
+      "name": "V2 14 个设备内核符号全命中",
+      "ok": true,
+      "detail": "ABI_SPEC=14 keys, missing=[]"
+    },
+    {
+      "name": "V2 契约 16 op 与 ABI 映射闭合",
+      "ok": true,
+      "detail": "ops=16 abi=14"
+    },
+    {
+      "name": "V2 4 个宿主簿记不进 ABI（不是缺实现）",
+      "ok": true,
+      "detail": "shard_allreduce, stream_state_init, stream_state_serialize, weight_decay_exempt"
+    },
+    {
+      "name": "V2 evidence_uncertainty_gate 拆为 3 个 ABI 符号",
+      "ok": true,
+      "detail": "parallel / chunk / uncertainty"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 emb_lookup",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 rmsnorm",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 gemm",
+      "ok": true,
+      "detail": "max|Δ|=4.768e-07"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 swiglu",
+      "ok": true,
+      "detail": "max|Δ|=5.960e-08"
+    },
+    {
+      "name": "V3 ctypes 数值冒烟 residual_add",
+      "ok": true,
+      "detail": "max|Δ|=0.000e+00"
+    },
+    {
+      "name": "V4 host 数值测试编译",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V4 32/64 宽束归约数值等价 (8 trials)",
+      "ok": true,
+      "detail": "== worst_rel=2.466e-07 worst_cross=4.932e-07 failures=0 =="
+    },
+    {
+      "name": "V4 设备版归约共用结构宏（无 16/8 硬编码）",
+      "ok": true,
+      "detail": "同源宏单一事实源"
+    },
+    {
+      "name": "V5 无任何工具链 -> CPU_REF 回退",
+      "ok": true,
+      "detail": "backend=cpu_ref compiler=cc warp_hint=32 toolkit=- evidence=未探测到设备工具链，回退 fp32 CPU 参考后端"
+    },
+    {
+      "name": "V5 override=hip -> hip_dcu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 override=cuda -> cuda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 override=cpu -> cpu_ref",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 hy-smi 桩 -> HIP_DCU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 nvcc 桩 -> CUDA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 显式 override 优先于 DCU 工具链",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V5 warp_hint: CUDA=32 / DCU=64",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V8 全算子套件进程退出 0",
+      "ok": true,
+      "detail": "== 合计 25/25 | 报告 docs/BACKEND_OPS_VALIDATION.json =="
+    },
+    {
+      "name": "V8 op emb_lookup",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06 | 真指针/int64 ids"
+    },
+    {
+      "name": "V8 op rmsnorm",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op gemm",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05 | 顺序 fp32 累加"
+    },
+    {
+      "name": "V8 op swiglu",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op residual_add",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06"
+    },
+    {
+      "name": "V8 op spectral_causal_conv",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | O(T²D) 直接时域因果卷积"
+    },
+    {
+      "name": "V8 op causal_depthwise_conv [with_buf]",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "V8 op causal_depthwise_conv [null_buf]",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "V8 op chunked_iir_scan [use_coef=0]",
+      "ok": true,
+      "detail": "dev=2.980e-08 tol=1.0e-05 | 含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "V8 op chunked_iir_scan [use_coef=1]",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05 | 含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "V8 op content_gate",
+      "ok": true,
+      "detail": "dev=5.960e-08 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op evidence_gate_parallel",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op evidence_gate_chunk",
+      "ok": true,
+      "detail": "dev=5.960e-08 tol=1.0e-05 | 带 energy_sum 初值 + length"
+    },
+    {
+      "name": "V8 op uncertainty_gate",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 op ce_loss",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | max-shift logsumexp / -100 跳过"
+    },
+    {
+      "name": "V8 op adamw_frozen_mask",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05 | 冻结位 + bias-correction"
+    },
+    {
+      "name": "V8 H1 P0-chunked-carry 分块 vs 整段逐位",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | -ffp-contract=off 禁止 FMA 的直接体现"
+    },
+    {
+      "name": "V8 H2 因果性 [spectral] 改未来不影响过去",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00"
+    },
+    {
+      "name": "V8 H2 因果性 [depthwise] 改未来不影响过去",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00"
+    },
+    {
+      "name": "V8 H3 FFT↔IIR 双形式一致 (二阶冲激核)",
+      "ok": true,
+      "detail": "dev=1.192e-07 tol=4.0e-05 | 契约 C-dual-form 容差口径"
+    },
+    {
+      "name": "V8 H4 evidence parallel ≡ chunk 携带",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-05"
+    },
+    {
+      "name": "V8 H5 AdamW 冻结位逐位不动",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | 3 个冻结位"
+    },
+    {
+      "name": "V8 H6 ce_loss -100 忽略 == 有效子集 mean",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=1.0e-06"
+    },
+    {
+      "name": "V8 H7 参考后端零注意力算子符号",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | 扫描 9 个禁用名 / hits=[]"
+    },
+    {
+      "name": "V8 H8 全部 ABI 调用返回码 == 0",
+      "ok": true,
+      "detail": "dev=0.000e+00 tol=0.0e+00 | 共 31 次调用 / 非零返回 []"
+    },
+    {
+      "name": "V8 全算子合计 25/25",
+      "ok": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "V9 两个设备源码后缀为 .cu",
+      "ok": true,
+      "detail": "mixer_stream_device.cu, srf_stream_device.cu"
+    },
+    {
+      "name": "V9 mixer_stream_device.cu 含 __global__ / <<< / 可移植头 / sc_block_reduce",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 srf_stream_device.cu 含 __global__ / <<< / 可移植头 / sc_block_reduce",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 无 .cpp 残留 __global__（避免 g++ 接管设备码）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "V9 ops/mixer_stream.py 指向 .cu 且有后缀守卫",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 mixer_stream_ext.cpp 设备宏 + is_cuda 分发",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 ops/srf_stream.py 指向 .cu 且有后缀守卫",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 srf_stream_ext.cpp 设备宏 + is_cuda 分发",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 device_runtime.h 双工具链分支",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 mixer 融合 step 真编译",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 mixer 融合 step 真运行 PASS",
+      "ok": true,
+      "detail": "PASS: 融合实现与独立 reference 在 fp32 下一致（仓库守护阈值 4e-5）"
+    },
+    {
+      "name": "V9 srf host 结构 smoke 真编译",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V9 srf host 结构 smoke 真运行 PASS",
+      "ok": true,
+      "detail": "== failures=0 =="
+    },
+    {
+      "name": "V10 边界套件进程退出 0",
+      "ok": true,
+      "detail": "== 合计 14/14 | 报告 docs/BACKEND_EDGES_VALIDATION.json =="
+    },
+    {
+      "name": "V10 E1 P0-bf16-accum fp32 累加 ≤1e-2",
+      "ok": true,
+      "detail": "rel=0.000e+00 | fp64 真值 2638.1 / 4096 项"
+    },
+    {
+      "name": "V10 E1 纯 bf16 累加必须超 1e-2（闸门有效）",
+      "ok": true,
+      "detail": "rel=9.022e-01 | 契约文档在另一构造下记 ~9%；本构造大数吃小数更极端"
+    },
+    {
+      "name": "V10 E2 L=4096 FFT↔IIR 双形式 <4e-5",
+      "ok": true,
+      "detail": "dev=2.384e-07 | CI profile 规模；误差不随 T 线性增长"
+    },
+    {
+      "name": "V10 E3 IIR 5 段随机切分逐位一致",
+      "ok": true,
+      "detail": "dev=0.000e+00 | 切点 [0, np.int64(9), np.int64(13), np.int64(14), np.int64(22), 23] / 共 23 token"
+    },
+    {
+      "name": "V10 E4 evidence 5 段携带 ≡ parallel",
+      "ok": true,
+      "detail": "dev=0.000e+00 | 段长 3/5/1/6/2"
+    },
+    {
+      "name": "V10 E5 K=1 无 buf 退化分支",
+      "ok": true,
+      "detail": "dev=0.000e+00 | new_buf_len=0"
+    },
+    {
+      "name": "V10 E6 ce_loss 全 -100 -> NaN（契约语义）",
+      "ok": true,
+      "detail": "out=nan | cnt=0 时 0.0f/0.0f，桥接层须按 NaN 处理"
+    },
+    {
+      "name": "V10 E6 D=1 rmsnorm 退化形状",
+      "ok": true,
+      "detail": "dev=0.000e+00"
+    },
+    {
+      "name": "V10 E7 IIR 空块 C=0 不 SIGFPE / 状态原样",
+      "ok": true,
+      "detail": "rc=0 | 修复前子进程 exit -8 (SIGFPE)"
+    },
+    {
+      "name": "V10 E7 evidence 空块能量初值原样带回",
+      "ok": true,
+      "detail": "rc=0, es=2.5"
+    },
+    {
+      "name": "V10 E7 spectral / depthwise 空块返回 0",
+      "ok": true,
+      "detail": "rc=0,0 | depthwise new_buf_len=0"
+    },
+    {
+      "name": "V10 E8 adamw step<1 返回错误码 3（不再静默 inf）",
+      "ok": true,
+      "detail": "rc=3 | 契约 step 为 1-based bias-correction 步数"
+    },
+    {
+      "name": "V10 E9 参考后端 -Wall -Wextra -Wpedantic 零告警",
+      "ok": true,
+      "detail": "rc=0, 输出 0 字符"
+    },
+    {
+      "name": "V10 E10 全零输入产出有限值（无 NaN/Inf）",
+      "ok": true,
+      "detail": "evidence=0.4215, ce=1.6094"
+    },
+    {
+      "name": "V10 边界套件合计 14/14",
+      "ok": true,
+      "detail": "14/14"
+    },
+    {
+      "name": "V11 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L2 经验持久化与门控自适应；不宣称递归自改进 =="
+    },
+    {
+      "name": "V11 合计 53/53",
+      "ok": true,
+      "detail": "53/53"
+    },
+    {
+      "name": "V11 非平凡 同故障复现率下降 ≥ 50%",
+      "ok": true,
+      "detail": "100.00% → 0.00%"
+    },
+    {
+      "name": "V11 非平凡 网格标定非平凡：低 tau 误触发显著高于高 tau",
+      "ok": true,
+      "detail": "τ0.5=100.00% vs τ0.8=0.00%"
+    },
+    {
+      "name": "V11 非平凡 存在赢家时选优确实应用（非平凡路径）",
+      "ok": true,
+      "detail": "chosen=c_roomy applied=True"
+    },
+    {
+      "name": "V11 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 记忆基础设施，不是 RSI，不是自发自进化"
+    },
+    {
+      "name": "V12 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L2 多步经验归纳；不宣称递归自改进 =="
+    },
+    {
+      "name": "V12 合计 32/32",
+      "ok": true,
+      "detail": "32/32"
+    },
+    {
+      "name": "V12 非平凡 三臂步数非平凡：无wf=单步=6、wf<6",
+      "ok": true,
+      "detail": "none=6.0 single=6.0 wf=1.0"
+    },
+    {
+      "name": "V12 非平凡 三臂成功率必须全为 1.0（禁止 0 分假胜）",
+      "ok": true,
+      "detail": "none=1.000 single=1.000 wf=1.000"
+    },
+    {
+      "name": "V12 非平凡 退化对照：值混进骨架后对抗分布显著失败",
+      "ok": true,
+      "detail": "正常=1.000 退化=0.000 差=1.000"
+    },
+    {
+      "name": "V12 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 多步经验归纳（候选 C），不是 RSI，不是自发自进化"
+    },
+    {
+      "name": "V13 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L3 雏形；不宣称递归自改进 =="
+    },
+    {
+      "name": "V13 合计 36/36",
+      "ok": true,
+      "detail": "36/36"
+    },
+    {
+      "name": "V13 非平凡 有趋势数据下 policy 确实改变（no_chan",
+      "ok": true,
+      "detail": "P0_default → P1_last3"
+    },
+    {
+      "name": "V13 非平凡 反事实对照有真实区分力（非 0≥0）",
+      "ok": true,
+      "detail": "default=0.3150 updated=0.9050 差=0.5900"
+    },
+    {
+      "name": "V13 非平凡 连续两轮退化自动熔断回守界态",
+      "ok": true,
+      "detail": "l3_enabled=False policy=P0_default"
+    },
+    {
+      "name": "V13 判定不宣称 RSI",
+      "ok": true,
+      "detail": "改进器策略被数据替换并持久继承的 L3 雏形，不是 L4/L5，不是 RSI"
+    },
+    {
+      "name": "V14 套件进程退出 0",
+      "ok": true,
+      "detail": "== 判定：L3 雏形 + 跨进程持久；不声称递归自改进 =="
+    },
+    {
+      "name": "V14 合计 38/38",
+      "ok": true,
+      "detail": "38/38"
+    },
+    {
+      "name": "V14 非平凡 独立重放与模块自报表逐项一致（不读 counterf",
+      "ok": true,
+      "detail": "max_dev=0.00e+00"
+    },
+    {
+      "name": "V14 非平凡 跨进程恢复后决策与导出前一致（改进机制真被继承）",
+      "ok": true,
+      "detail": "chosen=c_good"
+    },
+    {
+      "name": "V14 非平凡 改进速度无持续上升：Δ 序列非正（饱和而非加速）",
+      "ok": true,
+      "detail": "deltas=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"
+    },
+    {
+      "name": "V14 判定不宣称 RSI",
+      "ok": true,
+      "detail": "L2 基础设施 + L3 雏形（含跨进程持久）；L4/L5/严格 RSI 结构性不可达，不是未做"
+    },
+    {
+      "name": "V15 套件进程退出 0",
+      "ok": true,
+      "detail": "== 全绿 = 边界守住；G3 仍是 logits_unverified =="
+    },
+    {
+      "name": "V15 合计 38/38",
+      "ok": true,
+      "detail": "38/38"
+    },
+    {
+      "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
+      "ok": true,
+      "detail": "free=0.428 GiB weight=2.013 GiB"
+    },
+    {
+      "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
+      "ok": true,
+      "detail": "0 个"
+    },
+    {
+      "name": "V15 非平凡 G3 状态在协议/脚本/审计三处均为 logits_",
+      "ok": true,
+      "detail": "三处一致"
+    },
+    {
+      "name": "V15 判定不宣称 RSI",
+      "ok": true,
+      "detail": "G3 协议已交付、沙盒失败已如实记录；logits 仍未验证，不是 RSI 证据；RSI 终版判定不变"
+    },
+    {
+      "name": "V16 套件进程退出 0",
+      "ok": true,
+      "detail": "== RSI-like 达成；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V16 合计 57/57",
+      "ok": true,
+      "detail": "57/57"
+    },
+    {
+      "name": "V16 非平凡 ★ 二阶传导：元规则改变导致下一轮 policy 与",
+      "ok": true,
+      "detail": "policy=K3_wide vs cf=K0_default"
+    },
+    {
+      "name": "V16 非平凡 5 个元规则独立重放全部一致（不调用模块计算函数）",
+      "ok": true,
+      "detail": "deviations=0"
+    },
+    {
+      "name": "V16 非平凡 ★ 报告明写严格 RSI 未达到（不把分数记成范畴跃",
+      "ok": true,
+      "detail": "strict_rsi.status = NOT_ACHIEVED"
+    },
+    {
+      "name": "V16 判定不宣称 RSI",
+      "ok": true,
+      "detail": "已达成 RSI-like 有界二阶自进化；不是严格 RSI，不宣称递归自加速或自改权重代码"
+    },
+    {
+      "name": "V17 套件进程退出 0",
+      "ok": true,
+      "detail": "== P2 完整达成；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V17 合计 47/47",
+      "ok": true,
+      "detail": "47/47"
+    },
+    {
+      "name": "V17 非平凡 ★ 独立子进程 improver_loaded=Fa",
+      "ok": true,
+      "detail": "[False, False, False, False]"
+    },
+    {
+      "name": "V17 非平凡 ★ 重算 checksum 的伪造信号仍被 REJE",
+      "ok": true,
+      "detail": "independent_signal_recompute"
+    },
+    {
+      "name": "V17 非平凡 ★ REJECT 真的撤销改进：恢复后 finger",
+      "ok": true,
+      "detail": "c2f83edd7080"
+    },
+    {
+      "name": "V17 非平凡 ★ 严格 RSI 仍 NOT_ACHIEVED（不因",
+      "ok": true,
+      "detail": "strict_rsi.status = NOT_ACHIEVED"
+    },
+    {
+      "name": "V17 判定不宣称 RSI",
+      "ok": true,
+      "detail": "P2 独立验证器物理隔离已达成；不是 RSI，严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+    },
+    {
+      "name": "V18 套件进程退出 0",
+      "ok": true,
+      "detail": "== M3 沙盒 E3 已真跑（含 E3b 真负面）；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V18 合计 60/60",
+      "ok": true,
+      "detail": "60/60"
+    },
+    {
+      "name": "V18 非平凡 ★ E3b 双形式逐位**不成立**（真负面结果，不",
+      "ok": true,
+      "detail": "max_ulp=34 不等=150/256 abs=8.882e-16"
+    },
+    {
+      "name": "V18 非平凡 ★ 子进程未加载被验证的 oracle 模块",
+      "ok": true,
+      "detail": "oracle=False backbone=True"
+    },
+    {
+      "name": "V18 非平凡 ★ E3b 独立重算同样为「逐位 False + 容",
+      "ok": true,
+      "detail": "bit=False tol=True"
+    },
+    {
+      "name": "V18 非平凡 ★ 报告层把容差通过谎报为逐位 → 与独立重算不一致",
+      "ok": true,
+      "detail": "report=True vs recomputed=False"
+    },
+    {
+      "name": "V18 判定不宣称 RSI",
+      "ok": true,
+      "detail": "M3 沙盒可做部分已真跑（E3a/E3c 逐位成立，E3b 逐位不成立）；本 oracle 不是 RSI、G3 1B 仍 BLOCKED；严"
+    },
+    {
+      "name": "V19 套件进程退出 0",
+      "ok": true,
+      "detail": "== G8-a PARTIAL（D1 真负面 / D2 D3 成立）；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V19 合计 61/61",
+      "ok": true,
+      "detail": "61/61"
+    },
+    {
+      "name": "V19 非平凡 ★ D1 双形式逐位**不成立**（真负面，与 R5",
+      "ok": true,
+      "detail": "ULP=34 不等=150/256"
+    },
+    {
+      "name": "V19 非平凡 ★ D2 分块状态携带逐位成立（4 种切分、含最终状",
+      "ok": true,
+      "detail": "4 切分 / 0 ULP"
+    },
+    {
+      "name": "V19 非平凡 ★ D3 回滚逐位恢复成立（5 个回滚点、含最终状态",
+      "ok": true,
+      "detail": "5 点 / 0 ULP"
+    },
+    {
+      "name": "V19 非平凡 ★ G8 整体不销账（g8_cleared=Fals",
+      "ok": true,
+      "detail": "不销账"
+    },
+    {
+      "name": "V19 判定不宣称 RSI",
+      "ok": true,
+      "detail": "G8-a cpu_ref 数值规格层已真跑但仅为部分达成；本探针不是 RSI，G8-b/G8-c 与 G3 1B 仍 BLOCKED；严格 "
+    },
+    {
+      "name": "V20 套件进程退出 0",
+      "ok": true,
+      "detail": "== G8-b ACHIEVED（纠偏）/ G8 仍不销账；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V20 合计 63/63",
+      "ok": true,
+      "detail": "63/63"
+    },
+    {
+      "name": "V20 非平凡 ★ 真实 C 源 simplcore/csrc/sc",
+      "ok": true,
+      "detail": "24656 B"
+    },
+    {
+      "name": "V20 非平凡 ★ 既有 test_ref_backend.py 1",
+      "ok": true,
+      "detail": "17 PASS / 0 FAIL"
+    },
+    {
+      "name": "V20 非平凡 ★ G8 纠偏：g8b=ACHIEVED、g8a=P",
+      "ok": true,
+      "detail": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED"
+    },
+    {
+      "name": "V20 非平凡 ★ 12/12 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "12/12"
+    },
+    {
+      "name": "V20 判定不宣称 RSI",
+      "ok": true,
+      "detail": "R53 把 G8-b 判 BLOCKED 是路径写错 + 未读既有证据；本审计不是 RSI，纠偏 G8-b 为 ACHIEVED（既有），但"
+    },
+    {
+      "name": "V21 套件进程退出 0",
+      "ok": true,
+      "detail": "== 8/9 判据语义独立重算；函数入口与设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V21 合计 74/74",
+      "ok": true,
+      "detail": "74/74"
+    },
+    {
+      "name": "V21 非平凡 ★ 分层：8 项独立重算通过 / 1 项既有证据锚定",
+      "ok": true,
+      "detail": "8 / 1 / 1"
+    },
+    {
+      "name": "V21 非平凡 ★ nine_item_conformance_ac",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "V21 非平凡 ★ 三层口径 L1 函数入口仍 BLOCKED（R5",
+      "ok": true,
+      "detail": "R54 不变"
+    },
+    {
+      "name": "V21 非平凡 ★ 15/15 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "15/15"
+    },
+    {
+      "name": "V21 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 9 项 conformance 拆成三层：L1 函数入口仍 BLOCKED（R54 原判不变）、L2 判据语义 8 项本地独立重算通过 "
+    },
+    {
+      "name": "V22 套件进程退出 0",
+      "ok": true,
+      "detail": "== L1 9/9 集成跑批达成（CPU 参考层）；设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V22 合计 78/78",
+      "ok": true,
+      "detail": "78/78"
+    },
+    {
+      "name": "V22 非平凡 ★ 9/9 全通过（n_pass=9 / n_fai",
+      "ok": true,
+      "detail": "9 PASS / 0 FAIL"
+    },
+    {
+      "name": "V22 非平凡 ★ run_conformance_entry_ca",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "V22 非平凡 ★ CPU 执行：cuda_available=Fa",
+      "ok": true,
+      "detail": "2.15.0+cu132 / cpu"
+    },
+    {
+      "name": "V22 非平凡 ★ 17/17 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "17/17"
+    },
+    {
+      "name": "V22 判定不宣称 RSI",
+      "ok": true,
+      "detail": "环境补齐后 L1 函数入口真跑：9/9 集成跑批通过（默认 profile L=4096）、bf16 判据项真通过、load_backend"
+    },
+    {
+      "name": "V23 套件进程退出 0",
+      "ok": true,
+      "detail": "== L3-a ACHIEVED_LOCAL；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V23 合计 78/78",
+      "ok": true,
+      "detail": "78/78"
+    },
+    {
+      "name": "V23 非平凡 ★ L3-a 源码级就绪度 ACHIEVED_LOC",
+      "ok": true,
+      "detail": "ACHIEVED_LOCAL"
+    },
+    {
+      "name": "V23 非平凡 ★ ★ runner 本机真 BLOCKED（零 r",
+      "ok": true,
+      "detail": "BLOCKED / NOT_RUN"
+    },
+    {
+      "name": "V23 非平凡 ★ ★ 静态审计发现 2 处 sc_sc_block",
+      "ok": true,
+      "detail": "B1 REGISTERED_NOT_FIXED"
+    },
+    {
+      "name": "V23 非平凡 ★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "V23 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 L3 拆成两层：L3-a 本地可判定层达成（静态 9/9、32/64 双宽 host 模拟数值等价、两种独立实现一致、ABI 14 符号"
+    },
+    {
+      "name": "V24 套件进程退出 0",
+      "ok": true,
+      "detail": "== 交接 READY；L3-b 仍 BLOCKED；定理 R: C ⊢ ¬RSI；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V24 合计 87/87",
+      "ok": true,
+      "detail": "87/87"
+    },
+    {
+      "name": "V24 非平凡 ★ 交接状态 READY_FOR_TARGET_MA",
+      "ok": true,
+      "detail": "READY"
+    },
+    {
+      "name": "V24 非平凡 ★ g++ 真编译：unpatched 全失败 / ",
+      "ok": true,
+      "detail": "2 对"
+    },
+    {
+      "name": "V24 非平凡 ★ ★ 定理 R 零 NOT_MEASURED 依赖",
+      "ok": true,
+      "detail": "零依赖"
+    },
+    {
+      "name": "V24 非平凡 ★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "V24 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把『做完』闭合到本地全部可判定项：目标机交接包 READY（仓库源码一行不改，B1/B2 补丁内置并有 g++ 编译级证据），L3-b 设备"
+    },
+    {
+      "name": "V25 套件进程退出 0",
+      "ok": true,
+      "detail": "== 代码闭合；接口兼容 6/6；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V25 合计 83/83",
+      "ok": true,
+      "detail": "83/83"
+    },
+    {
+      "name": "V25 非平凡 ★ 兼容旁路从 _OLD_TO_NEW 文本解析，5",
+      "ok": true,
+      "detail": "57/57"
+    },
+    {
+      "name": "V25 非平凡 ★ ★ CPU .so 真编译并真跑 runner ",
+      "ok": true,
+      "detail": "接线真跑"
+    },
+    {
+      "name": "V25 非平凡 ★ ★ --so 预演诚实结果：PARTIAL + ",
+      "ok": true,
+      "detail": "PARTIAL / D1"
+    },
+    {
+      "name": "V25 非平凡 ★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "V25 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把『一切代码上的』闭合：B4 断裂不修既有源码而提供旁路，目标机脚本可执行且本机语法/静态全过，--so 接线代码用 CPU .so 真跑验"
+    },
+    {
+      "name": "V26 套件进程退出 0",
+      "ok": true,
+      "detail": "== B5 已审计 / 补丁副本验证 / 闭环 7/7；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V26 合计 88/88",
+      "ok": true,
+      "detail": "88/88"
+    },
+    {
+      "name": "V26 非平凡 ★ ★ 原仓库发布后前向 logits 逐位 0.0",
+      "ok": true,
+      "detail": "Δ=0.0"
+    },
+    {
+      "name": "V26 非平凡 ★ ★ 补丁后发布使前向 logits 真变化（强扰",
+      "ok": true,
+      "detail": "Δ=19513.1"
+    },
+    {
+      "name": "V26 非平凡 ★ 7/7 合取 → CONTROLLED_SYNT",
+      "ok": true,
+      "detail": "7/7"
+    },
+    {
+      "name": "V26 非平凡 ★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "V26 判定不宣称 RSI",
+      "ok": true,
+      "detail": "抓出并修掉一个让『自进化』功能上空转的真 bug：spawn_expert 只追加 experts 不扩 router，新专家永不进入前向、"
+    },
+    {
+      "name": "V6 16-op 契约对 HEAD 逐位不变",
+      "ok": true,
+      "detail": "sha=f117b3951b9d"
+    },
+    {
+      "name": "V6 purity.py / config.py 未改",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V6 改造层零具体卡型号硬编码",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "V7 全仓零真 token / 零沙盒绝对路径",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "timestamp": "2026-12-11T19:20:50",
+  "summary": {
+    "total": 188,
+    "passed": 188,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"
+  }
+}

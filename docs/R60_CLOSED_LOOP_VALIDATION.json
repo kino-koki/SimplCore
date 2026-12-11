@@ -1,0 +1,203 @@
+{
+  "format": "simplcore.r60.closed.loop",
+  "version": 1,
+  "timestamp": "2026-12-11T19:28:19",
+  "spec": {
+    "seed": 0,
+    "V": 1024,
+    "D": 128,
+    "L": 2,
+    "H": 512,
+    "preset": "debug",
+    "num_experts": 1,
+    "top_k": 1,
+    "seq_len": 8,
+    "batch_size": 1,
+    "stride": 8,
+    "repeat": 1,
+    "max_windows": 12,
+    "lr": 0.01,
+    "steps_accept": 20,
+    "steps_reject": 6,
+    "effective_steps": 12,
+    "gate_tol": 0.02,
+    "gate_forced_reject": -1000000000.0,
+    "pollution_factor": 50.0,
+    "strong_factor": 3.7
+  },
+  "b5_unpatched": {
+    "router_num_experts": 1,
+    "router_proj_shape": [
+      1,
+      128
+    ],
+    "experts": 2,
+    "logits_max_abs_delta": 0.0,
+    "logits_bitwise_identical": true,
+    "save_load": "RuntimeError: Error(s) in loading state_dict for ExpertRouter:\n\tsize mismatch for proj.weight: copying a param with shape torch.Size([1, 128]) from checkpoint, the ",
+    "base_hash_unchanged": true,
+    "verdict": "PUBLISH_IS_NOOP"
+  },
+  "patch_evidence": {
+    "patch_file": "docs/R60_SPAWN_ROUTER_DESYNC.patch",
+    "patch_bytes": 2076,
+    "patch_hunks": 4,
+    "dry_run_rc": 0,
+    "apply_rc": 0,
+    "py_compile_rc": 0,
+    "applied_differs_from_source": true,
+    "contains_expand_call": true,
+    "contains_expand_method": true,
+    "repo_source_unchanged": true,
+    "note": "补丁只作用于临时副本，绝不写回仓库（治理⑪）"
+  },
+  "b5_patched": {
+    "router_num_experts": 2,
+    "router_proj_shape": [
+      2,
+      128
+    ],
+    "experts": 2,
+    "logits_max_abs_delta": 19513.13671875,
+    "old_router_row_bitwise_preserved": true,
+    "save_load": "OK",
+    "loaded_experts": 2,
+    "loaded_router_shape": [
+      2,
+      128
+    ],
+    "base_hash_unchanged": true,
+    "verdict": "PUBLISH_EFFECTIVE"
+  },
+  "conditions": {
+    "E1_base_bitwise_frozen": {
+      "base_hash_start": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+      "hashes": {
+        "start": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_train": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_eval": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_publish": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_reject": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_load": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21"
+      },
+      "all_stages_identical": true,
+      "purity": {
+        "assert_attention_free": true,
+        "assert_architecture_pure": true
+      },
+      "migration_moved": 12,
+      "note": "主干 = R59 迁移产物；训练/评估/发布/拒绝/保存/加载全程冻结",
+      "ok": true
+    },
+    "E2_synthetic_experience_batches": {
+      "windows": {
+        "A": 12,
+        "B": 12,
+        "DR": 12
+      },
+      "batch_x_shape": [
+        1,
+        8
+      ],
+      "batch_y_shape": [
+        1,
+        8
+      ],
+      "domain_signatures": {
+        "A": "8fc42d615153b2b8f9ba073ae91af22a6ba3670b4e613faad724e724c1f8c4f9",
+        "B": "3d9ee5dda1a3fa973df11bdc132edbb77485dc69422c54c817c76eb2c3c8b690",
+        "DR": "4cc839a599c2efa13631a19ae4d4cc825e858ce32ea35348763320ecf360d2cb"
+      },
+      "domains_distinct": true,
+      "zero_real_experience_text": true,
+      "codec": "ord(c) % V（确定性合成）",
+      "ok": true
+    },
+    "E3_real_gradient_training": {
+      "params_hash_changed": true,
+      "avg_train_ce": 75.7319,
+      "effective_steps": 12,
+      "note": "有效步数 = min(steps_per_domain, len(loader)) = 12；train CE 用 y.numel() 加权，与 eval CE 口径不同",
+      "ok": true
+    },
+    "E4_accept_publish_behavior_change": {
+      "done": [
+        "domain_a",
+        "domain_b"
+      ],
+      "errors": 0,
+      "experts_after": 3,
+      "experts_incremented": true,
+      "logits_max_abs_delta": 45.04655075073242,
+      "behavior_changed": true,
+      "base_hash_unchanged": true,
+      "ok": true
+    },
+    "E5_gate_rejects_without_pollution": {
+      "forced_reject": [
+        "domain_gate"
+      ],
+      "short_step_reject": [
+        "domain_short"
+      ],
+      "short_step_done": [],
+      "experts_unchanged": true,
+      "base_hash_unchanged": true,
+      "note": "短步臂 cand_ce≈46.75 > base_ce≈37.43+0.02 被门拒；人为阈值臂证明门逻辑生效；两者都不静默污染",
+      "ok": true
+    },
+    "E6_gate_numerical_discrimination": {
+      "base_ce": 37.5185,
+      "trained_candidate_ce": 14.1354,
+      "polluted_candidate_ce": 29120000000.0,
+      "polluted_exceeds_gate": true,
+      "trained_ce_below_base": true,
+      "note": "污染候选 ×50 造成 CE 爆炸，仅作门区分力证据；训练与 eval 同批合成 A，是同分布拟合不是泛化收益",
+      "ok": true
+    },
+    "E7_cross_session_persistence": {
+      "ok_raw": true,
+      "loaded_experts": 3,
+      "loaded_router_shape": [
+        3,
+        128
+      ],
+      "base_hash_unchanged": true,
+      "save_load": "OK",
+      "ok": true
+    }
+  },
+  "summary": {
+    "b5_status": "FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED",
+    "patch_local_verified": true,
+    "unpatched_publish_is_noop": true,
+    "unpatched_load_failed": true,
+    "patched_publish_effective": true,
+    "patched_load_ok": true,
+    "controlled_synthetic_closed_loop_verified": true,
+    "seamless_conditions": "7/7",
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI",
+    "training_steps_effective": 12,
+    "real_experience_used": false,
+    "real_task_gain": false
+  },
+  "boundaries": {
+    "zero_safetensors": true,
+    "zero_upstream_repo_name": true,
+    "zero_attention_module": true,
+    "zero_real_environment_feedback": true,
+    "zero_repo_source_writeback": true,
+    "s30_held": true,
+    "s31_held": true,
+    "s32_held": true,
+    "s33_held": true,
+    "s34_held": true,
+    "note": "补丁只在临时副本生效；原仓库 B5 仍在，留给维护侧另一个 PR"
+  },
+  "fingerprint": "b30698ad82e2824e68642e09733fa5b7ae63b2f208e1e1c076cf36ba6f3f1df9"
+}

@@ -1,0 +1,187 @@
+{
+  "items": [
+    {
+      "name": "op emb_lookup",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-06,
+      "note": "真指针/int64 ids"
+    },
+    {
+      "name": "op rmsnorm",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "op gemm",
+      "ok": true,
+      "dev": 1.1920928955078125e-07,
+      "tol": 1e-05,
+      "note": "顺序 fp32 累加"
+    },
+    {
+      "name": "op swiglu",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "op residual_add",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-06,
+      "note": ""
+    },
+    {
+      "name": "op spectral_causal_conv",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": "O(T²D) 直接时域因果卷积"
+    },
+    {
+      "name": "op causal_depthwise_conv [with_buf]",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": "new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "op causal_depthwise_conv [null_buf]",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": "new_buf_len=3 (ref 3)"
+    },
+    {
+      "name": "op chunked_iir_scan [use_coef=0]",
+      "ok": true,
+      "dev": 2.9802322387695312e-08,
+      "tol": 1e-05,
+      "note": "含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "op chunked_iir_scan [use_coef=1]",
+      "ok": true,
+      "dev": 1.1920928955078125e-07,
+      "tol": 1e-05,
+      "note": "含终态 y1/y2 逐项对照"
+    },
+    {
+      "name": "op content_gate",
+      "ok": true,
+      "dev": 5.960464477539063e-08,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "op evidence_gate_parallel",
+      "ok": true,
+      "dev": 1.1920928955078125e-07,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "op evidence_gate_chunk",
+      "ok": true,
+      "dev": 5.960464477539063e-08,
+      "tol": 1e-05,
+      "note": "带 energy_sum 初值 + length"
+    },
+    {
+      "name": "op uncertainty_gate",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "op ce_loss",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": "max-shift logsumexp / -100 跳过"
+    },
+    {
+      "name": "op adamw_frozen_mask",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": "冻结位 + bias-correction"
+    },
+    {
+      "name": "H1 P0-chunked-carry 分块 vs 整段逐位",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": "-ffp-contract=off 禁止 FMA 的直接体现"
+    },
+    {
+      "name": "H2 因果性 [spectral] 改未来不影响过去",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": ""
+    },
+    {
+      "name": "H2 因果性 [depthwise] 改未来不影响过去",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": ""
+    },
+    {
+      "name": "H3 FFT↔IIR 双形式一致 (二阶冲激核)",
+      "ok": true,
+      "dev": 1.1920928955078125e-07,
+      "tol": 4e-05,
+      "note": "契约 C-dual-form 容差口径"
+    },
+    {
+      "name": "H4 evidence parallel ≡ chunk 携带",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-05,
+      "note": ""
+    },
+    {
+      "name": "H5 AdamW 冻结位逐位不动",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": "3 个冻结位"
+    },
+    {
+      "name": "H6 ce_loss -100 忽略 == 有效子集 mean",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 1e-06,
+      "note": ""
+    },
+    {
+      "name": "H7 参考后端零注意力算子符号",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": "扫描 9 个禁用名 / hits=[]"
+    },
+    {
+      "name": "H8 全部 ABI 调用返回码 == 0",
+      "ok": true,
+      "dev": 0.0,
+      "tol": 0.0,
+      "note": "共 31 次调用 / 非零返回 []"
+    }
+  ],
+  "timestamp": "2026-12-09T21:48:53",
+  "summary": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "fp32 CPU 参考后端数学正确性；设备二进制 / DCU 实跑 / 性能仍须目标机"
+  }
+}

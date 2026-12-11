@@ -1,0 +1,9 @@
+  c_p1_slowO_100         EM主=0.950 EM泛=0.117 nll=0.4757 bpc混=3.866 bpc纯=3.731 329.5s
+  c_p1_slowO_200         EM主=0.958 EM泛=0.133 nll=0.6152 bpc混=3.819 bpc纯=3.678 330.9s
+  c_p3_slowWq_200        EM主=0.900 EM泛=0.133 nll=0.6620 bpc混=4.085 bpc纯=3.958 331.6s
+  c_p1_noslow_100        EM主=0.917 EM泛=0.133 nll=0.6984 bpc混=3.861 bpc纯=3.725 331.8s
+  c_p1_slowO_b3          EM主=0.950 EM泛=0.108 nll=0.5544 bpc混=3.817 bpc纯=3.691 332.5s
+  c_p2_fast_300          EM主=0.733 EM泛=0.075 nll=1.0700 bpc混=3.837 bpc纯=3.703 332.9s
+  c_free_slowO_100       EM主=0.750 EM泛=0.067 nll=0.9841 bpc混=3.840 bpc纯=3.697 335.3s
+  c_p2_fast_200          EM主=0.775 EM泛=0.083 nll=1.0174 bpc混=3.843 bpc纯=3.709 336.6s
+  c_p1_slowO_g7          EM主=0.942 EM泛=0.108 nll=0.7442 bpc混=3.824 bpc纯=3.689 336.6s

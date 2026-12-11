@@ -83,6 +83,33 @@ per_layer ∝ 3D²（QKV 等价） + 2.9–3.4 · 3D²（SwiGLU）
 1B 的推理常驻（bf16 权重 + fp32 master + Adafactor 状态）落在 2 GiB 以内
 （`simplcore/core/deploy/deploy_budget.py` 的账本）。
 
+## 3.5 历史档位：`configs/legacy/` 与 `--preset`
+
+`82bca3c` 之前的 `SIMPLCORE_PRESETS` 是**写在 `config.py` 里的硬编码表**。它的
+问题不是"有名字"，而是"规模是代码常量"：改宽度/深度要改 Python，而且一个
+`tuan-1b` 会隐式带入 55 个字段，实验记录里根本看不出来。
+
+现在这些档位被**机械导出**成 `configs/legacy/<name>.yaml`（逐字段冻结，含
+`context` 段的 4M 课程），代码里只剩一个只读别名：
+
+```python
+SIMPLCORE_PRESETS["tuan-1b"]      # → load_config("configs/legacy/tuan-1b.yaml")
+get_preset("tuan-1b")             # 同上（兼容入口，会提示"新代码用 load_config"）
+```
+
+```bash
+python -m simplcore.core.train --preset tuan-2b --data-dir data/processed/zh
+# 等价于 --config configs/legacy/tuan-2b.yaml
+```
+
+为什么保留而不是删干净：仓库里有 42 处 `get_preset(...)` / `--preset`（campaign、
+deploy_budget、acceptance 脚本、`scripts/verify_pipeline.py` 的全流程自检）。
+删掉表而不同时提供别名，等于让"自检 13/13"这条验收链直接断掉——那不是简化，
+是把可复现性换成洁癖。别名方案两头都成立：**调用点不改，数字在文件里**。
+
+`_CTX_2B_4M` / `_CTX_LONGCTX_4M` 这两个模块级常量同理：用 PEP 562 的
+`__getattr__` 从 legacy YAML 的 `context` 段延迟解析，不再复制字面 dict。
+
 ## 4. 纪律
 
 - **配置是数据，不是论文档位**。想让模型更大就改 YAML，不要往代码里加分支；

@@ -118,7 +118,7 @@ out['scale_ladder']=[
   'claims_allowed':'检索精度比较（归因干净）','why':'迁移模型能力来自 teacher，不能证架构'},
  {'stage':'S2 迁移兼容 demo','scale':'Qwen3-1.7B → SimplCore',
   'purpose':'接口兼容 + 数值等价 + delta_sidecar 防假迁移','claims_allowed':'兼容性/可训练性，不作精度证据'},
- {'stage':'S3','scale':'1B×24h 对照 Mamba2 / 单张 4090D','purpose':'不占申请额度','claims_allowed':'同预算对照'},
+ {'stage':'S3','scale':'1B×24h 对照 Mamba2 / 单张 目标加速设备','purpose':'不占申请额度','claims_allowed':'同预算对照'},
  {'stage':'S4 主预算','scale':'7B from-scratch / 141.4B tok / 8×H800 ≈38 天',
   'purpose':'规模泛化 + 长序列 + 多卡扩展效率','claims_allowed':'需多 seed 配对 CI'}]
 

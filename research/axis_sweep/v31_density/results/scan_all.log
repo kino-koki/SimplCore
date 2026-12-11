@@ -1,0 +1,12 @@
+  content   m=16  EM=0.055 q_bpc=5.749 f_bpc=4.639 ALL=4.674 泛EM=0.059 泄EM=0.019 141.5s
+  content   m=1   EM=0.925 q_bpc=4.881 f_bpc=4.190 ALL=4.191 泛EM=0.900 泄EM=0.000 143.7s
+  content   m=64  EM=0.021 q_bpc=5.999 f_bpc=5.137 ALL=5.245 泛EM=0.021 泄EM=0.014 144.1s
+  content   m=8   EM=0.091 q_bpc=5.893 f_bpc=4.446 ALL=4.468 泛EM=0.097 泄EM=0.013 147.0s
+  content   m=4   EM=0.075 q_bpc=6.262 f_bpc=4.344 ALL=4.359 泛EM=0.094 泄EM=0.006 148.2s
+  content   m=32  EM=0.023 q_bpc=6.045 f_bpc=4.955 ALL=5.023 泛EM=0.020 泄EM=0.019 149.0s
+  ring      m=4   EM=0.000 q_bpc=6.696 f_bpc=4.124 ALL=4.144 泛EM=0.006 泄EM=0.025 315.2s
+  ring      m=32  EM=0.014 q_bpc=6.020 f_bpc=4.848 ALL=4.921 泛EM=0.019 泄EM=0.019 315.6s
+  ring      m=8   EM=0.013 q_bpc=6.460 f_bpc=4.196 ALL=4.232 泛EM=0.009 泄EM=0.003 317.8s
+  ring      m=1   EM=0.025 q_bpc=7.142 f_bpc=3.934 ALL=3.940 泛EM=0.050 泄EM=0.000 317.9s
+  ring      m=16  EM=0.017 q_bpc=6.047 f_bpc=4.392 ALL=4.443 泛EM=0.017 泄EM=0.023 317.7s
+  ring      m=64  EM=0.017 q_bpc=6.004 f_bpc=4.934 ALL=5.068 泛EM=0.014 泄EM=0.016 317.7s

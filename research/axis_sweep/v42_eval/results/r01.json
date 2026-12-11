@@ -1,0 +1,19 @@
+{
+ "kind": "ring",
+ "steps": 800,
+ "tag": "r01",
+ "per_seed": [
+  {
+   "seed": 7000,
+   "pure_bpc_reps10": 3.6804810358969484,
+   "pure_bpc_full": 3.758456733249951,
+   "wall": 193.6
+  },
+  {
+   "seed": 7101,
+   "pure_bpc_reps10": 3.668883083508797,
+   "pure_bpc_full": 3.75213910744086,
+   "wall": 192.0
+  }
+ ]
+}

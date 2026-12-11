@@ -1,0 +1,4 @@
+=== ablate final_content | 2 seeds ===
+  final_content seed=7000: EM主=0.600 bpc混=3.7508 纯全=3.6703 148.6s
+  final_content seed=7101: EM主=0.625 bpc混=3.7305 纯全=3.6497 71.7s
+→ fx_c_a.json 已落盘

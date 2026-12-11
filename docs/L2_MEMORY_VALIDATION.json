@@ -1,0 +1,384 @@
+{
+  "items": [
+    {
+      "group": "I0",
+      "name": "空冷存时通道开/关输出逐位一致",
+      "ok": true,
+      "value": "digest 相同",
+      "note": ""
+    },
+    {
+      "group": "I0",
+      "name": "空冷存注入 == EMPTY_INJECTION",
+      "ok": true,
+      "value": "EMPTY",
+      "note": ""
+    },
+    {
+      "group": "I0",
+      "name": "backbone digest 与通道开关无关",
+      "ok": true,
+      "value": "相同",
+      "note": ""
+    },
+    {
+      "group": "I0",
+      "name": "弃答时注入仍为 EMPTY",
+      "ok": true,
+      "value": "EMPTY",
+      "note": ""
+    },
+    {
+      "group": "I0",
+      "name": "命中时注入非 EMPTY 且 backbone 不变",
+      "ok": true,
+      "value": "injection 已变 / backbone 不变",
+      "note": ""
+    },
+    {
+      "group": "I0",
+      "name": "通道关闭时即使有库也不注入",
+      "ok": true,
+      "value": "EMPTY",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "tau 网格人工预注册 (0.5..0.9)",
+      "ok": true,
+      "value": "[0.5, 0.6, 0.7, 0.8, 0.9]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "标定出满足双约束的 tau 并冻结",
+      "ok": true,
+      "value": "tau=0.8",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "误触发率 ≤ 1%",
+      "ok": true,
+      "value": "0.0000%",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "应弃答而答出率 ≤ 0.5%",
+      "ok": true,
+      "value": "0.0000%",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "标定后命中率",
+      "ok": true,
+      "value": "100.0000%",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "网格标定非平凡：低 tau 误触发显著高于高 tau",
+      "ok": true,
+      "value": "τ0.5=100.00% vs τ0.8=0.00%",
+      "note": "防止『所有阈值都合格』的假胜"
+    },
+    {
+      "group": "A",
+      "name": "3× 基线漂移触发告警",
+      "ok": true,
+      "value": "action=revert_to_frozen_tau",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "漂移自动回退冻结 tau",
+      "ok": true,
+      "value": "tau=0.8",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "闸门冻结后弃答仍逐位零贡献",
+      "ok": true,
+      "value": "EMPTY",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "全因子 3×2 六格全部跑通",
+      "ok": true,
+      "value": "6 格",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "最优格命中率 ≥ 全存LRU 的 95%",
+      "ok": true,
+      "value": "old=1.000 new=1.000 vs base old=1.000",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "写入体积 ≤ 全存 10%",
+      "ok": true,
+      "value": "400/5000 = 8.00%",
+      "note": "最优格 success_only/lru"
+    },
+    {
+      "group": "B",
+      "name": "旧探针召回下降 ≤ 2 个百分点",
+      "ok": true,
+      "value": "1.0000 vs 1.0000",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "换探针分布后最优策略仍在前二（未过拟合）",
+      "ok": true,
+      "value": "dist2 前二 [('success_only', 'lru'), ('success_only', 'importance')]",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "G2 未外部确证条目 importance 恒为 0",
+      "ok": true,
+      "value": "importance=0",
+      "note": "禁止自评分当重要性"
+    },
+    {
+      "group": "D",
+      "name": "50 个已知故障全部生成模板化教训",
+      "ok": true,
+      "value": "50/50",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "同故障复现率下降 ≥ 50%",
+      "ok": true,
+      "value": "100.00% → 0.00%",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "50 个模板外新故障不劣于对照",
+      "ok": true,
+      "value": "led=0 ctrl=0",
+      "note": "禁用现场自评生成"
+    },
+    {
+      "group": "D",
+      "name": "注入教训后误触发率仍 ≤ 1%（弃答审计门禁）",
+      "ok": true,
+      "value": "0.0000%",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "教训均为外部确证（verified=True）",
+      "ok": true,
+      "value": "G2 合规",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "G3 每次写入均产出机器可读 diff",
+      "ok": true,
+      "value": "250 条写入日志",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "候选集由人预注册且含 default",
+      "ok": true,
+      "value": "5 个候选",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "选择指标为后续 3 轮命中率（CMP 类比）",
+      "ok": true,
+      "value": "20 seeds × 3 轮",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "选中版本在 3 个未见分布不劣于默认",
+      "ok": true,
+      "value": "chosen=default",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "回滚后指纹与变更前逐位一致",
+      "ok": true,
+      "value": "原子回滚（G4 前置）",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "选优全程可审计（audit_log 有记录）",
+      "ok": true,
+      "value": "applied=False",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "G4 首轮退化只告警不回滚",
+      "ok": true,
+      "value": "strikes=1",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "G4 连续两轮 held-out 退化自动回滚",
+      "ok": true,
+      "value": "alarm=True rollback=True",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "存在赢家时选优确实应用（非平凡路径）",
+      "ok": true,
+      "value": "chosen=c_roomy applied=True",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "应用后产出机器可读 diff 且可回滚",
+      "ok": true,
+      "value": "G3 合规",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "模块 import 行零 torch / 零注意力",
+      "ok": true,
+      "value": "6 条 import，命中 []",
+      "note": "docstring 里的说明文字不算导入"
+    },
+    {
+      "group": "G",
+      "name": "G5 源码禁止 eval/exec/自改写更新律",
+      "ok": true,
+      "value": "结构上不具备改进器自改能力",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "G1 select_candidate 拒绝空候选集（禁止运行时造候选）",
+      "ok": true,
+      "value": "硬校验",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "G2 重要性函数只读外部确证位",
+      "ok": true,
+      "value": "无自评分入参",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "G5 模块不宣称已实现自进化/RSI",
+      "ok": true,
+      "value": "只用中性表述",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "未触碰注意力相关文件（用户自行处理）",
+      "ok": true,
+      "value": "仅新增独立模块",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：三次写入各报 added=[单条]、removed=[]",
+      "ok": true,
+      "value": "[(['a'], []), (['b'], []), (['c'], [])]",
+      "note": "修复前把新增误报成删除（反查未入档指纹得空集）"
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：覆盖写报 changed=['b']",
+      "ok": true,
+      "value": "([], [], ['b'])",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "diff 语义：回滚报 removed=['d']",
+      "ok": true,
+      "value": "['d']",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "回滚后指纹回到变更前（真比较，非自比较）",
+      "ok": true,
+      "value": "fp=31a588873f08…",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "同分候选按 key 字典序确定性选择",
+      "ok": true,
+      "value": "matched_key=aaa",
+      "note": "修复前取 hits[0]，随插入序漂移"
+    },
+    {
+      "group": "R45",
+      "name": "高度相似值 token 的模糊门控确实 ABSTAIN",
+      "ok": true,
+      "value": "Jaccard≈0.667，tau=0.6；门控与取值是两件事",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "fetch 精确 key 不受多义弃答影响",
+      "ok": true,
+      "value": "V0/V1",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "fetch 拒绝未外部确证条目（G2）",
+      "ok": true,
+      "value": "ABSTAIN",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 一次灌 500 条且全部可取",
+      "ok": true,
+      "value": "500 条",
+      "note": ""
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 产出一条覆盖全部新增的机器可读 diff",
+      "ok": true,
+      "value": "added=500",
+      "note": "G3 不降可审计性"
+    },
+    {
+      "group": "R45",
+      "name": "bulk_load 只产生一条审计记录（非 O(n²) 逐条）",
+      "ok": true,
+      "value": "1 条",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:08",
+  "summary": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "系统层旁路确定性语义；LM 主干 logits 逐位一致 / 真实任务收益 / 设备行为不在范围",
+    "verdict": "L2 记忆基础设施，不是 RSI，不是自发自进化"
+  }
+}

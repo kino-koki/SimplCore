@@ -1,0 +1,42 @@
+{
+  "mode": "run",
+  "timestamp": "2026-12-09T21:49:46",
+  "weights": "/nonexistent",
+  "device": "cuda:0",
+  "environment": {
+    "python": "3.12.12",
+    "modules": {
+      "torch": false,
+      "transformers": false,
+      "safetensors": false,
+      "huggingface_hub": false
+    },
+    "disk_free_bytes": 458338304,
+    "disk_free_gib": 0.427,
+    "disk_sources_bytes": {
+      "df:L0": 1125899906842624,
+      "df:L1": 1125899906842624,
+      "df:L2": 458338304,
+      "df:L3": 2305699840,
+      "df:L4": 10069528576,
+      "shutil:root": 1125899906842624,
+      "statvfs:root": 1125899906842624
+    },
+    "disk_sources_disagree": true,
+    "disk_source_used": "min(df 祖先链 + shutil + statvfs) 最保守值",
+    "weight_total_bytes": 2161265664,
+    "weight_total_gib": 2.013,
+    "disk_can_hold_weights": false,
+    "weight_tensor_count": 219,
+    "self_attn_tensor_count": 96,
+    "g3_status": "protocol_delivered / logits_unverified"
+  },
+  "status": "BLOCKED",
+  "reasons": [
+    "缺少依赖模块：torch, transformers, safetensors, huggingface_hub",
+    "权重路径不存在：/nonexistent",
+    "磁盘可用 0.427 GiB < 权重 2.013 GiB"
+  ],
+  "verifies_model": false,
+  "g3_status": "protocol_delivered / logits_unverified"
+}

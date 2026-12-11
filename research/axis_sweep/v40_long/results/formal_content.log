@@ -1,0 +1,8 @@
+=== v40_twostage | 6 seeds × 800 步 ===
+  seed 7000: EM主=0.900 EM泛=0.108 EM泄=0.033 nll=0.7146 bpc混=3.827 bpc纯=3.688 64.5s
+  seed 7101: EM主=0.908 EM泛=0.092 EM泄=0.033 nll=0.7668 bpc混=3.828 bpc纯=3.671 66.4s
+  seed 7202: EM主=0.892 EM泛=0.100 EM泄=0.033 nll=0.7647 bpc混=3.827 bpc纯=3.739 65.3s
+  seed 7303: EM主=0.933 EM泛=0.117 EM泄=0.033 nll=0.6502 bpc混=3.845 bpc纯=3.898 64.7s
+  seed 7404: EM主=0.925 EM泛=0.125 EM泄=0.033 nll=0.8018 bpc混=3.835 bpc纯=3.775 65.4s
+  seed 7505: EM主=0.917 EM泛=0.125 EM泄=0.033 nll=0.6490 bpc混=3.810 bpc纯=3.703 65.7s
+→ formal_content.json 已落盘

@@ -1,0 +1,19 @@
+{
+ "kind": "content",
+ "steps": 800,
+ "tag": "c01",
+ "per_seed": [
+  {
+   "seed": 7000,
+   "pure_bpc_reps10": 3.678383785952286,
+   "pure_bpc_full": 3.7498598573196356,
+   "wall": 81.7
+  },
+  {
+   "seed": 7101,
+   "pure_bpc_reps10": 3.6616442673889162,
+   "pure_bpc_full": 3.748663564394101,
+   "wall": 81.0
+  }
+ ]
+}

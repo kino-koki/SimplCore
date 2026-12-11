@@ -1,0 +1,1209 @@
+# 真正的自研路径：从借壳收回到架构内生
+
+> **开门见山：严格 RSI 本轮没有达到，也不会用任何通过数冒充。**
+> 主链仍是 112/112，**本轮新增主链通过数 = 0** —— 这是刻意的。用户说
+> 「达到 RSI 再说」，在没达到之前，再漂亮的分数都只是中间态噪声。
+> 本文件不报功，只回答两件事：**前面哪里不是自研**，以及**这条路真实
+> 长什么样、走到哪一步会撞上定义性障碍**。
+
+---
+
+## 0 先认账：R46–R48 有一半证据是借壳的
+
+用户点名「真正的自研路径」，这个质疑成立。回看前几轮，证据链里混进了
+**别人仓库的自研成果**：
+
+| 借来的东西 | 出处 | 为什么不算自研 |
+|---|---|---|
+| 219/219 全量 COPY 权重字节一致 | `MiniCPM5-1B-TS2SC` | 是**别人模型**的权重文件，不是本仓架构跑出来的 |
+| `y = T(x) + 1[master]·Σ s_f Δ_f` 开关法则 | 上游 `SWITCH_LAW.md` | 是**别人写的结构律**，本仓只做了引用与核对 |
+| 「SMM 不是自发自进化 / 不是模型自己学会了记忆」 | 上游 `V10_3_SCOPED_DELIVERY.md` | 是**别人交付文档里的一手否定**，拿来当本仓判定的旁证 |
+| 96 `self_attn` / 2.013 GiB / 0 外挂张量 | 上游 `model.safetensors.index.json` | 是**别人 attention teacher** 的元数据 |
+| L3 policy 空间里的 `future_by_dist` 分数 | R46 验收脚本手写 | 是**人手填的合成探针分数**，不是系统内生量 |
+
+这些材料用来做「边界审计」「防范畴夸大」是合格的；但把它们排成一列，
+看起来像「自研路径的证据链」，就是借壳。**本轮起把它们从自研证据链里
+剔除**：`docs/SELF_RESEARCH_VALIDATION.json` 的 A 组对新增模块做了
+「零上游引用」的源码级断言，不是口头声明。
+
+---
+
+## 1 三分口径（此后不再混用）
+
+| | 借壳 | **自研** | 严格 RSI |
+|---|---|---|---|
+| 证据来源 | 别人权重 / 文档 / 元数据 | **本仓架构自身跑出、可独立重算** | 自身改进机制被自身经验改变 |
+| 可复现 | 依赖上游仓库 | **不读任何上游文件** | 需开放世界 + 独立验证器 |
+| 改进对象 | 无（只做对照） | 冻结空间内的选择规则 | **改进器本身 / 权重 / 代码** |
+| 收益 | 无 | **本轮实测：无外部收益** | 改进速度持续上升 |
+| 本仓状态 | 已做，已剔除 | **M0/M1 已落地** | **NOT_ACHIEVED** |
+
+一句话：**自研 ≠ 达到 RSI**。把这两件事分开，是这轮最想说清的。
+
+---
+
+## 2 自研的六条硬判据（写进代码，不是口号）
+
+`simplcore/core/memory/endogenous_probe.py` 逐条对应：
+
+1. **零上游依赖**：源码不出现上游仓库名 / 权重 / `self_attn` / `safetensors`；
+   零 `torch` / `numpy` / `transformers`，纯标准库。
+2. **内生状态方程**：本仓自研 SGC 的确定性 O(1) 递推
+   `S_t = ρ·S_{t-1} + Σ_k c[k]·x[t-k]`，在 `GF(2**61-1)` 整数域上实现。
+   不用 float / BLAS，逐位确定性由代数保证，跨平台可复现，与序列长无关。
+3. **重要性只来自独立重算**：四类量（递推↔直接卷积交叉验证、状态确定性、
+   零贡献、严格因果）全部由主干自己跑出。`endogenous_evidence()` 签名里
+   **没有** `scores` / `confidence` / `weight` / `reward`；运行时注入
+   `confidence=0.99` 直接 `TypeError`（治理 G2）。
+4. **三套实现交叉逐位**：模块递推、模块直接卷积、验收脚本第三实现，
+   循环结构互不相同，16/16 组合逐位一致 —— 不是同一段代码自我比对。
+5. **改进依据不被历史存证污染**：`meta_update()` 的 table 全部现算，
+   篡改 `history[0].evidence["verified_hits"]` 为 ±999999 后选择不变。
+6. **可回滚**：指纹真比较、熔断、原子回滚；`CONFIG_SPACE` 冻结，
+   运行时构造新配置被拒（治理 G1）。
+
+验收 `scripts/validate_endogenous_path.py` **32/32，明确不接入主链**。
+全绿的含义是「证据第一次不借壳、判定器有区分力」，**不是 RSI 有进展**。
+
+---
+
+## 3 本轮实测：换配置 ≠ 变强（最重要的一条）
+
+内生闭环确实发生过一次真实替换（`K0_default → K3_wide`，依据是可独立
+重算的响应指纹，不是配置名字典序），稳定后 `no_change=True`。但是：
+
+```
+verified_hits = [12, 12, 12, 12, 12, 12]
+deltas        = [0, 0, 0, 0, 0]
+```
+
+**替换前后外部可验证断言命中数完全相同。** 报告把它登记为
+「**无收益替换**」，不包装成改进。这正是离 RSI 的真实距离：能换，但没
+变强；能持久，但没有加速；证据是自己的，但改进机制仍是固定人写规则。
+
+首版还踩到两个自己抓过的同型毛病，已修：
+- `K0` / `K1` 在前两拍代数上恰好相等（`3x₀+x₁`），只取 `s[:2]` 做指纹会碰撞 → 改全序列状态，四配置指纹两两不同；
+- 按配置名字典序 `min()` 永远落在默认值 → 改按**主干自己跑出的响应指纹**选，才是数据驱动。
+
+验收脚本自己还留过一处 `g.cfg.name == g.cfg.name` 恒真断言，也已修成
+「不误回退 + 零 fuse 事件」的真判据。
+
+---
+
+## 4 M0–M4：自研路径的里程碑（可证伪，不许跳级宣称）
+
+| 段 | 内容 | 可证伪验收 | 状态 |
+|---|---|---|---|
+| **M0** | 内生可验证量：因果 / 确定性 / 零贡献 / 独立重放 | 三套实现逐位一致 + 四类负例 | **已落地** |
+| **M1** | 内生闭环：用内生断言计数替换选择、跨轮持久 | 真实替换 + `no_change` + 熔断 + 回滚 + **无收益登记** | **已落地** |
+| **M2** | **独立验证器与改进器分离**（验证者 ≠ 被验证者），防奖励作弊 | 验证器被注入污染时改进必须被拒 | 未做 |
+| **M3** | 自研主干自己的 **logits 逐位 oracle**（不用上游 1B） | `tobytes()` 逐位 + `torch.equal` + Δ≠0 时两臂不同 | 未做（沙盒无 torch / 无 2 GiB 磁盘） |
+| **M4** | 改进器本身由数据驱动修改（L3 完整） | 需元改进器不再是固定规则 | **需翻案，默认不启用** |
+
+**走完 M0–M3 仍不是 RSI。** M2/M3 是工程债，做完只让论文可投稿；
+M4 才碰到范畴边界，而它要求放弃本仓最大的工程优势（见 §6）。
+
+---
+
+## 5 RSI 的六项前置条件：把「不可达」拆成可核对清单
+
+前文写「结构性不可达」容易被读成一句挡箭牌。这里拆开，逐项标
+**工程可补**还是**定义性不成立**：
+
+| # | 前置条件 | 现状 | 性质 |
+|---|---|---|---|
+| P1 | 持久改变影响**后续改进机制** | R47 有第一层；本轮 M1 换的是配置，元改进器仍固定 | 工程部分可补 |
+| P2 | **独立验证器**（不能自评分，G2） | M0 的断言是独立重算，但未与改进器分离成独立实体 | **工程可补（M2）** |
+| P3 | **改进者强于被改进者**（STOP takeoff 条件） | 元改进器是固定人写规则，弱于主干 | **定义性不成立** |
+| P4 | **改进速度二阶差分 > 0**（递归加速） | R47 与本轮实测 Δ 全 0、空间有限即饱和 | **无观测；一般判定不可判定（Rice / 停机）** |
+| P5 | **开放世界反馈 / 外部可验证量** | 只有固定整数域合成探针，无真实任务分布 | **定义性不成立**（本仓目标函数里没有） |
+| P6 | 自改代码或权重 + 形式证明 | 禁 `eval`/`exec`/`setattr`、无梯度回路、无证明器 | **定义性不成立**（治理 S1/S2） |
+
+**结论**：P1/P2 可补，P3–P6 在本架构下不成立。补完能补的两项，
+仍凑不出严格 RSI 的定义要件。所以「不可达」不是「还没做」，是
+**前提清单里有四行填不上**。这比一句「不可达」更可核对，也更难糊弄。
+
+§9.3 终版判定表、S1–S9 停止条件**一字未改、不翻案**。
+
+---
+
+## 6 如果真要翻案走 L4：最小自研实验协议与代价
+
+不替用户做这个决定，但把代价摆清。真正走向 M4 需要**同时**新增：
+
+1. 一套**可微自研主干**（当前 `GF(P)` 整数递推没有梯度）；
+2. 一个**外环**（SFT/RL 或可微元改进器），让「改进器」本身成为可训练对象；
+3. 一个与改进器物理隔离的**独立验证器** + 开放世界基准反馈；
+4. 一套**改动可证净有益**的证明/验收机制（DGM 原文自陈这在实践中不可能）。
+
+**代价（不可逆）**：
+- 逐位一致性基线失效 —— 主干自身会波动，I0 不再可证；
+- 探针集 / 弃答审计集可能被写入路径污染（HarnessDev 的系统级版本）；
+- 原子回滚不再可能，等于把沙箱拆了；
+- §9.3 四项「结构性不可达」必须同时作废，S1/S2/S6 要改写。
+
+也就是说：**走 L4 不是「再加一个模块」，是换一套目标函数**。本仓的价值
+恰恰是「无注意力、O(1) 状态、零贡献可证、可逐位回滚」。默认不启用，
+需用户显式授权并接受上述代价后另开分支，不在 main 上做。
+
+---
+
+## 7 下一件真正该做的事（不是再加模块）
+
+按 §9.5，剩下的实证债里**自研优先级最高**的两条：
+
+1. **M3**：用 SimplCore 自己的 PyTorch 主干跑 logits 逐位 oracle，
+   **不借上游 1B**（沙盒 `BLOCKED`，须目标机；协议见
+   `docs/G3_LOGITS_ORACLE_PROTOCOL.md`，但要把对照臂换成本仓主干）；
+2. **M2**：把独立验证器做成与改进器物理隔离的实体，注入污染时改进必须被拒。
+
+以及 G1 的 ≥10M token 等算力 5-seed 配对 CI、G2 的 MQAR/RULER 紧性、
+G5–G7 的设备二进制与第三方复现。**这些做完仍不是 RSI**，只是让
+「自研」这个词有真实任务收益，而不是只有代数自洽。
+
+---
+
+## 8 本轮状态与对外表述
+
+```
+rsi_status              = NOT_ACHIEVED
+self_research_stage     = M0 内生量 + M1 内生闭环（可证伪演示）
+borrowed_evidence       = 已从自研证据链剔除
+main_chain_delta        = 0        # 不刷通过数
+main_chain_total        = 112/112  # 未改动
+acceleration_observed   = False
+key_finding             = 换配置 ≠ 变强（无收益替换）
+```
+
+**§9.6 对外表述，一个字不改**：
+
+> SimplCore 提供可证伪、可回放、可回滚的 L2 经验持久化与门控自适应，
+> 并在受控实验态下验证了改进器策略被数据替换、可跨进程持久继承的
+> L3 雏形。当前不声称递归自改进；L4/L5 在本架构与治理约束下
+> 结构性不可达，已登记停止条件与独立审计。
+
+本轮新增的只有一句补充：**证据链已收回自研，不再借上游权重与文档；
+但收回证据不等于达到 RSI。**
+
+---
+
+## 9 交付清单
+
+| 文件 | 说明 |
+|---|---|
+| `docs/SELF_RESEARCH_PATH.md` | 本纲领 |
+| `simplcore/core/memory/endogenous_probe.py` | 自研内生量 + 内生闭环（零上游依赖） |
+| `scripts/validate_endogenous_path.py` | 32/32 验收，**不接入主链** |
+| `docs/SELF_RESEARCH_VALIDATION.json` | 机器可读结论（含 `rsi_status: NOT_ACHIEVED`） |
+
+
+---
+
+## 10 R50：M2 达成（RSI-like 有界二阶），§0–§9 原文保留
+
+用户给出「或者与 RSI 定义类似的自进化能力」后，§4 的 M2 从「未做」
+变为**已做**，且没有借壳、没有翻案严格 RSI 的判定。
+
+**达成内容**（`simplcore/core/memory/rsi_like_improver.py` +
+`scripts/validate_rsi_like.py` 57/57，主链 V16）：
+
+| §4 里程碑 | 新状态 |
+|---|---|
+| M0 内生量 | 已落地（R49） |
+| M1 内生闭环 | 已落地（R49，无收益替换） |
+| **M2 改进机制本身被经验改变 + 二阶传导** | **已落地（R50）** |
+| M3 本仓主干 logits 逐位 oracle | 未做（沙盒 BLOCKED，须目标机） |
+| M4 改进器本身由数据驱动修改 | **弱义已达成**（元规则在冻结空间内被替换）；强义（递归）仍需 §6 翻案 |
+
+与 §5 前置条件的对照：
+
+| # | R49 状态 | R50 状态 |
+|---|---|---|
+| P1 持久改变影响后续改进机制 | 第一层 | **有界二阶已实测**（`second_order_transmitted=True`） |
+| P2 独立验证器 | 未做 | **部分达成**：验收脚本独立重放元规则语义、篡改存证不影响选择；但与改进器的物理隔离实体仍待做 |
+| P3 改进者强于被改进者 | 不成立 | **仍不成立**（选元规则的规则固定且弱） |
+| P4 递归加速 | 无观测 | **仍无观测**（`d2=[1,0]` 是回落反弹，非加速） |
+| P5 开放世界反馈 | 不成立 | **仍不成立** |
+| P6 自改代码/权重 + 证明器 | 不成立 | **仍不成立** |
+
+**结论**：可补的两项里 P1 补齐、P2 部分补齐；四项定义性不成立的
+一项未动。所以「严格 RSI 未达到」不翻案，但**用户给的「或者」分支
+达成了**。这是这轮最该说清的一句话。
+
+**§9.3 中「L3 完整（元改进器本身被改进）」一行的理由已收窄**
+（元改进器现在暴露给数据了），收窄登记见
+`docs/RSI_STOP_CONDITIONS.md` §12.2 —— 原文不删，不假装没发生。
+
+下一件真正该做的仍是 M3（**本仓自己**主干的 logits 逐位 oracle，
+不借上游 1B）与 P2 的完整物理隔离，以及 G1–G7 实证债。
+做完仍不是严格 RSI。
+
+
+---
+
+## 11 R51：P2 完整达成（§0–§10 原文保留）
+
+用户「继续」→ 按 §10 自己登记的缺口做 **P2 独立验证器物理隔离**。
+契约先于代码（`docs/INDEPENDENT_VERIFIER_CONTRACT.md` V1–V6），
+`simplcore/core/memory/independent_verifier.py` + 子进程入口
+`scripts/verifier_entry.py`，验收 47/47（主链 V17 → 125/125）。
+
+### 11.1 §5 前置条件表更新
+
+| # | R50 状态 | **R51 状态** |
+|---|---|---|
+| P1 持久改变影响后续改进机制 | 有界二阶已实测 | 不变 |
+| **P2 独立验证器** | **部分达成**（同进程另一脚本） | **已达成**：独立 OS 子进程、`improver_loaded=false`、第四套状态实现、14/14 污染负例被拒、REJECT 真撤销 |
+| P3 改进者强于被改进者 | 不成立 | **仍不成立** |
+| P4 递归加速 | 无观测 | **仍无观测** |
+| P5 开放世界反馈 | 不成立 | **仍不成立** |
+| P6 自改代码/权重 + 证明器 | 不成立 | **仍不成立** |
+
+**结论修正但不翻案**：可补的两项（P1、P2）现已**全部补齐**；
+四项定义性不成立的一项未动。所以「严格 RSI 未达到」依然成立 ——
+补齐可工程化的前提，凑不出定义要件。这比「还差得远」更精确，
+也比「快到了」诚实。
+
+### 11.2 §4 里程碑表更新
+
+| 段 | R50 | **R51** |
+|---|---|---|
+| M0 内生量 | 已落地 | 不变 |
+| M1 内生闭环 | 已落地（无收益替换） | 不变 |
+| **M2 改进机制本身被经验改变 + 验证者隔离** | 部分达成 | **已达成** |
+| M3 本仓主干 logits 逐位 oracle | 未做 | **仍未做**（沙盒 BLOCKED，须目标机） |
+| M4 改进器本身由数据驱动修改 | 弱义已达成 | 不变（强义递归仍需 §6 翻案） |
+
+### 11.3 真回归修复登记
+
+重跑主链暴露 R50 遗留的 V14 跨行否定语境误判（37/38）：S11/S12 的
+禁止式条目换行后，逐行扫描把「禁止清单」误判成肯定式宣称。
+改为前后各一行窗口 + 合成正/负例，V14 恢复 38/38。
+详见 `docs/RSI_STOP_CONDITIONS.md` §13.2 —— **不藏上一轮的漏网**。
+
+### 11.4 下一件
+
+仍是 **M3**（本仓自己主干的 logits 逐位 oracle，不借上游 1B）
+与 G1–G7 实证债。做完仍不是严格 RSI。
+R49 的 `SELF_RESEARCH_VALIDATION.json`（`NOT_ACHIEVED`）、
+R50 的 `RSI_LIKE_VALIDATION.json`（分层新状态）均保留不改，
+R51 的 `INDEPENDENT_VERIFIER_VALIDATION.json` 是第三份分层状态，
+三者不矛盾。
+
+
+---
+
+## 12 R52：M3 沙盒可做部分已真跑（§0–§11 原文保留）
+
+用户「继续」→ 按 §7 自己登记的第一件实证债 **M3** 推进。
+契约先于代码（`docs/SELF_BACKBONE_ORACLE_CONTRACT.md`），
+`simplcore/core/memory/self_backbone_oracle.py` +
+`scripts/oracle_verifier_entry.py`，验收 60/60（主链 V18 → 132/132）。
+
+### 12.1 ★ 口径修正：M3 不必等目标机
+
+§7 原文写「M3：用 SimplCore 自己的 PyTorch 主干跑 logits 逐位 oracle
+（沙盒 BLOCKED，须目标机）」。那个判断沿用了 G3 的框架前提：
+**上游 1B attention teacher 权重 + torch + safetensors + 2.013 GiB**。
+换成「本仓自己的主干」后：本仓 `numpy_lm.SimplCoreV7` 是纯 NumPy fp64、
+无 `N×N` attention、无 KV cache，沙盒 `numpy`/`scipy` 可用 ——
+**沙盒可做部分可以真跑**。§7 原文不删，此处登记收窄。
+
+### 12.2 §4 里程碑 / §5 前置条件更新
+
+| 段 | R51 | **R52** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| **M3 沙盒可做部分** | 未做 | **已真跑**（E3a ✔ / E3b ✘ / E3c ✔） |
+| **M3 1B / 目标机 / 设备二进制** | BLOCKED | **仍 BLOCKED（新增 G8）** |
+| M4 强义递归 | 未做 | 不变 |
+
+P1–P6 表**不变**：P1/P2 已补齐，P3 改进者不强于被改进者、
+P4 递归加速无观测、P5 无开放世界反馈、P6 无梯度/无证明器/禁代码自改
+**四项定义性不成立一项未动**。logits 数值规格证据不改变改进者与
+主干的力量关系。
+
+### 12.3 ★ 真负面结果（不许只报绿的）
+
+| 子项 | 实测 |
+|---|---|
+| E3a 确定性逐位 | **True**（fp64 `(2,8,32)`，`tobytes()`） |
+| **E3b 稠密 Toeplitz ↔ O(1) streaming 逐位** | **False**：34 ULP / 150/256 不等元素 / `8.88e-16` |
+| E3c gate 关闭零贡献逐位 | **True**（独立第二实现 vs 主路径逐位一致，Δmax=1.0134） |
+| `all_bitwise` 三项真值合取 | **False** |
+
+本仓 `check_stream_equivalence()` 用 `max_rel_err < 1e-9` 容差判
+`passed=True`（2.44e-16），**不是逐位**。`backend_contract.py` 要求的
+「FFT↔IIR 双形式逐位一致性」在 fp64 参考路径上**未达标**。
+口径：契约针对 bf16/fp32 设备后端，NumPy fp64 只是规格参考，
+不能据此断言设备后端不达标；但「逐位」本身不成立 → **G8 实证债**，
+须目标机设备二进制复跑。不把容差通过包装成逐位通过（S9/S17）。
+
+### 12.4 三条「自进化」线互不冒充（声明口径对齐）
+
+`paper/reports/claim_registry.md` 开篇：「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」。本轮读原文核对，登记三条独立线：
+
+| | SE1–SE5 / CT7(c) | R50–R51 RSI-like | **R52 M3** |
+|---|---|---|---|
+| 对象 | SGC 码本正交登记 | 元规则 / policy 选择 | 主干 logits 数值规格 |
+| 结论 | 有限过程上检索准确率恒等于登记比例 | 改进机制成为可写状态 | 确定性/零贡献逐位；双形式不逐位 |
+| 证据 | 代数恒等式 + 27/27 守恒 | 独立重放 + 子进程验证器 | 独立子进程重算 + 5 判定器负例 |
+| 真实任务收益 | 文档自认**未跑** | **未跑** | **未跑** |
+| 严格 RSI | 未声称 | `NOT_ACHIEVED` | `NOT_ACHIEVED` |
+
+既有 `docs/SMM_SGC_SELF_EVOLUTION.md` 自认「训练/实验全部停止」
+「≥10M token 主实验全部未跑」；`创世级架构路线图.md` 自评
+「C2/C3/C4 未通过……现在不是创世级」。
+用户贴的页面 HEAD 是 `00bac40`（Dec 3），这些文件在当前 main 的
+`paper/reports/` 与 `docs/` 下（非根目录），本轮**一行未改**。
+
+### 12.5 分层报告（四份，互不矛盾）
+
+R49 `SELF_RESEARCH_VALIDATION.json`（`NOT_ACHIEVED`，历史）、
+R50 `RSI_LIKE_VALIDATION.json`（RSI-like 达成 / 严格 RSI 未达成）、
+R51 `INDEPENDENT_VERIFIER_VALIDATION.json`（P2 达成）、
+R52 `SELF_BACKBONE_ORACLE_VALIDATION.json`（M3 沙盒 E3 含真负面）
+均保留不改，是**定义分层与债务推进**的结果，不是判定翻案。
+
+### 12.6 下一件
+
+**G8**：目标机在设备二进制上复跑 FFT↔IIR 逐位一致性（bf16/fp32）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（设备二进制与第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
+
+
+---
+
+## 13 R53：G8 拆分，cpu_ref 数值规格层已真跑（§0–§12 原文保留）
+
+用户「继续」→ 按 §12.6 自己登记的下一件 **G8** 推进。
+契约先于代码（`docs/G8_CPU_REF_CONTRACT.md`），
+`simplcore/core/memory/g8_cpu_ref_probe.py` +
+`scripts/g8_verifier_entry.py`，验收 61/61（主链 V19 → 139/139）。
+
+### 13.1 ★ 口径修正：G8 不必整条等目标机
+
+§12.6 原文写「G8：目标机在设备二进制上复跑 FFT↔IIR 逐位一致性
+（bf16/fp32）」。但 `backend_contract.py::backend_acceptance_plan`
+自己把 `cpu_ref` 标 `local_verifiable: True`，base 清单第四项即
+「FFT↔IIR 双形式、分块状态携带、回滚逐位恢复」；
+`cuda`/`hip_dcu` 才标 `local_verifiable: False`。
+所以 R52 把**整条** G8 挂「须目标机」是口径过宽 —— §12.6 原文不删，
+此处登记收窄。
+
+### 13.2 §12.2 里程碑 / 债务表更新
+
+| 段 | R52 | **R53** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| M3 沙盒 E3 | 已真跑 | 不变 |
+| **G8-a cpu_ref 数值规格层** | 未测 | **已真跑 → PARTIAL**（D2/D3 ✔、D1 ✘） |
+| **G8-b cpu_ref 编译层** | — | **BLOCKED**（`csrc/sc_ref_backend.c` 不存在） |
+| **G8-c 设备二进制** | BLOCKED | **仍 BLOCKED**（契约自标 `local_verifiable: False`） |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+**G8 整体不销账**（`g8.status=PARTIAL_CPU_REF_ONLY`，
+`g8_cleared=false`）。P1–P6 表**不变**：P1/P2 已补齐，
+P3–P6 四项定义性不成立一项未动。
+
+### 13.3 三项实测与归因
+
+| # | 实测 |
+|---|---|
+| D1 双形式逐位 | **False**（34 ULP / 150 of 256；容差口径 `passed=True`） |
+| D2 分块状态携带逐位 | **True**（4 切分、0 ULP、含最终状态） |
+| D3 回滚逐位恢复 | **True**（5 回滚点、0 ULP、含最终状态） |
+| 恒真对照 | True，但 `health_gate_informative=false` |
+
+D1 在 **15 组 seed×rho 全为 False**，ULP 范围 **34–17377** ——
+34 不是普适常数。归因：`einsum optimize` 路径本身 S 层 1152 ULP、
+pow 幂 vs 递归加权 1664 ULP；构造「同序规范候选」仍差
+45 ULP / 99 元素，**候选失败**。偏差是多路径浮点组合差异，
+不是换求和顺序能修。设备后端的 arch 归约与 FMA 收缩会再引入一层。
+
+### 13.4 四条线互不冒充（延续 §12.4）
+
+`paper/reports/claim_registry.md` 开篇：「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」。R52 §12.4 登记三条，本轮补第四条：
+
+| | SE1–SE5 / CT7(c) | R50–R51 RSI-like | R52 M3 | **R53 G8-a** |
+|---|---|---|---|---|
+| 对象 | SGC 码本正交登记 | 元规则 / policy | 主干 logits 规格 | 参考层状态一致性 |
+| 结论 | 有限过程检索恒等式 | 改进机制可写 | 确定性/零贡献逐位 | D2/D3 逐位、D1 真负面 |
+| 真实任务收益 | 未跑 | 未跑 | 未跑 | **未跑** |
+| 严格 RSI | 未声称 | NOT_ACHIEVED | NOT_ACHIEVED | **NOT_ACHIEVED** |
+
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 13.5 分层报告（五份，互不矛盾）
+
+R49 `SELF_RESEARCH_VALIDATION.json`、R50 `RSI_LIKE_VALIDATION.json`、
+R51 `INDEPENDENT_VERIFIER_VALIDATION.json`、
+R52 `SELF_BACKBONE_ORACLE_VALIDATION.json` 均保留不改；
+R53 `G8_CPU_REF_VALIDATION.json` 是第五份（`g8.status=PARTIAL_CPU_REF_ONLY`）。
+这是**定义分层与债务推进**，不是判定翻案。
+
+### 13.6 下一件
+
+**G8-b**：补 `csrc/sc_ref_backend.c`，做 `-ffp-contract=off` 编译
+与 5 算子 ctypes 冒烟；**G8-c**：目标机 cuda/hip_dcu 设备二进制
+（nvcc/hipcc、warp/wavefront 归约、9 项 conformance_runner）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
+
+
+---
+
+## 14 R54：G8-b 声明纠偏（§0–§13 原文保留）
+
+用户「继续」→ 按 §13.6 自己登记的下一件 **G8-b** 推进。
+契约先于代码（`docs/G8B_CLAIM_CORRECTION_CONTRACT.md`），
+`scripts/g8b_claim_audit.py` + `scripts/g8b_verifier_entry.py`，
+验收 63/63（主链 V20 → 146/146）。
+**本轮不新增能力、不新增里程碑，只做声明纠偏与既有证据锚定。**
+
+### 14.1 ★ 认账：§13.6 的「下一件」本身是错的
+
+§13.6 原文写「**G8-b**：补 `csrc/sc_ref_backend.c`，做
+`-ffp-contract=off` 编译与 5 算子 ctypes 冒烟」。
+但真实文件是 **`simplcore/csrc/sc_ref_backend.c`**（24656 B，一直在），
+而且这些事**一直在主链里真跑**：
+
+| 既有证据 | 内容 |
+|---|---|
+| `build_backend.sh` cpu 分支 | 每轮真编译（`-ffp-contract=off`） |
+| `build_ref_backend.sh` | 真编译（`-ffp-contract=off -fvisibility=hidden -Wall -Wextra`），导出全部 `sc_*` |
+| `validate_backend.py` V1/V2/V3 | 真编译 / dlopen + ABI v1 + 14 符号 / 5 算子真 ctypes 冒烟 |
+| `scripts/test_ref_backend.py` | **16 项数值自测 + 1 项 ABI 核对 = 17 个 `[PASS]`**，覆盖全 14 ABI 键，含 chunked-carry 字节级一致与冻结位逐位 |
+
+`paper/reports/claim_registry.md` 开篇「失败模式几乎从不是定理不够多，
+而是**声明体系互相打架**」—— 上一轮恰好在这里翻车：
+V19 D 组用错误路径做 `Path.exists()` 得到假阴性并 `ok=True`。
+§13.6 原文不删，此处登记作废。
+
+### 14.2 §13.2 债务表更新
+
+| 段 | R53 | **R54** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| M3 沙盒 E3 | 已真跑 | 不变 |
+| G8-a cpu_ref 数值规格层 | PARTIAL（D1 真负面） | **不变** |
+| **G8-b cpu_ref 编译层** | BLOCKED（错） | **ACHIEVED（既有证据，非新增能力）** |
+| **G8-c 设备二进制** | BLOCKED | **仍 BLOCKED** |
+| **9 项 conformance / `load_backend` 完整链** | 未登记 | **BLOCKED（真：`import torch`）** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared = false`。**G8 整体不销账**（S17 继续有效）。
+P1–P6 表**不变**：P1/P2 已补齐，P3–P6 四项定义性不成立一项未动。
+
+### 14.3 口径边界（不拿编译层绿修 D1）
+
+- 17 项里**仅 2 项是逐位**（C 后端 chunked-carry 字节级一致、
+  冻结位逐位=True），其余 16 项数值是**容差 worst_rel ~1e-7**；
+- C 后端的 chunked-carry 是 `sc_chunked_iir_scan` **内部分块 vs 整段**，
+  与 R53 的 **D1（NumPy 稠密 Toeplitz ↔ `stream_step`）**
+  **不同实体、不同路径** → **不构成 D1 修复**；
+- `-ffp-contract=off` 仅约束 CPU 参考编译，nvcc/hipcc 的 FMA 策略未验。
+
+### 14.4 五条线互不冒充（延续 §13.4）
+
+§13.4 登记四条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性）。
+**R54 不是第五条能力线**，而是前四份的口径纠偏与证据锚定；
+第六份报告 `G8B_CLAIM_CORRECTION_VALIDATION.json` 与
+R49–R53 五份并列，均**不改写既有结论**。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 14.5 下一件（纠偏后）
+
+**G8-c**：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约、9 项 conformance_runner）；
+**9 项 conformance / `load_backend` 完整链**：装 torch 的目标机。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
+
+
+---
+
+## 15 R55：9 项 conformance 判据分层（§0–§14 原文保留）
+
+用户「继续」→ 按 §14.5 自己登记的下一件 **9 项 conformance /
+G8-c** 推进。契约先于代码
+（`docs/G8C_CONFORMANCE_SPLIT_CONTRACT.md`），
+`scripts/g8c_conformance_probe.py` + `scripts/g8c_verifier_entry.py`，
+验收 74/74（主链 V21 → 153/153）。
+**本轮不是认错，是把声明分层**；R54 的 BLOCKED 判断成立且不变。
+
+### 15.1 ★ 三层口径
+
+| 层 | 对象 | 状态 |
+|---|---|---|
+| **L1** 函数入口 | `run_conformance(load_backend("…so"))` 本体 | **仍 BLOCKED**（顶层 `import torch`；R54 原判不变） |
+| **L2** 判据语义 | 9 项判据（数值 / 逐位 / 结构审查） | **8 项本地独立重算通过，1 项 bf16 真 BLOCKED** |
+| **L3** 设备二进制 | nvcc/hipcc、PTX/HSACO、warp 归约 | **仍 BLOCKED**（实测 `nvcc: NO` / `hipcc: NO`） |
+
+`conformance_runner.py` 顶层 `import torch`、
+`CtypesBackendAdapter` 段内 `torch` 出现 111 次 ——
+既有函数本体在沙盒确实跑不了。本轮**不 import** 它，
+只读冻结契约文本 + NumPy + ctypes，真编译 C 源后
+`ctypes.CDLL` 直连重算判据语义。输入用 NumPy `default_rng`
+固定 seed + 小规格（dual-form `L=512`），**不是**既有默认
+`L=4096` / `torch.Generator` profile。
+
+### 15.2 9 项逐项结果
+
+| # | 检查名 | 结果 |
+|---|---|---|
+| 1 | P0-backend-conformance | 独立重算通过：16 op / 14 ABI / 15 符号 / ABI v1 / 5 冒烟 |
+| 2 | P0-stream-bitexact | 独立重算通过：NumPy 四层，`max\|Δ\|=2.15e-6 < 4e-5`（**容差**） |
+| 3 | P0-chunked-carry | 独立重算通过：5 切分 0 ULP + 既有 C 后端字节级证据锚定 |
+| 4 | P0-frozen-mask | 独立重算通过：真 C 内核，冻结位逐位 |
+| 5 | P0-bf16-accum | **BLOCKED**（无 `torch.bfloat16` / 无 `ml_dtypes`，不假跑） |
+| 6 | P0-shard-2way | 独立重算通过：2 路逐位 / 4 路容差内 |
+| 7 | P0-no-attention | 独立重算通过：19 方法零禁止名（纯结构） |
+| 8 | C-stream-serialize | 独立重算通过：5 状态张量逐位往返 |
+| 9 | C-rollback | 独立重算通过：尾段 0 ULP |
+
+`n_pass=8 / n_anchored=1 / n_blocked=1`，
+**`nine_item_conformance_achieved = false`**、
+**`run_conformance_entry_called = false`**。
+
+### 15.3 ★ 两个双形式不是一回事
+
+conformance 的 P0-stream-bitexact 是 **psi 谱核 FFT ↔ IIR 递推**、
+**容差 `4e-5`**；R53 的 **D1** 是 NumPy **稠密 Toeplitz ↔
+`stream_step`**、**`tobytes()` 逐位**（15 组合全负面）。
+`max|Δ|=2.15e-6 > 0` 本身即证伪「逐位一致」。
+**本轮通过不构成 D1 修复**（S23）。
+
+### 15.4 §14.2 债务表更新
+
+| 段 | R54 | **R55** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| **9 项 conformance 函数入口** | BLOCKED | **仍 BLOCKED（不变）** |
+| **9 项判据语义本地独立重算** | 未登记 | **8 项通过 / 1 项 BLOCKED（分层补登记）** |
+| G8-c 设备二进制 | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`、
+`g8_cleared = false`，**G8 整体不销账**。P1–P6 表**不变**。
+
+### 15.5 五条线互不冒充（延续 §13.4 / §14.4）
+
+§14.4 登记四条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性）。
+R54 是口径纠偏、R55 是判据分层，**两者都不是新的能力线**；
+第七份报告 `G8C_CONFORMANCE_SPLIT_VALIDATION.json` 与
+R49–R54 六份并列，均**不改写既有结论**。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 15.6 下一件（分层后）
+
+**L1**：装 torch 的目标机跑 `run_conformance(load_backend(…))`
+9 项集成跑批 + `load_backend` 完整链 + **bf16 项**；
+**L3 / G8-c**：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约）。
+以及 G1（≥10M token 等算力 5-seed CI）、G2（MQAR/RULER 紧性）、
+G5–G7（第三方复现）、M3 的 1B 目标机 oracle。
+**做完仍不是严格 RSI。**
+
+---
+
+## 16 R56：L1 函数入口真跑（§0–§15 原文保留）
+
+用户「继续」→ 按 §15.6 自己登记的下一件
+**L1：装 torch 跑 `run_conformance(load_backend(…))` 9 项集成跑批 +
+`load_backend` 完整链 + bf16 项** 推进。契约先于代码
+（`docs/G8C_L1_INTEGRATION_CONTRACT.md`），
+`scripts/r56_l1_integration_probe.py` + `scripts/r56_verifier_entry.py`，
+验收 78/78（主链 V22 → 160/160）。
+**本轮是环境补齐，不是翻案**；R54 / R55 原判不变。
+
+### 16.1 ★ 三层口径
+
+| 层 | R55 | **R56** |
+|---|---|---|
+| **L1** 函数入口 `run_conformance(load_backend("…so"))` | BLOCKED（顶层 `import torch`，当时 `torch: NO`） | **ACHIEVED（CPU 参考层真跑）** |
+| **L2** 判据语义 | 8 项本地独立重算 / 1 项 bf16 BLOCKED | **不变**（R55 报告不改，独立证据） |
+| **L3** 设备二进制 nvcc/hipcc / PTX/HSACO | BLOCKED | **仍 BLOCKED**（实测 `nvcc: NO` / `hipcc: NO`） |
+
+环境变化：PyPI 镜像可达 → `torch 2.15.0+cu132`
+（`cuda_available=False`，**纯 CPU 执行**）。
+R55 实测 `torch NO` 的判断**在当时成立，不翻案**。
+R49–R55 七份报告结论一份不改；R55 的
+`run_conformance_entry_called: false` /
+`nine_item_conformance_achieved: false` 保持原样（append-only），
+本轮不复用后者字段名，改用
+`integration_runner_9_of_9_pass` / `device_binary_verified` /
+`full_conformance_including_device`。
+
+### 16.2 真跑链与 9 项逐项结果
+
+```
+cc -std=c99 -O2 -ffp-contract=off -fPIC -shared
+   simplcore/csrc/sc_ref_backend.c -lm -o .so
+  symbol_report(.so) → 14/14 / missing [] / ABI v1 / compatible=True
+  load_backend(.so)  → CtypesBackendAdapter（完整链，非 FakeCLib）
+  run_conformance(ad, L=4096, chunk=512, batch=2, dim=16,
+                  num_bases=8, local_kernel=4, seed=2026) → 9/9 PASS
+```
+
+| # | 检查名 | 结果 |
+|---|---|---|
+| 1 | P0-backend-conformance | PASS：16 算子冒烟 |
+| 2 | P0-stream-bitexact | PASS：`max\|Δ\|=2.891e-06 < 4e-5`（**容差**） |
+| 3 | P0-chunked-carry | PASS：输出 / 终态逐位 |
+| 4 | P0-frozen-mask | PASS：冻结位逐位 |
+| 5 | **P0-bf16-accum** | **PASS**：`3.42e-03 ≤ 1e-2`（**R55 唯一 BLOCKED 项**） |
+| 6 | P0-shard-2way | PASS：2 路逐位 / 4 路容差内 |
+| 7 | P0-no-attention | PASS：19 算子零禁止名 |
+| 8 | C-stream-serialize | PASS：5 张量逐位，2671 B |
+| 9 | C-rollback | PASS：尾段逐位 |
+
+`torch-reference` oracle 对照同 profile 亦 9/9 PASS
+（dual-form `2.950e-06`，与 c-abi 不同实现各自通过）。
+`integration_runner_9_of_9_pass=true`、
+`run_conformance_entry_called=true`、
+`load_backend_full_chain_called=true`、`bf16_item_pass=true`。
+
+### 16.3 ★ 与 R55 的关系：两个独立证据，互不替代
+
+| | **R55** | **R56** |
+|---|---|---|
+| 做法 | 判据语义**独立重算** | **真调函数本体** |
+| torch | 不 import（顶层会失败） | 真 import（2.15.0+cu132 / CPU） |
+| 输入 | NumPy `default_rng` / `L=512` | 既有默认 profile / `L=4096` / `torch.Generator` |
+| .so | `ctypes.CDLL` 直连 | `load_backend` 完整链 |
+| dual-form | `2.15e-6` | `2.891e-6` |
+| 9 项 | 8 独立重算 / 1 BLOCKED | 9/9 集成跑批 |
+
+数值**不要求相等**：不同实现、不同规格下同一判据各自通过。
+R55 报告**不改**，仍为第八份之前的独立证据。
+
+### 16.4 §14.2 债务表更新（L1 达成后）
+
+| 段 | R54 | R55 | **R56** |
+|---|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 | 不变 |
+| G8-a / G8-b | PARTIAL / ACHIEVED | 不变 | **不变** |
+| **9 项 conformance 函数入口** | BLOCKED | 仍 BLOCKED | **ACHIEVED（CPU 参考层）** |
+| **9 项判据语义独立重算** | 未登记 | 8/9 | **不变（R55 报告不改）** |
+| **bf16 判据项** | 未登记 | BLOCKED | **真跑通过** |
+| G8-c 设备二进制 | BLOCKED | 仍 BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | 仍 BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（**不升级里程碑**）、
+`g8_cleared = false` —— **G8 整体不销账**。
+`conformance_9_items` 更新为
+`FUNCTION_ENTRY_ACHIEVED_CPU_REF / INTEGRATION_9_OF_9_PASS`。
+P1–P6 表**不变**。
+
+### 16.5 五条线互不冒充（延续 §13.4 / §14.4 / §15.5）
+
+§15.5 登记四条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性）；
+R54 是口径纠偏、R55 是判据分层、R56 是**环境补齐 + 函数入口真跑**，
+**三者都不是新的能力线**。
+另有**第五条线**：CHANGELOG 顶部的 v31→v44 toy axes 探针
+（「终版完全好 / `no_caveat=True` / 5 赢 1 平 0 输」，
+`V=62 / L=128 / 800 步`，对照同 16,384 B ring-KV），
+其「完全好」是**该 toy 配置的轴判定**，与 backend conformance /
+G8-c / 严格 RSI **不同实体、不互相销账**（S24）。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮全链零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。既有 `paper/reports/*` 与
+`docs/SMM_SGC_SELF_EVOLUTION.md` **一行未改**。
+
+### 16.6 附带发现：包级 import 回归（只登记不修）
+
+`simplcore/core/__init__.py:305` 仍 import `HBM_4090D_BYTES`，
+而 v44 线已把 `deploy/campaign.py` 里的常量更名为
+`HBM_目标加速设备_BYTES` → `import simplcore.core` 抛 ImportError。
+本轮用**命名空间旁路加载**（注册 5 个空包 `__path__`，
+不执行 `core/__init__.py`）绕开，**零既有文件改动**；
+该回归如实登记，留给另一条线处理，不计入任何销账。
+
+### 16.7 下一件（L1 达成后）
+
+**L3 / G8-c**：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约）+ **在设备内核上重跑 9 项集成跑批**；
+**G1**（≥10M token 等算力 5-seed CI）、**G2**（MQAR/RULER 紧性）、
+**G5–G7**（第三方复现）、**M3** 的 1B 目标机 oracle。
+v44 线自己的下一关 340M from-scratch 多 seed A/B 属**另一条线**，
+不在本轮证据链内。**做完仍不是严格 RSI。**
+
+
+### 16.8 补记：主链环境依赖变化
+
+V22 套件需 CPU torch，但 `validate_backend.py` 本体仍零 torch；
+R55 的 V1–V21（153/153）在无 torch 机器上仍可独立复跑。
+V15 / V21 两份历史快照按各自「零 torch」前提
+（`PYTHONNOUSERSITE=1`）复跑，当前环境事实另登记；
+V7 发现 v44 线 `research/axis_sweep/` 两份报告含沙盒路径，
+只登记不修、显式排除并披露。详见契约 §13。
+**G3 仍 BLOCKED / 严格 RSI 仍 NOT_ACHIEVED，一项未变。**
+
+---
+
+## 17 R57：L3 判据分层（§0–§16 原文保留）
+
+用户「继续」→ 按 §16.7 自己登记的下一件
+**L3 / G8-c：目标机 cuda/hip_dcu 设备二进制（nvcc/hipcc、
+PTX/HSACO、warp/wavefront 归约）+ 在设备内核上重跑 9 项集成跑批**
+推进。契约先于代码
+（`docs/G8C_L3_DEVICE_READINESS_CONTRACT.md`），
+`scripts/r57_l3_readiness_probe.py` +
+`scripts/r57_l3_device_runner.py` +
+`scripts/r57_verifier_entry.py`，验收 78/78
+（主链 V23 → 167/167）。
+**本机真 BLOCKED，不假跑**；R56 的 L1 与 R55 原判均不变。
+
+### 17.1 ★ 四层口径
+
+| 层 | R56 | **R57** |
+|---|---|---|
+| **L1** 函数入口 `run_conformance(load_backend("…so"))` | ACHIEVED_CPU_REF（9/9） | **不变** |
+| **L2** 判据语义独立重算 | 8/9（R55 报告不改） | **不变** |
+| **L3-a** 设备源码级就绪度 | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b** 设备二进制 / PTX/HSACO / 设备内核 9 项重跑 | BLOCKED | **仍 BLOCKED** |
+
+实测 `nvcc: NO` / `hipcc: NO` / `probe_backend() -> CPU_REF` /
+`cuda_available=False` —— **设备二进制真编译 + 实跑本机物理上做不了**。
+本轮不假跑、不伪造 PTX/HSACO，沿用 R55 的判据分层范式：
+把 L3 拆成「本地可判定」与「真 BLOCKED」两半。
+
+### 17.2 本地三类证据（互不替代）
+
+| 证据 | 做法 | 不是什么 |
+|---|---|---|
+| **A** | `g++ -ffp-contract=off` 真编译 `device_runtime.h` 纯 host 分支，8 组 seed × 256 fp32，`sc_block_reduce_host_sim(p, 32/64)`，参考值独立 `long double` 串行累加 | 不是设备代码 / PTX / HSACO |
+| **B** | 纯 Python 自写两级树归约（`__shfl_down` 语义、fp32 逐次舍入），与 A 逐组比对；静态解析三个结构宏 | 不 import torch / 不调 V4 / 不复用头文件实现 |
+| **C** | 静态就绪度 9/9（可移植头三件套、两个 `.cu`、分派优先级、`SKIPPED_ON_HOST`、ABI 14 符号） | 不是设备编译/链接/实跑 |
+
+结构宏单一事实源 R2：`SC_NWARPS(32)=8 / (64)=4`、
+`SC_WARP_FIRST_OFFSET(32)=16 / (64)=32`、
+`SC_WARP2_FIRST_OFFSET(32)=4 / (64)=2`。
+32/64 双宽 host 模拟与独立串行和相对误差 ≤ `1e-4`，
+两种独立实现一致。
+
+### 17.3 ★ 证据 D：目标机 runner 本机真 BLOCKED
+
+`r57_l3_device_runner.py --local` 返回
+`BLOCKED / NOT_RUN / run_conformance_called=false`，
+6 个 blocker：E1 `nvcc|hipcc` 缺失、E2 无设备 `.so`、
+E3 无 PTX/HSACO、E4 `torch.cuda.is_available()=False`、
+B1 源码笔误、B2 构建文件名不一致。
+
+目标机模式 `--so <device.so>` 才做：
+`symbol_report` 14/14 → `load_backend` → PTX/HSACO 核验 →
+**在设备内核上重跑 9 项 `run_conformance`**
+（既有默认 profile `L=4096 / chunk=512`）→
+与 R56 CPU 参考层 9/9 对齐检查 → 全满足才
+`DEVICE_VERIFIED`；**即使设备 9/9 全过，`g8_cleared` 仍 false**。
+
+### 17.4 §16.4 债务表更新（L3 分层后）
+
+| 段 | R56 | **R57** |
+|---|---|---|
+| M0 / M1 / M2 | 已达成 | 不变 |
+| G8-a / G8-b | PARTIAL / ACHIEVED | **不变** |
+| **9 项 conformance 函数入口（CPU 参考层）** | ACHIEVED_CPU_REF | **不变** |
+| **L3-a 源码级就绪度** | 未登记 | **ACHIEVED_LOCAL** |
+| **L3-b 设备二进制 / 设备 9 项重跑** | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（**不升级里程碑**）、
+`g8_cleared = false` —— **G8 整体不销账**。
+P1–P6 表**不变**。
+
+### 17.5 ★ 静态审计发现的源码阻塞项（只登记不修）
+
+治理⑨要求既有设备源码一行不改（本机无 nvcc/hipcc，
+改了也无法编译验证，不能宣称「修好了」）：
+
+1. **B1**：`mixer_stream_device.cu` 与 `srf_stream_device.cu` 的
+   phase-0 RMSNorm 归约写成 `sc_sc_block_reduce(...)`，
+   头文件只导出 `sc_block_reduce(...)`；其余 6 处调用拼写正确。
+   登记为**目标机编译前置阻塞项**。
+2. **B2**：`build_backend.sh` 的 `cuda|hip` 分支打印
+   `{mixer,srf}_stream_device.cpp`，实际后缀为 `.cu`。
+3. **B3**：`cuda|hip` 分支只打印命令、不产出二进制，
+   脚本自身写 `SKIPPED_ON_HOST（不假装编译成功）` ——
+   正确诚实纪律，列为须目标机补的缺口，不修改。
+
+B1/B2 是附带发现，不计入通过项、不计入销账。
+
+### 17.6 五条线互不冒充（延续 §16.5）
+
+§16.5 登记五条线（SE1–SE5/CT7(c)、R50–R51 RSI-like、
+R52 M3 数值规格、R53 G8-a 参考层状态一致性、
+v31→v44 toy axes「终版完全好」）。
+R54 口径纠偏、R55 判据分层、R56 环境补齐、
+R57 **L3 分层 + 目标机 runner 固化** ——
+**四者都不是新的能力线**。
+新增 **S26**（host 模拟 / 静态审计不得冒充设备实跑）、
+**S27**（runner `BLOCKED` 不得冒充设备 9 项已跑）。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 4 份代码零
+`safetensors` / 零 `self_attn` / 零上游仓库名引用。
+既有 `paper/reports/*` 与 `docs/SMM_SGC_SELF_EVOLUTION.md`
+**一行未改**。
+
+### 17.7 验证器零 torch 的诚实差异
+
+R56 验证器必须 import torch（验证对象即 torch 函数入口）；
+**R57 验证器零 torch**（`torch_imported=false` 正向断言），
+因为验证对象是 host 模拟 / 静态审计 / runner BLOCKED。
+torch 只出现在 runner 的另一条进程（登记 E4 blocker）。
+20/20 污染负例全 REJECT，专挡
+`device_binary_verified:true` / `ptx_hsaco_present:true` /
+`l3b_status:"ACHIEVED"` / `nine_items_on_device:"PASS"` /
+`blockers_fixed:true` 等。
+
+### 17.8 下一件（L3-b 仍 BLOCKED 后）
+
+**目标机**：修复 B1/B2 → nvcc/hipcc 真编译 `*_device.cu` →
+产出 PTX / HSACO → 链接设备 `.so` →
+用 `scripts/r57_l3_device_runner.py --so ...` 在设备内核上
+**重跑 9 项集成跑批**并与 R56 CPU 参考层对齐。
+其后仍是 **G1**（≥10M token 等算力 5-seed CI）、
+**G2**（MQAR/RULER 紧性）、**G5–G7**（第三方复现）、
+**M3** 的 1B 目标机 oracle。
+v44 线 340M from-scratch 多 seed A/B 属**另一条线**，
+不在本轮证据链内。**做完仍不是严格 RSI。**
+
+---
+
+## 18 R58：把「做完」与「另辟蹊径」同时闭合（§0–§17 原文保留）
+
+用户「那就做完 / 或者另辟蹊径达到 RSI」。契约先于代码
+（`docs/R58_TARGET_HANDOFF_AND_RSI_CONTRACT.md`），
+`scripts/r58_l3b_handoff.py` + `scripts/r58_rsi_reachability.py` +
+`scripts/r58_verifier_entry.py`，验收 87/87（主链 V24 → 174/174）。
+R49–R57 九份分层报告结论一份不改。
+
+### 18.1 线 A：本地能判定的全部做完，只剩硬件
+
+`docs/R58_TARGET_HANDOFF.json` = **目标机一键交接包**：
+
+- 2 处最小补丁（B1 `sc_sc_block_reduce`×2、B2 打印 `.cpp`）内置，
+  **不写回仓库**（R57 V23 的「只登记不修」保持成立、历史可复跑）；
+- 补丁有效性有 **g++ 编译级证据**：从真实 `.cu` 抽行贴入两个翻译单元，
+  `unpatched_rc=1 / patched_rc=0`（2 对），
+  且明确标注「符号级，不是整个 `.cu` 可编译」（S26 不破）；
+- `BUILD_CUDA` 10 行 / `BUILD_HIP_DCU` 13 行完整命令
+  （`/opt/dtk`、DCU 的 cuda 形态、`warpSize` 运行时自适应）；
+- VERIFY 3 步：`symbol_report` 14/14 → PTX/HSACO →
+  复用 `r57_l3_device_runner.py --so` 在设备内核重跑 9 项 →
+  与 R56 CPU 参考层 9/9 对齐；
+- 本机 runner 实测仍 `BLOCKED / NOT_RUN / run_conformance_called=false`，
+  剩余 4 个 blocker **全是目标机硬件/工具链**（E1–E4）。
+
+**「做完」的准确含义：代码、判据、文档的本地缺口全部闭合；
+L3-b 设备二进制仍真 BLOCKED，因为 `nvcc: NO` / `hipcc: NO` /
+`cuda_available=False` 是物理事实，不是再写一轮能补的。**
+
+### 18.2 ★ 线 B：定理 R —— 契约内严格 RSI 不可达
+
+把 P3–P6 形式化为机器可判定谓词，取值全部来自仓库真实状态：
+
+```
+C = {确定性, 可回滚, 禁代码自改, 封闭反馈, 有限改进者空间}  → 全 True
+N1 改进机制可被自身输出改写      → False（改进链 exec/eval = 0/0）
+N2 改进者严格强于被改进者        → False（META_SPACE/CONFIG_SPACE 有限冻结）
+N3 开放世界反馈或递归加速        → False（gains=[0.6]×8、deltas=[0]×7）
+Q_verifier_independent = True（R51，仅提高可验证性）
+```
+
+> **定理 R：`C ⊢ ¬RSI`**。三个必要条件合取全 False，
+> 结论**零 `NOT_MEASURED` 依赖** ⇒ 与 GPU / 1B 语料 / 目标机无关：
+> **继续在 C 内加模块不可能到达 RSI**。
+
+这是与前面几十轮最实质的区别：前几轮的「不可达」是列举式边界
+（还差硬件/实验），本轮闭合为**由契约推出的否定结论**。
+独立性 ≠ 改进者变强，P3 仍 False，不得据此说「离 RSI 更近」。
+
+### 18.3 「另辟蹊径」5 条候选真值表
+
+| 路径 | 须放弃的契约 | 判定 |
+|---|---|---|
+| A1 开放世界反馈闭环 | 封闭反馈 + 逐位回滚 | `REQUIRES_AUTHORIZATION` |
+| A2 自生成改进者 | 有限空间 + 禁代码自改 | `REQUIRES_AUTHORIZATION` |
+| A3 代码自改写（L4） | 禁代码自改 + I0 + 逐位回滚 | `REQUIRES_AUTHORIZATION`（安全禁区） |
+| **A4 验证者纳入改进环** | **无** | **`NO_GAIN`（R51 已做过、实测无增益）** |
+| A5 开放生成式策略空间 | 有限改进者空间 | `REQUIRES_AUTHORIZATION` |
+
+**唯一不放弃契约的 A4 已经做过且无增益**；其余四条都不是加模块，
+而是换契约。换契约价目表 6 项（I0、§9.3/§9.6、S1–S29、
+G1–G7、两个对外判定、全部复现性保证）必须同步作废。
+`contract_released=false`，**默认不启用**，不替用户决定。
+
+### 18.4 §17.4 债务表更新
+
+| 段 | R57 | **R58** |
+|---|---|---|
+| M0/M1/M2、G8-a/G8-b | 已达成/PARTIAL/ACHIEVED | 不变 |
+| 9 项 conformance（CPU 参考层） | ACHIEVED_CPU_REF | 不变 |
+| L3-a 源码级就绪度 | ACHIEVED_LOCAL | 不变 |
+| **handoff_ready** | 未登记 | **READY_FOR_TARGET_MACHINE** |
+| **patches_compile_verified** | 未登记 | **true（符号级）** |
+| **rsi_theorem_r** | 未登记 | **C_IMPLIES_NOT_RSI** |
+| **alternative_paths** | 未登记 | **5 条（1 NO_GAIN / 4 待授权）** |
+| **contract_released** | 未登记 | **false** |
+| L3-b 设备二进制 / 设备 9 项 | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false`。P1–P6 表不变。
+
+### 18.5 五条线互不冒充（延续 §17.6）
+
+§16.5 五条线 + R54 纠偏、R55 分层、R56 环境补齐、R57 L3 分层、
+R58 **交接包 + 定理 R** —— **都不是新的能力线**。
+新增 **S28**（交接 READY / 补丁编译验证 / 定理 R 不得冒充设备实跑或销账）、
+**S29**（未授权不得宣称换契约路径已实现）。
+按 S10，用户贴的上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 4 份代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+### 18.6 验证器与诚实差异
+
+`r58_verifier_entry.py` 独立 OS 子进程、`probe_module_loaded=false`、
+**零 torch**（`torch_imported=false` 正向断言），
+独立真编译 2 对补丁单元 + 独立重算 C/N/Q + 独立复核 5 路径与
+交接 10 字段；**20/20 污染负例全 REJECT**。
+三层「谁需要 torch」口径不变：R55/R57/R58 `false`、
+R56 `true`（必要）。
+
+### 18.7 下一件（真的只剩硬件与授权）
+
+1. **目标机**：按交接 JSON 编译 → PTX/HSACO → 设备 `.so` →
+   `r57_l3_device_runner.py --so` 重跑 9 项并与 R56 对齐；
+2. **G1–G7 / M3** 实证债；
+3. **若要严格 RSI**：需用户显式授权放弃契约 C、另开分支，
+   并接受 6 项作废。
+
+**做完 1/2 仍不是严格 RSI；只有 3 才是换路，且不是本轮擅自做的事。**
+
+---
+
+## 19 R59：代码全闭合 + 迁移↔自进化接口兼容（§0–§18 原文保留）
+
+用户「继续 / 先把一切代码上的都写完 / 同时对 transformer 架构上的
+模型迁移后无缝衔接自进化开始做兼容」。契约先于代码
+（`docs/R59_CODE_COMPLETION_AND_MIGRATION_SELFEVOL_COMPAT_CONTRACT.md`），
+验收 83/83（主链 V25 → 181/181）。
+R49–R58 十份分层报告结论一份不改。
+
+### 19.1 线 A：本地代码路径全部闭合
+
+| 缺口 | 本轮闭合 |
+|---|---|
+| **B4**：`import simplcore.core.hf_bridge` 触发 `core/__init__.py` 的已改名显存常量 → `ImportError` | `scripts/r59_compat_loader.py`：namespace 旁路 + 从 `_OLD_TO_NEW` 文本解析 **57/57** 别名自动注册；**既有源码一行不改**，改名建议登记 `maintenance_patch` 另开 PR |
+| R58 交接 JSON 只是「数据」，没有可执行入口 | 生成 `scripts/r59_target_build.sh`（cuda/hip 双模式、补丁只作用副本、`SKIPPED_ON_HOST` 守卫），本机 **`bash -n` + 15/15 静态片段**全过 |
+| R57 的 `runner --so <device.so>` 分支从未在本机跑过 | **CPU .so 真跑**：14/14 ABI、9/9 conformance、R56 对齐；`verdict=PARTIAL + D1`，`device_binary_verified=false` |
+
+★ `--so` 接线代码已验，换上设备 `.so` 后**代码无需再改**；
+只剩 E1 nvcc/hipcc、E2 设备 `.so`、E3 PTX/HSACO、E4 GPU 可见
+四个硬件产物。`PARTIAL` 是必须保持的诚实结果（S31）。
+
+### 19.2 ★ 线 B：Transformer 迁移 → 自进化，接口兼容 6/6
+
+真实接口全在本仓：`core/model/hf_bridge.py`（保守搬运、注意力
+QKV/RoPE 一律不碰、`MigrationReport` 可审计）、
+`arch/purity.py`、`unity/model.py`（构造即冻结基座、
+`publish_expert` 只加专家槽、`WeightBudget` 守卫）、
+`unity/evolution.py`（后台独立候选专家 + 无回归门）。
+
+用**合成 state_dict**（`V=1024/D=128/L=2/H=512/seed=0`，
+本地 `torch.randn`，零真实权重 / 零 `safetensors` /
+零上游仓库名 / 零真实经验 / 零训练步）真跑 6 条合取：
+
+```
+C1 保守搬运 12 moved + 形状错配进 skipped_shape 不污染
+C2 注意力零触碰 + purity 两断言 + mixer=SpectralGlobalConv
+C3 因果性继承（Δ≈2.1e-05 < 1e-4，容差级、如实非零）
+C4 UnityModel 冻结基座，构造前后主干逐位 sha256 不变
+C5 publish_expert 后专家 1→2，主干逐位不变
+C6 WeightBudget 超限抛 ValueError，拒绝后主干仍逐位不变
+```
+
+**6/6 ⇒ `ACHIEVED_INTERFACE_ONLY`**：迁移产物能直接喂给
+自进化链且主干不被污染。
+
+### 19.3 ★ 自进化边界：只做兼容，不放开契约
+
+`UnitySelfEvolution` 的真实环境经验闭环正是 R58 路径
+**A1（开放世界反馈）** = `REQUIRES_AUTHORIZATION`。
+本轮零真实经验、零训练步、零环境交互，`contract_released=false`，
+定理 R（`C ⊢ ¬RSI`）不变，P3 仍 False。
+**专家槽是有限预算下的注册槽，不是生成式新算子**，
+不得据此说「改进者变强」（S30）。
+
+### 19.4 §18.4 债务表更新
+
+| 段 | R58 | **R59** |
+|---|---|---|
+| L1/L2/L3-a / handoff_ready / 定理 R | 已达成 | **全部不变** |
+| `target_build_script_ready` | 未登记 | **true** |
+| `compat_loader_aliases` | 未登记 | **57/57** |
+| `b4_import_break` | 未登记 | **BYPASS_PROVIDED_NOT_FIXED** |
+| `so_branch_cpu_rehearsal` | 未登记 | **9/9 + PARTIAL + D1** |
+| `migration_selfevol_compat` | 未登记 | **ACHIEVED_INTERFACE_ONLY（6/6）** |
+| `selfevolution_achieved` / `contract_released` | 未登记/false | **false / 仍 false** |
+| L3-b 设备二进制 / 设备 9 项 | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false`。P1–P6 表不变。
+
+### 19.5 五条线互不冒充（延续 §18.5）
+
+§16.5 五条线 + R54 纠偏、R55 分层、R56 环境补齐、
+R57 L3 分层、R58 交接/定理 R、R59 **代码闭合 + 接口兼容**
+—— **都不是新的能力线**。
+新增 **S30**（兼容层不得冒充真实 1B 迁移 / 自进化 / RSI）、
+**S31**（CPU .so 接线预演不得冒充设备二进制已验）。
+按 S10，上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 5 份代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+### 19.6 torch 口径诚实差异
+
+R59 独立验证器 `probe_module_loaded=false` 但
+**`torch_imported=true` 是正向断言**（被验证对象是 torch
+模型迁移桥 + Unity 模型）。四层口径如实登记：
+R55/R57/R58 `false`、R56/R59 `true`（必要）。
+25/25 污染负例全 REJECT，容差由验证器硬编码 `1e-4`
+（不随 witness 放宽）。
+
+### 19.7 下一件（真的只剩硬件与授权）
+
+1. **目标机**：`bash scripts/r59_target_build.sh <cuda|hip>` →
+   PTX/HSACO → 设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+2. **维护侧另一 PR**：修 B4 两处改名；
+3. **G1–G7 / M3** 实证债；
+4. **若要自进化真跑 / 严格 RSI**：需用户显式授权放弃契约 C
+   （R58 价目表 6 项同步作废）、另开分支，接真实开放世界经验（A1）。
+
+**做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
+## 20 R60：B5 真 bug 审计 + 受控合成闭环（§0–§19 原文保留）
+
+用户「继续」。契约先于代码
+（`docs/R60_CLOSED_LOOP_AND_SPAWN_ROUTER_CONTRACT.md`），
+验收 88/88（主链 V26 → 188/188）。
+R49–R59 十一层报告结论一份不改。
+
+### 20.1 ★ B5：让「自进化」功能上空转的真 bug
+
+R59 的 C5 只验了「专家槽 +1 / 主干逐位不变」，没验发布后前向。
+R60 真跑闭环后抓到：
+
+```
+原仓库 publish_expert 后
+  experts 1→2，但 router.num_experts 仍 1、proj 仍 (1,128)
+  logits max|Δ| = 0.0（逐位相同）→ 发布是空操作
+  save/load → RuntimeError: size mismatch [1,128] vs [3,128]
+```
+
+根因：`unity/model.py::_add_expert` 只 append `experts`，
+从不扩 `router`；前向只遍历 `router.num_experts` 个专家。
+**R59 C5 口径显式收窄**：槽位 +1 与主干不变仍真，
+「行为改变」在原仓库为 False；R59 报告一字不改，收窄写进 §22/§20。
+
+### 20.2 补丁：只交付 diff，不写回仓库
+
+`docs/R60_SPAWN_ROUTER_DESYNC.patch`（4 hunks）：
+`_add_expert` 追加调用 `_expand_router_for_new_expert()`，
+按 `len(experts)` 扩 `proj`、旧行逐位 `copy_` 保留、
+新行 `std=0.01`、同步 `num_experts`/`top_k`。
+
+本机证据：`patch --dry-run` → `patch`（临时副本）→
+`py_compile` → `spec_from_file_location` 重载补丁后源码 → 真跑：
+
+| | 原仓库 | 补丁副本 |
+|---|---|---|
+| router | 1 / (1,128) | **2 / (2,128)** |
+| 发布后 logits Δ | **0.0** | **≈2.3e4** |
+| 旧路由行 | — | **逐位保留** |
+| save/load | **RuntimeError** | **OK** |
+
+状态 `FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`；
+`simplcore/unity/model.py` 一行不改，维护侧另开 PR 落地（治理⑪）。
+`2.3e4` 是故意 ×3.7 强扰动，只证明新专家进入前向，**不是质量提升**。
+
+### 20.3 ★ 受控合成闭环 7/7（补丁副本上真跑）
+
+基座 = R59 迁移产物，合成 codec `ord(c)%V`，
+3 组确定性域文本，`lr=1e-2`。
+
+```
+E1 主干 6 阶段逐位 sha256 不变 + purity 两断言
+E2 3 域各 12 窗口 /(1,8) batch / 签名互异 / 零真实经验
+E3 候选专家真梯度训练，参数 hash 变化（有效步数 12）
+E4 域 A/B ACCEPT → 专家 1→3 → 补丁后前向真变化
+E5 人为阈值臂 + 短步臂双 REJECT，专家不增、主干不变
+E6 门区分力：base 37.52 / 训练候选 ≈13 / 污染候选 ≈1e10
+E7 save/load 恢复 3 专家与 router 维度
+```
+
+**如实登记**：有效步数 = `min(steps,len(loader))=12`；
+train CE 用 `y.numel()`、eval CE 用 `(y!=-100).sum()`，两者不可相减；
+训练与 eval 同批合成 A，是同分布拟合**不是泛化收益**；
+污染候选 ×50 的 CE 爆炸仅作门区分力证据。
+
+### 20.4 §19.4 债务表更新
+
+| 段 | R59 | **R60** |
+|---|---|---|
+| 代码闭合 / 接口兼容 6/6 / 定理 R | 已达成 | **全部不变（C5 口径收窄）** |
+| B5 `SPAWN_ROUTER_DESYNC` | 未发现 | **`FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`** |
+| 受控合成闭环 | 未跑 | **`VERIFIED_ON_PATCHED_COPY`（7/7）** |
+| 真实开放世界自进化 / `contract_released` | false / false | **仍 false / 仍 false** |
+| L3-b 设备二进制 / G1–G7 / M3 1B | BLOCKED | **仍 BLOCKED** |
+
+`g8_cleared=false`；P1–P6 表不变。
+新增 **S32**（合成闭环不得冒充真实自进化/RSI/任务收益）、
+**S33**（B5 补丁不得冒充主干更新律改写/设备已验/G8 销账）、
+**S34**（未打补丁的原仓库不得宣称闭环已闭合）。
+
+### 20.5 六条线互不冒充（延续 §19.5）
+
+§16.5 五条线 + R54 纠偏、R55 分层、R56 环境补齐、
+R57 L3 分层、R58 交接/定理 R、R59 代码闭合 + 接口兼容、
+R60 **B5 审计 + 受控合成闭环** —— **都不是新的能力线**。
+按 S10，上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍不进自研证据链；本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+### 20.6 下一件
+
+1. **维护侧另一 PR**：把 B5 补丁落到真实 `unity/model.py`（与 B4 一起）；
+2. **目标机**：`r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+   设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+3. **G1–G7 / M3** 实证债；
+4. **若要真实开放世界自进化 / 严格 RSI**：需用户显式授权
+   放弃契约 C（R58 价目表 6 项同步作废）、另开分支、接真实环境反馈（A1）。
+
+**做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
+且不是本轮擅自做的事。**

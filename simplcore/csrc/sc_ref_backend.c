@@ -8,7 +8,7 @@
 //   * 目的：让 ``backend_bridge.load_backend`` 路径首次跑通一个**真实编译的
 //     共享库**（而非 FakeCLib 替身），使 conformance_runner 的 9 项检查第一次
 //     锻炼真实的 dlopen / 符号校验 / ctypes 编组链路。
-//   * 它**不是** MI250 生产后端：fp32 CPU、spectral_causal_conv 用直接时域
+//   * 它**不是** HIP 设备 生产后端：fp32 CPU、spectral_causal_conv 用直接时域
 //     因果卷积（契约允许"或等效直接卷积"，O(T²·D)），仅供 CI profile
 //     （L≈4096）规模的一致性验收；full profile（L=4M）必须用 FFT 后端。
 //   * 数学逐式对齐 ``conformance_runner.TorchReferenceAdapter`` 与
@@ -29,6 +29,10 @@
 //   * 编译必须带 -ffp-contract=off：禁止 FMA 收缩，保证分块 vs 整段
 //     chunked_iir_scan 逐位一致（P0-chunked-carry）。
 //   * 求和一律顺序累加（与参考实现的 cumsum / 递推同序）。
+//   * batch 维度一律从 u 的首维 ush[0] 读取，**不**用 numel/(seq*D)：
+//     后者在 seq==0（空块）时整数除零(SIGFPE)。空块时 IIR/evidence 的
+//     终态逐位等于初态；见各函数内的 C==0 早退。
+//   * adamw_frozen_mask 的 step 为 1-based；step<1 返回错误码 3。
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -171,7 +175,7 @@ SC_EXPORT int32_t sc_spectral_causal_conv(
     const float* k = (const float*)k_;
     float* out = (float*)out_;
     const int64_t T = ush[1], D = ush[2];
-    const int64_t B = sc_numel(ush, ur) / (T * D);
+    const int64_t B = (ur > 0) ? ush[0] : 1;  // 直接读首维：T==0 时不除零
     memset(out, 0, (size_t)(sc_numel(ush, ur)) * sizeof(float));
     for (int64_t b = 0; b < B; ++b) {
         for (int64_t t = 0; t < T; ++t) {
@@ -206,7 +210,7 @@ SC_EXPORT int32_t sc_causal_depthwise_conv(
     float* out = (float*)out_;
     float* nb = (float*)nb_;
     const int64_t T = ush[1], D = ush[2];
-    const int64_t B = sc_numel(ush, ur) / (T * D);
+    const int64_t B = (ur > 0) ? ush[0] : 1;  // 直接读首维：T==0 时不除零
     const int64_t K = wsh[2];
     const int64_t P = (br_ > 0) ? bsh[1] : 0;      // buf 行数（NULL → 0）
     memset(out, 0, (size_t)(sc_numel(ush, ur)) * sizeof(float));  // 累加前清零（缓冲可能未初始化）
@@ -279,9 +283,17 @@ SC_EXPORT int32_t sc_chunked_iir_scan(
     float* oy1 = (float*)oy1_;
     float* oy2 = (float*)oy2_;
     const int64_t C = ush[1], D = ush[2];
-    const int64_t B = sc_numel(ush, ur) / (C * D);
+    const int64_t B = (ur > 0) ? ush[0] : 1;  // 直接读首维：C==0 时不除零
     const int64_t M = y1sh[1];
     const size_t st_bytes = (size_t)(B * M * D) * sizeof(float);
+    /* 空块契约：C==0 时无 token 可扫，终态逐位等于初态、不写输出缓冲。
+       B 曾由 numel/(C*D) 推出，C==0 会整数除零(SIGFPE)；本轮改读首维后
+       仍显式早退，不依赖 0 字节 memcpy 的偶然性。 */
+    if (C == 0) {
+        memcpy(oy1, y1in, st_bytes);
+        memcpy(oy2, y2in, st_bytes);
+        return 0;
+    }
     float* y1c = (float*)malloc(st_bytes);
     float* y2c = (float*)malloc(st_bytes);
     if (!y1c || !y2c) { free(y1c); free(y2c); return 2; }
@@ -356,7 +368,7 @@ SC_EXPORT int32_t sc_evidence_gate_parallel(
     const float* u = (const float*)u_;
     float* out = (float*)out_;
     const int64_t L = ush[1], D = ush[2];
-    const int64_t B = sc_numel(ush, ur) / (L * D);
+    const int64_t B = (ur > 0) ? ush[0] : 1;  // 直接读首维：L==0 时不除零
     for (int64_t b = 0; b < B; ++b) {
         float es = 0.0f;
         for (int64_t t = 0; t < L; ++t) {
@@ -391,7 +403,11 @@ SC_EXPORT int32_t sc_evidence_gate_chunk(
     float* out = (float*)out_;
     float* oes = (float*)oes_;
     const int64_t C = ush[1], D = ush[2];
-    const int64_t B = sc_numel(ush, ur) / (C * D);
+    const int64_t B = (ur > 0) ? ush[0] : 1;  // 直接读首维：C==0 时不除零
+    if (C == 0) {                              // 空块：能量初值原样带回
+        for (int64_t b = 0; b < B; ++b) oes[b] = esin ? esin[b] : 0.0f;
+        return 0;
+    }
     for (int64_t b = 0; b < B; ++b) {
         float es = esin ? esin[b] : 0.0f;
         for (int64_t t = 0; t < C; ++t) {
@@ -499,6 +515,9 @@ SC_EXPORT int32_t sc_adamw_frozen_mask(
     float* mn = (float*)mn_;
     float* vn = (float*)vn_;
     const int64_t n = sc_numel(psh, pr);
+    /* 契约：step 为 1-based bias-correction 步数。step<1 会让 bc1==0 产出
+       inf/NaN 而不是报错；这里显式返回错误码 3，由桥接层转成 RuntimeError。 */
+    if (step < 1) return 3;
     const float bc1 = (float)(1.0 - pow(beta1, (double)step));
     const float bc2 = (float)(1.0 - pow(beta2, (double)step));
     for (int64_t i = 0; i < n; ++i) {

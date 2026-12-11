@@ -70,12 +70,24 @@ def _cfg(run_dir: Path) -> dict:
 
 
 class Report:
+    """一行只能处于三种状态之一：PASS / FAIL / SKIP。
+
+    SKIP 专指**前置条件不在本机**（语料、教师 ckpt 这类被 .gitignore 排除的
+    产物），不是"没测过所以算通过"。它既不进分子也不进分母，并在 JSON 里
+    单独成列，避免"全新 clone 上 6 项红"被误读成回归。
+    """
+
     def __init__(self) -> None:
         self.rows: List[Tuple[str, bool, str]] = []
+        self.skipped: List[Tuple[str, str]] = []
 
     def add(self, name: str, ok: bool, detail: str) -> None:
         self.rows.append((name, bool(ok), detail))
         print(f"  [{'PASS' if ok else 'FAIL'}] {name:<28} {detail}", flush=True)
+
+    def skip(self, name: str, reason: str) -> None:
+        self.skipped.append((name, reason))
+        print(f"  [SKIP] {name:<28} {reason}", flush=True)
 
     @property
     def ok(self) -> bool:
@@ -146,7 +158,8 @@ def check_gate_negative(rep: Report, work: Path) -> None:
     vocab = ROOT / "data/processed/ts/vocab.json"
     data = ROOT / "data/processed/ts"
     if not teacher.exists():
-        rep.add("gate_negative_control", False, "缺少 runs/ts/ms/best.pt")
+        rep.skip("gate_negative_control",
+                 "缺 runs/ts/ms/best.pt（先跑训练生成教师，或 --quick）")
         return
 
     ck = torch.load(teacher, map_location="cpu", weights_only=False)
@@ -176,7 +189,8 @@ def check_distill_contract(rep: Report, work: Path) -> None:
 
     teacher = ROOT / "runs/ts/ms/best.pt"
     if not teacher.exists():
-        rep.add("distill_contract", False, "缺少教师 ckpt")
+        rep.skip("distill_contract",
+                 "缺 runs/ts/ms/best.pt（先跑训练生成教师，或 --quick）")
         return
     out = work / "distill"
     p = _run(["scripts/distill.py", "--teacher-ckpt", str(teacher),
@@ -207,7 +221,21 @@ def check_distill_contract(rep: Report, work: Path) -> None:
 
 
 # ---------------------------------------------------------------- training --
+def _need_corpus(rep: Report, name: str) -> bool:
+    """训练类检查需要本地语料（`data/ts.txt` 与 `data/processed/ts` 都不入库）。
+
+    缺语料时记 SKIP 而不是 FAIL：这是"本机没备料"，不是"代码回归"。
+    备料方式见 README「训练」一节。
+    """
+    if not (ROOT / "data/processed/ts").is_dir():
+        rep.skip(name, "缺 data/processed/ts（语料不入库，见 README 训练一节）")
+        return False
+    return True
+
+
 def check_train_determinism(rep: Report, work: Path) -> None:
+    if not _need_corpus(rep, "train_deterministic"):
+        return
     """同 seed 两次训练，loss 序列必须逐位相同（可复现是流程可信的前提）。"""
     outs = []
     for i in (1, 2):
@@ -228,6 +256,8 @@ def check_train_determinism(rep: Report, work: Path) -> None:
 
 
 def check_override_effective(rep: Report, work: Path) -> None:
+    if not _need_corpus(rep, "override_effective"):
+        return
     """多个 --override 必须同时生效（历史 bug：store 语义只剩最后一个）。"""
     o = work / "ovr"
     p = _run(["-m", "simplcore.core.train", "--preset", "debug",
@@ -248,6 +278,8 @@ def check_override_effective(rep: Report, work: Path) -> None:
 
 
 def check_resume(rep: Report, work: Path) -> None:
+    if not _need_corpus(rep, "resume_continuity"):
+        return
     """断点续训：40 步 + resume 到 80，对照一次跑 80 步的终态损失。"""
     a = work / "full80"
     p = _run(["-m", "simplcore.core.train", "--preset", "debug",
@@ -282,7 +314,7 @@ def check_corpus_reproducible(rep: Report, work: Path) -> None:
     src = work / "tiny.txt"
     raw = ROOT / "data" / "ts.txt"
     if not raw.exists():
-        rep.add("corpus_reproducible", False, "缺少 data/ts.txt（.gitignore 已排除）")
+        rep.skip("corpus_reproducible", "缺 data/ts.txt（语料不入库）")
         return
     lines = raw.read_text(encoding="utf-8", errors="ignore").splitlines()[:1200]
     # 按 12 行合一段（原样按行切会被 too_short 全部丢掉，测的就不是打包而是清洗）
@@ -316,10 +348,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         print("[1] 算子层：分块 / 流式 / 因果 / 往返")
         check_ops(rep)
-        print("[2] 闸门：负对照")
-        check_gate_negative(rep, work)
-        print("[3] 蒸馏：产物干净 + 确实学到教师")
-        check_distill_contract(rep, work)
+        if args.quick:
+            rep.skip("gate_negative_control", "--quick 不训练，教师 ckpt 不存在")
+            rep.skip("distill_contract", "--quick 不训练，教师 ckpt 不存在")
+        else:
+            print("[2] 闸门：负对照")
+            check_gate_negative(rep, work)
+            print("[3] 蒸馏：产物干净 + 确实学到教师")
+            check_distill_contract(rep, work)
         if not args.quick:
             print("[4] 训练：可复现 / override 生效 / 断点续训 / 语料可复现")
             check_train_determinism(rep, work)
@@ -332,9 +368,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     n_pass = sum(1 for r in rep.rows if r[1])
     total = len(rep.rows)
+    n_skip = len(rep.skipped)
     print("=" * 68)
+    tail = f"{n_pass}/{total} 项通过" + (f"，{n_skip} 项跳过（缺前置）" if n_skip else "")
     print(f"{'✅ 全流程自检通过' if rep.ok else '❌ 存在失败项'}："
-          f"{n_pass}/{total} 项，用时 {time.time()-t0:.1f}s")
+          f"{tail}，用时 {time.time()-t0:.1f}s")
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json).write_text(json.dumps(

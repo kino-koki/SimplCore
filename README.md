@@ -48,7 +48,10 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
   --max-steps 200 --micro-batch 4 --eval-every 20 --out-dir runs/demo
 ```
 
-模型规模**只由配置文件决定**，代码里没有预设表（`--preset` 已删除）：
+模型规模**只由配置文件决定**：`configs/**/*.yaml` 是唯一真源，代码里没有规模表。
+历史档位（`tuan-1b` / `tuan-2b` / `tuan-30m` …）保留为**只读别名**，一一对应
+`configs/legacy/<name>.yaml`（数值从旧表机械导出，逐位相同），所以 archive 里的
+`--preset tuan-2b` 与 `get_preset("tuan-1b")` 仍然可用，但改规模只能改 YAML：
 
 | 文件 | total | non-embed | 定位 |
 |---|---|---|---|
@@ -127,7 +130,7 @@ python -m simplcore.core.eval.equal_budget --config configs/ci/tiny.yaml \
 对照口径：同参数量（非嵌入权重，±5%）、同 token 预算、配对验证窗；
 synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结论。
 
-## 6. 目录
+## 8. 目录
 
 | 路径 | 内容 |
 |---|---|
@@ -141,7 +144,7 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
 | `docs/` | 机制说明与可证伪边界 |
 | `scripts/` | 自检、语料打包、架构探针 |
 
-## 7. 诚实边界
+## 9. 诚实边界
 
 - **只验证了机制正确性，没有验证规模化的质量**。仓库里的训练证据最大到
   几万 token 级 smoke；「能降 loss」不等于「能训出可用模型」。
@@ -163,6 +166,34 @@ synthetic 报告带 `claim_eligible_real_corpus=false`，不能用于质量结�
   不是可以证明的命题：它取决于数据、规模、优化器与预算，只能靠**预注册实验**
   证伪/证实，不能靠论证。
 
-## 8. 许可
+## 10. 许可
 
 见 `LICENSE`。
+
+---
+
+## 附：完整架构手册与本地源码（2026-12-07 合并）
+
+`atlas/` 收录五版架构 PDF、生成源码、ICML 重构稿、本地全部源码与结论，
+以及《完整 SimplCore 架构口径说明》，说明 12-06 仓库收敛后架构本体仍然完整。
+全部为 append-only 增量，SHA-256 清单见 `atlas/MANIFEST.sha256`。
+
+---
+
+## 附：误删资产恢复（2026-12-07）
+
+`docs/RESTORE_REPORT.md` 说明 12-06 收敛中被一并扫掉、但仍有引用或承载
+证据链的 313 个文件如何按原路径归位；主架构与纯度守卫未改。
+
+---
+
+## 附：设备后端可移植性（2026-12-07）
+
+架构层不再绑定任何具体加速卡。同一份 16-op 算子契约由 **CPU 参考 / CUDA /
+HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
+`simplcore/csrc/*_device.cu` 由 nvcc 或 hipcc 编译，归约按运行时 `warpSize`
+自适应（32 宽 warp 与 64 宽 wavefront 均正确）。后端由
+`simplcore.core.backend.device_portability.probe_backend()` 在部署期探测，
+构建入口 `BACKEND=cpu|cuda|hip bash scripts/build_backend.sh`。
+
+说明与验收清单见 `docs/BACKEND_PORTABILITY.md`；单卡专项脚本已删除。

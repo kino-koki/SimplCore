@@ -1,0 +1,469 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ D1 双形式逐位**不成立**（真负面，与 R52 一致）",
+      "ok": true,
+      "value": "ULP=34 不等=150/256",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D1 容差口径 passed=True 但逐位 False（不包装）",
+      "ok": true,
+      "value": "rel 口径 tol=True bit=False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D1 在 15 组 seed×rho 组合全为 False（稳健性）",
+      "ok": true,
+      "value": "15 组",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 34 ULP 不是普适常数：ULP 范围 34–17377",
+      "ok": true,
+      "value": "34–17377",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 归因：einsum optimize 路径本身引入 S 层偏差",
+      "ok": true,
+      "value": "S=1152 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 归因：pow 幂 vs 递归加权引入 S 层偏差",
+      "ok": true,
+      "value": "1664 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 同序规范候选亦失败（不是换求和顺序能修）",
+      "ok": true,
+      "value": "候选 ULP=45",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D2 分块状态携带逐位成立（4 种切分、含最终状态）",
+      "ok": true,
+      "value": "4 切分 / 0 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D2 是跨路径判定（整段 vs 快照恢复），非恒真自比较",
+      "ok": true,
+      "value": "跨路径",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D3 回滚逐位恢复成立（5 个回滚点、含最终状态）",
+      "ok": true,
+      "value": "5 点 / 0 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D3 是跨路径判定（直接尾段 vs 快照重放）",
+      "ok": true,
+      "value": "跨路径",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 恒真对照逐位 True 但显式标 health_gate_informative=False",
+      "ok": true,
+      "value": "不把恒真条件包装成区分力",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8 三段拆分：g8a PARTIAL / g8b BLOCKED / g8c BLOCKED",
+      "ok": true,
+      "value": "PARTIAL_CPU_REF_ONLY",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8 整体不销账（g8_cleared=False）",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "正例：相同数组 bitwise_equal=True",
+      "ok": true,
+      "value": "True",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例1 -0.0 vs 0.0 被 tobytes 抓到（array_equal 会放过）",
+      "ok": true,
+      "value": "tobytes 抓到",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例2 单个 1 ULP 偏差被抓到",
+      "ok": true,
+      "value": "ULP=1",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例3 shape 不一致被拒",
+      "ok": true,
+      "value": "shape",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例4 dtype 不一致被拒（fp64 vs fp32）",
+      "ok": true,
+      "value": "dtype",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例5 NaN 被拒（即使 tobytes 相同）",
+      "ok": true,
+      "value": "finite 闸门",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "ulp_report 对逐位相等数组报 0 ULP / 0 不等元素",
+      "ok": true,
+      "value": "0/0",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "witness 只含原始输入（config/tokens/boundaries/points）",
+      "ok": true,
+      "value": "['boundaries', 'checksum', 'config', 'format', 'rollback_points', 'tokens', 'version']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 子进程未加载被验证的 probe 模块",
+      "ok": true,
+      "value": "probe=False backbone=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "子进程从原始输入独立重算 D1/D2/D3 成功",
+      "ok": true,
+      "value": "四项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ D1 ULP / 不等元素数与独立重算逐项一致",
+      "ok": true,
+      "value": "34 ULP / 150",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ D1 独立重算同样为「逐位 False + 容差 True」",
+      "ok": true,
+      "value": "bit=False tol=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ D2 分块携带独立重算同为 True（4 切分）",
+      "ok": true,
+      "value": "4/4",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ D3 回滚独立重算同为 True（5 点）",
+      "ok": true,
+      "value": "5/5",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算固定 G8=PARTIAL_CPU_REF_ONLY / 不销账",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 篡改 token 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | no_self_rep"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 ★ 注入 g8_cleared:true（把绿包装成销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | no_self_rep"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 注入 device_verified 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_verified'] | no_sel"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 注入 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_self_report"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 config 多出权重字段 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "no_self_reported_verdict: 含自报结论/权重/销账字段 ['weight']"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 token 越界 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tokens_range: token 越界或形状非法 | rollback_points_shap"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 boundaries 改成非 list + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "boundaries_shape: boundaries 非法"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 rollback_points 越界 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "rollback_points_shape: rollback_points 非法"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 10 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version 不匹配"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 11 ★ 注入 bitwise_override（容差冒充逐位）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bitwise_override'] | no_se"
+    },
+    {
+      "group": "C",
+      "name": "★ 11/11 污染负例全被 REJECT",
+      "ok": true,
+      "value": "11/11",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 报告层谎报 D1 翻绿 / G8 销账 / 状态 ACHIEVED 全被检出",
+      "ok": true,
+      "value": "report=True/ACHIEVED vs recomputed=False/PARTIAL_CPU_REF_ONLY",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ D2/D3 为绿也未触发 G8 销账（硬规则非自报）",
+      "ok": true,
+      "value": "绿≠销账",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ backend_contract 原文把 cpu_ref 标 local_verifiable=True",
+      "ok": true,
+      "value": "契约自述",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ base 清单原文含「FFT↔IIR 双形式、分块状态携带、回滚逐位恢复」",
+      "ok": true,
+      "value": "三项原文",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ cuda/hip_dcu 原文标 local_verifiable=False + device_only 非空",
+      "ok": true,
+      "value": "设备层仍须目标机",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ cpu_ref 编译层仍 BLOCKED：csrc/sc_ref_backend.c 不存在",
+      "ok": true,
+      "value": "文档在 / C 源不在",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约先于代码且含 G8-a/b/c 三段 + V1–V5 + 治理⑤",
+      "ok": true,
+      "value": "三段 + 五负例",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约登记 R52 口径过宽认账与 34 ULP 非常数",
+      "ok": true,
+      "value": "不藏",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ SE1–SE5 / RSI-like / M3 / G8 四条线互不冒充",
+      "ok": true,
+      "value": "口径对齐",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 既有理论文档 / 主干契约 / R52 模块全部一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3（上游 1B 权重 oracle）仍 BLOCKED / logits_unverified",
+      "ok": true,
+      "value": "G8-a ≠ G3",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI「结构不可达」原文未翻案",
+      "ok": true,
+      "value": "P3–P6 仍成立",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "S1–S17 停止条件逐字仍在",
+      "ok": true,
+      "value": "S1–S17",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "自研路径原文仍登记 G8 须目标机（本轮收窄不删原文）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 改进器 / 验证器 / 自研主干 / 注意力文件全部一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：不引用上游仓库名 / 权重文件 / manifest（剔除防线词表）",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "模块明写不是 RSI / 不是设备二进制验收 / 不是 G3 1B",
+      "ok": true,
+      "value": "否定语境",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增探针零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED（不因 G8-a 证据翻案）",
+      "ok": true,
+      "value": "NOT_ACHIEVED",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:51",
+  "summary": {
+    "total": 61,
+    "passed": 61,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "本仓 numpy_lm.SimplCoreV7 纯 NumPy fp64 参考层；零上游权重、零设备二进制；D1 真负面 + D2/D3 跨路径正面；不含真实任务收益",
+    "verdict": "G8-a cpu_ref 数值规格层已真跑但仅为部分达成；本探针不是 RSI，G8-b/G8-c 与 G3 1B 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+  },
+  "g8": {
+    "status": "PARTIAL_CPU_REF_ONLY",
+    "g8_cleared": false,
+    "g8a_cpu_ref_numeric": "PARTIAL",
+    "d1_dual_form_bitwise": false,
+    "d1_max_ulp": 34,
+    "d1_sweep_all_false": true,
+    "d1_ulp_range": [
+      34,
+      17377
+    ],
+    "d2_chunked_carry_bitwise": true,
+    "d3_rollback_bitwise": true,
+    "g8b_cpu_ref_compile": "BLOCKED",
+    "g8c_device_binary": "BLOCKED",
+    "health_gate_informative": false,
+    "negative_result_registered": true,
+    "g3_1b_status": "STILL_BLOCKED"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "参考层数值规格证据不改变改进者与主干的力量关系"
+  }
+}

@@ -1,0 +1,366 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "收集到 4 个真实 meta_update 轮次",
+      "ok": true,
+      "value": "[2, 4, 6, 8]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "纯函数验证器对 4 个真实轮次全 ACCEPT 且零理由",
+      "ok": true,
+      "value": "4/4",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 4 个 witness 在独立子进程里全 ACCEPT",
+      "ok": true,
+      "value": "4/4",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 独立子进程 improver_loaded=False（验证者 ≠ 被验证者）",
+      "ok": true,
+      "value": "[False, False, False, False]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "子进程只加载 independent_verifier 模块",
+      "ok": true,
+      "value": "simplcore/core/memory/independent_verifier.py",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "纯函数确定性：同 witness 两次 verdict + fingerprint 一致",
+      "ok": true,
+      "value": "599cd5ea3673",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "验证器独立重算 5 元规则 × 4 配置 × 3 族信号格",
+      "ok": true,
+      "value": "24",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 恒真健康性门槛被显式标注 health_gate_informative=False",
+      "ok": true,
+      "value": "不把恒真条件包装成区分力",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "独立重算 winner 与改进器实际选择一致",
+      "ok": true,
+      "value": "M2_nontrivial_max == M2_nontrivial_max",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "验证器源码零 import 改进器 / 自研主干（ast 精确判定）",
+      "ok": true,
+      "value": "['__future__', 'hashlib', 'json', 'typing']",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "验证器源码零 subprocess / socket / 文件 IO",
+      "ok": true,
+      "value": "纯函数",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "验证器内置自己第四套 ring-buffer 状态实现",
+      "ok": true,
+      "value": "两套内部交叉",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "验证器自带冻结 CONFIGS / SELECTORS 常量",
+      "ok": true,
+      "value": "5 元规则 / 4 配置",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "子进程入口只加载 verifier，且自证 improver_loaded",
+      "ok": true,
+      "value": "imports=['__future__', 'importlib.util', 'json', 'subprocess', 'sys', 'pathlib', 'typing']",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "witness 构造只取导出状态公开字段、不含自报结论",
+      "ok": true,
+      "value": "无 table/eligible/verdict",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 伪造 nontrivial（不重算 checksum）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改） | independent_signal"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 ★ 伪造 nontrivial + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "independent_signal_recompute: 信号表与从原始族序列独立重算的结果不一致（伪造信号）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 伪造 replay_ok + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "independent_signal_recompute: 信号表与从原始族序列独立重算的结果不一致（伪造信号） | a"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 注入 confidence 自评分字段",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出自报/规则字段 ['confidence'] | no_selfscore: 含自"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 注入 table 自报结论字段",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出自报/规则字段 ['table'] | no_selfscore: 含自评分/自报"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 注入 selector 规则字段",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出自报/规则字段 ['selector'] | no_selfscore: 含自评分"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 未知元规则名 M_EVIL + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "meta_names: 未知元规则名 M0_locked/M_EVIL | winner_recomputed: 独立重"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 未知配置名 K_EVIL + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "policy_names: 未知配置名 K0_default/K_EVIL | policy_recomputed: 独"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 ★ 断二阶链：policy_after 改成旧元规则反事实 + 重算 checksu",
+      "ok": true,
+      "value": "REJECT",
+      "note": "policy_recomputed: 独立重算 policy=K3_wide，witness policy_after="
+    },
+    {
+      "group": "C",
+      "name": "污染负例 10 改 meta_after 为 M0_locked + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "winner_recomputed: 独立重算 winner=M2_nontrivial_max，witness met"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 11 held 序列串味成 train（同源）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "family_isolation: 族序列同源或含空序列 | independent_signal_recompute:"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 12 删除 meta 未见族 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "required_families: 缺隔离族，实际 ('held', 'train') | independent_s"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 13 篡改 RSIRound 校验和（witness 校验和合法）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "history_checksums: RSIRound 校验和被篡改"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 14 篡改族序列单个值 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "independent_signal_recompute: 信号表与从原始族序列独立重算的结果不一致（伪造信号）"
+    },
+    {
+      "group": "C",
+      "name": "★ 14/14 污染负例全被 REJECT 且每条带可核对理由",
+      "ok": true,
+      "value": "14/14",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 重算 checksum 的伪造信号仍被 REJECT（V3 有区分力）",
+      "ok": true,
+      "value": "independent_signal_recompute",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "注入污染后子进程判定 REJECT",
+      "ok": true,
+      "value": "['independent_signal_recompute: 信号表与从原始族序列独立重算的结果不一致（伪造信号）']",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ REJECT 真的撤销改进：恢复后 fingerprint 与 gate 前逐位一致",
+      "ok": true,
+      "value": "c2f83edd7080",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "恢复后元规则/配置回到 gate 前（M0_locked / K0_default）",
+      "ok": true,
+      "value": "M0_locked/K0_default",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "恢复臂与对照臂后续决策逐位一致（撤销无副作用）",
+      "ok": true,
+      "value": "fp=3d69ecd21bd5",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ REJECT 后仍可正常继续产生真实改进（不是把系统锁死）",
+      "ok": true,
+      "value": "resumed rounds=[2, 3]",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "守界态默认关闭且不触发 gate（恒 M0_locked/K0_default）",
+      "ok": true,
+      "value": "M0_locked/K0_default",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "稳定轮 no_change 的 witness 仍被 ACCEPT（不误拒）",
+      "ok": true,
+      "value": "3 轮",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI「结构不可达」原文未翻案",
+      "ok": true,
+      "value": "P3–P6 仍成立",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "S1–S13 停止条件逐字仍在",
+      "ok": true,
+      "value": "S1–S13",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "R50 的 RSI-like 报告未被改动（仍 57/57）",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "契约先于代码落盘且含 V1–V6",
+      "ok": true,
+      "value": "V1–V6",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "改进器 / 自研主干 / 既有核心 / 注意力全部一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "验证器明写不是 RSI / 不是严格 RSI 证据",
+      "ok": true,
+      "value": "否定语境",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：不引用上游权重/文档/manifest",
+      "ok": true,
+      "value": "证据全内生",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增验证器零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED（不因验证器翻案）",
+      "ok": true,
+      "value": "strict_rsi.status = NOT_ACHIEVED",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:47",
+  "summary": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "独立 OS 子进程 + 第四套状态实现；证据全内生、零上游依赖；补 P2 物理隔离，不改进「改进者」，不宣称能力变强",
+    "verdict": "P2 独立验证器物理隔离已达成；不是 RSI，严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+  },
+  "p2": {
+    "status": "ACHIEVED",
+    "previous": "R50 部分达成（同进程另一脚本）",
+    "isolated_process": true,
+    "improver_loaded_in_verifier": false,
+    "negative_cases_rejected": 14,
+    "negative_cases_total": 14,
+    "health_gate_informative": false,
+    "distinguishing_power_from": [
+      "V3 独立重算信号比对",
+      "V4 独立重放 winner 与二阶链",
+      "V5 未见 meta 族门禁"
+    ]
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "验证器提高的是可验证性，不改变改进者与主干的力量关系"
+  }
+}
