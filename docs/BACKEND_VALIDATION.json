@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.428 GiB weight=2.013 GiB"
+      "detail": "free=0.427 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -921,6 +921,41 @@
       "detail": "抓出并修掉一个让『自进化』功能上空转的真 bug：spawn_expert 只追加 experts 不扩 router，新专家永不进入前向、"
     },
     {
+      "name": "V27 套件进程退出 0",
+      "ok": true,
+      "detail": "== held-out 8/8 / 门口径错位 / 无递归加速；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V27 合计 77/77",
+      "ok": true,
+      "detail": "77/77"
+    },
+    {
+      "name": "V27 非平凡 ★ ★ held-out 门 8/8 ACCEPT（",
+      "ok": true,
+      "detail": "8/8"
+    },
+    {
+      "name": "V27 非平凡 ★ ★ 门用 cand_ce ≡ 强制路由到最新专家",
+      "ok": true,
+      "detail": "8/8 等价"
+    },
+    {
+      "name": "V27 非平凡 ★ ★ 连续 ≥3 轮 (Δ²>0 且 Δ>0) 判",
+      "ok": true,
+      "detail": "S37"
+    },
+    {
+      "name": "V27 非平凡 ★ 30/30 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "30/30"
+    },
+    {
+      "name": "V27 判定不宣称 RSI",
+      "ok": true,
+      "detail": "补上 R60 自登记的『同分布拟合』缺口：8 轮 held-out 门 8/8 接受（合成字符分布，不是真实任务收益）。抓出真负面 GATE"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -941,10 +976,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-11T19:20:50",
+  "timestamp": "2026-12-11T19:59:22",
   "summary": {
-    "total": 188,
-    "passed": 188,
+    "total": 195,
+    "passed": 195,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

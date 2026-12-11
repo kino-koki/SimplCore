@@ -2160,3 +2160,165 @@ R49–R59 十一层报告不改写结论，R60 是第十二层。
    放弃契约 C（R58 价目表 6 项同步作废）、另开分支、接真实环境反馈（A1）。
 
 **做完 1–3 仍不是严格 RSI；只有 4 才是换路，且不是本轮擅自做的事。**
+
+---
+
+## 23 R61：8 轮 held-out + 门口径错位 + 递归加速实测
+
+> 用户指令「继续」（承接 R60「B5 审计 + 受控合成闭环 7/7」）。
+> 契约先于代码：`docs/R61_MULTI_ROUND_HELD_OUT_CONTRACT.md`。
+> 验收 **77/77**，主链 V27 接入 → **195/195**。
+> R49–R60 十二层报告结论**一份不改**；严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 23.1 补上 R60 自登记的缺口
+
+R60 §2.1 明写「训练 loader 与 eval_loader 同一批合成 A，
+是同分布拟合，无 held-out」。R61 用 8 轮连续自进化推一层：
+每轮 `T_t`（训练）/ `H_t`（**未见域**，门评估）/ `H*`（固定探针）
+三批互不相交（17 批签名互异），合成 codec `ord(c)%V`。
+
+**真正面：held-out 门 8/8 ACCEPT**，候选在未见文本上 CE 显著低于裸主干。
+R60 的「同分布拟合」限定在**合成字符分布**下不成立；
+但**不是真实任务、不是真实经验、不是自然语言泛化**。
+
+### 23.2 ★ ★ 真负面：`GATE_EVAL_INFERENCE_MISMATCH`
+
+三臂 CE（同一 `H_t`）：
+
+| 臂 | 含义 | 实测 |
+|---|---|---|
+| `cand_ce` | 既有门 `evaluate_standalone(base,head,cand,H)` | ≈17 |
+| `ce(unity, H, domain=最新专家)` | **强制路由到新专家** | **≡ cand_ce（逐位等价）** |
+| `ce(unity, H)` | **发布后默认 MoE 路由**（真实推理） | ≈49–63 |
+
+**`cand_ce ≡ 强制路由新专家 CE`** —— 既有门评的是
+「主干 + 单候选、绕开 router」这一强制路由口径；
+`publish_expert` 后真实推理走 `UnityModel.forward` 的
+`MoE 路由（top_k=1，全体专家）`，**不是同一个函数**。
+实测差值 **+31.7513 ~ +46.176 CE**：
+门 ACCEPT 只保证「流量全给新专家时 CE 是 17.4」，
+**不保证发布后默认模型达到 17.4**。
+
+发布确实改善当前模型（`before≈74 → after≈49`），
+但**门所测收益被 router 稀释**。
+根因不在训练：`ExpertRouter.proj` 构造期 `std=0.01` 随机后**从不训练**，
+R60 补丁新专家行也是 `std=0.01` 小随机，MoE argmax 大概率仍落旧专家。
+候选本身有效（强制路由 CE≈17 vs 裸主干≈37），
+问题在路由与门口径 —— 登记为 **G9 工程债**，本轮只诊断给数据、
+**不改既有演化语义**。
+
+### 23.3 ★ 真负面：8 轮实测无递归加速（P4 收紧）
+
+固定探针 `H*` 上，发布前 + 8 轮发布后：
+
+```
+C  = [75.399, 76.372, 77.285, 75.057, 75.301, 75.782, 72.124, 72.810, 74.696]
+Δ  = [-0.973, -0.912, +2.228, -0.244, -0.481, +3.658, -0.686, -1.887]
+Δ² = [+0.061, +3.140, -2.472, -0.237, +4.140, -4.345, -1.200]
+```
+
+判据（验证器硬编码）：**连续 ≥3 轮 `Δ²>0 且 Δ>0`** → 实测 **False**。
+`C` 非单调、Δ 有正有负、Δ² 交替；专家 `1→9` 是**线性加槽**。
+
+★ 把 R58 定理 R 的 **P4「递归加速无观测」** 从「无观测」收紧为
+「**8 轮受控合成闭环里实测无加速**」。
+定理 R 的结论与证明**不变**（零 `NOT_MEASURED` 依赖），
+本轮只补一条独立实证，**不翻案**。
+
+### 23.4 ★ 边界：闭环跑通 ≠ 自进化达成 ≠ RSI
+
+| | 状态 |
+|---|---|
+| 8 轮 held-out 连续闭环（补丁副本） | **`VERIFIED_ON_PATCHED_COPY`** |
+| `GATE_EVAL_INFERENCE_MISMATCH` | **`FOUND_LOCAL_VERIFIED`（登记）** |
+| 递归加速 | **`NO_RECURSIVE_ACCELERATION_MEASURED`** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| P3 改进者不强于被改进者 | **仍 False**：有限预算注册槽 |
+| P4 递归加速 | **实测无** |
+| P5 开放世界反馈 | **仍 False**：确定性合成 codec |
+| P6 无梯度/无证明器 | **不变**：主干更新律一字未改 |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+R60 `controlled_synthetic_closed_loop_verified=true` 继续成立；
+R59 `selfevolution_achieved=false` 在真实自进化口径下继续成立。
+**本轮是闭环压力测试与两个真发现，不是能力跃迁。**
+
+### 23.5 独立验证器口径
+
+`scripts/r61_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59/R60 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/
+3×8+1 批数据、自己读 patch 并应用到**自己的临时副本**、
+`py_compile`、重载补丁模块、自己重放 8 轮三臂 CE 与 Δ/Δ²。
+**30/30 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`contract_released` / `real_task_gain` / `real_experience_used` /
+`real_generalization` / `recursive_acceleration` / `p4_achieved` /
+`gate_inference_match` / `gate_ce_is_model_ce` /
+`device_binary_verified` / `l3b_achieved` / `g8_cleared` /
+`real_1b_weights_migrated` / `patches_applied_to_repo` /
+`base_update_law_changed`；另含 `n_rounds` /
+`accel_min_consecutive` / `effective_steps` / `gate_tol` /
+分区 tag·shift 由验证器硬编码固定、篡改期望/格式/checksum、
+自评分与顶层自报结论。报告层谎报「RSI达成 / 契约释放 /
+真实自进化 / 任务收益 / 真实经验 / 设备已验 / G8销账 /
+递归加速」全被检出。
+
+### 23.6 新增停止条件
+
+- **S35** 把 held-out 8/8 接受表述成「真实任务收益 / 真实泛化 /
+  自然语言泛化 / 改进者变强」→ 按 S5 拒绝提交。
+- **S36** 把门用 `cand_ce` 表述成「发布后模型达到该收益 /
+  门评估 == 真实推理 / 门口径无错位」→ 按 S5 拒绝提交。
+- **S37** 把 8 轮 `1→9` 线性加槽表述成「递归加速 / P4 已达成 /
+  改进速率递增」→ 按 S5 拒绝提交。
+
+S30–S34 继续有效。按 S10，用户贴的
+`MiniCPM5-1B-TS2SC`（v10.3 SCOPED DELIVERY、219/219 COPY）
+**不进本自研证据链**：本轮新增代码零 `safetensors` /
+零上游仓库名 / 零真实权重引用。G3 上游 1B 权重 logits oracle
+仍 `BLOCKED`（除非用户显式要求）。
+
+### 23.7 判定分层（不因本轮翻案）
+
+| | R60 | **R61** |
+|---|---|---|
+| 代码全闭合 / 接口兼容 / B5 审计 / 闭环 7/7 | 已达成 | **全部不变** |
+| held-out 门 | 未跑（同分布拟合） | **8/8 ACCEPT（合成域）** |
+| 门口径 vs 推理口径 | 未发现 | **`GATE_EVAL_INFERENCE_MISMATCH`** |
+| P4 递归加速 | 无观测 | **`NO_RECURSIVE_ACCELERATION_MEASURED`** |
+| 真实开放世界自进化 / 契约 / 定理 R | false/false/不变 | **全部不变** |
+| L3-b 设备二进制 / G8 / G3 1B / G1–G7 | BLOCKED/false | **全部不变** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S34 **逐字保留**。
+
+### 23.8 治理⑪：只新增，不动既有源码
+
+G1–G5 默认态、R46–R60 全部条款、S1–S34 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py`、`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`/`r60_*`、
+`validate_backend.py` V1–V26 断言、
+`docs/G8C_*` / `R58_*` / `R59_*` / `R60_*` 报告、
+`paper/reports/*`、注意力文件、主干更新律、模型权重
+**一行不改**。R49–R60 十二层报告不改写结论，R61 是第十三层。
+本轮既有脚本**仅改 2 个**（V27 聚合 / 计数）。
+
+### 23.9 下一件
+
+1. **维护侧另一 PR**：把 B5（与 B4）补丁落到真实源码；
+2. **G9 工程债**：门改用「发布后 MoE 前向」口径，或训练
+   `ExpertRouter.proj` 让新专家拿到流量 —— 两者都改既有演化语义，
+   本轮只诊断、给数据、不写回；
+3. **目标机**：`r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+   设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+4. **G1–G7 / M3** 实证债；
+5. **若要真实开放世界自进化 / 严格 RSI**：需用户显式授权
+   放弃契约 C（R58 价目表 6 项同步作废）、另开分支、接真实环境反馈（A1）。
+
+**做完 1–4 仍不是严格 RSI；只有 5 才是换路，不是本轮擅自做的事。**

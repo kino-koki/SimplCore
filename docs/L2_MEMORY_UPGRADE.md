@@ -885,3 +885,63 @@ G3 1B 权重 oracle / G1–G7 仍不成立。
 （`C ⊢ ¬RSI`）不变。`contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §22 补充 B5 审计与闭环分层表述。
+
+---
+
+## 21 R61：治理⑪ —— 8 轮 held-out + 门口径错位 + 递归加速实测
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R61_MULTI_ROUND_HELD_OUT_CONTRACT.md`
+  （先于代码，三批分区 + 三臂 CE + Δ² + S35/S36/S37 +
+  定理 R 不变 + 治理⑪ + R60 同分布拟合缺口收紧但不翻案）。
+- 探针：`scripts/r61_multi_round_probe.py`，在 **R60 补丁后的
+  临时副本模块** 上真跑 8 轮（补丁 `dry-run`→`apply`→
+  `py_compile`→`spec_from_file_location` 重载，**不写回仓库**）。
+- 结果：**held-out 门 8/8 ACCEPT**；
+  **`GATE_EVAL_INFERENCE_MISMATCH`**（门 `cand_ce` ≡ 强制路由新专家，
+  发布后默认 MoE CE 差 +31.75~+46.18）；
+  **8 轮 Δ² 无连续 3 正 → `NO_RECURSIVE_ACCELERATION_MEASURED`**；
+  主干 9 阶段逐位冻结、purity 两断言、专家线性 1→9。
+- 隔离：`scripts/r61_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·17 批数据 /
+  独立应用补丁到自己的副本 / 独立重放 8 轮三臂 CE 与 Δ/Δ²；
+  **30/30 污染 REJECT**。
+- 验收：`scripts/validate_r61.py` **77/77**
+  （数据/门 + 加速 + 判定器 + 30 污染 + 治理）。
+  主链 V27 接入 → **195/195**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50–R60 各轮治理条款、
+S1–S34 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py`、`model/hf_bridge.py`、`arch/purity.py`、
+`csrc/*`、`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`/`r60_*`、
+`validate_backend.py` V1–V26 断言、`docs/G8C_*` /
+`R58_*` / `R59_*` / `R60_*` 报告、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**（V27 E 组静态断言）。
+R49–R60 十二层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`held_out 8/8`、
+`gate_eval_inference_mismatch=FOUND_LOCAL_VERIFIED`、
+`p4_status=MEASURED_NO_ACCELERATION`；
+但 `real_open_world_selfevolution=false`、
+`contract_released=false`、`real_task_gain=false`、
+`real_experience_used=false`、`device_binary_verified=false`、
+`l3b_status=BLOCKED`、`g8_cleared=false` ——
+L3-b 设备二进制 / D1 双形式逐位 / G3 1B 权重 oracle /
+G1–G7 仍不成立。新增 **S35**（held-out 不得冒充真实任务收益/泛化）、
+**S36**（门 CE 不得冒充发布后模型 CE）、
+**S37**（线性加槽不得冒充递归加速）。
+新增 **G9 工程债**：无回归门应改用「发布后 MoE 前向」口径，
+或训练 `ExpertRouter.proj` —— 本轮只诊断、**不改既有演化语义**。
+
+**不是 RSI**：8 轮压力测试与两个真发现都是工程/判定层，
+不改变改进者与主干的力量关系；P3–P6 四项定义性不成立仍原样
+（P4 口径收紧为实测无加速），定理 R（`C ⊢ ¬RSI`）不变。
+`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§23 补充 held-out 分层、门口径错位与 Δ² 判定表述。

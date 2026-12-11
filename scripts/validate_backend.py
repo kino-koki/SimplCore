@@ -25,6 +25,9 @@ R60 新增 **V26**：**需要 CPU torch**，审计 B5
 （spawn_expert 不扩 router ⇒ 发布空操作 / 跨会话 load 尺寸错配）、
 以只作用副本的补丁重载真跑，并在补丁后的模块上跑 7 条受控合成闭环
 合取条件；见 docs/R60_CLOSED_LOOP_AND_SPAWN_ROUTER_CONTRACT.md。
+R61 新增 **V27**：**需要 CPU torch**，在 R60 补丁副本上跑 8 轮
+held-out 连续自进化，审计门口径错位与递归加速判定；见
+docs/R61_MULTI_ROUND_HELD_OUT_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -340,7 +343,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V26：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）。
+    """V11–V27：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -430,6 +433,12 @@ def memory_suite() -> None:
           "★ ★ 补丁后发布使前向 logits 真变化（强扰动候选）",
           "★ 7/7 合取 → CONTROLLED_SYNTHETIC_CLOSED_LOOP_VERIFIED",
           "★ 25/25 污染负例全被 REJECT"]),
+        ("V27", "validate_r61.py",
+         "R61_VALIDATION.json",
+         ["★ ★ held-out 门 8/8 ACCEPT（训练从未见过该域）",
+          "★ ★ 门用 cand_ce ≡ 强制路由到最新专家 CE（逐位等价）",
+          "★ ★ 连续 ≥3 轮 (Δ²>0 且 Δ>0) 判据为 False",
+          "★ 30/30 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -524,6 +533,9 @@ def integrity() -> None:
                "scripts/validate_r60.py",
                "scripts/r60_closed_loop_probe.py",
                "scripts/r60_verifier_entry.py",
+               "scripts/validate_r61.py",
+               "scripts/r61_multi_round_probe.py",
+               "scripts/r61_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",
