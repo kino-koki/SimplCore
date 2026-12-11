@@ -31,6 +31,14 @@ python scripts/validate_imports.py --quick  # 跳过训练与流式两项
 自检内容：核心包导入 → 子包导入 → `configs/**/*.yaml` 全部 `validate()` →
 前向/反向+梯度 → 严格因果 → 纯度三层 → FFT/IIR 双形式对偶 → 5 步训练 loss 下降。
 
+全流程自检（`scripts/verify_pipeline.py`）是 13 项，其中 6 项需要本机备料
+（`data/ts.txt` → `data/processed/ts` 语料、`runs/ts/ms/best.pt` 教师），
+这两样都不入库。**缺料记 SKIP、不记 FAIL**：SKIP 说明"本机没备料"，
+FAIL 才说明"代码回归"。只想验代码本体用 `--quick`（5 项，4 秒）。
+
+云端与本地两条线的合并取舍、修掉的缺陷、以及哪些话仍然不能宣称：
+`docs/MERGE_2026-12-11.md`。
+
 ## 3. 从文本到能训的目录
 
 ```bash
