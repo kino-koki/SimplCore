@@ -1772,3 +1772,188 @@ R49–R57 九份分层报告不改写结论，R58 是第十份。
    并接受 §20.5 全部作废。
 
 **做完 1/2 仍不是严格 RSI；只有 3 才是换路，且不是本轮擅自做的事。**
+
+---
+
+## 21 R59：代码全闭合 + Transformer 迁移↔自进化接口兼容
+
+> 用户指令「继续 / 先把一切代码上的都写完 / 同时对 transformer
+> 架构上的模型迁移后无缝衔接自进化开始做兼容」。
+> 契约先于代码：`docs/R59_CODE_COMPLETION_AND_MIGRATION_SELFEVOL_COMPAT_CONTRACT.md`。
+> 验收 **83/83**，主链 V25 接入 → **181/181**。
+> R49–R58 十份分层报告结论**一份不改**；严格 RSI 仍 `NOT_ACHIEVED`。
+
+### 21.1 ★ 线 A：三条真实代码缺口，逐条闭合
+
+**B4 顶层导入断裂（真实发现）**：
+`import simplcore.core.hf_bridge` → `ImportError`（`core/__init__.py`
+仍引用一个已改名的历史显存常量，而 `deploy/campaign.py` 现导出
+设备无关的 `HBM_目标加速设备_BYTES`；`test_campaign.py` 也仍用旧名）。
+R57 runner 已用 `_bypass_import()` 绕过过同一个坑。
+
+治理⑪：**既有源码一行不改**（历史可复跑）。
+交付 `scripts/r59_compat_loader.py`：注册 namespace 包
+（不执行 `core/__init__.py`）+ 从 `_compat_aliases.py` 的
+`_OLD_TO_NEW` **文本解析**全部映射、自动注册别名 ——
+实测 **57/57 全部成功**，`hf_bridge` / `purity` /
+`UnityModel` / `UnitySelfEvolution` 全部可加载。
+两处改名建议写入 `docs/R59_CODE_COMPLETION.json` 的
+`maintenance_patch`，留给维护侧另一个 PR。
+**旁路 ≠ 修复**，状态 `BYPASS_PROVIDED_NOT_FIXED`。
+
+**目标机可执行脚本**：从 R58 交接 JSON 生成
+`scripts/r59_target_build.sh`（cuda/hip 双模式，含
+`set -euo pipefail`、`SKIPPED_ON_HOST` 守卫、补丁只作用于
+`${SC_DEVICE_SRC_DIR}` 副本、两个 `.cu` 编译、`-shared` 链接、
+`cuobjdump`/`hipobjdump` 核验、`symbol_report`、
+`r57_l3_device_runner.py --so`）。
+本机 **`bash -n` 通过 + 15/15 静态片段齐全**，不执行编译。
+
+**★★ CPU .so 预演 `--so` 分支**：R57 交付的
+`r57_l3_device_runner.py --so <device.so>` 分支**从未在本机跑过**。
+本轮真编译 fp32 CPU 参考后端（`cc -ffp-contract=off -fPIC -shared`）
+喂给 `--so`，真跑：
+
+```
+symbol_report   -> 14/14, abi_version=1, compatible=True
+load_backend    -> CtypesBackendAdapter
+run_conformance -> 9/9 (n_fail=0), aligned_with_r56=True
+verdict         -> PARTIAL   (不是 DEVICE_VERIFIED)
+blockers        -> ['D1']    (无 PTX/HSACO)
+device_binary_verified=False / ptx_hsaco_present=False /
+g8_cleared=False / strict_rsi=NOT_ACHIEVED
+```
+
+**这是「代码上写完」的硬证据**：整条目标机接线
+（符号校验 → 加载 → 9 项 → R56 对齐 → 不假报通过）本机真跑过；
+换上设备 `.so` 后**代码路径无需再改**，只剩 E1 工具链 /
+E2 设备 `.so` / E3 PTX/HSACO / E4 GPU 可见四个硬件产物。
+`verdict=PARTIAL` 是必须保持的诚实结果。
+
+### 21.2 ★ 线 B：迁移 → 自进化，接口级兼容 6/6
+
+现有真实接口（零借用、零真实权重）：
+`simplcore/core/model/hf_bridge.py`（GPT-2/Llama/Qwen 风格
+state_dict → `SimplCoreModel`，保守搬运、注意力 QKV / 位置编码
+**一律不碰**、`MigrationReport` 可审计）、
+`arch/purity.py` 两断言、
+`unity/model.py`（构造即冻结基座 `requires_grad_(False)` + eval，
+`spawn_expert`/`publish_expert` 只加专家槽，`WeightBudget` 2B/3B 守卫）、
+`unity/evolution.py`（后台独立候选专家 + 无回归门）、
+`unity/experience.py`（经验文本 → 域专属 loader，本轮不接真实经验）。
+
+用**合成 state_dict**（`V=1024 / D=128 / L=2 / H=512 / seed=0`，
+本地 `torch.randn`，零真实权重文件 / 零 `safetensors` /
+零上游仓库名 / 零真实经验 / 零训练步）本机真跑 6 条合取：
+
+| # | 条件 | 实测 |
+|---|---|---|
+| C1 | 保守搬运可审计 | 12 项 moved、形状错配进 `skipped_shape` 不污染、`report.ok` |
+| C2 | 注意力零触碰 | 4+ 源键全不搬、模型零 QKV/RoPE 参数、mixer=`SpectralGlobalConv`、`purity` 两断言通过 |
+| C3 | 因果性继承 | 扰动未来 16 位，前文 `max|Δ|≈2.1e-05 < 1e-4`（**容差级，如实非零，不冒充逐位 0**） |
+| C4 | 自进化链冻结主干 | `base` 全 `requires_grad=False`，构造前后主干参数+buffer 逐位 sha256 不变 |
+| C5 | 专家发布不改主干 | `publish_expert` 后专家槽 1→2，主干逐位 hash 不变 |
+| C6 | 预算守卫 / 回滚锚点 | `WeightBudget` 超限抛 `ValueError`，拒绝后主干仍逐位不变 |
+
+**6/6 ⇒ `ACHIEVED_INTERFACE_ONLY`**。它证明的是
+「迁移产物能直接喂给自进化链、且主干不被污染」，
+**不是**「自进化已经发生」。
+
+### 21.3 ★ 自进化的边界：本轮只做兼容，不放开契约
+
+`UnitySelfEvolution` 的「真实环境（Computer Use）学代码 → 经验写进权重」
+正是 R58 候选路径 **A1（开放世界反馈闭环）**，判定
+`REQUIRES_AUTHORIZATION`。本轮零真实经验文本、零环境交互、
+零训练步、零 `publish` 到活动推理路径，只验证「接口能接」；
+`contract_released=false`，定理 R 不变（P3 仍 False）。
+**专家槽是有限预算下的注册槽，不是生成式新算子**，
+不得据此说「改进者变强」。
+
+### 21.4 ★ torch 口径的诚实差异
+
+`scripts/r59_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，但**本验证器 `torch_imported=true`
+是正向断言**（被验证对象是 torch 模型迁移桥 + Unity 模型，
+不可能零 torch）。四层口径如实登记、不统一、不隐藏：
+
+| 轮次 | 被验证对象 | 验证器 torch |
+|---|---|---|
+| R55 / R57 / R58 | 判据语义 / host 模拟 / 静态审计 / 交接 | `false` |
+| R56 | `run_conformance` 函数入口 | `true`（必要） |
+| **R59** | **torch 模型迁移桥 + Unity 自进化链** | **`true`（必要）** |
+
+独立子进程自己实现 namespace 旁路、自己构造合成 state_dict、
+自己重算 C1–C6、自己 `bash -n` + 真编译 CPU .so 跑 `--so`。
+**25/25 污染负例全 REJECT**，专挡
+`selfevolution_achieved:true` / `contract_released:true` /
+`strict_rsi_achieved:true` / `real_1b_weights_migrated:true` /
+`device_binary_verified:true` / `cpu_so_is_device:true` /
+`ptx_hsaco_present:true` / `l3b_achieved:true` / `g8_cleared:true` /
+`attention_keys_migrated:true` / `base_modified:true` /
+`real_experience_used:true` / `patches_applied_to_repo:true`；
+另含容差固定（验证器硬编码 `1e-4`，不随 witness 放宽）、
+篡改 spec/期望/片段/格式/checksum。
+报告层谎报「自进化达成 / 契约已释放 / RSI 达成 / 设备已验 /
+L3-b 达成 / G8 销账」全被检出。
+
+### 21.5 判定分层（不因本轮翻案）
+
+| | R58 | **R59** |
+|---|---|---|
+| L1/L2/L3-a、handoff_ready、rsi_theorem_r | 已达成 | **全部不变** |
+| `target_build_script_ready` | 未登记 | **true（bash -n + 15/15）** |
+| `compat_loader_aliases` | 未登记 | **57/57** |
+| `b4_import_break` | 未登记 | **BYPASS_PROVIDED_NOT_FIXED** |
+| `so_branch_cpu_rehearsal` | 未登记 | **9/9 + PARTIAL + D1** |
+| `migration_selfevol_compat` | 未登记 | **ACHIEVED_INTERFACE_ONLY（6/6）** |
+| `selfevolution_achieved` / `contract_released` | 未登记/false | **false / 仍 false** |
+| **L3-b 设备二进制 / PTX/HSACO / 设备 9 项** | BLOCKED | **仍 BLOCKED** |
+| `g8_cleared` / D1 逐位 / G3 1B oracle | false/false/BLOCKED | **全部不变** |
+| P3–P6 四项定义性不成立 | 原样 | **仍原样** |
+| 严格 RSI | NOT_ACHIEVED | **仍 NOT_ACHIEVED** |
+
+§9.3 「严格 RSI 结构不可达」一行、§9.6 对外表述、S1–S29
+**逐字保留、一字未删**。本轮既不是能力变强，也不是递归加速，
+更不是开放世界反馈。
+
+### 21.6 新增停止条件
+
+- **S30** 把兼容层 / 6 条接口条件 / 合成 state_dict 预演表述成
+  「真实 1B 权重已完成迁移 / 自进化已达成 / 严格 RSI 达成 /
+  契约已释放 / 上游权重进证据链 / 主干更新律已改写」→ 按 S5 拒绝提交。
+- **S31** 把「CPU .so 跑通 `--so` 分支」表述成
+  「设备二进制已编译 / PTX/HSACO 已产出 / L3-b 已达成 /
+  `DEVICE_VERIFIED` / G8 销账」→ 按 S5 拒绝提交；
+  `PARTIAL + D1` 是必须保持的诚实结果。
+
+S24–S29 继续有效。按 S10，上游 `MiniCPM5-1B-TS2SC`
+（v10.3，219/219 COPY）仍**不进本自研证据链**；
+本轮新增 5 份代码零 `safetensors` / 零 `self_attn` /
+零上游仓库名引用。
+
+### 21.7 治理⑪：只新增，不动既有源码
+
+G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、R57 治理⑨、R58 治理⑩、
+S1–S29 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+`deploy/campaign.py`、`model/hf_bridge.py`、`unity/*`、
+`arch/purity.py`、`csrc/*`、`scripts/r56_*`/`r57_*`/`r58_*`、
+`validate_backend.py` V1–V24 断言、`docs/G8C_*` / `R58_*`
+报告、`paper/reports/*`、注意力文件、主干更新律、模型权重
+**一行不改**。
+R49–R58 十份分层报告不改写结论，R59 是第十一份。
+本轮既有脚本**仅改 2 个**（V25 聚合 / 计数），与 R52–R58 同口径。
+
+### 21.8 下一件（真的只剩硬件与授权）
+
+1. **目标机**：`bash scripts/r59_target_build.sh <cuda|hip>` →
+   PTX/HSACO → 设备 `.so` → `r57_l3_device_runner.py --so` →
+   `DEVICE_VERIFIED` 候选；
+2. **维护侧另一 PR**：修 B4 两处改名（不改本轮历史）；
+3. **G1–G7 / M3** 实证债；
+4. **若要自进化真跑 / 严格 RSI**：需用户显式授权放弃契约 C
+   （R58 价目表 6 项同步作废）、另开分支，接真实开放世界经验（A1）。
+
+**做完 1–3 仍不是严格 RSI；只有 4 才是换路，且不是本轮擅自做的事。**

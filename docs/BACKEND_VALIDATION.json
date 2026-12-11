@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.343 GiB weight=2.013 GiB"
+      "detail": "free=0.425 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -851,6 +851,41 @@
       "detail": "把『做完』闭合到本地全部可判定项：目标机交接包 READY（仓库源码一行不改，B1/B2 补丁内置并有 g++ 编译级证据），L3-b 设备"
     },
     {
+      "name": "V25 套件进程退出 0",
+      "ok": true,
+      "detail": "== 代码闭合；接口兼容 6/6；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED =="
+    },
+    {
+      "name": "V25 合计 83/83",
+      "ok": true,
+      "detail": "83/83"
+    },
+    {
+      "name": "V25 非平凡 ★ 兼容旁路从 _OLD_TO_NEW 文本解析，5",
+      "ok": true,
+      "detail": "57/57"
+    },
+    {
+      "name": "V25 非平凡 ★ ★ CPU .so 真编译并真跑 runner ",
+      "ok": true,
+      "detail": "接线真跑"
+    },
+    {
+      "name": "V25 非平凡 ★ ★ --so 预演诚实结果：PARTIAL + ",
+      "ok": true,
+      "detail": "PARTIAL / D1"
+    },
+    {
+      "name": "V25 非平凡 ★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "V25 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把『一切代码上的』闭合：B4 断裂不修既有源码而提供旁路，目标机脚本可执行且本机语法/静态全过，--so 接线代码用 CPU .so 真跑验"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -871,10 +906,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-10T20:45:48",
+  "timestamp": "2026-12-11T18:32:08",
   "summary": {
-    "total": 174,
-    "passed": 174,
+    "total": 181,
+    "passed": 181,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

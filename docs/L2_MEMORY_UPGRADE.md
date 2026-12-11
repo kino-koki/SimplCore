@@ -762,3 +762,65 @@ G3 1B 权重 oracle / G1–G7 仍不成立。
 P3–P6 四项定义性不成立仍是原样，且本轮由定理 R 加强为
 「契约内不可达」的可判定结论。§9.3 严格 RSI 判定与 §9.6
 对外表述原文不删，§20 补充两条线的分层表述。
+
+---
+
+## 19 R59：治理⑪ —— 只新增，不动任何既有条款
+
+用户「继续 / 先把一切代码上的都写完 / 同时对 transformer
+架构上的模型迁移后无缝衔接自进化开始做兼容」。
+本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R59_CODE_COMPLETION_AND_MIGRATION_SELFEVOL_COMPAT_CONTRACT.md`
+  （先于代码，两条线 + B4 + 6 条件 + 定理 R 不变 +
+  S30/S31 + 治理⑪ + torch 口径诚实差异）。
+- 线 A：`scripts/r59_compat_loader.py`（namespace 旁路 +
+  **57/57** 旧平铺别名自动注册，**不改既有源码**）；
+  `scripts/r59_target_build.sh`（cuda/hip 可执行构建脚本，
+  本机 `bash -n` + 15/15 静态片段）；
+  `scripts/r59_code_completion_probe.py` → **CPU .so 真跑
+  `runner --so`**：14/14 ABI、9/9 conformance、R56 对齐、
+  诚实 `PARTIAL + D1`。
+- 线 B：`scripts/r59_migration_selfevol_compat.py`，合成
+  state_dict → `hf_bridge` 保守搬运 → `purity` →
+  `UnityModel` 冻结基座 → `publish_expert` → `WeightBudget`，
+  **6/6 合取条件本机真跑** ⇒ `ACHIEVED_INTERFACE_ONLY`。
+- 隔离：`scripts/r59_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立构造 state_dict / 独立重算 C1–C6 / 独立 `bash -n` +
+  真编译 CPU .so 跑 `--so`；**25/25 污染 REJECT**。
+- 验收：`scripts/validate_r59.py` **83/83**
+  （线 A + 线 B + 判定器 + 25 污染 + 治理）。
+  主链 V25 接入 → **181/181**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、R57 治理⑨、R58 治理⑩、
+S1–S29 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+`deploy/campaign.py`、`model/hf_bridge.py`、`unity/*`、
+`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`/`r57_*`/`r58_*`、
+`validate_backend.py` V1–V24 断言、`docs/G8C_*` /
+`docs/R58_*` 报告、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**（V25 E 组静态断言）。
+R49–R58 十份分层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`target_build_script_ready=true`、
+`compat_loader_aliases=57/57`、
+`so_branch_cpu_rehearsal=9/9 + PARTIAL + D1`、
+`migration_selfevol_compat=ACHIEVED_INTERFACE_ONLY`；
+但 `device_binary_verified=false`、`ptx_hsaco_present=false`、
+`l3b_status=BLOCKED`、`g8.status` 不升级里程碑、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S30**（兼容层不得冒充真实 1B 迁移 / 自进化 / RSI /
+契约释放）、**S31**（CPU .so 接线预演不得冒充设备已验，
+`PARTIAL + D1` 必须保持）。
+
+**不是 RSI**：代码闭合与接口兼容都不改变改进者与主干的
+力量关系；P3–P6 四项定义性不成立仍是原样，定理 R
+（`C ⊢ ¬RSI`）不变。`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§21 补充两条线的分层表述。

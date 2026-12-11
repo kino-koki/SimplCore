@@ -1000,3 +1000,107 @@ R56 `true`（必要）。
    并接受 6 项作废。
 
 **做完 1/2 仍不是严格 RSI；只有 3 才是换路，且不是本轮擅自做的事。**
+
+---
+
+## 19 R59：代码全闭合 + 迁移↔自进化接口兼容（§0–§18 原文保留）
+
+用户「继续 / 先把一切代码上的都写完 / 同时对 transformer 架构上的
+模型迁移后无缝衔接自进化开始做兼容」。契约先于代码
+（`docs/R59_CODE_COMPLETION_AND_MIGRATION_SELFEVOL_COMPAT_CONTRACT.md`），
+验收 83/83（主链 V25 → 181/181）。
+R49–R58 十份分层报告结论一份不改。
+
+### 19.1 线 A：本地代码路径全部闭合
+
+| 缺口 | 本轮闭合 |
+|---|---|
+| **B4**：`import simplcore.core.hf_bridge` 触发 `core/__init__.py` 的已改名显存常量 → `ImportError` | `scripts/r59_compat_loader.py`：namespace 旁路 + 从 `_OLD_TO_NEW` 文本解析 **57/57** 别名自动注册；**既有源码一行不改**，改名建议登记 `maintenance_patch` 另开 PR |
+| R58 交接 JSON 只是「数据」，没有可执行入口 | 生成 `scripts/r59_target_build.sh`（cuda/hip 双模式、补丁只作用副本、`SKIPPED_ON_HOST` 守卫），本机 **`bash -n` + 15/15 静态片段**全过 |
+| R57 的 `runner --so <device.so>` 分支从未在本机跑过 | **CPU .so 真跑**：14/14 ABI、9/9 conformance、R56 对齐；`verdict=PARTIAL + D1`，`device_binary_verified=false` |
+
+★ `--so` 接线代码已验，换上设备 `.so` 后**代码无需再改**；
+只剩 E1 nvcc/hipcc、E2 设备 `.so`、E3 PTX/HSACO、E4 GPU 可见
+四个硬件产物。`PARTIAL` 是必须保持的诚实结果（S31）。
+
+### 19.2 ★ 线 B：Transformer 迁移 → 自进化，接口兼容 6/6
+
+真实接口全在本仓：`core/model/hf_bridge.py`（保守搬运、注意力
+QKV/RoPE 一律不碰、`MigrationReport` 可审计）、
+`arch/purity.py`、`unity/model.py`（构造即冻结基座、
+`publish_expert` 只加专家槽、`WeightBudget` 守卫）、
+`unity/evolution.py`（后台独立候选专家 + 无回归门）。
+
+用**合成 state_dict**（`V=1024/D=128/L=2/H=512/seed=0`，
+本地 `torch.randn`，零真实权重 / 零 `safetensors` /
+零上游仓库名 / 零真实经验 / 零训练步）真跑 6 条合取：
+
+```
+C1 保守搬运 12 moved + 形状错配进 skipped_shape 不污染
+C2 注意力零触碰 + purity 两断言 + mixer=SpectralGlobalConv
+C3 因果性继承（Δ≈2.1e-05 < 1e-4，容差级、如实非零）
+C4 UnityModel 冻结基座，构造前后主干逐位 sha256 不变
+C5 publish_expert 后专家 1→2，主干逐位不变
+C6 WeightBudget 超限抛 ValueError，拒绝后主干仍逐位不变
+```
+
+**6/6 ⇒ `ACHIEVED_INTERFACE_ONLY`**：迁移产物能直接喂给
+自进化链且主干不被污染。
+
+### 19.3 ★ 自进化边界：只做兼容，不放开契约
+
+`UnitySelfEvolution` 的真实环境经验闭环正是 R58 路径
+**A1（开放世界反馈）** = `REQUIRES_AUTHORIZATION`。
+本轮零真实经验、零训练步、零环境交互，`contract_released=false`，
+定理 R（`C ⊢ ¬RSI`）不变，P3 仍 False。
+**专家槽是有限预算下的注册槽，不是生成式新算子**，
+不得据此说「改进者变强」（S30）。
+
+### 19.4 §18.4 债务表更新
+
+| 段 | R58 | **R59** |
+|---|---|---|
+| L1/L2/L3-a / handoff_ready / 定理 R | 已达成 | **全部不变** |
+| `target_build_script_ready` | 未登记 | **true** |
+| `compat_loader_aliases` | 未登记 | **57/57** |
+| `b4_import_break` | 未登记 | **BYPASS_PROVIDED_NOT_FIXED** |
+| `so_branch_cpu_rehearsal` | 未登记 | **9/9 + PARTIAL + D1** |
+| `migration_selfevol_compat` | 未登记 | **ACHIEVED_INTERFACE_ONLY（6/6）** |
+| `selfevolution_achieved` / `contract_released` | 未登记/false | **false / 仍 false** |
+| L3-b 设备二进制 / 设备 9 项 | BLOCKED | **仍 BLOCKED** |
+| G1–G7 / M3 1B 目标机 | BLOCKED | **仍 BLOCKED** |
+
+`g8.status = PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED`（不升级里程碑）、
+`g8_cleared=false`。P1–P6 表不变。
+
+### 19.5 五条线互不冒充（延续 §18.5）
+
+§16.5 五条线 + R54 纠偏、R55 分层、R56 环境补齐、
+R57 L3 分层、R58 交接/定理 R、R59 **代码闭合 + 接口兼容**
+—— **都不是新的能力线**。
+新增 **S30**（兼容层不得冒充真实 1B 迁移 / 自进化 / RSI）、
+**S31**（CPU .so 接线预演不得冒充设备二进制已验）。
+按 S10，上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍**不进自研证据链**；本轮新增 5 份代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+### 19.6 torch 口径诚实差异
+
+R59 独立验证器 `probe_module_loaded=false` 但
+**`torch_imported=true` 是正向断言**（被验证对象是 torch
+模型迁移桥 + Unity 模型）。四层口径如实登记：
+R55/R57/R58 `false`、R56/R59 `true`（必要）。
+25/25 污染负例全 REJECT，容差由验证器硬编码 `1e-4`
+（不随 witness 放宽）。
+
+### 19.7 下一件（真的只剩硬件与授权）
+
+1. **目标机**：`bash scripts/r59_target_build.sh <cuda|hip>` →
+   PTX/HSACO → 设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+2. **维护侧另一 PR**：修 B4 两处改名；
+3. **G1–G7 / M3** 实证债；
+4. **若要自进化真跑 / 严格 RSI**：需用户显式授权放弃契约 C
+   （R58 价目表 6 项同步作废）、另开分支，接真实开放世界经验（A1）。
+
+**做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
+且不是本轮擅自做的事。**
