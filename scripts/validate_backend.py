@@ -31,6 +31,9 @@ docs/R61_MULTI_ROUND_HELD_OUT_CONTRACT.md。
 R62 新增 **V28**：**需要 CPU torch**，在 R60 补丁副本上把 G9 两条修复方向
 做成 8 轮受控对照（影子门三基线 / 训练 router.proj / 累计结构性损害 / 
 发布路由行随机性）；见 docs/R62_G9_GATE_AND_ROUTER_CONTRACT.md。
+R63 新增 **V29**：**需要 CPU torch**，在 R60 补丁副本上跨 5 个独立 RNG seed
+压力复现 R62 核心关系、量化发布随机性的下游 CE 方差、验证发布→回滚
+可逆性与预算静默泄漏（G10）；见 docs/R63_MULTISEED_ROLLBACK_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -346,7 +349,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V28：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）。
+    """V11–V29：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）+ 跨 5 seed 稳健性 / 发布方差量化 / 回滚可逆性（V29 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -448,6 +451,13 @@ def memory_suite() -> None:
           "★ ★ 发布后默认 MoE 始终差于裸主干（+12.28 ~ +33.14 CE）",
           "★ ★ 方案 B 8/8 仍达不到 oracle（G9 未完全修复）",
           "★ 33/33 污染负例全被 REJECT"]),
+        ("V29", "validate_r63.py",
+         "R63_VALIDATION.json",
+         ["★ ★ R62 全部核心关系 5/5 seed 稳健（非单种子偶然）",
+          "★ ★ 门基线二分 5/5：G_orig 8 / G_shadow_base 0 / G_shadow_current 8",
+          "★ ★ 漏调 release 的 5 步回滚：state_dict 逐位干净、full_state 脏",
+          "★ ★ 8 轮累积：8/8 每轮 state_dict 都『看起来干净』",
+          "★ 39/39 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -548,6 +558,9 @@ def integrity() -> None:
                "scripts/validate_r62.py",
                "scripts/r62_g9_gate_probe.py",
                "scripts/r62_verifier_entry.py",
+               "scripts/validate_r63.py",
+               "scripts/r63_multiseed_rollback_probe.py",
+               "scripts/r63_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

@@ -1010,3 +1010,74 @@ P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
 `contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §24 补充 G9 分层、门基线二分与 Δ² 判定表述。
+
+---
+
+## 23 R63：治理⑪ —— 跨 5 seed + 发布方差量化 + 回滚可逆性 / G10
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R63_MULTISEED_ROLLBACK_CONTRACT.md`
+  （先于代码，组 A/B/C + S41/S42/S43 + G10 + 定理 R 不变 +
+  治理⑪ + R62「或回滚」未验证、跨 seed 口径限定、不翻案）。
+- 探针：`scripts/r63_multiseed_rollback_probe.py`，在 **R60 补丁后的
+  临时副本模块** 上真跑（补丁 `dry-run`→`apply`→`py_compile`→
+  `spec_from_file_location` 重载，**不写回仓库**）。
+- 结果：**R62 全部核心关系 5/5 seed 稳健**（门基线二分 5×(8/0/8)、
+  累计损害、oracle≡cand、方案 B 部分修复、Δ² 无加速、C 非单调，
+  主干 5×9 阶段逐位冻结 / purity / 迁移 12 项）；
+  **K=8 独立发布量化**（CE range 6.531 / std 2.022，28 对新行 0 对相同）；
+  **`PUBLISH_NO_NATIVE_UNDO`**（`UnityModel` 无原生撤销入口，
+  `WeightBudget.release` 存在未接线）：5 步漏 `release` 回滚
+  `state_dict` 逐位干净而预算泄漏 **196,866**，完整 6 步含 `release`
+  才 `full_state` 逐位恢复；8 轮累积 **8/8 参数看似干净**
+  却单调泄漏到 **1,574,928 = 8 × 196866**。
+- 隔离：`scripts/r63_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·17 批数据（5 组 seed）/
+  独立应用补丁到自己的副本 / 独立复现软路由训练、K=8 采样、
+  静态接口审计与 (a)(b)(c) 三组回滚 / 独立重放
+  **27 项关系逐项一致**；**39/39 污染 REJECT**。
+- 验收：`scripts/validate_r63.py` **96/96**
+  （跨 seed + 方差 + 回滚/G10 + 判定器 + 39 污染 + 治理）。
+  主链 V29 接入 → **210/210**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50–R62 各轮治理条款、
+S1–S40 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py` / **`training/envlearn.py`
+（含 `WeightBudget.release`）**、`model/hf_bridge.py`、
+`arch/purity.py`、`csrc/*`、`scripts/r56_*`/`r57_*`/`r58_*`/
+`r59_*`/`r60_*`/`r61_*`/`r62_*`、`validate_backend.py` V1–V28 断言、
+`docs/G8C_*` / `R58_*` / `R59_*` / `R60_*` / `R61_*` /
+`R62_*` 报告、`paper/reports/*`、注意力文件、主干更新律、
+模型权重 **一行不改**（V29 E 组静态断言）。
+R49–R62 十四层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`multiseed_robust=true`、
+`gate_baseline_dichotomy_5of5=true`、`resample_range=6.531`、
+`complete_rollback_bitwise=true`、
+`publish_no_native_undo=FOUND_LOCAL_VERIFIED`、
+`cumulative_total_leak=1574928`；
+但 `real_open_world_selfevolution=false`、
+`contract_released=false`、`real_task_gain=false`、
+`real_experience_used=false`、`g9_fully_fixed=false`、
+`g10_fixed=false`、`publish_fully_reversible=false`、
+`device_binary_verified=false`、`l3b_status=BLOCKED`、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S41**（跨 seed 不得冒充真实泛化 / RSI / 定理 R 证明）、
+**S42**（方差量化不得冒充不确定性消除 / G9 全修）、
+**S43**（完整回滚不得冒充发布完全可逆 / 参数哈希足够 / G10 不成立）。
+**G10 原子撤销**需维护侧决策（原生 `remove_expert` 或验收失败
+路径强制 `release`），本轮只诊断、**不改既有演化语义**。
+
+**不是 RSI**：跨 seed 压力复现、方差量化、回滚可逆性登记
+都是工程/判定层，不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
+`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§25 补充跨 seed 分层、G10 静默泄漏与 Δ² 判定表述。

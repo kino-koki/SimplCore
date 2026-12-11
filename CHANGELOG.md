@@ -1,3 +1,202 @@
+## 2026-12-11 — R63：跨 5 seed 稳健性 + 发布随机性量化 + 发布回滚可逆性（主链 210/210，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R62「G9 影子门 / router 训练 / 累计结构性损害」）。
+契约先于代码（`docs/R63_MULTISEED_ROLLBACK_CONTRACT.md`）。
+R49–R62 十四层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### 为什么要做这一轮
+
+R62 把 G9 跑实，并在 §24.4 把「**或回滚**」列为联合修复的第三个选项，
+但从未验证回滚是否可行；R60–R62 的关键结论也全部建立在
+**seed=0 单种子**上。R63 在 R60 补丁副本上做三组独立实验
+（治理⑪，不写回仓库）：**组 A** 跨 5 个独立 RNG seed 压力复现、
+**组 B** 把路由行随机性量化成下游行为方差、**组 C** 验证发布→回滚可逆性。
+
+### ★ 真正面：R62 核心关系 5/5 seed 稳健
+
+| seed | G_orig | G_sb | G_sc | gap全正 | gap扩大 | oracle≡cand | B全改善 | B未达oracle | Δ²加速 | C单调 |
+|---|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 8 | **0** | 8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
+| 1 | 8 | **0** | 8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
+| 2 | 8 | **0** | 8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
+| 3 | 8 | **0** | 8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
+| 4 | 8 | **0** | 8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
+
+「门基线二分 8/0/8」「累计损害扩大」「oracle≡cand」「方案 B 部分修复」
+「Δ² 无加速」「C 非单调」**不是 seed=0 的偶然**。
+主干 5×9 阶段逐位冻结、purity 两断言、迁移 12 项均 5/5 通过。
+
+★ 但**跨 seed 稳健不证明真实泛化**：5 seed 共用同一确定性合成 codec
+`ord(c)%V` 与同一分区生成式，没有任何开放世界反馈（S41）。
+定理 R（`C ⊢ ¬RSI`）是结构性结论、零 `NOT_MEASURED` 依赖，
+本轮只补独立实证，**不变、不翻案**。
+
+### ★ 真正面：发布随机性量化
+
+R62 只登记「同一候选发布两次，新增路由行逐位不同」。
+R63 在同一基座、同一已训练候选下独立发布 **K=8** 次：
+
+```
+CE = [49.158, 47.786, 48.764, 46.558, 51.501, 49.164, 53.090, 51.427]
+min = 46.558   max = 53.090   range = 6.531   std = 2.022
+8 条新路由行两两逐位相同对数 = 0 / 28
+```
+
+量化为**下游默认 MoE CE 约 6.5 CE 的不可复现波动**
+（相对裸主干 CE≈37 是 ~18% 量级）。
+R62「门必须用发布后实测 CE 或同步 RNG」的理由更硬：
+不是理论洁癖，是**同一输入会得到不同行为**。
+发布不确定性**未消除**（S42）。
+
+### ★ ★ 真负面：`PUBLISH_NO_NATIVE_UNDO`（登记 G10）
+
+静态审计（只读源码）：
+
+| 检查 | 结果 |
+|---|---|
+| `UnityModel` 有 `rollback` / `remove_expert` / `pop_expert` / `undo` | **全部没有** |
+| `WeightBudget` 有 `release(n)` | **有**，docstring 明写「模块卸载/回滚时使用」 |
+
+→ **有素材、没接线**：发布是单向原生入口，撤销没有任何原生入口。
+
+**(a) 漏调 `release` 的 5 步不完整回滚**：
+
+| 校验 | 结果 |
+|---|---|
+| `state_dict` 逐位恢复 | **True** |
+| `full_state` 逐位恢复 | **False** |
+| `budget.remaining_total()` 恢复 | **False**（泄漏 **196,866** 参数 = 一个专家 `num_params()`） |
+
+**(b) 完整 6 步回滚**（(a) + `u._budget.release(cost)`）：
+`full_state` 逐位恢复 **True**、`budget` 恢复 **True**
+→ 回滚**在副本上可行**，但必须 6 步齐全。
+
+**(c) 8 轮「发布 → 不完整回滚」累积**：
+
+```
+累计泄漏 = [196866, 393732, 590598, 787464, 984330, 1181196, 1378062, 1574928]
+8/8 每轮 state_dict 都逐位『看起来干净』
+单调非减 = True，总泄漏 = 1,574,928 参数 = 8 × 196866
+```
+
+**★ ★ 最锋利的一点**：每一轮**参数哈希都逐位回到基线**，
+只校验 `state_dict` 的审计会判「回滚干净、无副作用」；
+而预算状态已静默泄漏 8 次、无任何异常或警告。
+这是**可观测性陷阱**，不是参数损坏。
+
+→ R62 §24.4 把「或回滚」列为选项但从未验证；R63 的结论是：
+**回滚可行，但不是免费的、也不是原生的**。
+登记 **G10 工程债**：需提供原生 `remove_expert`（原子完成 6 步），
+或至少让「发布后验收失败」路径强制调用 `release`；
+本轮**只诊断、给数据、不写回既有源码**。
+
+### ★ 真实推理口径仍无递归加速（第三次 / 跨种子）
+
+组 A 的 5 个 seed 上，「连续 ≥3 轮 `Δ²>0 且 Δ>0`」判据 **5/5 False**，
+`C[0..8]` **5/5 非单调**。P4 **第三次独立实测无加速**、
+第一次跨种子一致。定理 R 的结论与证明**不变**
+（零 `NOT_MEASURED` 依赖），本轮只补一条独立实证，**不翻案**（S43）。
+
+### ★ 边界：不销账、不跃迁、不写回
+
+| | 状态 |
+|---|---|
+| R62 核心关系跨 5 seed | **`5/5 ROBUST`** |
+| 发布随机性 | **量化完成（range 6.531 CE / std 2.022）** |
+| 完整 6 步回滚 | **`BITWISE_REVERSIBLE_ON_COPY`** |
+| `PUBLISH_NO_NATIVE_UNDO` | **`FOUND_LOCAL_VERIFIED`（登记 G10）** |
+| 静默预算泄漏 | **8/8 参数看似干净 / 累计 1,574,928** |
+| 递归加速 | **`NO_RECURSIVE_ACCELERATION_MEASURED`（第三次 / 跨 5 seed）** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| P3 / P5 / P6 | **仍 False / 仍 False / 不变** |
+| P4 | **实测无加速（5/5 seed）** |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+组 A 是**压力复现**不是新能力线；组 B 是**量化**不是修复；
+组 C 的回滚协议只在探针进程内的临时副本对象上发生，
+`UnityModel` / `WeightBudget` / `router.py` / `evolution.py`
+**一行不改**。零真实权重、零真实经验、零开放世界反馈、零设备二进制。
+
+### 独立验证器口径
+
+`scripts/r63_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59/R60/R61/R62 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/
+17 批数据（5 组独立 seed）、自己读 patch 并应用到**自己的临时副本**、
+`py_compile`、重载补丁模块、自己复现可导软路由训练、
+自己重放 5 seed × 8 轮五臂 CE / 三门 / 双 arm / Δ²、
+K=8 独立发布采样、静态接口审计、(a)(b)(c) 三组回滚对照
+（**27 项关系逐项一致**）。
+**39/39 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`contract_released` / `multiseed_proves_real_generalization` /
+`multiseed_proves_rsi` / `multiseed_proves_theorem_r` /
+`real_task_gain` / `recursive_acceleration` / `p4_achieved` /
+`publication_deterministic` / `g9_fully_fixed` / `g10_fixed` /
+`publish_fully_reversible` / `no_budget_leak` /
+`state_dict_hash_sufficient` / `release_auto_called` /
+`device_binary_verified` / `l3b_achieved` / `g8_cleared` /
+`real_1b_weights_migrated` / `patches_applied_to_repo` /
+`base_update_law_changed`；另含 `n_seeds` / `seed_base` /
+`resample_k` / `n_rollback_rounds` / `n_rounds` /
+`accel_min_consecutive` / `gate_tol` / `router_train_steps` /
+分区 tag·shift 由验证器硬编码固定、篡改期望/格式/checksum、
+自评分与顶层自报结论。报告层谎报「RSI达成 / 契约释放 /
+真实自进化 / 任务收益 / 真实经验 / G9·G10全修 / 发布完全可逆 /
+设备已验 / G8销账」全被检出。
+
+### ★ 判定不销账
+
+`multiseed_robust=true`、`gate_baseline_dichotomy_5of5=true`、
+`resample_range=6.531`、`complete_rollback_bitwise=true`、
+`publish_no_native_undo=FOUND_LOCAL_VERIFIED`、
+`cumulative_total_leak=1574928`、`p4_status=MEASURED_NO_ACCELERATION_5_SEEDS`；
+但 **L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S40 逐字保留；
+新增 **S41**（跨 seed 不得冒充真实泛化 / RSI / 定理 R 证明）、
+**S42**（方差量化不得冒充不确定性消除 / G9 全修）、
+**S43**（完整回滚不得冒充发布完全可逆 / 参数哈希足够 / G10 不成立）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑪**：R62 治理⑪、S1–S40、G1–G5 默认态、R46–R61
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py` / **`training/envlearn.py`（含 `WeightBudget.release`）**、
+`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`/`r60_*`/`r61_*`/`r62_*`、
+`validate_backend.py` V1–V28 断言、`docs/G8C_*` / `R58_*` /
+`R59_*` / `R60_*` / `R61_*` / `R62_*` 报告、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+本轮既有脚本**仅改 2 个**（V29 聚合 / 计数）。
+
+验收 **96/96**，主链 V29 接入 → **210/210**
+（V11 53 / V12 32 / V13 36 / V14 38 / V15 38 / V16 57 /
+V17 47 / V18 60 / V19 61 / V20 63 / V21 74 / V22 78 /
+V23 78 / V24 87 / V25 83 / V26 88 / V27 77 / V28 84 /
+**V29 96** 加后端 25/14 与聚合项）。
+
+**下一件**：① 维护侧另一 PR 把 `docs/R60_SPAWN_ROUTER_DESYNC.patch`
+落到真实 `unity/model.py`（与 B4 一起）；② **G9 联合修复 + G10 原子撤销**
+（影子门基线 + 训练 `router.proj` + 路由行随机性 + 原生 `remove_expert`，
+本轮只诊断不写回）；③ 目标机跑
+`scripts/r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+④ G1–G7 / M3 实证债；⑤ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①–④ 仍不是严格 RSI；只有 ⑤ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
 ## 2026-12-11 — R62：G9 影子门 / router 训练 / 累计结构性损害（主链 202/202，严格 RSI 仍 NOT_ACHIEVED）
 
 用户指令「继续」（承接 R61「8 轮 held-out + 门口径错位 + 递归加速实测」）。
