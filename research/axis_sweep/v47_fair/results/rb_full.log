@@ -1,0 +1,5 @@
+=== ringbind ring_bind | 3 seeds ===
+  ring_bind seed=7000: EM主=0.025 bpc混=3.8451 纯全=3.7146 83.5s
+  ring_bind seed=7101: EM主=0.025 bpc混=3.8419 纯全=3.7121 85.3s
+  ring_bind seed=7202: EM主=0.025 bpc混=3.8377 纯全=3.7065 191.4s
+→ rb_full.json 已落盘
