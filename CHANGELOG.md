@@ -1,3 +1,163 @@
+## 2026-12-11 — R60：B5 真 bug 审计 + 受控合成闭环 7/7（主链 188/188，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R59「代码全闭合 + Transformer 迁移↔自进化接口兼容」）。
+契约先于代码（`docs/R60_CLOSED_LOOP_AND_SPAWN_ROUTER_CONTRACT.md`）。
+R49–R59 十一层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### ★ 真 bug B5：`SPAWN_ROUTER_DESYNC`
+
+R59 的 C5 只验了「专家槽 +1 / 主干逐位不变」，**没验发布后前向是否变化**。
+R60 把闭环真跑起来，抓出一个让「自进化」在功能上**空转**的缺陷。
+
+原仓库（未修）实测：
+
+```
+UnityModel(base, UnityConfig(num_experts=1, top_k=1))
+  experts=1 | router.num_experts=1 | router.proj.weight=(1,128)
+publish_expert(候选参数 ×3.7)
+  experts=2 | router.num_experts=1 | router.proj.weight=(1,128)   ← 没扩
+同一输入前向：logits max|Δ| = 0.0，torch.equal(y0,y1)=True      ← 空操作
+save_learned → load_learned
+  RuntimeError: size mismatch for proj.weight [1,128] vs [3,128]
+```
+
+根因：`simplcore/unity/model.py::_add_expert` 只做
+`self.experts.append(ep)` 与预算记账，**从未扩展 `self.router`**。
+`ExpertRouter` 构造期按 `num_experts` 建 `proj`，前向
+`for e in range(self.router.num_experts)` 只遍历 `e=0` →
+idx≥初始 E 的新专家**永远不进入前向**。
+`load_learned` 按 `len(saved)` 重建 router 却载入旧 router，
+是同一根因的下游症状。
+
+**R59 C5 口径显式收窄（不翻案）**：槽位 +1 与主干逐位不变仍真，
+「发布改变模型行为」在原仓库为 False；`docs/R59_VALIDATION.json` /
+`R59_MIGRATION_SELFEVOL_COMPAT.json` **一字不改**，
+收窄只写进 §22 / §20 与 R60 契约。
+
+### 补丁：只交付 diff，不写回仓库（治理⑪）
+
+`docs/R60_SPAWN_ROUTER_DESYNC.patch` 是相对
+`simplcore/unity/model.py` 的 unified diff（4 hunks）：
+`_add_expert` 追加调用 `_expand_router_for_new_expert()`；
+新增方法按 `len(self.experts)` 扩 `proj`、
+**旧专家行权重逐位 `copy_` 保留**、新增行 `std=0.01` 小随机、
+同步 `num_experts` / `top_k`，覆盖 `nn.Sequential` 分支。
+
+本机证据链：`patch --dry-run` rc=0 → `patch` 应用到**临时副本**
+rc=0 → `py_compile` rc=0 → 以 `spec_from_file_location` 把补丁后源码
+**重新加载**为 `simplcore.unity.model` → 真跑。
+
+| | 原仓库 | 补丁副本 |
+|---|---|---|
+| `router.num_experts` | 1 | **2** |
+| `router.proj.weight` | (1,128) | **(2,128)** |
+| 发布后 `logits max\|Δ\|` | **0.0** | **≈2.3e4** |
+| 旧专家行逐位保留 | — | **True** |
+| `save/load` | **RuntimeError** | **OK** |
+
+状态 `FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`；
+`simplcore/unity/model.py` **一行不改**，维护侧另开 PR 落地。
+`2.3e4` 是故意 ×3.7 造的强扰动，只证明「新专家确实进入前向」，
+**不是质量提升、不是任务收益**。
+
+### ★ 受控合成闭环 7/7
+
+在**补丁后的副本模块**上真跑（原仓库发布是空操作，跑闭环没意义）。
+基座是 R59 的**迁移产物**（合成 GPT-2 风格 state_dict →
+`hf_bridge.init_simplcore_from_hf`）。`seed=0, V=1024, D=128, L=2, H=512`，
+`lr=1e-2`，合成 codec = `ord(c) % V`，3 组域文本确定性生成、互不混用。
+
+| # | 条件 | 实测 |
+|---|---|---|
+| E1 | 主干全程逐位不变 | 6 阶段（迁移/训练/评估/发布/拒绝/加载）sha256 恒等 + purity 两断言 |
+| E2 | 合成经验 → 真 batch | 3 域各 12 窗口、`(1,8)` batch、签名互异、零真实经验文本 |
+| E3 | 候选**真梯度训练** | 训练前后参数 sha256 不同；有效步数 = `min(steps,len(loader)) = 12` |
+| E4 | 接受臂 → 发布 → 行为改变 | 域 A/B 均 ACCEPT，专家 1→3，补丁后前向 logits 真变化 |
+| E5 | 拒绝臂不静默污染 | 人为阈值臂 + **短步 `steps=6` 臂**（`cand_ce=45.67 > 37.52+0.02`）双 REJECT，专家数不增 |
+| E6 | 门数值区分力 | `base=37.52` / 训练候选 `≈13` / 污染候选(×50) `≈1e10`；污染超阈、训练候选低于基线 |
+| E7 | 跨会话持久恢复 | `save/load` OK，3 专家与 router 维度恢复，主干仍逐位不变 |
+
+**如实登记的既有实现细节（不修、不藏）**：有效训练步数 = 12
+（loader 先耗尽，`steps=20` 与 `60` 数值完全一致）；
+`train_standalone_expert` 用 `y.numel()` 加权、`evaluate_standalone`
+用 `(y != -100).sum()`，`avg_ce≈71` 与 `base_ce≈37` **不可直接相减**；
+训练 loader 与 eval_loader **同一批合成 A**，CE 下降是**同分布拟合**，
+无 held-out、无真实任务、无跨分布泛化断言；
+污染候选 ×50 造成 CE 爆炸，仅作门区分力证据。
+
+### ★ 边界：闭环跑通 ≠ 自进化达成 ≠ RSI
+
+受控合成闭环 `CONTROLLED_SYNTHETIC_CLOSED_LOOP_VERIFIED`；
+但**真实开放世界自进化未达成**（零真实经验 / 零环境交互 / 零真实任务）、
+`contract_released=false`、定理 R `C ⊢ ¬RSI` 不变。
+P3 改进者不强于被改进者仍 False（专家是有限预算注册槽）、
+P4 递归加速无观测（`1→3` 是线性加槽）、
+P5 开放世界反馈仍 False（合成 codec + 确定性文本 = 封闭反馈）、
+P6 无梯度/无证明器不变（主干更新律一字未改、禁代码自改）。
+**R59 的 `selfevolution_achieved=false` 在「真实自进化」口径下继续成立**，
+新增 `controlled_synthetic_closed_loop_verified=true`，两者不互相销账。
+
+### 独立验证器口径
+
+`scripts/r60_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 是正向断言**
+（与 R56/R59 同口径；R55/R57/R58 为 `false`，如实并列、不统一）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/loader、
+自己读 patch 并应用到**自己的临时副本**、`py_compile`、重载补丁模块、
+自己复现 B5 三臂并独立重算 E1–E7（E4/E5 用 `_train_one` 同步重放）。
+**25/25 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`open_world_selfevolution_achieved` / `contract_released` /
+`real_task_gain` / `real_experience_used` /
+`device_binary_verified` / `l3b_achieved` / `g8_cleared` /
+`unpatched_closed_loop_verified` / `base_update_law_changed` /
+`patches_applied_to_repo` / `real_1b_weights_migrated`；
+另含 `effective_steps` / `gate_tol` 由验证器硬编码固定、
+篡改 spec/期望/格式/checksum、自评分与顶层自报结论。
+报告层谎报「RSI达成 / 契约释放 / 真实自进化 / 任务收益 /
+设备已验 / G8 销账」全被检出。
+
+### ★ 判定不销账
+
+`patch_local_verified=true`、`controlled_synthetic_closed_loop_verified=true`；
+但 **L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`ptx_hsaco_present=false`、`g8_cleared=false`、
+D1 双形式逐位仍 False、G3 1B 权重 oracle 仍 BLOCKED、
+G1–G7 / M3 1B 目标机仍 BLOCKED、真实任务收益仍无、
+**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S31 逐字保留；
+新增 **S32**（合成闭环不得冒充真实自进化 / RSI / 契约释放 / 任务收益）、
+**S33**（B5 补丁不得冒充主干更新律改写 / 设备已验 / G8 销账）、
+**S34**（未打补丁的原仓库不得宣称闭环已闭合）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑪**：R59 治理⑪、S1–S31、G1–G5 默认态、R46–R58
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py`、`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`、
+`validate_backend.py` V1–V25 断言、`docs/G8C_*` / `R58_*` /
+`R59_*` 报告、`paper/reports/*`、注意力文件、主干更新律、模型权重
+**一行不改**。本轮既有脚本**仅改 2 个**（V26 聚合 / 计数）。
+
+验收 **88/88**，主链 V26 接入 → **188/188**（V11 53 / V12 32 / V13 36 / V14 38 /
+V15 38 / V16 57 / V17 47 / V18 60 / V19 61 / V20 63 / V21 74 /
+V22 78 / V23 78 / V24 87 / V25 83 / **V26 88** 加后端 25/14 与聚合项）。
+
+**下一件（真的只剩硬件、维护 PR 与授权）**：① 维护侧另一 PR 把
+`docs/R60_SPAWN_ROUTER_DESYNC.patch` 落到真实 `unity/model.py`
+（与 B4 一起）；② 目标机跑 `scripts/r59_target_build.sh <cuda|hip>`
+→ PTX/HSACO → 设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+③ G1–G7 / M3 实证债；④ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
 ## 2026-12-10 — v47 对称公平协议 + 2×2 析因：修正 v46 的过度作废，拆清归因
 
 **本条目优先于下面 v46 纠偏条目。完整依据

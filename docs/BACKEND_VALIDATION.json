@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.425 GiB weight=2.013 GiB"
+      "detail": "free=0.428 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -886,6 +886,41 @@
       "detail": "把『一切代码上的』闭合：B4 断裂不修既有源码而提供旁路，目标机脚本可执行且本机语法/静态全过，--so 接线代码用 CPU .so 真跑验"
     },
     {
+      "name": "V26 套件进程退出 0",
+      "ok": true,
+      "detail": "== B5 已审计 / 补丁副本验证 / 闭环 7/7；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V26 合计 88/88",
+      "ok": true,
+      "detail": "88/88"
+    },
+    {
+      "name": "V26 非平凡 ★ ★ 原仓库发布后前向 logits 逐位 0.0",
+      "ok": true,
+      "detail": "Δ=0.0"
+    },
+    {
+      "name": "V26 非平凡 ★ ★ 补丁后发布使前向 logits 真变化（强扰",
+      "ok": true,
+      "detail": "Δ=19513.1"
+    },
+    {
+      "name": "V26 非平凡 ★ 7/7 合取 → CONTROLLED_SYNT",
+      "ok": true,
+      "detail": "7/7"
+    },
+    {
+      "name": "V26 非平凡 ★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "V26 判定不宣称 RSI",
+      "ok": true,
+      "detail": "抓出并修掉一个让『自进化』功能上空转的真 bug：spawn_expert 只追加 experts 不扩 router，新专家永不进入前向、"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -906,10 +941,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-11T18:32:08",
+  "timestamp": "2026-12-11T19:20:50",
   "summary": {
-    "total": 181,
-    "passed": 181,
+    "total": 188,
+    "passed": 188,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

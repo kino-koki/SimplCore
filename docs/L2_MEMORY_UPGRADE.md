@@ -824,3 +824,64 @@ G3 1B 权重 oracle / G1–G7 仍不成立。
 （`C ⊢ ¬RSI`）不变。`contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §21 补充两条线的分层表述。
+
+---
+
+## 20 R60：治理⑪ —— B5 审计 + 受控合成闭环，只新增不动既有条款
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R60_CLOSED_LOOP_AND_SPAWN_ROUTER_CONTRACT.md`
+  （先于代码，B5 三臂 + 7 条件 + 定理 R 不变 +
+  S32/S33/S34 + 治理⑪ + R59 C5 口径收窄）。
+- 发现：`scripts/r60_closed_loop_probe.py` 复现 B5
+  （`spawn_expert` 不扩 router ⇒ 发布后 logits 逐位 0.0、
+  `load_learned` 尺寸错配）。
+- 补丁：`docs/R60_SPAWN_ROUTER_DESYNC.patch`，
+  `patch --dry-run` / `patch`（**临时副本**）/ `py_compile` /
+  `spec_from_file_location` 重载全过；
+  状态 `FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`，
+  **`simplcore/unity/model.py` 一行不改**。
+- 闭环：补丁副本上 **7/7 合取**（主干逐位冻结、合成经验真 batch、
+  候选真梯度训练、接受臂发布使行为改变、双拒绝臂、
+  门数值区分力、跨会话恢复）。
+- 隔离：`scripts/r60_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·loader /
+  独立应用补丁到自己的副本 / 独立复现 B5 三臂 /
+  独立重算 E1–E7；**25/25 污染 REJECT**。
+- 验收：`scripts/validate_r60.py` **88/88**
+  （B5 三臂 + 补丁 + 补丁对照 + 7 条件 + 判定器 +
+  25 污染 + 治理）。主链 V26 接入 → **188/188**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50 治理①第二次修订、
+R51 治理③、R52 治理④、R53 治理⑤、R54 治理⑥、
+R55 治理⑦、R56 治理⑧、R57 治理⑨、R58 治理⑩、
+R59 治理⑪、S1–S31 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py`、`model/hf_bridge.py`、`arch/purity.py`、
+`csrc/*`、`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`、
+`validate_backend.py` V1–V25 断言、`docs/G8C_*` /
+`R58_*` / `R59_*` 报告、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**（V26 G 组静态断言）。
+R49–R59 十一层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`patch_local_verified=true`、
+`controlled_synthetic_closed_loop_verified=true`（7/7）；
+但 `real_open_world_selfevolution=false`、
+`contract_released=false`、`device_binary_verified=false`、
+`ptx_hsaco_present=false`、`l3b_status=BLOCKED`、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S32**（合成闭环不得冒充真实自进化 / RSI / 任务收益）、
+**S33**（B5 补丁不得冒充主干更新律改写 / 设备已验 / G8 销账）、
+**S34**（未打补丁的原仓库不得宣称闭环已闭合）。
+
+**不是 RSI**：B5 修复与闭环跑通都是工程层，不改变改进者与主干的
+力量关系；P3–P6 四项定义性不成立仍是原样，定理 R
+（`C ⊢ ¬RSI`）不变。`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§22 补充 B5 审计与闭环分层表述。

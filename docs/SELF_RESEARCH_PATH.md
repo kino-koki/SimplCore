@@ -1104,3 +1104,106 @@ R55/R57/R58 `false`、R56/R59 `true`（必要）。
 
 **做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
 且不是本轮擅自做的事。**
+
+---
+
+## 20 R60：B5 真 bug 审计 + 受控合成闭环（§0–§19 原文保留）
+
+用户「继续」。契约先于代码
+（`docs/R60_CLOSED_LOOP_AND_SPAWN_ROUTER_CONTRACT.md`），
+验收 88/88（主链 V26 → 188/188）。
+R49–R59 十一层报告结论一份不改。
+
+### 20.1 ★ B5：让「自进化」功能上空转的真 bug
+
+R59 的 C5 只验了「专家槽 +1 / 主干逐位不变」，没验发布后前向。
+R60 真跑闭环后抓到：
+
+```
+原仓库 publish_expert 后
+  experts 1→2，但 router.num_experts 仍 1、proj 仍 (1,128)
+  logits max|Δ| = 0.0（逐位相同）→ 发布是空操作
+  save/load → RuntimeError: size mismatch [1,128] vs [3,128]
+```
+
+根因：`unity/model.py::_add_expert` 只 append `experts`，
+从不扩 `router`；前向只遍历 `router.num_experts` 个专家。
+**R59 C5 口径显式收窄**：槽位 +1 与主干不变仍真，
+「行为改变」在原仓库为 False；R59 报告一字不改，收窄写进 §22/§20。
+
+### 20.2 补丁：只交付 diff，不写回仓库
+
+`docs/R60_SPAWN_ROUTER_DESYNC.patch`（4 hunks）：
+`_add_expert` 追加调用 `_expand_router_for_new_expert()`，
+按 `len(experts)` 扩 `proj`、旧行逐位 `copy_` 保留、
+新行 `std=0.01`、同步 `num_experts`/`top_k`。
+
+本机证据：`patch --dry-run` → `patch`（临时副本）→
+`py_compile` → `spec_from_file_location` 重载补丁后源码 → 真跑：
+
+| | 原仓库 | 补丁副本 |
+|---|---|---|
+| router | 1 / (1,128) | **2 / (2,128)** |
+| 发布后 logits Δ | **0.0** | **≈2.3e4** |
+| 旧路由行 | — | **逐位保留** |
+| save/load | **RuntimeError** | **OK** |
+
+状态 `FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`；
+`simplcore/unity/model.py` 一行不改，维护侧另开 PR 落地（治理⑪）。
+`2.3e4` 是故意 ×3.7 强扰动，只证明新专家进入前向，**不是质量提升**。
+
+### 20.3 ★ 受控合成闭环 7/7（补丁副本上真跑）
+
+基座 = R59 迁移产物，合成 codec `ord(c)%V`，
+3 组确定性域文本，`lr=1e-2`。
+
+```
+E1 主干 6 阶段逐位 sha256 不变 + purity 两断言
+E2 3 域各 12 窗口 /(1,8) batch / 签名互异 / 零真实经验
+E3 候选专家真梯度训练，参数 hash 变化（有效步数 12）
+E4 域 A/B ACCEPT → 专家 1→3 → 补丁后前向真变化
+E5 人为阈值臂 + 短步臂双 REJECT，专家不增、主干不变
+E6 门区分力：base 37.52 / 训练候选 ≈13 / 污染候选 ≈1e10
+E7 save/load 恢复 3 专家与 router 维度
+```
+
+**如实登记**：有效步数 = `min(steps,len(loader))=12`；
+train CE 用 `y.numel()`、eval CE 用 `(y!=-100).sum()`，两者不可相减；
+训练与 eval 同批合成 A，是同分布拟合**不是泛化收益**；
+污染候选 ×50 的 CE 爆炸仅作门区分力证据。
+
+### 20.4 §19.4 债务表更新
+
+| 段 | R59 | **R60** |
+|---|---|---|
+| 代码闭合 / 接口兼容 6/6 / 定理 R | 已达成 | **全部不变（C5 口径收窄）** |
+| B5 `SPAWN_ROUTER_DESYNC` | 未发现 | **`FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED`** |
+| 受控合成闭环 | 未跑 | **`VERIFIED_ON_PATCHED_COPY`（7/7）** |
+| 真实开放世界自进化 / `contract_released` | false / false | **仍 false / 仍 false** |
+| L3-b 设备二进制 / G1–G7 / M3 1B | BLOCKED | **仍 BLOCKED** |
+
+`g8_cleared=false`；P1–P6 表不变。
+新增 **S32**（合成闭环不得冒充真实自进化/RSI/任务收益）、
+**S33**（B5 补丁不得冒充主干更新律改写/设备已验/G8 销账）、
+**S34**（未打补丁的原仓库不得宣称闭环已闭合）。
+
+### 20.5 六条线互不冒充（延续 §19.5）
+
+§16.5 五条线 + R54 纠偏、R55 分层、R56 环境补齐、
+R57 L3 分层、R58 交接/定理 R、R59 代码闭合 + 接口兼容、
+R60 **B5 审计 + 受控合成闭环** —— **都不是新的能力线**。
+按 S10，上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+仍不进自研证据链；本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+### 20.6 下一件
+
+1. **维护侧另一 PR**：把 B5 补丁落到真实 `unity/model.py`（与 B4 一起）；
+2. **目标机**：`r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+   设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+3. **G1–G7 / M3** 实证债；
+4. **若要真实开放世界自进化 / 严格 RSI**：需用户显式授权
+   放弃契约 C（R58 价目表 6 项同步作废）、另开分支、接真实环境反馈（A1）。
+
+**做完 ①②③ 仍不是严格 RSI；只有 ④ 才是换路，
+且不是本轮擅自做的事。**
