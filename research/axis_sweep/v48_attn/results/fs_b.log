@@ -1,0 +1,4 @@
+=== full_attention + p1 | sharp=True | 2 seeds ===
+  attn seed=7202: EM主=0.025 bpc混=3.8266 纯全=5.3399 nll=4.2149 11.4s
+  attn seed=7303: EM主=0.000 bpc混=3.8643 纯全=5.4057 nll=4.2717 11.2s
+→ fs_b.json 已落盘

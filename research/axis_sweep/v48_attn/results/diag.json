@@ -1,0 +1,23 @@
+{
+ "bound_sharp": {
+  "self_mean": 0.3591,
+  "self_argmax_rate": 0.2646,
+  "past_mass": 0.6409,
+  "attn_entropy": 1.9872,
+  "loss_bpc": 3.9219
+ },
+ "free_sharp": {
+  "self_mean": 0.1632,
+  "self_argmax_rate": 0.1455,
+  "past_mass": 0.8368,
+  "attn_entropy": 2.6173,
+  "loss_bpc": 4.0408
+ },
+ "free_raw": {
+  "self_mean": 0.4528,
+  "self_argmax_rate": 0.2607,
+  "past_mass": 0.5472,
+  "attn_entropy": 1.1505,
+  "loss_bpc": 3.9276
+ }
+}

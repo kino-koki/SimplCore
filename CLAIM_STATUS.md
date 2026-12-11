@@ -1,9 +1,9 @@
 # 宣称状态表（唯一权威口径）
 
-> **2026-12-10 v47 对称协议后更新。本表优先于 v46 版 CLAIM_STATUS、
+> **2026-12-11 v48 后更新。本表优先于 v47/v46 版 CLAIM_STATUS、
 > `终版报告_v44_完全好.md`、`突破报告_v43_优化器卫生.md`、
 > `v45_vocab/完整报告.md`、`v46_audit/REPORT.md` 及 CHANGELOG 早期条目。**
-> 依据：`research/axis_sweep/v47_fair/REPORT.md`（全链自检 PASS）。
+> 依据：`research/axis_sweep/v48_attn/REPORT.md` + `v47_fair/REPORT.md`。
 > 历史所有轮次的原始 JSON 一份没删，可逐文件回溯。
 
 ## 修改说明（相对 v46 版）
@@ -77,3 +77,29 @@ v46 判「两质量轴同时赢是优化器假象」，**该判断本身是单�
 340M from-scratch 多 seed 配对 A/B：
 **两臂同等绑定 + 同等优化器调优预算 + 同等探针**；
 并实现 sparse / 原地 scatter 写入替换 `np.eye(B)[jC]`。
+
+## v48 新增（2026-12-11）
+
+| 宣称 | 状态 | 依据 |
+|---|---|---|
+| **「超同骨架全序列 softmax attention」** | ✅ **成立** | 参数逐位同构 + 同等 p1 绑定 + 同等 plain Adam + 同等探针，attention 经 40 配置自主调优取最优；6-seeds **5赢1输**（泄漏轴按伪轴等价记平后 5赢0输1平） |
+| 「超 Transformer / 超完整 attention 模型」 | ❌ **禁止** | 基线是同骨架 mixer，**无 FFN / 残差 / LayerNorm / 多头 / 位置编码**；不能外推到完整 Transformer |
+| 「便宜」升级为计算复杂度轴 | ✅ **成立** | 内容槽 O(L·B) 且状态恒 16,384 B；attention O(L²) 且 KV O(L)。FLOPs 交叉点 L≈65，L=8192 贵 **44.86×**、L=131072 贵 **707.95×** |
+| attention 有全 L 视野仍学不会 MQAR | ⚠️ **限定成立** | EM 0.015（chance 0.016）；800→6400 步、gap 96→16 均不救；权重诊断排除 self 塌缩。仅限本 toy，不作普适断言 |
+| 泄漏轴 | ⚠️ 双登记 | vs attention 原始口径 Δ+0.0069 CI[+0.0014,+0.0125] 判输；按 chance-limited 伪轴等价原则降级记平 |
+
+### v48 两次实现/口径自我推翻（第十一、十二次）
+
+1. `dk` 的 einsum 下标 `'bml'` 误写（应 `'blm'`）；原始版 gradcheck
+   **假 PASS** —— softmax 近均匀 ⇒ `ds≈0` 掩盖反传错误。修正后两版均 ≤7e−10。
+2. attention `_ce` 返回 bpc 而内容臂返回 nat，`full_bpc` 又除 `ln2`
+   ⇒ `pure_bpc_full` 被放大 1.4427×，差点得出「attention 整体崩掉」。
+   修正后真实 bpc 纯 3.7100（≈ring 3.7228），EM 不受影响。
+   带 bug 的 46 份结果全部归档，重跑 1 seed 验证修正公式差 4.4e−16。
+
+### 三方质量轴（6-seeds，修正口径后）
+
+| | 内容槽 | ring+绑定 | attention 最优 |
+|---|---:|---:|---:|
+| bpc 纯 | **3.6599** | 3.7228 | 3.7100 |
+| 检索 EM | **0.6056** | 0.0306 | 0.0153 |
