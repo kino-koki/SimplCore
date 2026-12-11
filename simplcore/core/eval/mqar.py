@@ -403,7 +403,8 @@ def main(argv=None) -> int:
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--device", default="cpu")
-    ap.add_argument("--delta-shift", type=int, default=0)
+    ap.add_argument("--delta-shift", type=int, default=1,
+                    help="delta 记忆的 key 移位；必须与简化配置默认值 (1) 一致，0 会让 k/v 互相污染")
     ap.add_argument("--pairs-curriculum", action="store_true",
                     help="配对数量课程 1→2→…→--pairs（三臂同一调度）")
     ap.add_argument("--out", default=None)
