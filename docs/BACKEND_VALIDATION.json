@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.427 GiB weight=2.013 GiB"
+      "detail": "free=0.431 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -956,6 +956,41 @@
       "detail": "补上 R60 自登记的『同分布拟合』缺口：8 轮 held-out 门 8/8 接受（合成字符分布，不是真实任务收益）。抓出真负面 GATE"
     },
     {
+      "name": "V28 套件进程退出 0",
+      "ok": true,
+      "detail": "== G9 双方案副本对照完成 / 累计损害量化 / 路由行随机性登记；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V28 合计 84/84",
+      "ok": true,
+      "detail": "84/84"
+    },
+    {
+      "name": "V28 非平凡 ★ ★ 门基线二分：G_orig 8/8、G_sha",
+      "ok": true,
+      "detail": "8 / 0 / 8"
+    },
+    {
+      "name": "V28 非平凡 ★ ★ 发布后默认 MoE 始终差于裸主干（+12.",
+      "ok": true,
+      "detail": "12.28~33.14"
+    },
+    {
+      "name": "V28 非平凡 ★ ★ 方案 B 8/8 仍达不到 oracle（G",
+      "ok": true,
+      "detail": "S38"
+    },
+    {
+      "name": "V28 非平凡 ★ 33/33 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "33/33"
+    },
+    {
+      "name": "V28 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 R61 登记的 G9 工程债做成受控 2×2 副本对照：影子门以裸主干为基线 0/8 全拒、以当前模型为基线 8/8 全接，证明门是否通"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -976,10 +1011,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-11T19:59:22",
+  "timestamp": "2026-12-11T20:38:37",
   "summary": {
-    "total": 195,
-    "passed": 195,
+    "total": 202,
+    "passed": 202,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

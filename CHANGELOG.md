@@ -1,3 +1,190 @@
+## 2026-12-11 — R62：G9 影子门 / router 训练 / 累计结构性损害（主链 202/202，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R61「8 轮 held-out + 门口径错位 + 递归加速实测」）。
+契约先于代码（`docs/R62_G9_GATE_AND_ROUTER_CONTRACT.md`）。
+R49–R61 十三层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### 把 G9 从「登记」推到「副本对照」
+
+R61 把两种修复方向登记为 **G9 工程债**（门改发布后 MoE 口径 /
+训练 `router.proj`）并写明「只诊断、给数据、不写回」。
+R62 在 **R60 补丁后的临时副本** 上跑实 8 轮 2×2 对照
+（治理⑪，不写回仓库）。每轮 `T_t` 训练 / `H_t` 未见域 /
+`H*` 固定探针互不相交（17 批签名互异）。
+
+五臂 CE：裸主干 / 既有门(=强制路由新专家) / 当前默认 MoE /
+**发布后默认 MoE（实测，离线重放）** / oracle 上界。
+双 arm：**A** 既有语义（`router.proj` 从不训练）；
+**B** 每轮用可导软路由只训练 `router.proj` 12 步
+（**只在探针进程内的临时副本对象上**，不改既有源码）。
+
+### ★ ★ 门基线决定一切：0/8 与 8/8 同时成立
+
+| 门 | 判据 | 8 轮 |
+|---|---|---|
+| `G_orig` | `cand_ce ≤ base_ce + 0.02` | **8/8 ACCEPT** |
+| `G_shadow_base` | `post_publish_ce ≤ base_ce + 0.02` | **0/8 ACCEPT** |
+| `G_shadow_current` | `post_publish_ce ≤ current_ce + 0.02` | **8/8 ACCEPT** |
+
+发布后默认 MoE CE **49–72**，始终比裸主干 **37–40** 差
+**+12.28 ~ +33.14 CE**；而当前模型被**初始随机专家**拖到 **74–80**，
+所以发布「相对当前模型」是改善、「相对裸主干」是净损害。
+
+★ R61 的「门通过不保证发布后达到门所测收益」在这里收紧为：
+**门是否通过完全取决于拿谁当基线，而既有实现拿的是裸主干、
+测的却是强制路由，两头都不对齐。**
+门用**发布后模型本身**在 `H_t` 上的实测 CE 离线重放
+（8/8 `gate_uses_post_publish_ce=True`），不是近似预演、不含代理误差。
+
+### ★ 累计结构性损害 + oracle 上界
+
+`gap_to_base` **8/8 全正**，从 **+12.276** 扩大到 **+33.139**，
+后半 4 轮均值显著高于前半、最大值 > 2× 最小值 →
+「线性加槽」在 router 未训练时**不是无害的**。
+`oracle_min ≡ cand_ce`（**8/8**）：序列级最优专家就是刚训练出的新专家，
+候选本身有效（≈15–20 vs 裸主干≈37–40），
+默认 MoE 的 49–72 **全部来自 router 没把流量给它** ——
+把 R61 的根因判断从「推测」变成实测等价。
+
+### ★ G9 方案 B：部分有效、不完备、随规模恶化
+
+| t | arm A 默认 MoE | arm B 训练后 | 改善 | oracle | B 距 oracle |
+|---|---:|---:|---:|---:|---:|
+| 0 | 49.158 | 26.018 | +23.140 | 17.407 | +8.611 |
+| 1 | 55.310 | 26.425 | +28.885 | 16.705 | +9.720 |
+| 2 | 58.799 | 32.346 | +26.453 | 15.418 | +16.928 |
+| 3 | 62.344 | 36.349 | +25.995 | 18.881 | +17.468 |
+| 4 | 63.869 | 34.453 | +29.416 | 20.386 | +14.067 |
+| 5 | 66.404 | 33.429 | +32.975 | 18.834 | +14.595 |
+| 6 | 70.149 | 37.864 | +32.285 | 19.676 | +18.188 |
+| 7 | 71.528 | 38.128 | +33.400 | 17.368 | **+20.759** |
+
+训练 `router.proj` 把默认 MoE CE 拉低 **23–33 CE**，证明「router 未训练」
+确是根因；但 **8/8 仍达不到 oracle**，差距从 +8.61 扩到 +20.76 ——
+专家越多，硬 top-1 路由越难选对。
+→ **G9 不是「改一处就修好」**：方案 A（影子门 + 裸主干基线）会 0/8 全拒，
+方案 B 是部分修复，两者需联合设计。
+
+### ★ 新发现 `PUBLISH_ROUTER_ROW_STOCHASTIC`
+
+R60 补丁 `_expand_router_for_new_expert` 用
+`torch.nn.init.normal_(std=0.01)` 初始化**新增路由行**。独立单元对照：
+
+| 对照 | 结果 |
+|---|---|
+| 同一候选 / 同一初始模型，发布两次（独立采样） | **新行逐位不同** |
+| 同步 RNG 后发布两次 | **新行逐位相同** |
+
+→ **发布结果本身带随机性**，同一候选发布两次的默认 MoE CE 也不同。
+这解释了为什么不能用「发布前深拷贝影子」做精确预演；
+本轮因此改用发布后实测 CE 离线重放。
+状态 `FOUND_LOCAL_VERIFIED` —— 这是 R60 补丁引入、
+**此前十三层未登记**的实现细节，如实补齐，**不改 R60 任何结论**。
+
+### ★ 真实推理口径下仍无递归加速（P4 第二次）
+
+```
+C  = [75.399, 76.356, 76.694, 75.950, 75.551, 76.271, 68.799, 70.665, 70.519]
+Δ² = [+0.618, +1.083, -0.345, -1.119, +8.192, -9.338, +2.012]
+```
+
+`C` 非单调（t=5→6 单次跳降 7.47 CE 后又回升），
+「连续 ≥3 轮 `Δ²>0 且 Δ>0`」判据仍 **False**。
+P4 **第二次独立实测无加速**；定理 R（`C ⊢ ¬RSI`）零
+`NOT_MEASURED` 依赖，**结论不变、不翻案**。
+
+### ★ 边界：不销账、不跃迁、不写回
+
+| | 状态 |
+|---|---|
+| G9 双方案副本对照 | **`VERIFIED_ON_PATCHED_COPY`** |
+| 影子门（裸主干 / 当前模型基线） | **0/8 / 8/8** |
+| 累计结构性损害 | **8/8 为正，总体扩大** |
+| 方案 B | **部分修复，8/8 未达 oracle** |
+| `PUBLISH_ROUTER_ROW_STOCHASTIC` | **`FOUND_LOCAL_VERIFIED`** |
+| 递归加速 | **`NO_RECURSIVE_ACCELERATION_MEASURED`（第二次）** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| P3 / P5 / P6 | **仍 False / 仍 False / 不变** |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+方案 B **改了演化语义**（训练 `router.proj`），只在探针进程内的临时副本
+对象上发生；`router.py` / `evolution.py` / `model.py` **一行不改**。
+arm B 的 CE 下降是**合成域同分布拟合**，不是真实任务收益、
+不是「改进者变强」、不是能力跃迁。
+
+### 独立验证器口径
+
+`scripts/r62_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59/R60/R61 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/17 批数据、
+自己读 patch 并应用到**自己的临时副本**、`py_compile`、重载补丁模块、
+自己复现可导软路由训练与路由行随机性单元实验、
+自己重放 8 轮五臂 CE / 三门 / 双 arm / Δ²（**22 项关系逐项一致**）。
+**33/33 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`contract_released` / `real_task_gain` / `real_experience_used` /
+`recursive_acceleration` / `p4_achieved` / `g9_fully_fixed` /
+`selfevolution_improved` / `gate_is_bug` / `r61_overturned` /
+`router_row_deterministic` / `device_binary_verified` /
+`l3b_achieved` / `g8_cleared` / `real_1b_weights_migrated` /
+`patches_applied_to_repo` / `base_update_law_changed`；
+另含 `n_rounds` / `accel_min_consecutive` / `effective_steps` /
+`gate_tol` / `router_train_steps` / 分区 tag·shift 由验证器硬编码固定、
+篡改期望/格式/checksum、自评分与顶层自报结论。
+报告层谎报「RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 /
+G9全修 / 设备已验 / G8销账 / 递归加速」全被检出。
+
+### ★ 判定不销账
+
+`gate_shadow_base_accept=0`、`gap_to_base_all_positive=true`、
+`armB_reaches_oracle_none=true`、
+`router_row_stochastic=FOUND_LOCAL_VERIFIED`、
+`p4_status=MEASURED_NO_ACCELERATION`；
+但 **L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S37 逐字保留；
+新增 **S38**（方案 B 不得冒充真实收益 / G9 全修 / RSI）、
+**S39**（0/8 不得冒充门 bug / R61 作废）、
+**S40**（Δ² 非单调不得冒充定理 R 证明 / P4 达成）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑪**：R61 治理⑪、S1–S37、G1–G5 默认态、R46–R60
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py`、`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`/`r60_*`/`r61_*`、
+`validate_backend.py` V1–V27 断言、`docs/G8C_*` / `R58_*` /
+`R59_*` / `R60_*` / `R61_*` 报告、`paper/reports/*`、注意力文件、
+主干更新律、模型权重 **一行不改**。本轮既有脚本**仅改 2 个**
+（V28 聚合 / 计数）。
+
+验收 **84/84**，主链 V28 接入 → **202/202**
+（V11 53 / V12 32 / V13 36 / V14 38 / V15 38 / V16 57 /
+V17 47 / V18 60 / V19 61 / V20 63 / V21 74 / V22 78 /
+V23 78 / V24 87 / V25 83 / V26 88 / V27 77 / **V28 84**
+加后端 25/14 与聚合项）。
+
+**下一件**：① 维护侧另一 PR 把 `docs/R60_SPAWN_ROUTER_DESYNC.patch`
+落到真实 `unity/model.py`（与 B4 一起）；② **G9 联合修复**
+（影子门基线 + 训练 `router.proj` + 路由行随机性三者联合设计，
+本轮只诊断不写回）；③ 目标机跑
+`scripts/r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+④ G1–G7 / M3 实证债；⑤ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①–④ 仍不是严格 RSI；只有 ⑤ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
 ## 2026-12-11 — v49/v50：攻「完整 Transformer」墙，定位真正的结构边界
 
 **本条目优先于下面 v48 及更早条目。完整依据

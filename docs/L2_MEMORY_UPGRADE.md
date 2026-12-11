@@ -945,3 +945,68 @@ G1–G7 仍不成立。新增 **S35**（held-out 不得冒充真实任务收益/
 `contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §23 补充 held-out 分层、门口径错位与 Δ² 判定表述。
+
+---
+
+## 22 R62：治理⑪ —— G9 双方案副本对照 + 累计损害 + 路由行随机性
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R62_G9_GATE_AND_ROUTER_CONTRACT.md`
+  （先于代码，五臂 CE + 三门 + 双 arm + §2.7 路由行随机性 +
+  S38/S39/S40 + 定理 R 不变 + 治理⑪ + R61 不翻案）。
+- 探针：`scripts/r62_g9_gate_probe.py`，在 **R60 补丁后的
+  临时副本模块** 上真跑 8 轮（补丁 `dry-run`→`apply`→
+  `py_compile`→`spec_from_file_location` 重载，**不写回仓库**）。
+- 结果：**门基线二分**（`G_orig` 8/8、`G_shadow_base` **0/8**、
+  `G_shadow_current` 8/8）；发布后默认 MoE 始终差于裸主干
+  **+12.28 ~ +33.14 CE** 且总体扩大；`oracle_min ≡ cand_ce`（8/8）；
+  方案 B 训练 `router.proj` 拉低 23–33 CE 但 **8/8 未达 oracle**、
+  差距 +8.61→+20.76；**`PUBLISH_ROUTER_ROW_STOCHASTIC`**
+  （发布路由行 `normal_(std=0.01)` 随机，独立发布新行逐位不同）；
+  真实推理口径 Δ² 仍无连续 3 正；主干 9 阶段逐位冻结、purity 两断言。
+- 隔离：`scripts/r62_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·17 批数据 /
+  独立应用补丁到自己的副本 / 独立复现软路由训练与路由行单元实验 /
+  独立重放 8 轮（**22 项关系逐项一致**）；**33/33 污染 REJECT**。
+- 验收：`scripts/validate_r62.py` **84/84**
+  （门 + 损害/方案B + 路由行 + 判定器 + 33 污染 + 治理）。
+  主链 V28 接入 → **202/202**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50–R61 各轮治理条款、
+S1–S37 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py`、`model/hf_bridge.py`、`arch/purity.py`、
+`csrc/*`、`scripts/r56_*`/`r57_*`/`r58_*`/`r59_*`/`r60_*`/`r61_*`、
+`validate_backend.py` V1–V27 断言、`docs/G8C_*` /
+`R58_*` / `R59_*` / `R60_*` / `R61_*` 报告、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**（V28 E 组静态断言）。
+R49–R61 十三层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`gate_shadow_base_accept=0`、
+`gate_shadow_current_accept=8`、`gap_to_base_all_positive=true`、
+`armB_improves_all=true`、`armB_reaches_oracle_none=true`、
+`router_row_stochastic=FOUND_LOCAL_VERIFIED`、
+`p4_status=MEASURED_NO_ACCELERATION`；
+但 `real_open_world_selfevolution=false`、
+`contract_released=false`、`real_task_gain=false`、
+`real_experience_used=false`、`g9_fully_fixed=false`、
+`device_binary_verified=false`、`l3b_status=BLOCKED`、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S38**（方案 B 不得冒充真实收益 / G9 全修 / RSI）、
+**S39**（0/8 不得冒充门 bug / R61 作废）、
+**S40**（Δ² 非单调不得冒充定理 R 证明 / P4 达成）。
+**G9 联合修复**需维护侧决策（影子门基线 + 训练 `router.proj` +
+路由行随机性三者联合），本轮只诊断、**不改既有演化语义**。
+
+**不是 RSI**：G9 双方案对照、累计损害量化、路由行随机性登记
+都是工程/判定层，不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
+`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§24 补充 G9 分层、门基线二分与 Δ² 判定表述。

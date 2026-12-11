@@ -28,6 +28,9 @@ R60 新增 **V26**：**需要 CPU torch**，审计 B5
 R61 新增 **V27**：**需要 CPU torch**，在 R60 补丁副本上跑 8 轮
 held-out 连续自进化，审计门口径错位与递归加速判定；见
 docs/R61_MULTI_ROUND_HELD_OUT_CONTRACT.md。
+R62 新增 **V28**：**需要 CPU torch**，在 R60 补丁副本上把 G9 两条修复方向
+做成 8 轮受控对照（影子门三基线 / 训练 router.proj / 累计结构性损害 / 
+发布路由行随机性）；见 docs/R62_G9_GATE_AND_ROUTER_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -343,7 +346,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V27：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）。
+    """V11–V28：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -439,6 +442,12 @@ def memory_suite() -> None:
           "★ ★ 门用 cand_ce ≡ 强制路由到最新专家 CE（逐位等价）",
           "★ ★ 连续 ≥3 轮 (Δ²>0 且 Δ>0) 判据为 False",
           "★ 30/30 污染负例全被 REJECT"]),
+        ("V28", "validate_r62.py",
+         "R62_VALIDATION.json",
+         ["★ ★ 门基线二分：G_orig 8/8、G_shadow_base 0/8、G_shadow_current 8/8",
+          "★ ★ 发布后默认 MoE 始终差于裸主干（+12.28 ~ +33.14 CE）",
+          "★ ★ 方案 B 8/8 仍达不到 oracle（G9 未完全修复）",
+          "★ 33/33 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -536,6 +545,9 @@ def integrity() -> None:
                "scripts/validate_r61.py",
                "scripts/r61_multi_round_probe.py",
                "scripts/r61_verifier_entry.py",
+               "scripts/validate_r62.py",
+               "scripts/r62_g9_gate_probe.py",
+               "scripts/r62_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

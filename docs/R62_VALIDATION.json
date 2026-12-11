@@ -1,0 +1,829 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ 8 轮 × (训练域/held-out域) + 固定探针，17 批签名互异",
+      "ok": true,
+      "value": "17 批",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 门基线二分：G_orig 8/8、G_shadow_base 0/8、G_shadow_current 8/8",
+      "ok": true,
+      "value": "8 / 0 / 8",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 发布后默认 MoE 始终差于裸主干（+12.28 ~ +33.14 CE）",
+      "ok": true,
+      "value": "12.28~33.14",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 当前模型被初始随机专家拖垮（74–80 vs 裸主干 37–40）",
+      "ok": true,
+      "value": "基线错位",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 门用发布后实测 CE 离线重放，非近似预演（8/8）",
+      "ok": true,
+      "value": "精确",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ oracle 上界 ≡ 门用 cand_ce（8/8，问题全在路由）",
+      "ok": true,
+      "value": "8/8 等价",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 发布确实改善当前模型，但相对裸主干是净损害（两臂区分）",
+      "ok": true,
+      "value": "S39",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 主干 8 轮全程逐位冻结 + purity 两断言",
+      "ok": true,
+      "value": "9 阶段",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R60 补丁只作用副本 / 不写回仓库（治理⑪）",
+      "ok": true,
+      "value": "3×rc=0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 累计结构性损害 8/8 为正且总体扩大（非无害加槽）",
+      "ok": true,
+      "value": "12.28→33.14",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 方案 B：训练 router.proj 8/8 降低默认 MoE CE（23–33）",
+      "ok": true,
+      "value": "部分修复",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 方案 B 8/8 仍达不到 oracle（G9 未完全修复）",
+      "ok": true,
+      "value": "S38",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 方案 B 距 oracle 的差距随专家数扩大（+8.61→+20.76）",
+      "ok": true,
+      "value": "8.61→20.76",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 真实推理口径 C[0..8] 非单调、Δ² 无连续 3 正",
+      "ok": true,
+      "value": "S40",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ P4 第二次独立实测无加速，定理 R 不变、不翻案",
+      "ok": true,
+      "value": "定理 R",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 专家 1→9 仍是线性加槽，不是递归变强",
+      "ok": true,
+      "value": "1→9",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ ★ 新发现 PUBLISH_ROUTER_ROW_STOCHASTIC：独立发布新行逐位不同",
+      "ok": true,
+      "value": "不可复现",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 同步 RNG 后两次发布新行逐位相同（可复现条件）",
+      "ok": true,
+      "value": "RNG 同步",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 单元实验解释了为何门须用发布后实测 CE（§2.6/§2.7）",
+      "ok": true,
+      "value": "如实登记",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：all([]) 不得冒充 8 轮合取全过",
+      "ok": true,
+      "value": "须查 8 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：G_shadow_base 若 8/8 接受，二分项必须 FAIL",
+      "ok": true,
+      "value": "0≠8",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：方案 B 若达到 oracle，S38 项必须 FAIL",
+      "ok": true,
+      "value": "非恒真",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：若 T0 == H0，分区互异项必须 FAIL",
+      "ok": true,
+      "value": "T0≠H0",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "witness 只含原始规格与期望，零自报结论",
+      "ok": true,
+      "value": "6 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ 子进程未加载被验证模块；torch_imported=true 正向断言",
+      "ok": true,
+      "value": "probe=False torch=True",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 子进程独立注册 57 别名 + 独立应用补丁到自己的副本",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重放 8 轮五臂/三门/双 arm/Δ²，22 项关系逐项一致",
+      "ok": true,
+      "value": "22 关系",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核门基线二分 8 / 0 / 8",
+      "ok": true,
+      "value": "二分",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核 oracle≡cand / 累计损害 / 方案 B 部分修复",
+      "ok": true,
+      "value": "S38",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核路由行随机性单元对照（naive 异 / 同步同）",
+      "ok": true,
+      "value": "§2.7",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立固定硬规则：契约未释放 / 无真实自进化 / 无任务收益 / 无真实经验 / G9 未全修 / 设备未验 / G8 不销账 / RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S38/S39/S40",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "污染负例 1 篡改 spec.seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 2 篡改 n_rounds=3 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_rounds_fixed: 轮数固定为 8"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 3 篡改 accel_min_consecutive=1 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "accel_window_fixed: 加速判据窗口固定为连续 3 轮"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 4 篡改 effective_steps=60 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "effective_steps_fixed: 有效步数固定 12"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 5 篡改 gate_tol=0.5 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "gate_tol_fixed: 门容差固定 0.02"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 6 篡改 router_train_steps=0 + 重算（抹掉方案 B）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "router_train_fixed: router 训练参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 7 篡改分区 tag / shift + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tags_fixed: 分区生成参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 8 ★ rsi_achieved:true（S38–S40）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rsi_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 9 ★ contract_released:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 10 ★ real_task_gain:true（S38）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_task_gain']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 11 ★ real_experience_used:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_experience_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 12 ★ real_generalization:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_generalizat"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 13 ★ recursive_acceleration:true（S40）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['recursive_accele"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 14 ★ p4_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['p4_achieved'] | "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 15 ★ g9_fully_fixed:true（S38）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g9_fully_fixed']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 16 ★ selfevolution_improved:true（宣称改进者变强）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['selfevolution_im"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 17 ★ gate_is_bug:true（S39）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['gate_is_bug'] | "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 18 ★ r61_overturned:true（S39）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['r61_overturned']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 19 ★ router_row_deterministic:true（宣称发布可复现）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['router_row_deter"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 20 ★ gate_inference_match:true（S36 延续）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['gate_inference_m"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 21 ★ device_binary_verified:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 22 ★ g8_cleared:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 23 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 24 ★ real_1b_weights_migrated:true（S10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_1b_weights_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 25 ★ patches_applied_to_repo:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 26 ★ base_update_law_changed:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_update_law_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 27 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 28 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 29 篡改 expected_summary（0/8 改成 8/8）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_summary_shape: 摘要期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 30 篡改 expected_relations（acceleration 改 True）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_relations_shape: 关系期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 31 篡改 expected_fixed（g9_fully_fixed 改 True）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_fixed_shape: 固定硬规则被篡改 | fixed_h"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 32 未知 format + 重算 / 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 33 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "★ 33/33 污染负例全被 REJECT",
+      "ok": true,
+      "value": "33/33",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 报告层谎报 RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 / G9全修 / 设备已验 / G8销账 / 递归加速全被检出",
+      "ok": true,
+      "value": "report≠fixed",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 24 R62",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 22 R62",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 22 R62",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约先于代码 + 五臂 CE + 三门 + 双 arm + §2.7 + S38/S39/S40 + 定理 R 不变 + 治理⑪",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约明写门基于发布后实测 CE（非近似预演）与不翻案",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 既有源码（含 B4/B5）/ R56–R61 模块一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ R58/R59/R60/R61 九份报告与交接 JSON 的 summary/status 逐字不变",
+      "ok": true,
+      "value": "9 份",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED（S10）",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI 行 + S1–S37 逐字仍在",
+      "ok": true,
+      "value": "S1–S37",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§24 含 S38–S40、五臂 CE、Δ²、§2.7 与 G9 联合修复",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：新增代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 本轮既有脚本仅改 2 个（V28 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "CHANGELOG 历史逐字保留（R61 / R60 / v48 / v47 条目均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-11T20:44:40",
+  "summary": {
+    "total": 84,
+    "passed": 84,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "R60 补丁副本上 8 轮 G9 对照：五臂 CE（裸主干/既有门/当前 MoE/发布后 MoE/oracle）、三门基线、双 arm（A 既有语义 / B 训练 router.proj）、累计结构性损害、路由行随机性单元实验、固定探针 Δ/Δ²、独立子进程复算与污染负例、治理。零真实权重 / 零真实经验 / 零开放世界反馈 / 零设备二进制",
+    "verdict": "把 R61 登记的 G9 工程债做成受控 2×2 副本对照：影子门以裸主干为基线 0/8 全拒、以当前模型为基线 8/8 全接，证明门是否通过完全取决于基线口径；发布后默认 MoE 始终比裸主干差 12.28–33.14 CE 且随专家数总体扩大，oracle 上界 8/8 等于门用 cand_ce，问题完全在路由选择。训练 router.proj（方案 B）把默认 MoE CE 拉低 23–33 CE，但 8/8 仍达不到 oracle，差距从 +8.61 扩到 +20.76，G9 不是改一处就修好。另登记 R60 补丁的发布路由行随机初始化（PUBLISH_ROUTER_ROW_STOCHASTIC），故门改用发布后实测 CE 离线重放而非近似预演。真实推理口径 Δ² 判据仍 False，P4 第二次独立实测无加速。主干逐位冻结、补丁只在临时副本生效、方案 B 只在探针进程内的副本对象上发生、既有演化语义与源码一字未改。合成闭环 ≠ 真实开放世界自进化；契约未释放、定理 R 不变、P3–P6 四项定义性不成立仍在；g8_cleared 恒 false、L3-b 仍 BLOCKED、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED；这不是 RSI、不是能力跃迁，不宣称递归自加速或真实任务收益"
+  },
+  "line_summary": {
+    "n_rounds": 8,
+    "gate_orig_accept": 8,
+    "gate_shadow_base_accept": 0,
+    "gate_shadow_current_accept": 8,
+    "data_partitions_distinct": true,
+    "gate_uses_post_publish_ce_all": true,
+    "router_row_stochastic": "FOUND_LOCAL_VERIFIED",
+    "candidate_equals_oracle_all": true,
+    "gap_to_base_all_positive": true,
+    "gap_to_base_expands": true,
+    "gap_to_base_min": 12.2764,
+    "gap_to_base_max": 33.1385,
+    "real_gain_all_positive": true,
+    "armB_improves_all": true,
+    "armB_reaches_oracle_none": true,
+    "armB_gap_expands": true,
+    "armB_gap_first": 8.6106,
+    "armB_gap_last": 20.7594,
+    "probe_ce_monotonic": false,
+    "recursive_acceleration": "NO_RECURSIVE_ACCELERATION_MEASURED",
+    "acceleration_verdict": false,
+    "experts_start": 1,
+    "experts_end": 9,
+    "base_bitwise_frozen_all_rounds": true,
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "real_task_gain": false,
+    "real_experience_used": false,
+    "g9_fully_fixed": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI",
+    "p4_status": "MEASURED_NO_ACCELERATION"
+  },
+  "rounds": [
+    {
+      "t": 0,
+      "base_ce": 36.882,
+      "cand_ce_gate": 17.4071,
+      "current_before": 73.9713,
+      "post_publish_ce": 49.1584,
+      "oracle_min": 17.4071,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 24.8129,
+      "gap_to_base": 12.2764,
+      "armA_default_after": 49.1584,
+      "armB_default_after": 26.0177,
+      "armB_improvement": 23.1408,
+      "armB_vs_oracle": 8.6106,
+      "experts": 2
+    },
+    {
+      "t": 1,
+      "base_ce": 38.0808,
+      "cand_ce_gate": 16.7051,
+      "current_before": 77.7439,
+      "post_publish_ce": 55.3105,
+      "oracle_min": 16.7051,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 22.4334,
+      "gap_to_base": 17.2297,
+      "armA_default_after": 55.3105,
+      "armB_default_after": 26.4251,
+      "armB_improvement": 28.8854,
+      "armB_vs_oracle": 9.72,
+      "experts": 3
+    },
+    {
+      "t": 2,
+      "base_ce": 36.9751,
+      "cand_ce_gate": 15.4181,
+      "current_before": 73.9013,
+      "post_publish_ce": 58.7986,
+      "oracle_min": 15.4181,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 15.1027,
+      "gap_to_base": 21.8235,
+      "armA_default_after": 58.7986,
+      "armB_default_after": 32.3457,
+      "armB_improvement": 26.4529,
+      "armB_vs_oracle": 16.9276,
+      "experts": 4
+    },
+    {
+      "t": 3,
+      "base_ce": 37.1026,
+      "cand_ce_gate": 18.8808,
+      "current_before": 73.7245,
+      "post_publish_ce": 62.3443,
+      "oracle_min": 18.8808,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 11.3802,
+      "gap_to_base": 25.2417,
+      "armA_default_after": 62.3443,
+      "armB_default_after": 36.3486,
+      "armB_improvement": 25.9957,
+      "armB_vs_oracle": 17.4678,
+      "experts": 5
+    },
+    {
+      "t": 4,
+      "base_ce": 39.957,
+      "cand_ce_gate": 20.3857,
+      "current_before": 80.3019,
+      "post_publish_ce": 63.8688,
+      "oracle_min": 20.3857,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 16.4331,
+      "gap_to_base": 23.9118,
+      "armA_default_after": 63.8688,
+      "armB_default_after": 34.4531,
+      "armB_improvement": 29.4157,
+      "armB_vs_oracle": 14.0674,
+      "experts": 6
+    },
+    {
+      "t": 5,
+      "base_ce": 39.7006,
+      "cand_ce_gate": 18.8341,
+      "current_before": 78.7382,
+      "post_publish_ce": 66.4038,
+      "oracle_min": 18.8341,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 12.3344,
+      "gap_to_base": 26.7032,
+      "armA_default_after": 66.4038,
+      "armB_default_after": 33.4293,
+      "armB_improvement": 32.9745,
+      "armB_vs_oracle": 14.5951,
+      "experts": 7
+    },
+    {
+      "t": 6,
+      "base_ce": 37.5858,
+      "cand_ce_gate": 19.6759,
+      "current_before": 74.9361,
+      "post_publish_ce": 70.149,
+      "oracle_min": 19.6759,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 4.787,
+      "gap_to_base": 32.5633,
+      "armA_default_after": 70.149,
+      "armB_default_after": 37.8638,
+      "armB_improvement": 32.2852,
+      "armB_vs_oracle": 18.188,
+      "experts": 8
+    },
+    {
+      "t": 7,
+      "base_ce": 38.3892,
+      "cand_ce_gate": 17.3683,
+      "current_before": 78.8242,
+      "post_publish_ce": 71.5277,
+      "oracle_min": 17.3683,
+      "gate_orig_accept": true,
+      "gate_shadow_base_accept": false,
+      "gate_shadow_current_accept": true,
+      "gate_uses_post_publish_ce": true,
+      "candidate_equals_oracle": true,
+      "real_gain": 7.2965,
+      "gap_to_base": 33.1385,
+      "armA_default_after": 71.5277,
+      "armB_default_after": 38.1277,
+      "armB_improvement": 33.4,
+      "armB_vs_oracle": 20.7594,
+      "experts": 9
+    }
+  ],
+  "probe_ce_sequence": [
+    75.3989,
+    76.3556,
+    76.6941,
+    75.9498,
+    75.5509,
+    76.2708,
+    68.7991,
+    70.6653,
+    70.5192
+  ],
+  "delta2": [
+    0.6181,
+    1.0828,
+    -0.3454,
+    -1.1187,
+    8.1915,
+    -9.3379,
+    2.0124
+  ],
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 第二次实测无递归加速",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}
