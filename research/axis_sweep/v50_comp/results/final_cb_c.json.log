@@ -1,0 +1,4 @@
+=== cb_bind_g10 | 2 seeds ===
+  cb_bind_g10 seed=7404: EM=0.633 混=3.8068 纯=3.7102 nll=1.7415 143.3s
+  cb_bind_g10 seed=7505: EM=0.575 混=3.7478 纯=3.6497 nll=1.9709 141.8s
+→ final_cb_c.json 已落盘

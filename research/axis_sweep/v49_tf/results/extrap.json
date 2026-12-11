@@ -1,0 +1,77 @@
+{
+ "128": {
+  "L": 128,
+  "rope": {
+   "ok": true,
+   "loss": 4.1901
+  },
+  "table": {
+   "ok": true,
+   "loss": 4.18
+  },
+  "content": {
+   "ok": true,
+   "loss": 4.1269
+  }
+ },
+ "256": {
+  "L": 256,
+  "rope": {
+   "ok": true,
+   "loss": 4.2129
+  },
+  "table": {
+   "ok": false,
+   "err": "ValueError: operands could not be broadcast together with shapes (1,256,32) (1,128,32) "
+  },
+  "content": {
+   "ok": true,
+   "loss": 4.1273
+  }
+ },
+ "512": {
+  "L": 512,
+  "rope": {
+   "ok": true,
+   "loss": 4.2211
+  },
+  "table": {
+   "ok": false,
+   "err": "ValueError: operands could not be broadcast together with shapes (1,512,32) (1,128,32) "
+  },
+  "content": {
+   "ok": true,
+   "loss": 4.1273
+  }
+ },
+ "1024": {
+  "L": 1024,
+  "rope": {
+   "ok": true,
+   "loss": 4.2223
+  },
+  "table": {
+   "ok": false,
+   "err": "ValueError: operands could not be broadcast together with shapes (1,1024,32) (1,128,32) "
+  },
+  "content": {
+   "ok": true,
+   "loss": 4.1272
+  }
+ },
+ "2048": {
+  "L": 2048,
+  "rope": {
+   "ok": true,
+   "loss": 4.213
+  },
+  "table": {
+   "ok": false,
+   "err": "ValueError: operands could not be broadcast together with shapes (1,2048,32) (1,128,32) "
+  },
+  "content": {
+   "ok": true,
+   "loss": 4.1273
+  }
+ }
+}

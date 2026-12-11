@@ -1,0 +1,4 @@
+=== tf_best | 2 seeds ===
+  tf_best seed=7202: EM=0.008 混=3.4850 纯=3.3453 nll=4.3475 73.5s
+  tf_best seed=7303: EM=0.033 混=3.5584 纯=3.4291 nll=4.2801 59.3s
+→ final_tf_best_b.json 已落盘

@@ -1,0 +1,20 @@
+{
+ "content": {
+  "params": 10112,
+  "free_p1": 5056,
+  "state_bytes": 16384,
+  "pos_table": false
+ },
+ "tf_table": {
+  "params": 16256,
+  "free_p1": 12224,
+  "state_bytes": null,
+  "pos_table": 128
+ },
+ "tf_rope": {
+  "params": 12160,
+  "free_p1": 8128,
+  "state_bytes": null,
+  "pos_table": false
+ }
+}
