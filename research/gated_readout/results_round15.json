@@ -1,0 +1,1184 @@
+{
+  "goal": "冲破第十四轮两条边界，同时保留全部既有优势",
+  "mechanism": {
+    "recurrence": "c = Σ k_s(ρ,θ,φ)·v_s（不变，LTI，状态 2·M·D）",
+    "readout": "h = s · (c/rms(c)) ⊙ [0.5 + α ⊙ (σ(Wg q) − 0.5)]",
+    "alpha": "可训练门强度 D 个参数，初值 1；α=0 严格退回常数门",
+    "kernel": "k_u ∝ ρ^u·(β+sin(θ(u+1)+φ))；ρ,θ,φ,β 由下游 NLL 端到端学出，仍不随输入/时间变 ⇒ LTI 保住。β=0 逐位等价于第十三轮原核",
+    "new_params": "α(D) + s(1) + 核(4)，共 D+5 个**参数**，非常驻状态",
+    "root_cause": "第十四轮『误差大反而好』是**度量错配**：对随机目标核的拟合误差与任务无关（Pearson +0.019）。真变量是核的时间尺度（记忆重心 Spearman +0.936：短记忆更好），相干度 |Σk|/Σ|k| 是次要因子（Pearson -0.576）。β 直流偏置 + RMS 归一 + 共享 bias 让核与读出都走到稳定区"
+  },
+  "fairness": "所有臂参数集合严格相等、同初值同批次同 held-out；主基线为原始无门 softmax attention",
+  "config": {
+    "seeds": [
+      11,
+      23,
+      37,
+      59
+    ],
+    "seeds3": [
+      11,
+      23,
+      37
+    ],
+    "steps": 900,
+    "steps_b": 600,
+    "lr": 0.003,
+    "L": 32
+  },
+  "part_a_break_shuffled": {
+    "real": {
+      "sgc_gated": {
+        "delta": {
+          "mean": -0.21851910411619457,
+          "ci95": [
+            -0.24628334008319408,
+            -0.18972851679467373
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.20865266198140286,
+          -0.17285707431698727,
+          -0.25222383593865505,
+          -0.2403428442277331
+        ]
+      },
+      "rmsgated_adaptive": {
+        "delta": {
+          "mean": -0.22634970804841759,
+          "ci95": [
+            -0.2601378193705699,
+            -0.1950479524952633
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5275403410367918,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.20517169883945696,
+          -0.18492420615106964,
+          -0.27845985954760755,
+          -0.2368430676555362
+        ]
+      }
+    },
+    "markov": {
+      "sgc_gated": {
+        "delta": {
+          "mean": -0.11703883838519694,
+          "ci95": [
+            -0.12547737243816756,
+            -0.10860030433222631
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.12159693335348948,
+          -0.12935781152284564,
+          -0.10884213939669535,
+          -0.10835846926775727
+        ]
+      },
+      "rmsgated_adaptive": {
+        "delta": {
+          "mean": -0.11574327882629554,
+          "ci95": [
+            -0.12413973301841508,
+            -0.107346824634176
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.6304056132477198,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.12199868081114312,
+          -0.12628078522568703,
+          -0.11115552057538058,
+          -0.10353812869297141
+        ]
+      }
+    },
+    "markov_shuffled": {
+      "sgc_gated": {
+        "delta": {
+          "mean": 0.0003663777274508506,
+          "ci95": [
+            -0.0020494266183975762,
+            0.0018079379318429734
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.0,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          0.0018364710923499672,
+          -0.0033257037483087615,
+          0.0011753387944262172,
+          0.0017794047713359795
+        ]
+      },
+      "rmsgated_adaptive": {
+        "delta": {
+          "mean": 0.0003244718382848788,
+          "ci95": [
+            -0.0014151896931027252,
+            0.002064133369672483
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.0063037332906133,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.0012857866829714126,
+          -0.0015445927032340379,
+          0.001931878711303625,
+          0.0021963880280413406
+        ]
+      }
+    }
+  },
+  "part_b_kernel_correlation": {
+    "rows": [
+      {
+        "centroid": 1.9850775809273329,
+        "lowfreq_ratio": 0.5747223054388527,
+        "coherence": 0.9999999999995685,
+        "rho_eff": 0.7153383235009393,
+        "name": "rho0.50_th0.05",
+        "fit_err_to_random_target": 0.861267471941826,
+        "delta_mean": -0.4066435953672813
+      },
+      {
+        "centroid": 1.7586146546331418,
+        "lowfreq_ratio": 0.559865762269973,
+        "coherence": 0.9999364533791992,
+        "rho_eff": 0.6959337617741742,
+        "name": "rho0.50_th0.21",
+        "fit_err_to_random_target": 0.8569122183960465,
+        "delta_mean": -0.4115683941563133
+      },
+      {
+        "centroid": 1.0576045957501303,
+        "lowfreq_ratio": 0.4641883670620841,
+        "coherence": 0.9448262273138273,
+        "rho_eff": 0.6150805618290942,
+        "name": "rho0.50_th0.60",
+        "fit_err_to_random_target": 0.8143499852155861,
+        "delta_mean": -0.44059465721455365
+      },
+      {
+        "centroid": 0.8099518566478561,
+        "lowfreq_ratio": 0.282853313137894,
+        "coherence": 0.6696338337648207,
+        "rho_eff": 0.575508728824124,
+        "name": "rho0.50_th1.20",
+        "fit_err_to_random_target": 0.7928401345357824,
+        "delta_mean": -0.4489405781396714
+      },
+      {
+        "centroid": 4.555892711880594,
+        "lowfreq_ratio": 0.7598662255954932,
+        "coherence": 0.9999999999996954,
+        "rho_eff": 0.8352793352863654,
+        "name": "rho0.70_th0.05",
+        "fit_err_to_random_target": 0.9681664518878039,
+        "delta_mean": -0.30072636807706016
+      },
+      {
+        "centroid": 3.3672204390818696,
+        "lowfreq_ratio": 0.7290672290533381,
+        "coherence": 0.9903792346143917,
+        "rho_eff": 0.7953455577302948,
+        "name": "rho0.70_th0.21",
+        "fit_err_to_random_target": 0.9676394054498559,
+        "delta_mean": -0.3213873244065952
+      },
+      {
+        "centroid": 2.2233740341610724,
+        "lowfreq_ratio": 0.5503818406972635,
+        "coherence": 0.7235140245782119,
+        "rho_eff": 0.7332753997883127,
+        "name": "rho0.70_th0.60",
+        "fit_err_to_random_target": 0.9548298128963227,
+        "delta_mean": -0.3774321703399723
+      },
+      {
+        "centroid": 2.052116822918854,
+        "lowfreq_ratio": 0.2528635505314473,
+        "coherence": 0.39233765210452537,
+        "rho_eff": 0.7206213477914493,
+        "name": "rho0.70_th1.20",
+        "fit_err_to_random_target": 0.7533745333146687,
+        "delta_mean": -0.4042568116405265
+      },
+      {
+        "centroid": 9.76728217831134,
+        "lowfreq_ratio": 0.9073935546552919,
+        "coherence": 0.9999999999997845,
+        "rho_eff": 0.9113083657327405,
+        "name": "rho0.85_th0.05",
+        "fit_err_to_random_target": 1.1100882183920575,
+        "delta_mean": -0.23182046262233857
+      },
+      {
+        "centroid": 6.067693998701171,
+        "lowfreq_ratio": 0.8483346787923909,
+        "coherence": 0.8382252549037764,
+        "rho_eff": 0.868064841684077,
+        "name": "rho0.85_th0.21",
+        "fit_err_to_random_target": 1.018537521530219,
+        "delta_mean": -0.25679879629696806
+      },
+      {
+        "centroid": 5.2071726238072165,
+        "lowfreq_ratio": 0.6223736972024563,
+        "coherence": 0.39243636555604516,
+        "rho_eff": 0.8512035877389961,
+        "name": "rho0.85_th0.60",
+        "fit_err_to_random_target": 1.1152309160640899,
+        "delta_mean": -0.30638427499483817
+      },
+      {
+        "centroid": 5.11044956463643,
+        "lowfreq_ratio": 0.2055851862824756,
+        "coherence": 0.1851410535193571,
+        "rho_eff": 0.8490356697689726,
+        "name": "rho0.85_th1.20",
+        "fit_err_to_random_target": 0.6910800327324595,
+        "delta_mean": -0.31846224275465157
+      },
+      {
+        "centroid": 14.649723450034227,
+        "lowfreq_ratio": 0.9103348484697881,
+        "coherence": 0.9999999999998133,
+        "rho_eff": 0.9380998434493774,
+        "name": "rho0.93_th0.05",
+        "fit_err_to_random_target": 1.280609706225369,
+        "delta_mean": -0.19381242504338955
+      },
+      {
+        "centroid": 9.577628725890145,
+        "lowfreq_ratio": 0.9124771443583832,
+        "coherence": 0.49646662003511205,
+        "rho_eff": 0.9097921180412489,
+        "name": "rho0.93_th0.21",
+        "fit_err_to_random_target": 1.0421170632582686,
+        "delta_mean": -0.23494638831874828
+      },
+      {
+        "centroid": 9.32354750790575,
+        "lowfreq_ratio": 0.693950733799325,
+        "coherence": 0.18170143772029557,
+        "rho_eff": 0.9076776929838218,
+        "name": "rho0.93_th0.60",
+        "fit_err_to_random_target": 1.2253965726157905,
+        "delta_mean": -0.243479762463509
+      },
+      {
+        "centroid": 9.289766215190891,
+        "lowfreq_ratio": 0.15598151569541663,
+        "coherence": 0.08129821807970783,
+        "rho_eff": 0.9073890876152404,
+        "name": "rho0.93_th1.20",
+        "fit_err_to_random_target": 0.611798453959168,
+        "delta_mean": -0.19725120867069737
+      },
+      {
+        "centroid": 17.248299877573377,
+        "lowfreq_ratio": 0.8296533762610465,
+        "coherence": 0.9999999999998115,
+        "rho_eff": 0.9466748184075194,
+        "name": "rho0.97_th0.05",
+        "fit_err_to_random_target": 1.367065230396245,
+        "delta_mean": -0.18972134889593764
+      },
+      {
+        "centroid": 12.107506472974446,
+        "lowfreq_ratio": 0.9557101331551593,
+        "coherence": 0.22941807041708076,
+        "rho_eff": 0.926545466147518,
+        "name": "rho0.97_th0.21",
+        "fit_err_to_random_target": 1.0774070165759064,
+        "delta_mean": -0.20904001292090957
+      },
+      {
+        "centroid": 12.2994605464238,
+        "lowfreq_ratio": 0.7688161597189481,
+        "coherence": 0.07512466223228562,
+        "rho_eff": 0.9275662859672364,
+        "name": "rho0.97_th0.60",
+        "fit_err_to_random_target": 1.2889312752422057,
+        "delta_mean": -0.1448406901252762
+      },
+      {
+        "centroid": 12.30575010054061,
+        "lowfreq_ratio": 0.09398039164832911,
+        "coherence": 0.03047253965395477,
+        "rho_eff": 0.9275992544638334,
+        "name": "rho0.97_th1.20",
+        "fit_err_to_random_target": 0.6073399994642097,
+        "delta_mean": 0.24870975685107943
+      },
+      {
+        "centroid": 18.470196779711713,
+        "lowfreq_ratio": 0.7960394886171867,
+        "coherence": 0.9999999999998058,
+        "rho_eff": 0.9499361100589909,
+        "name": "rho0.99_th0.05",
+        "fit_err_to_random_target": 1.4016500537674192,
+        "delta_mean": -0.18772222308649886
+      },
+      {
+        "centroid": 13.47713406477412,
+        "lowfreq_ratio": 0.927912677390495,
+        "coherence": 0.08451595532461899,
+        "rho_eff": 0.9332572012057979,
+        "name": "rho0.99_th0.21",
+        "fit_err_to_random_target": 1.1077508065875692,
+        "delta_mean": -0.13578073420030692
+      },
+      {
+        "centroid": 13.912977448011713,
+        "lowfreq_ratio": 0.8278698920611669,
+        "coherence": 0.022423913128458636,
+        "rho_eff": 0.9351431213103599,
+        "name": "rho0.99_th0.60",
+        "fit_err_to_random_target": 1.3201732485358233,
+        "delta_mean": 0.43451086766159613
+      },
+      {
+        "centroid": 13.938918023896514,
+        "lowfreq_ratio": 0.03297276322995106,
+        "coherence": 0.005149647089677901,
+        "rho_eff": 0.9352520141883581,
+        "name": "rho0.99_th1.20",
+        "fit_err_to_random_target": 0.6439894818909656,
+        "delta_mean": 0.5316076196028728
+      }
+    ],
+    "correlation": {
+      "fit_err_to_random_target": {
+        "pearson": 0.01932549329321222,
+        "spearman": 0.3652173913043478
+      },
+      "centroid": {
+        "pearson": 0.6400814268233872,
+        "spearman": 0.9356521739130433
+      },
+      "lowfreq_ratio": {
+        "pearson": -0.1671654635322568,
+        "spearman": 0.2834782608695652
+      },
+      "coherence": {
+        "pearson": -0.5755130666890784,
+        "spearman": -0.4026086956521739
+      },
+      "rho_eff": {
+        "pearson": 0.6076351511437934,
+        "spearman": 0.9356521739130433
+      }
+    },
+    "baseline_nll": {
+      "11": 2.7584669360957386,
+      "23": 2.708639587814335,
+      "37": 2.866962263085277
+    }
+  },
+  "part_b2_antintuition_resolved": {
+    "rows": [
+      {
+        "centroid": 9.577628725890145,
+        "lowfreq_ratio": 0.9124771443583832,
+        "coherence": 0.49646662003511205,
+        "rho_eff": 0.9097921180412489,
+        "name": "beta=0.0",
+        "fit_err_to_random_target": 1.2815479683873643,
+        "delta_mean": -0.23494638831874828,
+        "delta_ci95": [
+          -0.29579059091336424,
+          -0.18586221476786458
+        ]
+      },
+      {
+        "centroid": 7.104342741992537,
+        "lowfreq_ratio": 0.8257787235138602,
+        "coherence": 0.8818473658287012,
+        "rho_eff": 0.88391830537738,
+        "name": "beta=0.5",
+        "fit_err_to_random_target": 1.2395759883213173,
+        "delta_mean": -0.2647450583697795,
+        "delta_ci95": [
+          -0.3144903973228881,
+          -0.22266759455640983
+        ]
+      },
+      {
+        "centroid": 6.901114598449978,
+        "lowfreq_ratio": 0.7918428109059752,
+        "coherence": 0.999999999999747,
+        "rho_eff": 0.8811173846283851,
+        "name": "beta=1.0",
+        "fit_err_to_random_target": 1.2266055929228947,
+        "delta_mean": -0.28091418657743866,
+        "delta_ci95": [
+          -0.3236060733140578,
+          -0.24243369097760592
+        ]
+      },
+      {
+        "centroid": 8.0793496431074,
+        "lowfreq_ratio": 0.76519926678617,
+        "coherence": 0.9999999999997675,
+        "rho_eff": 0.8957086848449898,
+        "name": "beta=2.0",
+        "fit_err_to_random_target": 1.2183301024419728,
+        "delta_mean": -0.293886180725692,
+        "delta_ci95": [
+          -0.3317593870906377,
+          -0.2579316978520505
+        ]
+      },
+      {
+        "centroid": 13.35082615032969,
+        "lowfreq_ratio": 0.2930624583134229,
+        "coherence": 0.1407667155880787,
+        "rho_eff": 0.9326899957421878,
+        "name": "target_itself(拟合误差≈0)",
+        "fit_err_to_random_target": 0.0,
+        "delta_mean": -0.2567006419386703,
+        "delta_ci95": [
+          -0.27724363464409896,
+          -0.23761771035849355
+        ]
+      },
+      {
+        "centroid": 11.716895221217598,
+        "lowfreq_ratio": 0.4395898247011001,
+        "coherence": 0.363839747588729,
+        "rho_eff": 0.9243767558056301,
+        "name": "multi_osc(低相干)",
+        "fit_err_to_random_target": 1.1485813653378756,
+        "delta_mean": -0.29779700888091637,
+        "delta_ci95": [
+          -0.34446973645943,
+          -0.25468077204597783
+        ]
+      }
+    ],
+    "highest_coherence": {
+      "centroid": 8.0793496431074,
+      "lowfreq_ratio": 0.76519926678617,
+      "coherence": 0.9999999999997675,
+      "rho_eff": 0.8957086848449898,
+      "name": "beta=2.0",
+      "fit_err_to_random_target": 1.2183301024419728,
+      "delta_mean": -0.293886180725692,
+      "delta_ci95": [
+        -0.3317593870906377,
+        -0.2579316978520505
+      ]
+    },
+    "lowest_coherence": {
+      "centroid": 13.35082615032969,
+      "lowfreq_ratio": 0.2930624583134229,
+      "coherence": 0.1407667155880787,
+      "rho_eff": 0.9326899957421878,
+      "name": "target_itself(拟合误差≈0)",
+      "fit_err_to_random_target": 0.0,
+      "delta_mean": -0.2567006419386703,
+      "delta_ci95": [
+        -0.27724363464409896,
+        -0.23761771035849355
+      ]
+    }
+  },
+  "part_c_learned_kernel": {
+    "real": {
+      "best_fixed": {
+        "delta": {
+          "mean": -0.4726524060655968,
+          "ci95": [
+            -0.4985973913777052,
+            -0.453694431942235
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5579428981392676,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.46394623898485454,
+          -0.4491310590000315,
+          -0.46738455076884566,
+          -0.5101477755086554
+        ]
+      },
+      "learned_kernel": {
+        "delta": {
+          "mean": -0.4677095650902099,
+          "ci95": [
+            -0.490619965040226,
+            -0.44185116941745195
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5356976340186983,
+        "kernel_mean": {
+          "rho": 0.51196888510658,
+          "theta": 0.06350182425158728,
+          "phi": 0.4910812435270149,
+          "beta": 0.3304071269939999
+        },
+        "per_seed_delta": [
+          -0.4653435848571674,
+          -0.4304777136336906,
+          -0.47597153676873605,
+          -0.4990454251012455
+        ]
+      },
+      "learned_kernel_diag_init": {
+        "delta": {
+          "mean": -0.4889001667856796,
+          "ci95": [
+            -0.5187684906699012,
+            -0.4604344102298049
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5389445890794153,
+        "kernel_mean": {
+          "rho": 0.4618691608177019,
+          "theta": -0.021761590865341837,
+          "phi": 0.048248860750280176,
+          "beta": 1.0766511775794283
+        },
+        "per_seed_delta": [
+          -0.4918561641599224,
+          -0.4499604922530991,
+          -0.48313903475474307,
+          -0.5306449759749539
+        ]
+      }
+    },
+    "markov": {
+      "best_fixed": {
+        "delta": {
+          "mean": -0.11996310019362791,
+          "ci95": [
+            -0.12758041411355067,
+            -0.11159715018512047
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.462638727733615,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          -0.1182938745405695,
+          -0.12796532150714185,
+          -0.1271955067199595,
+          -0.10639769800684079
+        ]
+      },
+      "learned_kernel": {
+        "delta": {
+          "mean": -0.1188406843185631,
+          "ci95": [
+            -0.12749833818064685,
+            -0.10903733224659456
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5056680173012857,
+        "kernel_mean": {
+          "rho": 0.46062449481795764,
+          "theta": 0.44506447437959706,
+          "phi": 0.4571437413032238,
+          "beta": 0.28149998832264417
+        },
+        "per_seed_delta": [
+          -0.1163469822346967,
+          -0.1309045834097014,
+          -0.12409209295159229,
+          -0.10401907867826199
+        ]
+      },
+      "learned_kernel_diag_init": {
+        "delta": {
+          "mean": -0.12029745973566965,
+          "ci95": [
+            -0.1311782528708537,
+            -0.1069538793578241
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.460329803544246,
+        "kernel_mean": {
+          "rho": 0.3014772152299693,
+          "theta": -0.20912630851378552,
+          "phi": -0.16525826017411152,
+          "beta": 0.8291368971047934
+        },
+        "per_seed_delta": [
+          -0.11967961124120585,
+          -0.132002154189707,
+          -0.13035435155200037,
+          -0.09915372195976535
+        ]
+      }
+    },
+    "markov_shuffled": {
+      "best_fixed": {
+        "delta": {
+          "mean": 0.0012190923048998048,
+          "ci95": [
+            0.00048143037018089085,
+            0.0020566378814782516
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输"
+        },
+        "alpha_mean": 1.0139553337178884,
+        "kernel_mean": {
+          "rho": 0.93,
+          "theta": 0.21,
+          "phi": 0.0,
+          "beta": 0.0
+        },
+        "per_seed_delta": [
+          0.0012072624323145043,
+          0.0002394863494696864,
+          0.002398465544048989,
+          0.0010311548937660397
+        ]
+      },
+      "learned_kernel": {
+        "delta": {
+          "mean": 0.0005004747855115177,
+          "ci95": [
+            -0.001494679736764648,
+            0.002340284843096785
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.007246015738937,
+        "kernel_mean": {
+          "rho": 0.9045938970566099,
+          "theta": 0.06827639806670821,
+          "phi": -0.05279868458595925,
+          "beta": 0.08839333145303277
+        },
+        "per_seed_delta": [
+          -0.002215446147070921,
+          0.0006440190062506623,
+          0.0006676194941541702,
+          0.002905706788712159
+        ]
+      },
+      "learned_kernel_diag_init": {
+        "delta": {
+          "mean": 0.0005411569051950726,
+          "ci95": [
+            -0.0010460859541707723,
+            0.0019351448474129729
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.005000857816258,
+        "kernel_mean": {
+          "rho": 0.7606152277463948,
+          "theta": 0.13279972849320332,
+          "phi": -0.3986796430739365,
+          "beta": 0.6399063427379923
+        },
+        "per_seed_delta": [
+          -0.0019730132849948845,
+          0.0002673512109492293,
+          0.0017346960383015642,
+          0.0021355936565243816
+        ]
+      }
+    }
+  },
+  "part_d_scale_recheck": {
+    "8seeds": {
+      "delta": {
+        "mean": -0.4722068790703601,
+        "ci95": [
+          -0.4937346778863851,
+          -0.45176175996490764
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.5334696123997422,
+      "kernel_mean": {
+        "rho": 0.5103093753714605,
+        "theta": 0.061542233434687246,
+        "phi": 0.47956813590143144,
+        "beta": 0.33775621311259685
+      },
+      "per_seed_delta": [
+        -0.4653435848571674,
+        -0.4304777136336906,
+        -0.47597153676873605,
+        -0.4990454251012455,
+        -0.5266611953716045,
+        -0.4316679539955399,
+        -0.4553317133014292,
+        -0.49315590953346744
+      ]
+    },
+    "L=128": {
+      "delta": {
+        "mean": -0.4639263269396787,
+        "ci95": [
+          -0.498791131385415,
+          -0.4265860344667838
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.5385443165912418,
+      "kernel_mean": {
+        "rho": 0.5056271141565623,
+        "theta": 0.09689807651306631,
+        "phi": 0.49760035472165504,
+        "beta": 0.33892327522663274
+      },
+      "per_seed_delta": [
+        -0.4512703637228932,
+        -0.40827029055211783,
+        -0.5146313872729222,
+        -0.48153326621078163
+      ]
+    },
+    "LR=1e-3": {
+      "delta": {
+        "mean": -0.45943408207431335,
+        "ci95": [
+          -0.47611974836898485,
+          -0.44318498794868844
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.4421239054684534,
+      "kernel_mean": {
+        "rho": 0.662519508869072,
+        "theta": 0.1465057721267204,
+        "phi": 0.32401270469098453,
+        "beta": 0.25818690034031877
+      },
+      "per_seed_delta": [
+        -0.45516929390546235,
+        -0.483103233190159,
+        -0.4628257259050712,
+        -0.43663807529656085
+      ]
+    },
+    "LR=6e-3": {
+      "delta": {
+        "mean": -0.4396814416761895,
+        "ci95": [
+          -0.47059962838663827,
+          -0.40876325496574073
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.5142368178647503,
+      "kernel_mean": {
+        "rho": 0.46653869440695694,
+        "theta": 0.05100421427258967,
+        "phi": 0.5632384877523696,
+        "beta": 0.36386063412500247
+      },
+      "per_seed_delta": [
+        -0.41780145218068876,
+        -0.4799502097458661,
+        -0.3997250577507927,
+        -0.46124904702741043
+      ]
+    }
+  },
+  "contracts": {
+    "C1_alpha0_门不携带q信息": {
+      "mix_variation": 0.0,
+      "pass": true
+    },
+    "C2_状态与L无关": {
+      "state_elements": {
+        "32": 64,
+        "128": 64,
+        "512": 64,
+        "2048": 64
+      },
+      "pass": true
+    },
+    "C3_三形式逐位一致": {
+      "max_abs": 1.1102230246251565e-16,
+      "pass": true
+    },
+    "C4_纯度_sgc分支无position_softmax": {
+      "bad": [],
+      "pass": true
+    },
+    "C5_梯度有限差分": {
+      "max_rel_error": 2.2950510901059073e-07,
+      "pass": true
+    },
+    "C6_LTI_核不随输入变": {
+      "kernel_fn_inputs": "rho, theta, phi, m（无 X/q/t）",
+      "pass": true,
+      "note": "核参数训练后冻结；仍是同一卷积算子，整段 FFT 与流式 IIR 对偶成立"
+    },
+    "C7_状态总账": {
+      "ledger": {
+        "64": {
+          "total": 1088,
+          "rwkv4": 256,
+          "ratio": 4.25,
+          "verdict": "输"
+        },
+        "480": {
+          "total": 1920,
+          "rwkv4": 1920,
+          "ratio": 1.0,
+          "verdict": "打平"
+        },
+        "768": {
+          "total": 2496,
+          "rwkv4": 3072,
+          "ratio": 0.8125,
+          "verdict": "赢"
+        },
+        "1024": {
+          "total": 3008,
+          "rwkv4": 4096,
+          "ratio": 0.734375,
+          "verdict": "赢"
+        },
+        "2048": {
+          "total": 5056,
+          "rwkv4": 8192,
+          "ratio": 0.6171875,
+          "verdict": "赢"
+        },
+        "4096": {
+          "total": 9152,
+          "rwkv4": 16384,
+          "ratio": 0.55859375,
+          "verdict": "赢"
+        }
+      },
+      "D2048_ratio": 0.6171875,
+      "pass": true
+    }
+  },
+  "feature_checks": {
+    "① shuffled 不再显著输（4seeds）": true,
+    "①* shuffled 8seeds 同样本量复核不输": true,
+    "①' 且相对第十三轮改善（4seeds）": true,
+    "①'' 8seeds 下新机制优于旧机制": true,
+    "② real/markov 仍不显著输（优势保留）": true,
+    "③ 拟合随机目标核误差无预测力（反直觉消解）": true,
+    "③' 核时间尺度强预测（重心 Spearman>0.8）": true,
+    "③'' 第十四轮反直觉被复现并解释": true,
+    "④ 诊断初值学核不差于最佳固定核": true,
+    "④' real/markov 两种初值学核都显著赢": true,
+    "⑤ 规模复测全部显著赢": true,
+    "⑥ α=0 可逐位回退常数门": true,
+    "⑦ 状态与 L 无关": true,
+    "⑧ 三形式逐位一致": true,
+    "⑨ 纯度（无 position softmax）": true,
+    "⑩ 梯度严格（含新参数）": true,
+    "⑪ LTI / FFT 对偶": true,
+    "⑫ 状态仍赢 RWKV-4": true
+  },
+  "verdict": {
+    "shuffled_delta": {
+      "mean": 0.0003244718382848788,
+      "ci95": [
+        -0.0014151896931027252,
+        0.002064133369672483
+      ],
+      "tie": true,
+      "significantly_better": false,
+      "significantly_worse": false,
+      "verdict": "打平"
+    },
+    "shuffled_delta_round13": {
+      "mean": 0.0003663777274508506,
+      "ci95": [
+        -0.0020494266183975762,
+        0.0018079379318429734
+      ],
+      "tie": true,
+      "significantly_better": false,
+      "significantly_worse": false,
+      "verdict": "打平"
+    },
+    "alpha_shuffled": 1.0063037332906133,
+    "alpha_real": 1.5275403410367918,
+    "fit_error_pearson": 0.01932549329321222,
+    "coherence_pearson": -0.5755130666890784,
+    "b2_high_vs_low_coherence_delta": {
+      "high": -0.293886180725692,
+      "low": -0.2567006419386703
+    },
+    "learned_kernel": {
+      "real": {
+        "from_original_init": {
+          "rho": 0.51196888510658,
+          "theta": 0.06350182425158728,
+          "phi": 0.4910812435270149,
+          "beta": 0.3304071269939999
+        },
+        "from_diag_init": {
+          "rho": 0.4618691608177019,
+          "theta": -0.021761590865341837,
+          "phi": 0.048248860750280176,
+          "beta": 1.0766511775794283
+        }
+      },
+      "markov": {
+        "from_original_init": {
+          "rho": 0.46062449481795764,
+          "theta": 0.44506447437959706,
+          "phi": 0.4571437413032238,
+          "beta": 0.28149998832264417
+        },
+        "from_diag_init": {
+          "rho": 0.3014772152299693,
+          "theta": -0.20912630851378552,
+          "phi": -0.16525826017411152,
+          "beta": 0.8291368971047934
+        }
+      },
+      "markov_shuffled": {
+        "from_original_init": {
+          "rho": 0.9045938970566099,
+          "theta": 0.06827639806670821,
+          "phi": -0.05279868458595925,
+          "beta": 0.08839333145303277
+        },
+        "from_diag_init": {
+          "rho": 0.7606152277463948,
+          "theta": 0.13279972849320332,
+          "phi": -0.3986796430739365,
+          "beta": 0.6399063427379923
+        }
+      }
+    },
+    "learned_vs_best_fixed": {
+      "real": {
+        "diag": -0.4889001667856796,
+        "best_fixed": -0.4726524060655968
+      },
+      "markov": {
+        "diag": -0.12029745973566965,
+        "best_fixed": -0.11996310019362791
+      },
+      "markov_shuffled": {
+        "diag": 0.0005411569051950726,
+        "best_fixed": 0.0012190923048998048
+      }
+    },
+    "all_checks_pass": true,
+    "shuffled_delta_8seeds": {
+      "mean": 0.0011876809369251173,
+      "ci95": [
+        -0.0007986838358264858,
+        0.00320155181386144
+      ],
+      "tie": true,
+      "significantly_better": false,
+      "significantly_worse": false,
+      "verdict": "打平"
+    },
+    "shuffled_delta_8seeds_round13_mechanism": {
+      "mean": 0.001962562397936074,
+      "ci95": [
+        0.000128866396177596,
+        0.0034589596479900724
+      ],
+      "tie": false,
+      "significantly_better": false,
+      "significantly_worse": true,
+      "verdict": "显著输"
+    },
+    "centroid_spearman": 0.9356521739130433,
+    "honest_summary": "shuffled 从第十四轮『显著输』变为『统计打平』，8 seeds 同量复核仍不输；主要功臣是**所有臂共享的 logits bias** 让 unigram 最优解可直接表达，RMS/α 在顺序语料上放大门强度保住并略增优势，在 shuffled 上不额外加分。反直觉被消解为度量错配：拟合误差无预测力，核时间尺度才是真变量。"
+  },
+  "caveats": [
+    "仍为字符级 toy（real 61 类 / markov 32 类、D=32、L≤128、≤900 步）；真实语料 equal_budget 闸门、1B 规模、吞吐 FLOPs 轴一项未补",
+    "公平性：每个 (语料,seed,L,steps,lr) 独立训练一次 attention 并跨核复用；初版曾共用 sgc 的 Wout，会虚假放大 Δ，已修正",
+    "logits bias b(V) 为所有臂共享，是模型权重不是常驻状态；α(D)+s(1)+核(4)+b(V) 同理，状态仍 2·D+960",
+    "RMS 归一在读出端，是逐样本非线性；递推仍严格线性 ⇒ LTI/FFT 对偶不受影响",
+    "诊断初值 (ρ=0.5,θ=0.05,β=1) 由 Part B 网格扫描选定，非盲猜；原初值 (ρ=0.93,θ=0.21,β=0) 组作收敛性对照如实保留",
+    "主干 c 仍与 query 无关 ⇒ 破的是线性读出与尺度不稳，**不是获得内容寻址**；精确引用仍走定容旁路",
+    "相关分析是描述性统计，不是因果证明；B2 为受控复现而非第十四轮原核逐位重放",
+    "shuffled 上是「打平」不是「赢」：unigram 任务的最优解是常数 logits，加 bias 后两臂都能表达，理论上限本就是打平",
+    "toy D=64 状态仍 4.25× RWKV-4（常数旁路地板），赢只在 D>480",
+    "不写「优于 Transformer」，只写 toy 等参配对下打平/赢"
+  ],
+  "elapsed_sec": 584.9,
+  "part_a8_shuffled_8seeds": {
+    "sgc_gated": {
+      "delta": {
+        "mean": 0.001962562397936074,
+        "ci95": [
+          0.000128866396177596,
+          0.0034589596479900724
+        ],
+        "tie": false,
+        "significantly_better": false,
+        "significantly_worse": true,
+        "verdict": "显著输"
+      },
+      "alpha_mean": 1.0,
+      "kernel_mean": {
+        "rho": 0.93,
+        "theta": 0.21,
+        "phi": 0.0,
+        "beta": 0.0
+      },
+      "per_seed_delta": [
+        0.0018364710923499672,
+        -0.0033257037483087615,
+        0.0011753387944262172,
+        0.0017794047713359795,
+        0.0044502460696844715,
+        0.001766581686550417,
+        0.0028872113229141405,
+        0.005130949194536161
+      ]
+    },
+    "rmsgated_adaptive": {
+      "delta": {
+        "mean": 0.0011876809369251173,
+        "ci95": [
+          -0.0007986838358264858,
+          0.00320155181386144
+        ],
+        "tie": true,
+        "significantly_better": false,
+        "significantly_worse": false,
+        "verdict": "打平"
+      },
+      "alpha_mean": 1.0008081708287688,
+      "kernel_mean": {
+        "rho": 0.93,
+        "theta": 0.21,
+        "phi": 0.0,
+        "beta": 0.0
+      },
+      "per_seed_delta": [
+        -0.0012857866829714126,
+        -0.0015445927032340379,
+        0.001931878711303625,
+        0.0021963880280413406,
+        0.005761565020745429,
+        -0.0038417870437554846,
+        0.0018053180677313208,
+        0.004478464097540158
+      ]
+    }
+  }
+}
