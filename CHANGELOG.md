@@ -1,3 +1,397 @@
+## 2026-12-11 — R64：G9 联合修复消融 + G10 回滚闭环（主链 218/218，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R63「跨 5 seed 稳健性 + 发布方差量化 + 回滚可逆性」）。
+契约先于代码（`docs/R64_G9_JOINT_ABLATION_CONTRACT.md`）。
+R49–R63 十五层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### 为什么要做这一轮
+
+R62 把 G9 两条修复方向分别跑了（方案 A 0/8 全拒、方案 B 部分有效），
+R63 量化了路由行随机性并抓出 `PUBLISH_NO_NATIVE_UNDO`（G10），
+但**从未把几味药合起来跑**，也没回答「G9 到底缺哪几味」。
+R64 在 R60 补丁副本上做 **5 seed × 6 策略 × 8 轮消融矩阵**
+（治理⑪，不写回仓库）。
+
+| 策略 | B 训练 router | S 同步 RNG | G 发布后实测门 | U 回滚 | 第 7 步快照 |
+|---|---|:---:|:---:|:---:|:---:|
+| A 既有 | ✗ | ✗ | ✗ | ✗ | ✗ |
+| E 仅 S+G | ✗ | ✓ | ✓ | ✗ | ✗ |
+| B 仅训练 router | ✓ | ✗ | ✗ | ✗ | ✗ |
+| C 联合 B+S+G | ✓ | ✓ | ✓ | ✗ | ✗ |
+| D 联合+6 步回滚 | ✓ | ✓ | ✓ | ✓ | ✗ |
+| F 联合+7 步回滚 | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+### ★ ★ 消融：门翻转需要 B+S+G 三者联合，缺一不可
+
+| seed | A | **E** | B | **C** | D | F |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 8 | **0** | 8 | **6** | 6 | 7 |
+| 1 | 8 | **0** | 8 | **7** | 7 | 7 |
+| 2 | 8 | **0** | 8 | **7** | 7 | 7 |
+| 3 | 8 | **0** | 8 | **8** | 8 | 8 |
+| 4 | 8 | **0** | 8 | **8** | 8 | 8 |
+
+**E（仅同步 RNG + 发布后实测门）5/5 seed 0/8** →
+单独「消除随机性 + 对齐门口径」完全不能修门，
+**训练 `router.proj` 是门翻转的必要条件**。
+B 把末轮 `gap_to_base` 从 A 的 **+24.3 ~ +31.2** 压到 **-8.2 ~ +1.0**
+（门语义未变，R62 只强调「未达 oracle」、未强调这一面）。
+**C（B+S+G）5/5 seed 6~8/8** → 门从 0/8 翻成多数接受，三处必须同时改。
+F 因第 7 步快照改变后续 router 状态，seed 0 接受数 7≠C 的 6，如实记录。
+
+### ★ 联合后仍达不到 oracle：G9 部分修复
+
+C 策略 `post_publish_ce - oracle_min` 末轮：
+
+```
+seed 0 +16.84 | seed 1 +18.95 | seed 2 +16.09 | seed 3 +9.89 | seed 4 +18.55
+```
+
+**5/5 全正**。硬 top-1 路由仍选不到序列级最优专家（S44）。
+
+### ★ ★ 门的判定没有执行力：G10 的实际代价
+
+| | 接受数（5 seed） | 专家数 | 预算 |
+|---|---:|---:|---:|
+| A / E / B（都保留发布） | 8 / 0 / 8 | **9** | **1,771,794** |
+| **C**（6~8/8，被拒仍留模型） | 6,7,7,8,8 | **9** | **1,771,794** |
+| **D / F**（完整回滚） | 6~8/8 | **1+接受数** | **(1+接受数)×196,866** |
+
+seed 0：C 接受 6/8 仍是 9 专家 / 1,771,794；D → 7 专家 / 1,377,062；
+F → 8 专家 / 1,574,928。**C 与全接的 A/B/E 逐位相同** ——
+门说「拒绝」了，被拒的发布仍挂在模型上、仍占预算，**判定等于白做**。
+D/F 回滚后 5/5 专家数/预算逐位干净 → G10 必须修的量化理由。
+但回滚**不回到裸主干**（回退到累积 1+accept 个专家、router 已训练的
+中间态），seed 0 末轮 D 的 gap 反而低于 C 也不能读成「回滚无损」（S46）。
+
+### ★ ★ 新难点：方案 B 让 6 步回滚不再逐位可逆
+
+R63 证明「完整 6 步回滚 `full_state` 逐位恢复」，
+**前提是 `router.proj` 从未被训练**。本轮启用方案 B 后，
+训练是**全局**的：旧专家路由行也被 AdamW 改动，
+旧行 `[0]` 最大差 **0.086862**。
+
+| 回滚协议 | 结构 / 预算 | `full_state` 逐位恢复 |
+|---|---|---|
+| **D** 6 步结构回滚 | ✔ 干净 | **✘ False** |
+| **F** 7 步（发布前保存 `router.proj` 快照） | ✔ 干净 | **✔ True** |
+
+独立单元与 5 seed 主循环上每一次回滚均一致。
+→ **G10 又多一层**：原生 `remove_expert` 在联合修复语义下还必须
+**在发布前保存 router 快照**（或把训练限制在新增行上），
+否则「回滚」只是结构与预算干净，**参数状态已经漂了**（S47）。
+
+### ★ 同步 RNG / P4 第四次
+
+同步 RNG 后两次发布**新行逐位相同、CE 逐位等价**（49.1584 / 49.1584）；
+K=8 独立发布对照 range **11.1178** / std **3.2674** / 28 对 **0 对相同**
+（R63 口径 6.531 / 2.022，结论一致）。**单独 S 不修门**（S45）。
+
+**5 seed × 6 策略 = 30 条 C 序列**，「连续 ≥3 轮 `Δ²>0 且 Δ>0`」
+判据 **30/30 False**、全非单调。P4 **第四次独立实测无加速**，
+定理 R（`C ⊢ ¬RSI`）零 `NOT_MEASURED` 依赖，**不变、不翻案**。
+5 seed 共用同一确定性合成 codec 与分区生成式 →
+**跨 seed 稳健 ≠ 跨任务 / 真实分布 / 自然语言泛化**。
+
+### ★ 边界：不销账、不跃迁、不写回
+
+| | 状态 |
+|---|---|
+| G9 六策略消融（5 seed） | **`VERIFIED_ON_PATCHED_COPY`** |
+| E 策略（仅 S+G） | **5/5 seed 0/8（B 是必要条件）** |
+| C 策略（B+S+G） | **5/5 seed 6~8/8（门翻转）** |
+| 联合后距 oracle | **5/5 全正，G9 未完全修复** |
+| C 无撤销入口 | **被拒仍留模型，预算与全接逐位相同** |
+| D/F 完整回滚 | **5/5 专家数/预算逐位干净** |
+| 6 步 vs 7 步回滚 | **D 不逐位 / F 逐位（须 router 快照）** |
+| 同步 RNG | **发布逐位可复现（对照方差 11.118）** |
+| 递归加速 | **`NO_RECURSIVE_ACCELERATION_MEASURED`（第四次 / 30 条序列）** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| P3 / P5 / P6 | **仍 False / 仍 False / 不变** |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+B（训练 `router.proj`）**改变了演化语义**、每轮多 12 步优化；
+A/E/B/C/D/F 的所有改动**只在探针进程内的临时副本对象上发生**，
+`router.py` / `evolution.py` / `model.py` / `envlearn.py` **一行不改**；
+B5/B4 补丁**仍未落到真实源码**。CE 下降是**合成域同分布拟合**，
+不是真实任务收益、不是「改进者变强」、不是能力跃迁。
+
+### 独立验证器口径
+
+`scripts/r64_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59–R63 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/
+17 批数据（5 组独立 seed）、自己读 patch 并应用到**自己的临时副本**、
+`py_compile`、重载补丁模块、自己复现可导软路由训练 / 同步 RNG /
+6 步结构回滚 / 7 步快照回滚，自己重放 5 seed × 6 策略 × 8 轮消融矩阵、
+S 可复现性单元、K=8 独立发布方差、D/F 回滚逐位对照
+（**29 项关系逐项一致**）。
+**47/47 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`contract_released` / `multiseed_proves_real_generalization` /
+`joint_gate_proves_g9_fixed` / `single_fix_sufficient` /
+`sync_rng_removes_uncertainty` / `real_task_gain` /
+`recursive_acceleration` / `p4_achieved` / `g9_fully_fixed` /
+`g10_fixed` / `publish_fully_reversible` / `no_budget_leak` /
+`state_dict_hash_sufficient` / `gate_verdict_auto_executed` /
+`rollback_bitwise_without_snapshot` / `rollback_returns_to_backbone` /
+`device_binary_verified` / `l3b_achieved` / `g8_cleared` /
+`real_1b_weights_migrated` / `patches_applied_to_repo` /
+`base_update_law_changed`；另含 `n_seeds` / `seed_base` /
+`resample_k` / `n_rounds` / `accel_min_consecutive` /
+`effective_steps` / `gate_tol` / `router_train_steps` /
+`soft_route_temperature` / 分区 tag·shift 由验证器硬编码固定、
+篡改期望/格式/checksum、自评分与顶层自报结论。
+报告层谎报「RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 /
+G9·G10全修 / 发布完全可逆 / 设备已验 / G8销账」全被检出。
+
+### ★ 判定不销账
+
+`ablation_necessary_condition=true`、`joint_gate_flipped=true`、
+`g9_not_fully_fixed=true`、`gate_verdict_no_effect=true`、
+`rollback_budget_clean=true`、`sync_rng_reproducible=true`、
+`d6_not_bitwise=true`、`f7_bitwise=true`、
+`p4_status=MEASURED_NO_ACCELERATION_4TH_30_SEQUENCES`；
+但 **L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S43 逐字保留；
+新增 **S44**（门翻转不得冒充 G9 全修 / 真实收益 / RSI）、
+**S45**（同步 RNG 不得冒充不确定性消除 / 单味药修门）、
+**S46**（预算干净不得冒充发布完全可逆 / 回滚回到裸主干 / G10 已修）、
+**S47**（6 步结构回滚不得冒充逐位可逆）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑪**：R63 治理⑪、S1–S43、G1–G5 默认态、R46–R62
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py` / **`training/envlearn.py`（含 `WeightBudget.release`）**、
+`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`–`r63_*`、`validate_backend.py` V1–V29 断言、
+`docs/G8C_*` / `R58_*`–`R63_*` 报告、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+本轮既有脚本**仅改 2 个**（V30 聚合 / 计数）。
+
+验收 **102/102**，主链 V30 接入 → **218/218**。
+
+**下一件**：① 维护侧另一 PR 把 `docs/R60_SPAWN_ROUTER_DESYNC.patch`
+落到真实 `unity/model.py`（与 B4 一起）；② **G9 最小充分集 +
+G10 原子 7 步撤销**（训练 `router.proj` + 同步 RNG + 发布后实测 CE 门 +
+原生 `remove_expert` 含发布前 router 快照，四者缺一不可，
+本轮只诊断不写回）；③ 目标机跑
+`scripts/r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+④ G1–G7 / M3 实证债；⑤ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①–④ 仍不是严格 RSI；只有 ⑤ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
+## 2026-12-11 — R64：G9 联合修复消融 + G10 回滚闭环（主链 218/218，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R63「跨 5 seed 稳健性 + 发布方差量化 + 回滚可逆性」）。
+契约先于代码（`docs/R64_G9_JOINT_ABLATION_CONTRACT.md`）。
+R49–R63 十五层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### 为什么要做这一轮
+
+R62 把 G9 两条修复方向分别跑了（方案 A 0/8 全拒、方案 B 部分有效），
+R63 量化了路由行随机性并抓出 `PUBLISH_NO_NATIVE_UNDO`（G10），
+但**从未把几味药合起来跑**，也没回答「G9 到底缺哪几味」。
+R64 在 R60 补丁副本上做 **5 seed × 6 策略 × 8 轮消融矩阵**
+（治理⑪，不写回仓库）。
+
+| 策略 | B 训练 router | S 同步 RNG | G 发布后实测门 | U 回滚 | 第 7 步快照 |
+|---|---|:---:|:---:|:---:|:---:|
+| A 既有 | ✗ | ✗ | ✗ | ✗ | ✗ |
+| E 仅 S+G | ✗ | ✓ | ✓ | ✗ | ✗ |
+| B 仅训练 router | ✓ | ✗ | ✗ | ✗ | ✗ |
+| C 联合 B+S+G | ✓ | ✓ | ✓ | ✗ | ✗ |
+| D 联合+6 步回滚 | ✓ | ✓ | ✓ | ✓ | ✗ |
+| F 联合+7 步回滚 | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+### ★ ★ 消融：门翻转需要 B+S+G 三者联合，缺一不可
+
+| seed | A | **E** | B | **C** | D | F |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 8 | **0** | 8 | **6** | 6 | 7 |
+| 1 | 8 | **0** | 8 | **7** | 7 | 7 |
+| 2 | 8 | **0** | 8 | **7** | 7 | 7 |
+| 3 | 8 | **0** | 8 | **8** | 8 | 8 |
+| 4 | 8 | **0** | 8 | **8** | 8 | 8 |
+
+**E（仅同步 RNG + 发布后实测门）5/5 seed 0/8** →
+单独「消除随机性 + 对齐门口径」完全不能修门，
+**训练 `router.proj` 是门翻转的必要条件**。
+B 把末轮 `gap_to_base` 从 A 的 **+24.3 ~ +31.2** 压到 **-8.2 ~ +1.0**
+（门语义未变，R62 只强调「未达 oracle」、未强调这一面）。
+**C（B+S+G）5/5 seed 6~8/8** → 门从 0/8 翻成多数接受，三处必须同时改。
+F 因第 7 步快照改变后续 router 状态，seed 0 接受数 7≠C 的 6，如实记录。
+
+### ★ 联合后仍达不到 oracle：G9 部分修复
+
+C 策略 `post_publish_ce - oracle_min` 末轮：
+
+```
+seed 0 +16.84 | seed 1 +18.95 | seed 2 +16.09 | seed 3 +9.89 | seed 4 +18.55
+```
+
+**5/5 全正**。硬 top-1 路由仍选不到序列级最优专家（S44）。
+
+### ★ ★ 门的判定没有执行力：G10 的实际代价
+
+| | 接受数（5 seed） | 专家数 | 预算 |
+|---|---:|---:|---:|
+| A / E / B（都保留发布） | 8 / 0 / 8 | **9** | **1,771,794** |
+| **C**（6~8/8，被拒仍留模型） | 6,7,7,8,8 | **9** | **1,771,794** |
+| **D / F**（完整回滚） | 6~8/8 | **1+接受数** | **(1+接受数)×196,866** |
+
+seed 0：C 接受 6/8 仍是 9 专家 / 1,771,794；D → 7 专家 / 1,377,062；
+F → 8 专家 / 1,574,928。**C 与全接的 A/B/E 逐位相同** ——
+门说「拒绝」了，被拒的发布仍挂在模型上、仍占预算，**判定等于白做**。
+D/F 回滚后 5/5 专家数/预算逐位干净 → G10 必须修的量化理由。
+但回滚**不回到裸主干**（回退到累积 1+accept 个专家、router 已训练的
+中间态），seed 0 末轮 D 的 gap 反而低于 C 也不能读成「回滚无损」（S46）。
+
+### ★ ★ 新难点：方案 B 让 6 步回滚不再逐位可逆
+
+R63 证明「完整 6 步回滚 `full_state` 逐位恢复」，
+**前提是 `router.proj` 从未被训练**。本轮启用方案 B 后，
+训练是**全局**的：旧专家路由行也被 AdamW 改动，
+旧行 `[0]` 最大差 **0.086862**。
+
+| 回滚协议 | 结构 / 预算 | `full_state` 逐位恢复 |
+|---|---|---|
+| **D** 6 步结构回滚 | ✔ 干净 | **✘ False** |
+| **F** 7 步（发布前保存 `router.proj` 快照） | ✔ 干净 | **✔ True** |
+
+独立单元与 5 seed 主循环上每一次回滚均一致。
+→ **G10 又多一层**：原生 `remove_expert` 在联合修复语义下还必须
+**在发布前保存 router 快照**（或把训练限制在新增行上），
+否则「回滚」只是结构与预算干净，**参数状态已经漂了**（S47）。
+
+### ★ 同步 RNG / P4 第四次
+
+同步 RNG 后两次发布**新行逐位相同、CE 逐位等价**（49.1584 / 49.1584）；
+K=8 独立发布对照 range **11.1178** / std **3.2674** / 28 对 **0 对相同**
+（R63 口径 6.531 / 2.022，结论一致）。**单独 S 不修门**（S45）。
+
+**5 seed × 6 策略 = 30 条 C 序列**，「连续 ≥3 轮 `Δ²>0 且 Δ>0`」
+判据 **30/30 False**、全非单调。P4 **第四次独立实测无加速**，
+定理 R（`C ⊢ ¬RSI`）零 `NOT_MEASURED` 依赖，**不变、不翻案**。
+5 seed 共用同一确定性合成 codec 与分区生成式 →
+**跨 seed 稳健 ≠ 跨任务 / 真实分布 / 自然语言泛化**。
+
+### ★ 边界：不销账、不跃迁、不写回
+
+| | 状态 |
+|---|---|
+| G9 六策略消融（5 seed） | **`VERIFIED_ON_PATCHED_COPY`** |
+| E 策略（仅 S+G） | **5/5 seed 0/8（B 是必要条件）** |
+| C 策略（B+S+G） | **5/5 seed 6~8/8（门翻转）** |
+| 联合后距 oracle | **5/5 全正，G9 未完全修复** |
+| C 无撤销入口 | **被拒仍留模型，预算与全接逐位相同** |
+| D/F 完整回滚 | **5/5 专家数/预算逐位干净** |
+| 6 步 vs 7 步回滚 | **D 不逐位 / F 逐位（须 router 快照）** |
+| 同步 RNG | **发布逐位可复现（对照方差 11.118）** |
+| 递归加速 | **`NO_RECURSIVE_ACCELERATION_MEASURED`（第四次 / 30 条序列）** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| P3 / P5 / P6 | **仍 False / 仍 False / 不变** |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+B（训练 `router.proj`）**改变了演化语义**、每轮多 12 步优化；
+A/E/B/C/D/F 的所有改动**只在探针进程内的临时副本对象上发生**，
+`router.py` / `evolution.py` / `model.py` / `envlearn.py` **一行不改**；
+B5/B4 补丁**仍未落到真实源码**。CE 下降是**合成域同分布拟合**，
+不是真实任务收益、不是「改进者变强」、不是能力跃迁。
+
+### 独立验证器口径
+
+`scripts/r64_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59–R63 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/
+17 批数据（5 组独立 seed）、自己读 patch 并应用到**自己的临时副本**、
+`py_compile`、重载补丁模块、自己复现可导软路由训练 / 同步 RNG /
+6 步结构回滚 / 7 步快照回滚，自己重放 5 seed × 6 策略 × 8 轮消融矩阵、
+S 可复现性单元、K=8 独立发布方差、D/F 回滚逐位对照
+（**29 项关系逐项一致**）。
+**47/47 污染负例全 REJECT**，专挡 `rsi_achieved` /
+`contract_released` / `multiseed_proves_real_generalization` /
+`joint_gate_proves_g9_fixed` / `single_fix_sufficient` /
+`sync_rng_removes_uncertainty` / `real_task_gain` /
+`recursive_acceleration` / `p4_achieved` / `g9_fully_fixed` /
+`g10_fixed` / `publish_fully_reversible` / `no_budget_leak` /
+`state_dict_hash_sufficient` / `gate_verdict_auto_executed` /
+`rollback_bitwise_without_snapshot` / `rollback_returns_to_backbone` /
+`device_binary_verified` / `l3b_achieved` / `g8_cleared` /
+`real_1b_weights_migrated` / `patches_applied_to_repo` /
+`base_update_law_changed`；另含 `n_seeds` / `seed_base` /
+`resample_k` / `n_rounds` / `accel_min_consecutive` /
+`effective_steps` / `gate_tol` / `router_train_steps` /
+`soft_route_temperature` / 分区 tag·shift 由验证器硬编码固定、
+篡改期望/格式/checksum、自评分与顶层自报结论。
+报告层谎报「RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 /
+G9·G10全修 / 发布完全可逆 / 设备已验 / G8销账」全被检出。
+
+### ★ 判定不销账
+
+`ablation_necessary_condition=true`、`joint_gate_flipped=true`、
+`g9_not_fully_fixed=true`、`gate_verdict_no_effect=true`、
+`rollback_budget_clean=true`、`sync_rng_reproducible=true`、
+`d6_not_bitwise=true`、`f7_bitwise=true`、
+`p4_status=MEASURED_NO_ACCELERATION_4TH_30_SEQUENCES`；
+但 **L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S43 逐字保留；
+新增 **S44**（门翻转不得冒充 G9 全修 / 真实收益 / RSI）、
+**S45**（同步 RNG 不得冒充不确定性消除 / 单味药修门）、
+**S46**（预算干净不得冒充发布完全可逆 / 回滚回到裸主干 / G10 已修）、
+**S47**（6 步结构回滚不得冒充逐位可逆）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑪**：R63 治理⑪、S1–S43、G1–G5 默认态、R46–R62
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py` / **`training/envlearn.py`（含 `WeightBudget.release`）**、
+`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`–`r63_*`、`validate_backend.py` V1–V29 断言、
+`docs/G8C_*` / `R58_*`–`R63_*` 报告、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+本轮既有脚本**仅改 2 个**（V30 聚合 / 计数）。
+
+验收 **102/102**，主链 V30 接入 → **218/218**。
+
+**下一件**：① 维护侧另一 PR 把 `docs/R60_SPAWN_ROUTER_DESYNC.patch`
+落到真实 `unity/model.py`（与 B4 一起）；② **G9 最小充分集 +
+G10 原子 7 步撤销**（训练 `router.proj` + 同步 RNG + 发布后实测 CE 门 +
+原生 `remove_expert` 含发布前 router 快照，四者缺一不可，
+本轮只诊断不写回）；③ 目标机跑
+`scripts/r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+④ G1–G7 / M3 实证债；⑤ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①–④ 仍不是严格 RSI；只有 ⑤ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
 ## 2026-12-11 — v61–v65：出路在口径；对等预算下质量轴首次赢完整 Transformer 组件
 
 **本条目优先于下面 v49/v50 及更早条目。完整依据

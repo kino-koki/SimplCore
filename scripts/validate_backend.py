@@ -34,6 +34,10 @@ R62 新增 **V28**：**需要 CPU torch**，在 R60 补丁副本上把 G9 两条
 R63 新增 **V29**：**需要 CPU torch**，在 R60 补丁副本上跨 5 个独立 RNG seed
 压力复现 R62 核心关系、量化发布随机性的下游 CE 方差、验证发布→回滚
 可逆性与预算静默泄漏（G10）；见 docs/R63_MULTISEED_ROLLBACK_CONTRACT.md。
+R64 新增 **V30**：**需要 CPU torch**，在 R60 补丁副本上做 5 seed × 6 策略
+消融矩阵，定位 G9 门翻转的最小充分集、量化门判定执行力，并发现方案 B
+让 6 步回滚失逐位可逆（须第 7 步 router 快照）；
+见 docs/R64_G9_JOINT_ABLATION_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -349,7 +353,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V29：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）+ 跨 5 seed 稳健性 / 发布方差量化 / 回滚可逆性（V29 需 CPU torch）。
+    """V11–V30：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）+ 跨 5 seed 稳健性 / 发布方差量化 / 回滚可逆性（V29 需 CPU torch）+ G9 六策略消融 / 门执行力 / 7 步回滚（V30 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -458,6 +462,13 @@ def memory_suite() -> None:
           "★ ★ 漏调 release 的 5 步回滚：state_dict 逐位干净、full_state 脏",
           "★ ★ 8 轮累积：8/8 每轮 state_dict 都『看起来干净』",
           "★ 39/39 污染负例全被 REJECT"]),
+        ("V30", "validate_r64.py",
+         "R64_VALIDATION.json",
+         ["★ ★ 消融：E（仅同步 RNG + 发布后实测门）5/5 seed 0/8",
+          "★ ★ 联合 B+S+G 把影子门从 0/8 翻成 5/5 seed 6~8/8",
+          "★ ★ C 无撤销入口：被拒仍留模型，专家数/预算与全接逐位相同",
+          "★ ★ D 6 步结构回滚 full_state 不逐位恢复（S47）",
+          "★ 47/47 污染负例全被 REJECT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -470,7 +481,8 @@ def memory_suite() -> None:
             env = dict(os.environ)
             env["PYTHONNOUSERSITE"] = "1"
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
-                           capture_output=True, text=True, timeout=180,
+                           capture_output=True, text=True,
+                           timeout=(900 if tag == "V30" else 180),
                            env=env)
         last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
         check(f"{tag} 套件进程退出 0", r.returncode == 0, last)
@@ -561,6 +573,9 @@ def integrity() -> None:
                "scripts/validate_r63.py",
                "scripts/r63_multiseed_rollback_probe.py",
                "scripts/r63_verifier_entry.py",
+               "scripts/validate_r64.py",
+               "scripts/r64_g9_joint_ablation_probe.py",
+               "scripts/r64_verifier_entry.py",
                "simplcore/core/memory/l2_ledger.py",
                "simplcore/core/memory/l3_improver.py",
                "simplcore/core/memory/l3_state.py",

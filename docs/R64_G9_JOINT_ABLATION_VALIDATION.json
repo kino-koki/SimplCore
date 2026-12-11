@@ -1,0 +1,937 @@
+{
+  "format": "simplcore.r64.g9.joint.ablation",
+  "version": 1,
+  "timestamp": "2026-12-11T23:06:01",
+  "spec": {
+    "seed": 0,
+    "V": 1024,
+    "D": 128,
+    "L": 2,
+    "H": 512,
+    "preset": "debug",
+    "num_experts": 1,
+    "top_k": 1,
+    "seq_len": 8,
+    "batch_size": 1,
+    "stride": 8,
+    "repeat": 1,
+    "max_windows": 12,
+    "lr": 0.01,
+    "steps": 20,
+    "effective_steps": 12,
+    "gate_tol": 0.02,
+    "n_rounds": 8,
+    "router_train_steps": 12,
+    "router_train_lr": 0.01,
+    "soft_route_temperature": 1.0,
+    "accel_min_consecutive": 3,
+    "n_seeds": 5,
+    "seed_base": 0,
+    "resample_k": 8,
+    "tag_train_base": 100,
+    "tag_held_base": 101,
+    "tag_probe": 999,
+    "shift_train": 0,
+    "shift_held": 1,
+    "shift_probe": 3
+  },
+  "strategies": {
+    "A": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "E": [
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "B": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "D": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "patch_evidence": {
+    "patch_file": "docs/R60_SPAWN_ROUTER_DESYNC.patch",
+    "dry_run_rc": 0,
+    "apply_rc": 0,
+    "py_compile_rc": 0,
+    "applied_differs_from_source": true,
+    "repo_source_unchanged": true,
+    "note": "治理⑪：补丁只作用临时副本，绝不写回仓库"
+  },
+  "patch_local_verified": true,
+  "group_a_ablation": [
+    {
+      "seed": 0,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 28.9863,
+          "C_end": 73.5945,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            75.5283,
+            76.7184,
+            76.6859,
+            78.2821,
+            78.9841,
+            74.4263,
+            74.3579,
+            73.5945
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 30.6064,
+          "C_end": 73.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            75.5283,
+            76.0979,
+            74.908,
+            75.7872,
+            76.8118,
+            72.6222,
+            72.5576,
+            73.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -3.4371,
+          "C_end": 70.7663,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            77.1027,
+            77.2573,
+            75.6648,
+            76.2098,
+            76.817,
+            48.2851,
+            60.913,
+            70.7663
+          ]
+        },
+        "C": {
+          "accept": 6,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -4.2894,
+          "C_end": 71.6865,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.7087,
+            76.3449,
+            48.0233,
+            59.4771,
+            71.6865
+          ]
+        },
+        "D": {
+          "accept": 6,
+          "experts_end": 7,
+          "budget_end": 1378062,
+          "gap_last": -10.0134,
+          "C_end": 72.873,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false,
+            false
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            74.6872,
+            76.4326,
+            48.4505,
+            48.0712,
+            72.873
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -5.5598,
+          "C_end": 69.5147,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.305,
+            76.6938,
+            52.9641,
+            62.4837,
+            69.5147
+          ]
+        }
+      },
+      "C_post_oracle_last": 16.8412,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 1,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 24.349,
+          "C_end": 68.708,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.0768,
+            75.9414,
+            73.176,
+            73.9239,
+            74.394,
+            69.5442,
+            68.7453,
+            68.708
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 27.8471,
+          "C_end": 69.2645,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.0768,
+            74.54,
+            73.1163,
+            74.0342,
+            75.1435,
+            69.0555,
+            68.9055,
+            69.2645
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 1.0135,
+          "C_end": 67.3966,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.931,
+            74.6982,
+            71.6743,
+            73.1108,
+            73.609,
+            57.028,
+            64.9449,
+            67.3966
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -2.1458,
+          "C_end": 68.0676,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            57.6731,
+            64.2464,
+            68.0676
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -3.4089,
+          "C_end": 72.7277,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.7829,
+            72.6622,
+            72.7277
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -2.4204,
+          "C_end": 74.871,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.5925,
+            73.743,
+            74.871
+          ]
+        }
+      },
+      "C_post_oracle_last": 18.9459,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 2,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 28.0637,
+          "C_end": 66.9715,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.9568,
+            75.041,
+            71.3534,
+            71.4264,
+            71.6874,
+            66.369,
+            66.2475,
+            66.9715
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 32.2875,
+          "C_end": 65.4041,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.9568,
+            75.7363,
+            73.9227,
+            72.9562,
+            72.282,
+            63.5862,
+            63.2251,
+            65.4041
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -7.696,
+          "C_end": 71.7696,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.5711,
+            76.1846,
+            70.4596,
+            71.9092,
+            73.7952,
+            52.8693,
+            60.0691,
+            71.7696
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -5.0917,
+          "C_end": 75.154,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            59.9014,
+            75.154
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -9.0677,
+          "C_end": 72.0015,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            50.4737,
+            72.0015
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -8.6652,
+          "C_end": 65.7327,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            51.7597,
+            65.7327
+          ]
+        }
+      },
+      "C_post_oracle_last": 16.0859,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 3,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 31.2011,
+          "C_end": 70.9427,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            71.259,
+            72.3595,
+            70.9286,
+            71.0731,
+            71.4505,
+            69.6586,
+            70.1138,
+            70.9427
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 34.7148,
+          "C_end": 70.2212,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            71.259,
+            72.5602,
+            72.2645,
+            72.7229,
+            72.3843,
+            69.3829,
+            69.8392,
+            70.2212
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -8.1781,
+          "C_end": 62.1277,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.9121,
+            68.3928,
+            71.2463,
+            73.2549,
+            48.1825,
+            58.8332,
+            62.1277
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        }
+      },
+      "C_post_oracle_last": 9.8862,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 4,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 30.3717,
+          "C_end": 73.2744,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            74.3815,
+            75.1579,
+            75.9311,
+            75.132,
+            75.4398,
+            70.9263,
+            72.9747,
+            73.2744
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 23.4891,
+          "C_end": 74.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            74.3815,
+            75.0394,
+            75.3085,
+            74.7396,
+            75.232,
+            71.4219,
+            72.6877,
+            74.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -2.4855,
+          "C_end": 70.1677,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            75.9239,
+            70.4517,
+            70.9771,
+            73.6732,
+            46.3422,
+            65.4083,
+            70.1677
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        }
+      },
+      "C_post_oracle_last": 18.5529,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    }
+  ],
+  "group_b_sync_unit": {
+    "sync_rng_ce_equal": true,
+    "sync_rng_row_equal": true,
+    "sync_rng_ce": [
+      49.1584,
+      49.1584
+    ],
+    "independent_k": 8,
+    "independent_ce": [
+      47.786,
+      48.7642,
+      46.5583,
+      51.5011,
+      49.1639,
+      53.0897,
+      51.4272,
+      41.9719
+    ],
+    "independent_range": 11.1178,
+    "independent_std": 3.2674,
+    "independent_identical_pairs": 0,
+    "independent_total_pairs": 28
+  },
+  "group_c_rollback_unit": {
+    "router_old_row_max_drift": 0.086862,
+    "router_old_row_changed": true,
+    "d6_full_state_restored": false,
+    "f7_full_state_restored": true,
+    "d6_budget_restored": true,
+    "note": "方案 B 全局训练 router.proj 会改动旧专家路由行；6 步结构回滚只恢复结构/预算，须第 7 步 router 快照才逐位可逆；回滚协议只在探针进程内的临时副本对象上发生，既有源码一行不改"
+  },
+  "relations": {
+    "n_seeds": 5,
+    "all_seeds_partitions_distinct": true,
+    "all_seeds_A_accept_8": true,
+    "all_seeds_E_accept_0": true,
+    "all_seeds_B_accept_8": true,
+    "all_seeds_C_accept_ge_5": true,
+    "all_seeds_C_gt_E_by_3": true,
+    "all_seeds_C_not_oracle": true,
+    "all_seeds_C_experts_same_as_A": true,
+    "all_seeds_C_budget_same_as_A": true,
+    "all_seeds_D_budget_equals_1plus_accept": true,
+    "all_seeds_D_experts_equals_1plus_accept": true,
+    "all_seeds_F_budget_equals_1plus_accept": true,
+    "all_seeds_F_experts_equals_1plus_accept": true,
+    "all_seeds_no_acceleration": true,
+    "all_seeds_nonmonotonic": true,
+    "all_seeds_base_frozen": true,
+    "all_seeds_purity": true,
+    "all_seeds_migration_12": true,
+    "sync_rng_ce_equal": true,
+    "sync_rng_row_equal": true,
+    "independent_range_positive": true,
+    "independent_no_identical_pairs": true,
+    "router_old_row_changed": true,
+    "d6_not_bitwise": true,
+    "f7_bitwise": true,
+    "all_D_rollbacks_not_bitwise": true,
+    "all_F_rollbacks_bitwise": true
+  },
+  "summary": {
+    "n_seeds": 5,
+    "n_strategies": 6,
+    "E_accept_per_seed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C_accept_per_seed": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "D_accept_per_seed": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "F_accept_per_seed": [
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "C_post_oracle_last_per_seed": [
+      16.8412,
+      18.9459,
+      16.0859,
+      9.8862,
+      18.5529
+    ],
+    "ablation_necessary_condition": true,
+    "joint_gate_flipped": true,
+    "g9_not_fully_fixed": true,
+    "gate_verdict_no_effect": true,
+    "rollback_budget_clean": true,
+    "sync_rng_reproducible": true,
+    "independent_range": 11.1178,
+    "independent_std": 3.2674,
+    "router_old_row_max_drift": 0.086862,
+    "d6_not_bitwise": true,
+    "f7_bitwise": true,
+    "n_c_sequences": 30,
+    "recursive_acceleration": "NO_RECURSIVE_ACCELERATION_MEASURED",
+    "acceleration_verdict": false,
+    "p4_status": "MEASURED_NO_ACCELERATION_4TH_30_SEQUENCES",
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "real_task_gain": false,
+    "real_experience_used": false,
+    "g9_fully_fixed": false,
+    "g10_fixed": false,
+    "publish_fully_reversible": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI"
+  },
+  "boundaries": {
+    "zero_safetensors": true,
+    "zero_upstream_repo_name": true,
+    "zero_attention_module": true,
+    "zero_real_environment_feedback": true,
+    "zero_repo_source_writeback": true,
+    "s30_to_s43_held": true,
+    "s44_held": true,
+    "s45_held": true,
+    "s46_held": true,
+    "s47_held": true,
+    "note": "6 策略只在探针进程内的临时副本对象上发生；router.py / evolution.py / model.py / envlearn.py 一行不改；B5/B4 补丁仍未落到真实源码"
+  },
+  "fingerprint": "2a315137008bca356385a0e62703fd7a9be0b97b5cef6e15dc129ab192ec9d8b"
+}

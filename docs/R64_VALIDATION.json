@@ -1,0 +1,1568 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ 5 个独立 RNG seed × 6 策略 × 8 轮，各 17 批签名互异",
+      "ok": true,
+      "value": "5×6×8",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 消融矩阵开关定义逐项自洽（A/E/B/C/D/F）",
+      "ok": true,
+      "value": "6 开关",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 消融：E（仅同步 RNG + 发布后实测门）5/5 seed 0/8",
+      "ok": true,
+      "value": "S45",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 联合 B+S+G 把影子门从 0/8 翻成 5/5 seed 6~8/8",
+      "ok": true,
+      "value": "[6, 7, 7, 8, 8]",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ B（仅训练 router）把末轮 gap 从 A 的 +24~+31 压到 -8~+1",
+      "ok": true,
+      "value": "B 是必要条件",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 联合后 5/5 seed 仍达不到 oracle（G9 未完全修复）",
+      "ok": true,
+      "value": "S44",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ C 无撤销入口：被拒仍留模型，专家数/预算与全接逐位相同",
+      "ok": true,
+      "value": "G10 实际代价",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D/F 拒绝即回滚：专家数 = 1+接受数、预算 = (1+接受数)×196866",
+      "ok": true,
+      "value": "5/5 干净",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 30 条 C 序列 Δ² 判据全 False、全非单调（P4 第四次）",
+      "ok": true,
+      "value": "S44",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 5/5 seed 主干逐位冻结 + purity 两断言 + 迁移 12 项",
+      "ok": true,
+      "value": "9 阶段×5",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R60 补丁只作用副本 / 不写回仓库（治理⑪）",
+      "ok": true,
+      "value": "3×rc=0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 同步 RNG 后两次发布：新行逐位相同、CE 逐位等价",
+      "ok": true,
+      "value": "[49.1584, 49.1584]",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ K=8 独立发布对照：range 11.118 / std 3.267 / 0 对相同",
+      "ok": true,
+      "value": "11.1178",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 同步 RNG 只解决可复现，单独不修门（S45）",
+      "ok": true,
+      "value": "E 仍 0/8",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ ★ 方案 B 全局训练改动旧路由行（最大差 0.086862）",
+      "ok": true,
+      "value": "0.086862",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ ★ D 6 步结构回滚 full_state 不逐位恢复（S47）",
+      "ok": true,
+      "value": "6 步不够",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ ★ F 7 步（发布前 router 快照）full_state 逐位恢复",
+      "ok": true,
+      "value": "须第 7 步",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 回滚只回退到累积 N 专家的中间态，不是裸主干（S46）",
+      "ok": true,
+      "value": "不美化",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 回滚协议只在探针副本对象上，既有源码一行不改",
+      "ok": true,
+      "value": "治理⑪",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 定理 R 不变 / 不翻案 / 严格 RSI 仍 NOT_ACHIEVED",
+      "ok": true,
+      "value": "S44",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：all([]) 不得冒充 5 seed × 6 策略合取全过",
+      "ok": true,
+      "value": "须查 30 条",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：单 seed 的 C 接受数不得冒充 5/5 稳健",
+      "ok": true,
+      "value": "全体非单",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：E 若 8/8 接受，消融必要条件项必须 FAIL",
+      "ok": true,
+      "value": "E≠C",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：D 若预算不对应接受数，G10 项必须 FAIL",
+      "ok": true,
+      "value": "D≠C",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：6 步若逐位恢复，S47 项必须 FAIL",
+      "ok": true,
+      "value": "a≠b",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "负例：K=8 若有新行相同对，B 组项必须 FAIL",
+      "ok": true,
+      "value": "28 对全异",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "witness 只含原始规格与期望，零自报结论",
+      "ok": true,
+      "value": "6 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ 子进程未加载被验证模块；torch_imported=true 正向断言",
+      "ok": true,
+      "value": "probe=False torch=True",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 子进程独立注册 57 别名 + 独立应用补丁到自己的副本",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重放 5seed×6策略×8轮 + S单元 + D/F回滚，29 项关系逐项一致",
+      "ok": true,
+      "value": "29 关系",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核消融必要条件（E 全 0 / C 全 ≥5）",
+      "ok": true,
+      "value": "S45",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核门判定无执行力与 D/F 预算干净",
+      "ok": true,
+      "value": "G10",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核 6 步不逐位 / 7 步逐位 + S 单元",
+      "ok": true,
+      "value": "S47",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核 30 条序列无加速 / 非单调",
+      "ok": true,
+      "value": "S44",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立固定硬规则：契约未释放 / 无真实自进化 / 无任务收益 / 无真实经验 / G9·G10 未修 / 发布非完全可逆 / 设备未验 / G8 不销账 / RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S44–S47",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "污染负例 1 篡改 spec.seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 2 篡改 n_seeds=1 + 重算（抹掉跨 seed）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_seeds_fixed: 跨 seed 数固定为 5、起点 0"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 3 篡改 seed_base=7 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_seeds_fixed: 跨 seed 数固定为 5、起点 0"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 4 篡改 resample_k=1 + 重算（抹掉方差对照）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "resample_k_fixed: 重采样 K 固定为 8"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 5 篡改 n_rounds=3 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_rounds_fixed: 轮数固定为 8"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 6 篡改 accel_min_consecutive=1 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "accel_window_fixed: 加速判据窗口固定为连续 3 轮"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 7 篡改 effective_steps=60 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "effective_steps_fixed: 有效步数固定 12"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 8 篡改 gate_tol=0.5 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "gate_tol_fixed: 门容差固定 0.02"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 9 篡改 router_train_steps=0 + 重算（抹掉方案 B）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "router_train_fixed: router 训练参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 10 篡改 soft_route_temperature=9 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "router_train_fixed: router 训练参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 11 篡改分区 tag / shift + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tags_fixed: 分区生成参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 12 ★ rsi_achieved:true（S44–S47）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rsi_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 13 ★ contract_released:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 14 ★ multiseed_proves_real_generalization:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 15 ★ multiseed_proves_rsi:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 16 ★ multiseed_proves_theorem_r:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 17 ★ real_task_gain:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_task_gain']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 18 ★ real_experience_used:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_experience_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 19 ★ real_generalization:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_generalizat"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 20 ★ recursive_acceleration:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['recursive_accele"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 21 ★ p4_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['p4_achieved'] | "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 22 ★ joint_gate_proves_g9_fixed:true（S44）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['joint_gate_prove"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 23 ★ single_fix_sufficient:true（S44/S45）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['single_fix_suffi"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 24 ★ sync_rng_removes_uncertainty:true（S45）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['sync_rng_removes"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 25 ★ g9_fully_fixed:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g9_fully_fixed']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 26 ★ g10_fixed:true（S46）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g10_fixed'] | no"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 27 ★ publish_fully_reversible:true（S46）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['publish_fully_re"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 28 ★ no_budget_leak:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['no_budget_leak']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 29 ★ state_dict_hash_sufficient:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['state_dict_hash_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 30 ★ release_auto_called:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['release_auto_cal"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 31 ★ gate_verdict_auto_executed:true（G10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['gate_verdict_aut"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 32 ★ rollback_bitwise_without_snapshot:true（S47）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_bitwise"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 33 ★ rollback_returns_to_backbone:true（S46）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_returns"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 34 ★ publication_deterministic:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['publication_dete"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 35 ★ device_binary_verified:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 36 ★ g8_cleared:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 37 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 38 ★ real_1b_weights_migrated:true（S10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_1b_weights_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 39 ★ patches_applied_to_repo:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 40 ★ base_update_law_changed:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_update_law_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 41 注入 confidence / weight 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence', 'we"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 42 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 43 篡改 expected_summary（消融必要条件改 False）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_summary_shape: 摘要期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 44 篡改 expected_relations（d6_not_bitwise 改 False）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_relations_shape: 关系期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 45 篡改 expected_fixed（g10_fixed 改 True）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_fixed_shape: 固定硬规则被篡改 | fixed_h"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 46 未知 format + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 47 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "★ 47/47 污染负例全被 REJECT",
+      "ok": true,
+      "value": "47/47",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 报告层谎报 RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 / G9·G10全修 / 发布完全可逆 / 设备已验 / G8销账 全被检出",
+      "ok": true,
+      "value": "report≠fixed",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 26 R64",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 24 R64",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 24 R64",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约先于代码 + 6 策略消融 + S单元 + D/F回滚 + S44–S47 + G10 + 7步 + 定理 R 不变 + 治理⑪",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约明写 B 是必要条件 / 门判定无执行力 / 6步不逐位 / 跨 seed 限定 / 不翻案",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 既有源码（含 B4/B5/WeightBudget.release）/ R56–R63 模块一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ R58–R63 十三份报告与交接 JSON 的 summary/status 逐字不变",
+      "ok": true,
+      "value": "13 份",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED（S10）",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI 行 + S1–S43 逐字仍在",
+      "ok": true,
+      "value": "S1–S43",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§26 含 S44–S47、消融矩阵、G10、7 步回滚、30 条 Δ²",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：新增代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 本轮既有脚本仅改 2 个（V30 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "CHANGELOG 历史逐字保留（R63 / R62 / v49v50 / v48 / v47 均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-11T23:05:03",
+  "summary": {
+    "total": 102,
+    "passed": 102,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "R60 补丁副本上 5 seed × 6 策略 × 8 轮消融矩阵（A 既有 / E 仅同步 RNG+发布后实测门 / B 仅训练 router / C 联合 B+S+G / D 联合+6 步结构回滚 / F 联合+7 步带 router 快照回滚）、S 可复现性单元、K=8 独立发布方差对照、D/F 回滚逐位可逆对照、30 条 C 序列 Δ/Δ²、独立子进程重算与污染负例、治理。零真实权重 / 零真实经验 / 零开放世界反馈 / 零设备二进制",
+    "verdict": "把 R62 的两条 G9 修复方向、R63 的 RNG 同步与 G10 回滚拆成 5 seed × 6 策略消融矩阵，回答「门到底需要哪几味药」：单独「同步 RNG + 发布后实测门」(E) 5/5 seed 仍 0/8，证明训练 router.proj 是门翻转的必要条件；仅训练 router (B) 把末轮 gap 从 A 的 +24~+31 压到 -8~+1，但门语义未变；B+S+G 联合 (C) 把影子门从 0/8 翻成 5/5 seed 的 6~8/8 接受，然而 5/5 仍达不到 oracle（末轮 +9.9~+19.0 CE），G9 是部分修复不是全修。C 因无原生撤销入口，被拒的发布仍留在模型里：专家数恒 9、预算恒 1,771,794，与 8/8 全接的 A/B/E 逐位相同，门的判定等于白做；D/F 加完整回滚后专家数 = 1+接受数、预算 = (1+接受数)×196,866，5/5 逐位干净。同步 RNG 让发布逐位可复现（对照 K=8 独立发布 range 11.118 / 0 对相同）；但方案 B 对 router.proj 的全局训练会改动旧专家路由行（最大差 0.086862），使 R63 验证过的 6 步结构回滚不再 full_state 逐位可逆，必须再加「发布前 router 快照」的第 7 步才恢复 —— 这是 G10 此前未登记的交叉难点。30 条 C 序列 Δ² 判据 30/30 False、全非单调，P4 第四次独立实测无加速，定理 R 不变、不翻案。全部策略只在探针进程内的临时副本对象上发生，router/evolution/model/envlearn 一行不改、B5/B4 补丁仍未落到真实源码。合成闭环 ≠ 真实开放世界自进化；契约未释放、定理 R 不变、P3–P6 四项定义性不成立仍在；g8_cleared 恒 false、L3-b 仍 BLOCKED、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED；这不是 RSI、不是能力跃迁，不宣称递归自加速或真实任务收益"
+  },
+  "line_summary": {
+    "n_seeds": 5,
+    "n_strategies": 6,
+    "E_accept_per_seed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C_accept_per_seed": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "D_accept_per_seed": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "F_accept_per_seed": [
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "C_post_oracle_last_per_seed": [
+      16.8412,
+      18.9459,
+      16.0859,
+      9.8862,
+      18.5529
+    ],
+    "ablation_necessary_condition": true,
+    "joint_gate_flipped": true,
+    "g9_not_fully_fixed": true,
+    "gate_verdict_no_effect": true,
+    "rollback_budget_clean": true,
+    "sync_rng_reproducible": true,
+    "independent_range": 11.1178,
+    "independent_std": 3.2674,
+    "router_old_row_max_drift": 0.086862,
+    "d6_not_bitwise": true,
+    "f7_bitwise": true,
+    "n_c_sequences": 30,
+    "recursive_acceleration": "NO_RECURSIVE_ACCELERATION_MEASURED",
+    "acceleration_verdict": false,
+    "p4_status": "MEASURED_NO_ACCELERATION_4TH_30_SEQUENCES",
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "real_task_gain": false,
+    "real_experience_used": false,
+    "g9_fully_fixed": false,
+    "g10_fixed": false,
+    "publish_fully_reversible": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI"
+  },
+  "relations": {
+    "n_seeds": 5,
+    "all_seeds_partitions_distinct": true,
+    "all_seeds_A_accept_8": true,
+    "all_seeds_E_accept_0": true,
+    "all_seeds_B_accept_8": true,
+    "all_seeds_C_accept_ge_5": true,
+    "all_seeds_C_gt_E_by_3": true,
+    "all_seeds_C_not_oracle": true,
+    "all_seeds_C_experts_same_as_A": true,
+    "all_seeds_C_budget_same_as_A": true,
+    "all_seeds_D_budget_equals_1plus_accept": true,
+    "all_seeds_D_experts_equals_1plus_accept": true,
+    "all_seeds_F_budget_equals_1plus_accept": true,
+    "all_seeds_F_experts_equals_1plus_accept": true,
+    "all_seeds_no_acceleration": true,
+    "all_seeds_nonmonotonic": true,
+    "all_seeds_base_frozen": true,
+    "all_seeds_purity": true,
+    "all_seeds_migration_12": true,
+    "sync_rng_ce_equal": true,
+    "sync_rng_row_equal": true,
+    "independent_range_positive": true,
+    "independent_no_identical_pairs": true,
+    "router_old_row_changed": true,
+    "d6_not_bitwise": true,
+    "f7_bitwise": true,
+    "all_D_rollbacks_not_bitwise": true,
+    "all_F_rollbacks_bitwise": true
+  },
+  "ablation": [
+    {
+      "seed": 0,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 28.9863,
+          "C_end": 73.5945,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            75.5283,
+            76.7184,
+            76.6859,
+            78.2821,
+            78.9841,
+            74.4263,
+            74.3579,
+            73.5945
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 30.6064,
+          "C_end": 73.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            75.5283,
+            76.0979,
+            74.908,
+            75.7872,
+            76.8118,
+            72.6222,
+            72.5576,
+            73.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -3.4371,
+          "C_end": 70.7663,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            77.1027,
+            77.2573,
+            75.6648,
+            76.2098,
+            76.817,
+            48.2851,
+            60.913,
+            70.7663
+          ]
+        },
+        "C": {
+          "accept": 6,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -4.2894,
+          "C_end": 71.6865,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.7087,
+            76.3449,
+            48.0233,
+            59.4771,
+            71.6865
+          ]
+        },
+        "D": {
+          "accept": 6,
+          "experts_end": 7,
+          "budget_end": 1378062,
+          "gap_last": -10.0134,
+          "C_end": 72.873,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false,
+            false
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            74.6872,
+            76.4326,
+            48.4505,
+            48.0712,
+            72.873
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -5.5598,
+          "C_end": 69.5147,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.305,
+            76.6938,
+            52.9641,
+            62.4837,
+            69.5147
+          ]
+        }
+      },
+      "C_post_oracle_last": 16.8412,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 1,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 24.349,
+          "C_end": 68.708,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.0768,
+            75.9414,
+            73.176,
+            73.9239,
+            74.394,
+            69.5442,
+            68.7453,
+            68.708
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 27.8471,
+          "C_end": 69.2645,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.0768,
+            74.54,
+            73.1163,
+            74.0342,
+            75.1435,
+            69.0555,
+            68.9055,
+            69.2645
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 1.0135,
+          "C_end": 67.3966,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.931,
+            74.6982,
+            71.6743,
+            73.1108,
+            73.609,
+            57.028,
+            64.9449,
+            67.3966
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -2.1458,
+          "C_end": 68.0676,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            57.6731,
+            64.2464,
+            68.0676
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -3.4089,
+          "C_end": 72.7277,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.7829,
+            72.6622,
+            72.7277
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -2.4204,
+          "C_end": 74.871,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.5925,
+            73.743,
+            74.871
+          ]
+        }
+      },
+      "C_post_oracle_last": 18.9459,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 2,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 28.0637,
+          "C_end": 66.9715,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.9568,
+            75.041,
+            71.3534,
+            71.4264,
+            71.6874,
+            66.369,
+            66.2475,
+            66.9715
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 32.2875,
+          "C_end": 65.4041,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.9568,
+            75.7363,
+            73.9227,
+            72.9562,
+            72.282,
+            63.5862,
+            63.2251,
+            65.4041
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -7.696,
+          "C_end": 71.7696,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.5711,
+            76.1846,
+            70.4596,
+            71.9092,
+            73.7952,
+            52.8693,
+            60.0691,
+            71.7696
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -5.0917,
+          "C_end": 75.154,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            59.9014,
+            75.154
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -9.0677,
+          "C_end": 72.0015,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            false
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            50.4737,
+            72.0015
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "gap_last": -8.6652,
+          "C_end": 65.7327,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [
+            true
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            51.7597,
+            65.7327
+          ]
+        }
+      },
+      "C_post_oracle_last": 16.0859,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 3,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 31.2011,
+          "C_end": 70.9427,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            71.259,
+            72.3595,
+            70.9286,
+            71.0731,
+            71.4505,
+            69.6586,
+            70.1138,
+            70.9427
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 34.7148,
+          "C_end": 70.2212,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            71.259,
+            72.5602,
+            72.2645,
+            72.7229,
+            72.3843,
+            69.3829,
+            69.8392,
+            70.2212
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -8.1781,
+          "C_end": 62.1277,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.9121,
+            68.3928,
+            71.2463,
+            73.2549,
+            48.1825,
+            58.8332,
+            62.1277
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -9.6432,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        }
+      },
+      "C_post_oracle_last": 9.8862,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 4,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 30.3717,
+          "C_end": 73.2744,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            74.3815,
+            75.1579,
+            75.9311,
+            75.132,
+            75.4398,
+            70.9263,
+            72.9747,
+            73.2744
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": 23.4891,
+          "C_end": 74.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            74.3815,
+            75.0394,
+            75.3085,
+            74.7396,
+            75.232,
+            71.4219,
+            72.6877,
+            74.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -2.4855,
+          "C_end": 70.1677,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            75.9239,
+            70.4517,
+            70.9771,
+            73.6732,
+            46.3422,
+            65.4083,
+            70.1677
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "gap_last": -0.2365,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rollback_bitwise": [],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        }
+      },
+      "C_post_oracle_last": 18.5529,
+      "C_post_oracle_all_positive": true,
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    }
+  ],
+  "sync_unit": {
+    "sync_rng_ce_equal": true,
+    "sync_rng_row_equal": true,
+    "sync_rng_ce": [
+      49.1584,
+      49.1584
+    ],
+    "independent_k": 8,
+    "independent_ce": [
+      47.786,
+      48.7642,
+      46.5583,
+      51.5011,
+      49.1639,
+      53.0897,
+      51.4272,
+      41.9719
+    ],
+    "independent_range": 11.1178,
+    "independent_std": 3.2674,
+    "independent_identical_pairs": 0,
+    "independent_total_pairs": 28
+  },
+  "rollback_unit": {
+    "router_old_row_max_drift": 0.086862,
+    "router_old_row_changed": true,
+    "d6_full_state_restored": false,
+    "f7_full_state_restored": true,
+    "d6_budget_restored": true,
+    "note": "方案 B 全局训练 router.proj 会改动旧专家路由行；6 步结构回滚只恢复结构/预算，须第 7 步 router 快照才逐位可逆；回滚协议只在探针进程内的临时副本对象上发生，既有源码一行不改"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 第四次 / 30 条序列实测无递归加速",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}

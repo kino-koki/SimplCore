@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.427 GiB weight=2.013 GiB"
+      "detail": "free=0.432 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -1031,6 +1031,46 @@
       "detail": "把 R62 从 seed=0 单种子压力复现到 5 个独立 RNG seed：门基线二分 8/0/8、累计损害扩大、oracle≡cand、"
     },
     {
+      "name": "V30 套件进程退出 0",
+      "ok": true,
+      "detail": "== G9 最小充分集定位 / G10 第 7 步新难点 / 30 序列无加速；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V30 合计 102/102",
+      "ok": true,
+      "detail": "102/102"
+    },
+    {
+      "name": "V30 非平凡 ★ ★ 消融：E（仅同步 RNG + 发布后实测门）",
+      "ok": true,
+      "detail": "S45"
+    },
+    {
+      "name": "V30 非平凡 ★ ★ 联合 B+S+G 把影子门从 0/8 翻成 ",
+      "ok": true,
+      "detail": "[6, 7, 7, 8, 8]"
+    },
+    {
+      "name": "V30 非平凡 ★ ★ C 无撤销入口：被拒仍留模型，专家数/预算与",
+      "ok": true,
+      "detail": "G10 实际代价"
+    },
+    {
+      "name": "V30 非平凡 ★ ★ D 6 步结构回滚 full_state 不",
+      "ok": true,
+      "detail": "6 步不够"
+    },
+    {
+      "name": "V30 非平凡 ★ 47/47 污染负例全被 REJECT",
+      "ok": true,
+      "detail": "47/47"
+    },
+    {
+      "name": "V30 判定不宣称 RSI",
+      "ok": true,
+      "detail": "把 R62 的两条 G9 修复方向、R63 的 RNG 同步与 G10 回滚拆成 5 seed × 6 策略消融矩阵，回答「门到底需要哪几味"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -1051,10 +1091,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-11T21:38:50",
+  "timestamp": "2026-12-11T22:58:48",
   "summary": {
-    "total": 210,
-    "passed": 210,
+    "total": 218,
+    "passed": 218,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"

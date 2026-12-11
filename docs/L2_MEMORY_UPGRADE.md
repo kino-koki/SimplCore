@@ -1081,3 +1081,78 @@ P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
 `contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §25 补充跨 seed 分层、G10 静默泄漏与 Δ² 判定表述。
+
+---
+
+## 24 R64：治理⑪ —— G9 六策略消融 + 门执行力 + 7 步回滚新难点
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R64_G9_JOINT_ABLATION_CONTRACT.md`
+  （先于代码，5 seed × 6 策略消融矩阵 + S 单元 + D/F 回滚对照 +
+  S44/S45/S46/S47 + G10 + 7 步 + 定理 R 不变 + 治理⑪ +
+  B 是必要条件、门判定无执行力、跨 seed 口径限定、不翻案）。
+- 探针：`scripts/r64_g9_joint_ablation_probe.py`，在 **R60 补丁后的
+  临时副本模块** 上真跑（补丁 `dry-run`→`apply`→`py_compile`→
+  `spec_from_file_location` 重载，**不写回仓库**）。
+- 结果：**E（仅 S+G）5/5 seed 0/8** → B（训练 `router.proj`）是门翻转
+  的必要条件；**C（B+S+G）5/5 seed 6~8/8** 把门从 0/8 翻成多数接受，
+  但 `post-oracle` 末轮 **5/5 全正**（+9.89~+18.95），G9 未全修；
+  **C 无撤销入口时专家数恒 9、预算恒 1,771,794**，与全接逐位相同
+  → 门判定等于白做；D/F 完整回滚后 `experts=1+accept`、
+  `budget=(1+accept)×196866`，5/5 逐位干净；
+  **方案 B 全局训练改动旧路由行（最大差 0.086862）使 6 步结构回滚
+  `full_state` 不逐位恢复，须第 7 步 `router.proj` 快照（F）才恢复**；
+  同步 RNG 后发布逐位可复现（对照 K=8 方差 11.118 / 0 对相同）；
+  **30 条 C 序列 Δ² 30/30 False**、全非单调；
+  主干 5×9 阶段逐位冻结 / purity / 迁移 12 项。
+- 隔离：`scripts/r64_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·17 批数据（5 组 seed）/
+  独立应用补丁到自己的副本 / 独立复现软路由训练、同步 RNG、
+  6 步与 7 步回滚 / 独立重放 **29 项关系逐项一致**；
+  **47/47 污染 REJECT**。
+- 验收：`scripts/validate_r64.py` **102/102**
+  （消融 + S 单元 + 回滚 + 判定器 + 47 污染 + 治理）。
+  主链 V30 接入 → **218/218**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50–R63 各轮治理条款、
+S1–S43 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py` / **`training/envlearn.py`
+（含 `WeightBudget.release`）**、`model/hf_bridge.py`、
+`arch/purity.py`、`csrc/*`、`scripts/r56_*`–`r63_*`、
+`validate_backend.py` V1–V29 断言、`docs/G8C_*` / `R58_*`–`R63_*`
+报告、`paper/reports/*`、注意力文件、主干更新律、模型权重
+**一行不改**（V30 E 组静态断言）。
+R49–R63 十五层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`ablation_necessary_condition=true`、
+`joint_gate_flipped=true`、`g9_not_fully_fixed=true`、
+`gate_verdict_no_effect=true`、`rollback_budget_clean=true`、
+`sync_rng_reproducible=true`、`f7_bitwise=true`、
+`d6_not_bitwise=true`、`n_c_sequences=30`；
+但 `real_open_world_selfevolution=false`、
+`contract_released=false`、`real_task_gain=false`、
+`real_experience_used=false`、`g9_fully_fixed=false`、
+`g10_fixed=false`、`publish_fully_reversible=false`、
+`device_binary_verified=false`、`l3b_status=BLOCKED`、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S44**（门翻转不得冒充 G9 全修 / 真实收益 / RSI）、
+**S45**（同步 RNG 不得冒充不确定性消除 / 单味药修门）、
+**S46**（预算干净不得冒充发布完全可逆 / 回滚回到裸主干 / G10 已修）、
+**S47**（6 步结构回滚不得冒充逐位可逆）。
+**G9 最小充分集 + G10 原子 7 步撤销**需维护侧决策
+（训练 router + 同步 RNG + 发布后实测 CE 门 + 原生 `remove_expert`
+含 router 快照），本轮只诊断、**不改既有演化语义**。
+
+**不是 RSI**：六策略消融、可复现性对照、回滚可逆性登记
+都是工程/判定层，不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
+`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§26 补充消融分层、门执行力、7 步回滚与 Δ² 判定表述。
