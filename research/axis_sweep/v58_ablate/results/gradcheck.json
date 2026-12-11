@@ -1,0 +1,22 @@
+{
+ "{}": {
+  "max_abs": 5.779921471993354e-10,
+  "pass_": true
+ },
+ "{'use_wo': False}": {
+  "max_abs": 6.753288414595993e-10,
+  "pass_": true
+ },
+ "{'use_ffn': False}": {
+  "max_abs": 8.005763255016646e-10,
+  "pass_": true
+ },
+ "{'use_norm': False}": {
+  "max_abs": 6.497696567267248e-10,
+  "pass_": true
+ },
+ "{'window': 64}": {
+  "max_abs": 5.779921471993354e-10,
+  "pass_": true
+ }
+}

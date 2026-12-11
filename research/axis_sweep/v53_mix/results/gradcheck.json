@@ -1,0 +1,18 @@
+{
+ "h16_q0.0_pnTrue": {
+  "max_abs": 6.523421369059035e-10,
+  "pass_": true
+ },
+ "h24_q0.0_pnTrue": {
+  "max_abs": 6.65638592856066e-10,
+  "pass_": true
+ },
+ "h16_q0.5_pnTrue": {
+  "max_abs": 6.851709373478787e-10,
+  "pass_": true
+ },
+ "h16_q0.0_pnFalse": {
+  "max_abs": 8.857010719461045e-10,
+  "pass_": true
+ }
+}

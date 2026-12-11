@@ -1,0 +1,14 @@
+{
+ "gA0.1_pnTrue": {
+  "max_abs": 6.986515128294571e-10,
+  "pass_": true
+ },
+ "gA1.0_pnTrue": {
+  "max_abs": 7.551234173543142e-10,
+  "pass_": true
+ },
+ "gA10.0_pnFalse": {
+  "max_abs": 7.746349852731193e-10,
+  "pass_": true
+ }
+}

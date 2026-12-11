@@ -1,0 +1,3 @@
+=== s2_bfull | 1 seeds ===
+  s2_bfull seed=7000: EM=0.900 混=3.7901 纯=3.6995 nll=0.8529 786.0s
+→ g_s2_bfull.json 已落盘

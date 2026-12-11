@@ -1,0 +1,16 @@
+{
+ "rounds": {
+  "v51_win": "\u5206\u5c42\u7a97\u53e3\u00d7\u7ed1\u5b9a 16\u914d\u7f6e",
+  "v52_alloc": "\u6b7b\u53c2\u6570\u56de\u6536+FFN\u6269\u5bb9 26\u914d\u7f6e",
+  "v53_mix": "Wo+prenorm \u8865\u9f50\u7ed3\u6784\u5dee\u5f02",
+  "v54_temp": "A/B\u6e29\u5ea6\u89e3\u8026+\u7ed1\u5b9a\u6d88\u878d 9\u914d\u7f6e",
+  "v56_slots": "128\u69fd\u00d716\u7ef4\u540c\u4f4d\u5bbd\u91cd\u7ec4",
+  "v57_avg": "\u96f6\u53c2\u6570\u5168\u5386\u53f2\u5e73\u5747\u7d2f\u52a0",
+  "v58_ablate": "\u5b8c\u6574TF\u53cd\u5411\u6d88\u878d 6\u914d\u7f6e",
+  "v59_beta": "\u03b2\u6d88\u878d+\u81ea\u7136\u9510\u5ea6\u95e8",
+  "v60_deep": "\u7b49\u53c2\u6570\u540c\u4f4d\u5bbd\u53cc\u5757\u5806\u53e0"
+ },
+ "n_configs": 50,
+ "best_ours": 3.6536522266902445,
+ "best_tf_ablate": 3.3397861353134277
+}

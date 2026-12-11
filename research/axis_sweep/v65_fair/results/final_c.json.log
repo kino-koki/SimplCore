@@ -1,0 +1,4 @@
+=== fair_best | 2 seeds ===
+  fair_best seed=7404: EM=0.000 混=3.8922 纯=3.7665 nll=4.2770 72.6s
+  fair_best seed=7505: EM=0.000 混=3.8191 纯=3.6958 nll=4.2468 69.9s
+→ final_c.json 已落盘
