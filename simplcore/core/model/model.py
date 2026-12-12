@@ -87,6 +87,17 @@ class SimplCoreBlock(nn.Module):
             reinit_oscillator_grid(self.mixer, pending)
             self._decay_scale_pending = None
 
+    def attach_self_rewrite(self, ledger) -> None:
+        """B8 (R75) opt-in wiring: store the rule-version ledger and attach
+        its hook to this block's mixer.
+
+        Stateless with respect to V/P/F/B; cannot reach the verifier or the
+        primitive space; NO per-token path change.  Default-OFF at config
+        level, so nothing calls this unless explicitly requested.
+        """
+        self._self_rewrite_ledger = ledger
+        return ledger.attach(self.mixer)
+
     def forward(self, x: torch.Tensor, memory: Optional[torch.Tensor] = None) -> torch.Tensor:
         if memory is not None:
             # CMT 式记忆注入：把检索到的压缩记忆作为**残差流上的加性项**。

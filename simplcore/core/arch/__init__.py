@@ -9,10 +9,15 @@ __all__ = [
     "FluxLedgerMixer",
     "FluxLedgerState",
     "SimplCoreFluxLanguageModel",
+    "BoundedSelfRewrite",
 ]
 
 
 def __getattr__(name: str):
+    # B8 (R75): the rule-version ledger is NOT a flux_ledger symbol.
+    if name == "BoundedSelfRewrite":
+        from . import bounded_self_rewrite
+        return getattr(bounded_self_rewrite, name)
     if name in __all__:
         from . import flux_ledger
         return getattr(flux_ledger, name)

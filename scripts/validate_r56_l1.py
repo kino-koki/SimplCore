@@ -137,11 +137,24 @@ def check_measurements():
         env["cuda_available"] is False and env["device"] == "cpu"
         and env["has_bfloat16"] is True,
         f"{env['torch_version']} / cpu")
+    # G13 (R67): the old assertion hardcoded a one-off cudnn version fault as
+    # ``is True``; on a clean host (mismatch=False) it failed and cascaded into
+    # V23-V26 via "historical report summary unchanged".  STRICTER replacement:
+    # the fault may be present or absent, but its flag must be an explicit
+    # boolean consistent with the installed/declared versions; omitting a
+    # field, faking a deviation, or dropping the 403 source is still REJECT.
+    _inst = str(env.get("nvidia_cudnn_installed") or "")
+    _req = str(env.get("torch_cudnn_requirement") or "")
+    _mm = env.get("cudnn_version_mismatch")
+    _expected_mm = ("9.26.0.51" in _req) and bool(_inst) \
+        and _inst != "9.26.0.51"
     add("A", "★ 环境偏差如实登记（cudnn 版本不一致 / CPU 源 403）",
-        env["cudnn_version_mismatch"] is True
-        and A["environment_notes"]["cpu_only_index"].endswith("403")
-        and "9.26.0.51" in (env["torch_cudnn_requirement"] or ""),
-        "不隐藏")
+        isinstance(_mm, bool)
+        and _mm == _expected_mm
+        and bool(_inst) and "9.26.0.51" in _req
+        and env.get("cpu_only_source_403") is True
+        and A["environment_notes"]["cpu_only_index"].endswith("403"),
+        f"mismatch={_mm}（自洽登记）/ 不隐藏")
     add("A", "★ 编译带 -ffp-contract=off（CPU 参考编译口径）",
         A["compile"]["ok"] is True
         and A["compile"]["has_ffp_contract_off"] is True, "cc -O2")

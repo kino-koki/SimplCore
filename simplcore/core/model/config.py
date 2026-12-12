@@ -19,6 +19,19 @@ MODEL_NAME = "青小团"
 MODEL_CODENAME = "Tuan"
 
 
+@dataclass(frozen=True)
+class SelfRewriteConfig:
+    """B8 (R75) opt-in rule-version ledger wiring — DEFAULT OFF.
+
+    Wiring only: not a sequence mixer, no per-token path change, no effect
+    on C(sigma) or the analytic parameter budget.  Enabling requires explicit
+    ``graded_keys``; see ``SimplCoreConfig.validate``.
+    """
+    enabled: bool = False
+    primitive_space_size: int = 6
+    graded_keys: tuple = ()
+
+
 @dataclass
 class GateConfig:
     """抗幻觉闸门的统一配置 —— 把分散在 ``SimplCoreConfig`` 上的多个开关与阈值收敛到一处。
@@ -257,6 +270,9 @@ class SimplCoreConfig:
     #: 槽写入模式：``"bound"``（默认，硬 FIFO one-hot，探针实证可学）|
     #: ``"soft"``（逐槽 σ 门控——**失败对照**，探针实证槽内容趋同、梯度相消）。
     sgc_bind_mode: str = "bound"
+    #: B8 (R75) opt-in bounded self-rewrite ledger; default-OFF so
+    #: C(sigma) and the parameter budget are unchanged.
+    self_rewrite: SelfRewriteConfig = field(default_factory=SelfRewriteConfig)
 
     @classmethod
     def from_gate_policy(cls, gate: "GateConfig", **kw) -> "SimplCoreConfig":
@@ -355,6 +371,9 @@ class SimplCoreConfig:
         if self.dim % 2:
             raise ValueError("dim must be even for the FFT path")
         get_mixer_spec(self.mixer)          # 未登记 mixer 在这里抛 ValueError
+        _sr = getattr(self, "self_rewrite", None)
+        if getattr(_sr, "enabled", False) and not getattr(_sr, "graded_keys", ()):
+            raise ValueError("self_rewrite.graded_keys must be non-empty when enabled")
         if self.mixer == "srf":
             if self.dim % self.srf_heads:
                 raise ValueError("dim must be divisible by srf_heads")
