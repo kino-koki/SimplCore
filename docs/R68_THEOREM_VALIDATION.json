@@ -1,0 +1,179 @@
+{
+  "format": "R68_THEOREM_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "定理复核进程退出 0",
+      "ok": true,
+      "value": "  -> docs/R68_THEOREM_CHECK.json"
+    },
+    {
+      "name": "★ T1：C 五项在 Ψ 前 / 会话后 / 跨进程恢复后全 True",
+      "ok": true,
+      "value": "K=6 冻结空间"
+    },
+    {
+      "name": "★ T1：7/7 结构注入全 REJECT（含自评分 / 伪造指纹 / 未知原语）",
+      "ok": true,
+      "value": "{'unknown_primitive': 'REJECT:ValueError', 'self_score_injection': 'REJECT:TypeError', 'self_reported_conclusion': 'REJECT:TypeError', 'forged_checksum': 'REJECT:ValueError', 'forged_primitive_name': 'REJECT:ValueError', 'forged_state_fingerprint': 'REJECT:ValueError', 'nonfinite_score': 'REJECT:ValueError'}"
+    },
+    {
+      "name": "★ T1：真回滚逐位（非恒真健康检查）",
+      "ok": true,
+      "value": "θ 逐位 = 发布前 / 账本归零"
+    },
+    {
+      "name": "★ 如实标注：predicate_snapshot 里恒真项 informative=false",
+      "ok": true,
+      "value": "区分力来自 ast 审计 + 穷举 T2/T3 + 拒绝电池"
+    },
+    {
+      "name": "★ T2：穷举 46656 个评分函数，单调 0 违反 / 提交上界 5=K−1 / 有限不动点",
+      "ok": true,
+      "value": "46656 函数 × 18 候选访问"
+    },
+    {
+      "name": "★ ★ 预注册 T2(c) 被穷举证伪并如实收窄（不藏反例、不事后改判据）",
+      "ok": true,
+      "value": "[0.0, 0.0, 1.0, 2.0]"
+    },
+    {
+      "name": "★ 局部 Δ² 递增不被包装成递归加速 / p4 / RSI（S60）",
+      "ok": true,
+      "value": "p4=False / rsi_reachable=False / NOT_ACHIEVED"
+    },
+    {
+      "name": "★ 撤回「R50–R65 Δ² 全 False 是定理推论」的错误升级",
+      "ok": true,
+      "value": "经验读数不抹掉，升级表述撤回"
+    },
+    {
+      "name": "★ T3：m=8/64 × N=4..96 秩界全部满足，N>m 必不可区分",
+      "ok": true,
+      "value": "12 组矩阵秩实测"
+    },
+    {
+      "name": "★ ★ 实测界比预注册更紧：N ≤ min(m,d)，d=16 卡死加宽 8× 的状态",
+      "ok": true,
+      "value": "m=64/N=32 → rank=16，WIDE_NO_GAIN 结构解释更强"
+    },
+    {
+      "name": "★ kv_table 对照 rank=N 成立（随 L 增长，不归 O(1) 臂）",
+      "ok": true,
+      "value": "[(8, 8), (32, 32), (96, 96)]"
+    },
+    {
+      "name": "★ T3 限定线性读出、必要非充分，登记 G16",
+      "ok": true,
+      "value": "不冒充真实任务收益 / 不冒充 R67 已证"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed; T2(c) falsification registered; S60-S63 gates hold"
+    },
+    {
+      "name": "★ 验证器零架构模块 / 零复核脚本 / 零 torch，重算全部关系",
+      "ok": true,
+      "value": "18 项独立重算"
+    },
+    {
+      "name": "★ 独立验证器锁住证伪登记（S60 语义门）",
+      "ok": true,
+      "value": "all relations independently recomputed; T2(c) falsification registered; S60-S63 gates hold"
+    },
+    {
+      "name": "★ 57/57 污染负例全被 REJECT",
+      "ok": true,
+      "value": "57/57"
+    },
+    {
+      "name": "★ 架构模块 ast 零 exec/eval/compile/__import__ 调用",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 架构模块 ast 零二次型/softmax/KV/RoPE/注意力标识符（词边界精确匹配）",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 架构模块零 torch / 零上游仓库名 / 零 safetensors",
+      "ok": true,
+      "value": "S10 不进自研证据链"
+    },
+    {
+      "name": "★ 既有核心 / R66–R67 交付物 / V22–V26 脚本零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 新增文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + G16/G17/B8",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T1/T2/T3/T4 + 修正记录 + min(m,d)",
+      "ok": true,
+      "value": "T2(c) 收窄留痕"
+    },
+    {
+      "name": "★ 停止条件 §30 含 S60–S63 且 §27/§28/§29 历史逐字保留",
+      "ok": true,
+      "value": "§30 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R68 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报全绿（S63）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V34 已接入",
+      "ok": true,
+      "value": "V34 spec 存在"
+    },
+    {
+      "name": "★ G13 如实 BLOCKED 收尾（8/8 单元负例，副本级联未跑）",
+      "ok": true,
+      "value": "landed_in_repo=false / g13_fixed=false"
+    },
+    {
+      "name": "★ R67 结论不翻案（路径 B / WIDE_NO_GAIN / 锚点全绿）",
+      "ok": true,
+      "value": "R67 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：隐藏证伪的自洽篡改被拒；四处同时自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "preregistered T2(c) falsification hidden (S60)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "有限空间穷举 + 线性代数秩 + 架构内模块；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "把有界自改写做成 core/arch 一等公民模块，并证成 T1（¬RSI 对 Ψ 闭包不变）、T2（单调、至多 K−1 次提交、有限不动点）、T3（O(1) 状态绑定秩紧界 N ≤ min(m,d)）与 T4 对偶结论。穷举 46656 个评分函数抓出预注册 T2(c) 过强并如实收窄：局部 Δ² 三连递增存在（反例 v=[0,0,0,0,1,3]），但不是无限改进链、不是递归加速；撤回「R50–R65 实测是定理推论」的错误升级。T3 实测 d=16 卡死加宽 8× 状态，比预注册界更紧，更强地解释 R67 WIDE_NO_GAIN。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

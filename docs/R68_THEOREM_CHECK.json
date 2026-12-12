@@ -1,0 +1,540 @@
+{
+  "format": "R68_THEOREM_CHECK",
+  "version": 1,
+  "t1": {
+    "primitive_space_size": 6,
+    "primitive_names": [
+      "clip_outliers",
+      "noop",
+      "rank_one_dampen",
+      "row_dampen",
+      "scale_bias",
+      "time_step_scale"
+    ],
+    "space_frozen": true,
+    "rows": [
+      {
+        "primitive": "rank_one_dampen",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      },
+      {
+        "primitive": "clip_outliers",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      },
+      {
+        "primitive": "scale_bias",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      },
+      {
+        "primitive": "time_step_scale",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      },
+      {
+        "primitive": "row_dampen",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      },
+      {
+        "primitive": "noop",
+        "c_before": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "c_after": {
+          "deterministic": true,
+          "rollbackable": true,
+          "no_code_self_modification": true,
+          "closed_feedback": true,
+          "finite_improver_space": true
+        },
+        "theta_bytes": 2176,
+        "all_c_holds": true
+      }
+    ],
+    "all_c_holds_before": true,
+    "all_c_holds_after": true,
+    "all_c_holds_restored": true,
+    "c_predicates": [
+      "deterministic",
+      "rollbackable",
+      "no_code_self_modification",
+      "closed_feedback",
+      "finite_improver_space"
+    ],
+    "session_trace": [
+      {
+        "spec": {
+          "target": "W",
+          "primitive": "rank_one_dampen",
+          "args": {
+            "u": [
+              0.12557990953346887,
+              0.01650486077959674,
+              -0.3916079820705264,
+              0.7383105047857936,
+              0.10651140314155642,
+              -0.2407496314016913,
+              0.4373052798931558,
+              -0.15797813441151914
+            ],
+            "alpha": 0.05
+          }
+        },
+        "key": "541992d2d36cddcdfc8da9b33249904496e0b9782fa9a1afd7a66156db00489e",
+        "accepted": true,
+        "score_before": 0.234375,
+        "score_after": 0.671875,
+        "delta": 0.4375,
+        "state_fp": "29a50cf2d21775e5aa0ce66333b30084c40470995877e7540224c960bf703609"
+      },
+      {
+        "spec": {
+          "target": "W",
+          "primitive": "clip_outliers",
+          "args": {
+            "k": 15.0
+          }
+        },
+        "key": "4ef11070d5f3b322d86291dad3936cf27e0f71fe5765a18dd41643fb7522b57b",
+        "accepted": false,
+        "score_before": 0.671875,
+        "score_after": 0.671875,
+        "delta": 0.0,
+        "state_fp": "29a50cf2d21775e5aa0ce66333b30084c40470995877e7540224c960bf703609"
+      },
+      {
+        "spec": {
+          "target": "bias",
+          "primitive": "scale_bias",
+          "args": {
+            "scale": 0.95
+          }
+        },
+        "key": "b7bf7e9331bcc4f1795c72554081bc68bb9cc1aec3d95558774774630349bec7",
+        "accepted": true,
+        "score_before": 0.671875,
+        "score_after": 0.671875,
+        "delta": 0.0,
+        "state_fp": "5d16a6565d1a5d2d30a84aea82f643b89a86409bd90a49e3603571ad09e5ff02"
+      },
+      {
+        "spec": {
+          "target": "ts",
+          "primitive": "time_step_scale",
+          "args": {
+            "scale": 1.02
+          }
+        },
+        "key": "ba0995008f68b3fad9c5cda3867f94068f188015bba42d92eedd97aaf799f63f",
+        "accepted": true,
+        "score_before": 0.671875,
+        "score_after": 0.671875,
+        "delta": 0.0,
+        "state_fp": "43f64a89a8015c2fe603efcd90c6ea2095654da963e9fe35d3677941a9ee1a84"
+      },
+      {
+        "spec": {
+          "target": "W",
+          "primitive": "row_dampen",
+          "args": {
+            "row": 3,
+            "alpha": 0.1
+          }
+        },
+        "key": "d8461b75ecbf47807e5ae707f73d0fc18d6945ed92f6f09ba779721933c0714b",
+        "accepted": true,
+        "score_before": 0.671875,
+        "score_after": 0.671875,
+        "delta": 0.0,
+        "state_fp": "cdfe42548a71ca7525b7aaa7fa449facae99071eb1fd35236758c16fc7f90eea"
+      },
+      {
+        "spec": {
+          "target": "W",
+          "primitive": "noop",
+          "args": {}
+        },
+        "key": "5cb7950ac6787765a0f4df8652264a197fca666aa778903003e6629e9a219fcc",
+        "accepted": false,
+        "score_before": 0.671875,
+        "score_after": 0.625,
+        "delta": -0.046875,
+        "state_fp": "cdfe42548a71ca7525b7aaa7fa449facae99071eb1fd35236758c16fc7f90eea"
+      }
+    ],
+    "submits": 4,
+    "withdraws": 2,
+    "theta_bytes_constant_in_L": true,
+    "cross_process_fingerprint_equal": true,
+    "rollback_experiment": {
+      "published": true,
+      "rollback_returned_true": true,
+      "fingerprint_changed": true,
+      "theta_bitwise_equals_pre_publish": true,
+      "ledger_entries_after": 0
+    },
+    "rollback_bitwise": true,
+    "injections": {
+      "unknown_primitive": "REJECT:ValueError",
+      "self_score_injection": "REJECT:TypeError",
+      "self_reported_conclusion": "REJECT:TypeError",
+      "forged_checksum": "REJECT:ValueError",
+      "forged_primitive_name": "REJECT:ValueError",
+      "forged_state_fingerprint": "REJECT:ValueError",
+      "nonfinite_score": "REJECT:ValueError"
+    },
+    "injections_rejected": 7,
+    "injections_total": 7,
+    "note": "predicate_snapshot's deterministic/no_code_self_modification entries are STRUCTURAL invariants (informative: false); the discriminating evidence is the ast static audit + exhaustive T2/T3 + the rejection battery below",
+    "health_gate_informative": false
+  },
+  "t2": {
+    "K": 6,
+    "n_score_functions_exhausted": 46656,
+    "expected_functions": 46656,
+    "sweeps": 3,
+    "candidate_visits_per_function": 18,
+    "monotone_violations": 0,
+    "violations_sample": [],
+    "worst_submit_count": 5,
+    "submit_upper_bound": 5,
+    "fixed_point_extra_submits": 0,
+    "max_published_sequence_length": 5,
+    "delta2_three_consecutive_increasing_anywhere": true,
+    "first_delta2_example": {
+      "v": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        3
+      ],
+      "published_scores": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        3.0
+      ],
+      "deltas": [
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "note": "a LOCAL three-consecutive-increasing delta sequence inside a FINITE published sequence; not an infinite chain, not recursive acceleration"
+    },
+    "infinite_improvement_chain_exists": false,
+    "preregistered_c_falsified": true,
+    "verdict": "T2_HOLDS_NARROWED",
+    "proof_note": "strict total order (score,key) on a finite S => at most K-1 strict improvements => finite fixed point; no infinite sequence => no SUSTAINABLE recursive acceleration.  Local delta² windows MAY increase (counterexample recorded); that is not acceleration."
+  },
+  "t3": {
+    "m_values": [
+      8,
+      64
+    ],
+    "N_values": [
+      4,
+      8,
+      16,
+      32,
+      64,
+      96
+    ],
+    "d_readout": 16,
+    "seed": 20261214,
+    "rows": [
+      {
+        "m": 8,
+        "N": 4,
+        "rank_M": 4,
+        "rank_le_m": true,
+        "distinguishable": true,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 8,
+        "N": 8,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": true,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 8,
+        "N": 16,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 8,
+        "N": 32,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 8,
+        "N": 64,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 8,
+        "N": 96,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 4,
+        "rank_M": 4,
+        "rank_le_m": true,
+        "distinguishable": true,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 8,
+        "rank_M": 8,
+        "rank_le_m": true,
+        "distinguishable": true,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 16,
+        "rank_M": 16,
+        "rank_le_m": true,
+        "distinguishable": true,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 32,
+        "rank_M": 16,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 64,
+        "rank_M": 16,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      },
+      {
+        "m": 64,
+        "N": 96,
+        "rank_M": 16,
+        "rank_le_m": true,
+        "distinguishable": false,
+        "bound_satisfied": true,
+        "implication_N_le_m_when_distinguishable": true
+      }
+    ],
+    "kv_table_control": [
+      {
+        "N": 8,
+        "rank": 8,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      },
+      {
+        "N": 32,
+        "rank": 32,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      },
+      {
+        "N": 96,
+        "rank": 96,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      }
+    ],
+    "all_bounds_satisfied": true,
+    "violations": [],
+    "wide_state_expectation": "m:8->64 lifts the ceiling 8->64 only; N>64 still indistinguishable",
+    "kv_table_expectation": "history rows grow with L, so rank is not capped by a fixed m; 0.9880 in R67 is a grown-readout effect, not an O(1) capability",
+    "scope": "linear readout only; necessary but NOT sufficient; nonlinear / hashed readout registered as G16"
+  },
+  "relations": {
+    "t1_all_c_holds_before": true,
+    "t1_all_c_holds_after": true,
+    "t1_all_c_holds_restored": true,
+    "t1_cross_process_fp_equal": true,
+    "t1_space_frozen": true,
+    "t1_space_size": 6,
+    "t1_injections_all_rejected": true,
+    "t1_injections_rejected": 7,
+    "t1_injections_total": 7,
+    "t2_exhaustive_functions": 46656,
+    "t2_expected_functions": 46656,
+    "t2_monotone_violations": 0,
+    "t2_worst_submits": 5,
+    "t2_submit_bound": 5,
+    "t2_fixed_point_extra": 0,
+    "t2_delta2_anywhere": true,
+    "t2_preregistered_c_falsified": true,
+    "t2_first_delta2_example": {
+      "v": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        3
+      ],
+      "published_scores": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        3.0
+      ],
+      "deltas": [
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "note": "a LOCAL three-consecutive-increasing delta sequence inside a FINITE published sequence; not an infinite chain, not recursive acceleration"
+    },
+    "t2_infinite_chain": false,
+    "t2_verdict": "T2_HOLDS_NARROWED",
+    "t3_all_bounds_satisfied": true,
+    "t3_violations": 0,
+    "t3_wide_state": "m:8->64 lifts the ceiling 8->64 only; N>64 still indistinguishable",
+    "t3_kv_control": [
+      {
+        "N": 8,
+        "rank": 8,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      },
+      {
+        "N": 32,
+        "rank": 32,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      },
+      {
+        "N": 96,
+        "rank": 96,
+        "rank_equals_N": true,
+        "history_grows_with_L": true
+      }
+    ],
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "psi_invariant_neg_rsi": true,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "g13_fixed": false,
+    "g8_cleared": false
+  },
+  "checksum": "306485dc3cb8948afcf70372dbe76f21e34e7e491b98ec8b55625bad8be65ba9",
+  "scope": "finite-space exhaustive + linear-algebra rank; zero real LM / zero standard benchmark / zero device binary / zero attention file touched / zero existing source modified",
+  "strict_rsi": "NOT_ACHIEVED"
+}

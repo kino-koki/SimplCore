@@ -487,6 +487,20 @@ def memory_suite() -> None:
           "★ ★ kv_table 0.9880 是随 L 增长缓存的上界，不归 O(1) 臂",
           "★ 5 seed × 10 项结构不变量全 True",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V33", "validate_r67.py",
+         "R67_VALIDATION.json",
+         ["★ ★ P1 四个跨轮锚点全部逐位复现 R66（const/trans/kv/placebo）",
+          "★ ★ H2 证伪（路径 B）：pair_split 0.1613 < const 0.2500，成对可写没突破",
+          "★ ★ WIDE_NO_GAIN：状态加宽 8× (2048→16384 B) 反而 0.1467，容量轴也不足以解释",
+          "★ ★ kv_table 0.9880 是唯一跨过的上界，随 L 增长且不可部署",
+          "★ 独立子进程 verdict=ACCEPT"]),
+        ("V34", "validate_r68.py",
+         "R68_THEOREM_VALIDATION.json",
+         ["★ T1：C 五项在 Ψ 前 / 会话后 / 跨进程恢复后全 True",
+          "★ ★ 预注册 T2(c) 被穷举证伪并如实收窄（不藏反例、不事后改判据）",
+          "★ T3：m=8/64 × N=4..96 秩界全部满足，N>m 必不可区分",
+          "★ ★ 实测界比预注册更紧：N ≤ min(m,d)，d=16 卡死加宽 8× 的状态",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
