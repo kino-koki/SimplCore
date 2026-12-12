@@ -1,0 +1,3 @@
+=== fused lam=0.99 q=1.0 β=2.0 lr=0.08 steps=800 | 1 seeds ===
+  lam=0.99 q=1.0 seed=7101: 纯=3.4060 混=3.5347 EM=0.358 nll=2.585 401.3s
+→ front_b.json 已落盘

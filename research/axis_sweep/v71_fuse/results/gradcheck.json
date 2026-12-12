@@ -1,0 +1,24 @@
+{
+ "lam0.9_q0.0_b2.0": {
+  "max_abs": 6.132729898997852e-10,
+  "pass_": true
+ },
+ "lam0.5_q0.3_b2.0": {
+  "max_abs": 5.884322829344257e-10,
+  "pass_": true
+ },
+ "lam0.99_q0.5_b1.0": {
+  "max_abs": 6.774231470912939e-10,
+  "pass_": true
+ },
+ "lam0.8_q0.0_b2.0": {
+  "max_abs": 6.405900959422645e-10,
+  "pass_": true
+ },
+ "_budget": {
+  "param_count": 12161,
+  "state_bytes": 16384,
+  "causal_delta": 0.0,
+  "prefix_delta": 0.0
+ }
+}

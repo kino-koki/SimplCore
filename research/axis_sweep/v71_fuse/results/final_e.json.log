@@ -1,0 +1,3 @@
+=== fused lam=0.90 q=0.0 β=2.0 lr=0.08 steps=800 | 1 seeds ===
+  lam=0.90 q=0.0 seed=7404: 纯=3.6357 混=3.7219 EM=0.883 nll=1.040 782.1s
+→ final_e.json 已落盘
