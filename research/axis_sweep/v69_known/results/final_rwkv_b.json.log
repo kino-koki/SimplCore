@@ -1,0 +1,4 @@
+=== rwkv lam0=-1.0 lr=0.02 steps=800 | 2 seeds ===
+  rwkv seed=7202: EM=0.033 混=3.3355 纯=3.1838 nll=4.1327 46.9s
+  rwkv seed=7303: EM=0.008 混=3.4093 纯=3.2736 nll=4.2051 43.8s
+→ final_rwkv_b.json 已落盘

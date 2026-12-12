@@ -1,0 +1,18 @@
+{
+ "rwkv_lam-1.0": {
+  "max_abs": 8.974325666280536e-10,
+  "pass_": true
+ },
+ "gdn_lam-1.0": {
+  "max_abs": 7.445124620975019e-10,
+  "pass_": true
+ },
+ "mamba2_lam-0.5": {
+  "max_abs": 6.498630895565571e-10,
+  "pass_": true
+ },
+ "gdn_lam-2.0": {
+  "max_abs": 6.162084852795457e-10,
+  "pass_": true
+ }
+}

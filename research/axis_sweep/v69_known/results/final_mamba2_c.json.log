@@ -1,0 +1,4 @@
+=== mamba2 lam0=-0.5 lr=0.02 steps=800 | 2 seeds ===
+  mamba2 seed=7404: EM=0.025 混=3.3860 纯=3.2434 nll=4.1749 46.3s
+  mamba2 seed=7505: EM=0.017 混=3.3627 纯=3.2127 nll=4.1500 44.2s
+→ final_mamba2_c.json 已落盘
