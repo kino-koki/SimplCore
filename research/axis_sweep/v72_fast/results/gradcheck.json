@@ -1,0 +1,32 @@
+{
+ "a0.0_q0.0_Agate": {
+  "max_abs": 6.74639830111623e-10,
+  "pass_": true
+ },
+ "a0.3_q0.0_Agate": {
+  "max_abs": 7.067309851487708e-10,
+  "pass_": true
+ },
+ "a1.0_q0.0_Agate": {
+  "max_abs": 6.345857268483246e-10,
+  "pass_": true
+ },
+ "a1.0_q0.7_Agate": {
+  "max_abs": 5.957519711927151e-10,
+  "pass_": true
+ },
+ "a2.0_q1.0_Agate": {
+  "max_abs": 6.299912813645392e-10,
+  "pass_": true
+ },
+ "a0.5_q0.3_Agate": {
+  "max_abs": 5.16977453901557e-10,
+  "pass_": true
+ },
+ "_budget": {
+  "param_count": 12161,
+  "state_bytes": 16384,
+  "causal_delta": 0.0,
+  "prefix_delta": 0.0
+ }
+}

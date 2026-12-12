@@ -1,0 +1,3 @@
+=== AG10 alpha=1.0 q=0.0 fmode=Agate fgate=0.5 lr=0.08 steps=800 | 1 seeds ===
+  AG10 seed=7404: 纯=3.6321 混=3.7122 EM=0.842 nll=0.842 365.6s
+→ final_e.json 已落盘
