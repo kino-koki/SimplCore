@@ -1,3 +1,92 @@
+## 2026-12-12 — R76：T13 接线启用不变式 + 三个预注册证伪（V42，严格 RSI 仍 NOT_ACHIEVED）
+
+承接 `docs/R76_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。
+R49–R75 二十七层报告结论**一份不改**；R75 落地的 4 个白名单既有文件
+**本轮一行不改**；既有核心源码、注意力文件、`registry.py`、历史报告不动。
+
+**本轮回答**：R75 把 B8 三处接线真正落地了但**从未启用过**，
+R68–R74 的定理链都是在**抽象 σ** 上证的。沿**真实落地后的接线路径**
+opt-in 启用一次有界自改写会话，那些不变式还成立吗？
+接线有没有偷偷打开一条容量 / 自诊断通道？
+
+### ★ T13 接线启用不变式（预注册后证成）
+
+沿 `simplcore.core.arch.__getattr__("BoundedSelfRewrite")`
+（**R75 落地的 lazy 分支**）取类，`attach(object())` 得 hook，
+跑 **4 轮真实 session**（每轮 6 个冻结原语候选，分数为固定外部
+schedule、零自评分字段）：
+
+| 轮 | cap | N_max | theta_bytes | submits | withdraws | C 五谓词 |
+|---|---|---|---|---|---|---|
+| 0 | 2⁶⁴ | 64 | 160 | 4 | 2 | 全 True |
+| 1 | 2⁶⁴ | 64 | 160 | 8 | 4 | 全 True |
+| 2 | 2⁶⁴ | 64 | 160 | 12 | 6 | 全 True |
+| 3 | 2⁶⁴ | 64 | 160 | **16** | **8** | 全 True |
+
+**规则版本真被替换**（指纹逐轮变化），**容量一个字节没涨**。
+Ψ 的 ast 可见写入域（8 字段）与 `arch_status` 候选集**交集为空**。
+
+### ★ ★ 三个预注册强猜测全部被证伪
+
+- **T13(a′)**「启用接线后 theta_bytes 或 cap 随轮数增长（打开容量通道）」
+  **0 命中**：cap=2⁶⁴ / N_max=64 / theta_bytes=160 / D_res≤m·b 逐轮恒定
+  ⇒ T8 容量不变式**在真实接线路径上复现**。
+- **T13(b′)**「hook 输出含 graded_keys / verifier 状态或可写 V/P/F/B」
+  **0 命中**：输出恒为 4 键，ast 调用名恰为只读 6 项
+  （`_canon/_sha/_theta_blob/get/predicate_snapshot/propose`），
+  重复调用逐位一致。外部分数门另做**真实注入**：
+  `self_score/confidence/self_reported` 3/3 被 `TypeError` 拒绝。
+- **T13(d′)**「启用 B8 使 C 兼容臂取到上界」**0 命中**：
+  在启用状态重跑 R74 的 189 行 —— 0 越界 / 24 取下界 /
+  165 严格低于 / 0 像门违反；`K=cap` 位提取 **64 / 8 / 1**，
+  缺口 **8.0×** 仍在。
+
+**★ 不互相销账**：本轮 8.0× 与 R69 的 8.0× 上界对照、R74 的
+8.0× 合成读数是**同一缺口的真实接线路径复核**，不是新能力、
+不构成历史结论修复。**启用自改写接线也救不了自诊断分辨率** ——
+瓶颈在注入侧值域上界（T11）。
+
+### T13(c) 与验收
+
+`export_state` → `restore_state` 跨对象指纹一致，
+`rollback()` 位真恢复、指纹真变化。
+V42 接入，独立子进程 `checker_loaded=false` /
+`probe_loaded=false` / `arch_module_loaded=false` /
+`torch_imported=false`，**46 项独立重算** + 污染负例全 REJECT。
+主链报告保留 **226/226，不虚报**。
+
+**本轮 3 次自查**：① 探针二次按文件路径加载
+`bounded_self_rewrite.py` 造成**两个不同类对象**，使
+`from_lazy_export` 假 False；改为复用 lazy 分支加载的真实模块。
+② 验证器 S93 三条禁止声明字段未在 relations 登记，
+`None is not False` 误拒真报告，补齐后 ACCEPT。
+③ **负例电池首跑 122/126**，4 个漏网都是「改汇总字段的细项
+但汇总标志未动」，新增 4 组**加严**字段级门禁后
+**126/126 全 REJECT**。改工程不改判据、不放宽、不销账。
+
+### 边界与守恒
+
+零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI /
+零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动 /
+零删除 / 零 token。上游 1B 权重仓、219/219 COPY、外部论文传播口径
+按 S10 均不进自研证据链。
+
+定理 R 不变，T1/T8/T9/T10/T11/T12 结论不变，
+§9.3 判定表与 §9.6 对外表述逐字保留，
+新增停止条件 **S92–S95**，S1–S91 逐字保留，P3–P6 一项未动。
+`g8/.../g19_cleared=false`、L3-b / G3 1B oracle /
+**L2 真实质量轴仍 BLOCKED**、R75 级联真跑仍
+`BLOCKED_MISSING_TORCH`、`g13_fixed=false`、
+`all_axes_dominant=false`、`complete_beyond=false`。
+**严格 RSI 仍 `NOT_ACHIEVED`**。
+
+**下一件**：① **L2 真实质量轴**（1B LM / 标准 benchmark / ppl /
+配对 CI / 目标机）—— 「全超」唯一能判定的地方；② 有 torch 的
+目标机重跑 V22–V26 级联；③ G19 真实任务紧性 / G11 / G14 /
+L3-b / G1–G7。做完**仍不是严格 RSI**。
+
+---
+
 ## 2026-12-12 — R75：维护侧合入轮（G13 + B8 真落地）+ 干净 HEAD 冷启动核对（V41，严格 RSI 仍 NOT_ACHIEVED）
 
 承接 `docs/R75_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。

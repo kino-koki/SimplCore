@@ -557,6 +557,14 @@ def memory_suite() -> None:
           "★ ★ ★ 级联真跑 BLOCKED_MISSING_TORCH，不假绿不虚报",
           "★ 历史 landed=false append-only 不改不判错；L2 仍 BLOCKED",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V42", "validate_r76.py",
+         "R76_VALIDATION.json",
+         ["★ T13 接线启用不变式：沿 R75 真实 lazy 导出分支 opt-in 启用",
+          "★ ★ 4 轮真实 session submits 4→8→12→16，容量逐轮恒定",
+          "★ ★ 三个预注册强猜测 T13(a′/b′/d′) 全被证伪",
+          "★ ★ 启用状态重跑 189 行，8.0× 缺口仍在、不互相销账",
+          "★ 外部分数注入 3/3 TypeError、rollback 位真恢复",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
