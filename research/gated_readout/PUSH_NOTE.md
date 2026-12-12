@@ -1,23 +1,51 @@
-# 本分支改动范围、提交链与凭证处置
+# 改动范围、提交链与凭证处置
+
+## 两条分支，各有用处
+
+| 分支 | 基底 | 用途 |
+|---|---|---|
+| `research/gated-readout-round18` | **云端最新 `main@722af41c`** | 本次交付主产物：最新 main 全量 + 本目录叠加，是「本次开发 × 云端最新版本」的融合最佳产物 |
+| `research/gated-readout-round14` | `0df6be6`（历史） | 原链条原样保留，另追加第十六～十八轮产物，便于对照与追溯 |
+
+两条分支都**只增改 `research/gated_readout/`**，不与 `simplcore/`、
+预设、默认训练路径、主 README 冲突。
 
 ## 提交链
 
+`research/gated-readout-round14`（历史链，追加而非覆盖）：
+
 | 提交 | 父提交 | 内容 |
 |---|---|---|
-| `0ff6e90` | `0df6be6`（当时的 main） | 第十三轮门控主干 + 第十四轮规模复测，新增 16 个文件 |
-| 第十五轮提交 | `0ff6e90` | 第十五轮冲破两条边界，增改 `research/gated_readout/` 内文件 |
+| `0ff6e90` | `0df6be6` | 第十三轮门控主干 + 第十四轮规模复测，新增 16 个文件 |
+| `ce4138f` | `0ff6e90` | 第十五轮冲破两条边界，增改 8 个条目 |
+| 本次追加 | `ce4138f` | 第十六轮两轴分离 + 四轴审计、第十七轮逐件归因、第十八轮主干内容寻址、接口规范与总报告 |
 
-**云端 main 在两次之间前进了**：`0df6be6` → `445061c` → `149f174`
-（`research(compat): R62 G9 影子门/router 训练对照`，改动集中在
-`docs/` 与 `scripts/`）。本分支**只增改 `research/gated_readout/`**，
-与这些新提交**零路径重叠**，`git merge main` 不会有冲突。
-如需把分支基线更新到最新 main，做一次 merge/rebase 即可，无需改任何文件。
+`research/gated-readout-round18` 是**单提交**：父提交直接是 `main@722af41c`，
+树 = 最新 main 全量 + 本目录全部文件（含十三～十八轮全部产物）。
+用 `git read-tree <main>` + `git add research/gated_readout` 构造，
+**目录外文件的 blob 一个没动**。
+
+核验：
+
+```bash
+# 新分支：相对最新 main 应只显示本目录
+git diff --stat 722af41c..research/gated-readout-round18
+# 历史分支：相对初始 main 也应只显示本目录
+git diff --stat 0df6be6..research/gated-readout-round14
+```
+
+## 语义重叠未核实（如实登记）
+
+云端 main 在推送之间多次前进（`0df6be6 → 445061c → 149f174 → … → 722af41c`），
+含 `research(compat): R62 G9 影子门/router 训练对照` 等提交，改动集中在
+`docs/` 与 `scripts/`，与本目录**零路径重叠**，合并无文件冲突。
+但 R62 G9 的「影子门 / router」契约文档在本环境读取超时，
+**语义是否重叠未核实**，见 `INTEGRATION_SPEC.md` §6。
 
 ## 改动范围
 
 - 用 `git read-tree <父提交>` + `git add research/gated_readout` 构造提交，
-  故**目录外文件的 blob 完全不变**（可用
-  `git diff --stat <父提交>..HEAD` 核验，输出应只含 `research/gated_readout/`）
+  故**目录外文件的 blob 完全不变**
 - 不改 `simplcore/`、不改任何预设、不改默认训练路径、不改主 README
 - 模块默认关闭，纯 NumPy，无新依赖
 - `__pycache__` 等运行缓存不纳入提交
@@ -27,15 +55,7 @@
 - 推送使用一次性 `GIT_ASKPASS` 回调；**凭证不写入 `.git/config`、不写入
   remote URL、不出现在命令行参数里**。
 - 仓库内及本目录下**不含任何凭证**；每次交付前做 token 形态扫描。
-- 推送完成后回调脚本即删除。
-- ⚠️ **该 PAT 此前已在对话中明文出现，无论推送是否成功都应立即于
+- 推送完成后回调脚本即删除，全工作区扫描应为空。
+- ⚠️ **该 PAT 此前已在对话中明文出现，无论推送是否成功都必须立即于
   GitHub → Settings → Developer settings → Personal access tokens
   撤销并重新生成，按「已泄露」处理。**
-
-## 核验命令
-
-```bash
-git fetch origin research/gated-readout-round14
-git diff --stat 0df6be6..FETCH_HEAD          # 应只有 research/gated_readout/
-git log --oneline --max-count=3 FETCH_HEAD   # 可见两轮提交链
-```
