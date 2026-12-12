@@ -533,6 +533,14 @@ def memory_suite() -> None:
           "★ 七轴记分卡：机制层超 2 / attention 占优 5 / L2 轴 4",
           "★ ★ L2 四轴全是登记无本地实测；归档数字逐字保留不洗白",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V39", "validate_r73.py",
+         "R73_VALIDATION.json",
+         ["★ T11：任意注入 C(g)≥max(0,1-2^(m*b)/Q^N) 且紧；读出不降碰撞率",
+          "★ ★ 270 行：0 低于下界 / 177 取下界 / 93 严格高于",
+          "★ ★ 更聪明的注入只会更差（proj_sign 0/18 取下界，最坏 0.9961）",
+          "★ G18(d) 证伪：90 硬件行无一行高于解析界（0.5 vs 0.03125）",
+          "★ 字面边界告诫实测前写死；R72 历史 false 不改不判错",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None

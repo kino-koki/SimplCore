@@ -3,7 +3,7 @@
 #
 # 用法:
 #   BACKEND=cpu bash scripts/build_backend.sh                 # 真编译 CPU 参考后端
-#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 226 项稳定快照（V32/V33/V34/V35/V36/V37/V38 已接入，脚本口径 250 + V35/V36/V37/V38 项；干净 HEAD 冷启动见 G13 / docs/R66_G13_CHAIN_REPRO.json）（V22/V25/V26/V27/V28/V29/V30/V31 需 CPU torch；V1–V21/V23/V24/V32 零 torch）（含全 14 算子 / 边界 / 编译分派 / L2 记忆）
+#   BACKEND=cpu VERIFY=1 bash scripts/build_backend.sh        # 编译 + 226 项稳定快照（V32/V33/V34/V35/V36/V37/V38/V39 已接入，脚本口径 250 + V35/V36/V37/V38/V39 项；干净 HEAD 冷启动见 G13 / docs/R66_G13_CHAIN_REPRO.json）（V22/V25/V26/V27/V28/V29/V30/V31 需 CPU torch；V1–V21/V23/V24/V32 零 torch）（含全 14 算子 / 边界 / 编译分派 / L2 记忆）
 #   BACKEND=cuda|hip bash scripts/build_backend.sh            # 打印目标机可执行命令
 #   bash scripts/build_backend.sh --verify                    # 只跑本地验收
 #

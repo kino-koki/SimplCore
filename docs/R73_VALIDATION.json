@@ -1,0 +1,164 @@
+{
+  "format": "R73_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R73_CHECK.json"
+    },
+    {
+      "name": "★ T11(a)：预注册「存在注入低于下界」被证伪，0 行越界",
+      "ok": true,
+      "value": "取下界 177 行 / 严格高于 93 行"
+    },
+    {
+      "name": "★ ★ 紧性门：既有取下界的注入，也有严格高于下界的退化注入",
+      "ok": true,
+      "value": "identity/surjective/perm 18/18；content_hash 5/18；proj_sign 0/18"
+    },
+    {
+      "name": "★ T11(b)：270 行 |im(r∘g)|≤|im(g)|，0 违反；全局最大值相等不冒充压小",
+      "ok": true,
+      "value": "im_g≤512 / im_r≤512"
+    },
+    {
+      "name": "★ T11(b) 压小证据落在跨界子集而非全局最大值",
+      "ok": true,
+      "value": "{'bit_extract': 512, 'linear_sign': 74, 'poly_sign': 123}"
+    },
+    {
+      "name": "★ T11(c)/(d)：与 T8/T9/T10 交叉核对，下界只依赖 arch_status",
+      "ok": true,
+      "value": "T8_HOLDS / T9_HOLDS_G18C_LITERAL_NARROWED / T10_HOLDS_NO_DOMINANCE"
+    },
+    {
+      "name": "★ ★ G18(d) 被证伪：硬件友好 90 行无一行高于解析鸽巢界",
+      "ok": true,
+      "value": "跨界最佳 0.5 vs 非硬件 0.03125"
+    },
+    {
+      "name": "★ S81：字面边界歧义实测前写死，不是事后改判据",
+      "ok": true,
+      "value": "N=n_max+1 解析界=0.5 属平凡边界"
+    },
+    {
+      "name": "★ S82：区分力门 + 确定性门 + 注入合法性全成立",
+      "ok": true,
+      "value": "135 界内 / 135 跨界"
+    },
+    {
+      "name": "★ ★ 如实销账：R73 两项真做，但 R72 历史 false 按 append-only 不改、不判错",
+      "ok": true,
+      "value": "真做 ≠ 销掉 G18"
+    },
+    {
+      "name": "★ S81/S83：L2 仍 BLOCKED，上游/外部不进证据链，全超仍未达成",
+      "ok": true,
+      "value": "L2 BLOCKED / 全超未达成"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe rows; T11(a) falsification and tightness registered, G18(d) literal-boundary"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，20 项独立重算",
+      "ok": true,
+      "value": "20"
+    },
+    {
+      "name": "★ 95/95 污染负例全被 REJECT",
+      "ok": true,
+      "value": "95/95"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 探针复用 R70 同一状态编码（按文件路径加载）",
+      "ok": true,
+      "value": "公平对照"
+    },
+    {
+      "name": "★ 既有核心 / R70–R72 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + T11/G18(d) + S80–S83",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T11 四款 + 鸽巢实测 + 硬件友好证伪 + 守恒清单",
+      "ok": true,
+      "value": "T11 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §35 含 S80–S83 且 §34/§33/§32 历史逐字保留",
+      "ok": true,
+      "value": "§35 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R73 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记紧性、字面边界、R72 历史不改",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V39 已接入",
+      "ok": true,
+      "value": "V39 spec 存在"
+    },
+    {
+      "name": "★ R72 结论不翻案（T10 / 5 轴 / L2 登记）",
+      "ok": true,
+      "value": "R72 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：隐藏字面边界告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause g18d.literal_boundary_note: G18(d) literal-boundary caveat removed (S81)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "有限空间计数证明 + 纯 NumPy 合成探针；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "证成 T11 碰撞率紧界：任意确定性注入 C(g) ≥ max(0, 1−2^(m·b)/Q^N) 且下界紧；读出不能降低碰撞率；对 Ψⁿ 闭包与真实梯度动态不变。270 行实测：0 行低于下界、177 行取下界、93 行严格高于；★★ 更聪明的注入只会更差（proj_sign 0/18 取下界、最大 0.9961）。G18(d) 被证伪：硬件友好的位提取读出是三类里最好的，但 90 行无一行高于解析鸽巢界，跨界最佳 0.5、非硬件仅 0.03125 —— 位运算最友好 ≠ 能修复容量。碰撞率理论与硬件友好读出本轮真做，但 R72 历史 false 按 append-only 不改、不判错；L2 真实质量轴仍 BLOCKED，全超 attention 仍未达成。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}
