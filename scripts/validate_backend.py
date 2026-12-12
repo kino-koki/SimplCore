@@ -541,6 +541,14 @@ def memory_suite() -> None:
           "★ G18(d) 证伪：90 硬件行无一行高于解析界（0.5 vs 0.03125）",
           "★ 字面边界告诫实测前写死；R72 历史 false 不改不判错",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V40", "validate_r74.py",
+         "R74_VALIDATION.json",
+         ["★ T12：K_res≤min(K,2^(m*b))、D_res≤m·b 对 Ψⁿ 与梯度动态不变",
+          "★ ★ 189 行：0 越界 / 24 取下界 / 165 严格低于；紧性门成立",
+          "★ ★ 紧性构造需显式编号+位提取（21/21，换浮点 0/42）",
+          "★ ★ T12(a′) 被证伪：C 兼容协议 0 命中取到上界",
+          "★ G19 判据：K=cap 处 64 vs 8 vs 1，缺口 8.0× 不互相销账",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None

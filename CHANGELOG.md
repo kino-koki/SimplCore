@@ -1,3 +1,93 @@
+## 2026-12-12 — R74：T12 自诊断分辨率紧性 + G19 判据（V40，严格 RSI 仍 NOT_ACHIEVED）
+
+承接 `docs/R74_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。
+R49–R73 二十五层报告结论**一份不改**；既有核心源码**一行不改**；
+注意力文件**一行不碰**。本轮做 R69 明确登记的 **G19 紧性**，
+把 T6 的抽象上界 `D ≤ m·b` 接到「用 O(1) 状态分辨当前生效策略」
+这个 RSI 相关语义上（R68 六个冻结原语 / R50 五个元规则一直没被
+这样诊断过），证成 T12。「全超 attention」按 T10 仍未达成。
+
+### ★ T12 自诊断分辨率上界紧，但契约 C 下不可达
+
+`docs/THEOREM_DIAGNOSTIC_RESOLUTION.md`：`K_res ≤ min(K, 2^{m·b})`、
+`D_res ≤ m·b`，对 Ψⁿ 闭包与真实梯度动态不变（只依赖 `arch_status`）；
+上界**紧**（`explicit_code` + 位提取构造取到），但构造是
+**UPPER_BOUND_CONSTRUCTION / c_compliant=False**：显式策略编号属
+自报外部常量，**不是架构能力**（S85）。定理 R、T8/T9/T10/T11 不变。
+
+189 行实测（3 (m,b) × 7 K × 3 协议 × 3 读出）：
+
+| 项 | 实测 |
+|---|---|
+| 高于上界 | **0 行** → 预注册 T12(a) 被证伪 |
+| 取下界 / 严格低于 | **24 / 165** → 紧性门成立 |
+| 协议取下界 /63 | `explicit_code` **21**、`content_gated` **3**、`frozen_transfer` **0** |
+| 读出像门 | **0 违反** |
+| 确定性门 / 区分力门 | 189/189；180 行 `K≤cap`、9 行 `K>cap` |
+
+**★ ★ 紧性构造需两个条件同时成立**：`explicit_code + bit_extract`
+**21/21** 取到上界，换浮点投影读出 **0/42** —— T11(b)「读出不扩张像」
+在诊断语义上的再次印证。
+
+**★ ★ 预注册 T12(a′)「C 兼容协议取到上界」0 命中，被证伪**：
+上界数学上紧，但契约 C 允许的写入方式取不到它。这**加强了定理 R**：
+改进策略可被替换、持久、验证，但系统读不出自己换到了哪一档。
+
+### ★ G19 紧性判定：8.0× 缺口
+
+`K = cap` 且 `bit_extract`（网格内唯一 `(m,b,K)=(2,3,64)`）：
+
+| 协议 | `K_res` |
+|---|---:|
+| `explicit_code`（上界构造） | **64** |
+| `content_gated`（C 兼容） | **8** |
+| `frozen_transfer`（退化） | **1** |
+
+**缺口 8.0×**；C 兼容臂全网格最佳仅 **18**、在 `K=cap` 处仅 **8**。
+**★ 口径告诫**：R69 也登记过 8.0× 对照，但两者是**不同实体、
+不同量**的合成探针读数，数值相近纯属巧合，**不互相销账、
+不构成 R69 结论的复现或修复**（S85/S87）。
+
+`r74_g19_tightness_judged=true`：本轮给出紧性判定。
+但 **R69 报告里 `g19_tightness_measured=false` 是当时的状态**，
+按 append-only **一字不改、不判错**；`g19_cleared` 恒 false，
+真实任务上的证据量紧性 / 1B LM / 目标机仍 BLOCKED。
+
+### 验收与边界
+
+`T12_HOLDS_BOUND_TIGHT_CC_INACCESSIBLE`；V40 接入，独立子进程
+`checker_loaded=false` / `probe_loaded=false` /
+`arch_module_loaded=false` / `torch_imported=false`，23 项独立重算
++ **101/101 污染负例全 REJECT**。**本轮 3 次自查留档**：① V40 首跑
+`KeyError: explicit_vs_content_at_cap_bit`，键名与检查器不一致；
+② 负例电池首跑 **100/101**，负例 10 把 `rows[-1]` 的
+`K_within_cap` 改成 True 但那行本就是 True —— **负例自身无效**，
+修成与 `(K<=cap)` 相反的真污染，并在验证器新增逐行一致性门禁
+`K_within_cap == (K <= cap)`（加严），重算项 22→23 为计数对齐；
+③ T12(a′) 与 G18(d) 字面边界均在 §3 实测前写死判据。
+**如实登记局限**：对「多处字段自洽且不翻转结论」的纯数值伪造
+本地无法密码学区分，须外部复跑。
+主链报告保留 **226/226，不虚报**。全程零真实 LM / 零标准 benchmark /
+零 ppl / 零配对 CI / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动。
+
+上游 1B 权重仓、219/219 COPY、外部论文传播口径按 S10 均不进自研证据链。
+P3–P6 一项未动，定理 R 不变，R70 T8 / R71 T9 / R71 口径修正 /
+R72 T10 / R73 T11 结论不变，§9.3 判定表与 §9.6 对外表述逐字保留，
+新增停止条件 **S84–S87**，S1–S83 逐字保留。
+`g8/.../g19_cleared=false`、L3-b / G3 1B oracle /
+**L2 真实质量轴仍 BLOCKED**、D1 双形式逐位仍 False、
+`g13_fixed=false`、B8 `landed=false`、
+`all_axes_dominant=false`、`complete_beyond=false`。
+**严格 RSI 仍 `NOT_ACHIEVED`**。
+
+**下一件**：① 维护侧合入 G13 加严补丁与 B8 补丁候选、干净 HEAD
+冷启动全链复跑；② **L2 真实质量轴**（1B LM / 标准 benchmark / ppl /
+配对 CI / 目标机）—— 这是「全超」唯一能判定的地方；
+③ G19 真实任务紧性、G11 设备侧 chunked scan、G14、L3-b / G1–G7。
+做完**仍不是严格 RSI**。
+
+---
+
 ## 2026-12-12 — R73：T11 碰撞率紧界 + 硬件友好读出证伪（V39，严格 RSI 仍 NOT_ACHIEVED）
 
 承接 `docs/R73_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。
