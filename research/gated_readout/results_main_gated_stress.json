@@ -1,0 +1,1374 @@
+{
+  "purpose": "复测主干是否真赢 + 主动打破 §33.5 边界",
+  "arms": [
+    "attention_const",
+    "sgc_gated",
+    "sgc_const"
+  ],
+  "fairness": "参数严格相等 / 同初值 / 同批次 / 同 held-out；原始无门 attention 作主基线",
+  "configs": [
+    {
+      "id": 1,
+      "name": "锚点复测·8seeds",
+      "D": 32,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59,
+        83,
+        101,
+        137,
+        199
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real",
+        "markov",
+        "markov_shuffled"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "长序列 L=64",
+      "D": 32,
+      "L": 64,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59,
+        83,
+        101
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real",
+        "markov"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "长序列 L=128",
+      "D": 32,
+      "L": 128,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "更大宽度 D=64",
+      "D": 64,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59,
+        83,
+        101
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real",
+        "markov"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "LR=1e-3",
+      "D": 32,
+      "L": 32,
+      "lr": 0.001,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "LR=6e-3",
+      "D": 32,
+      "L": 32,
+      "lr": 0.006,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "original",
+      "corpora": [
+        "real"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "K=2 多分量核 / M=1 强压",
+      "D": 32,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "mixed",
+      "K": 2,
+      "M": 1,
+      "corpora": [
+        "real",
+        "markov"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "K=2 / M=2 够用基",
+      "D": 32,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "mixed",
+      "K": 2,
+      "M": 2,
+      "corpora": [
+        "real",
+        "markov"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "K=4 / M=1 强压",
+      "D": 32,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "mixed",
+      "K": 4,
+      "M": 1,
+      "corpora": [
+        "real"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "K=4 / M=4 够用基",
+      "D": 32,
+      "L": 32,
+      "lr": 0.003,
+      "steps": 900,
+      "seeds": [
+        11,
+        23,
+        37,
+        59
+      ],
+      "kernel": "mixed",
+      "K": 4,
+      "M": 4,
+      "corpora": [
+        "real"
+      ]
+    }
+  ],
+  "results": {
+    "1": {
+      "cfg": {
+        "id": 1,
+        "name": "锚点复测·8seeds",
+        "D": 32,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59,
+          83,
+          101,
+          137,
+          199
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real",
+          "markov",
+          "markov_shuffled"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.719449181952587,
+            "sgc_gated": 2.496395097492831,
+            "sgc_const": 3.1539822576204104
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.6993573002563753,
+              2.655935058299438,
+              2.7679123591433004,
+              2.7577406064058674,
+              2.695194493955221,
+              2.6559353063452367,
+              2.7385050212910356,
+              2.7850133099242202
+            ],
+            "sgc_gated": [
+              2.4894234202455525,
+              2.4799437858616535,
+              2.514307982920016,
+              2.5138559194087136,
+              2.4336011371208217,
+              2.47554788819248,
+              2.4977264600804174,
+              2.5667541861129903
+            ],
+            "sgc_const": [
+              3.1649642387630337,
+              3.1200764531994736,
+              3.172815164853609,
+              3.1569269938836357,
+              3.140553705736366,
+              3.109471312270778,
+              3.1654323247656966,
+              3.2016178674906928
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.22305408445975616,
+              "ci95": [
+                -0.24248356527325965,
+                -0.20156072765770622
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.65758716012758,
+              "ci95": [
+                -0.6745834577998879,
+                -0.64270035270397
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov": {
+          "nll_mean": {
+            "attention_const": 0.47667979416560163,
+            "sgc_gated": 0.34718463031745805,
+            "sgc_const": 1.6246834148841747
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              0.43429336763717186,
+              0.45688930729912103,
+              0.4785522660804219,
+              0.43969259305127867,
+              0.47247320940420384,
+              0.4966877418978164,
+              0.5781355782194941,
+              0.4567142897353055
+            ],
+            "sgc_gated": [
+              0.3137118141124107,
+              0.3273944242908802,
+              0.3748873285326111,
+              0.3356562093433123,
+              0.3489858944580587,
+              0.3710634305054559,
+              0.35911963176828254,
+              0.3466583095286529
+            ],
+            "sgc_const": [
+              1.569636551996536,
+              1.6355119883730367,
+              1.6430237659741056,
+              1.5883346066877866,
+              1.6226120661572596,
+              1.61466891587742,
+              1.6790729188098883,
+              1.6446065051973635
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.1294951638481436,
+              "ci95": [
+                -0.1574584499950642,
+                -0.11132870799415753
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -1.2774987845667165,
+              "ci95": [
+                -1.2961587188320138,
+                -1.2596764318364242
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov_shuffled": {
+          "nll_mean": {
+            "attention_const": 2.387233399335684,
+            "sgc_gated": 2.3893017960910514,
+            "sgc_const": 2.39154410764825
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.355628328553858,
+              2.3939082460542664,
+              2.39741184950135,
+              2.3896636158516333,
+              2.4050254680389687,
+              2.3726568265353265,
+              2.412667210268649,
+              2.3709056498814185
+            ],
+            "sgc_gated": [
+              2.3575982057701825,
+              2.3905610418811376,
+              2.398540894806661,
+              2.391579852819487,
+              2.4093325760092124,
+              2.3747234045434324,
+              2.415758743089671,
+              2.376319649808627
+            ],
+            "sgc_const": [
+              2.3582079980886834,
+              2.392787869588031,
+              2.401831199716502,
+              2.393696564420836,
+              2.4143246057918084,
+              2.3781356808982763,
+              2.416870569231527,
+              2.3764983734503344
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": 0.0020683967553675187,
+              "ci95": [
+                0.00016827824575634114,
+                0.003575526030313833
+              ],
+              "tie": false,
+              "significantly_better": false,
+              "significantly_worse": true
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.0022423115571985064,
+              "ci95": [
+                -0.003297861156042671,
+                -0.0012291286135646285
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "cfg": {
+        "id": 2,
+        "name": "长序列 L=64",
+        "D": 32,
+        "L": 64,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59,
+          83,
+          101
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real",
+          "markov"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.728270602956831,
+            "sgc_gated": 2.5101968828300856,
+            "sgc_const": 3.157429739589031
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.8123380272460885,
+              2.6891948126526968,
+              2.709824902859802,
+              2.732106951321856,
+              2.698888119645256,
+              2.727270804015286
+            ],
+            "sgc_gated": [
+              2.5652393414964507,
+              2.505973030866953,
+              2.468391722918772,
+              2.490648130214277,
+              2.530167704721492,
+              2.500761366762568
+            ],
+            "sgc_const": [
+              3.2230496677467255,
+              3.1540490424906253,
+              3.134461091244709,
+              3.1116702965414964,
+              3.1797003285551204,
+              3.1416480109555094
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.21807372012674545,
+              "ci95": [
+                -0.2408472120124551,
+                -0.1938102255613606
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6472328567589456,
+              "ci95": [
+                -0.6577396942938634,
+                -0.635151525948913
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov": {
+          "nll_mean": {
+            "attention_const": 0.464127393295203,
+            "sgc_gated": 0.3502005984570811,
+            "sgc_const": 1.632650066306449
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              0.4306913545615481,
+              0.4200507628180294,
+              0.5044086994881082,
+              0.4765991559344883,
+              0.4408378344678469,
+              0.5121765525011969
+            ],
+            "sgc_gated": [
+              0.35724476002679934,
+              0.3274827131653945,
+              0.3447817507931991,
+              0.3464611714731376,
+              0.3149494131802829,
+              0.41028378210367367
+            ],
+            "sgc_const": [
+              1.6498764580428906,
+              1.5750530633195234,
+              1.6881960571922305,
+              1.5744662115054473,
+              1.606449873093771,
+              1.701858734684829
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.11392679483812178,
+              "ci95": [
+                -0.13546739522352072,
+                -0.09254947531797239
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -1.2824494678493676,
+              "ci95": [
+                -1.309383109904582,
+                -1.2526317097552688
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "cfg": {
+        "id": 3,
+        "name": "长序列 L=128",
+        "D": 32,
+        "L": 128,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.7159504275302506,
+            "sgc_gated": 2.5308111476968373,
+            "sgc_const": 3.1970313653043685
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.7211058823161913,
+              2.621084900161962,
+              2.720351309240556,
+              2.801259618402293
+            ],
+            "sgc_gated": [
+              2.55258557266348,
+              2.5110179398441055,
+              2.46162681129007,
+              2.5980142669896935
+            ],
+            "sgc_const": [
+              3.247667858604396,
+              3.1878673727081646,
+              3.1509610836663335,
+              3.2016291462385804
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.18513927983341327,
+              "ci95": [
+                -0.23617345087604213,
+                -0.13336155809154226
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6662202176075314,
+              "ci95": [
+                -0.6922082791585897,
+                -0.625044727530731
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "cfg": {
+        "id": 4,
+        "name": "更大宽度 D=64",
+        "D": 64,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59,
+          83,
+          101
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real",
+          "markov"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.6950369312249376,
+            "sgc_gated": 2.4417878472168666,
+            "sgc_const": 3.135331152053475
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.7448699913118166,
+              2.6743023909484007,
+              2.684650088196426,
+              2.689059914233169,
+              2.6735490783991387,
+              2.7037901242606743
+            ],
+            "sgc_gated": [
+              2.437644992472226,
+              2.4285826628971865,
+              2.4904678992180167,
+              2.473474084096534,
+              2.3921201709111553,
+              2.428437273706081
+            ],
+            "sgc_const": [
+              3.151610163582967,
+              3.1183397678392786,
+              3.169651489374261,
+              3.1477978799666024,
+              3.124275382253864,
+              3.1003122293038774
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.253249084008071,
+              "ci95": [
+                -0.28269022757988954,
+                -0.2220631892484571
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6935433048366084,
+              "ci95": [
+                -0.7124186176585047,
+                -0.6771555186821404
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov": {
+          "nll_mean": {
+            "attention_const": 0.4616771347075561,
+            "sgc_gated": 0.34268410720873305,
+            "sgc_const": 1.5023910849610722
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              0.4406256172250659,
+              0.4289991879956621,
+              0.46019823124649806,
+              0.48306965202926333,
+              0.47350583165061133,
+              0.4836642880982358
+            ],
+            "sgc_gated": [
+              0.30610324551769663,
+              0.32949562304388785,
+              0.3793724211223989,
+              0.33866469776583846,
+              0.34521369614764547,
+              0.3572549596549309
+            ],
+            "sgc_const": [
+              1.4662370825595232,
+              1.6044517722424632,
+              1.4688112841104615,
+              1.4632203375507602,
+              1.493517284765614,
+              1.5181087485376104
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.11899302749882305,
+              "ci95": [
+                -0.13542601931464315,
+                -0.10048544924579099
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -1.1597069777523392,
+              "ci95": [
+                -1.2077211701378636,
+                -1.1209629258471343
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "5": {
+      "cfg": {
+        "id": 5,
+        "name": "LR=1e-3",
+        "D": 32,
+        "L": 32,
+        "lr": 0.001,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.9518220336112257,
+            "sgc_gated": 2.6961014676184014,
+            "sgc_const": 3.1842789944237415
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.901971438010616,
+              2.9624265899440436,
+              2.9926150299992296,
+              2.950275076491015
+            ],
+            "sgc_gated": [
+              2.672513613193438,
+              2.690810848291486,
+              2.714922542044172,
+              2.7061588669445094
+            ],
+            "sgc_const": [
+              3.197572197898839,
+              3.1496669321462147,
+              3.1919615747986922,
+              3.19791527285122
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.25572056599282467,
+              "ci95": [
+                -0.27465411480380775,
+                -0.23678701718184159
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.4881775268053402,
+              "ci95": [
+                -0.5130536967176809,
+                -0.4670811643677243
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "6": {
+      "cfg": {
+        "id": 6,
+        "name": "LR=6e-3",
+        "D": 32,
+        "L": 32,
+        "lr": 0.006,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "original",
+        "corpora": [
+          "real"
+        ]
+      },
+      "kernel_fit_error": 0.0,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.645306165608816,
+            "sgc_gated": 2.4703975253968884,
+            "sgc_const": 3.152843246996836
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.616975918988349,
+              2.6400831575036188,
+              2.661788332887633,
+              2.6623772530556638
+            ],
+            "sgc_gated": [
+              2.455180462463752,
+              2.4428824718376867,
+              2.4997875154177307,
+              2.4837396518683827
+            ],
+            "sgc_const": [
+              3.1546746019606235,
+              3.1279427902153407,
+              3.1777017069159275,
+              3.1510538888954533
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.1749086402119281,
+              "ci95": [
+                -0.18840071861692465,
+                -0.16189813699724964
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6824457215999482,
+              "ci95": [
+                -0.6940991524972028,
+                -0.6717507573647165
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "cfg": {
+        "id": 7,
+        "name": "K=2 多分量核 / M=1 强压",
+        "D": 32,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "mixed",
+        "K": 2,
+        "M": 1,
+        "corpora": [
+          "real",
+          "markov"
+        ]
+      },
+      "kernel_fit_error": 0.0951472537955722,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.7202363310262454,
+            "sgc_gated": 2.351618565769943,
+            "sgc_const": 2.9515851682277336
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.6993573002563753,
+              2.655935058299438,
+              2.7679123591433004,
+              2.7577406064058674
+            ],
+            "sgc_gated": [
+              2.3312604384966935,
+              2.335204054005485,
+              2.384281519309834,
+              2.3557282512677595
+            ],
+            "sgc_const": [
+              2.9611590728837087,
+              2.932332153119202,
+              2.983223310807405,
+              2.92962613610062
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.3686177652563023,
+              "ci95": [
+                -0.39353348179350134,
+                -0.3364559631788314
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.5999666024577909,
+              "ci95": [
+                -0.6217060005686906,
+                -0.5801588614990381
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov": {
+          "nll_mean": {
+            "attention_const": 0.4523568835169984,
+            "sgc_gated": 0.342903217647026,
+            "sgc_const": 0.665248588074025
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              0.43429336763717186,
+              0.45688930729912103,
+              0.4785522660804219,
+              0.43969259305127867
+            ],
+            "sgc_gated": [
+              0.31595174697711903,
+              0.3350632539335099,
+              0.3788506737123771,
+              0.3417471959650983
+            ],
+            "sgc_const": [
+              0.6465834662575661,
+              0.6829350277260882,
+              0.6703784927150255,
+              0.6610973655974203
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.1094536658699723,
+              "ci95": [
+                -0.12008383701283198,
+                -0.0988234947271126
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.32234537042699896,
+              "ci95": [
+                -0.3407413727525142,
+                -0.30130379407209806
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "8": {
+      "cfg": {
+        "id": 8,
+        "name": "K=2 / M=2 够用基",
+        "D": 32,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "mixed",
+        "K": 2,
+        "M": 2,
+        "corpora": [
+          "real",
+          "markov"
+        ]
+      },
+      "kernel_fit_error": 0.03929160893642761,
+      "state_coeff_per_D": 4,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.7202363310262454,
+            "sgc_gated": 2.3651694637964127,
+            "sgc_const": 2.967884198332106
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.6993573002563753,
+              2.655935058299438,
+              2.7679123591433004,
+              2.7577406064058674
+            ],
+            "sgc_gated": [
+              2.344416873100467,
+              2.3498035381522184,
+              2.3951578271169582,
+              2.371299616816008
+            ],
+            "sgc_const": [
+              2.976757708429931,
+              2.950283046636518,
+              2.9964484291838724,
+              2.948047609078103
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.3550668672298324,
+              "ci95": [
+                -0.3795977608081007,
+                -0.31833374689939187
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6027147345356931,
+              "ci95": [
+                -0.6243755036181728,
+                -0.5828836447132997
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        },
+        "markov": {
+          "nll_mean": {
+            "attention_const": 0.4523568835169984,
+            "sgc_gated": 0.3433820674557975,
+            "sgc_const": 0.6748383920132774
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              0.43429336763717186,
+              0.45688930729912103,
+              0.4785522660804219,
+              0.43969259305127867
+            ],
+            "sgc_gated": [
+              0.3175681385955463,
+              0.3340405159036015,
+              0.37903868924158673,
+              0.34288092608245574
+            ],
+            "sgc_const": [
+              0.6548113335457663,
+              0.6949332446689925,
+              0.6793592576587603,
+              0.6702497321795909
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.1089748160612008,
+              "ci95": [
+                -0.11978701021857255,
+                -0.09816262190382904
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.3314563245574799,
+              "ci95": [
+                -0.3525117480983271,
+                -0.30955122505043514
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "9": {
+      "cfg": {
+        "id": 9,
+        "name": "K=4 / M=1 强压",
+        "D": 32,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "mixed",
+        "K": 4,
+        "M": 1,
+        "corpora": [
+          "real"
+        ]
+      },
+      "kernel_fit_error": 0.611401412860008,
+      "state_coeff_per_D": 2,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.7202363310262454,
+            "sgc_gated": 2.32673588754126,
+            "sgc_const": 2.920746973561356
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.6993573002563753,
+              2.655935058299438,
+              2.7679123591433004,
+              2.7577406064058674
+            ],
+            "sgc_gated": [
+              2.3064454217185335,
+              2.3088215681051096,
+              2.366772373088487,
+              2.324904187252909
+            ],
+            "sgc_const": [
+              2.9285021939396154,
+              2.90300995712946,
+              2.9556225261827587,
+              2.8958532169935878
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.3935004434849856,
+              "ci95": [
+                -0.4228552839991794,
+                -0.3606201141594497
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.5940110860200958,
+              "ci95": [
+                -0.6137551174393794,
+                -0.5767588695615968
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "cfg": {
+        "id": 10,
+        "name": "K=4 / M=4 够用基",
+        "D": 32,
+        "L": 32,
+        "lr": 0.003,
+        "steps": 900,
+        "seeds": [
+          11,
+          23,
+          37,
+          59
+        ],
+        "kernel": "mixed",
+        "K": 4,
+        "M": 4,
+        "corpora": [
+          "real"
+        ]
+      },
+      "kernel_fit_error": 0.002144032012308133,
+      "state_coeff_per_D": 8,
+      "corpora": {
+        "real": {
+          "nll_mean": {
+            "attention_const": 2.7202363310262454,
+            "sgc_gated": 2.3905197555656024,
+            "sgc_const": 3.006469609089343
+          },
+          "nll_per_seed": {
+            "attention_const": [
+              2.6993573002563753,
+              2.655935058299438,
+              2.7679123591433004,
+              2.7577406064058674
+            ],
+            "sgc_gated": [
+              2.3867606544940996,
+              2.3631724393772524,
+              2.421588127765604,
+              2.3905578006254533
+            ],
+            "sgc_const": [
+              3.0162944124487994,
+              2.9873910611318366,
+              3.042482840754364,
+              2.979710122022371
+            ]
+          },
+          "pairs": {
+            "gated_minus_original_attention": {
+              "mean": -0.3297165754606429,
+              "ci95": [
+                -0.35675351857905513,
+                -0.3026796323422307
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            },
+            "gated_minus_const_gate": {
+              "mean": -0.6159498535237404,
+              "ci95": [
+                -0.6273739967132148,
+                -0.5979188964863345
+              ],
+              "tie": false,
+              "significantly_better": true,
+              "significantly_worse": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "Q1_scale": {
+      "seeds_8_real": "显著赢",
+      "L64_real": "显著赢",
+      "L128_real": "显著赢",
+      "D64_real": "显著赢"
+    },
+    "Q2_shuffled": {
+      "8seeds": "显著输",
+      "对照_real_8seeds": "显著赢",
+      "对照_markov_8seeds": "显著赢"
+    },
+    "Q3_multikernel": {
+      "K2_M1": {
+        "state_coeff_per_D": 2,
+        "kernel_fit_error": 0.0951472537955722,
+        "real": "显著赢"
+      },
+      "K2_M2": {
+        "state_coeff_per_D": 4,
+        "kernel_fit_error": 0.03929160893642761,
+        "real": "显著赢"
+      },
+      "K4_M1": {
+        "state_coeff_per_D": 2,
+        "kernel_fit_error": 0.611401412860008,
+        "real": "显著赢"
+      },
+      "K4_M4": {
+        "state_coeff_per_D": 8,
+        "kernel_fit_error": 0.002144032012308133,
+        "real": "显著赢"
+      }
+    },
+    "Q4_lr": {
+      "lr1e-03": "显著赢",
+      "lr6e-03": "显著赢"
+    }
+  },
+  "final_verdict": {
+    "真赢判据_原始核全规模不显著输": true,
+    "打乱语料后优势是否消失": true,
+    "多分量核要保精度必须加状态": true,
+    "结论": "主干打平/赢在更大规模下稳健；但边界没有被推翻，「单核 toy / 主干不能内容寻址 / 真实语料等预算未验证」依然是硬边界"
+  },
+  "elapsed_sec": 1018.9,
+  "caveats": [
+    "仍为字符级 toy：real=corpus.txt 61 类、markov 32 类；不是 1B+ 真实语料",
+    "K>1 目标核由候选池内分量叠加（偏乐观），真实所需 M 只会更大",
+    "markov_shuffled 全局打乱只剩 unigram，用来分离顺序结构与 unigram 统计",
+    "状态系数是理论账 2·M·D；实现里门 Wg 的 D² 参数不计入常驻状态",
+    "绝对 NLL 不跨配置并列，只看同配置内配对 Δ"
+  ]
+}

@@ -1,0 +1,335 @@
+{
+  "goal": "让 SGC 主干打平 attention，且其余指标全部赢",
+  "mechanism": "递推 c = Σ k_s v_s（固定谱核, LTI, 状态 2·M·D）不变；读出改为 h = c ⊙ σ(Wg q) 破 B1 (A3) 线性读出",
+  "fairness": "四臂参数严格相等、同初值、同批次、同 held-out；手写解析梯度 + Adam",
+  "config": {
+    "D": 32,
+    "L": 32,
+    "STEPS": 1000,
+    "BATCH": 32,
+    "SEEDS": [
+      11,
+      23,
+      37,
+      59
+    ],
+    "CORPORA": [
+      "real",
+      "markov"
+    ],
+    "ARMS": [
+      "attention",
+      "attention_const",
+      "assoc",
+      "sgc_gated",
+      "sgc_const"
+    ]
+  },
+  "part_A_end2end": {
+    "real": {
+      "nll_mean": {
+        "attention": 2.526379967561226,
+        "attention_const": 2.710845755667264,
+        "assoc": 2.5539508231452066,
+        "sgc_gated": 2.4868740210159954,
+        "sgc_const": 3.1530966707868804
+      },
+      "nll_per_seed": {
+        "attention": [
+          2.553733537341108,
+          2.480256325855785,
+          2.5422426163647804,
+          2.529287390683231
+        ],
+        "attention_const": [
+          2.6814846693407133,
+          2.651693035526217,
+          2.7740290158073555,
+          2.736176301994769
+        ],
+        "assoc": [
+          2.5494811564916673,
+          2.5131519858850213,
+          2.5815825404710857,
+          2.5715876097330534
+        ],
+        "sgc_gated": [
+          2.4762679754607015,
+          2.4613796617149295,
+          2.5054442360278313,
+          2.5044042108605202
+        ],
+        "sgc_const": [
+          3.174685078950932,
+          3.1197222816693952,
+          3.169211043149317,
+          3.1487682793778773
+        ]
+      },
+      "pairs": {
+        "sgc_gated_minus_attention": {
+          "mean": -0.03950594654523043,
+          "ci95": [
+            -0.06431996636598247,
+            -0.021879921981783124
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "sgc_gated_minus_sgc_const": {
+          "mean": -0.6662226497708847,
+          "ci95": [
+            -0.6883984826062894,
+            -0.6492147531683892
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "sgc_gated_minus_assoc": {
+          "mean": -0.0670768021292113,
+          "ci95": [
+            -0.07467574273711008,
+            -0.057132538385310294
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "sgc_gated_minus_attention_const": {
+          "mean": -0.22397173465126807,
+          "ci95": [
+            -0.2527427583046461,
+            -0.19776503384564958
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "assoc_minus_attention": {
+          "mean": 0.02757085558398087,
+          "ci95": [
+            0.006645695389495887,
+            0.04082007157806378
+          ],
+          "p_better": 0.0015,
+          "tie": false,
+          "significantly_better": false
+        }
+      }
+    },
+    "markov": {
+      "nll_mean": {
+        "attention": 0.33201641123221204,
+        "attention_const": 0.44163506372956385,
+        "assoc": 0.36916272373148706,
+        "sgc_gated": 0.3331180810691076,
+        "sgc_const": 1.576519390313314
+      },
+      "nll_per_seed": {
+        "attention": [
+          0.31491926490574673,
+          0.3240662489976815,
+          0.3592818856394375,
+          0.32979824538598235
+        ],
+        "attention_const": [
+          0.4478313430934086,
+          0.4440160822675347,
+          0.45083958609147523,
+          0.42385324346583675
+        ],
+        "assoc": [
+          0.35871029004971183,
+          0.36354388675165583,
+          0.38852671473184114,
+          0.3658700033927394
+        ],
+        "sgc_gated": [
+          0.3193787712401116,
+          0.3262632336337063,
+          0.35918955713016937,
+          0.3276407622724434
+        ],
+        "sgc_const": [
+          1.5692232879056587,
+          1.5950182082738642,
+          1.5885665023720499,
+          1.553269562701683
+        ]
+      },
+      "pairs": {
+        "sgc_gated_minus_attention": {
+          "mean": 0.0011016698368956357,
+          "ci95": [
+            -0.0011249058114035648,
+            0.003328245485194836
+          ],
+          "p_better": 0.178,
+          "tie": true,
+          "significantly_better": false
+        },
+        "sgc_gated_minus_sgc_const": {
+          "mean": -1.2434013092442062,
+          "ci95": [
+            -1.2592997456528525,
+            -1.2275028728355601
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "sgc_gated_minus_assoc": {
+          "mean": -0.03604464266237939,
+          "ci95": [
+            -0.038818802386687556,
+            -0.03156017848132783
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "sgc_gated_minus_attention_const": {
+          "mean": -0.10851698266045616,
+          "ci95": [
+            -0.1231027102435627,
+            -0.09393125507734962
+          ],
+          "p_better": 1.0,
+          "tie": false,
+          "significantly_better": true
+        },
+        "assoc_minus_attention": {
+          "mean": 0.037146312499275025,
+          "ci95": [
+            0.031803031257796294,
+            0.04186120835966309
+          ],
+          "p_better": 0.0,
+          "tie": false,
+          "significantly_better": false
+        }
+      }
+    }
+  },
+  "contracts": {
+    "C1_default_gate_carries_no_query_info": {
+      "q_variation": 0.19484831278019502,
+      "gate_variation": 0.0,
+      "gate_value": 0.5,
+      "pass": true
+    },
+    "C2_state_independent_of_L": {
+      "state_elements_by_L": {
+        "32": 64,
+        "128": 64,
+        "512": 64,
+        "2048": 64
+      },
+      "pass": true
+    },
+    "C3_three_forms_bitexact": {
+      "full_eq_chunk": 1.1102230246251565e-16,
+      "full_eq_stream": 1.1102230246251565e-16,
+      "pass": true
+    },
+    "C4_no_position_softmax_in_sgc_branch": {
+      "forbidden_in_all_calls": [],
+      "sgc_branch_einsum_patterns": [
+        "m,bmd->bd"
+      ],
+      "bad_tokens_in_sgc_branch": [],
+      "note": "attention 臂的 np.exp 归一化是基线对照；sgc 分支只有固定核 (m,) 加权 + 对角门",
+      "pass": true
+    },
+    "C5_gradient_finite_difference": {
+      "max_rel_error": 6.608562106949021e-08,
+      "pass": true
+    }
+  },
+  "state_ledger": {
+    "64": {
+      "main": 128,
+      "side": 960,
+      "total": 1088,
+      "rwkv4": 256,
+      "ratio": 4.25,
+      "verdict": "输"
+    },
+    "480": {
+      "main": 960,
+      "side": 960,
+      "total": 1920,
+      "rwkv4": 1920,
+      "ratio": 1.0,
+      "verdict": "打平"
+    },
+    "768": {
+      "main": 1536,
+      "side": 960,
+      "total": 2496,
+      "rwkv4": 3072,
+      "ratio": 0.8125,
+      "verdict": "赢"
+    },
+    "1024": {
+      "main": 2048,
+      "side": 960,
+      "total": 3008,
+      "rwkv4": 4096,
+      "ratio": 0.734375,
+      "verdict": "赢"
+    },
+    "2048": {
+      "main": 4096,
+      "side": 960,
+      "total": 5056,
+      "rwkv4": 8192,
+      "ratio": 0.6171875,
+      "verdict": "赢"
+    },
+    "4096": {
+      "main": 8192,
+      "side": 960,
+      "total": 9152,
+      "rwkv4": 16384,
+      "ratio": 0.55859375,
+      "verdict": "赢"
+    }
+  },
+  "feature_checks": {
+    "① 主干打平同参 attention（两语料不显著输）": true,
+    "①* 连原始 softmax attention 也打平/赢": true,
+    "①' 且至少一语料显著赢": true,
+    "② 门是机制原因（显著优于常数门消融）": true,
+    "③ 递推 LTI / FFT 对偶未破（门只在读出）": true,
+    "④ 状态与 L 无关": true,
+    "⑤ 三形式逐位一致": true,
+    "⑥ 默认关零回归（Wg=0 门不携带 q 信息）": true,
+    "⑦ 纯度（sgc 分支无 position softmax）": true,
+    "⑧ 手写梯度正确": true,
+    "⑨ 状态赢 RWKV-4（D≥768）": true,
+    "⑩ 内容寻址 EM 阶梯（旁路未动）": true,
+    "⑪ 旁路 9/9 契约（沿用）": true,
+    "⑫ M=1 相对 M=64 零退化（沿用）": true
+  },
+  "verdict": {
+    "main_tie": true,
+    "main_tie_vs_original_attention": true,
+    "main_significantly_better_any": true,
+    "gate_is_cause": true,
+    "state_vs_rwkv4_D2048": 0.6171875,
+    "all_other_features_preserved": true,
+    "honest": "打平是 toy 字符级端到端、4 seeds、1000 步；真实语料等预算闸门、多尺度核容量、1B 规模仍未验证"
+  },
+  "caveats": [
+    "门控 Wg 引入 D² 个**参数**（不是状态）；所有臂都带同一 Wg，故参数严格相等",
+    "sgc_gated 的 c 仍与 query 无关（固定核），门只是对角调制 ⇒ 破的是 B1 的线性读出，不是获得内容寻址；精确引用仍靠旁路",
+    "attention 臂也用了同一个门，故基线不是原始 softmax attention，而是同参带门版本（公平对照）",
+    "有限差分只抽查 Wg/Wout/Wv/Wq 各一个元素，max_rel_error 见 C5",
+    "状态总账沿用第十二轮 int16/R=3 旁路；V>32766 需回退 int32",
+    "toy D=64 状态仍 4.25× RWKV-4（常数旁路地板），赢只在 D>480",
+    "字符级小语料，不外推 1B+；M=1 只在单核 toy 验证（§32.6）"
+  ]
+}
