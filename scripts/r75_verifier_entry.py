@@ -183,6 +183,28 @@ def verify(path: Path) -> dict:
 
     c = _recompute(rep)
     rel = rep.get("relations", {})
+    # ★ V41 negative-battery blind spot: aggregate flags must agree with
+    #   their FIELD-LEVEL rows (R72/R73/R74 lesson).  Gates are STRICTER,
+    #   never looser; no relation is recomputed from a tampered aggregate.
+    L, C = r["landing"], r["coldstart"]
+    scd, ctr = C["static_checks"], C["clean_host_contrast"]
+    if any(x.get("patched_syntax_ok") is not True for x in L["rows"]):
+        return _reject("landing row syntax flag diverges from "
+                       "syntax_all_ok (S90)")
+    sc_flags = ("gitignore_in_closure", "g13_old_absent_in_head",
+                "g13_new_present_in_head", "b8_a_config", "b8_b_model",
+                "b8_c_init", "registry_unchanged_symbols",
+                "registry_not_polluted")
+    if scd["all_ok"] != (all(scd.get(k) is True for k in sc_flags)
+                         and len(scd["py_compile_errors"]) == 0):
+        return _reject("static_checks.all_ok diverges from its "
+                       "field-level checks (S89)")
+    row_ok = all(x["ok"] == (x["old_got"] == x["old"]
+                             and x["new_got"] == x["new"])
+                 for x in ctr["rows"])
+    if ctr["all_ok"] != (row_ok and len(ctr["rows"]) == 4):
+        return _reject("clean_host_contrast.all_ok diverges from "
+                       "its rows (S89)")
     checks = {
         "r75_verdict": c["verdict"],
         "r75_landing_all_ok": c["landing_ok"],
@@ -265,7 +287,7 @@ def verify(path: Path) -> dict:
               "registry_py_untouched"):
         if rel.get(k) is not True:
             return _reject(f"{k} flipped (S90)")
-    if rel.get("zero_attn") is not True:
+    if rel.get("r75_zero_attention_identifiers_added") is not True:
         return _reject("attention identifiers added (S90)")
 
     # ★ S91: no debt cleared; L2 still blocked; main chain 226/226.

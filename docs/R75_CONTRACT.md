@@ -197,3 +197,90 @@ S1–S91 与全部复现性保证，本轮**默认不启用、不替用户决定
 > ★ 本节在 `r75_landing.py` / `r75_coldstart_verify.py` /
 > `validate_r75.py` 跑完之后追加。
 > **不事后改判据、不事后挑数字、不把证伪藏掉。**
+
+### 9.1 落地：4/4 白名单、7 处编辑、加严不放宽
+
+`git diff --diff-filter=M 4e95549 HEAD --name-only` 的既有 `.py`
+改动集合**恰为 §3 的 4 个白名单文件**；4/4 锚点逐字命中、
+7/7 处编辑应用、4/4 整文件语法 OK、全部不变量 True。
+
+清洁主机谓词对照 **4/4**：clean host `OLD=False / NEW=True`，
+伪造偏差与隐藏偏差仍被 NEW 拒绝 ⇒ §3.1 的「加严不放宽」成立。
+
+B8 三处为 **default-OFF 接线**：`SelfRewriteConfig` frozen、
+`enabled=False`、`field(default_factory=...)`、
+`validate()` 仅 enabled 时守卫 `graded_keys`；`attach_self_rewrite`
+无默认调用方；`NOT_A_MIXER`、registry 三符号仍在且未污染；
+补丁新增行零注意力标识符。§3.2 判据全过。
+
+### 9.2 ★ ★ 干净 HEAD 物化：静态全过，级联真跑 BLOCKED
+
+`git archive HEAD`（**非暖工作副本**）：全树 **2597 → 闭包 722 →
+物化 722/722**，`missing_entry=[]`；分组 scripts 145 / docs 169 /
+simplcore 372 / paper 33 / root 3；`.gitignore` 在闭包；
+**487/487 个 .py 逐文件 `py_compile` OK、0 错误**；
+G13 old 消失 / new 在 HEAD、B8 三处在物化 HEAD、
+registry 未污染 ⇒ `static_checks.all_ok = true`。
+
+**★ ★ ★ §3.3 的级联真跑 `BLOCKED_MISSING_TORCH`**：
+
+```
+import torch     -> rc=1  ModuleNotFoundError: No module named 'torch'
+工作区根可用     -> 0.434 GiB（末次实测真实配额）
+V22 阻塞证据     -> exit=1，报告未重写
+```
+
+V22 的 `r56_l1_integration_probe._env()` 需要 torch，本沙盒无 torch
+且仅约 0.4 GiB 可用，装不下 wheel。故 V22–V26 级联**未测**：
+`cascade_all_green = null`、`cascade_actually_run = false`。
+真跑一个 V22 只作**阻塞证据**，不作级联结果。
+**不拿 R69 历史副本 5/5 全绿冒充本轮真跑**（S89），
+不把 BLOCKED 包装成全绿或「已发现新 FAIL」。
+§3.3 的预注册强猜测 L3(a) 因此**无法判定**，不做猜测性结论。
+
+### 9.3 本轮运行期自查（6 次，全部留档）
+
+V41 最终 **29/29**、**110/110 污染负例全 REJECT**、独立子进程
+`ACCEPT`（36 项独立重算），过程不是一次绿：
+
+1. **落地脚本 `lazy_export` 不变量**误写成带引号字面量
+   `'"BoundedSelfRewrite"'`，首跑 exit=1；修正后幂等复跑全绿。
+2. **★ 磁盘读数三连纠**：首次取 overlay 子挂载报虚拟
+   **1048576.0 GiB**；改路径字面量时误用 `parents[2]`
+   （工作区根上一层）报 **2.151 GiB**；最终 `parents[1]`
+   得 **0.434 GiB**。每次都改脚本并重跑物化，不手改报告数值。
+3. **验收首跑 24/29**：独立验证器 `zero_attn` 键名笔误
+   （应为 `r75_zero_attention_identifiers_added`）、重算项 33→36、
+   注意力标识符检查误扫**自查代码里的字面量**（改查 4 个白名单
+   文件真实 diff 新增行）、报告「守恒清单」标题、
+   产物里残留沙盒路径字面量（由 commit message / `disk_source`
+   去掉路径后重跑整条链）。
+4. **★ ★ 负例电池首跑 102/110**：8 个漏网负例都是
+   「改汇总字段的**细项**但汇总标志未动」——验证器只从汇总
+   重算，未做字段级一致性核对（R72/R73/R74 教训重演）。
+   新增三道**加严**门禁：`landing.rows[*].patched_syntax_ok` 与
+   `syntax_all_ok`、`static_checks.all_ok` 与 8 个细项 +
+   `py_compile_errors`、`clean_host_contrast.all_ok` 与逐行
+   `ok == (old_got==old ∧ new_got==new)`。真报告仍 `ACCEPT`，
+   负例电池 **110/110 全 REJECT**，含「把 BLOCKED 说成全绿」、
+   「伪造 cascade_all_green=true」、「拿历史结果冒充」等注入。
+5. 既有 `smm_sgc.py` 的 `SyntaxWarning: invalid escape sequence '\-'`
+   是既有 docstring 警告，按白名单制不改、如实登记。
+6. 连续三次干净 HEAD 物化核对（每次约 10 分钟 overlay `git add`），
+   均为 722/722 物化 + 487/487 编译 OK，不因耗时长而跳过。
+
+> 连续第九轮：**证据链会被自己的数据否掉**。每次先读 raw items /
+> 报告定位真因，再改工程，不改判据、不放宽、不销账。
+> 本轮验证器沿用**字段级**从句检查（R72 教训）。
+
+### 9.4 守恒与最终验收
+
+主链报告保留 **226/226**，不虚报；V41 接入。
+`g8/.../g19_cleared=false`、G19 真实任务紧性仍不做、
+L3-b / G3 1B oracle / L2 真实质量轴仍 BLOCKED、
+D1 双形式逐位仍 False、`g13_fixed=false`、
+`r69_g13_landed=false`（历史登记不改）、
+R67–R74 各轮证伪登记全部不变；P3–P6 一项未动、定理 R 不变、
+§9.3 / §9.6 / S1–S87 逐字保留，新增 S88–S91。
+
+**「全超 attention」仍未达成；严格 RSI 仍 `NOT_ACHIEVED`，契约未释放。**

@@ -177,12 +177,12 @@ def main() -> int:
     v = _run_verifier(REPORT)
     check("★ 独立子进程 verdict=ACCEPT", v.get("verdict") == "ACCEPT",
           v.get("reason", "")[:130])
-    check("★ 验证器零检查器/零落地脚本/零架构模块/零 torch，33 项独立重算",
+    check("★ 验证器零检查器/零落地脚本/零架构模块/零 torch，36 项独立重算",
           v.get("checker_loaded") is False
           and v.get("landing_loaded") is False
           and v.get("arch_module_loaded") is False
           and v.get("torch_imported") is False
-          and len(v.get("recomputed", {})) == 33,
+          and len(v.get("recomputed", {})) == 36,
           str(len(v.get("recomputed", {}))))
 
     # ---- 5) contaminated negatives --------------------------------------
@@ -401,11 +401,24 @@ def main() -> int:
     check("★ 落地脚本 ast 零 exec/eval/compile/__import__", not dyn, dyn)
     src = land.read_text(encoding="utf-8")
     torch_import = re.search(r"^\s*(?:import|from)\s+torch\b", src, re.M)
-    check("★ 新增脚本零 torch / 零上游仓库名 / 零注意力算子标识符",
+    # ★ V41 self-check: r75_landing.py legitimately contains attention
+    #   identifier LITERALS inside its own "zero identifiers added" guard,
+    #   so scanning the script source is a false positive.  Check the REAL
+    #   ADDED diff lines of the 4 whitelisted files instead (S90).
+    diff_added = subprocess.run(
+        ["git", "-c", "safe.directory=*", "diff", BASE_HEAD, "HEAD",
+         "--unified=0", "--"] + rel["r75_whitelist"],
+        capture_output=True, text=True, timeout=180).stdout
+    added = "\n".join(l[1:] for l in diff_added.splitlines()
+                       if l.startswith("+") and not l.startswith("+++"))
+    check("★ 新增脚本零 torch / 零上游仓库名；4 个白名单文件新增行零注意力标识符",
           not torch_import
           and all(k not in src for k in ("MiniCPM", "TS2SC", "Qwen",
-                                        "self_attn", "softmax")),
-          "S10 / 纯度约束")
+                                        "self_attn"))
+          and all(k not in added for k in (
+              "softmax(QK", "scaled_dot_product_attention",
+              "CausalAttention", "KV cache")),
+          "S10 / 纯度约束（查真实 diff 新增行，不查自查代码字面量）")
     check("★ G13 补丁文本以 ast.literal_eval 解析 R67 单一事实源",
           "ast.literal_eval" in src
           and "r67_g13_patch_verify.py" in src,

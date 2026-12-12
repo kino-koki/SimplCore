@@ -1,3 +1,114 @@
+## 2026-12-12 — R75：维护侧合入轮（G13 + B8 真落地）+ 干净 HEAD 冷启动核对（V41，严格 RSI 仍 NOT_ACHIEVED）
+
+承接 `docs/R75_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。
+R49–R74 二十六层报告结论**一份不改**；历史报告里登记的
+`landed=false` / `g13_fixed=false` / `b8_landed=false` 是当时状态，
+按 append-only **一字不改、不判错**。
+
+**★ 本轮是维护侧合入轮，不是理论轮**，执行历轮反复登记的「下一件」第一条。
+历轮「既有核心源码一行不改」显式切换为**白名单制**（§0）：
+允许改动的既有文件仅限 4 个，且逐字等于已验证补丁文本。
+
+| 文件 | 补丁 |
+|---|---|
+| `scripts/validate_r56_l1.py` | G13 加严断言（R67 `PATCH_OLD→PATCH_NEW`，ast.literal_eval 单一事实源） |
+| `simplcore/core/model/config.py` | B8-A：frozen `SelfRewriteConfig` + `self_rewrite` 字段 + `validate()` 守卫 |
+| `simplcore/core/model/model.py` | B8-B：`attach_self_rewrite`，不改逐 token 路径 |
+| `simplcore/core/arch/__init__.py` | B8-C：lazy 导出（不走 flux_ledger 分支） |
+
+`git diff --diff-filter=M 4e95549 HEAD --name-only` 的既有 `.py`
+改动集合**恰为 4 个白名单文件**，白名单之外零既有源码改动；
+`registry.py` 与注意力文件一行不碰；零删除 / 零 token /
+零沙盒绝对路径。
+
+### ★ 落地结果
+
+4/4 锚点逐字命中、7 处编辑全部应用、4/4 整文件语法 OK；
+**清洁主机谓词对照 4/4**：clean host `OLD=False / NEW=True`，
+伪造偏差与隐藏偏差仍被 NEW 拒绝 ⇒ **加严不放宽**。
+
+B8 是**接线不是能力**：`enabled=False` frozen 配置、
+`field(default_factory=...)`、`validate()` 仅 enabled 时要求
+`graded_keys` 非空；`BoundedSelfRewrite` 是 θ 上的规则版本账本，
+**NOT_A_MIXER**，registry 三符号仍在且未被污染；
+`attach_self_rewrite` 无默认调用方、无自进化运行、无逐 token 变化。
+
+### ★ ★ 干净 HEAD 物化与冷启动核对
+
+`git archive HEAD`（**不是暖工作副本**）物化依赖闭包，
+强制 `simplcore/** + scripts/** + docs/** + paper/**` 全扩展名 +
+`.gitignore`：**全树 2597 → 闭包 722 → 物化 722/722**，
+`missing_entry=[]`；分组 scripts 145 / docs 169 / simplcore 372 /
+paper 33 / root 3。闭包内 **487/487 个 .py 逐文件 py_compile OK、0 错误**；
+G13 old 消失 / new 在 HEAD、B8 三处在物化 HEAD、registry 未污染、
+`.gitignore` 在闭包 —— 静态核对 `all_ok=true`。
+
+### ★ ★ ★ 级联真跑如实 BLOCKED，不假绿
+
+```
+import torch         -> rc=1  ModuleNotFoundError: No module named 'torch'
+沙盒工作区根可用 -> 0.434 GiB（末次实测真实配额）
+V22 阻塞证据         -> exit=1，报告未重写
+```
+
+V22 的 `r56_l1_integration_probe._env()` 需要 torch，本沙盒无 torch
+且仅 0.409 GiB 可用，装不下 wheel ⇒ **V22–V26 级联真跑
+`BLOCKED_MISSING_TORCH`**，`cascade_all_green=null`（未测）、
+`cascade_actually_run=false`。真跑一个 V22 只作**阻塞证据**，
+不作级联结果。**不拿 R69 历史副本 5/5 全绿冒充本轮真跑**（S89），
+不把 BLOCKED 包装成全绿或新 FAIL。
+
+### ★ 本轮自查（留档）
+
+1. 落地脚本 `lazy_export` 不变量误写成带引号字面量
+   `'"BoundedSelfRewrite"'`，首跑 exit=1；修正后幂等复跑全绿。
+2. **磁盘读数**：首次物化把 `statvfs` 取在 overlay 子挂载上，报出虚拟 **1048576.0 GiB**（`f_frsize=131072`），
+   与真实配额矛盾。修为取沙盒工作区根并标注 `disk_source`，
+   脚本修正后**重跑物化**得到 0.409 GiB；改工程不改判据、
+   不手改报告数值。
+3. **★ 层级再纠**：去掉路径字面量时误用 `SOURCE.parents[2]`，
+   那是工作区根**上一层**，报出 2.151 GiB；改为 `parents[1]`
+   （工作区根）后重跑物化得 0.434 GiB。读数波动如实登记，
+   不手改报告数值、不改判据。
+4. 验收首跑 24/29：独立验证器 `zero_attn` 键名笔误、
+   重算项 33→36、注意力标识符检查误扫**自查代码里的字面量**
+   （改查 4 个白名单文件真实 diff 新增行）、报告「守恒清单」标题、
+   以及产物里的沙盒路径字面量（改由 commit message / disk_source
+   去掉路径后重跑链条）。逐项改工程不改判据。
+5. **★ ★ 负例电池首跑 102/110**：8 个漏网负例都是「改汇总字段的
+   细项但汇总标志未动」，验证器只从汇总重算。新增三道**加严**
+   字段级门禁（landing 行语法标志 / static_checks 8 细项 /
+   clean_host_contrast 逐行），真报告仍 ACCEPT，最终 **110/110**。
+6. `py_compile` 期间既有 `smm_sgc.py` 的
+   `SyntaxWarning: invalid escape sequence '\-'` 是既有 docstring
+   警告，按白名单制不改、如实登记。
+
+### 验收与边界
+
+`R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH`；
+V41 接入，独立子进程 `checker_loaded=false` /
+`arch_module_loaded=false` / `torch_imported=false`，
+33 项独立重算 + 污染负例全 REJECT。
+**如实登记局限**：对「多处字段自洽且不翻转结论」的纯数值伪造
+本地无法密码学区分，须外部复跑。主链报告保留 **226/226，不虚报**。
+
+上游 1B 权重仓、219/219 COPY、外部论文传播口径按 S10 均不进自研证据链。
+P3–P6 一项未动，定理 R 不变，R70 T8 / R71 T9 / R72 T10 /
+R73 T11 / R74 T12 结论不变，§9.3 判定表与 §9.6 对外表述逐字保留，
+新增停止条件 **S88–S91**，S1–S87 逐字保留。
+`g8/.../g19_cleared=false`、L3-b / G3 1B oracle /
+**L2 真实质量轴仍 BLOCKED**、D1 双形式逐位仍 False、
+`g13_fixed=false`、`r69_g13_landed=false`、
+`all_axes_dominant=false`、`complete_beyond=false`。
+**严格 RSI 仍 `NOT_ACHIEVED`**。
+
+**下一件**：① **L2 真实质量轴**（1B LM / 标准 benchmark / ppl /
+配对 CI / 目标机）—— 「全超」唯一能判定的地方；② 有 torch 的目标机
+重跑 V22–V26 级联；③ G19 真实任务紧性 / G11 / G14 / L3-b / G1–G7。
+做完**仍不是严格 RSI**。
+
+---
+
 ## 2026-12-12 — R74：T12 自诊断分辨率紧性 + G19 判据（V40，严格 RSI 仍 NOT_ACHIEVED）
 
 承接 `docs/R74_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。

@@ -549,6 +549,14 @@ def memory_suite() -> None:
           "★ ★ T12(a′) 被证伪：C 兼容协议 0 命中取到上界",
           "★ G19 判据：K=cap 处 64 vs 8 vs 1，缺口 8.0× 不互相销账",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V41", "validate_r75.py",
+         "R75_VALIDATION.json",
+         ["★ 维护侧真合入：4 个白名单既有 .py 改动，白名单外零改动",
+          "★ ★ G13 加严不放宽（清洁主机谓词对照 4/4）；B8 三处 default-OFF 接线",
+          "★ ★ 干净 HEAD 物化 722/722，487/487 个 .py 编译 OK",
+          "★ ★ ★ 级联真跑 BLOCKED_MISSING_TORCH，不假绿不虚报",
+          "★ 历史 landed=false append-only 不改不判错；L2 仍 BLOCKED",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
