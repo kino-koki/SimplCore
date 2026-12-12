@@ -525,6 +525,14 @@ def memory_suite() -> None:
           "★ ★ R70 口径修正：4 行 gd>lstsq，最大 ratio 1.500128",
           "★ no_train 平凡对照 + 训练真发生三元门 + 弱证据层全留档",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V38", "validate_r72.py",
+         "R72_VALIDATION.json",
+         ["★ T10：存在任务族使 attention 必然占优，¬Dom 对 Ψⁿ 不变",
+          "★ ★ 18 行鸽巢探针：跨界 O(1) 臂 0.5/0.25/0.125 = Q^-(N-N_max)",
+          "★ T10(a) 预注册「界内表臂已更优」被证伪（区分力恰在跨界后）",
+          "★ 七轴记分卡：机制层超 2 / attention 占优 5 / L2 轴 4",
+          "★ ★ L2 四轴全是登记无本地实测；归档数字逐字保留不洗白",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None

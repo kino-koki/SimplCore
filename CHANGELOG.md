@@ -1,3 +1,99 @@
+## 2026-12-12 — R72：T10 不可全超 + 七轴记分卡（V38，严格 RSI 仍 NOT_ACHIEVED）
+
+承接 `docs/R72_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。
+R49–R71 二十三层报告结论**一份不改**；既有核心源码**一行不改**；
+注意力文件**一行不碰**。
+
+用户指令「继续继续，直到全超 attention」。本轮不堆模块，而是把目标
+形式化为机器可判定谓词，并把**不可全超**证成定理 T10，与定理 R、
+T8、T9 同链条。**「全超 attention」未达成，且在契约 C 下结构上
+不可能由加模块达成。**
+
+### ★ T10 不可全超（No-Dominance under O(1) State）
+
+`docs/THEOREM_NO_DOMINANCE.md`：在 `C(σ)` 与有限 `arch_status=(m,b)`
+下，**存在**任务族 `T*`（精确内容–位置寻址，`N > N_max`）使得
+(a) O(1) 臂受鸽巢约束 `score ≤ Q^{-(N−N_max)}`、可增长表臂恒 1；
+(b) `¬Dom(σ, A_L)`；(c) 与 T8/T9 合取 `∀n≥0: ¬Dom(Ψⁿ(σ), A_L)`
+对自改写闭包与真实梯度动态都不变；(d) 定理 R 不变。
+证明是鸽巢 + T5/T8/T9，与 GPU / 语料 / 目标机无关。
+**不是**「attention 在所有任务上更好」（全称肯定被 S76 禁止）。
+
+### ★ ★ 18 行鸽巢实测：区分力恰在跨界后出现
+
+`simplcore/core/arch/dominance_scorecard.py`（纯 NumPy、零 torch，
+复用 R70 同一状态编码）。刻意**给 O(1) 臂最有利条件**：允许任意
+确定性（含非光滑）读出，`N ≤ m·b` 时用恒等单射。
+
+| | 界内 9 行 | 跨界 9 行 |
+|---|---|---|
+| O(1) 臂 | **1.000000** | **0.5 / 0.25 / 0.125** |
+| 解析界 `Q^{-(N−N_max)}` | 1.000000 | 0.5 / 0.25 / 0.125（**18/18 匹配**） |
+| 可增长表臂 | 1.0 | **1.0** 恒等 |
+| gap | 0.0 | **0.5 / 0.75 / 0.875** |
+
+三组 `(m,b)=(2,3),(2,4),(3,3)`，`N` 从 `n_max−2` 到 `n_max+3`。
+预注册 T10(a) 强猜测「界内表臂已更优」**被证伪**，
+`gap_appears_only_beyond=True`。表臂 `table_is_o1_resident=False`
+全行成立、参数量 `Q^N·N` 随 N 增长（最大 49,152），
+明确标注为 attention 风格对手，不是本架构能力。
+
+### ★ 七轴记分卡：三种「超」不许互相冒充
+
+`claim_registry.md` 开篇最忌声明体系互相打架；README 原文「优于
+Transformer 的主张都是机制层结构性质，**不是实测的质量结论**」。
+分 **L0 机制层 / L1 合成探针层 / L2 真实质量层**：
+
+| 轴 | 层 | 判定 |
+|---|---|---|
+| D1 infra（36,868 B 恒定 vs 1M KV ~120 GiB） | L0 | `SIGMA_BETTER_MECHANISM` |
+| D2 训练缩放斜率 1.09 vs 2.35 | L0 | `SIGMA_BETTER_MECHANISM` |
+| D3 逐字精确指向 **0.398 / 1.000 / 0.427** | L2 | `ATTENTION_BETTER_ARCHIVAL` |
+| D4 聚合任务 0.875 / **0.938** | L2 | `ATTENTION_BETTER_ARCHIVAL` |
+| D5 `COMPLETE_BEYOND=False`、2× 对手步数失败 | L2 | `ATTENTION_BETTER_UPSTREAM` |
+| D6 长程召回 0.1–0.35 vs 0.423 | L2 | `ATTENTION_BETTER_EXTERNAL` |
+| D7 内容–位置绑定（本轮鸽巢探针） | L1 | `ATTENTION_BETTER_SYNTHETIC` |
+
+**7 轴：机制层超 2 / attention 占优 5 / L2 轴 4 全部 attention 占优**，
+`all_axes_dominant=false`、`complete_beyond=false`。
+
+**★ 四条 L2 轴全是登记，不是本轮本地实测**：D3/D4 是 0.1-α
+**归档前哨**（README 已重写口径，逐字保留、不重跑、不替换、不删、
+不当现役读数）；D5 是上游 v9–v11 结论；D6 是外部文献。
+按 **S10** 只作边界参照、不进自研证据链。
+「全超」唯一能判定的 L2 仍 **BLOCKED**：1B LM / 标准 benchmark /
+ppl / 配对 CI / 目标机。
+
+### 验收与边界
+
+`T10_HOLDS_NO_DOMINANCE`；V38 接入，独立子进程
+`checker_loaded=false` / `probe_loaded=false` /
+`arch_module_loaded=false` / `torch_imported=false`，22 项独立重算
++ **90/90 污染负例全 REJECT**。**本轮自查**：负例电池首跑 **87/90**，
+验证器自身 3 处盲点（自洽重签后可篡改某行 `o1_score`；删除
+`archival_note` / `s10_layers` 因 blob 级搜索被别处同义句满足而不被拒），
+补齐逐行 o1/解析界交叉核对与字段级从句门禁后全 REJECT，
+V38 **29/29**。**如实登记局限**：对「多处字段自洽且不翻转
+结论」的纯数值伪造本地无法密码学区分，须外部复跑。
+主链报告保留 **226/226，不虚报**。全程零真实 LM / 零标准 benchmark /
+零 ppl / 零配对 CI / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动。
+
+上游 1B 权重仓、219/219 COPY、外部论文传播口径按 S10 均不进自研证据链。
+P3–P6 一项未动，定理 R 不变，R70 T8 / R71 T9 / R71 口径修正结论不变，
+§9.3 判定表与 §9.6 对外表述逐字保留，新增停止条件 **S76–S79**，
+S1–S75 逐字保留。`g8/.../g19_cleared=false`、L3-b / G3 1B oracle
+仍 BLOCKED、D1 双形式逐位仍 False、`g13_fixed=false`、B8 `landed=false`、
+碰撞率理论 / 硬件友好读出 / G19 紧性仍不做。
+**严格 RSI 仍 `NOT_ACHIEVED`**。
+
+**下一件**：① 维护侧合入 G13 加严补丁与 B8 补丁候选、干净 HEAD
+冷启动全链复跑；② **L2 真实质量轴**（1B LM / 标准 benchmark / ppl /
+配对 CI / 目标机）—— 这是「全超」唯一能判定的地方；
+③ G18 碰撞率理论 / 硬件友好读出、G19 紧性、G11 / G14 / L3-b / G1–G7。
+做完**仍不是严格 RSI**。
+
+---
+
 ## 2026-12-12 — R71：T9 优化可达性 + 真实训练动态 + R70 口径修正（V37，严格 RSI 仍 NOT_ACHIEVED）
 
 承接 `docs/R71_CONTRACT.md`（§3 预注册，§9 实测后追加，判据一字未改）。

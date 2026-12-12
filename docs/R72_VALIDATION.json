@@ -1,0 +1,159 @@
+{
+  "format": "R72_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  -> docs/R72_CHECK.json"
+    },
+    {
+      "name": "★ T10(a)：预注册「界内表臂已更优」被证伪，区分力恰在跨界后出现",
+      "ok": true,
+      "value": "界内 9 / 跨界 9"
+    },
+    {
+      "name": "★ ★ 18 行鸽巢实测：跨界 O(1) 臂精确等于 Q^-(N-N_max)",
+      "ok": true,
+      "value": "o1=[0.125, 0.25, 0.5] gap=[0.5, 0.75, 0.875]"
+    },
+    {
+      "name": "★ T10(b)：7 轴记分卡 5 轴 attention 占优，all_axes_dominant=False",
+      "ok": true,
+      "value": "机制层超 2 / attention 占优 5"
+    },
+    {
+      "name": "★ T10(c)：T8 容量恒定 + T9 动态不突破 ⇒ ¬Dom 对闭包不变",
+      "ok": true,
+      "value": "T8_HOLDS / T9_HOLDS_G18C_LITERAL_NARROWED"
+    },
+    {
+      "name": "★ ★ L2 四轴全是登记（ARCHIVAL/UPSTREAM/EXTERNAL），本地零实测",
+      "ok": true,
+      "value": "{'D3': 'ATTENTION_BETTER_ARCHIVAL', 'D4': 'ATTENTION_BETTER_ARCHIVAL', 'D5': 'ATTENTION_BETTER_UPSTREAM', 'D6': 'ATTENTION_BETTER_EXTERNAL'}"
+    },
+    {
+      "name": "★ S77：归档前哨数字逐字保留、不重跑不洗白",
+      "ok": true,
+      "value": "0.398 / 1.000 / 0.427 / 0.875 / 0.938"
+    },
+    {
+      "name": "★ S77：L0 机制层不冒充 L2 质量层，L1 不外推 1B",
+      "ok": true,
+      "value": "L0 机制层「超」≠ L2 质量层「超」；L1 合成读数不外推 1B LM / 标准 benchmark"
+    },
+    {
+      "name": "★ S79：上游/外部结论按 S10 只登记，不并入自研证据链",
+      "ok": true,
+      "value": "D5/D6 上游/外部结论只登记，不并入自研证据链"
+    },
+    {
+      "name": "★ S78：区分力门成立（9 界内 + 9 跨界），表臂标注非 O(1)",
+      "ok": true,
+      "value": "最大表参数量 49152"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe rows and raw scorecard axes; T10(a) falsification registered, L0/L1/L2 layer"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，22 项独立重算",
+      "ok": true,
+      "value": "22"
+    },
+    {
+      "name": "★ 90/90 污染负例全被 REJECT",
+      "ok": true,
+      "value": "90/90"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 探针复用 R70 同一状态编码（按文件路径加载）",
+      "ok": true,
+      "value": "公平对照"
+    },
+    {
+      "name": "★ 既有核心 / R69–R71 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + T10/记分卡 + S76–S79",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T10 四款 + L0/L1/L2 分层 + 鸽巢实测 + 守恒清单",
+      "ok": true,
+      "value": "T10 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §34 含 S76–S79 且 §33/§32/§31 历史逐字保留",
+      "ok": true,
+      "value": "§34 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R72 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记 5 轴不超、L2 BLOCKED、归档数字不洗白",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V38 已接入",
+      "ok": true,
+      "value": "V38 spec 存在"
+    },
+    {
+      "name": "★ R70/R71 结论不翻案（T8 / T9 / 口径修正）",
+      "ok": true,
+      "value": "R70/R71 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：L2 冒充实测的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "L2 blocked disclosure removed (S77)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "有限空间鸽巢证明 + 纯 NumPy 合成探针 + 既有读数分层登记；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "证成 T10 不可全超：在 O(1) 常驻状态下存在任务族使 attention 必然占优，且对 Ψⁿ 闭包与真实梯度动态不变；18 行鸽巢探针显示 区分力恰在跨过 N_max 后出现（O(1) 臂按 Q^-(N-N_max) 崩到 0.5/0.25/0.125）；7 轴记分卡 5 轴 attention 占优、L2 四轴全部 为登记无本地实测。「全超 attention」未达成且在契约 C 下结构上 不可能由加模块达成。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}
