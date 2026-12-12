@@ -1156,3 +1156,78 @@ P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
 `contract_released=false` 默认不启用。
 §9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
 §26 补充消融分层、门执行力、7 步回滚与 Δ² 判定表述。
+
+---
+
+## 25 R65：治理⑫ —— 门翻转含金量审计 + 第五味药反噬
+
+用户「继续」。本机 `nvcc: NO` / `hipcc: NO` / `cuda_available=False`，
+设备二进制真编译 + 实跑物理上做不了 —— 本轮不假跑。
+
+- 契约：`docs/R65_GATE_CALIBRATION_CONTRACT.md`
+  （先于代码，7 策略消融 + 反事实基线 + 混淆矩阵 + 第五味药 +
+  S48/S49/S50 + 定理 R 不变 + 治理⑫ + B 是量级来源、
+  金标准无区分力、不翻案、跨 seed 口径限定）。
+- 探针：`scripts/r65_gate_calibration_probe.py`，在 **R60 补丁后的
+  临时副本模块** 上真跑（补丁 `dry-run`→`apply`→`py_compile`→
+  `spec_from_file_location` 重载，**不写回仓库**）。
+- 结果：**`pre_ce − base_ce` 恒 +34~40 CE**（不随轮次增长）；
+  **门翻转量级完全由 B 造成**（E 全 0/8 `g_base`，C 5/5 ≥5/8），
+  S/G 只管判定纪律，R64 不翻案；
+  **280 对混淆矩阵 `TN≡0` / `FP≡0` / `damage≡0`、
+  precision 恒 1.000** → 金标准无负例、判别力不可判定（S48）；
+  **第五味药 H（反事实基线 `g_pre`）5/5 seed 8/8 全接**、
+  专家恒 9、预算恒 1,771,794、回滚零触发 → 退化成不设门，
+  G10 原样复发（S49）；**C/F 的 `pre_ce` 轨迹在 3 seed 分叉且
+  方向不定、H 零触发**（S50）；
+  R64 全部锚点逐位复现；**35 条 C 序列 Δ² 35/35 False**、全非单调；
+  主干 5×9 阶段逐位冻结 / purity / 迁移 12 项。
+- 隔离：`scripts/r65_verifier_entry.py`，独立 OS 子进程
+  `probe_module_loaded=false`、**`torch_imported=true` 正向断言**，
+  独立注册 57 别名 / 独立构造 state_dict·codec·17 批数据（5 组 seed）/
+  独立应用补丁到自己的副本 / 独立复现软路由训练、同步 RNG、
+  6 步与 7 步回滚 / 独立重放 **36 项关系逐项一致**；
+  **55/55 污染 REJECT**。
+- 验收：`scripts/validate_r65.py` **114/114**
+  （消融 + 混淆矩阵 + R64 锚点 + 55 污染 + 治理）。
+  主链 V31 接入 → **226/226**。
+
+**修订条款**：G1–G5 默认态、R46 L3 例外、R50–R64 各轮治理条款、
+S1–S47 **逐字不变**。
+`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` /
+`config.py` / `expert.py` / **`training/envlearn.py`
+（含 `WeightBudget.release`）**、`model/hf_bridge.py`、
+`arch/purity.py`、`csrc/*`、`scripts/r56_*`–`r64_*`、
+`validate_backend.py` V1–V30 断言、`docs/G8C_*` / `R58_*`–`R64_*`
+报告、`paper/reports/*`、注意力文件、主干更新律、模型权重
+**一行不改**（V31 E 组静态断言）。
+R49–R64 十六层报告**保持不改**（append-only / 历史可复跑）。
+
+**结果不销账**：`baseline_gap_constant=true`、
+`magnitude_from_B_only=true`、`confusion_degenerate=true`、
+`fifth_ingredient_backfires=true`、`r64_anchor_reproduced=true`、
+`n_c_sequences=35`；
+但 `gate_quality_improved=false`、
+`discriminative_power_verified=false`、
+`real_open_world_selfevolution=false`、
+`contract_released=false`、`real_task_gain=false`、
+`real_experience_used=false`、`g9_fully_fixed=false`、
+`g10_fixed=false`、`publish_fully_reversible=false`、
+`device_binary_verified=false`、`l3b_status=BLOCKED`、
+`g8_cleared=false` —— L3-b 设备二进制 / D1 双形式逐位 /
+G3 1B 权重 oracle / G1–G7 仍不成立。
+新增 **S48**（接受数上升不得冒充门质量提升 / 判别力验证 / RSI）、
+**S49**（反事实基线不得冒充更正确的门 / 最小充分集补全 / G10 已修）、
+**S50**（回滚轨迹分叉不得冒充无损重来 / 稳定收益 / G10 已修）。
+**G9 最小充分集 + G10 原子 7 步撤销**需维护侧决策；
+R65 补充「门基线不是靠继续调门能补全的、要评估门必须有负例样本」，
+本轮只诊断、**不改既有演化语义**。
+
+**不是 RSI**：七策略消融、混淆矩阵、回滚轨迹登记
+都是工程/判定层，不改变改进者与主干的力量关系；
+P3–P6 四项定义性不成立仍原样，定理 R（`C ⊢ ¬RSI`）不变。
+`contract_released=false` 默认不启用。
+§9.3 严格 RSI 判定与 §9.6 对外表述原文不删，
+§27 补充基线错位、混淆矩阵退化、第五味药反噬与 Δ² 判定表述。

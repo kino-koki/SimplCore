@@ -38,6 +38,10 @@ R64 新增 **V30**：**需要 CPU torch**，在 R60 补丁副本上做 5 seed ×
 消融矩阵，定位 G9 门翻转的最小充分集、量化门判定执行力，并发现方案 B
 让 6 步回滚失逐位可逆（须第 7 步 router 快照）；
 见 docs/R64_G9_JOINT_ABLATION_CONTRACT.md。
+R65 新增 **V31**：**需要 CPU torch**，在 R60 补丁副本上把消融扩成
+5 seed × 7 策略（新增反事实基线 G_pre），量化恒定 +34~40 CE 基线鸿沟、
+280 对混淆矩阵退化（TN≡0）、第五味药反噬（H 8/8 全接退化成不设门）
+与 C/F 回滚轨迹分叉；见 docs/R65_GATE_CALIBRATION_CONTRACT.md。
 
 上一轮交付的是源码级可移植改造，诚实边界里写明「未编译任何设备二进制、
 未在 DCU 实跑」。本脚本把其中**所有能在无 GPU 机器上判定**的部分补实：
@@ -353,7 +357,7 @@ def ops_suite(so: Path) -> None:
 
 
 def memory_suite() -> None:
-    """V11–V30：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）+ 跨 5 seed 稳健性 / 发布方差量化 / 回滚可逆性（V29 需 CPU torch）+ G9 六策略消融 / 门执行力 / 7 步回滚（V30 需 CPU torch）。
+    """V11–V31：L2 账本 + L3 受控态 + R47/G3 审计 + RSI-like 二阶 + P2 验证器 + M3 oracle + G8-a + G8-b 纠偏 + 9 项判据分层 + L1 集成跑批（V22 需 CPU torch）+ L3 判据分层（V23 零 torch）+ 目标机交接与定理 R（V24 零 torch）+ 代码闭合与迁移自进化兼容（V25 需 CPU torch）+ B5 审计与受控合成闭环（V26 需 CPU torch）+ 8 轮 held-out 与递归加速判定（V27 需 CPU torch）+ G9 影子门与 router 训练对照（V28 需 CPU torch）+ 跨 5 seed 稳健性 / 发布方差量化 / 回滚可逆性（V29 需 CPU torch）+ G9 六策略消融 / 门执行力 / 7 步回滚（V30 需 CPU torch）+ 反事实基线 / 混淆矩阵退化 / 第五味药反噬 / 回滚轨迹反事实（V31 需 CPU torch）。
 
     不把逐项展开进后端报告（会让主链失焦），而是聚合为：进程退出、
     合计、三条**非平凡判据**、以及「不宣称 RSI」的判定。逐项细节仍留在
@@ -469,6 +473,13 @@ def memory_suite() -> None:
           "★ ★ C 无撤销入口：被拒仍留模型，专家数/预算与全接逐位相同",
           "★ ★ D 6 步结构回滚 full_state 不逐位恢复（S47）",
           "★ 47/47 污染负例全被 REJECT"]),
+        ("V31", "validate_r65.py",
+         "R65_VALIDATION.json",
+         ["★ ★ 基线错位：pre_ce − base_ce 恒 +34~40 CE，不随轮次增长",
+          "★ ★ 混淆矩阵退化：280 对里 TN≡0 / FP≡0 / 累计损害≡0",
+          "★ ★ 第五味药反噬：H（g_pre）5/5 seed 8/8 全接，退化成不设门",
+          "★ ★ H 专家恒 9 / 预算恒 1,771,794，与 A 逐位相同；回滚零触发",
+          "★ ★ 35 条 C 序列 Δ² 判据全 False、全非单调（P4 第五次）"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -482,7 +493,12 @@ def memory_suite() -> None:
             env["PYTHONNOUSERSITE"] = "1"
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
                            capture_output=True, text=True,
-                           timeout=(900 if tag == "V30" else 180),
+                           timeout=(1800 if tag == "V31"
+                                    else (900 if tag in
+                                          ("V22", "V23", "V24", "V25",
+                                           "V26", "V27", "V28", "V29",
+                                           "V30")
+                                          else 180)),
                            env=env)
         last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
         check(f"{tag} 套件进程退出 0", r.returncode == 0, last)

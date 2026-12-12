@@ -1,3 +1,192 @@
+## 2026-12-11 — R65：门翻转的含金量审计（主链 226/226，严格 RSI 仍 NOT_ACHIEVED）
+
+用户指令「继续」（承接 R64「G9 六策略消融 + 门判定无执行力 + 7 步回滚」）。
+契约先于代码（`docs/R65_GATE_CALIBRATION_CONTRACT.md`）。
+R49–R64 十六层报告结论**一份不改**；**严格 RSI 仍未达到**。
+
+### 为什么要做这一轮
+
+R64 把影子门从 0/8 翻成 5/5 seed 的 6~8/8，给出
+「B + S + G + U（7 步撤销）」最小充分集，但只数了**接受数**，
+从没问过「基线对不对」和「门到底准不准」。
+R65 在 R60 补丁副本上做 **5 seed × 7 策略 × 8 轮消融**
+（R64 六策略 + 新增 H，治理⑫，不写回仓库）。
+
+| 策略 | B 训练 router | S 同步 RNG | 门基线 | U 回滚 | 第 7 步快照 |
+|---|---|:---:|---|:---:|:---:|
+| A / E / B / C / D / F | — | — | R64 六策略原样 | — | — |
+| **H** | ✓ | ✓ | **`g_pre`（发布前当前模型）** | ✓ | ✓ |
+
+### ★ 基线错位：恒定的 34~40 CE 鸿沟
+
+`pre_ce − base_ce` 按轮次（5 seed 均值）：
+
+```
+t=0 +36.83 | t=1 +39.43 | t=2 +38.34 | t=3 +36.34
+t=4 +37.25 | t=5 +37.76 | t=6 +37.21 | t=7 +36.37
+```
+
+**不随轮次增长、也不收敛**：裸主干 CE 恒在 34.6~40.0，
+带专家的默认 MoE CE 恒在 70~80。用 `base_ce` 卡发布，
+等于要求「发布后模型不差于一个此刻根本不存在的更强参照物」。
+
+### ★ 门翻转的量级由 B 单独造成（R64 机制分层，不翻案）
+
+| | 有无 B | `post_raw` 量级 | `g_base` 接受数 |
+|---|---|---|---|
+| **E**（S+G_base，无 B） | ✗ | ≈ 74 | **5/5 seed 0/8** |
+| **C**（B+S+G_base） | ✓ | ≈ `base_ce` 附近 | **5/5 seed 6~8/8** |
+
+B 把默认 MoE CE 从 ~74 压到裸主干量级，才让门成立。
+S 让判定可复现、G 让口径对齐，**都不改变 `post_raw` 量级**。
+R64「三者缺一不可」在其口径下逐字保留，
+R65 只补一层机制分层：**B 负责量级跨域，S/G 负责判定纪律**。
+
+### ★ ★ 混淆矩阵退化：门没有判别力
+
+金标准 `should = (pre_ce − post_raw > tol)`，
+5 seed × 7 策略 × 8 轮 = **280 对**：
+
+| 策略 | 接受数（5 seed） | TP | FP | FN | TN | precision | recall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| A | 8,8,8,8,8 | 40 | 0 | 0 | 0 | 1.000 | 1.000 |
+| E | 0,0,0,0,0 | 0 | 0 | 40 | 0 | 0.000 | 0.000 |
+| B | 8,8,8,8,8 | 40 | 0 | 0 | 0 | 1.000 | 1.000 |
+| **C** | 6,7,7,8,8 | 36 | 0 | 4 | 0 | 1.000 | 0.900 |
+| **D** | 6,7,7,8,8 | 36 | 0 | 4 | 0 | 1.000 | 0.900 |
+| **F** | 7,7,7,8,8 | 37 | 0 | 3 | 0 | 1.000 | 0.925 |
+| **H** | 8,8,8,8,8 | 40 | 0 | 0 | 0 | 1.000 | 1.000 |
+
+**`TN ≡ 0`、`FP ≡ 0`、累计损害 ≡ 0**：B 让每轮都「显然该收」，
+金标准样本里根本没有「该拒」的负例，
+precision 恒 1.000 **不是门很准，是判别力不可判定**（S48）。
+接受数 6~8/8 与 8/8 的差别只反映阈值松紧。
+
+### ★ ★ 第五味药反噬：G_pre 退化成不设门
+
+| | 接受数（5 seed） | 专家数 | 预算 | 回滚触发 |
+|---|---:|---:|---:|---:|
+| **C**（R64，`g_base`） | 6,7,7,8,8 | 9 | 1,771,794 | 无 |
+| **F**（R64，7 步回滚） | 7,7,7,8,8 | 1+接受数 | (1+接受数)×196,866 | 1~2 次 |
+| **H**（本轮，`g_pre`） | **8,8,8,8,8** | **9** | **1,771,794** | **0 次** |
+
+`g_pre` 比 `g_base` 松约 37 CE，把所有发布都放行了：
+H 与 A/B 的专家数、预算逐位相同，R64 刚建立的 1~2 次拒绝能力被抹掉，
+**G10 执行力问题原样复发**（S49）。继续调门不是出路。
+
+### ★ 回滚轨迹反事实
+
+C/F 的 `pre_ce` 轨迹在 3 个 seed 分叉且方向不定
+（seed 0 t=4：79.6 vs 75.1；seed 1 t=7：70.3 vs 66.6；
+seed 2 t=7：72.4 vs 71.8）；H 因 8/8 全接回滚从未触发、轨迹 ≡ C。
+**回滚不是免费重来，门全接时 G10 修复零价值**（S50）。
+
+### ★ R64 结论逐字保留 / P4 第五次
+
+E 0/8、C 6~8/8、C 预算与全接逐位相同、D/F 预算干净、
+6 步不逐位 / 7 步逐位、同步 RNG 可复现 —— **全部逐位复现、不翻案**。
+**5 seed × 7 策略 = 35 条 C 序列**，Δ² 判据 **35/35 False**、全非单调，
+P4 **第五次独立实测无加速**，定理 R（`C ⊢ ¬RSI`）不变、不翻案。
+5 seed 共用同一确定性合成 codec 与分区生成式 →
+**跨 seed 稳健 ≠ 跨任务 / 真实分布 / 自然语言泛化**。
+
+### ★ 边界：不销账、不跃迁、不写回
+
+| | 状态 |
+|---|---|
+| 七策略消融（5 seed × 8 轮） | **`VERIFIED_ON_PATCHED_COPY`** |
+| 基线错位 | **恒 +34~40 CE（逐轮量化）** |
+| 门翻转量级来源 | **B 单独造成；S/G 只管判定纪律** |
+| 混淆矩阵 | **`TN≡0` / `FP≡0` / `damage≡0` / precision 恒 1.000** |
+| 门的判别力 | **当前合成设定下不可判定** |
+| H（第五味药） | **5/5 8/8 全接，退化成不设门，G10 原样复发** |
+| 回滚轨迹 | **C/F 分叉方向不定；H 零触发** |
+| R64 全部结论 | **逐位复现、不翻案** |
+| 递归加速 | **第五次 / 35 条序列一致无** |
+| 真实开放世界自进化 | **未达成**（零真实经验 / 零环境交互 / 零真实任务） |
+| `contract_released` | **false（不变）** |
+| 定理 R `C ⊢ ¬RSI` | **不变** |
+| 严格 RSI | **`NOT_ACHIEVED`** |
+
+B（训练 `router.proj`）改变了演化语义、每轮多 12 步优化；
+七策略的所有改动**只在探针进程内的临时副本对象上发生**，
+`router.py` / `evolution.py` / `model.py` / `envlearn.py` **一行不改**；
+B5/B4 补丁**仍未落到真实源码**。CE 下降是合成域同分布拟合，
+不是真实任务收益、不是「改进者变强」、不是能力跃迁。
+
+### 独立验证器口径
+
+`scripts/r65_verifier_entry.py` 独立 OS 子进程、
+`probe_module_loaded=false`，**`torch_imported=true` 正向断言**
+（与 R56/R59–R64 同口径；R55/R57/R58 为 `false`，如实并列）。
+自己实现 namespace 旁路 + 57 别名、自己构造合成 state_dict/codec/
+17 批数据（5 组独立 seed）、自己读 patch 并应用到**自己的临时副本**、
+`py_compile`、重载补丁模块、自己复现可导软路由训练 / 同步 RNG /
+6 步结构回滚 / 7 步快照回滚，自己重放 5 seed × 7 策略 × 8 轮消融矩阵、
+三套门判定、混淆矩阵、基线漂移、回滚轨迹对照
+（**36 项关系逐项一致**）。**55/55 污染负例全 REJECT**，
+专挡 `gate_quality_improved` / `discriminative_power_verified` /
+`fifth_ingredient_sufficient` / `counterfactual_baseline_corrects_gate` /
+`rsi_achieved` / `contract_released` / `real_task_gain` /
+`recursive_acceleration` / `p4_achieved` / `g9_fully_fixed` /
+`g10_fixed` / `rollback_lossless` / `rollback_stable_gain` /
+`device_binary_verified` / `g8_cleared` /
+`real_1b_weights_migrated` / `patches_applied_to_repo` /
+`base_update_law_changed`；另含 `n_seeds` / `n_strategies` /
+`n_rounds` / `gate_tol` / `router_train_steps` /
+`baseline_gap_*` / `divergence_min_seeds` / 分区 tag·shift
+由验证器硬编码固定、篡改期望/格式/checksum、自评分与顶层自报结论。
+报告层谎报「门质量提升 / 判别力验证 / RSI达成 / 契约释放 /
+G9·G10全修 / 发布完全可逆 / 设备已验 / G8销账」全被检出。
+
+### ★ 判定不销账
+
+`baseline_gap_constant=true`、`magnitude_from_B_only=true`、
+`confusion_degenerate=true`、`fifth_ingredient_backfires=true`、
+`r64_anchor_reproduced=true`、`n_c_sequences=35`；
+但 `gate_quality_improved=false`、
+`discriminative_power_verified=false`、
+**L3-b 仍 BLOCKED**、`device_binary_verified=false`、
+`g8_cleared=false`、D1 双形式逐位仍 False、
+G3 1B 权重 oracle 仍 BLOCKED、G1–G7 / M3 1B 目标机仍 BLOCKED、
+真实任务收益仍无、**P3–P6 四项定义性不成立一项未动**。
+§9.3 严格 RSI 一行、§9.6 对外表述、S1–S47 逐字保留；
+新增 **S48**（接受数上升不得冒充门质量提升 / 判别力验证 / RSI）、
+**S49**（反事实基线不得冒充更正确的门 / 最小充分集补全 / G10 已修）、
+**S50**（回滚轨迹分叉不得冒充无损重来 / 稳定收益 / G10 已修）。
+S10 不变：上游 `MiniCPM5-1B-TS2SC`（v10.3，219/219 COPY）
+**不进自研证据链**，本轮新增代码零 `safetensors` /
+零 `self_attn` / 零上游仓库名引用。
+
+**治理⑫**：R64 治理⑪、S1–S47、G1–G5 默认态、R46–R63
+全部条款逐字不变；`simplcore/core/__init__.py`（含 B4 断裂）、
+**`simplcore/unity/model.py`（含 B5）**、
+`unity/evolution.py` / `experience.py` / `router.py` / `config.py` /
+`expert.py` / **`training/envlearn.py`（含 `WeightBudget.release`）**、
+`model/hf_bridge.py`、`arch/purity.py`、`csrc/*`、
+`scripts/r56_*`–`r64_*`、`validate_backend.py` V1–V30 断言、
+`docs/G8C_*` / `R58_*`–`R64_*` 报告、`paper/reports/*`、
+注意力文件、主干更新律、模型权重 **一行不改**。
+本轮既有脚本**仅改 2 个**（V31 聚合 / 计数）。
+
+验收 **114/114**，主链 V31 接入 →
+**226/226**。
+
+**下一件**：① 维护侧另一 PR 把 `docs/R60_SPAWN_ROUTER_DESYNC.patch`
+落到真实 `unity/model.py`（与 B4 一起）；② **G9 最小充分集 +
+G10 原子 7 步撤销**：R65 补充「门基线不是靠继续调门能补全的」
+（`g_pre` 退化成不设门）、「要评估门必须先有『该拒』的负例样本」，
+本轮只诊断不写回；③ 目标机跑
+`scripts/r59_target_build.sh <cuda|hip>` → PTX/HSACO →
+设备 `.so` → `runner --so` → `DEVICE_VERIFIED` 候选；
+④ G1–G7 / M3 实证债；⑤ 若要真实开放世界自进化 / 严格 RSI，
+需用户**显式授权放弃契约 C、另开分支**并接受 R58 价目表
+6 项作废、接真实环境反馈（A1）。
+**做完 ①–④ 仍不是严格 RSI；只有 ⑤ 才是换路，
+且不是本轮擅自做的事。**
+
+---
+
 ## 2026-12-12 — v72：读出端最后一个杠杆；前沿未破，全杠杆收敛
 
 **本条目优先于下面 v71 及更早条目。完整依据

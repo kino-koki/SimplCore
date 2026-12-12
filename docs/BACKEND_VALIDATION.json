@@ -523,7 +523,7 @@
     {
       "name": "V15 非平凡 磁盘配额取祖先链最小值 0.4x GiB < 权重 ",
       "ok": true,
-      "detail": "free=0.432 GiB weight=2.013 GiB"
+      "detail": "free=0.183 GiB weight=2.013 GiB"
     },
     {
       "name": "V15 非平凡 零个 SGC/SMM/adapter 张量（外挂分支",
@@ -1071,6 +1071,46 @@
       "detail": "把 R62 的两条 G9 修复方向、R63 的 RNG 同步与 G10 回滚拆成 5 seed × 6 策略消融矩阵，回答「门到底需要哪几味"
     },
     {
+      "name": "V31 套件进程退出 0",
+      "ok": true,
+      "detail": "== 门翻转含金量审计 / 第五味药反噬 / 35 序列无加速；真实自进化与严格 RSI 仍未达成 =="
+    },
+    {
+      "name": "V31 合计 114/114",
+      "ok": true,
+      "detail": "114/114"
+    },
+    {
+      "name": "V31 非平凡 ★ ★ 基线错位：pre_ce − base_ce ",
+      "ok": true,
+      "detail": "33.6284~41.1626"
+    },
+    {
+      "name": "V31 非平凡 ★ ★ 混淆矩阵退化：280 对里 TN≡0 / F",
+      "ok": true,
+      "detail": "S48"
+    },
+    {
+      "name": "V31 非平凡 ★ ★ 第五味药反噬：H（g_pre）5/5 see",
+      "ok": true,
+      "detail": "S49"
+    },
+    {
+      "name": "V31 非平凡 ★ ★ H 专家恒 9 / 预算恒 1,771,79",
+      "ok": true,
+      "detail": "G10 原样复发"
+    },
+    {
+      "name": "V31 非平凡 ★ ★ 35 条 C 序列 Δ² 判据全 False",
+      "ok": true,
+      "detail": "S48"
+    },
+    {
+      "name": "V31 判定不宣称 RSI",
+      "ok": true,
+      "detail": "在 R64 六策略基础上新增第 7 策略 H（把门基线从裸主干 换成发布前当前模型这个反事实正确基线），回答「门翻转到底值多少」：pre_c"
+    },
+    {
       "name": "V6 16-op 契约对 HEAD 逐位不变",
       "ok": true,
       "detail": "sha=f117b3951b9d"
@@ -1091,10 +1131,10 @@
       "detail": "[]"
     }
   ],
-  "timestamp": "2026-12-11T22:58:48",
+  "timestamp": "2026-12-12T10:14:04",
   "summary": {
-    "total": 218,
-    "passed": 218,
+    "total": 226,
+    "passed": 226,
     "failed": 0,
     "all_pass": true,
     "scope": "本地可判定项；设备二进制编译 / DCU 实跑 / 性能仍须目标机验收"
