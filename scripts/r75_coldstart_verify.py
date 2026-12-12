@@ -288,9 +288,11 @@ def main() -> int:
         # ★ R75 self-check: statvfs on the overlay sub-mount holding this
         #   worktree reports a VIRTUAL 1048576.0 GiB (f_frsize=131072),
         #   while the real sandbox quota is on the workspace root (~0.4 GiB).
-        #   Report the REAL quota, not the virtual number.  SOURCE.parents[2]
-        #   is the workspace root without hardcoding a sandbox path string.
-        disk = os.statvfs(str(SOURCE.parents[2]))
+        #   Report the REAL quota, not the virtual number.  SOURCE.parents[1]
+        #   is the workspace root (parents[0] is the overlay sub-mount,
+        #   parents[2] is one level ABOVE the workspace root), without
+        #   hardcoding a sandbox path string.
+        disk = os.statvfs(str(SOURCE.parents[1]))
         cs["torch_gate"] = {
             "import_torch_rc": tr.returncode,
             "stderr_last": (tr.stderr.strip().splitlines() or [""])[-1][:200],
