@@ -509,6 +509,14 @@ def memory_suite() -> None:
           "★ T6：数据处理不等式 20/20，16384/2048 = 8.0× 上界对照",
           "★ B8：3/3 上下文逐字命中，NOT_A_MIXER，landed=false",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V36", "validate_r70.py",
+         "R70_VALIDATION.json",
+         ["★ T8：Ψ 写入 13 字段与 arch_status 交集为空，4 轮容量恒定",
+          "★ ★ T8(c) 预注册强猜测「N_max 上升」被证伪（不藏反例）",
+          "★ ★ G18 抓出 0.5-LSB 平凡通过；1-LSB 非平凡臂 34/36 行崩",
+          "★ G18(a) 证伪：训练臂最佳 exact=0.015625 且单调退化",
+          "★ B8 补丁候选 3/3 锚点 + 3/3 语法，NOT_LANDED",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None

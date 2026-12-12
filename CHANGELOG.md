@@ -1,3 +1,95 @@
+## 2026-12-12 — R70：T8 容量不变式 + G18 实测 + B8 补丁候选（V36，严格 RSI 仍 NOT_ACHIEVED）
+
+承接 R70 契约 `docs/R70_CONTRACT.md`（§3 预注册，§8 实测后追加，
+判据一字未改）。R49–R69 二十一层报告结论**一份不改**；既有核心源码
+**一行不改**；注意力文件**一行不碰**。
+
+### ★ T8 容量不变式：自改写连容量上界都碰不到
+
+定理 `docs/THEOREM_CAPACITY_INVARIANCE.md` 证成：在契约 C 下，
+Ψ 只写 θ，`arch_status=(m,b)` 不在 Θ 中 ⇒
+`∀n≥0: (m,b) 恒定 / cap ≤ 2^(m·b) / N_max ≤ ⌊m·b/log₂Q⌋`，
+与 T1 合取仍是 `¬RSI(Ψⁿ(σ))`。证明是归纳；与定理 R、T1 是
+**逐层加强**，不互相替代、不翻案。
+
+机器复核从仓库真实状态取值：ast 解析 `bounded_self_rewrite.py`
+得 Ψ 真实写入 **13 个字段**，与 `arch_status` 候选字段集**交集为空**；
+B8 规格三项不变式（`psi_domain_unchanged` /
+`theta_bytes_independent_of_L` / `default_off`）支持 T8；
+**4 轮真实 `session()`**（6 冻结原语 × 4 轮、外部确证位评分）
+`cap=2^64`、`N_max=64`、`theta_bytes=192` **逐轮恒定**，
+而 `submits` 3→6→9→12 真增长、C 五谓词每轮全 True
+→ **规则版本在被替换，容量一个字节没涨**。
+预注册强猜测 T8(c)「存在某轮使 N_max 上升」**被证伪**
+（`t8c_falsified=True`），如实登记、不藏反例。
+
+### ★ ★ G18：两条预注册强猜测均被证伪，并抓出自己一处平凡通过
+
+`simplcore/core/arch/nonlinear_readout_probe.py`（纯 NumPy、零 torch、
+零注意力标识符、固定 seed）跑 **36 行参数网格 × 6 个读出臂**：
+
+| 猜测 | 实测 |
+|---|---|
+| **G18(a)** 可训练光滑读出达 T5 上界 ≥50% 且不退化 | **证伪**：最大枚举 N=12 处最佳 `exact_rate=0.015625`（poly_ls），linear_ls=0.002；两臂从 N=1 的 1.000 **单调退化** |
+| **G18(b)** 位提取在 b 位量化噪声下仍完全可区分 | **证伪（全称判据）**：1-LSB 非平凡臂 **34/36 行 `fully=False`**，仅 N=1、b=8 的 **2 行**仍 True，如实保留 |
+
+**★ 平凡通过**：0.5-LSB 噪声臂 36/36 行 `fully=True / exact=1.000`
+看似 G18(b) 成立，逐项读 raw rows 发现 **0/36 行扰动改变过任何状态
+维度** —— 整数格点上半个 LSB 无法离开量化胞元，`rint` 把噪声抹掉，
+是**恒等变换**而非鲁棒性。加一条 1.0-LSB **非平凡臂**，把 0.5-LSB
+降级为平凡对照并写进探针级/报告级说明。**这是 R70 第二次自查**
+（第一次是 G18(b) 把**全称判据**误写成存在陈述 `not any(...)`，
+读 raw rows 后改为 `not all(...)`）。**第三次自查**：验证器自身 3 处
+盲点让 V36 负例电池首跑只有 **71/74**（自洽重签后可篡改
+`t8.overlap` / `t8.proof` / `g18.hash_bucket_note`），补齐报告级
+派生字段交叉核对与 5 条语义从句门禁后 **74/74 全 REJECT**。
+三次都不改判据、不藏反例、不销账。
+
+其它真结果：`ideal_int` 恒 1.000 但属非光滑整数 div/mod 读出，
+正好印证 **T5 必要非充分**，R69 T5(b) 反例**未被推翻**；
+`hash_bucket` 桶数与 N 无关但读出侧表 `W` 为 `H×N`、
+参数量随 N 线性增长（最高 49,152）且仍 `fully=False` →
+达标需随 N 增长的外部资源，**不是 O(1) 状态**；
+训练臂是**闭式最小二乘**（全配置集拟合的宽松上界），
+**不是反向传播训练动态**。`g18_cleared=false`；
+**G19 只做口径澄清、不假测**。
+
+### B8 补丁候选（未落地）
+
+生成三处 `old`/`new`（config.py 的 `SelfRewriteConfig`、model.py 的
+`attach_self_rewrite`、arch/__init__.py 的 `__all__` + `__getattr__`）：
+`git show HEAD:<file>` 锚点 **3/3 逐字命中**、补丁后整文件 `compile()`
+**3/3 语法 OK**、`registry.py` 三符号仍在且未污染 →
+`PATCH_CANDIDATE_VERIFIED_NOT_LANDED`（**NOT_LANDED**），
+明确 `NOT_A_MIXER`。语法/上下文验证 **≠ 已接线**（S67/S70）。
+
+### 验收与边界
+
+`T8_HOLDS`、`G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT`、
+`PATCH_CANDIDATE_VERIFIED_NOT_LANDED`；V36 接入，独立子进程
+`checker_loaded=false` / `probe_loaded=false` /
+`arch_module_loaded=false` / `torch_imported=false`，3 组独立重算 +
+污染负例全 REJECT。**如实登记局限**：对「多处字段自洽且不翻转结论」
+的纯数值伪造本地无法密码学区分，须外部复跑。主链报告保留
+**226/226，不虚报**。全程零真实 LM / 零标准 benchmark / 零端到端训练 /
+零设备二进制 / 零注意力文件触碰 / 零既有源码改动。
+
+上游 1B 权重仓、219/219 COPY、外部论文传播口径按 S10 均不进自研证据链。
+P3–P6 一项未动，定理 R 不变，§9.3 判定表与 §9.6 对外表述逐字保留，
+新增停止条件 **S68–S71**，S1–S67 逐字保留。
+`g8/g11/g12/g13/g14/g16/g17/g18/g19_cleared=false`、
+L3-b / G3 1B oracle 仍 BLOCKED、D1 双形式逐位仍 False、
+`g13_fixed=false`、`r69_g13_landed=false`。
+**严格 RSI 仍 `NOT_ACHIEVED`**。
+
+**下一件**：① 维护侧合入 G13 加严补丁与 B8 补丁候选，在干净 HEAD
+冷启动复跑全链；② G18 真实训练动态 / 碰撞率理论 / 硬件友好读出；
+③ G19 真实任务紧性；④ G11 / G14 / L3-b / G1–G7 实证债。
+做完**仍不是严格 RSI**。若要严格 RSI 需显式授权放弃契约 C 另开分支，
+会作废 I0、§9.3、S1–S71 与全部复现性保证，本轮默认不启用、不替用户决定。
+
+---
+
 ## 2026-12-12 — R69：继续完善 —— 闭合 G13、把 G16/G17 证成定理、备好 B8 接线（V35，严格 RSI 仍 NOT_ACHIEVED）
 
 用户指令：「继续完善」。承接 R68 留下的三笔债与一笔工程债：
