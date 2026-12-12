@@ -1,0 +1,615 @@
+{
+  "format": "R77_CHECK",
+  "version": 1,
+  "r77": {
+    "probe": {
+      "format": "R77_THEOREM_CHAIN_PROBE",
+      "version": 1,
+      "seed": 20261215,
+      "modules_loaded": [
+        "nonlinear_readout_probe.py",
+        "readout_training_dynamics.py",
+        "dominance_scorecard.py",
+        "collision_theory.py",
+        "diagnostic_resolution.py",
+        "bounded_self_rewrite.py",
+        "wiring_enabled_probe.py"
+      ],
+      "n_modules_loaded": 7,
+      "grid": {
+        "rows": [
+          {
+            "module": "nonlinear_readout_probe",
+            "grid_fn": "run_grid",
+            "row_count": 36,
+            "determinism_violations": 0,
+            "image_gate_violations": 0,
+            "upper_bound_violations": 0
+          },
+          {
+            "module": "readout_training_dynamics",
+            "grid_fn": "run_grid",
+            "row_count": 72,
+            "determinism_violations": 0,
+            "image_gate_violations": 0,
+            "upper_bound_violations": 0
+          },
+          {
+            "module": "dominance_scorecard",
+            "grid_fn": "run_grid",
+            "row_count": 18,
+            "determinism_violations": 0,
+            "image_gate_violations": 0,
+            "upper_bound_violations": 0
+          },
+          {
+            "module": "collision_theory",
+            "grid_fn": "run_grid",
+            "row_count": 270,
+            "determinism_violations": 0,
+            "image_gate_violations": 0,
+            "upper_bound_violations": 0
+          },
+          {
+            "module": "diagnostic_resolution",
+            "grid_fn": "run_grid",
+            "row_count": 189,
+            "determinism_violations": 0,
+            "image_gate_violations": 0,
+            "upper_bound_violations": 0
+          }
+        ],
+        "n_grids_run": 5,
+        "all_row_counts_positive": true,
+        "total_rows": 585,
+        "total_gate_violations": 0
+      },
+      "star_joint": {
+        "star": {
+          "m": 2,
+          "b": 3,
+          "Q": 2,
+          "bits": 6,
+          "cap": 64,
+          "n_max_int": 6,
+          "N": 6
+        },
+        "spec_bits": 6,
+        "q_to_n": 64,
+        "full_enumeration": true,
+        "t11": {
+          "collision_rate": 0.0,
+          "analytic_lower_bound": 0.0,
+          "bound_holds": true,
+          "injection_deterministic": true,
+          "im_g_le_cap": true
+        },
+        "t12": {
+          "k_res": 8,
+          "upper": 64,
+          "bound_holds": true,
+          "readout_never_expands_image": true,
+          "write_deterministic": true,
+          "d_res": 3.0,
+          "d_upper": 6.0,
+          "c_compliant_below_upper": true
+        },
+        "t10": {
+          "within_t5_bound": true,
+          "n_max": 6,
+          "N": 6,
+          "neg_dom_arm": true
+        },
+        "t9": {
+          "case_ok": true,
+          "keys": [
+            "N",
+            "b",
+            "bits",
+            "checkpoints",
+            "contradicts_no_train_placebo",
+            "enumerated",
+            "eta",
+            "feat_dim",
+            "first_grad_norm",
+            "full_enumeration",
+            "gd_exact_rate",
+            "gd_vs_lstsq_ratio"
+          ],
+          "n_keys": 30
+        },
+        "g18": {
+          "n_arms": 6,
+          "keys": [
+            "N",
+            "Q",
+            "arms",
+            "b",
+            "bits",
+            "full_enumeration",
+            "half_lsb_is_trivial",
+            "half_lsb_states_changed",
+            "m",
+            "n_configs",
+            "n_max",
+            "n_max_int"
+          ]
+        },
+        "t13": {
+          "n_rounds": 4,
+          "cap_constant": true,
+          "theta_bytes_constant": true,
+          "all_c_predicates_true": true,
+          "submits_final": 16,
+          "hook_readonly_surface": true,
+          "not_a_mixer": true,
+          "registry_not_polluted": true,
+          "t13d_prime_n_hits": 0,
+          "gap_factor": 8.0
+        },
+        "J": {
+          "T1_c_predicates": true,
+          "T8_capacity_constant": true,
+          "T10_within_bound": true,
+          "T11_bound_holds": true,
+          "T11_deterministic": true,
+          "T12_bound_holds": true,
+          "T12_image_gate": true,
+          "T12_c_compliant_below_upper": true,
+          "T13_real_session": true,
+          "T13_hook_readonly": true,
+          "T13_not_a_mixer": true,
+          "T13_gap_still_8x": true,
+          "G18_evaluated": true,
+          "T9_case_evaluated": true
+        },
+        "n_joint_predicates": 14,
+        "all_joint_true": true,
+        "n_joint_false": 0,
+        "n_witnessed_layers": 6
+      },
+      "relations_audit": {
+        "files": [
+          "R70_CHECK.json",
+          "R71_CHECK.json",
+          "R72_CHECK.json",
+          "R73_CHECK.json",
+          "R74_CHECK.json",
+          "R75_CHECK.json",
+          "R76_CHECK.json"
+        ],
+        "n_keys_union": 316,
+        "n_shared_keys": 65,
+        "n_conflicting_keys": 1,
+        "conflicts": [
+          {
+            "key": "probe_row_count",
+            "values": [
+              "18",
+              "189",
+              "270"
+            ]
+          }
+        ],
+        "frozen": {
+          "strict_rsi": {
+            "n_rounds": 7,
+            "values": [
+              "\"NOT_ACHIEVED\""
+            ]
+          },
+          "g19_cleared": {
+            "n_rounds": 7,
+            "values": [
+              "false"
+            ]
+          },
+          "all_axes_dominant": {
+            "n_rounds": 5,
+            "values": [
+              "false"
+            ]
+          },
+          "l2_real_quality_blocked": {
+            "n_rounds": 5,
+            "values": [
+              "true"
+            ]
+          },
+          "complete_beyond": {
+            "n_rounds": 5,
+            "values": [
+              "false"
+            ]
+          },
+          "theorem_r_unchanged": {
+            "n_rounds": 7,
+            "values": [
+              "true"
+            ]
+          }
+        },
+        "strict_rsi_all_not_achieved": true,
+        "g19_cleared_all_false": true,
+        "all_axes_dominant_all_false": true,
+        "l2_blocked_all_true": true
+      },
+      "gates": {
+        "n_modules_loaded": 7,
+        "n_grids_run": 5,
+        "all_row_counts_positive": true,
+        "common_witness_layers": 6,
+        "total_grid_rows": 585
+      },
+      "scope": "证据链的纯 NumPy 闭包核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t14a": {
+      "preregistered_guess": "存在跨轮同名布尔键取值冲突（证据链裂缝）",
+      "falsified": false,
+      "hit": true,
+      "n_shared_keys": 65,
+      "n_conflicting_keys": 1,
+      "conflicts": [
+        {
+          "key": "probe_row_count",
+          "values": [
+            "18",
+            "189",
+            "270"
+          ]
+        }
+      ],
+      "boolean_conclusion_conflicts": [],
+      "non_metadata_conclusion_conflicts": [],
+      "classification": "probe_row_count 在 R72/R73/R74 分别表示各自探针的网格规模 18/270/189 —— 同名元数据键复用，不是布尔结论矛盾；但按 §3 冲突不隐藏门不洗掉、判 NEEDS_REVIEW",
+      "frozen": {
+        "strict_rsi": {
+          "n_rounds": 7,
+          "values": [
+            "\"NOT_ACHIEVED\""
+          ]
+        },
+        "g19_cleared": {
+          "n_rounds": 7,
+          "values": [
+            "false"
+          ]
+        },
+        "all_axes_dominant": {
+          "n_rounds": 5,
+          "values": [
+            "false"
+          ]
+        },
+        "l2_real_quality_blocked": {
+          "n_rounds": 5,
+          "values": [
+            "true"
+          ]
+        },
+        "complete_beyond": {
+          "n_rounds": 5,
+          "values": [
+            "false"
+          ]
+        },
+        "theorem_r_unchanged": {
+          "n_rounds": 7,
+          "values": [
+            "true"
+          ]
+        }
+      },
+      "strict_rsi_all_not_achieved": true,
+      "g19_cleared_all_false": true,
+      "all_axes_dominant_all_false": true,
+      "l2_blocked_all_true": true,
+      "note": "★ ★ 预注册强猜测 T14(a′) 被命中而非证伪：65 个跨轮共享键里 1 个同名元数据键取值不同。结论型冻结键零冲突（strict_rsi 7/7 NOT_ACHIEVED、g19_cleared 7/7 false），但契约先于代码把自己钉住了，如实登记为新增债 G20"
+    },
+    "t14b": {
+      "preregistered_guess": "T11 紧界与 T12 上界在同一 σ* 不可同时满足",
+      "falsified": true,
+      "n_hits": 0,
+      "star": {
+        "m": 2,
+        "b": 3,
+        "Q": 2,
+        "bits": 6,
+        "cap": 64,
+        "n_max_int": 6,
+        "N": 6
+      },
+      "n_joint_predicates": 14,
+      "all_joint_true": true,
+      "n_joint_false": 0,
+      "J": {
+        "T1_c_predicates": true,
+        "T8_capacity_constant": true,
+        "T10_within_bound": true,
+        "T11_bound_holds": true,
+        "T11_deterministic": true,
+        "T12_bound_holds": true,
+        "T12_image_gate": true,
+        "T12_c_compliant_below_upper": true,
+        "T13_real_session": true,
+        "T13_hook_readonly": true,
+        "T13_not_a_mixer": true,
+        "T13_gap_still_8x": true,
+        "G18_evaluated": true,
+        "T9_case_evaluated": true
+      },
+      "t11": {
+        "collision_rate": 0.0,
+        "analytic_lower_bound": 0.0,
+        "bound_holds": true,
+        "injection_deterministic": true,
+        "im_g_le_cap": true
+      },
+      "t12": {
+        "k_res": 8,
+        "upper": 64,
+        "bound_holds": true,
+        "readout_never_expands_image": true,
+        "write_deterministic": true,
+        "d_res": 3.0,
+        "d_upper": 6.0,
+        "c_compliant_below_upper": true
+      },
+      "note": "★ σ*=(m=2,b=3,Q=2,N=6)：collision_rate=0.0 ≥ analytic_lower_bound=0.0（紧界可达），同时 k_res=8 ≤ min(K,cap)=64 且像门不违反 —— 两层判据在同一参数点同时为真，T14(b′) 0 命中"
+    },
+    "t14c": {
+      "preregistered_guess": "某探针在联合参数系下产生门违反",
+      "falsified": true,
+      "n_hits": 0,
+      "n_grids_run": 5,
+      "total_rows": 585,
+      "total_gate_violations": 0,
+      "rows": [
+        {
+          "module": "nonlinear_readout_probe",
+          "grid_fn": "run_grid",
+          "row_count": 36,
+          "determinism_violations": 0,
+          "image_gate_violations": 0,
+          "upper_bound_violations": 0
+        },
+        {
+          "module": "readout_training_dynamics",
+          "grid_fn": "run_grid",
+          "row_count": 72,
+          "determinism_violations": 0,
+          "image_gate_violations": 0,
+          "upper_bound_violations": 0
+        },
+        {
+          "module": "dominance_scorecard",
+          "grid_fn": "run_grid",
+          "row_count": 18,
+          "determinism_violations": 0,
+          "image_gate_violations": 0,
+          "upper_bound_violations": 0
+        },
+        {
+          "module": "collision_theory",
+          "grid_fn": "run_grid",
+          "row_count": 270,
+          "determinism_violations": 0,
+          "image_gate_violations": 0,
+          "upper_bound_violations": 0
+        },
+        {
+          "module": "diagnostic_resolution",
+          "grid_fn": "run_grid",
+          "row_count": 189,
+          "determinism_violations": 0,
+          "image_gate_violations": 0,
+          "upper_bound_violations": 0
+        }
+      ],
+      "note": "★ 7 个真实探针加载、5 个网格（36/72/18/270/189 = 585 行）全量重算，确定性 / 像门 / 上界三类真违反合计 0"
+    },
+    "gates": {
+      "n_modules_loaded": 7,
+      "n_grids_run": 5,
+      "all_row_counts_positive": true,
+      "common_witness_layers": 6,
+      "total_grid_rows": 585,
+      "true_recompute_gate": true,
+      "trivial_no_recompute": false,
+      "common_witness_gate": true,
+      "trivial_no_common_witness": false,
+      "conflict_not_hidden_gate": true
+    },
+    "new_debt": {
+      "id": "G20",
+      "name": "跨轮同名元数据键复用（命名卫生债）",
+      "detail": "probe_row_count 在 R72/R73/R74 分别表示 18/270/189；建议维护侧统一加轮次前缀或改名。本轮不擅改历史报告、不销账、不假称零冲突",
+      "cleared": false
+    },
+    "conformance": {
+      "note": "T1/T8/T9/T10/T11/T12/T13 结论逐项不翻案；定理 R 不变、D_res≤m·b 闭包不变式不变、8.0× 缺口仍是同一缺口的联合见证复核，不互相销账",
+      "t13_gap_factor": 8.0,
+      "t13d_prime_n_hits": 0,
+      "t13_submits_final": 16
+    },
+    "verdict": "T14_NEEDS_REVIEW",
+    "scope": "证据链的纯 NumPy 闭包核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t14_verdict": "T14_NEEDS_REVIEW",
+    "t14a_prime_falsified": false,
+    "t14a_prime_hit": true,
+    "t14a_n_shared_keys": 65,
+    "t14a_n_keys_union": 316,
+    "t14a_n_conflicting_keys": 1,
+    "t14a_conflicts": [
+      {
+        "key": "probe_row_count",
+        "values": [
+          "18",
+          "189",
+          "270"
+        ]
+      }
+    ],
+    "t14a_boolean_conclusion_conflicts": [],
+    "t14a_non_metadata_conclusion_conflicts": [],
+    "t14a_strict_rsi_all_not_achieved": true,
+    "t14a_g19_all_false": true,
+    "t14a_axes_all_false": true,
+    "t14a_l2_blocked_all_true": true,
+    "t14a_frozen": {
+      "strict_rsi": {
+        "n_rounds": 7,
+        "values": [
+          "\"NOT_ACHIEVED\""
+        ]
+      },
+      "g19_cleared": {
+        "n_rounds": 7,
+        "values": [
+          "false"
+        ]
+      },
+      "all_axes_dominant": {
+        "n_rounds": 5,
+        "values": [
+          "false"
+        ]
+      },
+      "l2_real_quality_blocked": {
+        "n_rounds": 5,
+        "values": [
+          "true"
+        ]
+      },
+      "complete_beyond": {
+        "n_rounds": 5,
+        "values": [
+          "false"
+        ]
+      },
+      "theorem_r_unchanged": {
+        "n_rounds": 7,
+        "values": [
+          "true"
+        ]
+      }
+    },
+    "t14b_prime_falsified": true,
+    "t14b_prime_n_hits": 0,
+    "t14b_star": {
+      "m": 2,
+      "b": 3,
+      "Q": 2,
+      "bits": 6,
+      "cap": 64,
+      "n_max_int": 6,
+      "N": 6
+    },
+    "t14b_n_joint_predicates": 14,
+    "t14b_all_joint_true": true,
+    "t14b_n_joint_false": 0,
+    "t14b_J": {
+      "T1_c_predicates": true,
+      "T8_capacity_constant": true,
+      "T10_within_bound": true,
+      "T11_bound_holds": true,
+      "T11_deterministic": true,
+      "T12_bound_holds": true,
+      "T12_image_gate": true,
+      "T12_c_compliant_below_upper": true,
+      "T13_real_session": true,
+      "T13_hook_readonly": true,
+      "T13_not_a_mixer": true,
+      "T13_gap_still_8x": true,
+      "G18_evaluated": true,
+      "T9_case_evaluated": true
+    },
+    "t14b_t11_collision_rate": 0.0,
+    "t14b_t11_analytic_bound": 0.0,
+    "t14b_t12_k_res": 8,
+    "t14b_t12_upper": 64,
+    "t14c_prime_falsified": true,
+    "t14c_prime_n_hits": 0,
+    "t14c_n_grids_run": 5,
+    "t14c_total_rows": 585,
+    "t14c_total_gate_violations": 0,
+    "n_modules_loaded": 7,
+    "modules_loaded": [
+      "nonlinear_readout_probe.py",
+      "readout_training_dynamics.py",
+      "dominance_scorecard.py",
+      "collision_theory.py",
+      "diagnostic_resolution.py",
+      "bounded_self_rewrite.py",
+      "wiring_enabled_probe.py"
+    ],
+    "true_recompute_gate": true,
+    "trivial_no_recompute": false,
+    "common_witness_gate": true,
+    "trivial_no_common_witness": false,
+    "conflict_not_hidden_gate": true,
+    "g20_registered": true,
+    "g20_cleared": false,
+    "t13_gap_factor": 8.0,
+    "t13d_prime_n_hits": 0,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t1_psi_invariance_unchanged": true,
+    "t8_capacity_invariance_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "t11_collision_bound_unchanged": true,
+    "t12_diagnostic_bound_unchanged": true,
+    "t13_wiring_invariance_unchanged": true,
+    "r76_three_falsifications_unchanged": true,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "chain_sold_as_rsi": false,
+    "chain_sold_as_quality_gain": false,
+    "conflict_washed_away": false,
+    "conflict_sold_as_conclusion_contradiction": false,
+    "three_falsifications_hidden": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "ba733b38754f9f7b68c6e1fdc9ca0f254b3a0c583668e143bd9150eff1806890",
+  "scope": "证据链的纯 NumPy 闭包核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

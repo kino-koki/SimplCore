@@ -565,6 +565,14 @@ def memory_suite() -> None:
           "★ ★ 启用状态重跑 189 行，8.0× 缺口仍在、不互相销账",
           "★ 外部分数注入 3/3 TypeError、rollback 位真恢复",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V43", "validate_r77.py",
+         "R77_VALIDATION.json",
+         ["★ T14 定理链联合一致性：7 真实探针 / 7 份 relations 闭包核对",
+          "★ ★ 预注册冲突门命中，如实判 T14_NEEDS_REVIEW 并登记 G20",
+          "★ ★ σ* 上 14/14 联合判据全真，T14(b′) 证伪",
+          "★ 5 网格 585 行零门违反，T14(c′) 证伪",
+          "★ 8.0× 缺口仍在、不互相销账；L2 仍 BLOCKED",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
