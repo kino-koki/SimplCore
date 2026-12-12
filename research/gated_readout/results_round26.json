@@ -1,0 +1,400 @@
+{
+  "title": "第二十六轮 · 继续完善：云端基线重定位 + v72 交叉对齐 + 扩 r 成本 + 一页纸总账",
+  "trigger": "用户「继续完善，token 还是原来的」；先用认证 API 只读核实云端真实状态",
+  "part_a_cloud_rebaseline": {
+    "title": "云端基线重定位（认证 API 实证）",
+    "source": "GET /git/ref/heads/main（权威）、/branches（有缓存）、/git/trees/{sha}?recursive=1、/contents/CLAIM_STATUS.md?ref=main",
+    "user_page_snapshot": {
+      "commit_shown": "00bac40",
+      "date_shown": "Dec 3, 2026",
+      "branches_shown": 2,
+      "commits_shown": 105,
+      "readme_shown": "SimplCore-0.1-α 实验阶段 / 建议去用 Mamba / 0.398 前哨表",
+      "root_zip_packs_shown": true
+    },
+    "real_state": {
+      "authoritative_main_sha": "d8d688d3b0636d54c9c8959ba7fe180817bb21c9",
+      "branches_api_cached_head": "70d7c73c99ea3c51cb40f5eea379e6928cfcdb41",
+      "n_branches": 8,
+      "branch_names": [
+        "a2-qwen3-06b",
+        "chore/repo-slim",
+        "copilot/save-all-worktree-20261112",
+        "exp/sgc-purity-parity",
+        "main",
+        "merged-with-delta",
+        "research/gated-readout-round14",
+        "research/gated-readout-round18"
+      ],
+      "main_tree_entries": 2691,
+      "main_has_gated_readout": 0,
+      "pushed_at": "2026-12-12T02:41:06Z"
+    },
+    "old_calibers_append_only": [
+      {
+        "doc_round": "R14/R15",
+        "base": "0df6be6",
+        "status": "历史快照"
+      },
+      {
+        "doc_round": "R18",
+        "base": "722af41c",
+        "status": "历史快照"
+      },
+      {
+        "doc_round": "R22–R25",
+        "base": "79cc6e78",
+        "status": "历史快照"
+      },
+      {
+        "doc_round": "R23",
+        "main_tree_entries": 2570,
+        "status": "历史快照"
+      },
+      {
+        "doc_round": "R26 权威",
+        "base": "d8d688d3b0636d54c9c8959ba7fe180817bb21c9",
+        "status": "CURRENT"
+      }
+    ],
+    "verdict": "用户贴的 GitHub 页面是 00bac40 / 2 Branches / 105 Commits 的旧快照；真实 main = d8d688d3…，8 分支、2691 tree 条目、CLAIM_STATUS 已是 v72 版。前 25 轮文档里所有云端 base 全部登记为历史快照，当前以权威 sha 为准。",
+    "feature_checks": {
+      "A1 权威 main 与 /branches 缓存值不同（证实缓存滞后）": true,
+      "A2 真实分支数 8，用户页面 2 ⇒ 页面是旧快照": true,
+      "A3 main tree 2691 条目且不含 gated_readout（分支隔离成立）": true,
+      "A4 round14 / round18 分支确实在远端（前几轮推送为真）": true,
+      "A5 用户页面 00bac40 / 0.1-α README 与当前 CLAIM_STATUS(v72) 不同源": true,
+      "A6 旧口径按 append-only 登记为历史快照，不静默改写": true
+    },
+    "all_pass": true
+  },
+  "part_b_v72_crosswalk": {
+    "title": "与云端 v72（d8d688d3 前序）逐条交叉对齐",
+    "evidence": [
+      "research/axis_sweep/v72_fast/REPORT.md",
+      "research/axis_sweep/v72_fast/results/final_verdict.json",
+      "CLAIM_STATUS.md (v72 版)"
+    ],
+    "v72_key_numbers": {
+      "state_bytes": 16384,
+      "param_count": 12160,
+      "our_bpc_pure": 3.678001587221866,
+      "known_bpc_pure": 3.219144183448259,
+      "gap_to_known": 0.45885740377360706,
+      "our_em": 0.9277777777777777,
+      "frontier_unbroken": true
+    },
+    "table": [
+      {
+        "claim": "「最便宜」",
+        "cloud_v72": "❌ 证伪：16,384 B vs 4,096 B（贵 4×）",
+        "ours": "R12 曾报 0.617× RWKV-4（状态元素比 (2D+960)/(4D)，toy D=2048）",
+        "relation": "口径不同，但我方必须降级",
+        "action": "R12 的『赢 RWKV-4』收窄为「toy 元素比，非同场状态字节；云端同场实证最便宜证伪」⇒ 对外统一不主张最便宜"
+      },
+      {
+        "claim": "「质量达到已知最优」",
+        "cloud_v72": "❌ 114.25%（v72 AG10 vs RWKV 3.2191 bpc）",
+        "ours": "R19–R25 一律只写「toy 等参配对下打平/赢」，从不写优于 Transformer",
+        "relation": "一致",
+        "action": "保持；本分支无质量申报"
+      },
+      {
+        "claim": "「检索族赢」",
+        "cloud_v72": "✅ 0.9278 vs 0.0181（约 51×）",
+        "ours": "R8 旁路 EM 0.335(uniform)/0.940(recency)；R25 toy EM 0.98",
+        "relation": "同向，设定不同",
+        "action": "不互相折算；两边都标 toy"
+      },
+      {
+        "claim": "「前沿未破 / 全杠杆收敛」",
+        "cloud_v72": "frontier_unbroken=True, all_axes_reached=False；写入/状态组织/qctx/读出端全试过",
+        "ours": "R24/R25 五层闸门链；乘性门 2× 上限、习得剪刀差、LTI 延迟峰证伪",
+        "relation": "结构同构，层次互补",
+        "action": "云端是「同预算内穷尽配置」；我们是「为什么门学不出来」的机制层，不互相销账"
+      },
+      {
+        "claim": "「要全部达到只有两条路」",
+        "cloud_v72": "① 吸收 32×32 全矩阵 fast-weight + Wo（破纯度）；② 扩预算 / 340M 多层（不再便宜）",
+        "ours": "① log-space 加性门（破 purity）；② 定容 hash 旁路（破单状态）",
+        "relation": "★ 我方增量：第 ② 条云端未列",
+        "action": "hash 旁路**不破 attention-free 纯度**、状态与 L/V 无关、R8 总账 ≈1.007× 主干 ⇒ 是云端「两条路」之外的第三条，代价明确为放弃单一 O(1) 状态。这是本分支相对 v72 的真实增量。"
+      },
+      {
+        "claim": "「可申报定位」",
+        "cloud_v72": "「同等便宜预算下的 O(1) 内容寻址检索协处理器」",
+        "ours": "「O(1) 主干 + 定容选择性寻址器；不主张优于/最便宜」",
+        "relation": "一致",
+        "action": "本分支 README 对外一句改成与 v72 同族措辞，避免两套叙事"
+      },
+      {
+        "claim": "「下一关唯一有意义」",
+        "cloud_v72": "340M from-scratch 多 seed A/B + 多层完整 Transformer 对照",
+        "ours": "GATE-2 1M 实测 / ≥1B token 真实语料 / fused kernel 同场吞吐",
+        "relation": "同向",
+        "action": "合并成一份最小实机验收清单（Part D）"
+      }
+    ],
+    "feature_checks": {
+      "B1 v72 报告原文含『最便宜证伪/前沿未破/全杠杆收敛』": true,
+      "B2 final_verdict 的 frontier_unbroken / all_axes_reached 与报告一致": true,
+      "B3 云端 CLAIM_STATUS(v72) 含 6-seed 与 340M 下一关": true,
+      "B4 七条宣称逐条给出 cloud / ours / relation / action 四列": true,
+      "B5 ★ 明确登记 hash 旁路是云端两条路之外的第三条（我方增量）": true,
+      "B6 ★ 明确登记 R12「0.617× RWKV-4」需降级，不静默保留": true,
+      "B7 两边都不写「优于 Transformer」": true
+    },
+    "all_pass": true
+  },
+  "part_c_expand_r_cost": {
+    "title": "R25 留的第一条做完：扩 r 扫描 × 状态账",
+    "setup": "sign 指纹（R19 实际），手写 Adam 200 步，B=48，L∈{64,256,1024}；状态账按单一 (r+1)·D 关联主干 vs RWKV-4 的 4·D，D=2048",
+    "rows": [
+      {
+        "r": 8,
+        "state_elems": 18432,
+        "vs_rwkv4_4D": 2.25,
+        "sep": {
+          "64": 0.575,
+          "256": 0.31666666666666665,
+          "1024": 0.30833333333333335
+        },
+        "dg": [
+          {
+            "L": 64,
+            "learned": 1.9077016279319878,
+            "required": 5.78519052029509,
+            "gap": 3.877488892363102,
+            "em": 0.625
+          },
+          {
+            "L": 256,
+            "learned": 0.32619084122670744,
+            "required": 7.148199964028434,
+            "gap": 6.8220091228017266,
+            "em": 0.2708333333333333
+          },
+          {
+            "L": 1024,
+            "learned": -0.21242225251540117,
+            "required": 8.528644486870865,
+            "gap": 8.741066739386266,
+            "em": 0.0625
+          }
+        ],
+        "n_gap_positive": 3,
+        "gap_at_L1024": 8.741066739386266,
+        "em_at_L1024": 0.0625
+      },
+      {
+        "r": 16,
+        "state_elems": 34816,
+        "vs_rwkv4_4D": 4.25,
+        "sep": {
+          "64": 0.9083333333333333,
+          "256": 0.8916666666666667,
+          "1024": 0.7166666666666667
+        },
+        "dg": [
+          {
+            "L": 64,
+            "learned": 5.7938731656827756,
+            "required": 5.78519052029509,
+            "gap": -0.008682645387685817,
+            "em": 1.0
+          },
+          {
+            "L": 256,
+            "learned": 5.5244305735284485,
+            "required": 7.148199964028434,
+            "gap": 1.6237693904999855,
+            "em": 0.9791666666666666
+          },
+          {
+            "L": 1024,
+            "learned": 4.125724887724345,
+            "required": 8.528644486870865,
+            "gap": 4.402919599146521,
+            "em": 0.9375
+          }
+        ],
+        "n_gap_positive": 2,
+        "gap_at_L1024": 4.402919599146521,
+        "em_at_L1024": 0.9375
+      },
+      {
+        "r": 28,
+        "state_elems": 59392,
+        "vs_rwkv4_4D": 7.25,
+        "sep": {
+          "64": 1.0,
+          "256": 1.0,
+          "1024": 0.9666666666666667
+        },
+        "dg": [
+          {
+            "L": 64,
+            "learned": 7.1500694661914,
+            "required": 5.78519052029509,
+            "gap": -1.3648789458963106,
+            "em": 1.0
+          },
+          {
+            "L": 256,
+            "learned": 7.018104056626477,
+            "required": 7.148199964028434,
+            "gap": 0.13009590740195698,
+            "em": 1.0
+          },
+          {
+            "L": 1024,
+            "learned": 7.050024093143668,
+            "required": 8.528644486870865,
+            "gap": 1.478620393727197,
+            "em": 1.0
+          }
+        ],
+        "n_gap_positive": 2,
+        "gap_at_L1024": 1.478620393727197,
+        "em_at_L1024": 1.0
+      },
+      {
+        "r": 44,
+        "state_elems": 92160,
+        "vs_rwkv4_4D": 11.25,
+        "sep": {
+          "64": 1.0,
+          "256": 1.0,
+          "1024": 1.0
+        },
+        "dg": [
+          {
+            "L": 64,
+            "learned": 8.249028961959178,
+            "required": 5.78519052029509,
+            "gap": -2.4638384416640884,
+            "em": 1.0
+          },
+          {
+            "L": 256,
+            "learned": 8.359153822904169,
+            "required": 7.148199964028434,
+            "gap": -1.210953858875735,
+            "em": 1.0
+          },
+          {
+            "L": 1024,
+            "learned": 8.02532526950007,
+            "required": 8.528644486870865,
+            "gap": 0.5033192173707945,
+            "em": 1.0
+          }
+        ],
+        "n_gap_positive": 1,
+        "gap_at_L1024": 0.5033192173707945,
+        "em_at_L1024": 1.0
+      },
+      {
+        "r": 64,
+        "state_elems": 133120,
+        "vs_rwkv4_4D": 16.25,
+        "sep": {
+          "64": 1.0,
+          "256": 1.0,
+          "1024": 1.0
+        },
+        "dg": [
+          {
+            "L": 64,
+            "learned": 9.32562095437344,
+            "required": 5.78519052029509,
+            "gap": -3.54043043407835,
+            "em": 1.0
+          },
+          {
+            "L": 256,
+            "learned": 9.315768943419867,
+            "required": 7.148199964028434,
+            "gap": -2.167568979391433,
+            "em": 1.0
+          },
+          {
+            "L": 1024,
+            "learned": 8.999941480747053,
+            "required": 8.528644486870865,
+            "gap": -0.4712969938761873,
+            "em": 1.0
+          }
+        ],
+        "n_gap_positive": 0,
+        "gap_at_L1024": -0.4712969938761873,
+        "em_at_L1024": 1.0
+      }
+    ],
+    "verdict": "扩 r 确实提升可分率并把剪刀差的 L* 往右推：r=64 在 toy L≤1024 已把 gap 抹平（−0.47，EM 1.00），**但状态 (r+1)D 线性涨**：r=16 已 4.25× RWKV-4、r=28 是 7.25×、r=44 是 11.25×、r=64 是 16.25×。而且 toy 最好臂习得 Δg 仅 ~9 nat、随 L 下降，1M 归一口径仍需 15.41 nat ⇒ **L\\* 只是推迟，不是消灭**。⇒ R25 自己给出的『1M 需 r≈28/44』恰好把 R12 唯一赢过的『比 RWKV-4 便宜』撞破。这与云端 v72『扩预算 ⇒ 不再完全便宜』独立同向：**便宜、内容寻址、大规模三者不可兼得**。",
+    "feature_checks": {
+      "C1 扩 r 确实提升可分率（r=64 在 L=1024 ≥ r=16）": true,
+      "C2 扩 r 提升习得 Δg（r=64 在 L=1024 的 gap ≤ r=16）": true,
+      "C3 ★ 但状态账 (r+1)D 随 r 线性涨：r=28 已 7.25× RWKV-4": true,
+      "C4 ★ R25 说 1M 需 r≈28（含余量 44）⇒ 指纹扩容直接撞破R12「0.617× RWKV-4」这一项": true,
+      "C5 与云端 v72『扩预算 ⇒ 不再完全便宜』独立同向": true,
+      "C6 ★ 真结果：r=64 在 toy L≤1024 已把 gap 抹平（−0.47），但状态涨到 16.25× RWKV-4": true,
+      "C7 ★ 但 1M 归一口径需 15.41 nat，toy 最好臂仅 ~9 nat 且随 L 下降⇒ 剪刀差在 1M 仍存在，扩 r 只是把 L* 推迟不是消灭": true,
+      "C8 所有 r 下 1M 仍是解析外推，未跑 1M 前向": true
+    },
+    "all_pass": true
+  },
+  "part_d_final_ledger": {
+    "path": "FINAL_LEDGER.md",
+    "bytes": 4840,
+    "feature_checks": {
+      "D1 一页纸含可引用 / 不可引用 / 五层链 / 验收清单 / 一句话 五段": true,
+      "D2 明确写「不主张优于 Transformer / 不主张最便宜」": true,
+      "D3 明确写云端权威 main sha": true,
+      "D4 五条 X-* 实机状态全部 BLOCKED": true,
+      "D5 明确标 hash 旁路为云端未列的第三条路": true,
+      "D6 文件已落盘且非空": true
+    },
+    "all_pass": true
+  },
+  "feature_checks": {
+    "[A] A1 权威 main 与 /branches 缓存值不同（证实缓存滞后）": true,
+    "[A] A2 真实分支数 8，用户页面 2 ⇒ 页面是旧快照": true,
+    "[A] A3 main tree 2691 条目且不含 gated_readout（分支隔离成立）": true,
+    "[A] A4 round14 / round18 分支确实在远端（前几轮推送为真）": true,
+    "[A] A5 用户页面 00bac40 / 0.1-α README 与当前 CLAIM_STATUS(v72) 不同源": true,
+    "[A] A6 旧口径按 append-only 登记为历史快照，不静默改写": true,
+    "[B] B1 v72 报告原文含『最便宜证伪/前沿未破/全杠杆收敛』": true,
+    "[B] B2 final_verdict 的 frontier_unbroken / all_axes_reached 与报告一致": true,
+    "[B] B3 云端 CLAIM_STATUS(v72) 含 6-seed 与 340M 下一关": true,
+    "[B] B4 七条宣称逐条给出 cloud / ours / relation / action 四列": true,
+    "[B] B5 ★ 明确登记 hash 旁路是云端两条路之外的第三条（我方增量）": true,
+    "[B] B6 ★ 明确登记 R12「0.617× RWKV-4」需降级，不静默保留": true,
+    "[B] B7 两边都不写「优于 Transformer」": true,
+    "[C] C1 扩 r 确实提升可分率（r=64 在 L=1024 ≥ r=16）": true,
+    "[C] C2 扩 r 提升习得 Δg（r=64 在 L=1024 的 gap ≤ r=16）": true,
+    "[C] C3 ★ 但状态账 (r+1)D 随 r 线性涨：r=28 已 7.25× RWKV-4": true,
+    "[C] C4 ★ R25 说 1M 需 r≈28（含余量 44）⇒ 指纹扩容直接撞破R12「0.617× RWKV-4」这一项": true,
+    "[C] C5 与云端 v72『扩预算 ⇒ 不再完全便宜』独立同向": true,
+    "[C] C6 ★ 真结果：r=64 在 toy L≤1024 已把 gap 抹平（−0.47），但状态涨到 16.25× RWKV-4": true,
+    "[C] C7 ★ 但 1M 归一口径需 15.41 nat，toy 最好臂仅 ~9 nat 且随 L 下降⇒ 剪刀差在 1M 仍存在，扩 r 只是把 L* 推迟不是消灭": true,
+    "[C] C8 所有 r 下 1M 仍是解析外推，未跑 1M 前向": true,
+    "[D] D1 一页纸含可引用 / 不可引用 / 五层链 / 验收清单 / 一句话 五段": true,
+    "[D] D2 明确写「不主张优于 Transformer / 不主张最便宜」": true,
+    "[D] D3 明确写云端权威 main sha": true,
+    "[D] D4 五条 X-* 实机状态全部 BLOCKED": true,
+    "[D] D5 明确标 hash 旁路为云端未列的第三条路": true,
+    "[D] D6 文件已落盘且非空": true
+  },
+  "all_pass": true,
+  "net_verdict": "本轮修正的是**外部基线**，不是新增实验结论：(1) 用户贴的 00bac40/2 Branches 页面是旧快照，权威 main 已是 d8d688d3…，8 分支、2691 tree 条目、CLAIM_STATUS 为 v72 版；前 25 轮文档里所有云端 base 登记为历史快照（append-only）。(2) v72 与我们 26 轮结论结构同构（前沿未破 / 全杠杆收敛 / 要全部达到只有两条路），但**两处必须对齐**：R12「0.617× RWKV-4」需降级（云端同场实证最便宜证伪，贵 4×）；我们的定容 hash 旁路是云端「两条路」之外的第三条，且不破纯度 ⇒ 这是本分支相对 v72 的真实增量。(3) R25 留的扩 r 扫描做完：**r=64 在 toy L≤1024 已把 gap 抹平（−0.47、EM 1.00），但状态涨到 16.25× RWKV-4，且 toy 最好臂习得 Δg 仅 ~9 nat、随 L 下降，1M 归一口径仍需 15.41 nat ⇒ L\\* 只是推迟不是消灭**。r=28/44（R25 给的 1M 需求）对应 7.25×/11.25× ⇒ 「便宜、内容寻址、大规模三者不可兼得」由两条独立路线共同撞到。",
+  "caveats": [
+    "认证 API 只用于**只读核实**；本脚本不含凭证、不推送、不写 .git/config",
+    "/branches 有缓存，权威 main 以 /git/ref/heads/main 为准",
+    "云端 v72 与本分支是**不同实验设定**，数字不互相折算，只做宣称状态对齐",
+    "扩 r 扫描仍是 L≤1024 toy + 解析状态账；1M 为外推",
+    "FINAL_LEDGER 是口径文件，不是质量证据",
+    "硬闸门六项一项未过，不写「优于 Transformer」",
+    "推送由独立步骤执行（凭证仅在进程内存，Git Data API）"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "第二十二轮合并前语义冲突核对 · 证据摘录（逐字摘自云端 main 原文，2026-12-12）",
+  "note": "仅存关键原文片段与路径事实，供 merge_audit.py 做可复现断言；不替代原始文件。",
+  "sources": {
+    "r62_contract": "docs/R62_G9_GATE_AND_ROUTER_CONTRACT.md",
+    "r62_validation": "docs/R62_G9_VALIDATION.json",
+    "r62_probe": "scripts/r62_g9_gate_probe.py",
+    "campaign": "simplcore/core/deploy/campaign.py",
+    "user_page": "用户贴的 GitHub 仓库页面（HEAD 00bac40 · Dec 3, 2026）"
+  },
+  "r62_contract_excerpts": {
+    "title": "# R62 契约：G9 工程债副本对照 —— 影子发布门 / router 训练 / 累计结构性损害",
+    "zero_sentence": "影子门以裸主干为基线时 0/8 全拒、以当前模型为基线时 8/8 全接；发布后的默认 MoE 始终比裸主干差 12–31 CE 且随专家数扩大；oracle 上界 ≡ 门用 cand_ce，证明问题完全在路由选择；训练 router.proj 能把默认 MoE 拉低 23–33 CE 但仍达不到 oracle，且差距随专家数从 +9 扩到 +21",
+    "gate_table": "| `G_orig` | `cand_ce ≤ base_ce + 0.02` | R61 原门（强制路由口径） | / | `G_shadow_base` | `post_publish_ce ≤ base_ce + 0.02` | 真实推理口径 + 裸主干基线 | / | `G_shadow_current` | `post_publish_ce ≤ current_ce + 0.02` | 真实推理口径 + 当前模型基线 |",
+    "arm_b": "arm B（G9 方案 B 副本模拟）：同样发布候选，但每轮在 T_t 上用可导软路由（softmax(proj(h)/T) 全专家加权）只训练 router.proj 12 步；专家与主干冻结",
+    "scatter": "软路由前向在探针里复现 UnityModel.forward 的散射（h2 = h + Σ_e w_e·expert_e(h)，expert_e 含残差），不改既有源码",
+    "base": "基座 = R59 迁移产物（合成 GPT-2 风格 state_dict），主干逐位冻结；seed=0, V=1024, D=128, L=2, H=512, lr=1e-2",
+    "strict_status": "严格 RSI 仍 NOT_ACHIEVED；定理 R 不变；契约 C 未释放。",
+    "level_words_absent": ["读出", "递推", "mixer", "SGC", "sgc"],
+    "attention_mentions": 1
+  },
+  "r62_validation_summary": {
+    "n_rounds": 8,
+    "gate_orig_accept": 8,
+    "gate_shadow_base_accept": 0,
+    "gate_shadow_current_accept": 8,
+    "gap_to_base_min": 12.2764,
+    "gap_to_base_max": 33.1385,
+    "gap_to_base_expands": true,
+    "armB_gap_first": 8.6106,
+    "armB_gap_last": 20.7594,
+    "recursive_acceleration": "NO_RECURSIVE_ACCELERATION_MEASURED",
+    "acceleration_verdict": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI",
+    "g9_fully_fixed": false,
+    "contract_released": false,
+    "real_task_gain": false,
+    "real_experience_used": false,
+    "g8_cleared": false,
+    "p4_status": "MEASURED_NO_ACCELERATION"
+  },
+  "r62_boundaries": {
+    "zero_attention_module": true,
+    "zero_repo_source_writeback": true,
+    "note": "方案 B 只在探针进程内的临时副本对象上训练 router.proj；router.py / evolution.py / model.py 一行不改（治理⑪）"
+  },
+  "r62_probe_hf_keys": {
+    "keys": ["blocks.0.attn.q_proj.weight", "blocks.0.attn.k_proj.weight", "blocks.0.rope.freqs"],
+    "context": "_make_state() 造的是「合成 GPT-2 风格 state_dict」，供 hf_bridge.init_simplcore_from_hf 迁移用；这些是上游权重键名，不是 SimplCore 含 attention 模块。探针内另有 purity.assert_attention_free / assert_architecture_pure 校验。",
+    "zero_attention_module": true
+  },
+  "campaign_excerpts": {
+    "docstring_head": "2B×24h 战役计划 —— 把\"单张 目标加速设备-24GB 在 24h 以内训练完整 2B 参数\"的硬指标变成可执行、可审计、带硬停闸门的阶段计划。",
+    "historical_note": "历史口径（2026-12-06 仓库收敛后保留）：本模块是解析账本与守门示例，不是当前训练目标，也不代表已取得任何实机训练结果。当前证据口径以 docs/ARCH_VERDICT.md 与 README.md 为准；24h / 目标加速设备 / 2B 的硬指标仅用于演示显存与 token 预算的计算方法。",
+    "token_budget": "本模块是计划与守门，不是训练结果。24h × 目标加速设备 在诚实 MFU 下只喂得动 ~0.3B tokens（tokens/param ≈ 0.15）——这是欠训档：训的是\"完整 2B 参数\"（全参参与更新、loss 稳定下降），不是 Chinchilla-optimal 2B（40B tokens 需 ~55 个 24h）。所有质量数字以实机实测为准（仓库不含实机跑数，文档只记录口径）。",
+    "showcase_s7": "S7-honest-token-budget：24h 单卡 目标加速设备 只喂得动 ~0.3B tokens（tokens/param ≈ 0.15）——欠训档主动呈现，不宣称 SOTA",
+    "vram_gate": "2B 全参在 24GB 上只有 Adafactor + 分块流式可行（AdamW 16 B/参数 = 32 GiB 直接爆），这是硬闸门不是建议"
+  },
+  "user_page_vs_current_main": {
+    "page_head": "00bac40 · Dec 3, 2026",
+    "actual_main": "79cc6e78",
+    "page_branches_label": "2 Branches",
+    "actual_refs_seen": ["refs/heads/main", "refs/heads/research/gated-readout-round14", "refs/heads/research/gated-readout-round18"],
+    "page_readme_paths": [
+      "docs/RTX4090D_TRAINING.md",
+      "docs/RTX4090D_1B_VS_MAMBA2.md",
+      "scripts/train_tuan_2b_4090d.sh",
+      "scripts/train_tuan_1b_4090d.sh"
+    ],
+    "page_readme_paths_present_in_current_tree": false,
+    "still_present": ["configs/tuan-1b-datamix.json", "configs/tuan-2b.json", "simplcore/core/deploy/campaign.py"],
+    "page_readme_claim": "1B×24h，对照 Mamba2 口径 docs/RTX4090D_1B_VS_MAMBA2.md",
+    "current_campaign_claim": "2B×24h（历史口径 / 解析账本示例，非当前训练目标）",
+    "disposition": "用户贴的页面是旧快照；README 里 1B×24h 作战描述与 4090D 文档路径在当前 main 已失效或收敛，不可当现行证据引用。这恰好再次踩中墙二『质量证据不可引用』。"
+  },
+  "round21_cloud_reconciliation": {
+    "compare": "722af41c...79cc6e78",
+    "status": "ahead 1 commit",
+    "files_changed": 84,
+    "path_overlap_with_gated_readout": []
+  }
+}

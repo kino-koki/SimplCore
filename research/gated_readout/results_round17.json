@@ -1,0 +1,661 @@
+{
+  "goal": "把第十五轮的四组件打包拆开逐件归因，补齐参数与算力账",
+  "unified_form": "h = ks·norm(c)⊙[0.5+α⊙(σ(Wg q)−0.5)]; logits = h·Wout + b；四个开关退化到第十三轮/第十五轮",
+  "comps": {
+    "A0_r13": {
+      "rms": false,
+      "alpha": false,
+      "bias": false,
+      "learn_kernel": false
+    },
+    "A1_only_b": {
+      "rms": false,
+      "alpha": false,
+      "bias": true,
+      "learn_kernel": false
+    },
+    "A2_only_rms_alpha": {
+      "rms": true,
+      "alpha": true,
+      "bias": false,
+      "learn_kernel": false
+    },
+    "A3_only_kernel": {
+      "rms": false,
+      "alpha": false,
+      "bias": false,
+      "learn_kernel": true
+    },
+    "A4_r15_all": {
+      "rms": true,
+      "alpha": true,
+      "bias": true,
+      "learn_kernel": true
+    }
+  },
+  "fairness": "所有臂参数集合严格相等（含被冻结项），同初值同批次同 held-out；attention 基线按 bias 开关分别独立训练并跨臂复用；可学习核从第十三轮原核出发，不注入诊断初值",
+  "config": {
+    "seeds": [
+      11,
+      23,
+      37,
+      59
+    ],
+    "steps": 900,
+    "seeds8": [
+      11,
+      23,
+      37,
+      59,
+      83,
+      101,
+      137,
+      199
+    ],
+    "proxy": {
+      "L": 256,
+      "V": 128,
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "steps": 400
+    },
+    "L": 32,
+    "lr": 0.003
+  },
+  "contracts": {
+    "C0_全关组件逐位等价第十三轮": {
+      "max_abs_diff": 0.0,
+      "pass": true
+    },
+    "C1_beta0_核逐位等价": {
+      "max_abs_diff": 0.0,
+      "pass": true
+    },
+    "C2_五臂梯度有限差分": {
+      "max_rel_error": 6.608531629085977e-08,
+      "pass": true
+    },
+    "C3_状态账不变": {
+      "state_D2048": 5056,
+      "rwkv4_D2048": 8192,
+      "ratio": 0.6171875,
+      "pass": true
+    }
+  },
+  "ablation": {
+    "real": {
+      "A0_r13": {
+        "delta": {
+          "mean": -0.2248359779165512,
+          "ci95": [
+            -0.25241092979008806,
+            -0.19726102604301432
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.21289091166047935,
+          -0.1816311404255493,
+          -0.2590646587180383,
+          -0.24575720086213781
+        ]
+      },
+      "A1_only_b": {
+        "delta": {
+          "mean": -0.22218722959420867,
+          "ci95": [
+            -0.24976786569199017,
+            -0.19423199380182532
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.21111614435336934,
+          -0.178097042639485,
+          -0.25689888409513406,
+          -0.24263684728884627
+        ]
+      },
+      "A2_only_rms_alpha": {
+        "delta": {
+          "mean": -0.22932701848132364,
+          "ci95": [
+            -0.26269222426978434,
+            -0.19782313324458167
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5250731736040035,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.2079839638894989,
+          -0.18766230259966443,
+          -0.2809283110632128,
+          -0.2407334963729184
+        ]
+      },
+      "A3_only_kernel": {
+        "delta": {
+          "mean": -0.42518057732886616,
+          "ci95": [
+            -0.444752193060181,
+            -0.4021953697693461
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.38537894883328144,
+        "per_seed": [
+          -0.42551852808998625,
+          -0.3923705562844093,
+          -0.4316698102241565,
+          -0.45116341471691257
+        ]
+      },
+      "A4_r15_all": {
+        "delta": {
+          "mean": -0.4677095650902099,
+          "ci95": [
+            -0.490619965040226,
+            -0.44185116941745195
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5356976340186983,
+        "beta_mean": 0.3304071269939999,
+        "per_seed": [
+          -0.4653435848571674,
+          -0.4304777136336906,
+          -0.47597153676873605,
+          -0.4990454251012455
+        ]
+      }
+    },
+    "markov": {
+      "A0_r13": {
+        "delta": {
+          "mean": -0.11290355282363074,
+          "ci95": [
+            -0.12423688055728271,
+            -0.10157022508997876
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.12007098618530843,
+          -0.128402774929257,
+          -0.09979640534967238,
+          -0.10334404483028514
+        ]
+      },
+      "A1_only_b": {
+        "delta": {
+          "mean": -0.11534481207880402,
+          "ci95": [
+            -0.12470409082703263,
+            -0.10598553333057542
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.12119363334829275,
+          -0.1282145483057725,
+          -0.10469195027831024,
+          -0.1072791163828406
+        ]
+      },
+      "A2_only_rms_alpha": {
+        "delta": {
+          "mean": -0.11345839429533383,
+          "ci95": [
+            -0.12421308819337126,
+            -0.1027037003972964
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.6308640631093874,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.12138534228786463,
+          -0.1270408340988779,
+          -0.10638812153194549,
+          -0.09901927926264731
+        ]
+      },
+      "A3_only_kernel": {
+        "delta": {
+          "mean": -0.1151214137724504,
+          "ci95": [
+            -0.12510883669012035,
+            -0.10405536183036541
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.2794911068097854,
+        "per_seed": [
+          -0.120041873553217,
+          -0.1301757998270237,
+          -0.10729124890361053,
+          -0.10297673280595038
+        ]
+      },
+      "A4_r15_all": {
+        "delta": {
+          "mean": -0.1188406843185631,
+          "ci95": [
+            -0.12749833818064685,
+            -0.10903733224659456
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢"
+        },
+        "alpha_mean": 1.5056680173012857,
+        "beta_mean": 0.28149998832264417,
+        "per_seed": [
+          -0.1163469822346967,
+          -0.1309045834097014,
+          -0.12409209295159229,
+          -0.10401907867826199
+        ]
+      }
+    },
+    "markov_shuffled": {
+      "A0_r13": {
+        "delta": {
+          "mean": 0.00043433059472541835,
+          "ci95": [
+            -0.002008132263013107,
+            0.0019812252982878142
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          0.002048212558230844,
+          -0.0033155890301324042,
+          0.0010904608124584492,
+          0.0019142380383447843
+        ]
+      },
+      "A1_only_b": {
+        "delta": {
+          "mean": 0.0003724223644320235,
+          "ci95": [
+            -0.002071973666382787,
+            0.0018650964608719622
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0,
+        "per_seed": [
+          0.0019565660597371526,
+          -0.0033538405091793067,
+          0.001113337045163476,
+          0.0017736268620067719
+        ]
+      },
+      "A2_only_rms_alpha": {
+        "delta": {
+          "mean": 0.00030733739982258257,
+          "ci95": [
+            -0.001465075770056945,
+            0.00207975056970211
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.0052833263075516,
+        "beta_mean": 0.0,
+        "per_seed": [
+          -0.001166460043501516,
+          -0.001763691496612374,
+          0.0019430951215020364,
+          0.002216406017902184
+        ]
+      },
+      "A3_only_kernel": {
+        "delta": {
+          "mean": 0.0012933467962734646,
+          "ci95": [
+            0.0005907308650191512,
+            0.0020903569047489023
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输"
+        },
+        "alpha_mean": 1.0,
+        "beta_mean": 0.0763466566406496,
+        "per_seed": [
+          0.0024774387053274616,
+          0.0009291115030132246,
+          0.00029804324166171625,
+          0.001468793735091456
+        ]
+      },
+      "A4_r15_all": {
+        "delta": {
+          "mean": 0.0005004747855115177,
+          "ci95": [
+            -0.001494679736764648,
+            0.002340284843096785
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平"
+        },
+        "alpha_mean": 1.007246015738937,
+        "beta_mean": 0.08839333145303277,
+        "per_seed": [
+          -0.002215446147070921,
+          0.0006440190062506623,
+          0.0006676194941541702,
+          0.002905706788712159
+        ]
+      }
+    }
+  },
+  "shuffled_8seed": {
+    "A0_r13": {
+      "delta": {
+        "mean": 0.0021223384528895606,
+        "ci95": [
+          0.0003541797691049051,
+          0.0035545825824341275
+        ],
+        "tie": false,
+        "significantly_better": false,
+        "significantly_worse": true,
+        "verdict": "显著输"
+      },
+      "alpha_mean": 1.0,
+      "beta_mean": 0.0,
+      "per_seed": [
+        0.002048212558230844,
+        -0.0033155890301324042,
+        0.0010904608124584492,
+        0.0019142380383447843,
+        0.003966711631084419,
+        0.0026675795633464006,
+        0.0032336554650616023,
+        0.00537343858472239
+      ]
+    },
+    "A1_only_b": {
+      "delta": {
+        "mean": 0.0019933563610928795,
+        "ci95": [
+          0.0002223943261931691,
+          0.0033982854849322016
+        ],
+        "tie": false,
+        "significantly_better": false,
+        "significantly_worse": true,
+        "verdict": "显著输"
+      },
+      "alpha_mean": 1.0,
+      "beta_mean": 0.0,
+      "per_seed": [
+        0.0019565660597371526,
+        -0.0033538405091793067,
+        0.001113337045163476,
+        0.0017736268620067719,
+        0.004066533276983364,
+        0.002307933342964752,
+        0.002994273744620468,
+        0.005088421066446358
+      ]
+    },
+    "A4_r15_all": {
+      "delta": {
+        "mean": 0.0008844151266020339,
+        "ci95": [
+          -0.000991536587787109,
+          0.002769080141304376
+        ],
+        "tie": true,
+        "significantly_better": false,
+        "significantly_worse": false,
+        "verdict": "打平"
+      },
+      "alpha_mean": 0.999951211181322,
+      "beta_mean": 0.0746242069294002,
+      "per_seed": [
+        -0.002215446147070921,
+        0.0006440190062506623,
+        0.0006676194941541702,
+        0.002905706788712159,
+        0.00503433952823551,
+        -0.0035009275476522994,
+        -0.00032533227876330173,
+        0.003865342168950292
+      ]
+    }
+  },
+  "proxy_longer": {
+    "A0_r13": {
+      "delta": {
+        "mean": -0.13944322370129333,
+        "ci95": [
+          -0.1837040361193143,
+          -0.10354988727098641
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.0,
+      "beta_mean": 0.0,
+      "per_seed": [
+        -0.1837040361193143,
+        -0.10354988727098641,
+        -0.13107574771357933
+      ]
+    },
+    "A4_r15_all": {
+      "delta": {
+        "mean": -0.1719273728049595,
+        "ci95": [
+          -0.23221280193525495,
+          -0.1275132531553526
+        ],
+        "tie": false,
+        "significantly_better": true,
+        "significantly_worse": false,
+        "verdict": "显著赢"
+      },
+      "alpha_mean": 1.477799290705321,
+      "beta_mean": 0.2405138398558038,
+      "per_seed": [
+        -0.23221280193525495,
+        -0.1560560633242709,
+        -0.1275132531553526
+      ]
+    }
+  },
+  "ledger": {
+    "V61_D32": {
+      "base_params": 8000,
+      "extra_params": 98,
+      "extra_pct": 1.225,
+      "extra_flops_per_token": 157,
+      "extra_flops_grows_with_L": false,
+      "attn_score_flops_per_query": {
+        "512": 32768,
+        "2048": 131072,
+        "8192": 524288
+      },
+      "state_elements": 1024
+    },
+    "V32000_D2048": {
+      "base_params": 147849216,
+      "extra_params": 34053,
+      "extra_pct": 0.023032249288356052,
+      "extra_flops_per_token": 38144,
+      "extra_flops_grows_with_L": false,
+      "attn_score_flops_per_query": {
+        "512": 2097152,
+        "2048": 8388608,
+        "8192": 33554432
+      },
+      "state_elements": 5056
+    },
+    "V32000_D4096": {
+      "base_params": 329252864,
+      "extra_params": 36101,
+      "extra_pct": 0.010964521177255424,
+      "extra_flops_per_token": 44288,
+      "extra_flops_grows_with_L": false,
+      "attn_score_flops_per_query": {
+        "512": 4194304,
+        "2048": 16777216,
+        "8192": 67108864
+      },
+      "state_elements": 9152
+    }
+  },
+  "feature_checks": {
+    "① C0 全关组件逐位等价第十三轮": true,
+    "② C1 β=0 核逐位等价": true,
+    "③ 五臂梯度严格": true,
+    "④ 状态账不变仍赢 RWKV-4": true,
+    "⑤ 8seed 下 r13 仍显著输（复现第十四轮）": true,
+    "⑥ 8seed 下全开不输（复现第十五轮）": true,
+    "⑦ 全开相对 r13 改善 ≥30%": true,
+    "⑧ 全开在 real/markov 仍显著赢": true,
+    "⑨ 四个单组件全部实测": true,
+    "⑩ 新增参数占比 <5%（toy）": true,
+    "⑪ 更长序列 L=256 下全开仍不输": true
+  },
+  "verdict": {
+    "attribution_shuffled": {
+      "r13_8seed": {
+        "mean": 0.0021223384528895606,
+        "ci95": [
+          0.0003541797691049051,
+          0.0035545825824341275
+        ],
+        "tie": false,
+        "significantly_better": false,
+        "significantly_worse": true,
+        "verdict": "显著输"
+      },
+      "only_b_8seed": {
+        "mean": 0.0019933563610928795,
+        "ci95": [
+          0.0002223943261931691,
+          0.0033982854849322016
+        ],
+        "tie": false,
+        "significantly_better": false,
+        "significantly_worse": true,
+        "verdict": "显著输"
+      },
+      "all_8seed": {
+        "mean": 0.0008844151266020339,
+        "ci95": [
+          -0.000991536587787109,
+          0.002769080141304376
+        ],
+        "tie": true,
+        "significantly_better": false,
+        "significantly_worse": false,
+        "verdict": "打平"
+      }
+    },
+    "shuffled_4seed_per_comp": {
+      "A0_r13": 0.00043433059472541835,
+      "A1_only_b": 0.0003724223644320235,
+      "A2_only_rms_alpha": 0.00030733739982258257,
+      "A3_only_kernel": 0.0012933467962734646,
+      "A4_r15_all": 0.0005004747855115177
+    },
+    "shuffled_8seed_per_comp": {
+      "A0_r13": 0.0021223384528895606,
+      "A1_only_b": 0.0019933563610928795,
+      "A4_r15_all": 0.0008844151266020339
+    },
+    "real_per_comp": {
+      "A0_r13": -0.2248359779165512,
+      "A1_only_b": -0.22218722959420867,
+      "A2_only_rms_alpha": -0.22932701848132364,
+      "A3_only_kernel": -0.42518057732886616,
+      "A4_r15_all": -0.4677095650902099
+    },
+    "markov_per_comp": {
+      "A0_r13": -0.11290355282363074,
+      "A1_only_b": -0.11534481207880402,
+      "A2_only_rms_alpha": -0.11345839429533383,
+      "A3_only_kernel": -0.1151214137724504,
+      "A4_r15_all": -0.1188406843185631
+    },
+    "best_single_shuffled": "A2_only_rms_alpha",
+    "best_single_real": "A3_only_kernel",
+    "all_checks_pass": true,
+    "honest_summary": "8-seed shuffled：r13 +0.00212 → 全开 +0.00088 （改善 58%）；只加 b 仅改善 6% 且仍显著输 ⇒ 第十五轮『改善主要来自共享 b』被证伪；顺序语料主力是任务驱动可学习核，shuffled 是四件协同、无单一功臣（单独学核反而显著更差）。"
+  },
+  "caveats": [
+    "仍为字符级 toy；proxy 只是 L=256 / V=128 的更长更大合成语料，不是 BPE 子词、不是 1B 规模、不是真实语料 equal_budget 闸门",
+    "FLOPs 账是每 token 的粗量级估算，不是实测吞吐；云端 v48 的 FLOPs 轴是另一套口径，不互相销账",
+    "attention 基线按 bias 开关分别训练，避免给基线少一个 bias 的不公平",
+    "新增 α(D)+s(1)+核(4)+b(V) 全是参数，非常驻状态；状态仍 2·D+960",
+    "shuffled 的理论上限是打平（unigram 最优解 = 常数 logits），不追求赢",
+    "第十五轮归因错误按 append-only 加注更正，不改原文",
+    "不写「优于 Transformer」，只写 toy 等参配对下打平/赢"
+  ],
+  "elapsed_sec": 492.1
+}

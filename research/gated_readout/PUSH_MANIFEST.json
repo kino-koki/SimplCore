@@ -1,0 +1,585 @@
+{
+  "purpose": "推送前 dry-run 清单：零凭证、零联网、零副作用，供给凭证后按此表逐文件校验",
+  "n_files": 82,
+  "total_bytes": 5399130,
+  "paths_already_in_current_main_tree": [],
+  "path_conflict_with_main": false,
+  "self_excluded": true,
+  "note": "清单排除 PUSH_MANIFEST.json 自身以保证哈希可校验；云端 tree.json 是 2026-12-12 抓到的 main@79cc6e78 快照；『不在 tree』= 本地待推新增，不等于 git 历史不存在",
+  "files": [
+    {
+      "local": "FINAL_LEDGER.md",
+      "remote": "research/gated_readout/FINAL_LEDGER.md",
+      "bytes": 4840,
+      "sha256": "019e9565d330166307fd9a17d4b2f90eb6e3f0755bf918565b4e3d7f7afdc8c8",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "GATE2逐深度解析_二十三轮.md",
+      "remote": "research/gated_readout/GATE2逐深度解析_二十三轮.md",
+      "bytes": 8028,
+      "sha256": "458a5aa62a880f3ab23e9fea89b6168ab99cf662adeecd1188603fd57a368297",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "INTEGRATION.md",
+      "remote": "research/gated_readout/INTEGRATION.md",
+      "bytes": 5124,
+      "sha256": "c6cd189576a5c09156fc91aa55e14014a6c802cabadde5c45850e713455a610a",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "INTEGRATION_SPEC.md",
+      "remote": "research/gated_readout/INTEGRATION_SPEC.md",
+      "bytes": 18030,
+      "sha256": "8b2b911d9a45bcb3e1f9b1b2698561663fc53c6bc0cd97fbbcb30688b60f6b4e",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "PUSH_NOTE.md",
+      "remote": "research/gated_readout/PUSH_NOTE.md",
+      "bytes": 4085,
+      "sha256": "6645f8b8bb8705b88ea9ddd7aaa58ef0a29bf5861c0b550285c3312958549df2",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "PUSH_README.md",
+      "remote": "research/gated_readout/PUSH_README.md",
+      "bytes": 11024,
+      "sha256": "0b3a10fa3696a5bd2007810bb027767d495255e243f910cc363aac1b9c34c62c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "R23漏项复算_二十四轮.md",
+      "remote": "research/gated_readout/R23漏项复算_二十四轮.md",
+      "bytes": 8517,
+      "sha256": "8533aa1403982637a6451e3ee9411170515b4cb6700ed9e290cf1401e10a20f4",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "README.md",
+      "remote": "research/gated_readout/README.md",
+      "bytes": 25680,
+      "sha256": "0e7f14a825a6e910b0368aebefb9d2b0da6b4f351ad7d5f94fa0e50b1007004a",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "basis_capacity.png",
+      "remote": "research/gated_readout/basis_capacity.png",
+      "bytes": 146068,
+      "sha256": "e98d82b900ea8c75432df2de20c00b955d10a450a97e32610ce359a6f1ada53d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "beat_rwkv4_v2.png",
+      "remote": "research/gated_readout/beat_rwkv4_v2.png",
+      "bytes": 166204,
+      "sha256": "2e86207da1de79ac780fd3cd1e162b6eb8a2b044627bf4d92c5d4f91c502a22f",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "evidence_round22.json",
+      "remote": "research/gated_readout/evidence_round22.json",
+      "bytes": 6093,
+      "sha256": "01dfef2cec93e43f185abfb62433e36fe0f521698c33a35f64a377cfe932458f",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "finalize_round15.py",
+      "remote": "research/gated_readout/finalize_round15.py",
+      "bytes": 6682,
+      "sha256": "137addec56c6d5ced030fffef1bdf8706259aa61609a53489ea3a86d88077f0b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "finalize_round18.py",
+      "remote": "research/gated_readout/finalize_round18.py",
+      "bytes": 3180,
+      "sha256": "9d6122698d9527b0916b1cefbc5e6d783b1587b26290b29afb4dc81fc9c6c624",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "finalize_round19.py",
+      "remote": "research/gated_readout/finalize_round19.py",
+      "bytes": 6974,
+      "sha256": "5fd28d2ce90811d8d013233ed3c611c2647b057b36c1c236659fb2d22204cf11",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "gated_readout.py",
+      "remote": "research/gated_readout/gated_readout.py",
+      "bytes": 13494,
+      "sha256": "81cff07127b6111f1ac0adf08157b95fa42f40be6cf97bfa952a7197ce17cd60",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "main_gated.png",
+      "remote": "research/gated_readout/main_gated.png",
+      "bytes": 120065,
+      "sha256": "81b279e399d277e9ddc375b353670a0e1c28973d40155efc166b5ee654f0aa4c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "main_gated.py",
+      "remote": "research/gated_readout/main_gated.py",
+      "bytes": 23154,
+      "sha256": "cbef1c6747305e96c650e0289264d659eee867f98d680c34ca8f54d9dd823585",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "main_gated_stress.png",
+      "remote": "research/gated_readout/main_gated_stress.png",
+      "bytes": 167078,
+      "sha256": "54b285400e901fcc6c4612631dd25bb9b70ef47195bfa0457f4d50a3a5ca1310",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "main_gated_stress.py",
+      "remote": "research/gated_readout/main_gated_stress.py",
+      "bytes": 11957,
+      "sha256": "75f4f94e11d26976e1dbfdeeea6e910b303f8e74e953e32398bad1354c94cf4e",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "merge_audit.py",
+      "remote": "research/gated_readout/merge_audit.py",
+      "bytes": 12215,
+      "sha256": "8cd362c21575f5aa44e9278a8b1991269a5b90c9231c5d98c8eb905b5086e61e",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "redraw_stress.py",
+      "remote": "research/gated_readout/redraw_stress.py",
+      "bytes": 3282,
+      "sha256": "fece1085f89c2652113c73b55ef568db1419044019853e804fcbb7859d7c0db7",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_basis_capacity.json",
+      "remote": "research/gated_readout/results_basis_capacity.json",
+      "bytes": 14620,
+      "sha256": "591d891bc46c1cefd05a4eaab7aa6ac260690da9a967372de69c867287c06c63",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_beat_rwkv4_v2.json",
+      "remote": "research/gated_readout/results_beat_rwkv4_v2.json",
+      "bytes": 17050,
+      "sha256": "42dc2d68cfac9b2f31b593a7002d89f73dea83b316b537d12bd695e37169a2a1",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_main_gated.json",
+      "remote": "research/gated_readout/results_main_gated.json",
+      "bytes": 9422,
+      "sha256": "a281dad441c255a3e1a351eb9e10e8ad7ad592f3515c2c223e8a77c3873ac799",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_main_gated_stress.json",
+      "remote": "research/gated_readout/results_main_gated_stress.json",
+      "bytes": 35470,
+      "sha256": "9af10e640dbb63fae14982395dbb637987b0383f59e0b52ad8a77c1b1e73b67e",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round15.json",
+      "remote": "research/gated_readout/results_round15.json",
+      "bytes": 35561,
+      "sha256": "0b014a26962146f0bee40e6838a82ca37e116e9eaab9be9236da782b609186f0",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round16.json",
+      "remote": "research/gated_readout/results_round16.json",
+      "bytes": 16902,
+      "sha256": "d6e5b9e5846568ec2bcb590f7008cd0a6f8123ba761555eb7df95e6a7808712f",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round17.json",
+      "remote": "research/gated_readout/results_round17.json",
+      "bytes": 18086,
+      "sha256": "e6987c23047b6c2162bcf75189f2b5e54187015bdb522b087c360696b5efcb0b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round18.json",
+      "remote": "research/gated_readout/results_round18.json",
+      "bytes": 24327,
+      "sha256": "de370b62b47204baa2a4808c3f60b0d1d5df315cb0fcdea80d83ed8b83aa84a6",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round19.json",
+      "remote": "research/gated_readout/results_round19.json",
+      "bytes": 18264,
+      "sha256": "b2f49fd45883bc9a2c49eac71460293e03758fa91667076c49a812c29844756b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round21.json",
+      "remote": "research/gated_readout/results_round21.json",
+      "bytes": 34883,
+      "sha256": "fae4b8681cc49decdae9ce7be1735346864f4b86b6c07f5b471ba78d46cfee9c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round22.json",
+      "remote": "research/gated_readout/results_round22.json",
+      "bytes": 7044,
+      "sha256": "61934bc1678c5ffcf0150dcd1ddb104a05e7e95690772d1cdc538ed5dfdcddf8",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round23.json",
+      "remote": "research/gated_readout/results_round23.json",
+      "bytes": 23087,
+      "sha256": "babd80f381d89670ddf4867bb52a47a5b5a0b8a6c33954eb9d15b408e487df85",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round24.json",
+      "remote": "research/gated_readout/results_round24.json",
+      "bytes": 28254,
+      "sha256": "8800367f2043e8421cbd1903793e72f18c4a383eb9e33dc92e8ece35c6c6f02f",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round25.json",
+      "remote": "research/gated_readout/results_round25.json",
+      "bytes": 47710,
+      "sha256": "55afe89ac6c66ab93755580285328229c7a8ca31db6b002ab6b2c86dbe66d990",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_round26.json",
+      "remote": "research/gated_readout/results_round26.json",
+      "bytes": 17876,
+      "sha256": "0c62acaed39165f4bc5c71402923e3a6a745c335043671ca61ec5a87cb8015ec",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "results_wallcheck.json",
+      "remote": "research/gated_readout/results_wallcheck.json",
+      "bytes": 9628,
+      "sha256": "23e9467d38b4d012f8f9e2588777036e98b5a7286370510e90bc01763196d6d2",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round15.png",
+      "remote": "research/gated_readout/round15.png",
+      "bytes": 184342,
+      "sha256": "9098fb1c7f6f411e74ba6df97bdc6ade80be5b843cb69ab586bc92c01e5b1761",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round15.py",
+      "remote": "research/gated_readout/round15.py",
+      "bytes": 42732,
+      "sha256": "a7080d052a1fc2f4dab17ea457d1a4b6ea6bd12c62426c304f7a04dfe2d72de2",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round16.png",
+      "remote": "research/gated_readout/round16.png",
+      "bytes": 169260,
+      "sha256": "0b3e45501e8d19d3d251106dfcc66570785e7343f52f3a99401f957eb59a26dc",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round16.py",
+      "remote": "research/gated_readout/round16.py",
+      "bytes": 30405,
+      "sha256": "ee5002779d9433f0b29ebd7e0816b12c3fe7580566e8fdec06a29978193625ba",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round17.png",
+      "remote": "research/gated_readout/round17.png",
+      "bytes": 157506,
+      "sha256": "631e5f59e6ff0fd31c288637377936493de556e884124eeaad8c58c5730763ca",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round17.py",
+      "remote": "research/gated_readout/round17.py",
+      "bytes": 22393,
+      "sha256": "8ba64090f4ee99879e732152296482598cf4b30369e818ea430b5c2db442259b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round18.png",
+      "remote": "research/gated_readout/round18.png",
+      "bytes": 215977,
+      "sha256": "00cb058a4c29bcfe44f997efd4dc7d59706b8a3f1073cb292d42f6e4194ef586",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round18.py",
+      "remote": "research/gated_readout/round18.py",
+      "bytes": 46413,
+      "sha256": "c612e481e56ae5c3a9eca66dc83f33f009bc25b12d317292ee82bd7b9800c90c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round19.png",
+      "remote": "research/gated_readout/round19.png",
+      "bytes": 215320,
+      "sha256": "3d638e0be29a70774f389dc77664363d857214b6c2b6ece7876aade917787d0e",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round19.py",
+      "remote": "research/gated_readout/round19.py",
+      "bytes": 36762,
+      "sha256": "5d799bc5477452e1a67fb9afe791fedf643aba869d5438b2897f84fc3a3e5935",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round21.png",
+      "remote": "research/gated_readout/round21.png",
+      "bytes": 214045,
+      "sha256": "808873ff1894c0798b60254843995b4852869f639f7e23c35c7880e459f69c6d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round21.py",
+      "remote": "research/gated_readout/round21.py",
+      "bytes": 22718,
+      "sha256": "2a8b9dc96239a8679f557c1427e633df360b297df996f9316d4151c1a945447c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round23.png",
+      "remote": "research/gated_readout/round23.png",
+      "bytes": 167406,
+      "sha256": "2fa9c3ccc12f136d5c38055fba5a29398403b3a5325cd09c1d612e2d0299d971",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round23.py",
+      "remote": "research/gated_readout/round23.py",
+      "bytes": 25607,
+      "sha256": "d12b46dc1169590b8c84c8b0f9452bb54ec59fad37cf26f880107f2125f88325",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round24.png",
+      "remote": "research/gated_readout/round24.png",
+      "bytes": 197966,
+      "sha256": "9ebbed9a843803083a0ea94f4116ab5786017afbbde34b79a58c96b280f2f8e9",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round24.py",
+      "remote": "research/gated_readout/round24.py",
+      "bytes": 23546,
+      "sha256": "4d49f38a37a19ef930561394fa50f00a456729181130708a24fca30a77c52dcc",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round25.png",
+      "remote": "research/gated_readout/round25.png",
+      "bytes": 222518,
+      "sha256": "2a0216a1a41541c1a24889aff9a18e13536d3bd326e4c030a2281f7345910a6b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round25.py",
+      "remote": "research/gated_readout/round25.py",
+      "bytes": 35964,
+      "sha256": "4639518c98201bb3a95806e5236df9a7829245024794371c8b57334c7fe58a94",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round26.png",
+      "remote": "research/gated_readout/round26.png",
+      "bytes": 176204,
+      "sha256": "e9815afd3be2de1df3c3050051e51a11ddc3e623d599e3414974bf81537210ad",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "round26.py",
+      "remote": "research/gated_readout/round26.py",
+      "bytes": 28176,
+      "sha256": "9ae6dc6a934e3de426cb97a7de598daa7a72cba2db11c5e099592632929bfc39",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "wallcheck.png",
+      "remote": "research/gated_readout/wallcheck.png",
+      "bytes": 146940,
+      "sha256": "7842ce9ca49a116ad43e1edb0845627cb941e5dc9b9fa0b76482ba04c65214ab",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "wallcheck.py",
+      "remote": "research/gated_readout/wallcheck.py",
+      "bytes": 17933,
+      "sha256": "c7b3a8f5fd8dd9546efd3cbdabcbf417387c9a2e8515138cec15c16202ea003b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "三道结构性硬墙_对齐登记.md",
+      "remote": "research/gated_readout/三道结构性硬墙_对齐登记.md",
+      "bytes": 11586,
+      "sha256": "f283e52a650348c2663f362893d939ffb6e980a099b14e373f9c4194a26bf403",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "习得证据与容量墙_二十五轮.md",
+      "remote": "research/gated_readout/习得证据与容量墙_二十五轮.md",
+      "bytes": 9028,
+      "sha256": "b9ab825d8af86227cffad963c55cde506e955adc2a37a429aaa5b56aa77a78e6",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "云端基线重定位与v72对齐_二十六轮.md",
+      "remote": "research/gated_readout/云端基线重定位与v72对齐_二十六轮.md",
+      "bytes": 8314,
+      "sha256": "5198365a2e2edbdbe39f9d936ccc99f3b160531897d7da4dc091e941d88b2635",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "合并前语义冲突核对_二十二轮.md",
+      "remote": "research/gated_readout/合并前语义冲突核对_二十二轮.md",
+      "bytes": 8721,
+      "sha256": "c3433b5a0d4f0fe6805e80fc1ba9df9c491570b62404520be194921b76115e85",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论.md",
+      "remote": "research/gated_readout/复测结论.md",
+      "bytes": 5801,
+      "sha256": "517929033f03d543898785df2527c9c8aeddaffaf9584251b9fb98efc95f1c3f",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_二十一轮.md",
+      "remote": "research/gated_readout/复测结论_二十一轮.md",
+      "bytes": 9280,
+      "sha256": "5216b6a663dc8e4bfa2342b4f864e597e3cbb344c25c63150938975fb0bb030d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_十七轮.md",
+      "remote": "research/gated_readout/复测结论_十七轮.md",
+      "bytes": 6833,
+      "sha256": "88686a3dd037bca1e2e8f082c7acd10b0f470d477747158e07986b795e37ed38",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_十九轮.md",
+      "remote": "research/gated_readout/复测结论_十九轮.md",
+      "bytes": 7128,
+      "sha256": "ad7f9765f8c9124ea605e5a3d9cdf16fa73fd85061436e33c5d31cb332b2d51c",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_十五轮.md",
+      "remote": "research/gated_readout/复测结论_十五轮.md",
+      "bytes": 6237,
+      "sha256": "80dbf16e3fc221e31b083453a9cfbeed2e92b432373f0105b1fa1d8e3209927b",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_十八轮.md",
+      "remote": "research/gated_readout/复测结论_十八轮.md",
+      "bytes": 9342,
+      "sha256": "5b5b82bbf658e1ce9461c638ab013cfe1bb465e8fc72f5c00d3841dce159f388",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "复测结论_十六轮.md",
+      "remote": "research/gated_readout/复测结论_十六轮.md",
+      "bytes": 6563,
+      "sha256": "7792ffae0b82fb526e01ebfc6312b4560d432bc651c4dd038162f1b0d4034a7d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十一轮.md",
+      "remote": "research/gated_readout/总报告_二十一轮.md",
+      "bytes": 152823,
+      "sha256": "7a42e3471238f4f0fc59b7e2f258aabe3c9e4170671110e34be4efcb1f48f036",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十三轮.md",
+      "remote": "research/gated_readout/总报告_二十三轮.md",
+      "bytes": 171356,
+      "sha256": "794ece4ad09b3e2c94121f54e4cac4b0315f871f70c15852a0c2e57791ba1b82",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十二轮.md",
+      "remote": "research/gated_readout/总报告_二十二轮.md",
+      "bytes": 161835,
+      "sha256": "289b669f71351cb770766c0b62a59c2d59619acc8bc4825f68008553a9b213a2",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十五轮.md",
+      "remote": "research/gated_readout/总报告_二十五轮.md",
+      "bytes": 190496,
+      "sha256": "48d3c3d23090c4bc3b3491b9bff2e9b0ce72165171310cb433ca6469bf53ff8d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十六轮.md",
+      "remote": "research/gated_readout/总报告_二十六轮.md",
+      "bytes": 198524,
+      "sha256": "3357008d5303f8799047e93e9f2a18efc3cbb6f4a3a4832446ea3c1ba89eef10",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十四轮.md",
+      "remote": "research/gated_readout/总报告_二十四轮.md",
+      "bytes": 180878,
+      "sha256": "599615ad664a35f5e04d7c316cb6d01e21770c66468ca92be57d74c6cb016660",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_二十轮.md",
+      "remote": "research/gated_readout/总报告_二十轮.md",
+      "bytes": 143695,
+      "sha256": "f2071efbc4373f6885bf0410c355052c06e47c152cf87a489bb351767c77b2c8",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_十九轮.md",
+      "remote": "research/gated_readout/总报告_十九轮.md",
+      "bytes": 135568,
+      "sha256": "0041879edbde721d6691d45623652eb07bffdf8ec466c7a5569d1c5c99ca7f2d",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_十五轮.md",
+      "remote": "research/gated_readout/总报告_十五轮.md",
+      "bytes": 105536,
+      "sha256": "ea7d08d538fd0052b110d401097adbb59bd33577bf1717b4b01037d354735061",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_十八轮.md",
+      "remote": "research/gated_readout/总报告_十八轮.md",
+      "bytes": 128211,
+      "sha256": "9e0b43ef293ee8dea7090d75fb00de0abe852f053c848bfec599f06ec6d0e0f7",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_十六轮.md",
+      "remote": "research/gated_readout/总报告_十六轮.md",
+      "bytes": 112571,
+      "sha256": "776dd26129258adab004c20ff20ae966a74a0427c66dc74f3165372c3b6d59e8",
+      "in_current_main_tree": false
+    },
+    {
+      "local": "总报告_十四轮.md",
+      "remote": "research/gated_readout/总报告_十四轮.md",
+      "bytes": 98713,
+      "sha256": "97094b226d0bde3e5323305fd73da389574e6eb16a3334750e7189c717c44948",
+      "in_current_main_tree": false
+    }
+  ]
+}

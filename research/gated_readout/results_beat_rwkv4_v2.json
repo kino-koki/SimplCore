@@ -1,0 +1,672 @@
+{
+  "goal": "达到/赢 RWKV-4 状态密度(4·D 元素/层)，其余特性全保",
+  "primary_config": {
+    "M": 1,
+    "dtype": "int16",
+    "R": 3,
+    "main_elements": "2·D",
+    "side_bytes": 3840,
+    "side_elements": 960,
+    "total_formula": "2·D + 960",
+    "strict_win_condition": "D > 480",
+    "D2048": {
+      "M": 1,
+      "R": 3,
+      "D": 2048,
+      "main_elements": 4096,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 5056,
+      "rwkv4_elements": 8192,
+      "total_over_rwkv4": 0.6171875,
+      "saving_vs_rwkv4": 0.3828125,
+      "win": true,
+      "verdict": "赢"
+    }
+  },
+  "part_A_OMP_sweep": {
+    "64": {
+      "state_coeff": 128,
+      "kernel_fit_error": 0.0,
+      "kernel_meta": {
+        "mode": "exact_full_rank",
+        "selected": [],
+        "error": 0.0
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374685977,
+          "ci95": [
+            0.43763120898418706,
+            0.49437184789991884
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.509088980060334,
+            0.4732002372942734,
+            0.4257748662141583,
+            0.4502204514186734
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.0821206679840674,
+          "ci95": [
+            1.0708496438781692,
+            1.0896969167048927
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.0839803261887055,
+            1.0913207949104446,
+            1.0880730384993407,
+            1.0651085123377786
+          ]
+        }
+      }
+    },
+    "16": {
+      "state_coeff": 32,
+      "kernel_fit_error": 0.0,
+      "kernel_meta": {
+        "mode": "exact_full_rank",
+        "selected": [],
+        "error": 0.0
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374685977,
+          "ci95": [
+            0.43763120898418706,
+            0.49437184789991884
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.509088980060334,
+            0.4732002372942734,
+            0.4257748662141583,
+            0.4502204514186734
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.0821206679840674,
+          "ci95": [
+            1.070849643878169,
+            1.0896969167048927
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.0839803261887055,
+            1.0913207949104446,
+            1.0880730384993407,
+            1.0651085123377786
+          ]
+        }
+      }
+    },
+    "8": {
+      "state_coeff": 16,
+      "kernel_fit_error": 4.664788277076099e-13,
+      "kernel_meta": {
+        "mode": "OMP_greedy",
+        "selected": [
+          [
+            0.93,
+            0.21,
+            0.6
+          ],
+          [
+            0.93,
+            0.21,
+            0.6
+          ],
+          [
+            0.88,
+            0.21,
+            0.0
+          ],
+          [
+            0.85,
+            0.7,
+            0.21
+          ],
+          [
+            0.9,
+            0.45,
+            0.21
+          ],
+          [
+            0.88,
+            0.15,
+            0.6
+          ],
+          [
+            0.85,
+            0.7,
+            0.0
+          ],
+          [
+            0.85,
+            0.3,
+            0.21
+          ]
+        ],
+        "error": 4.664788277076099e-13
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374686076,
+          "ci95": [
+            0.4376312089841894,
+            0.49437184789991995
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.5090889800603358,
+            0.4732002372942734,
+            0.4257748662141614,
+            0.4502204514186725
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.0821206679841484,
+          "ci95": [
+            1.0708496438782535,
+            1.0896969167049835
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.08398032618877,
+            1.091320794910524,
+            1.0880730384994428,
+            1.0651085123378572
+          ]
+        }
+      }
+    },
+    "4": {
+      "state_coeff": 8,
+      "kernel_fit_error": 4.663316998060628e-13,
+      "kernel_meta": {
+        "mode": "OMP_greedy",
+        "selected": [
+          [
+            0.93,
+            0.21,
+            0.6
+          ],
+          [
+            0.93,
+            0.21,
+            0.6
+          ],
+          [
+            0.88,
+            0.21,
+            0.0
+          ],
+          [
+            0.85,
+            0.7,
+            0.21
+          ]
+        ],
+        "error": 4.663316998060628e-13
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374686076,
+          "ci95": [
+            0.4376312089841894,
+            0.49437184789991995
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.5090889800603358,
+            0.4732002372942734,
+            0.4257748662141614,
+            0.4502204514186725
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.0821206679841473,
+          "ci95": [
+            1.0708496438782524,
+            1.0896969167049821
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.0839803261887688,
+            1.0913207949105228,
+            1.0880730384994415,
+            1.065108512337856
+          ]
+        }
+      }
+    },
+    "2": {
+      "state_coeff": 4,
+      "kernel_fit_error": 4.665690643185481e-13,
+      "kernel_meta": {
+        "mode": "OMP_greedy",
+        "selected": [
+          [
+            0.93,
+            0.21,
+            0.6
+          ],
+          [
+            0.93,
+            0.21,
+            0.6
+          ]
+        ],
+        "error": 4.665690643185481e-13
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374686076,
+          "ci95": [
+            0.4376312089841894,
+            0.49437184789991995
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.5090889800603358,
+            0.4732002372942734,
+            0.4257748662141614,
+            0.4502204514186725
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.082120667984148,
+          "ci95": [
+            1.0708496438782533,
+            1.0896969167049828
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.0839803261887695,
+            1.0913207949105233,
+            1.0880730384994424,
+            1.065108512337857
+          ]
+        }
+      }
+    },
+    "1": {
+      "state_coeff": 2,
+      "kernel_fit_error": 4.663476215400197e-13,
+      "kernel_meta": {
+        "mode": "OMP_greedy",
+        "selected": [
+          [
+            0.93,
+            0.21,
+            0.6
+          ]
+        ],
+        "error": 4.663476215400197e-13
+      },
+      "corpora": {
+        "real": {
+          "delta_mean": 0.46457113374686076,
+          "ci95": [
+            0.4376312089841894,
+            0.49437184789991995
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            0.5090889800603358,
+            0.4732002372942734,
+            0.4257748662141614,
+            0.4502204514186725
+          ]
+        },
+        "markov": {
+          "delta_mean": 1.082120667984148,
+          "ci95": [
+            1.0708496438782533,
+            1.0896969167049828
+          ],
+          "statistical_tie": false,
+          "per_seed": [
+            1.0839803261887695,
+            1.0913207949105233,
+            1.0880730384994424,
+            1.065108512337857
+          ]
+        }
+      }
+    },
+    "_zero_degradation_M1_vs_M64": {
+      "real": {
+        "mean_abs_delta": 1.4432899320127035e-15,
+        "max_abs_delta": 3.1086244689504383e-15,
+        "identical": true
+      },
+      "markov": {
+        "mean_abs_delta": 8.065770273901762e-14,
+        "max_abs_delta": 1.0169642905566434e-13,
+        "identical": true
+      }
+    }
+  },
+  "part_BC_compact_sidecar": {
+    "contracts": {
+      "C1_ring_three_forms": true,
+      "C1_keep_first_three_forms": true,
+      "C1_reservoir_three_forms": true,
+      "C2_strict_causal": true,
+      "C4_checkpoint_restore": true,
+      "C3_state_independent_of_L": {
+        "bytes_by_n": {
+          "64": 2560,
+          "256": 2560,
+          "1024": 2560,
+          "4096": 2560
+        },
+        "pass": true
+      },
+      "C8_hard_capacity": true,
+      "C9_equal_state_budget": true,
+      "int16_range_limit": {
+        "V": 32000,
+        "max_stored": 32000,
+        "int16_max": 32767,
+        "pass": true,
+        "note": "V>32766 需回退 int32；这是压缩引入的新限制"
+      }
+    },
+    "em": {
+      "R=2|uniform": {
+        "mean": 0.28500000000000003,
+        "std": 0.04725815626252608,
+        "state_bytes": 2560
+      },
+      "R=2|recency": {
+        "mean": 0.73,
+        "std": 0.05291502622129183,
+        "state_bytes": 2560
+      },
+      "R=3|uniform": {
+        "mean": 0.375,
+        "std": 0.09146948489341496,
+        "state_bytes": 3840
+      },
+      "R=3|recency": {
+        "mean": 0.89,
+        "std": 0.04760952285695234,
+        "state_bytes": 3840
+      }
+    }
+  },
+  "part_D_same_budget_accuracy": {
+    "rows": [
+      {
+        "seed": 11,
+        "rwkv4_em": 0.0,
+        "ours_em": 0.3
+      },
+      {
+        "seed": 23,
+        "rwkv4_em": 0.0,
+        "ours_em": 0.16
+      },
+      {
+        "seed": 37,
+        "rwkv4_em": 0.0,
+        "ours_em": 0.3
+      },
+      {
+        "seed": 59,
+        "rwkv4_em": 0.0,
+        "ours_em": 0.32
+      }
+    ],
+    "rwkv4_mean": 0.0,
+    "ours_mean": 0.27,
+    "chance": 3.125e-05,
+    "reference_compact_uniform": 0.28500000000000003,
+    "note": "RWKV-4 式向量状态 + 线性读出 = B1 适用；同预算下不能精确寻址"
+  },
+  "ledger_primary": {
+    "64": {
+      "M": 1,
+      "R": 3,
+      "D": 64,
+      "main_elements": 128,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 1088,
+      "rwkv4_elements": 256,
+      "total_over_rwkv4": 4.25,
+      "saving_vs_rwkv4": -3.25,
+      "win": false,
+      "verdict": "输"
+    },
+    "320": {
+      "M": 1,
+      "R": 3,
+      "D": 320,
+      "main_elements": 640,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 1600,
+      "rwkv4_elements": 1280,
+      "total_over_rwkv4": 1.25,
+      "saving_vs_rwkv4": -0.25,
+      "win": false,
+      "verdict": "输"
+    },
+    "480": {
+      "M": 1,
+      "R": 3,
+      "D": 480,
+      "main_elements": 960,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 1920,
+      "rwkv4_elements": 1920,
+      "total_over_rwkv4": 1.0,
+      "saving_vs_rwkv4": 0.0,
+      "win": true,
+      "verdict": "打平"
+    },
+    "768": {
+      "M": 1,
+      "R": 3,
+      "D": 768,
+      "main_elements": 1536,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 2496,
+      "rwkv4_elements": 3072,
+      "total_over_rwkv4": 0.8125,
+      "saving_vs_rwkv4": 0.1875,
+      "win": true,
+      "verdict": "赢"
+    },
+    "1024": {
+      "M": 1,
+      "R": 3,
+      "D": 1024,
+      "main_elements": 2048,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 3008,
+      "rwkv4_elements": 4096,
+      "total_over_rwkv4": 0.734375,
+      "saving_vs_rwkv4": 0.265625,
+      "win": true,
+      "verdict": "赢"
+    },
+    "2048": {
+      "M": 1,
+      "R": 3,
+      "D": 2048,
+      "main_elements": 4096,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 5056,
+      "rwkv4_elements": 8192,
+      "total_over_rwkv4": 0.6171875,
+      "saving_vs_rwkv4": 0.3828125,
+      "win": true,
+      "verdict": "赢"
+    },
+    "4096": {
+      "M": 1,
+      "R": 3,
+      "D": 4096,
+      "main_elements": 8192,
+      "side_bytes": 3840,
+      "side_elements": 960,
+      "total_elements": 9152,
+      "rwkv4_elements": 16384,
+      "total_over_rwkv4": 0.55859375,
+      "saving_vs_rwkv4": 0.44140625,
+      "win": true,
+      "verdict": "赢"
+    }
+  },
+  "ledger_R2_alternative": {
+    "64": {
+      "M": 1,
+      "R": 2,
+      "D": 64,
+      "main_elements": 128,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 768,
+      "rwkv4_elements": 256,
+      "total_over_rwkv4": 3.0,
+      "saving_vs_rwkv4": -2.0,
+      "win": false
+    },
+    "320": {
+      "M": 1,
+      "R": 2,
+      "D": 320,
+      "main_elements": 640,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 1280,
+      "rwkv4_elements": 1280,
+      "total_over_rwkv4": 1.0,
+      "saving_vs_rwkv4": 0.0,
+      "win": true
+    },
+    "480": {
+      "M": 1,
+      "R": 2,
+      "D": 480,
+      "main_elements": 960,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 1600,
+      "rwkv4_elements": 1920,
+      "total_over_rwkv4": 0.8333333333333334,
+      "saving_vs_rwkv4": 0.16666666666666663,
+      "win": true
+    },
+    "768": {
+      "M": 1,
+      "R": 2,
+      "D": 768,
+      "main_elements": 1536,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 2176,
+      "rwkv4_elements": 3072,
+      "total_over_rwkv4": 0.7083333333333334,
+      "saving_vs_rwkv4": 0.29166666666666663,
+      "win": true
+    },
+    "1024": {
+      "M": 1,
+      "R": 2,
+      "D": 1024,
+      "main_elements": 2048,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 2688,
+      "rwkv4_elements": 4096,
+      "total_over_rwkv4": 0.65625,
+      "saving_vs_rwkv4": 0.34375,
+      "win": true
+    },
+    "2048": {
+      "M": 1,
+      "R": 2,
+      "D": 2048,
+      "main_elements": 4096,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 4736,
+      "rwkv4_elements": 8192,
+      "total_over_rwkv4": 0.578125,
+      "saving_vs_rwkv4": 0.421875,
+      "win": true
+    },
+    "4096": {
+      "M": 1,
+      "R": 2,
+      "D": 4096,
+      "main_elements": 8192,
+      "side_bytes": 2560,
+      "side_elements": 640,
+      "total_elements": 8832,
+      "rwkv4_elements": 16384,
+      "total_over_rwkv4": 0.5390625,
+      "saving_vs_rwkv4": 0.4609375,
+      "win": true
+    }
+  },
+  "feature_checks_preserved": {
+    "状态与 L 无关": true,
+    "三形式逐位一致": true,
+    "严格因果": true,
+    "checkpoint / restore": true,
+    "硬容量": true,
+    "等预算三策略": true,
+    "纯度(无 attention 算子)": true,
+    "FFT 对偶(LTI 未破)": true,
+    "内容寻址 EM(R=3, int16)": true,
+    "recency 抬升(R=3)": true,
+    "M=1 相对 M=64 零退化": true,
+    "状态 < RWKV-4 (D>=768)": true
+  },
+  "historical_scope_clarification": {
+    "端到端打平 attention": {
+      "belongs_to": "assoc 臂 (D×D 关联矩阵 / linear attention)，第六轮 end2end.py",
+      "not": "SGC 主干 / pure_sgc：M=64 时 real +0.4646、markov +1.0821，本来就显著输",
+      "this_round": "只压缩 SGC 主干基数量；判据是 M=1 相对 M=64 零退化，不是打平 attention",
+      "fix": "第十/十一轮把两者并列成同一系统特性，属口径混淆，本次修正"
+    },
+    "若要把打平 attention 纳入同一系统": {
+      "option": "换成低秩关联主干 H=U V^T, rank r=2 → 状态 4·D（打平 RWKV-4）",
+      "cost": "输入相关状态 ⇒ LTI 破、训练侧 FFT 对偶不成立（第六轮已识别）",
+      "verdict": "那是换架构，不是『只专攻状态预算』，本轮不采用"
+    }
+  },
+  "new_costs": {
+    "int16 词表上限": "V <= 32766；超过需回退 int32，side 翻倍到 7680 B（此时 2·D+1920 < 4·D 需 D > 960）",
+    "R=2 备选": "更省 1280 B，但 EM 0.285/0.730 明显退化，不推荐",
+    "toy D=64": "总账 4.25× RWKV-4，常数旁路在小宽度下是地板",
+    "单核 toy 限定": "M=1 在单个固定谱核下零退化；真实多尺度长程依赖是否需要更多基，未验证"
+  },
+  "verdict": {
+    "state": "D=2048 总账 0.6172× RWKV-4（省 38.3%）；渐近 0.5×",
+    "accuracy_same_budget": "RWKV4式 4·D 向量状态 EM=0.000 vs 我们 0.270",
+    "zero_degradation": "M=1 与 M=64 端到端逐 seed 完全一致（OMP 修正基方向后）",
+    "honest": "赢的是实用宽度的状态字节；其他特性除『打平 attention 属另一臂』的历史口径外全保"
+  },
+  "caveats": [
+    "M 为谱基数量，状态 2·M·D；只减基数量，不改 SGC / LTI / FFT 对偶 / 纯度",
+    "OMP 从 147 个候选 (rho,theta,phi) 贪心选 M 对阻尼振荡基；2M>=m 时列空间满秩直接精确恢复",
+    "端到端为字符级小语料 / 4 seeds / 1200 步 / 同初值同批次，不外推 1B+",
+    "RWKV-4 式对照是 4 向量状态 + 线性读出的简化复现，不是官方实现",
+    "side 的 ptr/seen 也按 int16；seen 累计写入数需 < 32767 步，超长流需定期折返"
+  ],
+  "correction_note": "v2 首版把回退 int32 后的赢条件误写为 D>=768；正确为 D>960，以总报告 §32.7 为准"
+}
