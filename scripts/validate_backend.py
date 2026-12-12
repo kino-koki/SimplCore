@@ -501,6 +501,14 @@ def memory_suite() -> None:
           "★ T3：m=8/64 × N=4..96 秩界全部满足，N>m 必不可区分",
           "★ ★ 实测界比预注册更紧：N ≤ min(m,d)，d=16 卡死加宽 8× 的状态",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V35", "validate_r69.py",
+         "R69_VALIDATION.json",
+         ["★ ★ 防假绿：v1 全绿是假的（3 个 suite exit=1 却读旧报告）",
+          "★ G13：5 个 suite exit 全 0 / 报告真刷新 / 全绿（副本，未落地）",
+          "★ ★ T5(b) 预注册强猜测被穷举证伪并如实收窄（不藏反例）",
+          "★ T6：数据处理不等式 20/20，16384/2048 = 8.0× 上界对照",
+          "★ B8：3/3 上下文逐字命中，NOT_A_MIXER，landed=false",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None

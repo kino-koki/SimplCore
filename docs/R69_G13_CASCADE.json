@@ -1,0 +1,210 @@
+{
+  "format": "R69_G13_CASCADE",
+  "version": 2,
+  "diagnostic_only": null,
+  "source_head": "56c51a2 arch(R68): bounded self-rewriting as core/arch first-class module + T1 Psi-invariance, T2 monotone convergence, T3 binding-rank bound; preregistered T2(c) falsified and narrowed; R67 writable-address results + G13 patch handoff; strict RSI NOT_ACHIEVED",
+  "method": "dependency-closure copy + full-extension trees + .gitignore; anti-fake-green: require a REAL report rewrite (mtime/bytes, no deletion), exit==0 AND summary.all_pass",
+  "patch": {
+    "file": "scripts/validate_r56_l1.py",
+    "principle": "加严不放宽",
+    "landed_in_repo": false,
+    "literal_parsed_with_ast": true,
+    "old_chars": 248,
+    "new_chars": 1034
+  },
+  "strict_rsi": "NOT_ACHIEVED",
+  "clean_host_contrast": {
+    "rows": [
+      {
+        "host": "clean (G13 failure case)",
+        "inst": "9.26.0.51",
+        "req": "nvidia-cudnn-cu13==9.26.0.51; Linux",
+        "mm": false,
+        "src403": true,
+        "idx403": "cpu -> 403",
+        "old": false,
+        "new": true,
+        "old_got": false,
+        "new_got": true,
+        "ok": true
+      },
+      {
+        "host": "old fault host",
+        "inst": "9.29.0.40",
+        "req": "nvidia-cudnn-cu13==9.26.0.51; Linux",
+        "mm": true,
+        "src403": true,
+        "idx403": "cpu -> 403",
+        "old": true,
+        "new": true,
+        "old_got": true,
+        "new_got": true,
+        "ok": true
+      },
+      {
+        "host": "fake deviation on clean host",
+        "inst": "9.26.0.51",
+        "req": "nvidia-cudnn-cu13==9.26.0.51; Linux",
+        "mm": true,
+        "src403": true,
+        "idx403": "cpu -> 403",
+        "old": true,
+        "new": false,
+        "old_got": true,
+        "new_got": false,
+        "ok": true
+      },
+      {
+        "host": "hide deviation on fault host",
+        "inst": "9.29.0.40",
+        "req": "nvidia-cudnn-cu13==9.26.0.51; Linux",
+        "mm": false,
+        "src403": true,
+        "idx403": "cpu -> 403",
+        "old": false,
+        "new": false,
+        "old_got": false,
+        "new_got": false,
+        "ok": true
+      }
+    ],
+    "all_ok": true,
+    "causal": "clean host: OLD=False (G13 cascade source), NEW=True; fake/hidden deviations still rejected by NEW — STRICTER, not looser"
+  },
+  "closure": {
+    "size": 665,
+    "rounds": [
+      {
+        "iteration": 1,
+        "size": 135,
+        "added": 118
+      },
+      {
+        "iteration": 2,
+        "size": 163,
+        "added": 28
+      },
+      {
+        "iteration": 3,
+        "size": 163,
+        "added": 0
+      }
+    ],
+    "widen": {
+      "before": 163,
+      "added": 502,
+      "after": 665,
+      "rule": "all simplcore/** + scripts/** + docs/** + paper/** (all extensions)"
+    },
+    "full_tree_size": 2540,
+    "reduction": "2540 -> 665",
+    "missing_entry": []
+  },
+  "cascade_rerun": {
+    "performed": true,
+    "init_rc": 0,
+    "baseline_commit_rc": 0,
+    "patched_syntax_ok": true,
+    "patch_applied": true,
+    "commit_rc": 0,
+    "clone_head": "b10fff4 G13 patch candidate (clone only)",
+    "worktree_modified": [
+      "scripts/build_backend.sh",
+      "scripts/validate_backend.py"
+    ],
+    "suites": [
+      {
+        "tag": "V22",
+        "script": "validate_r56_l1.py",
+        "report": "G8C_L1_INTEGRATION_VALIDATION.json",
+        "exit": 0,
+        "report_refreshed": true,
+        "passed": 78,
+        "total": 78,
+        "summary_all_pass": true,
+        "all_pass": true,
+        "fail_items": [],
+        "last_line": "== L1 9/9 集成跑批达成（CPU 参考层）；设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+        "error": ""
+      },
+      {
+        "tag": "V23",
+        "script": "validate_r57_l3.py",
+        "report": "G8C_L3_DEVICE_READINESS_VALIDATION.json",
+        "exit": 0,
+        "report_refreshed": true,
+        "passed": 78,
+        "total": 78,
+        "summary_all_pass": true,
+        "all_pass": true,
+        "fail_items": [],
+        "last_line": "== L3-a ACHIEVED_LOCAL；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+        "error": ""
+      },
+      {
+        "tag": "V24",
+        "script": "validate_r58.py",
+        "report": "R58_VALIDATION.json",
+        "exit": 0,
+        "report_refreshed": true,
+        "passed": 87,
+        "total": 87,
+        "summary_all_pass": true,
+        "all_pass": true,
+        "fail_items": [],
+        "last_line": "== 交接 READY；L3-b 仍 BLOCKED；定理 R: C ⊢ ¬RSI；严格 RSI 仍 NOT_ACHIEVED ==",
+        "error": ""
+      },
+      {
+        "tag": "V25",
+        "script": "validate_r59.py",
+        "report": "R59_VALIDATION.json",
+        "exit": 0,
+        "report_refreshed": true,
+        "passed": 83,
+        "total": 83,
+        "summary_all_pass": true,
+        "all_pass": true,
+        "fail_items": [],
+        "last_line": "== 代码闭合；接口兼容 6/6；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+        "error": ""
+      },
+      {
+        "tag": "V26",
+        "script": "validate_r60.py",
+        "report": "R60_VALIDATION.json",
+        "exit": 0,
+        "report_refreshed": true,
+        "passed": 88,
+        "total": 88,
+        "summary_all_pass": true,
+        "all_pass": true,
+        "fail_items": [],
+        "last_line": "== B5 已审计 / 补丁副本验证 / 闭环 7/7；真实自进化与严格 RSI 仍未达成 ==",
+        "error": ""
+      }
+    ],
+    "all_green": true,
+    "status": "G13_CASCADE_ALL_GREEN",
+    "landed_in_repo": false,
+    "g13_fixed": false
+  },
+  "materialise": {
+    "requested": 665,
+    "written": 665,
+    "empty_legit": [
+      "simplcore/core/py.typed",
+      "simplcore/safety/py.typed",
+      "simplcore/safety/tests/__init__.py"
+    ],
+    "method": "git archive --format=tar + Python tarfile",
+    "archive_bytes": 9369600,
+    "groups": {
+      "docs": 142,
+      "simplcore": 366,
+      "paper": 33,
+      "scripts": 121,
+      "(root)": 3
+    }
+  }
+}
