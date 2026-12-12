@@ -480,6 +480,13 @@ def memory_suite() -> None:
           "★ ★ 第五味药反噬：H（g_pre）5/5 seed 8/8 全接，退化成不设门",
           "★ ★ H 专家恒 9 / 预算恒 1,771,794，与 A 逐位相同；回滚零触发",
           "★ ★ 35 条 C 序列 Δ² 判据全 False、全非单调（P4 第五次）"]),
+        ("V32", "validate_r66.py",
+         "R66_VALIDATION.json",
+         ["★ ★ 真负面：content 0.1593 < const 0.2500（−0.0907），可写转移假设被证伪",
+          "★ ★ 等参数安慰剂 equal_param 与 const 逐位一致",
+          "★ ★ kv_table 0.9880 是随 L 增长缓存的上界，不归 O(1) 臂",
+          "★ 5 seed × 10 项结构不变量全 True",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
@@ -493,12 +500,10 @@ def memory_suite() -> None:
             env["PYTHONNOUSERSITE"] = "1"
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script)],
                            capture_output=True, text=True,
-                           timeout=(1800 if tag == "V31"
-                                    else (900 if tag in
-                                          ("V22", "V23", "V24", "V25",
-                                           "V26", "V27", "V28", "V29",
-                                           "V30")
-                                          else 180)),
+                           # 执行超时（非判据）：沙盒装回 CPU torch 后，
+                           # 早期快照首次 import/初始化显著变慢，一律给 900s；
+                           # V31 的 7 策略 × 5 seed 消融另给 1800s。
+                           timeout=(1800 if tag == "V31" else 900),
                            env=env)
         last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[:160]
         check(f"{tag} 套件进程退出 0", r.returncode == 0, last)

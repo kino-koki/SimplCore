@@ -1,0 +1,155 @@
+{
+  "format": "R66_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "探针进程退出 0",
+      "ok": true,
+      "value": "  报告 docs/R66_WRITABLE_STATE_PROBE.json"
+    },
+    {
+      "name": "★ ★ 真负面：content 0.1593 < const 0.2500（−0.0907），可写转移假设被证伪",
+      "ok": true,
+      "value": "const=0.2500 content=0.1593 delta=-0.0907"
+    },
+    {
+      "name": "★ ★ 三个时变非内容臂（position/random/content）全部低于 const",
+      "ok": true,
+      "value": {
+        "content": 0.1593,
+        "position_only": 0.1687,
+        "random": 0.1527
+      }
+    },
+    {
+      "name": "★ ★ 等参数安慰剂 equal_param 与 const 逐位一致",
+      "ok": true,
+      "value": "两者 5 seed 数组逐位相同 [0.256667, 0.24, 0.226667, 0.216667, 0.31]"
+    },
+    {
+      "name": "★ ★ kv_table 0.9880 是随 L 增长缓存的上界，不归 O(1) 臂",
+      "ok": true,
+      "value": "kv_table=0.9880 vs 最强 O(1) 臂 0.2500"
+    },
+    {
+      "name": "★ 全部 O(1) 臂高于 chance 0.125 但远低于上界",
+      "ok": true,
+      "value": "chance=0.125 local_conv=0.2253"
+    },
+    {
+      "name": "★ 5/5 seed 结论一致（content 每 seed 均低于 const）",
+      "ok": true,
+      "value": [
+        -0.11,
+        -0.1033,
+        -0.0533,
+        -0.0133,
+        -0.1733
+      ]
+    },
+    {
+      "name": "★ 5 seed × 10 项结构不变量全 True",
+      "ok": true,
+      "value": "5×10 全 True"
+    },
+    {
+      "name": "★ 分块扫描 5 种切分 0 ULP（标为平凡不变量，不冒充区分力）",
+      "ok": true,
+      "value": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "★ 跨路径状态序列化/恢复逐位一致 + 因果前缀逐位一致",
+      "ok": true,
+      "value": "5/5"
+    },
+    {
+      "name": "★ O(1) 状态字节恒定 2048 B；L=4096 有界无 NaN",
+      "ok": true,
+      "value": "state_bytes=2048, max|y|=4.020"
+    },
+    {
+      "name": "★ infra 轴如实：4096 B vs 2,097,152 B，ratio 512，但 capacity_bottleneck=False",
+      "ok": true,
+      "value": "每步重读 3,145,728 vs 1,610,612,736 B"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed"
+    },
+    {
+      "name": "★ 验证器零探针模块 / 零 torch（probe_module_loaded=false）",
+      "ok": true,
+      "value": "loaded=False torch=False"
+    },
+    {
+      "name": "★ 独立重算 content_minus_const 与报告逐字段一致",
+      "ok": true,
+      "value": -0.090667
+    },
+    {
+      "name": "★ 39/39 污染负例全被 REJECT",
+      "ok": true,
+      "value": "39/39"
+    },
+    {
+      "name": "★ 既有核心源码相对 HEAD 零改动（含 sgc.py / purity.py / 契约）",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 新模块 ast 零二次型/softmax/KV/注意力标识符",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 契约先于代码：契约含 G11/G12、S51–S54、三轴分离、负面结果登记",
+      "ok": true,
+      "value": "契约关键段齐备"
+    },
+    {
+      "name": "★ 停止条件 §28 含 S51–S54 且 §9.3 严格 RSI 判定表未改",
+      "ok": true,
+      "value": "§28 新增"
+    },
+    {
+      "name": "★ 如实登记局限：自洽数值篡改（raw+means+relations+checksum）本地无法区分",
+      "ok": true,
+      "value": "语义层「翻转负面结论」被 S51 门挡住；纯数值自洽伪造须靠外部复跑，契约 §9 明示"
+    },
+    {
+      "name": "★ 即便全字段自洽，把负面结论翻正仍被 S51 语义门 REJECT",
+      "ok": true,
+      "value": "negative result flipped to positive"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED、契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED"
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "5 seed × 7 臂合成 4-pair 指针；零真实 LM / 零标准 benchmark / 零注意力文件触碰 / 零既有源码改动 / 零设备二进制",
+    "verdict": "把 O(1) 状态的转移改成内容可写后，浅层指针反而从 0.2500 掉到 0.1593（−0.0907），三个时变臂全部退化；等参数安慰剂与只读臂逐位一致，随 L 增长的 kv_table 达 0.9880。这证伪了「分水岭是可写 vs 只读」的工作假设：分水岭是「可写转移 + 可写地址/读出」的配对，单独开转移只会注入噪声；崩点在内容–位置绑定，比按内容寻址更早。infra 轴上老师「512 slot 与 1 个向量都不构成显存瓶颈」成立，但表达力轴 0.2500 vs 0.9880 必须分开记。变系数训练侧须改 chunked scan（G11），冻结读出未解（G12）。这不是 RSI、不是能力跃迁、不是归档 0.398/0.427 的复现，严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

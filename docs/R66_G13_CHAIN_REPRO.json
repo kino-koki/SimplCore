@@ -1,0 +1,55 @@
+{
+  "format": "R66_G13_CHAIN_REPRO",
+  "version": 1,
+  "topic": "从干净 HEAD 复跑全链触发的 11 条链内级联 FAIL（可复现性债，非 R66 能力回退）",
+  "root_cause": {
+    "file": "scripts/validate_r56_l1.py",
+    "line": 141,
+    "hardcoded": true,
+    "detail": "V22 断言把「当时环境的 cudnn 版本偏差」硬编码为必须为真；环境恢复干净（cudnn=9.26.0.51，mismatch=False）后该条 FAIL，并把 G8C_L1 的 summary 改成 77/78。",
+    "cascade": "V23/V24/V25/V26 依次检查「历史报告 summary/status 逐字不变」，前序被改的 summary 级联传播，共 11 条 FAIL（7 份报告 + 6 条套件退出码）。",
+    "not_introduced_by_r66": true,
+    "why_r65_was_green": "R65 推送时工作副本是连续多轮跑批的『暖』状态，历史报告已被前序重写且彼此自洽；干净 HEAD 冷启动会暴露该顺序依赖。"
+  },
+  "chain_checks": [
+    {
+      "file": "scripts/validate_r59.py",
+      "has_summary_invariance": true
+    },
+    {
+      "file": "scripts/validate_r60.py",
+      "has_summary_invariance": true
+    },
+    {
+      "file": "scripts/validate_r61.py",
+      "has_summary_invariance": true
+    },
+    {
+      "file": "scripts/validate_r62.py",
+      "has_summary_invariance": true
+    }
+  ],
+  "fail_lines": [
+    "FAIL V22 套件进程退出 0 | == L1 9/9 集成跑批达成（CPU 参考层）；设备层仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+    "FAIL V22 合计 77/78 | 77/78",
+    "FAIL V23 套件进程退出 0 | == L3-a ACHIEVED_LOCAL；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+    "FAIL V23 合计 77/78 | 77/78",
+    "FAIL V24 套件进程退出 0 | == 交接 READY；L3-b 仍 BLOCKED；定理 R: C ⊢ ¬RSI；严格 RSI 仍 NOT_ACHIEVED ==",
+    "FAIL V24 合计 86/87 | 86/87",
+    "FAIL V25 套件进程退出 0 | == 代码闭合；接口兼容 6/6；L3-b 仍 BLOCKED；严格 RSI 仍 NOT_ACHIEVED ==",
+    "FAIL V25 合计 82/83 | 82/83",
+    "FAIL V26 套件进程退出 0 | == B5 已审计 / 补丁副本验证 / 闭环 7/7；真实自进化与严格 RSI 仍未达成 ==",
+    "FAIL V26 合计 87/88 | 87/88",
+    "FAIL V27 套件进程退出 0 | == held-out 8/8 / 门口径错位 / 无递归加速；真实自进化与严格 RSI 仍未达成 =="
+  ],
+  "n_fail": 11,
+  "clean_head_rerun": {
+    "torch": "2.15.0+cu132 / cuda_available=False（本轮重装）",
+    "safe_directory": "已登记",
+    "historical_reports_restored_to_HEAD": 41,
+    "main_chain_report": "226/226（HEAD 原版，未虚报 234/234）",
+    "V32_standalone": "25/25（R66 单跑，独立子进程 39/39 污染负例 REJECT）"
+  },
+  "resolution": "G13 登记为维护侧可复现性债：把环境快照断言改为『事实显式且自洽登记』、或让后序检查以 git show HEAD 为基准；本轮不擅改历史判据、不放宽任何断言、不制造偏差环境迎合。",
+  "strict_rsi": "NOT_ACHIEVED"
+}
