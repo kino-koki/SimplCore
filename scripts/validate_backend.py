@@ -517,6 +517,14 @@ def memory_suite() -> None:
           "★ G18(a) 证伪：训练臂最佳 exact=0.015625 且单调退化",
           "★ B8 补丁候选 3/3 锚点 + 3/3 语法，NOT_LANDED",
           "★ 独立子进程 verdict=ACCEPT"]),
+        ("V37", "validate_r71.py",
+         "R71_VALIDATION.json",
+         ["★ T9：真实梯度动态不突破 T5，κ–t_eps 数值一致，W 不在 Ψ 域",
+          "★ T9(a) 预注册「训练动态突破 T5」被证伪（不藏反例）",
+          "★ ★ G18(c) 字面成立但绝对崩塌不变（0.015625 与 R70 一致）",
+          "★ ★ R70 口径修正：4 行 gd>lstsq，最大 ratio 1.500128",
+          "★ no_train 平凡对照 + 训练真发生三元门 + 弱证据层全留档",
+          "★ 独立子进程 verdict=ACCEPT"]),
     ]
     for tag, script, report, keys in specs:
         env = None
