@@ -285,10 +285,18 @@ def main() -> int:
 
         # ---- torch gate (the honest blocker) ----
         tr = _run([sys.executable, "-c", "import torch"], work, env, 120)
-        disk = os.statvfs(str(work))
+        # ★ R75 self-check: statvfs on the overlay sub-mount holding this
+        #   worktree reports a VIRTUAL 1048576.0 GiB (f_frsize=131072),
+        #   while the real sandbox quota is on the workspace root (~0.4 GiB).
+        #   Report the REAL quota, not the virtual number.  SOURCE.parents[2]
+        #   is the workspace root without hardcoding a sandbox path string.
+        disk = os.statvfs(str(SOURCE.parents[2]))
         cs["torch_gate"] = {
             "import_torch_rc": tr.returncode,
             "stderr_last": (tr.stderr.strip().splitlines() or [""])[-1][:200],
+            "disk_source": "sandbox workspace root (real quota; the _be "
+                           "overlay sub-mount reports a virtual large "
+                           "value and is NOT used)",
             "available_disk_gib": round(
                 disk.f_bavail * disk.f_frsize / 1024 ** 3, 3),
         }
