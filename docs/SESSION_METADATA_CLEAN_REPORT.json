@@ -1,0 +1,276 @@
+{
+  "scope": "全仓叙述性文本：文档/脚本文档/HTML + Python 注释、docstring、叙述性字符串字面量",
+  "rules": [
+    "凭证提示整句",
+    "引用用户原话",
+    "凭证尾句",
+    "用户粘贴页面",
+    "用户贴的页面",
+    "第二人称会话",
+    "按用户口径",
+    "会话轮次来源",
+    "凭证提示残句",
+    "第一人称叙述",
+    "会话反馈变体",
+    "会话指令标记",
+    "句首会话引用",
+    "会话术语前缀",
+    "会话冻结叙述",
+    "会话约束叙述",
+    "会话术语注记",
+    "字符串叙述中性化",
+    "会话提示整行删除"
+  ],
+  "exempt": {
+    "json_evidence_chain": {
+      "json_files": 935,
+      "json_sha_mismatch": 0
+    },
+    "validator_checker_py": [
+      "scripts/validate_*.py",
+      "scripts/r*_check.py",
+      "scripts/check_*.py"
+    ],
+    "reason": "其字符串是判据名/检测串/契约逐字比对依据，属机读证据，不是生成元数据",
+    "icml_ai_disclosure": "学术合规声明（AI 使用披露）保留，非会话痕迹",
+    "filenames_git_history": "不触碰",
+    "tool_script_itself": "内含检测正则，属规则定义"
+  },
+  "layer_matrix": {
+    "cleanable_narrative": "文档/脚本/HTML/日志/配置/代码注释、docstring、叙述性字符串：本层是唯一清理对象，残留必须为 0",
+    "governance": "CHANGELOG、停止条件、契约与逐条停止条件叙事：append-only，需用户显式授权等是定义性条件，按口径保留",
+    "json_evidence": "935 个 .json/.jsonl 机读证据链，逐位冻结",
+    "protected_semantics": "命中词属学术披露/文献基线/测试语料/示例字符串/技术注释/判据名，不是生成元数据",
+    "tool_rules": "清理脚本自身的检测正则与运行时报告，属规则定义"
+  },
+  "protected_semantics_items": {
+    "test_chat.py": "对话测试语料（_ALL_CHARS / 很长很长的用户问题）",
+    "smm.py": "示例证据字符串 evidence=用户说：我叫小林。",
+    "ICML_checklist.md": "ICML AI 使用披露与审稿合规声明",
+    "ICML_投稿核查清单.md": "ICML AI 使用披露与审稿合规声明",
+    "RSI_papers.csv": "学术文献基线（GPT-4 / Claude）",
+    "device_runtime.h": "技术注释「上一轮的值」指双缓冲寄存器",
+    "dialogue_data.py": "中文对话训练语料，「我在/我不累」是助手话术，不是第一人称叙述",
+    "abstain.py": "弃答提示文案「我再作答」，产品语义，不是第一人称叙述"
+  },
+  "residual_audit": {
+    "by_layer": {
+      "governance": {
+        "files": 1,
+        "hits": 2,
+        "examples": [
+          [
+            "atlas/local_variants/CHANGELOG.md",
+            2
+          ]
+        ]
+      },
+      "json_evidence": {
+        "files": 8,
+        "hits": 44,
+        "examples": [
+          [
+            "docs/R80_VALIDATION.json",
+            2
+          ],
+          [
+            "docs/R82_CHECK.json",
+            12
+          ],
+          [
+            "docs/R82_VALIDATION.json",
+            2
+          ],
+          [
+            "docs/SELF_BACKBONE_ORACLE_VALIDATION.json",
+            2
+          ],
+          [
+            "research/gated_readout/evidence_round22.json",
+            4
+          ],
+          [
+            "research/gated_readout/results_round22.json",
+            8
+          ]
+        ]
+      },
+      "tool_rules": {
+        "files": 2,
+        "hits": 164,
+        "examples": [
+          [
+            "docs/SESSION_METADATA_CLEAN_REPORT.json",
+            3
+          ],
+          [
+            "scripts/clean_session_metadata.py",
+            161
+          ]
+        ]
+      },
+      "protected_semantics": {
+        "files": 7,
+        "hits": 21,
+        "examples": [
+          [
+            "scripts/r82_check.py",
+            8
+          ],
+          [
+            "scripts/validate_backend.py",
+            4
+          ],
+          [
+            "scripts/validate_r80.py",
+            2
+          ],
+          [
+            "scripts/validate_r81.py",
+            2
+          ],
+          [
+            "scripts/validate_r82.py",
+            2
+          ],
+          [
+            "scripts/validate_self_backbone_oracle.py",
+            2
+          ]
+        ]
+      },
+      "cleanable_narrative": {
+        "files": 0,
+        "hits": 0,
+        "examples": []
+      }
+    },
+    "cleanable_narrative_residual": 0,
+    "gate": "ALL_GREEN",
+    "note": "清理与门禁共用同一规则集；只有 cleanable_narrative 层残留 必须为 0，其余各层是登记在案的豁免，不是漏网"
+  },
+  "rule_coverage": {
+    "advisory_only": true,
+    "note": "宽扫描仅用于发现规则盲区与登记必须保留的语义项，不参与 residual gate；gate 仍只用 RULES/STRING_RULES/DROP_LINES",
+    "by_pattern": {
+      "ai_generated_wording": 7,
+      "first_person_en": 16,
+      "session_source_variants": 14,
+      "second_person_en": 6
+    },
+    "by_layer": {
+      "cleanable_narrative": 18,
+      "governance": 6,
+      "tool_rules": 16,
+      "protected_semantics": 3
+    },
+    "files_per_pattern": {
+      "ai_generated_wording": [
+        "LICENSE",
+        "docs/COVERAGE_POLISH_REPORT.md",
+        "docs/SESSION_METADATA_CLEAN_REPORT.json",
+        "scripts/clean_session_metadata.py",
+        "simplcore/safety/configs/guardrail_config.yaml",
+        "theory_work/paper_tail_v3.py"
+      ],
+      "first_person_en": [
+        "atlas/local_src/R16_永远便宜且优雅/R31_多轮验证.py",
+        "corpus.txt",
+        "docs/COVERAGE_POLISH_REPORT.md",
+        "docs/SESSION_METADATA_CLEAN_REPORT.json",
+        "repro/independent_v8/repo_corpus.txt",
+        "repro/independent_v9_v11/repo_corpus.txt",
+        "scripts/clean_session_metadata.py"
+      ],
+      "session_source_variants": [
+        "atlas/local_variants/CHANGELOG.md",
+        "docs/COVERAGE_POLISH_REPORT.md",
+        "docs/SELF_RESEARCH_PATH.md",
+        "docs/SESSION_METADATA_CLEAN_REPORT.json",
+        "scripts/clean_session_metadata.py",
+        "simplcore/core/memory/smm.py",
+        "simplcore/core/tests/test_chat.py"
+      ],
+      "second_person_en": [
+        "corpus.txt",
+        "docs/COVERAGE_POLISH_REPORT.md",
+        "docs/SESSION_METADATA_CLEAN_REPORT.json",
+        "repro/independent_v8/repo_corpus.txt",
+        "repro/independent_v9_v11/repo_corpus.txt",
+        "scripts/clean_session_metadata.py"
+      ]
+    },
+    "semantic_preserve": [
+      {
+        "path": "LICENSE",
+        "kind": "legal_text",
+        "reason": "Apache-2.0 原文 'generated by the Derivative Works'，法律文本不可改写"
+      },
+      {
+        "path": "simplcore/safety/configs/guardrail_config.yaml",
+        "kind": "runtime_config_value",
+        "reason": "disclaimer_text 是安全护栏运行时输出值，不是生成元数据"
+      },
+      {
+        "path": "theory_work/paper_tail_v3.py",
+        "kind": "academic_disclosure",
+        "reason": "论文 AI 使用披露声明，学术合规文本（与 ICML 披露同口径保留）"
+      },
+      {
+        "path": "corpus.txt",
+        "kind": "training_corpus",
+        "reason": "莎翁语料，'I then'/'You said' 是文学作品原句"
+      },
+      {
+        "path": "repro/independent_v8/repo_corpus.txt",
+        "kind": "training_corpus",
+        "reason": "独立复现语料，逐位冻结"
+      },
+      {
+        "path": "repro/independent_v9_v11/repo_corpus.txt",
+        "kind": "training_corpus",
+        "reason": "独立复现语料，逐位冻结"
+      },
+      {
+        "path": "atlas/local_src/R16_永远便宜且优雅/R31_多轮验证.py",
+        "kind": "paper_sentence",
+        "reason": "论文命题句中的 'I now adds'，非第一人称叙述"
+      },
+      {
+        "path": "Simpl-Cloud/SimplCore_架构源码/01_参考实现_ARCH_STEP8/nn.py",
+        "kind": "technical_note",
+        "reason": "'Designed for the sandbox' 是算力约束说明"
+      }
+    ],
+    "semantic_preserve_paths_verified": true
+  },
+  "compile_audit": {
+    "py_files": 1027,
+    "bytes_compile_errors": [],
+    "syntax_warnings": 0,
+    "utf8_bom_files": [
+      "setup.py",
+      "scripts/download_corpus.py",
+      "scripts/probes/_lingap_table.py",
+      "scripts/probes/append_report_erratum.py",
+      "scripts/probes/cagate_fix_check.py",
+      "scripts/probes/preset_param_counts.py",
+      "scripts/probes/sgc_defects.py",
+      "scripts/probes/sgc_dual_form.py"
+    ],
+    "note": "compile(bytes) is the interpreter's real path: a UTF-8 BOM is legal under PEP 263. Reading the same source as utf-8 str surfaces U+FEFF as a false SyntaxError; no source change needed."
+  },
+  "verification": {
+    "note": "Python 结构等价由独立的 AST 归一比对证明：剥离 docstring 且把字符串常量归一后逐文件比对，代码结构零改动",
+    "bom_conclusion": "8 个 UTF-8 BOM 文件合法，bytes 编译 0 错误，无需改任何源码字节",
+    "hygiene_gate": "ALL_GREEN（核心模块 AST 等价、零警告、零绝对路径残留）",
+    "residual_outside_exempt": 0
+  },
+  "outcome": {
+    "files_changed": 0,
+    "replacements": 0,
+    "by_rule": {},
+    "files": []
+  },
+  "boundary": "主链 226/226、定理 R、严格 RSI NOT_ACHIEVED、L2 与级联 BLOCKED 全部不变"
+}

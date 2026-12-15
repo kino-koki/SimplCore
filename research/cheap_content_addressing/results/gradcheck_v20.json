@@ -1,0 +1,27 @@
+{
+ "big_lam1.0": {
+  "max_abs_err": 4.145127164367166e-10,
+  "pass_": true
+ },
+ "big_lam0.95": {
+  "max_abs_err": 4.816191912106584e-10,
+  "pass_": true
+ },
+ "big_lam0.9": {
+  "max_abs_err": 2.870734257778742e-10,
+  "pass_": true
+ },
+ "big_nosharp": {
+  "max_abs_err": 4.5922085615731354e-10,
+  "pass_": true
+ },
+ "big_split": {
+  "max_abs_err": 1.4835523194088764e-10,
+  "pass_": true
+ },
+ "big_split_g2": {
+  "max_abs_err": 5.452650968103777e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

@@ -1,0 +1,108 @@
+{
+ "constants": {
+  "kTln2_J_per_bit": 2.870978885078724e-21,
+  "ML_action_J_s_per_op": 1.65651753648502e-34,
+  "Bekenstein_ER_J_m_per_bit": 3.487726783208595e-27,
+  "kTln2_check": 2.870978885078724e-21,
+  "ML_action_check": 1.65651753648502e-34,
+  "hbar_c_ln2_over_2pi": 3.487726783208595e-27
+ },
+ "task_spec": {
+  "N": 7068400000.0,
+  "b": 16,
+  "D": 141400000000.0,
+  "h": 3.4,
+  "T": 300.0,
+  "model_description_bits": 113094400000.0,
+  "corpus_information_bits": 480760000000.0,
+  "C_flops_6ND_reference": 5.921e+21
+ },
+ "step1_information": {
+  "H_X_lower_bound_bit": 480760000000.0,
+  "I_X_theta_upper_bound_bit": 113094400000.0,
+  "Delta_I_erase_min_bit": 367665600000.0,
+  "proof": "DPI: I(X;θ) ≤ H(θ) ≤ log2|Θ| = N·b; H(X|θ)=H(X)−I(X;θ)",
+  "rate_distortion_addendum": "若要求 E[loss]≤ε，另有 I(X;θ) ≥ R(ε)（率失真 converse），即 N·b ≥ R(ε) 是模型容量的硬必要条件"
+ },
+ "step2_Landauer": {
+  "Q_min_J": 1.0555601743698001e-09,
+  "statement": "Q ≥ ΔI·k_B T ln2 ≥ (D·h − N·b)·k_B T ln2",
+  "proof": "Σ = ΔS + Q/T ≥ 0；擦除 ΔI bit 使系统熵减 ΔI·k_B ln2 ⇒ Q ≥ ΔI·k_B T ln2",
+  "reuse_condition": "若训练过程完全可逆且不复位（一次性机器），则 Q→0，但必须提供新鲜空白带；制备空白带=擦除，成本仍 ≥ ΔI·kTln2。故「复位工作带」与「一次性空白带」二者必居其一，成本不可转移",
+  "tightness": "Reeb–Wolf 等式版 βΔQ = ΔS + I(S′:R′) + D(ρ′_R‖ρ_R)；k 步 iterated SWAP 在 d→∞ 时使有限尺寸修正 (ΔS)²/(2log²d) → 0，准静态极限取等（Anders–Giovannetti）"
+ },
+ "step3_ML": {
+  "statement": "E·τ ≥ (πħ/2)·Ω，Ω ≥ ΔI",
+  "proof": "Margolus–Levitin: 平均能量 E 的系统演化到正交态需 Δt ≥ πħ/(2E)；Ω 次跃迁串联 ⇒ τ ≥ πħΩ/(2E) ⇒ Eτ ≥ (πħ/2)Ω",
+  "E_tau_min_by_Omega": {
+   "Omega=DeltaI (绝对信息口径)": 6.090445139622867e-23,
+   "Omega=H_X (至少过一遍数据)": 7.963873708405381e-23,
+   "Omega=C_FLOPs (计算模型相关，仅对照)": 9.808240333527803e-13
+  },
+  "tightness": "量子计算机饱和此界（Lloyd；arXiv 2506.16527 明确 saturate）；唯一同时饱和 ML 与 Heisenberg 界的是两能级等叠加纯态 (|0⟩+|E₁⟩)/√2",
+  "NO_absolute_time_floor": "E 可任意增大 ⇒ τ 可任意压缩。真正不可突破的是作用量 E·τ，不是时间 τ"
+ },
+ "v2_dimensional_fix": {
+  "v2_wrong_expression": "ops_max = (2/πħ)·P_WALL  (把 W 当 J)",
+  "v2_wrong_value": 3.38058600446977e+37,
+  "v2_wrong_dimension": "op/s²（不是 op/s）",
+  "correct": "E·τ ≥ (πħ/2)·Ω；E 是平均能量(J)，τ 是时长(s)；给定 E 才有 ops/s ≤ 2E/(πħ)，给定 τ 才有 Ω ≤ 2Eτ/(πħ)",
+  "v2_claim_corrected": "「t_ML = 1.75e−16 s 是绝对时间下限」错误 → 时间无绝对下限"
+ },
+ "step4_Bekenstein": {
+  "statement": "E·R ≥ (ħ c ln2/2π)·I_mem ≥ (ħ c ln2/2π)·N·b",
+  "S_bound": "S ≤ 2π k_B R E/(ħ c)",
+  "E_R_min_J_m": 3.9444236791090613e-16,
+  "I_mem_min_bit": 113094400000.0,
+  "tightness": "Schwarzschild 黑洞精确饱和；Casini (2008) 给出平直时空 QFT 严格证明",
+  "proof": "I_bits = S/(k_B ln2) ≤ 2π E R/(ħ c ln2)，整理即得"
+ },
+ "step5_relaxation_chain": [
+  {
+   "layer": "L0  物理绝对下界",
+   "added_constraints": "∅",
+   "Q_J": 1.0555601743698001e-09,
+   "Q_note": "严格下界"
+  },
+  {
+   "layer": "L0′ 准静态可逆计算",
+   "added_constraints": "∅ + 逻辑可逆 + 绝热驱动",
+   "Q_J": null,
+   "Q_note": "未定量（不需定量即可证单调性）"
+  },
+  {
+   "layer": "L1  数字 CMOS",
+   "added_constraints": "L0′ 约束取反：逻辑门不可逆耗散",
+   "Q_J": null,
+   "Q_note": "未定量（不需定量即可证单调性）"
+  },
+  {
+   "layer": "L2  冯诺依曼",
+   "added_constraints": "+ 权重搬运 / 存算分离",
+   "Q_J": null,
+   "Q_note": "未定量（不需定量即可证单调性）"
+  },
+  {
+   "layer": "L3  全局链式反传",
+   "added_constraints": "+ 6ND 计算模型 / 全参稠密",
+   "Q_J": null,
+   "Q_note": "未定量（不需定量即可证单调性）"
+  },
+  {
+   "layer": "L4  8×H800 现状",
+   "added_constraints": "+ BF16 / MFU .35 / u .65 / 700W·卡",
+   "Q_J": 18420000000.0,
+   "Q_note": "实测总能耗"
+  }
+ ],
+ "step5_monotonicity": {
+  "theorem": "设 𝒞 为附加工程约束集，𝒮(𝒞) 为满足 𝒞 的物理过程集。𝒞₁ ⊆ 𝒞₂ ⇒ 𝒮(𝒞₂) ⊆ 𝒮(𝒞₁) ⇒ min_{𝒮(𝒞₂)} Q ≥ min_{𝒮(𝒞₁)} Q（集合包含的直接推论）。本链 𝒞_L0 ⊆ 𝒞_L0′ ⊆ … ⊆ 𝒞_L4，故 Q_L0 ≤ … ≤ Q_L4，且 Q_L0 是全链下确界。",
+  "proof_not_numeric": "单调性由集合包含关系证明，不依赖任何中间层的定量估值",
+  "Q_L0_J": 1.0555601743698001e-09,
+  "Q_L4_J": 18420000000.0,
+  "Q_L0_le_Q_L4": true,
+  "Q_actual_over_Q_min": 1.7450449957528259e+19,
+  "corollary": "v1→v4 每轮「冲线」都在【放宽】𝒞 使 𝒮 扩大（6ND→4ND→MoE→Fano-D→可逆），故最优值单调下降并以 L0 为下确界；任何架构/范式都不能使 Q < Q_L0。",
+  "important": "L0 不是「目标」，而是所有可实现过程的下确界；工程层距离它的 1.75e19× 是【松弛量】，不是【可突破空间】。"
+ }
+}

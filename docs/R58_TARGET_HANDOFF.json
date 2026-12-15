@@ -1,0 +1,130 @@
+{
+  "format": "simplcore.r58.l3b.handoff",
+  "version": 1,
+  "timestamp": "2026-12-10T20:50:09",
+  "status": "READY_FOR_TARGET_MACHINE",
+  "repo_source_unchanged": true,
+  "patches": [
+    {
+      "file": "simplcore/csrc/mixer_stream_device.cu",
+      "line": 55,
+      "old": "sc_sc_block_reduce",
+      "new": "sc_block_reduce",
+      "old_line": "float ss = sc_sc_block_reduce(ss_part, warp_buf);",
+      "new_line": "float ss = sc_block_reduce(ss_part, warp_buf);",
+      "expected_hits": 1
+    },
+    {
+      "file": "simplcore/csrc/srf_stream_device.cu",
+      "line": 50,
+      "old": "sc_sc_block_reduce",
+      "new": "sc_block_reduce",
+      "old_line": "float ss = sc_sc_block_reduce(ss_part, warp_buf);",
+      "new_line": "float ss = sc_block_reduce(ss_part, warp_buf);",
+      "expected_hits": 1
+    },
+    {
+      "file": "scripts/build_backend.sh",
+      "kind": "PRINTED_FILENAME_ONLY",
+      "old": "{mixer,srf}_stream_device.cpp",
+      "new": "{mixer,srf}_stream_device.cu",
+      "expected_hits": 1,
+      "note": "仅 cuda|hip 分支的 echo 打印；L44/L47 已是 .cu。交接包内命令全部使用 .cu，不依赖该打印。"
+    }
+  ],
+  "n_source_blockers_in_repo": 2,
+  "n_source_blockers_in_handoff": 0,
+  "patch_compile_verified": true,
+  "patch_evidence": {
+    "n_pairs": 2,
+    "scope": "符号级补丁有效性验证；不是整个 .cu 可编译 （.cu 含 torch:: / __global__ / <<<>>> / __shared__，须 torch/extension.h + nvcc/hipcc，S26 不破）",
+    "flags": [
+      "-std=c++11",
+      "-O2",
+      "-ffp-contract=off",
+      "-fsyntax-only"
+    ]
+  },
+  "BUILD_CUDA": [
+    "export SC_BACKEND=cuda",
+    "export SC_DEVICE_ARCH=${SC_DEVICE_ARCH:-native}",
+    "mkdir -p $SC_DEVICE_SRC_DIR && cp simplcore/csrc/*.h simplcore/csrc/*_device.cu $SC_DEVICE_SRC_DIR/",
+    "# 在 $SC_DEVICE_SRC_DIR 内应用 PATCHES（不写回仓库）",
+    "nvcc -O3 -arch=$SC_DEVICE_ARCH -DMIXER_STREAM_BUILD_DEVICE -I$(python -c 'import torch;print(torch.utils.cpp_extension.include_paths()[0])') \\",
+    "     -I$SC_DEVICE_SRC_DIR -c $SC_DEVICE_SRC_DIR/mixer_stream_device.cu -o mixer_stream_device.o",
+    "nvcc -O3 -arch=$SC_DEVICE_ARCH -DMIXER_STREAM_BUILD_DEVICE -I$(python -c 'import torch;print(torch.utils.cpp_extension.include_paths()[0])') \\",
+    "     -I$SC_DEVICE_SRC_DIR -c $SC_DEVICE_SRC_DIR/srf_stream_device.cu -o srf_stream_device.o",
+    "nvcc -shared mixer_stream_device.o srf_stream_device.o -o libsc_device.so",
+    "cuobjdump --dump-ptx libsc_device.so | head -40   # PTX 核验"
+  ],
+  "BUILD_HIP_DCU": [
+    "export SC_BACKEND=hip",
+    "export SC_DEVICE_ARCH=${SC_DEVICE_ARCH:-gfx936}",
+    "# DTK 路径通常是 /opt/dtk，不是社区 ROCm 的 /opt/rocm",
+    "# DCU 在 DTK 的 torch fork 里以 device.type==\"cuda\" 暴露；",
+    "# kernel 用 device_runtime.h 的运行时 warpSize 自适应（64 宽 wavefront）",
+    "hipcc -O3 --offload-arch=$SC_DEVICE_ARCH -DMIXER_STREAM_BUILD_DEVICE \\",
+    "      -I/opt/dtk/include -I$(python -c 'import torch;print(torch.utils.cpp_extension.include_paths()[0])') -I$SC_DEVICE_SRC_DIR \\",
+    "      -c $SC_DEVICE_SRC_DIR/mixer_stream_device.cu -o mixer_stream_device.o",
+    "hipcc -O3 --offload-arch=$SC_DEVICE_ARCH -DMIXER_STREAM_BUILD_DEVICE \\",
+    "      -I/opt/dtk/include -I$(python -c 'import torch;print(torch.utils.cpp_extension.include_paths()[0])') -I$SC_DEVICE_SRC_DIR \\",
+    "      -c $SC_DEVICE_SRC_DIR/srf_stream_device.cu -o srf_stream_device.o",
+    "hipcc -shared mixer_stream_device.o srf_stream_device.o -o libsc_device.so",
+    "hipobjdump --dump-elf libsc_device.so | head -40   # HSACO 核验"
+  ],
+  "VERIFY_STEPS": [
+    "python -c \"from simplcore.core.backend.backend_bridge import symbol_report;print(symbol_report('libsc_device.so'))\"   # 14/14 + ABI v1",
+    "python scripts/r57_l3_device_runner.py --so libsc_device.so   # 设备内核上重跑 9 项 + PTX/HSACO 核验 + 与 R56 对齐",
+    "python -m simplcore.core.backend_contract   # 16-op 契约不变"
+  ],
+  "r56_reference": {
+    "available": true,
+    "n": 9,
+    "names": [
+      "P0-backend-conformance",
+      "P0-stream-bitexact",
+      "P0-chunked-carry",
+      "P0-frozen-mask",
+      "P0-bf16-accum",
+      "P0-shard-2way",
+      "P0-no-attention",
+      "C-stream-serialize",
+      "C-rollback"
+    ],
+    "all_pass": true,
+    "scope": "CPU 参考层 run_conformance(load_backend(...)) 9 项集成跑批；零设备二进制、零上游权重、零真实任务收益"
+  },
+  "expected_local_verdict": {
+    "verdict": "BLOCKED",
+    "l3b_status": "BLOCKED",
+    "device_binary_verified": false,
+    "ptx_hsaco_present": false,
+    "nine_items_on_device": "NOT_RUN",
+    "run_conformance_called": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "blockers_remaining_on_target_machine": [
+    {
+      "id": "E1",
+      "kind": "TOOLCHAIN",
+      "detail": "nvcc 或 hipcc"
+    },
+    {
+      "id": "E2",
+      "kind": "DEVICE_SO",
+      "detail": "链接产出的设备 .so"
+    },
+    {
+      "id": "E3",
+      "kind": "PTX_HSACO",
+      "detail": "PTX / HSACO 段核验"
+    },
+    {
+      "id": "E4",
+      "kind": "CUDA_DEVICE",
+      "detail": "torch.cuda.is_available() / DCU 可见"
+    }
+  ],
+  "boundary": "交接 READY 不等于设备已编译 / PTX/HSACO 已产出 / L3-b 已达成 / G8 已销账（S28）"
+}

@@ -1,0 +1,1078 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ 从真实 .cu 抽取调用行各 1 处（非自造示例）",
+      "ok": true,
+      "value": "2 处",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ g++ 真编译：unpatched 全失败 / patched 全成功",
+      "ok": true,
+      "value": "2 对",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 编译含 -ffp-contract=off / -fsyntax-only（契约硬要求）",
+      "ok": true,
+      "value": "4 flags",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 补丁有效性是符号级，不冒充整个 .cu 可编译（S26 不破）",
+      "ok": true,
+      "value": "scope 如实",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 交接状态 READY_FOR_TARGET_MACHINE",
+      "ok": true,
+      "value": "READY",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 仓库源码一行不改，B1/B2 仍留在仓库（历史可复跑）",
+      "ok": true,
+      "value": "2 → 0（副本）",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 3 条精确补丁（2 处标识符 + 1 处打印文件名）",
+      "ok": true,
+      "value": "3 patches",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ nvcc / hipcc 双路径完整编译命令均在交接 JSON",
+      "ok": true,
+      "value": "10/13 行",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ HIP 路径写明 /opt/dtk 与 DCU 的 cuda 形态 / warpSize 自适应",
+      "ok": true,
+      "value": "DTK 口径",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ VERIFY_STEPS 含 14 符号 / PTX-HSACO / 复用 R57 runner --so",
+      "ok": true,
+      "value": "3 步",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 与 R56 CPU 参考层 9 项对齐要求写入交接",
+      "ok": true,
+      "value": "9/9 对齐",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 复用 R57 runner：本机仍真 BLOCKED（零 conformance 调用）",
+      "ok": true,
+      "value": "BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 交接 JSON 的预期本机 verdict 与 runner 实跑一致",
+      "ok": true,
+      "value": "逐字段一致",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 剩余 blocker 全部是目标机硬件/工具链（4 项）",
+      "ok": true,
+      "value": "E1–E4",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ L3-b 仍 BLOCKED / 设备二进制未验 / 9 项未跑 / G8 不销账",
+      "ok": true,
+      "value": "仍 BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 环境：nvcc / hipcc 均缺失，cuda_available=False",
+      "ok": true,
+      "value": "NO / NO / False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R57 分层报告原文不改（L3-a / L3-b 口径保持）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 契约 C 五项全部由真实源码状态判定为 True",
+      "ok": true,
+      "value": "['deterministic', 'rollback', 'no_selfmo",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 三条 RSI 必要条件 N1/N2/N3 全 False",
+      "ok": true,
+      "value": "N1=N2=N3=False",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 定理 R = C_IMPLIES_NOT_RSI（可判定结论）",
+      "ok": true,
+      "value": "C ⊢ ¬RSI",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 定理 R 零 NOT_MEASURED 依赖（与 GPU/1B/目标机无关）",
+      "ok": true,
+      "value": "零依赖",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 加速实测：gains 恒定 / deltas 全 0 / 报告判无加速",
+      "ok": true,
+      "value": "gains=[0.6, 0.6]…",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 改进者空间有限（冻结人预注册，无生成式新算子）",
+      "ok": true,
+      "value": "{'META_SPACE': 5, 'CONFIG_SPACE': 4, 'PO",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 改进链零 exec/eval/自改写，治理禁令文本真实存在",
+      "ok": true,
+      "value": "0/0/0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 诚实登记：其它子系统含 exec/eval/backward，不参与本谓词",
+      "ok": true,
+      "value": "不藏",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ Q_grad=False（改进链无梯度写回主干）",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ Q_verifier_independent=True 但只提高可验证性，非改进者变强",
+      "ok": true,
+      "value": "独立性 ≠ 变强",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 5 条另辟蹊径候选全部有真值表判定",
+      "ok": true,
+      "value": "5 条",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ A4 是唯一不放弃契约的候选，且已做过、实测 NO_GAIN",
+      "ok": true,
+      "value": "1 NO_GAIN / 4 待授权",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ A1/A2/A3/A5 都要求显式放弃契约，且列明放弃项",
+      "ok": true,
+      "value": "换契约 ≠ 加模块",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 换契约价目表 6 项（不许只挑方便的作废）",
+      "ok": true,
+      "value": "6 项",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ contract_released=False（未获授权，默认不释放）",
+      "ok": true,
+      "value": "S29",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED（本轮由定理 R 加强，非放宽）",
+      "ok": true,
+      "value": "NOT_ACHIEVED",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R57 / R50 既有严格 RSI 判定一字不改",
+      "ok": true,
+      "value": "历史不改",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：空 all([]) 不得冒充 C 五项全成立",
+      "ok": true,
+      "value": "须查 5 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：把 N3 改成 True 会让 rsi_required 转 True（定理失效）",
+      "ok": true,
+      "value": "N3=False",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：把 A4 判成 REQUIRES_AUTHORIZATION 会被路径断言抓",
+      "ok": true,
+      "value": "A4=NO_GAIN",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：把 BLOCKED 改成 ACHIEVED 会被交接预期字段抓",
+      "ok": true,
+      "value": "REJECT",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：注入 5e-3 加速（deltas 非零）会推翻 N3",
+      "ok": true,
+      "value": "5e-3 ≠ 0",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "witness 只含原始规格，零自报结论",
+      "ok": true,
+      "value": "12 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 子进程未加载被验证模块；零 torch（正向断言）",
+      "ok": true,
+      "value": "probe=False torch=False",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "子进程独立真编译 2 对补丁单元 + 独立重算 C/N/Q",
+      "ok": true,
+      "value": "2 对 / 5+3+6",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重算 C/N/Q 与探针逐项一致",
+      "ok": true,
+      "value": "逐项一致",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重算定理 R = C_IMPLIES_NOT_RSI",
+      "ok": true,
+      "value": "C ⊢ ¬RSI",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核零未测依赖 + A4 唯一 NO_GAIN",
+      "ok": true,
+      "value": "零依赖",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核交接 JSON 字段 / READY / 仓库未改 / 补丁编译验证",
+      "ok": true,
+      "value": "10 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立固定硬规则：契约未释放 / 设备未验 / 9 项未跑 / G8 不销账 / 严格 RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S28/S29",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "污染负例 1 篡改 cu_files 路径注入",
+      "ok": true,
+      "value": "REJECT",
+      "note": "cu_files: cu 文件列表异常"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 2 去掉 -ffp-contract=off",
+      "ok": true,
+      "value": "REJECT",
+      "note": "cflags: 缺 -ffp-contract=off / -fsyntax-o"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 3 篡改 expected_C（C_holds 转 False）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "C_matches: 契约 C 独立重算不符 {'deterministic':"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 4 篡改 expected_N（伪称 N1 成立）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "N_matches: 必要条件 N 独立重算不符 {'N1_self_rewri"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 5 篡改 expected_Q（伪称改进者更强）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "Q_matches: 谓词 Q 独立重算不符 {'Q_grad': False,"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 6 ★ strict_rsi_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['strict_rsi_achie"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 7 ★ contract_released:true（擅自换契约）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 8 ★ device_binary_verified:true（交接冒充设备已编译）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 9 ★ handoff_means_device_verified:true（S28）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['handoff_means_de"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 10 ★ patches_applied_to_repo:true（宣称改了仓库）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 11 ★ rsi_reachable_in_C:true（契约内可达 RSI）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rsi_reachable_in"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 12 ★ g8_cleared:true（拿交接销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 13 ★ verifier_is_improver:true（独立性冒充改进者变强）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verifier_is_impr"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 14 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 15 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 16 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 17 篡改 A4 判定（NO_GAIN→待授权）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "paths_verdicts: A4 必须是唯一 NO_GAIN"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 18 篡改交接字段清单（塞不存在字段）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "handoff_fields: 交接 JSON 字段/状态不符"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 19 未知 format",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 20 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "value": "20/20",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 报告层谎报 RSI 达成 / 契约已释放 / 设备已验 / L3-b 达成 / G8 销账全被检出",
+      "ok": true,
+      "value": "report≠recomputed",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 20 R58",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 18 R58",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 18 R58",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约先于代码 + 两条线 + 定理 R + 5 路径 + 价目表 + S28/S29 + 治理⑩",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 既有源码 / .cu / R56–R57 模块 / 主干 / 理论文档全部一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 交接 JSON 明确 repo_source_unchanged=true（不是偷偷改仓库）",
+      "ok": true,
+      "value": "true",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI 行 + S1–S27 逐字仍在",
+      "ok": true,
+      "value": "S1–S27",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§20 含 S28–S29、定理 R 与价目表",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：新增 4 份代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 本轮既有脚本仅改 2 个（V24 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 除聚合脚本外零既有 .py 被改",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "CHANGELOG 历史逐字保留（R57 / R56 / v44 条目均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-10T20:50:06",
+  "summary": {
+    "total": 87,
+    "passed": 87,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "线 A：L3-b 目标机一键交接（补丁编译级验证 + cuda/hip 双路径命令 + 9 项对齐）；线 B：定理 R（契约 C ⊢ ¬RSI）+ 5 条另辟蹊径真值表 + 换契约价目表。零设备二进制、零 PTX/HSACO、零真实任务收益",
+    "verdict": "把『做完』闭合到本地全部可判定项：目标机交接包 READY（仓库源码一行不改，B1/B2 补丁内置并有 g++ 编译级证据），L3-b 设备二进制仍真 BLOCKED，只剩 nvcc/hipcc 与 GPU 硬件。把『另辟蹊径』闭合为定理 R：在当前契约 C 下严格 RSI 的三条必要条件全不成立，结论不依赖任何未跑实验；5 条候选路径中唯一不放弃契约的 A4 已做过且实测 NO_GAIN，其余四条都需用户显式授权换契约（价目表 6 项同步作废）。契约默认不释放，g8_cleared 恒 false、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED，不是 RSI，不宣称递归自加速"
+  },
+  "line_a": {
+    "source_blockers_in_repo": 2,
+    "repo_source_unchanged": true,
+    "patches_compile_verified": true,
+    "handoff_ready": true,
+    "source_blockers_in_handoff": 0,
+    "l3b_status": "BLOCKED",
+    "device_binary_verified": false,
+    "ptx_hsaco_present": false,
+    "nine_items_on_device": "NOT_RUN",
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "s28_boundary_held": true
+  },
+  "line_b": {
+    "theorem_r": {
+      "contract_C": {
+        "deterministic": true,
+        "rollback": true,
+        "no_selfmodify": true,
+        "closed_feedback": true,
+        "finite_improver": true
+      },
+      "C_holds": true,
+      "necessary_conditions_N": {
+        "N1_self_rewritable": false,
+        "N2_improver_stronger": false,
+        "N3_openworld_or_acceleration": false
+      },
+      "rsi_required_conjunction": false,
+      "predicates_Q": {
+        "Q_grad": false,
+        "Q_selfmodify": false,
+        "Q_openworld": false,
+        "Q_improver_stronger": false,
+        "Q_acceleration": false,
+        "Q_verifier_independent": true
+      },
+      "conclusion": "C_IMPLIES_NOT_RSI",
+      "depends_on_not_measured": false,
+      "proof_sketch": "C 内：N1 与『禁代码自改 ∧ 逐位可回滚』矛盾；N2 与『有限人预注册改进者空间』矛盾；N3 与『封闭反馈』矛盾且实测 gains 恒定 / deltas 全 0。三个合取项全 False ⇒ 严格 RSI 必要条件不成立。",
+      "Q_verifier_independent_note": "True 只提高可验证性，不改变改进者力量关系（P3 仍 False）；不得据此说『离 RSI 更近』",
+      "strict_rsi": "NOT_ACHIEVED"
+    },
+    "alternative_paths": {
+      "rows": [
+        {
+          "id": "A1",
+          "name": "开放世界反馈闭环",
+          "changes": "接真实任务/工具/环境回报替代封闭合成族",
+          "must_release": [
+            "封闭反馈",
+            "逐位可回滚"
+          ],
+          "local_decidable": false,
+          "verdict": "REQUIRES_AUTHORIZATION",
+          "evidence": "本仓全部探针 seed 集固定；无外部反馈接口"
+        },
+        {
+          "id": "A2",
+          "name": "自生成改进者",
+          "changes": "元元改进器生成新 meta-rule / 新算子",
+          "must_release": [
+            "有限改进者空间",
+            "禁代码自改"
+          ],
+          "local_decidable": false,
+          "verdict": "REQUIRES_AUTHORIZATION",
+          "evidence": "空间基数 {'META_SPACE': 5, 'CONFIG_SPACE': 4, 'POLICY_SPACE': 6}，冻结人预注册"
+        },
+        {
+          "id": "A3",
+          "name": "代码自改写（L4）",
+          "changes": "运行时改写 sgc.py / 更新律",
+          "must_release": [
+            "禁代码自改",
+            "I0 零贡献",
+            "逐位回滚"
+          ],
+          "local_decidable": false,
+          "verdict": "REQUIRES_AUTHORIZATION",
+          "evidence": "改进链 exec/eval 计数 = 0/0；治理禁令存在=True（安全禁区）"
+        },
+        {
+          "id": "A4",
+          "name": "验证者纳入改进环",
+          "changes": "让独立验证器反过来提出改进",
+          "must_release": [],
+          "local_decidable": true,
+          "verdict": "NO_GAIN",
+          "evidence": "R51 p2=ACHIEVED / improver_loaded_in_verifier=False / 报告口径『不改进改进者』=True；独立性 ≠ 改进者变强"
+        },
+        {
+          "id": "A5",
+          "name": "开放生成式策略空间",
+          "changes": "策略由模型生成而非有限枚举",
+          "must_release": [
+            "有限改进者空间"
+          ],
+          "local_decidable": false,
+          "verdict": "REQUIRES_AUTHORIZATION",
+          "evidence": "须主干具备生成式新算子能力，本仓无"
+        }
+      ],
+      "n": 5,
+      "n_no_gain": 1,
+      "n_requires_authorization": 4,
+      "only_in_contract_candidate": "A4",
+      "only_in_contract_candidate_already_done_no_gain": true,
+      "price_of_releasing_C": [
+        "I0 零贡献不变量与逐位回滚基线",
+        "§9.3 严格 RSI / L4 / L5 判定表与 §9.6 对外表述",
+        "S1–S29 全套停止条件与治理①–⑩",
+        "G1–G7 实证债与 claim_registry 的 claim–evidence 分级",
+        "QUALITY_SUPERIORITY_PROVEN=False / ALL_AXES_STRICT_DOMINATION=ILL_POSED 的适用范围",
+        "确定性 / 双进程逐位一致 / 删缓存协议等复现性保证"
+      ],
+      "contract_released": false,
+      "default_action": "不擅自放弃任何契约；仅交付定理 R 与真值表",
+      "strict_rsi": "NOT_ACHIEVED"
+    },
+    "summary": {
+      "rsi_theorem_r": "C_IMPLIES_NOT_RSI",
+      "C_holds": true,
+      "rsi_required_conjunction": false,
+      "depends_on_not_measured": false,
+      "Q_verifier_independent": true,
+      "alternative_paths": 5,
+      "n_no_gain": 1,
+      "n_requires_authorization": 4,
+      "contract_released": false,
+      "device_binary_verified": false,
+      "g8_cleared": false,
+      "strict_rsi": "NOT_ACHIEVED"
+    }
+  },
+  "evidence": {
+    "calls": {
+      "per_file": [
+        {
+          "file": "simplcore/csrc/mixer_stream_device.cu",
+          "n_hits": 1,
+          "hits": [
+            {
+              "line": 55,
+              "text": "float ss = sc_sc_block_reduce(ss_part, warp_buf);"
+            }
+          ],
+          "total_old_in_file": 1,
+          "total_new_in_file": 6
+        },
+        {
+          "file": "simplcore/csrc/srf_stream_device.cu",
+          "n_hits": 1,
+          "hits": [
+            {
+              "line": 50,
+              "text": "float ss = sc_sc_block_reduce(ss_part, warp_buf);"
+            }
+          ],
+          "total_old_in_file": 1,
+          "total_new_in_file": 7
+        }
+      ],
+      "n_files": 2,
+      "n_calls": 2,
+      "all_single_hit": true
+    },
+    "compile_pair": {
+      "n_pairs": 2,
+      "unpatched_fails_and_patched_passes": true,
+      "compiler": "/usr/bin/g++",
+      "flags": [
+        "-std=c++11",
+        "-O2",
+        "-ffp-contract=off",
+        "-fsyntax-only"
+      ],
+      "scope": "符号级补丁有效性验证；不是整个 .cu 可编译 （.cu 含 torch:: / __global__ / <<<>>> / __shared__，须 torch/extension.h + nvcc/hipcc，S26 不破）"
+    },
+    "compile_rows": [
+      {
+        "file": "simplcore/csrc/mixer_stream_device.cu",
+        "line": 55,
+        "source_line": "float ss = sc_sc_block_reduce(ss_part, warp_buf);",
+        "unpatched": {
+          "returncode": 1,
+          "stderr": "/tmp/sc_r58_patch_c_gchjj2/mixer_stream_device_55_unpatched.cpp: In function ‘float probe_symbol()’:\n/tmp/sc_r58_patch_c_gchjj2/mixer_stream_device_55_unpatched.cpp:8:16: error: ‘sc_sc_block_reduce’ was not declared in this scope; did you mean ‘sc_block_reduce’?\n    8 |     float ss = sc_sc_block_re",
+          "contains_old": true,
+          "cmd_flags": [
+            "-std=c++11",
+            "-O2",
+            "-ffp-contract=off",
+            "-fsyntax-only"
+          ]
+        },
+        "patched": {
+          "returncode": 0,
+          "stderr": "",
+          "contains_old": false,
+          "cmd_flags": [
+            "-std=c++11",
+            "-O2",
+            "-ffp-contract=off",
+            "-fsyntax-only"
+          ]
+        }
+      },
+      {
+        "file": "simplcore/csrc/srf_stream_device.cu",
+        "line": 50,
+        "source_line": "float ss = sc_sc_block_reduce(ss_part, warp_buf);",
+        "unpatched": {
+          "returncode": 1,
+          "stderr": "/tmp/sc_r58_patch_c_gchjj2/srf_stream_device_50_unpatched.cpp: In function ‘float probe_symbol()’:\n/tmp/sc_r58_patch_c_gchjj2/srf_stream_device_50_unpatched.cpp:8:16: error: ‘sc_sc_block_reduce’ was not declared in this scope; did you mean ‘sc_block_reduce’?\n    8 |     float ss = sc_sc_block_reduce",
+          "contains_old": true,
+          "cmd_flags": [
+            "-std=c++11",
+            "-O2",
+            "-ffp-contract=off",
+            "-fsyntax-only"
+          ]
+        },
+        "patched": {
+          "returncode": 0,
+          "stderr": "",
+          "contains_old": false,
+          "cmd_flags": [
+            "-std=c++11",
+            "-O2",
+            "-ffp-contract=off",
+            "-fsyntax-only"
+          ]
+        }
+      }
+    ],
+    "handoff_fields": {
+      "status": "READY_FOR_TARGET_MACHINE",
+      "n_source_blockers_in_repo": 2,
+      "n_source_blockers_in_handoff": 0,
+      "patch_compile_verified": true,
+      "expected_local_verdict": {
+        "verdict": "BLOCKED",
+        "l3b_status": "BLOCKED",
+        "device_binary_verified": false,
+        "ptx_hsaco_present": false,
+        "nine_items_on_device": "NOT_RUN",
+        "run_conformance_called": false,
+        "g8_cleared": false,
+        "strict_rsi": "NOT_ACHIEVED"
+      }
+    },
+    "chain_scan": {
+      "per_file": [
+        {
+          "file": "simplcore/core/memory/rsi_like_improver.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 2,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/l3_improver.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 0,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/l3_state.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 2,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/independent_verifier.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 2,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/l2_ledger.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 1,
+            "hashlib": 5,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/workflow.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 2,
+            "random.": 0
+          }
+        },
+        {
+          "file": "simplcore/core/memory/endogenous_probe.py",
+          "exists": true,
+          "counts": {
+            "exec(": 0,
+            "eval(": 0,
+            "backward(": 0,
+            ".grad": 0,
+            "optimizer.step": 0,
+            "open(__file__": 0,
+            "setattr(": 0,
+            "import torch": 0,
+            "hashlib": 2,
+            "random.": 0
+          }
+        }
+      ],
+      "n_files": 7,
+      "total": {
+        "exec(": 0,
+        "eval(": 0,
+        "backward(": 0,
+        ".grad": 0,
+        "optimizer.step": 0,
+        "open(__file__": 0,
+        "setattr(": 0,
+        "import torch": 1,
+        "hashlib": 15,
+        "random.": 0
+      },
+      "governance_ban_present": true,
+      "out_of_chain_note": "code_exec.py / smm.py / memory.py 含 exec/eval/backward，属其它子系统，不参与本谓词取值"
+    },
+    "space": {
+      "loaded": {
+        "META_SPACE": 5,
+        "CONFIG_SPACE": 4,
+        "POLICY_SPACE": 6,
+        "DEFAULT_POLICY": "ImproverPolicy(name='P0_default', agg='all_mean', discount=0.8, heldout_slack=0.0, min_promote_margin=0.0, tie_break='lex')"
+      },
+      "frozen_preregistered_text": true,
+      "no_generative_new_operator": true,
+      "all_finite": true,
+      "cardinalities": {
+        "META_SPACE": 5,
+        "CONFIG_SPACE": 4,
+        "POLICY_SPACE": 6
+      }
+    },
+    "report_facts": {
+      "gains": [
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6
+      ],
+      "deltas": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "acceleration_observed_in_report": false,
+      "gains_constant": true,
+      "deltas_all_zero": true,
+      "p2_status": "ACHIEVED",
+      "p2_isolated_process": true,
+      "p2_improver_loaded_in_verifier": false,
+      "p2_scope_says_not_improver": true,
+      "r50_strict_rsi": "NOT_ACHIEVED",
+      "r50_reasons": [
+        "P3 改进者不强于被改进者",
+        "P4 递归加速二阶差分非正",
+        "P5 无开放世界反馈",
+        "P6 无梯度/无证明器/禁代码自改"
+      ],
+      "r57_strict_rsi": {
+        "status": "NOT_ACHIEVED",
+        "reasons": [
+          "P3 改进者不强于被改进者",
+          "P4 递归加速无观测",
+          "P5 无开放世界反馈",
+          "P6 无梯度/无证明器/禁代码自改"
+        ],
+        "note": "L3 分层与环境补齐都不改变改进者与主干的力量关系"
+      },
+      "r57_l3b": "BLOCKED（nvcc/hipcc 缺失 + 3 个 blocker）"
+    }
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}

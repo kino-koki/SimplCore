@@ -1,0 +1,764 @@
+{
+  "goal": "让主干真正内容寻址，把寻址器从旁路合并进递推",
+  "mechanism": {
+    "fingerprint": "φ̃_t = [1, sign(W_φ x_t)/√r] ∈ R^{r+1}；第 0 维常数桶承载 SGC 谱平均，后 r 维内容桶承载 query-key 交互；W_φ 固定不可训练 ⇒ 无 Q/K/V 可训练投影",
+    "recurrence": "C ← ρ·C + (φ̃_t ⊗ v_t)，C ∈ R^{(r+1)×D}（单一状态对象）",
+    "readout": "h = λ·c1 + (1−λ)·(φ_qᵀ C[1:]) ⇔ Σ_s k_s·[λ + (1−λ)(φ_s·φ_q)]·v_s；λ=sigmoid(可训练标量)，初值 0.5",
+    "mixing": "常数桶不能并进 φ_q 内积：实测会把 unigram 计数注入 scores，EM 从 0.98 掉到 0.37；改为 λ 分开加权",
+    "distinction": "第十五轮 h(q)=c⊙g(q) 信息源是单一固定摘要 c（只改门的幅度）；本轮 h(q)=φ_qᵀC[1:] 从 r 个不同历史摘要里按 query 取组合（改的是取哪段历史）",
+    "state": "(r+1)·D（LM 主干，含 1 个常数桶），与 L、V 无关；旁路 960 元素可删除",
+    "training": "(r+1) 个通道共享同一标量核 k_s ⇒ 训练侧 (r+1) 次 FFT 分组并行",
+    "lti_cost": "写入含输入相关 φ̃_t ⇒ 严格 LTI 系统解释不再成立；但 FFT 分组并行与一阶 IIR 递推保住（C2 三形式 8.9e-16）"
+  },
+  "config": {
+    "V_probe": 128,
+    "trials": 400,
+    "trials2": 200,
+    "r_lm": [
+      0,
+      1,
+      4
+    ],
+    "seeds": [
+      11,
+      23,
+      37,
+      59
+    ],
+    "steps": 900,
+    "lr": 0.003,
+    "L": 32
+  },
+  "part_a_probe": {
+    "chance": 0.0078125,
+    "V": 128,
+    "P1_r_scan": {
+      "0": {
+        "em": 0.005,
+        "trials": 400
+      },
+      "1": {
+        "em": 0.0975,
+        "trials": 400
+      },
+      "2": {
+        "em": 0.1775,
+        "trials": 400
+      },
+      "4": {
+        "em": 0.385,
+        "trials": 400
+      },
+      "8": {
+        "em": 0.875,
+        "trials": 400
+      },
+      "16": {
+        "em": 0.9675,
+        "trials": 400
+      },
+      "32": {
+        "em": 1.0,
+        "trials": 400
+      },
+      "64": {
+        "em": 1.0,
+        "trials": 400
+      }
+    },
+    "P2_two_query": {
+      "0": {
+        "em": 0.0075,
+        "trials": 400,
+        "joint_em": 0.0,
+        "em_q2": 0.01
+      },
+      "1": {
+        "em": 0.11,
+        "trials": 400,
+        "joint_em": 0.015,
+        "em_q2": 0.0975
+      },
+      "2": {
+        "em": 0.155,
+        "trials": 400,
+        "joint_em": 0.02,
+        "em_q2": 0.145
+      },
+      "4": {
+        "em": 0.36,
+        "trials": 400,
+        "joint_em": 0.1525,
+        "em_q2": 0.4175
+      },
+      "16": {
+        "em": 0.9775,
+        "trials": 400,
+        "joint_em": 0.9575,
+        "em_q2": 0.98
+      },
+      "64": {
+        "em": 1.0,
+        "trials": 400,
+        "joint_em": 1.0,
+        "em_q2": 1.0
+      }
+    },
+    "P2_joint_beats_chance2": true,
+    "P1_phase_at_r2": true,
+    "P1_monotone": true,
+    "P3_key_permute": {
+      "0": {
+        "normal": 0.02,
+        "permuted": 0.005,
+        "drop": 0.015
+      },
+      "8": {
+        "normal": 0.8575,
+        "permuted": 0.0475,
+        "drop": 0.81
+      },
+      "32": {
+        "normal": 1.0,
+        "permuted": 0.04,
+        "drop": 0.96
+      }
+    },
+    "P3_permute_kills": true,
+    "P3_sgc_control_insensitive": true,
+    "P4_capacity": {
+      "0": {
+        "8": 0.01,
+        "16": 0.0,
+        "32": 0.005,
+        "64": 0.01,
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.005
+      },
+      "4": {
+        "8": 0.825,
+        "16": 0.565,
+        "32": 0.4,
+        "64": 0.205,
+        "128": 0.11,
+        "256": 0.085,
+        "512": 0.05
+      },
+      "16": {
+        "8": 0.995,
+        "16": 0.995,
+        "32": 0.985,
+        "64": 0.905,
+        "128": 0.74,
+        "256": 0.3,
+        "512": 0.155
+      },
+      "64": {
+        "8": 1.0,
+        "16": 1.0,
+        "32": 1.0,
+        "64": 1.0,
+        "128": 1.0,
+        "256": 0.41,
+        "512": 0.215
+      }
+    },
+    "delta_rule": {
+      "4": {
+        "linear": 0.14,
+        "eta_sweep": {
+          "0.05": 0.11,
+          "0.10": 0.115,
+          "0.30": 0.09,
+          "0.50": 0.035
+        },
+        "best_eta": "0.10",
+        "best": 0.115,
+        "gain": -0.02500000000000001
+      },
+      "16": {
+        "linear": 0.725,
+        "eta_sweep": {
+          "0.05": 0.695,
+          "0.10": 0.62,
+          "0.30": 0.35,
+          "0.50": 0.145
+        },
+        "best_eta": "0.05",
+        "best": 0.695,
+        "gain": -0.030000000000000027
+      }
+    },
+    "delta_note": "η 未随 r 调参时 delta 可能退步（如实登记）；递推非线性 ⇒ 不进 FFT 分组并行的推荐路径",
+    "sidecar_reference": {
+      "note": "第七/八轮定容旁路：uniform EM≈0.335、recency+ring≈0.940 @ n=1024",
+      "relation": "本轮主干关联状态与旁路是同一道信息下界的两种组织；本轮把寻址器并入主干，不再需要旁路，状态账少 960 元素"
+    }
+  },
+  "part_b_lm": {
+    "0": {
+      "real": {
+        "assoc": {
+          "mean": 0.0811944993907695,
+          "ci95": [
+            0.03527850933041721,
+            0.117508105370562
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.4970429940449041
+        },
+        "assoc_plus_gate": {
+          "mean": -0.513772364143458,
+          "ci95": [
+            -0.5348613715580407,
+            -0.4794275475778239
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5330410700903496
+        },
+        "round15_gate": {
+          "mean": -0.5137723642474374,
+          "ci95": [
+            -0.534861371822077,
+            -0.4794275475769981
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov": {
+        "assoc": {
+          "mean": 0.15791595851871998,
+          "ci95": [
+            0.13786781556564343,
+            0.18437643999129072
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.5680897364577158
+        },
+        "assoc_plus_gate": {
+          "mean": -0.1321900609892974,
+          "ci95": [
+            -0.15425641368283638,
+            -0.10772531227320002
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5467412959398293
+        },
+        "round15_gate": {
+          "mean": -0.13219006057670768,
+          "ci95": [
+            -0.15425641250059702,
+            -0.1077253122612807
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov_shuffled": {
+        "assoc": {
+          "mean": 0.007909561709667279,
+          "ci95": [
+            0.0051861422257973855,
+            0.010802411779303522
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.39797398355959
+        },
+        "assoc_plus_gate": {
+          "mean": 0.00094655925193321,
+          "ci95": [
+            -0.0007418793734268458,
+            0.0026329010681376275
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5028361151033193
+        },
+        "round15_gate": {
+          "mean": 0.0009465592540496282,
+          "ci95": [
+            -0.0007418793693739767,
+            0.0026329010705334888
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5
+        }
+      }
+    },
+    "1": {
+      "real": {
+        "assoc": {
+          "mean": 0.12456323687446269,
+          "ci95": [
+            0.08540509494091464,
+            0.15683454746367653
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.7578081921322162
+        },
+        "assoc_plus_gate": {
+          "mean": -0.4847783162438284,
+          "ci95": [
+            -0.49932969962678664,
+            -0.47022693286087014
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.7229897942856127
+        },
+        "round15_gate": {
+          "mean": -0.5137723642474374,
+          "ci95": [
+            -0.534861371822077,
+            -0.4794275475769981
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov": {
+        "assoc": {
+          "mean": 0.14391043590007424,
+          "ci95": [
+            0.0134026660446524,
+            0.2729221428555492
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.596775195293536
+        },
+        "assoc_plus_gate": {
+          "mean": -0.1226549675806572,
+          "ci95": [
+            -0.13903885260724197,
+            -0.10184717445155823
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5062982395568212
+        },
+        "round15_gate": {
+          "mean": -0.13219006057670768,
+          "ci95": [
+            -0.15425641250059702,
+            -0.1077253122612807
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov_shuffled": {
+        "assoc": {
+          "mean": 0.022376570450610922,
+          "ci95": [
+            0.017215725092496248,
+            0.02699593249981791
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.6840211024887375
+        },
+        "assoc_plus_gate": {
+          "mean": 0.0010443567933184905,
+          "ci95": [
+            -0.0011521626599088064,
+            0.0031225113294230944
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5548965353454336
+        },
+        "round15_gate": {
+          "mean": 0.0009465592540496282,
+          "ci95": [
+            -0.0007418793693739767,
+            0.0026329010705334888
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5
+        }
+      }
+    },
+    "4": {
+      "real": {
+        "assoc": {
+          "mean": 0.10791206279652288,
+          "ci95": [
+            0.05858257782991061,
+            0.14534838214233226
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.6421820591861837
+        },
+        "assoc_plus_gate": {
+          "mean": -0.5034540631099184,
+          "ci95": [
+            -0.5180535778669497,
+            -0.48239657463872
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.6747168178438889
+        },
+        "round15_gate": {
+          "mean": -0.5137723642474374,
+          "ci95": [
+            -0.5361376693078986,
+            -0.4794275475769981
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov": {
+        "assoc": {
+          "mean": 0.1919639397094829,
+          "ci95": [
+            0.13930408934997407,
+            0.2894044381873515
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.31747457781553606
+        },
+        "assoc_plus_gate": {
+          "mean": -0.12056678810716548,
+          "ci95": [
+            -0.1351757696198197,
+            -0.09854767846945506
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.4643872040412882
+        },
+        "round15_gate": {
+          "mean": -0.13219006057670768,
+          "ci95": [
+            -0.15425641250059702,
+            -0.1077253122612807
+          ],
+          "tie": false,
+          "significantly_better": true,
+          "significantly_worse": false,
+          "verdict": "显著赢",
+          "lam_mean": 0.5
+        }
+      },
+      "markov_shuffled": {
+        "assoc": {
+          "mean": 0.021188960704939586,
+          "ci95": [
+            0.018240348800143358,
+            0.023923026245846746
+          ],
+          "tie": false,
+          "significantly_better": false,
+          "significantly_worse": true,
+          "verdict": "显著输",
+          "lam_mean": 0.5816878307461015
+        },
+        "assoc_plus_gate": {
+          "mean": 0.000947060897769969,
+          "ci95": [
+            -0.0005584807336718178,
+            0.002452602529211756
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5497510662844752
+        },
+        "round15_gate": {
+          "mean": 0.0009465592540496282,
+          "ci95": [
+            -0.0007418793693739767,
+            0.0026329010705334888
+          ],
+          "tie": true,
+          "significantly_better": false,
+          "significantly_worse": false,
+          "verdict": "打平",
+          "lam_mean": 0.5
+        }
+      }
+    }
+  },
+  "contracts": {
+    "C1_状态与L_V无关": {
+      "state_elements": {
+        "L=32": 160,
+        "L=128": 160,
+        "L=2048": 160,
+        "V=61": 160,
+        "V=32000": 160
+      },
+      "pass": true
+    },
+    "C2_三形式逐位一致_FFT分组并行": {
+      "max_abs": 8.881784197001252e-16,
+      "pass": true
+    },
+    "C3_纯度_无position_softmax": {
+      "bad": [],
+      "pass": true
+    },
+    "C4_严格因果": {
+      "max_abs_at_cut": 0.0,
+      "pass": true,
+      "note": "前 11 步输入相同、后续被改写；第 11 步状态必须逐位相同"
+    },
+    "C5_同历史异query读出分离": {
+      "mean_cosine": 0.5821013845396656,
+      "relative_change": 0.821724334801284,
+      "h_norm": 4.241159696135021,
+      "pass": true,
+      "note": "h(q)=φ_qᵀC 从 r 个不同历史摘要里取组合；第十五轮 h(q)=c⊙g(q) 的信息源仍是同一个 c"
+    },
+    "C6_梯度有限差分": {
+      "max_rel_error": 2.8675515279263604e-09,
+      "pass": true
+    },
+    "C7_状态总账_可删旁路": {
+      "ledger": {
+        "64": {
+          "round15": 1088,
+          "rwkv4": 256,
+          "r0_pure_sgc_no_addressing": 64,
+          "r1_min_addressing": 128,
+          "r3_equal_rwkv4": 256,
+          "r1_vs_rwkv4": 0.5,
+          "r1_vs_round15": 0.11764705882352941
+        },
+        "480": {
+          "round15": 1920,
+          "rwkv4": 1920,
+          "r0_pure_sgc_no_addressing": 480,
+          "r1_min_addressing": 960,
+          "r3_equal_rwkv4": 1920,
+          "r1_vs_rwkv4": 0.5,
+          "r1_vs_round15": 0.5
+        },
+        "1024": {
+          "round15": 3008,
+          "rwkv4": 4096,
+          "r0_pure_sgc_no_addressing": 1024,
+          "r1_min_addressing": 2048,
+          "r3_equal_rwkv4": 4096,
+          "r1_vs_rwkv4": 0.5,
+          "r1_vs_round15": 0.6808510638297872
+        },
+        "2048": {
+          "round15": 5056,
+          "rwkv4": 8192,
+          "r0_pure_sgc_no_addressing": 2048,
+          "r1_min_addressing": 4096,
+          "r3_equal_rwkv4": 8192,
+          "r1_vs_rwkv4": 0.5,
+          "r1_vs_round15": 0.810126582278481
+        },
+        "4096": {
+          "round15": 9152,
+          "rwkv4": 16384,
+          "r0_pure_sgc_no_addressing": 4096,
+          "r1_min_addressing": 8192,
+          "r3_equal_rwkv4": 16384,
+          "r1_vs_rwkv4": 0.5,
+          "r1_vs_round15": 0.8951048951048951
+        }
+      },
+      "D2048": {
+        "round15": 5056,
+        "rwkv4": 8192,
+        "r0_pure_sgc_no_addressing": 2048,
+        "r1_min_addressing": 4096,
+        "r3_equal_rwkv4": 8192,
+        "r1_vs_rwkv4": 0.5,
+        "r1_vs_round15": 0.810126582278481
+      },
+      "pass": true
+    },
+    "C8_LTI解释破但FFT并行保住": {
+      "note": "写入含输入相关 φ_t ⇒ x↦C 不是线性时不变系统；但 r 个通道共享同一标量核 k_s，训练侧 r 次 FFT、推理侧 r 个一阶 IIR 仍成立（C2 已逐位验证）",
+      "pass": true,
+      "cost": "严格 LTI 系统解释不再成立"
+    }
+  },
+  "feature_checks": {
+    "① r=0 纯 SGC 无寻址 / r≥4 获得寻址": true,
+    "② 同历史异 query joint EM >> chance²": true,
+    "③ key 置换后 EM 掉回 chance（真配对依赖）": true,
+    "④ 容量律 EM(n) 随 n/r 衰减（r=0 恒为基线）": true,
+    "⑤ 状态与 L、V 无关": true,
+    "⑥ 三形式逐位一致（FFT 分组并行）": true,
+    "⑦ 纯度（无 position softmax / 无 L,L 打分）": true,
+    "⑧ 严格因果": true,
+    "⑨ 同历史异 query 读出分离": true,
+    "⑩ 梯度有限差分": true,
+    "⑪ 状态账优于第十五轮且优于 RWKV-4": true,
+    "⑫ LTI/FFT 取舍如实登记": true,
+    "⑬ 推荐配置全语料不显著输 attention": true,
+    "⑭ 纯 assoc 三语料退化已如实登记": true
+  },
+  "verdict": {
+    "all_checks_pass": true,
+    "r1_em": 0.0975,
+    "r2_em": 0.1775,
+    "joint_em_r16": 0.9575,
+    "permute_drop": {
+      "0": 0.015,
+      "8": 0.81,
+      "32": 0.96
+    },
+    "readout_cosine": 0.5821013845396656,
+    "state_D2048": {
+      "round15": 5056,
+      "rwkv4": 8192,
+      "r0_pure_sgc_no_addressing": 2048,
+      "r1_min_addressing": 4096,
+      "r3_equal_rwkv4": 8192,
+      "r1_vs_rwkv4": 0.5,
+      "r1_vs_round15": 0.810126582278481
+    },
+    "recommended_config": "关联主干 (r≥1) + 第十五轮读出 (RMS / α / 共享 bias)；纯 assoc 主干在 shuffled 上会退化",
+    "lam_learned": {
+      "0": {
+        "real": 0.5330410700903496,
+        "markov": 0.5467412959398293,
+        "markov_shuffled": 0.5028361151033193
+      },
+      "1": {
+        "real": 0.7229897942856127,
+        "markov": 0.5062982395568212,
+        "markov_shuffled": 0.5548965353454336
+      },
+      "4": {
+        "real": 0.6747168178438889,
+        "markov": 0.4643872040412882,
+        "markov_shuffled": 0.5497510662844752
+      }
+    },
+    "pure_assoc_shuffled_penalty": {
+      "0": 0.007909561709667279,
+      "1": 0.022376570450610922,
+      "4": 0.021188960704939586
+    },
+    "pareto": "寻址质量与状态预算的帕累托前沿：r=1 → 状态 2D（0.5× RWKV-4）但 n=32 时 EM≈0.15；r=16 → EM≈0.98 但状态 17D（4.25× RWKV-4）。n 较小时小 r 够用（n=8 时 r=4 EM≈0.77）",
+    "honest_summary": "主干现在按 query-key 指纹内积调制谱核权重，同一段历史对不同 query 读出不同关联摘要（P1/P2/P3 命中：r=0 纯 SGC 对照 joint EM 恒为 0 且对 key 置换完全不敏感；r=16 时 joint EM 0.958）。寻址器并入递推后旁路可删，架构回到**单一状态对象**，最小配置 r=1 状态 2D 仍 0.5× RWKV-4。但 900 步充分训练后，纯 assoc 主干在三个语料上全部显著输 attention —— 必须叠加第十五轮读出（RMS/α/共享 bias）才全语料不退化。代价：严格 LTI 系统解释不再成立（FFT 分组并行与一阶 IIR 递推保留）、精确召回仍受 n/r 信息下界约束。",
+    "pure_assoc_penalty": {
+      "0": {
+        "real": 0.0811944993907695,
+        "markov": 0.15791595851871998,
+        "markov_shuffled": 0.007909561709667279
+      },
+      "1": {
+        "real": 0.12456323687446269,
+        "markov": 0.14391043590007424,
+        "markov_shuffled": 0.022376570450610922
+      },
+      "4": {
+        "real": 0.10791206279652288,
+        "markov": 0.1919639397094829,
+        "markov_shuffled": 0.021188960704939586
+      }
+    },
+    "recommended_delta": {
+      "0": {
+        "real": -0.513772364143458,
+        "markov": -0.1321900609892974,
+        "markov_shuffled": 0.00094655925193321
+      },
+      "1": {
+        "real": -0.4847783162438284,
+        "markov": -0.1226549675806572,
+        "markov_shuffled": 0.0010443567933184905
+      },
+      "4": {
+        "real": -0.5034540631099184,
+        "markov": -0.12056678810716548,
+        "markov_shuffled": 0.000947060897769969
+      }
+    },
+    "pure_assoc_all_three_corpora_worse": true,
+    "note_on_keys": "r1_em / r2_em 是 P1_r_scan 里 r=1 / r=2 的单 query EM，仅作描述；真正的有无寻址判据是 part_a_probe.P2_two_query 的 joint EM 与 P3 置换证伪"
+  },
+  "caveats": [
+    "闭式探针里 C 是 (r+1)×V（value onehot）⇒ 状态随词表增长；**LM 主干里 v 是 D 维特征，C 是 (r+1)×D，与 V 无关**。第六轮混淆过这两个对象，本轮分开登记，不可互相折算",
+    "φ 是固定 sign-hash，非学习哈希；相关/重复 key 会退化（第七轮 ZCA 结论仍适用）",
+    "r=0 只剩常数桶＝纯 SGC 无寻址（joint EM 恒 0）；寻址能力随 r 连续上升（r=1/2 仍弱，r=16 时 joint EM 0.958），不是硬阈值；r 越大状态越贵",
+    "精确召回的信息下界没破：EM 由 n/r 决定，与第七轮 `EM ≈ min(1, B·C/n)` 是同一道墙；不做任意 n 的 100% 精确寻址",
+    "delta rule 写入能提升容量但递推非线性 ⇒ 不可 FFT 分组并行，只作对照不进推荐路径；η 需按 r 调，未调时会退步（已如实登记）",
+    "★『删旁路』不是白赚：round15 的 960 个 int32 槽存离散 value_id，round18 的 (r+1)·D 个 fp32 累加器存 v 的加权和。寻址容量由**桶数 (r+1)** 决定，远小于 960 个离散槽；要 EM>0.95 需 r≥16 ⇒ 状态 17D，反超 RWKV-4 4.25×。删旁路的收益是架构回到单一状态对象，不是寻址精度",
+    "常数桶不能并进 φ_q 内积：会把 unigram 计数注入 scores，实测 EM 从 0.98 掉到 0.37（第一版踩过，已改为 λ 分开加权）",
+    "纯 assoc 主干在 markov_shuffled 上显著输；必须叠加第十五轮的 RMS / α / 共享 bias 才全语料不退化",
+    "严格 LTI 系统解释破（写入含输入相关 φ_t）；「给定序列 r 通道共享同一标量核」使 FFT 并行与 IIR 递推仍成立，两者不可混",
+    "字符级 toy（real 61 类 / markov 32 类 / 探针 V=128、D=32、L=32、≤900 步）；真实语料 equal_budget 闸门、1B 规模、吞吐 FLOPs 轴一项未补",
+    "训练侧 (r+1) 次 FFT 的 FLOPs 比 SGC 单核高 (r+1) 倍，本轮只算状态字节不算算力账",
+    "不写「优于 Transformer」，只写 toy 等参配对下打平/赢，真实规模未验证",
+    "★ 900 步充分训练下纯 assoc 主干 real/markov/shuffled 三语料全部显著输；80 步冒烟时曾显示赢，属于训练未充分造成的假象，以 full 结果为准",
+    "delta rule 在 full 的 η 扫描下**全部无增益**（r=4 −0.025、r=16 −0.030），不进推荐路径；quick 的小样本正增益不采信"
+  ],
+  "elapsed_sec": 270.1
+}

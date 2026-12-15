@@ -1,0 +1,6328 @@
+{
+  "format": "R71_CHECK",
+  "version": 1,
+  "r71": {
+    "grid": {
+      "format": "R71_TRAINING_DYNAMICS",
+      "version": 1,
+      "seed": 20261212,
+      "t_max": 2000,
+      "eps_rel": 0.001,
+      "ridge": 1e-08,
+      "eta_rule": "1/lambda_max(H) — analytically optimal fixed step",
+      "checkpoints": [
+        0,
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "efficiency_note": "GD recursion on precomputed Gram H/G in O(d^2 N)/step; exact_rate evaluated only at checkpoints; W_t identical at every step",
+      "placebo": "no_train (eta=0), W identically 0",
+      "arms": [
+        "gd",
+        "lstsq_upper_bound",
+        "no_train_placebo"
+      ],
+      "grid": {
+        "m": [
+          4,
+          8
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "Q": [
+          2
+        ],
+        "Ns": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ],
+        "kinds": [
+          "linear_ls",
+          "poly_ls"
+        ]
+      },
+      "rows": [
+        {
+          "m": 4,
+          "b": 4,
+          "N": 1,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2052584541,
+          "lambda_max": 4.87190652,
+          "lambda_min_positive": 0.0036490392,
+          "zero_eigenvalues": 3,
+          "kappa": 1335.1204,
+          "first_grad_norm": 0.06666667,
+          "mse_start": 0.5,
+          "mse_end": 0.02496157,
+          "mse_drop": 0.47503843,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99833943,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99684448,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99237307,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.98496523,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.97031505,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.92765899,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.86069183,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.74091149,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.47263107,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.22341663,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.04992315,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 1,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0359485172,
+          "lambda_max": 27.81755908,
+          "lambda_min_positive": 0.0496378019,
+          "zero_eigenvalues": 19,
+          "kappa": 560.4108,
+          "first_grad_norm": 0.23325393,
+          "mse_start": 0.5,
+          "mse_end": 0.00049967,
+          "mse_drop": 0.49950033,
+          "steps_run": 1934,
+          "t_eps": 1934,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99626322,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99271092,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.98212983,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.9647447,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.93089224,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.83629679,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.69951248,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.48940177,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.16760067,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.02809481,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 2,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2153743779,
+          "lambda_max": 4.64307783,
+          "lambda_min_positive": 0.0191443891,
+          "zero_eigenvalues": 3,
+          "kappa": 242.5294,
+          "first_grad_norm": 0.1490712,
+          "mse_start": 0.5,
+          "mse_end": 0.00049941,
+          "mse_drop": 0.49950059,
+          "steps_run": 836,
+          "t_eps": 836,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99111043,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.98295416,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.95888589,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.92007458,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.84710109,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.66110716,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.4373538,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.19140575,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.01604432,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 2,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0464100348,
+          "lambda_max": 21.54706422,
+          "lambda_min_positive": 3.363e-07,
+          "zero_eigenvalues": 17,
+          "kappa": 64073908.5265,
+          "first_grad_norm": 0.49855715,
+          "mse_start": 0.5,
+          "mse_end": 0.0019857,
+          "mse_drop": 0.4980143,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.98933508,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.97969132,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.95189074,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.90910743,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.83536754,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.68509534,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.56954788,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.5113832,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.50221761,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.50205008,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.50177823,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 3,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2330584405,
+          "lambda_max": 4.29076929,
+          "lambda_min_positive": 0.0870084844,
+          "zero_eigenvalues": 3,
+          "kappa": 49.3144,
+          "first_grad_norm": 0.30550505,
+          "mse_start": 0.5,
+          "mse_end": 0.00049099,
+          "mse_drop": 0.49950901,
+          "steps_run": 169,
+          "t_eps": 169,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95841091,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.91993558,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.81353157,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.66283089,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.44000682,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.12871507,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.01659253,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 3,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0773046401,
+          "lambda_max": 12.93583411,
+          "lambda_min_positive": 0.0001106425,
+          "zero_eigenvalues": 17,
+          "kappa": 116915.55,
+          "first_grad_norm": 0.70357355,
+          "mse_start": 0.5,
+          "mse_end": -0.01233151,
+          "mse_drop": 0.51233151,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.75,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 0.333333,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95131456,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.9070648,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.7929508,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.65239956,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.49115264,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.36439694,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.34875523,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.34502344,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.33774392,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.33099946,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.32372241,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 4,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.25,
+          "lambda_max": 4.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 3,
+          "kappa": 10.5882,
+          "first_grad_norm": 0.6146363,
+          "mse_start": 0.5,
+          "mse_end": 0.0,
+          "mse_drop": 0.5,
+          "steps_run": 100,
+          "t_eps": 35,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.82003086,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.67245062,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.37080962,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.13749977,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.01890619,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 4.915e-05,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.0,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 4,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0642781852,
+          "lambda_max": 15.55737762,
+          "lambda_min_positive": 0.0238321634,
+          "zero_eigenvalues": 17,
+          "kappa": 652.7891,
+          "first_grad_norm": 0.85185922,
+          "mse_start": 0.5,
+          "mse_end": -0.229365,
+          "mse_drop": 0.729365,
+          "steps_run": 1881,
+          "t_eps": 1881,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9375885,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.88074554,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.73870341,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.57411417,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.40309624,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.28003985,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.23512872,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.17300034,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.0689551,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.01488558,
+              "exact_rate": 0.375
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 5,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.258256984,
+          "lambda_max": 3.87211213,
+          "lambda_min_positive": 0.0034434265,
+          "zero_eigenvalues": 2,
+          "kappa": 1124.4939,
+          "first_grad_norm": 0.61824123,
+          "mse_start": 0.5,
+          "mse_end": -0.48576632,
+          "mse_drop": 0.98576632,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.90617755,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.82971138,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.67455947,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.55522011,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.49062874,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.45733626,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.41838933,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.35018987,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.20533951,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.08435045,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.01423368,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 5,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0772462044,
+          "lambda_max": 12.94561989,
+          "lambda_min_positive": 0.0289093949,
+          "zero_eigenvalues": 16,
+          "kappa": 447.7998,
+          "first_grad_norm": 1.41269987,
+          "mse_start": 0.5,
+          "mse_end": -0.72886822,
+          "mse_drop": 1.22886822,
+          "steps_run": 1210,
+          "t_eps": 1210,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.88483315,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.80110998,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.65896029,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.5764158,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.5283621,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.44291202,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.33156503,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.1872816,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.03587071,
+              "exact_rate": 0.375
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.00276277,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 6,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2744292122,
+          "lambda_max": 3.64392694,
+          "lambda_min_positive": 0.0182952808,
+          "zero_eigenvalues": 2,
+          "kappa": 199.1731,
+          "first_grad_norm": 0.63245553,
+          "mse_start": 0.5,
+          "mse_end": -0.49900774,
+          "mse_drop": 0.99900774,
+          "steps_run": 618,
+          "t_eps": 618,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.89615653,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.81223018,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.6422939,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.50764092,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.41465109,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.30193539,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.18251698,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.06669714,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.00325476,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 6,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0802826009,
+          "lambda_max": 12.45599905,
+          "lambda_min_positive": 3.167e-07,
+          "zero_eigenvalues": 14,
+          "kappa": 39334365.3628,
+          "first_grad_norm": 1.18488398,
+          "mse_start": 0.5,
+          "mse_end": -0.72733898,
+          "mse_drop": 1.22733898,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.93827903,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.88705543,
+              "exact_rate": 0.046875
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.7759611,
+              "exact_rate": 0.046875
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.67322954,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.58087821,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.46791672,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.39476156,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.34858681,
+              "exact_rate": 0.09375
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.30640637,
+              "exact_rate": 0.171875
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.29247386,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.29040235,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 8,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.3333333333,
+          "lambda_max": 3.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 2,
+          "kappa": 7.9412,
+          "first_grad_norm": 0.86922699,
+          "mse_start": 0.5,
+          "mse_end": -0.5,
+          "mse_drop": 1.0,
+          "steps_run": 100,
+          "t_eps": 26,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.76400549,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.58370438,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.26030493,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.06775865,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.00459124,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 50,
+              "rel_gap": 1.43e-06,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.0,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 8,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0915779799,
+          "lambda_max": 10.91965559,
+          "lambda_min_positive": 0.0268793867,
+          "zero_eigenvalues": 14,
+          "kappa": 406.2465,
+          "first_grad_norm": 1.62973055,
+          "mse_start": 0.5,
+          "mse_end": -0.95872909,
+          "mse_drop": 1.45872909,
+          "steps_run": 1145,
+          "t_eps": 1145,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.84425174,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.72432044,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.50235489,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.3575311,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.29137059,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.24605196,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.19129415,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.11564196,
+              "exact_rate": 0.050781
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.0255657,
+              "exact_rate": 0.140625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.00207107,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 10,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.378011565,
+          "lambda_max": 2.64542171,
+          "lambda_min_positive": 0.016800514,
+          "zero_eigenvalues": 1,
+          "kappa": 157.4608,
+          "first_grad_norm": 0.8819171,
+          "mse_start": 0.5,
+          "mse_end": -0.99850496,
+          "mse_drop": 1.49850496,
+          "steps_run": 456,
+          "t_eps": 456,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.007812,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.81829033,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.68421441,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.45490724,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.32343405,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.25921671,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.17591044,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.09302518,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.02601471,
+              "exact_rate": 0.007812
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 10,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0709355196,
+          "lambda_max": 14.09730986,
+          "lambda_min_positive": 3.062e-07,
+          "zero_eigenvalues": 11,
+          "kappa": 46038089.0922,
+          "first_grad_norm": 1.83026364,
+          "mse_start": 0.5,
+          "mse_end": -1.45564391,
+          "mse_drop": 1.95564391,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.03125,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.91162368,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.84671097,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.72723991,
+              "exact_rate": 0.005859
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.63294277,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.54463042,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.43808197,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.36343965,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.29921301,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.23508448,
+              "exact_rate": 0.039062
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.20996782,
+              "exact_rate": 0.052734
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.20492251,
+              "exact_rate": 0.03125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 12,
+          "kind": "linear_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.5,
+          "lambda_max": 2.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 1,
+          "kappa": 5.2941,
+          "first_grad_norm": 1.06458129,
+          "mse_start": 0.5,
+          "mse_end": -1.0,
+          "mse_drop": 1.5,
+          "steps_run": 100,
+          "t_eps": 17,
+          "lstsq_exact_rate": 0.001953,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.001953,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.65790123,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.43283403,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.12325471,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.01519172,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.00023079,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.0,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": -0.0,
+              "exact_rate": 0.001953
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 4,
+          "N": 12,
+          "kind": "poly_ls",
+          "bits": 16,
+          "n_max": 16.0,
+          "n_max_int": 16,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.1950121057,
+          "lambda_max": 5.12788679,
+          "lambda_min_positive": 0.025843952,
+          "zero_eigenvalues": 11,
+          "kappa": 198.4173,
+          "first_grad_norm": 1.97957087,
+          "mse_start": 0.5,
+          "mse_end": -1.68809868,
+          "mse_drop": 2.18809868,
+          "steps_run": 543,
+          "t_eps": 543,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.69797552,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.53125359,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.34685836,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.28919883,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.25596771,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.18591535,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.10920141,
+              "exact_rate": 0.01416
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.03772434,
+              "exact_rate": 0.04834
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.00157111,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 1,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2003134787,
+          "lambda_max": 4.9921753,
+          "lambda_min_positive": 1.23222e-05,
+          "zero_eigenvalues": 3,
+          "kappa": 405135.2421,
+          "first_grad_norm": 0.00392157,
+          "mse_start": 0.5,
+          "mse_end": 0.49508736,
+          "mse_drop": 0.00491264,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99999445,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99998951,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.9999747,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99995002,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99990066,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99975259,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99950585,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.99901255,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.99753412,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.99507492,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.99017471,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 1,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.047973984,
+          "lambda_max": 20.84463112,
+          "lambda_min_positive": 0.0001851041,
+          "zero_eigenvalues": 19,
+          "kappa": 112610.3431,
+          "first_grad_norm": 0.01599423,
+          "mse_start": 0.5,
+          "mse_end": 0.48254966,
+          "mse_drop": 0.01745034,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99997885,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99996109,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99990781,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99981902,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99964146,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99910898,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99822215,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.99645083,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.99115573,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.98239302,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.96509931,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 2,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2009394285,
+          "lambda_max": 4.97662409,
+          "lambda_min_positive": 6.18037e-05,
+          "zero_eigenvalues": 3,
+          "kappa": 80523.0172,
+          "first_grad_norm": 0.00876889,
+          "mse_start": 0.5,
+          "mse_end": 0.47576761,
+          "mse_drop": 0.02423239,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99997213,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99994729,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99987279,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99974862,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99950034,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99875585,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99751628,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.99504175,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.98765491,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.97546519,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.95153522,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 2,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0647174606,
+          "lambda_max": 15.45178056,
+          "lambda_min_positive": 8.2e-09,
+          "zero_eigenvalues": 18,
+          "kappa": 1877372467.3695,
+          "first_grad_norm": 0.03393506,
+          "mse_start": 0.5,
+          "mse_end": 0.38963556,
+          "mse_drop": 0.11036444,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99986313,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99973846,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99936455,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99874168,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.9974971,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99377264,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.9875961,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.97535795,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.93954593,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.88275739,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.77927042,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 3,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2021871244,
+          "lambda_max": 4.94591336,
+          "lambda_min_positive": 0.0002611875,
+          "zero_eigenvalues": 3,
+          "kappa": 18936.2546,
+          "first_grad_norm": 0.01797089,
+          "mse_start": 0.5,
+          "mse_end": 0.40478458,
+          "mse_drop": 0.09521542,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9998819,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.9997763,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99945956,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99893188,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99787736,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99472048,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.9894812,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.97908526,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.94854824,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.89975499,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.80956915,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 3,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0486156517,
+          "lambda_max": 20.56950725,
+          "lambda_min_positive": 0.0,
+          "zero_eigenvalues": 17,
+          "kappa": 15449685119321.363,
+          "first_grad_norm": 0.06774922,
+          "mse_start": 0.5,
+          "mse_end": 0.23726052,
+          "mse_drop": 0.26273948,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99959061,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99921816,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99810164,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99624354,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99253771,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.98150277,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.96338324,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.92814181,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.82996788,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.6888806,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.47460268,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 4,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2046642911,
+          "lambda_max": 4.8860502,
+          "lambda_min_positive": 0.0010701401,
+          "zero_eigenvalues": 3,
+          "kappa": 4565.8043,
+          "first_grad_norm": 0.03615508,
+          "mse_start": 0.5,
+          "mse_end": 0.20817639,
+          "mse_drop": 0.29182361,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9995135,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99907573,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99776354,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.9955804,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99122843,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.97828634,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.9570906,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.91606688,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.80324783,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.64523839,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.41635279,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 4,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0403661669,
+          "lambda_max": 24.77322165,
+          "lambda_min_positive": 1e-10,
+          "zero_eigenvalues": 17,
+          "kappa": 252736509651.1611,
+          "first_grad_norm": 0.1270346,
+          "mse_start": 0.5,
+          "mse_end": 0.05474627,
+          "mse_drop": 0.44525373,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99880586,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99770974,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99442865,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.98898436,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.97818591,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.94649967,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.89597593,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.80295498,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.57847272,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.33637977,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.11741776,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 5,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.209534204,
+          "lambda_max": 4.77249051,
+          "lambda_min_positive": 0.0043953042,
+          "zero_eigenvalues": 3,
+          "kappa": 1085.8158,
+          "first_grad_norm": 0.07241641,
+          "mse_start": 0.5,
+          "mse_end": 0.01253928,
+          "mse_drop": 0.48746072,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99798122,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99614385,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99065202,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.98156616,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.96364368,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.91181594,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.83155634,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.69160907,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.39789427,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.15834804,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.02507857,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 5,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0565537887,
+          "lambda_max": 17.68228131,
+          "lambda_min_positive": 9e-09,
+          "zero_eigenvalues": 17,
+          "kappa": 1968941225.2348,
+          "first_grad_norm": 0.24641347,
+          "mse_start": 0.5,
+          "mse_end": 0.0011835,
+          "mse_drop": 0.4988165,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.09375,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.09375,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99535899,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99128117,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.97918044,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.95944787,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.92156265,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.81956333,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.68264609,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.49912857,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.29557469,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.24966323,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.24646211,
+              "exact_rate": 0.09375
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 6,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2188405616,
+          "lambda_max": 4.5695368,
+          "lambda_min_positive": 0.0183755397,
+          "zero_eigenvalues": 3,
+          "kappa": 248.675,
+          "first_grad_norm": 0.14488591,
+          "mse_start": 0.5,
+          "mse_end": 0.00049636,
+          "mse_drop": 0.49950364,
+          "steps_run": 858,
+          "t_eps": 858,
+          "lstsq_exact_rate": 0.03125,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.03125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99140328,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.98344582,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.95995463,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.92204296,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.85065225,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.6679666,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.44643602,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.19941976,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.01777441,
+              "exact_rate": 0.03125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 6,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0620727463,
+          "lambda_max": 16.11012979,
+          "lambda_min_positive": 8.283e-07,
+          "zero_eigenvalues": 17,
+          "kappa": 19449537.6185,
+          "first_grad_norm": 0.43501246,
+          "mse_start": 0.5,
+          "mse_end": 0.00250291,
+          "mse_drop": 0.49749709,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.03125,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.98491334,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.97120749,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.93174416,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.87115773,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.76719549,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.55769963,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.40019122,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.32384849,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.31252978,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.31218049,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.31158125,
+              "exact_rate": 0.03125
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 8,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.25,
+          "lambda_max": 4.0,
+          "lambda_min_positive": 0.3359477124,
+          "zero_eigenvalues": 3,
+          "kappa": 11.9066,
+          "first_grad_norm": 0.57960997,
+          "mse_start": 0.5,
+          "mse_end": 1e-08,
+          "mse_drop": 0.49999999,
+          "steps_run": 100,
+          "t_eps": 40,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.007812,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.83907995,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.70405516,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.41592662,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.17299495,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.02992725,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.00015494,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 2e-08,
+              "exact_rate": 0.007812
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 8,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0585011806,
+          "lambda_max": 17.09367213,
+          "lambda_min_positive": 0.0216371275,
+          "zero_eigenvalues": 17,
+          "kappa": 790.0158,
+          "first_grad_norm": 1.31961607,
+          "mse_start": 0.5,
+          "mse_end": -0.22084872,
+          "mse_drop": 0.72084872,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.86904157,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.76501221,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.55350369,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.39070161,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.30475937,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.27150797,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.23918136,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.18565495,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.0868273,
+              "exact_rate": 0.011719
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.02446689,
+              "exact_rate": 0.019531
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.00194278,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 10,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2514693429,
+          "lambda_max": 3.97662788,
+          "lambda_min_positive": 5.80091e-05,
+          "zero_eigenvalues": 2,
+          "kappa": 68551.8229,
+          "first_grad_norm": 0.57967629,
+          "mse_start": 0.5,
+          "mse_end": -0.02834258,
+          "mse_drop": 0.52834258,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.003906,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.003906,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.91907097,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.85123784,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.70677004,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.58542176,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.5143504,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.49934218,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.498541,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.49708861,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.49275679,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.48562082,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.47165741,
+              "exact_rate": 0.003906
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 10,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.068753969,
+          "lambda_max": 14.54461487,
+          "lambda_min_positive": 7e-09,
+          "zero_eigenvalues": 15,
+          "kappa": 2086449398.5822,
+          "first_grad_norm": 0.94840908,
+          "mse_start": 0.5,
+          "mse_end": -0.32788703,
+          "mse_drop": 0.82788703,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.007812,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95106013,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.90796603,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.80656239,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.70227282,
+              "exact_rate": 0.00293
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.61393402,
+              "exact_rate": 0.00293
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.56652572,
+              "exact_rate": 0.00293
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.54281259,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.50454223,
+              "exact_rate": 0.004883
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.43119964,
+              "exact_rate": 0.006836
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.37442178,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.32265273,
+              "exact_rate": 0.007812
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 12,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 5,
+          "eta": 0.2573266551,
+          "lambda_max": 3.88611121,
+          "lambda_min_positive": 0.0010091241,
+          "zero_eigenvalues": 2,
+          "kappa": 3850.9744,
+          "first_grad_norm": 0.58073652,
+          "mse_start": 0.5,
+          "mse_end": -0.32307988,
+          "mse_drop": 0.82307988,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.000977,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.000977,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.91699037,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.84770167,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.7011072,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.57933727,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.50823154,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.48720358,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.47465572,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.45063066,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.3856087,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.29741095,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.17692012,
+              "exact_rate": 0.000977
+            }
+          ]
+        },
+        {
+          "m": 4,
+          "b": 8,
+          "N": 12,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 21,
+          "eta": 0.0825988574,
+          "lambda_max": 12.10670501,
+          "lambda_min_positive": 1e-10,
+          "zero_eigenvalues": 14,
+          "kappa": 111005848269.3026,
+          "first_grad_norm": 1.05172609,
+          "mse_start": 0.5,
+          "mse_end": -0.71678982,
+          "mse_drop": 1.21678982,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.001953,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.001709,
+          "gd_vs_lstsq_ratio": 0.875064,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.92890226,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.86976117,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.74490104,
+              "exact_rate": 0.000732
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.64023265,
+              "exact_rate": 0.000732
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.57221266,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.51992353,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.45613815,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.3520158,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.16509323,
+              "exact_rate": 0.002441
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.05056928,
+              "exact_rate": 0.001465
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.00850556,
+              "exact_rate": 0.001709
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 1,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.112719903,
+          "lambda_max": 8.87154774,
+          "lambda_min_positive": 0.0040078188,
+          "zero_eigenvalues": 7,
+          "kappa": 2213.5601,
+          "first_grad_norm": 0.06666667,
+          "mse_start": 0.5,
+          "mse_end": 0.08203178,
+          "mse_drop": 0.41796822,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99904749,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99814503,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99544255,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99095466,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.98203949,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.95577233,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.91354573,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.8346069,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.63641001,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.40503764,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.16406357,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 1,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.028709378,
+          "lambda_max": 34.831824,
+          "lambda_min_positive": 0.054793245,
+          "zero_eigenvalues": 39,
+          "kappa": 635.6956,
+          "first_grad_norm": 0.243306,
+          "mse_start": 0.5,
+          "mse_end": 0.00092054,
+          "mse_drop": 0.49907946,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99673006,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99359666,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.98425542,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.96888144,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.93885015,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.85422683,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.7297959,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.53266952,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.20712243,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.04290513,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.00184108,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 2,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1157186414,
+          "lambda_max": 8.64165002,
+          "lambda_min_positive": 0.0205722029,
+          "zero_eigenvalues": 7,
+          "kappa": 420.0644,
+          "first_grad_norm": 0.1490712,
+          "mse_start": 0.5,
+          "mse_end": 0.00049782,
+          "mse_drop": 0.49950218,
+          "steps_run": 1450,
+          "t_eps": 1450,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99505401,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99032202,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.97626065,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.95326731,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.90889252,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.78778194,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.62071918,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.38536606,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.09221644,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.0085055,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 2,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0286700249,
+          "lambda_max": 34.8796349,
+          "lambda_min_positive": 3.104e-07,
+          "zero_eigenvalues": 37,
+          "kappa": 112379744.4998,
+          "first_grad_norm": 0.44970245,
+          "mse_start": 0.5,
+          "mse_end": 0.00340421,
+          "mse_drop": 0.49659579,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99450798,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.98936553,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.97425907,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.95011816,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.90548676,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.79661482,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.67664573,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.56390951,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.50601007,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.50336154,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.50316256,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 3,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1206609674,
+          "lambda_max": 8.28768426,
+          "lambda_min_positive": 0.0900935223,
+          "zero_eigenvalues": 7,
+          "kappa": 91.9898,
+          "first_grad_norm": 0.30550505,
+          "mse_start": 0.5,
+          "mse_end": 0.00049971,
+          "mse_drop": 0.49950029,
+          "steps_run": 316,
+          "t_eps": 316,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.97798996,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.95684252,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.89610454,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.80332084,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.64557951,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.33506715,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.11231439,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.01261951,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 3,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0260901522,
+          "lambda_max": 38.32863797,
+          "lambda_min_positive": 0.0001078485,
+          "zero_eigenvalues": 37,
+          "kappa": 355393.3197,
+          "first_grad_norm": 0.62097278,
+          "mse_start": 0.5,
+          "mse_end": -0.00126574,
+          "mse_drop": 0.50126574,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.75,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 0.333333,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.98693286,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.97427327,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.93780574,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.88176696,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.78544077,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.5904344,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.44225701,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.36830907,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.35299312,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.34683386,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.33832922,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 4,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.125,
+          "lambda_max": 8.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 7,
+          "kappa": 21.1765,
+          "first_grad_norm": 0.6146363,
+          "mse_start": 0.5,
+          "mse_end": 3.143e-05,
+          "mse_drop": 0.49996857,
+          "steps_run": 100,
+          "t_eps": 72,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.90778549,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.8240745,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.61647603,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.38004269,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.14443245,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.00792797,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 6.285e-05,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 4,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.032482152,
+          "lambda_max": 30.78613753,
+          "lambda_min_positive": 0.028158866,
+          "zero_eigenvalues": 37,
+          "kappa": 1093.3018,
+          "first_grad_norm": 1.23872649,
+          "mse_start": 0.5,
+          "mse_end": -0.22415829,
+          "mse_drop": 0.72415829,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.375,
+          "gd_vs_lstsq_ratio": 1.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.93340948,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.87319358,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.72492035,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.55820221,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.39453912,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.2927067,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.26323542,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.21918834,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.12658118,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.05069386,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.0081307,
+              "exact_rate": 0.375
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 5,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1270389234,
+          "lambda_max": 7.87160323,
+          "lambda_min_positive": 0.0039523221,
+          "zero_eigenvalues": 6,
+          "kappa": 1991.6401,
+          "first_grad_norm": 0.61824123,
+          "mse_start": 0.5,
+          "mse_end": -0.43293608,
+          "mse_drop": 0.93293608,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95262594,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.90967179,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.8032192,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.68194435,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.55994245,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.47913518,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.45221589,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.40897565,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.30257244,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.18311161,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.06706392,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 5,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0256054514,
+          "lambda_max": 39.05418365,
+          "lambda_min_positive": 0.0282807333,
+          "zero_eigenvalues": 36,
+          "kappa": 1380.9466,
+          "first_grad_norm": 1.28511095,
+          "mse_start": 0.5,
+          "mse_end": -0.71478541,
+          "mse_drop": 1.21478541,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.375,
+          "gd_vs_lstsq_ratio": 1.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.96634184,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.93530202,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.85563005,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.75805839,
+              "exact_rate": 0.09375
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.64522761,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.53714866,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.47462021,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.38029749,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.19974324,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.07322087,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.01244543,
+              "exact_rate": 0.375
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 6,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1308580826,
+          "lambda_max": 7.64186652,
+          "lambda_min_positive": 0.0203557017,
+          "zero_eigenvalues": 6,
+          "kappa": 375.4165,
+          "first_grad_norm": 0.63245553,
+          "mse_start": 0.5,
+          "mse_end": -0.49900036,
+          "mse_drop": 0.99900036,
+          "steps_run": 1165,
+          "t_eps": 1165,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.94900469,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.90279503,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.78787357,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.65529628,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.51509365,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.3859891,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.29323609,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.17199378,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.03471254,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.00241051,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 6,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0344366299,
+          "lambda_max": 29.03884626,
+          "lambda_min_positive": 2.986e-07,
+          "zero_eigenvalues": 34,
+          "kappa": 97265470.464,
+          "first_grad_norm": 1.18746657,
+          "mse_start": 0.5,
+          "mse_end": -0.72104558,
+          "mse_drop": 1.22104558,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.15625,
+          "gd_vs_lstsq_ratio": 0.625,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.97270665,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.94760286,
+              "exact_rate": 0.046875
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.88227222,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.79961447,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.69626243,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.56904052,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.48243667,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.40565415,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.34413572,
+              "exact_rate": 0.09375
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.31165686,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.29401789,
+              "exact_rate": 0.15625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 8,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1428571429,
+          "lambda_max": 7.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 6,
+          "kappa": 18.5294,
+          "first_grad_norm": 0.86922699,
+          "mse_start": 0.5,
+          "mse_end": -0.49998482,
+          "mse_drop": 0.99998482,
+          "steps_run": 100,
+          "t_eps": 63,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.89497606,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.80098216,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.57419195,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.3296964,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.10869972,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.00389557,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 100,
+              "rel_gap": 1.518e-05,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 8,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.037989179,
+          "lambda_max": 26.32328535,
+          "lambda_min_positive": 0.0244801277,
+          "zero_eigenvalues": 34,
+          "kappa": 1075.292,
+          "first_grad_norm": 1.49996791,
+          "mse_start": 0.5,
+          "mse_end": -0.95123435,
+          "mse_drop": 1.45123435,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.070312,
+          "gd_vs_lstsq_ratio": 1.124992,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.94318063,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.89171645,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.76251424,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.61044974,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.44456222,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.30565573,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.26106649,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.21331603,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.11762481,
+              "exact_rate": 0.046875
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.04376186,
+              "exact_rate": 0.09375
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.00613248,
+              "exact_rate": 0.070312
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 10,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1505536974,
+          "lambda_max": 6.6421484,
+          "lambda_min_positive": 0.0200738263,
+          "zero_eigenvalues": 5,
+          "kappa": 330.886,
+          "first_grad_norm": 0.8819171,
+          "mse_start": 0.5,
+          "mse_end": -0.99850385,
+          "mse_drop": 1.49850385,
+          "steps_run": 960,
+          "t_eps": 960,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.007812,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.92420288,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.85666869,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.69448136,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.52032586,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.35929929,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.24810842,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.18190701,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.09929672,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.01615216,
+              "exact_rate": 0.007812
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 10,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0346260943,
+          "lambda_max": 28.87995367,
+          "lambda_min_positive": 3.032e-07,
+          "zero_eigenvalues": 31,
+          "kappa": 95265195.181,
+          "first_grad_norm": 1.75262589,
+          "mse_start": 0.5,
+          "mse_end": -1.44660084,
+          "mse_drop": 1.94660084,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.037109,
+          "gd_vs_lstsq_ratio": 0.593744,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9586856,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.92190712,
+              "exact_rate": 0.005859
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.82962485,
+              "exact_rate": 0.006836
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.72107932,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.60181605,
+              "exact_rate": 0.008789
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.48652325,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.41715086,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.34910355,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.27720031,
+              "exact_rate": 0.017578
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.23232902,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.20859586,
+              "exact_rate": 0.037109
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 12,
+          "kind": "linear_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1666666667,
+          "lambda_max": 6.0,
+          "lambda_min_positive": 0.3777777778,
+          "zero_eigenvalues": 5,
+          "kappa": 15.8824,
+          "first_grad_norm": 1.06458129,
+          "mse_start": 0.5,
+          "mse_end": -0.99999663,
+          "mse_drop": 1.49999663,
+          "steps_run": 100,
+          "t_eps": 54,
+          "lstsq_exact_rate": 0.001953,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.001953,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.87803841,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.77095145,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.52187629,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.27235487,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.07417717,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.00149857,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": 2.25e-06,
+              "exact_rate": 0.001953
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 4,
+          "N": 12,
+          "kind": "poly_ls",
+          "bits": 32,
+          "n_max": 32.0,
+          "n_max_int": 32,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0428863655,
+          "lambda_max": 23.31743409,
+          "lambda_min_positive": 0.02612985,
+          "zero_eigenvalues": 31,
+          "kappa": 892.3677,
+          "first_grad_norm": 2.0015329,
+          "mse_start": 0.5,
+          "mse_end": -1.68359621,
+          "mse_drop": 2.18359621,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.92507013,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.85976765,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.70435669,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.5390256,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.38564358,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.28687214,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.25096882,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.19878934,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.09891493,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.03096225,
+              "exact_rate": 0.052734
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.00305312,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 1,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1112078132,
+          "lambda_max": 8.99217394,
+          "lambda_min_positive": 1.36819e-05,
+          "zero_eigenvalues": 7,
+          "kappa": 657233.6211,
+          "first_grad_norm": 0.00392157,
+          "mse_start": 0.5,
+          "mse_end": 0.49696609,
+          "mse_drop": 0.00303391,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99999677,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99999373,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.9999846,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99996938,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99993895,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99984767,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99969555,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.99939138,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.99847944,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.99696138,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.99393217,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 1,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 2,
+          "enumerated": 2,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0259653477,
+          "lambda_max": 38.51286773,
+          "lambda_min_positive": 0.0002176476,
+          "zero_eigenvalues": 39,
+          "kappa": 176950.5977,
+          "first_grad_norm": 0.01519623,
+          "mse_start": 0.5,
+          "mse_end": 0.488824,
+          "mse_drop": 0.011176,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 1.0,
+          "no_train_exact_rate": 0.5,
+          "gd_exact_rate": 1.0,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99998835,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99997705,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99994314,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99988664,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99977363,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99943468,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99887003,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.99774168,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.99436428,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.98876067,
+              "exact_rate": 1.0
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.977648,
+              "exact_rate": 1.0
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 2,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1114005376,
+          "lambda_max": 8.97661736,
+          "lambda_min_positive": 6.85278e-05,
+          "zero_eigenvalues": 7,
+          "kappa": 130992.3086,
+          "first_grad_norm": 0.00876889,
+          "mse_start": 0.5,
+          "mse_end": 0.48496218,
+          "mse_drop": 0.01503782,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9999838,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99996853,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99992273,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.9998464,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99969375,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99923595,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99847342,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.9969501,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.99239408,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.98484692,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.96992436,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 2,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 4,
+          "enumerated": 4,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0250499528,
+          "lambda_max": 39.92023489,
+          "lambda_min_positive": 8.2e-09,
+          "zero_eigenvalues": 38,
+          "kappa": 4873494973.6524,
+          "first_grad_norm": 0.03402069,
+          "mse_start": 0.5,
+          "mse_end": 0.45034293,
+          "mse_drop": 0.04965707,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.5,
+          "no_train_exact_rate": 0.25,
+          "gd_exact_rate": 0.5,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99994486,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99989256,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.9997357,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99947431,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99895174,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99738567,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.994781,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.98959206,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.97418707,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.94904316,
+              "exact_rate": 0.5
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.90068554,
+              "exact_rate": 0.5
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 3,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1117832296,
+          "lambda_max": 8.94588574,
+          "lambda_min_positive": 0.0002888056,
+          "zero_eigenvalues": 7,
+          "kappa": 30975.4606,
+          "first_grad_norm": 0.01797089,
+          "mse_start": 0.5,
+          "mse_end": 0.43942529,
+          "mse_drop": 0.06057471,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99993162,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99986706,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99967339,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99935071,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99870566,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.99677299,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.99356018,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.9871656,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.96822773,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.93746852,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.87885058,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 3,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 8,
+          "enumerated": 8,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0232933248,
+          "lambda_max": 42.93075418,
+          "lambda_min_positive": 0.0,
+          "zero_eigenvalues": 37,
+          "kappa": 29566556446781.574,
+          "first_grad_norm": 0.07014737,
+          "mse_start": 0.5,
+          "mse_end": 0.32926577,
+          "mse_drop": 0.17073423,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.25,
+          "no_train_exact_rate": 0.125,
+          "gd_exact_rate": 0.25,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.999781,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99957223,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99894618,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99790364,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99582182,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.98960238,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.97932288,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.95908319,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.9008402,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.81152411,
+              "exact_rate": 0.25
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.65858814,
+              "exact_rate": 0.25
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 4,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1125372902,
+          "lambda_max": 8.88594348,
+          "lambda_min_positive": 0.0011768606,
+          "zero_eigenvalues": 7,
+          "kappa": 7550.5492,
+          "first_grad_norm": 0.03615508,
+          "mse_start": 0.5,
+          "mse_end": 0.29435766,
+          "mse_drop": 0.20564234,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99972047,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99945568,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99866173,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99733989,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.99470144,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.98682791,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.9738436,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.94838527,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.87593435,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.76727223,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.58871532,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 4,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 16,
+          "enumerated": 16,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0228803193,
+          "lambda_max": 43.70568375,
+          "lambda_min_positive": 1e-10,
+          "zero_eigenvalues": 37,
+          "kappa": 429458688378.8356,
+          "first_grad_norm": 0.12726807,
+          "mse_start": 0.5,
+          "mse_end": 0.12359575,
+          "mse_drop": 0.37640425,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.125,
+          "no_train_exact_rate": 0.0625,
+          "gd_exact_rate": 0.125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99928659,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99859449,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99652111,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.99307512,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.9862192,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.96593694,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.93306511,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.87067307,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.70767501,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.5016624,
+              "exact_rate": 0.125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.25413508,
+              "exact_rate": 0.125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 5,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1139977461,
+          "lambda_max": 8.77210325,
+          "lambda_min_positive": 0.0047825583,
+          "zero_eigenvalues": 7,
+          "kappa": 1834.1864,
+          "first_grad_norm": 0.07241641,
+          "mse_start": 0.5,
+          "mse_end": 0.05643882,
+          "mse_drop": 0.44356118,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99885731,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99776845,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.99450899,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.9891002,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.97837071,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.94687556,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.89662052,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.80397069,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.57960862,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.33596385,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.11287765,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 5,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 32,
+          "enumerated": 32,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0307748411,
+          "lambda_max": 32.49407518,
+          "lambda_min_positive": 9.5e-09,
+          "zero_eigenvalues": 37,
+          "kappa": 3427347421.8328,
+          "first_grad_norm": 0.25693246,
+          "mse_start": 0.5,
+          "mse_end": 0.00098397,
+          "mse_drop": 0.49901603,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.09375,
+          "no_train_exact_rate": 0.03125,
+          "gd_exact_rate": 0.0625,
+          "gd_vs_lstsq_ratio": 0.666667,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99699171,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99403838,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.98524824,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.970828,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.94282982,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.86518834,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.75462071,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.58948487,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.35315474,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.26378693,
+              "exact_rate": 0.0625
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.24972799,
+              "exact_rate": 0.0625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 6,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1167090918,
+          "lambda_max": 8.56831275,
+          "lambda_min_positive": 0.0195995891,
+          "zero_eigenvalues": 7,
+          "kappa": 437.168,
+          "first_grad_norm": 0.14488591,
+          "mse_start": 0.5,
+          "mse_end": 0.00049808,
+          "mse_drop": 0.49950192,
+          "steps_run": 1509,
+          "t_eps": 1509,
+          "lstsq_exact_rate": 0.03125,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.03125,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99526821,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99072016,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.97720034,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.95507606,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.91231888,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.79519339,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.63243554,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.40003987,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.10124283,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.01025178,
+              "exact_rate": 0.03125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 6,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 64,
+          "enumerated": 64,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0215734043,
+          "lambda_max": 46.35337035,
+          "lambda_min_positive": 7.659e-07,
+          "zero_eigenvalues": 37,
+          "kappa": 60517980.1172,
+          "first_grad_norm": 0.39852367,
+          "mse_start": 0.5,
+          "mse_end": 0.00445467,
+          "mse_drop": 0.49554533,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.0625,
+          "no_train_exact_rate": 0.015625,
+          "gd_exact_rate": 0.03125,
+          "gd_vs_lstsq_ratio": 0.5,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.99546814,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.99116617,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.97842268,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.95771475,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.91821694,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.81369326,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.67814161,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.50749534,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.34342035,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.31572597,
+              "exact_rate": 0.03125
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.31427704,
+              "exact_rate": 0.03125
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 8,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.125,
+          "lambda_max": 8.0,
+          "lambda_min_positive": 0.3359477124,
+          "zero_eigenvalues": 7,
+          "kappa": 23.8132,
+          "first_grad_norm": 0.57960997,
+          "mse_start": 0.5,
+          "mse_end": 9.39e-05,
+          "mse_drop": 0.4999061,
+          "steps_run": 100,
+          "t_eps": 81,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.007812,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.91777652,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.84231375,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.65115551,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.4240035,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.17977897,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.013704,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.0001878,
+              "exact_rate": 0.007812
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 8,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 256,
+          "enumerated": 256,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0330436913,
+          "lambda_max": 30.26296275,
+          "lambda_min_positive": 0.0210467064,
+          "zero_eigenvalues": 37,
+          "kappa": 1437.8954,
+          "first_grad_norm": 1.12172444,
+          "mse_start": 0.5,
+          "mse_end": -0.20846952,
+          "mse_drop": 0.70846952,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.015625,
+          "no_train_exact_rate": 0.003906,
+          "gd_exact_rate": 0.015625,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.94368484,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.89195219,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.76029287,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.60224701,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.42846546,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.29801676,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.26854384,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.23352824,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.15383499,
+              "exact_rate": 0.007812
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.07672116,
+              "exact_rate": 0.015625
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.0190825,
+              "exact_rate": 0.015625
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 10,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1253664082,
+          "lambda_max": 7.97661841,
+          "lambda_min_positive": 6.7479e-05,
+          "zero_eigenvalues": 6,
+          "kappa": 118208.8384,
+          "first_grad_norm": 0.57967629,
+          "mse_start": 0.5,
+          "mse_end": -0.01663679,
+          "mse_drop": 0.51663679,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.003906,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.003906,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95876129,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.92092295,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.82511677,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.71137243,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.58925889,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.50634112,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.49924567,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.49831035,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.49578743,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.49161094,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.4833632,
+              "exact_rate": 0.003906
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 10,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 1024,
+          "enumerated": 1024,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0280284682,
+          "lambda_max": 35.67801109,
+          "lambda_min_positive": 8.5e-09,
+          "zero_eigenvalues": 35,
+          "kappa": 4185481304.4389,
+          "first_grad_norm": 1.00104078,
+          "mse_start": 0.5,
+          "mse_end": -0.25419023,
+          "mse_drop": 0.75419023,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.007812,
+          "no_train_exact_rate": 0.000977,
+          "gd_exact_rate": 0.011719,
+          "gd_vs_lstsq_ratio": 1.500128,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.97754231,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.95648854,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.89982645,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.82379142,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.7217308,
+              "exact_rate": 0.001953
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.60585148,
+              "exact_rate": 0.00293
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.5711607,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.54963848,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.50051612,
+              "exact_rate": 0.003906
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.44431075,
+              "exact_rate": 0.005859
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.38294951,
+              "exact_rate": 0.011719
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 12,
+          "kind": "linear_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 9,
+          "eta": 0.1268076428,
+          "lambda_max": 7.88596001,
+          "lambda_min_positive": 0.0011603314,
+          "zero_eigenvalues": 6,
+          "kappa": 6796.2999,
+          "first_grad_norm": 0.58073652,
+          "mse_start": 0.5,
+          "mse_end": -0.22245291,
+          "mse_drop": 0.72245291,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.000977,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.000977,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.95815024,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.91978649,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.82277531,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.70785153,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.58469461,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.49911821,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.48557312,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.47141067,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.43157433,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.37251975,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.27754709,
+              "exact_rate": 0.000977
+            }
+          ]
+        },
+        {
+          "m": 8,
+          "b": 8,
+          "N": 12,
+          "kind": "poly_ls",
+          "bits": 64,
+          "n_max": 64.0,
+          "n_max_int": 64,
+          "within_t5_bound": true,
+          "n_configs": 4096,
+          "enumerated": 4096,
+          "full_enumeration": true,
+          "feat_dim": 41,
+          "eta": 0.0298146245,
+          "lambda_max": 33.54058677,
+          "lambda_min_positive": 1e-10,
+          "zero_eigenvalues": 34,
+          "kappa": 301656767425.5067,
+          "first_grad_norm": 1.01979329,
+          "mse_start": 0.5,
+          "mse_end": -0.6193481,
+          "mse_drop": 1.1193481,
+          "steps_run": 2000,
+          "t_eps": null,
+          "lstsq_exact_rate": 0.001953,
+          "no_train_exact_rate": 0.000244,
+          "gd_exact_rate": 0.001953,
+          "gd_vs_lstsq_ratio": 1.0,
+          "training_happened": true,
+          "contradicts_no_train_placebo": true,
+          "checkpoints": [
+            {
+              "t": 1,
+              "rel_gap": 0.9751362,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 2,
+              "rel_gap": 0.95174574,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 5,
+              "rel_gap": 0.88941575,
+              "exact_rate": 0.000488
+            },
+            {
+              "t": 10,
+              "rel_gap": 0.80735205,
+              "exact_rate": 0.000732
+            },
+            {
+              "t": 20,
+              "rel_gap": 0.70055623,
+              "exact_rate": 0.000732
+            },
+            {
+              "t": 50,
+              "rel_gap": 0.5833977,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 100,
+              "rel_gap": 0.53822432,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 200,
+              "rel_gap": 0.48689345,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 500,
+              "rel_gap": 0.36291942,
+              "exact_rate": 0.000977
+            },
+            {
+              "t": 1000,
+              "rel_gap": 0.22393691,
+              "exact_rate": 0.001465
+            },
+            {
+              "t": 2000,
+              "rel_gap": 0.08797526,
+              "exact_rate": 0.001953
+            }
+          ]
+        }
+      ],
+      "row_count": 72,
+      "limitation": "synthetic integer packing + fixed seed; zero real LM / zero standard benchmark / zero backprop framework / zero device binary; analytic fixed step, NOT a tuning result"
+    },
+    "t9a": {
+      "preregistered_guess": "存在训练动态使可区分配置数突破 T5 的 N_max",
+      "falsified": true,
+      "breakthrough_rows": 0,
+      "all_within_t5_bound": true,
+      "gd_best_at_max_n": 0.015625,
+      "lstsq_best_at_max_n": 0.015625
+    },
+    "t9b": {
+      "finite_kappa_rows": 72,
+      "kappa_gt_100_rows": 62,
+      "kappa_le_100_rows": 10,
+      "hi_t_eps_none": 49,
+      "lo_t_eps_none": 0,
+      "hi_t_eps_median": 1145,
+      "lo_t_eps_median": 58.5,
+      "kappa_max": 29566556446781.574,
+      "consistency": true,
+      "note": "标准梯度下降线性收敛 t ≥ Ω(κ log(1/ε)) 的实例化数值一致性，不是本轮新证明；κ 用 λ_min 正部，零特征值单独计数"
+    },
+    "t9c": {
+      "r70_t8_verdict": "T8_HOLDS",
+      "r70_psi_write_fields": [
+        "_current_key",
+        "_entries",
+        "_frozen",
+        "_keys",
+        "_names",
+        "_pending",
+        "_submits",
+        "_theta",
+        "_theta0",
+        "_withdraws",
+        "ledger",
+        "primitives",
+        "verify"
+      ],
+      "W_in_psi_write_domain": false,
+      "r70_capacity_constant": true,
+      "b8_spec_invariants": {
+        "default_off": true,
+        "c_predicates_unchanged": true,
+        "psi_domain_unchanged": true,
+        "theta_bytes_independent_of_L": true,
+        "zero_attention_identifiers": true,
+        "registry_purity_unaffected": true
+      },
+      "note": "W 是读出侧参数，不在 Ψ 的 13 字段写入域内，也不在 arch_status=(m,b) 域内 ⇒ T8 闭包不变式对训练动态同样成立"
+    },
+    "g18c": {
+      "preregistered_guess": "最有利固定步长下，真实梯度动态在最大枚举 N 处达到 R70 闭式 lstsq 上界的 ≥50%，且不随 N 接近 N_max 急剧退化",
+      "ratio_median": 1.0,
+      "ratio_min": 0.333333,
+      "ratio_max": 1.500128,
+      "max_n_ratios": [
+        1.0,
+        1.0,
+        1.0,
+        0.875064,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "literal_holds": true,
+      "gd_best_at_max_n": 0.015625,
+      "n1_gd_median": 1.0,
+      "r70_g18a_best": 0.015625,
+      "absolute_collapse_unchanged": true,
+      "scope_narrowing": "★ 字面成立只说明「动态逼近其自身宽松上界」，不说明「逼近 T5 容量界」：绝对 gd_exact_rate 从 N=1 的 1.000 崩到最大 N 的 0.015625，与 R70 G18(a) 读数一致。契约 §3 明写「若成立，只登记为该合成探针内的读数，不外推到真实 LM」，不得包装成非线性读出可训练（S69/S73）"
+    },
+    "caveat": {
+      "gd_exceeds_lstsq_rows": 4,
+      "gd_below_lstsq_rows": 12,
+      "gd_equal_lstsq_rows": 56,
+      "over_cases": [
+        [
+          8,
+          4,
+          4,
+          "poly_ls",
+          0.375,
+          0.25,
+          1.5,
+          null
+        ],
+        [
+          8,
+          4,
+          5,
+          "poly_ls",
+          0.375,
+          0.25,
+          1.5,
+          null
+        ],
+        [
+          8,
+          4,
+          8,
+          "poly_ls",
+          0.070312,
+          0.0625,
+          1.124992,
+          null
+        ],
+        [
+          8,
+          8,
+          10,
+          "poly_ls",
+          0.011719,
+          0.007812,
+          1.500128,
+          null
+        ]
+      ],
+      "all_over_are_unconverged": true,
+      "all_over_are_poly_ls": true,
+      "max_ratio": 1.500128,
+      "max_ratio_case": 1.500128,
+      "wording_caveat": "★ R70 把闭式 lstsq 称为「宽松上界」，这在 MSE 意义上成立，但在 0/1 exact_rate 指标下不严格：MSE 最优 ≠ 离散精确恢复最优。实测 4 行 gd > lstsq（全部 poly_ls、全部 t_eps=None，即恰是未收敛到 MSE 最优的动态），最大 ratio=1.500128。这不是容量突破，是连续/离散指标错配；R70 报告 append-only 不改，本轮显式登记口径收窄（S73）。",
+      "not_capacity_gain": true
+    },
+    "weak_evidence": {
+      "t_eps_none_rows": 49,
+      "total_rows": 72,
+      "none_with_ratio_ge_half": 47,
+      "none_gd_exact_median": 0.125,
+      "note": "49 行未达 MSE 收敛判据，其中 47 行 ratio≥0.5 但 gd_exact_rate 中位仅 0.125 —— ratio≈1.0 在这些行只是「动态与宽松上界都很低」，不是强证据（S74）"
+    },
+    "gates": {
+      "training_happened_all": true,
+      "contradicts_placebo_all": true,
+      "mse_drop_zero_rows": 0,
+      "first_grad_norm_min": 0.00392157,
+      "trivial_no_training": false,
+      "eta_rule": "1/lambda_max(H) — analytically optimal fixed step"
+    },
+    "verdict": "T9_HOLDS_G18C_LITERAL_NARROWED",
+    "g18_cleared": false,
+    "scope": "固定特征上真实梯度下降 + 解析条件数 + 有限空间计数；零真实 LM / 零标准 benchmark / 零反向传播框架 / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动"
+  },
+  "relations": {
+    "t9_verdict": "T9_HOLDS_G18C_LITERAL_NARROWED",
+    "t9a_falsified": true,
+    "t9a_breakthrough_rows": 0,
+    "t9a_all_within_t5_bound": true,
+    "t9b_consistency": true,
+    "t9b_kappa_gt_100_rows": 62,
+    "t9b_hi_t_eps_none": 49,
+    "t9b_lo_t_eps_none": 0,
+    "t9b_hi_median": 1145,
+    "t9b_lo_median": 58.5,
+    "t9b_kappa_max": 29566556446781.574,
+    "t9b_is_new_proof": false,
+    "t9c_W_in_psi_domain": false,
+    "t9c_r70_capacity_constant": true,
+    "g18c_literal_holds": true,
+    "g18c_ratio_median": 1.0,
+    "g18c_ratio_max": 1.500128,
+    "g18c_gd_best_at_max_n": 0.015625,
+    "g18c_n1_gd_median": 1.0,
+    "g18c_r70_best": 0.015625,
+    "absolute_collapse_unchanged": true,
+    "gd_exceeds_lstsq_rows": 4,
+    "gd_below_lstsq_rows": 12,
+    "gd_equal_lstsq_rows": 56,
+    "all_over_unconverged": true,
+    "all_over_poly_ls": true,
+    "max_ratio": 1.500128,
+    "r70_upper_bound_wording_caveat_registered": true,
+    "training_happened_all": true,
+    "contradicts_placebo_all": true,
+    "mse_drop_zero_rows": 0,
+    "trivial_no_training": false,
+    "weak_t_eps_none_rows": 49,
+    "weak_none_ratio_ge_half": 47,
+    "weak_none_gd_median": 0.125,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "r68_t1_unchanged": true,
+    "r68_t2c_falsification_unchanged": true,
+    "r69_t5b_falsification_unchanged": true,
+    "r70_t8_holds": true,
+    "r70_t8c_falsified": true,
+    "r69_g13_cascade_all_green": true,
+    "r69_g13_landed": false,
+    "g13_fixed": false,
+    "b8_patch_not_landed": true,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "g8_cleared": false,
+    "g13_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "nonlinear_readout_trainable": false,
+    "nonlinear_readout_practical": false,
+    "t5b_counterexample_overturned": false,
+    "gd_exceeded_closed_form_upper_bound": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired": false,
+    "external_paper_in_evidence_chain": false,
+    "main_chain_all_green": false,
+    "collision_rate_theory_done": false,
+    "hardware_friendly_readout_done": false,
+    "g19_tightness_measured": false,
+    "backprop_framework_used": false,
+    "tuning_gain_claimed": false,
+    "trivial_pass_hidden": false
+  },
+  "checksum": "68137be998fd69cfcf18f4de06209c79ad3228fdfbfdd416880a26d304a12e19",
+  "scope": "固定特征上真实梯度下降 + 解析条件数 + 有限空间计数；零真实 LM / 零标准 benchmark / 零反向传播框架 / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

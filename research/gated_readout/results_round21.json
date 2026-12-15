@@ -1,0 +1,1075 @@
+{
+  "title": "第二十一轮 · 两道硬墙的可证伪预测在 toy 上跑一遍（闭式解，无训练动态）",
+  "goal": "把第二十轮只做『登记』的两条可证伪预测真正跑掉，并补齐云端 main 前进范围的挂账核对",
+  "part_a_wall3_dictionary_x_gate": {
+    "task": "按 query 选尺度：目标核 K*_c = Ψ_linear·a_c (c=0/1)，闭式 ridge 拟合",
+    "why_closed_form": "隔离字典条件数，避免 Adam 自适应步长掩盖病态设计矩阵；绝对 MSE 不可与 Adam 轮次并列",
+    "equal_param_red_line": "gate_on/off 均为 (w,g) ∈ R^{2M}；off 时 z≡0 使 g 列恒不参与计算",
+    "dictionary_numerics": {
+      "logfreq": {
+        "rank": 21,
+        "M": 32,
+        "cond_Psi": 2.9428564168272527e+19,
+        "s_min_over_s_max": 3.3980590907595766e-20,
+        "note": "含 ρ^τ、L=256 的本轮口径；与仓库口径 A（不含 ρ、L=512，24/32）绝对值不同但方向一致，不静默改写"
+      },
+      "linear": {
+        "rank": 32,
+        "M": 32,
+        "cond_Psi": 39824594625.973404,
+        "s_min_over_s_max": 2.5110111211221342e-11,
+        "note": "含 ρ^τ、L=256 的本轮口径；与仓库口径 A（不含 ρ、L=512，24/32）绝对值不同但方向一致，不静默改写"
+      }
+    },
+    "cells": {
+      "logfreq_gate_off": {
+        "mse_mean": 62.84546755194914,
+        "mse_std": 4.600164288666048,
+        "r2_mean": -0.030877364716757325,
+        "cond_feature_mean": 2.6513469145743327e+19,
+        "n_params": 64,
+        "seeds": 8
+      },
+      "logfreq_gate_on": {
+        "mse_mean": 64.34396097008859,
+        "mse_std": 5.388039778851188,
+        "r2_mean": -0.055207669768578355,
+        "cond_feature_mean": 2.6513469145743327e+19,
+        "n_params": 64,
+        "seeds": 8
+      },
+      "linear_gate_off": {
+        "mse_mean": 32.47920845910761,
+        "mse_std": 2.2320376813610574,
+        "r2_mean": 0.4659679010031343,
+        "cond_feature_mean": 41137545081.28979,
+        "n_params": 64,
+        "seeds": 8
+      },
+      "linear_gate_on": {
+        "mse_mean": 1.1087806864479253e-06,
+        "mse_std": 7.340822044073004e-08,
+        "r2_mean": 0.9999999816784472,
+        "cond_feature_mean": 41137545081.28979,
+        "n_params": 64,
+        "seeds": 8
+      }
+    },
+    "paired": {
+      "gain_on_linear_off_minus_on": {
+        "delta": 32.479207350326924,
+        "ci95": [
+          31.07212090260454,
+          33.900373634996534
+        ],
+        "p_two_sided": 0.0
+      },
+      "gain_on_logfreq_off_minus_on": {
+        "delta": -1.4984934181394465,
+        "ci95": [
+          -2.3360650096768656,
+          -0.657073158721323
+        ],
+        "p_two_sided": 0.001
+      },
+      "interaction_gain_linear_minus_gain_logfreq": {
+        "delta": 33.97770076846636,
+        "ci95": [
+          32.337337555783606,
+          35.64433758395747
+        ],
+        "p_two_sided": 0.0
+      }
+    },
+    "checks": {
+      "A1 logfreq 数值秩亏损（含 ρ 口径）": true,
+      "A2 logfreq 特征块条件数显著更差": true,
+      "A3 修好网格后内容门显著有效（off−on CI 下界 > 0）": true,
+      "A4 塌缩网格上门增益被吃掉（增益显著更小）": true,
+      "A5 交互项 > 0 且 CI 下界 > 0（'在错误的层修' 命中）": true,
+      "A6 四臂参数集合严格相等": true,
+      "A7 闭式解无训练动态（无 Adam / 无 lr / 无步数）": true
+    },
+    "raw_cells": {
+      "logfreq_off": [
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 0,
+          "mse": 59.782218700561536,
+          "r2": 0.002020140049748931,
+          "n_params": 64,
+          "cond_feature": 5.7226490784705855e+19,
+          "cond_design_regularized": 64165016200.24335,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 1,
+          "mse": 55.72454423767631,
+          "r2": -0.03903590887178443,
+          "n_params": 64,
+          "cond_feature": 7.942258131937044e+18,
+          "cond_design_regularized": 60937155324.766464,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 2,
+          "mse": 61.89889540351456,
+          "r2": -0.020455808238794226,
+          "n_params": 64,
+          "cond_feature": 8.982848294240567e+18,
+          "cond_design_regularized": 60367000732.21316,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 3,
+          "mse": 62.34155193011793,
+          "r2": -0.04279434621757505,
+          "n_params": 64,
+          "cond_feature": 1.4058848082253259e+19,
+          "cond_design_regularized": 59934020279.61282,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 4,
+          "mse": 68.94598401775391,
+          "r2": -0.03766454948450493,
+          "n_params": 64,
+          "cond_feature": 3.993910063117333e+19,
+          "cond_design_regularized": 58875970872.3011,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 5,
+          "mse": 59.699332470357774,
+          "r2": -0.01377873669534746,
+          "n_params": 64,
+          "cond_feature": 1.6577435700127896e+19,
+          "cond_design_regularized": 64167712793.592545,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 6,
+          "mse": 70.59610787116486,
+          "r2": -0.03909272147435949,
+          "n_params": 64,
+          "cond_feature": 6.439289556242696e+19,
+          "cond_design_regularized": 63221397579.64982,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": false,
+          "seed": 7,
+          "mse": 63.775105784446254,
+          "r2": -0.05621698680144194,
+          "n_params": 64,
+          "cond_feature": 2.987875979081719e+18,
+          "cond_design_regularized": 64347924430.25597,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        }
+      ],
+      "logfreq_on": [
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 0,
+          "mse": 59.32255151501939,
+          "r2": 0.009693635671395473,
+          "n_params": 64,
+          "cond_feature": 5.7226490784705855e+19,
+          "cond_design_regularized": 68088628134.76817,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 1,
+          "mse": 55.86799205507914,
+          "r2": -0.04171062672492831,
+          "n_params": 64,
+          "cond_feature": 7.942258131937044e+18,
+          "cond_design_regularized": 66810934002.42434,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 2,
+          "mse": 63.19367236829514,
+          "r2": -0.04180130504404289,
+          "n_params": 64,
+          "cond_feature": 8.982848294240567e+18,
+          "cond_design_regularized": 61362437675.36264,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 3,
+          "mse": 65.07865779300244,
+          "r2": -0.08857823241300378,
+          "n_params": 64,
+          "cond_feature": 1.4058848082253259e+19,
+          "cond_design_regularized": 63065261508.64436,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 4,
+          "mse": 70.00380521758238,
+          "r2": -0.05358518031446757,
+          "n_params": 64,
+          "cond_feature": 3.993910063117333e+19,
+          "cond_design_regularized": 59399452332.755806,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 5,
+          "mse": 60.12139476300978,
+          "r2": -0.02094594879213174,
+          "n_params": 64,
+          "cond_feature": 1.6577435700127896e+19,
+          "cond_design_regularized": 68972354608.37625,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 6,
+          "mse": 72.26152231906718,
+          "r2": -0.06360568802786526,
+          "n_params": 64,
+          "cond_feature": 6.439289556242696e+19,
+          "cond_design_regularized": 67746586404.13677,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        },
+        {
+          "kind": "logfreq",
+          "gate_on": true,
+          "seed": 7,
+          "mse": 68.90209172965325,
+          "r2": -0.14112801250358276,
+          "n_params": 64,
+          "cond_feature": 2.987875979081719e+18,
+          "cond_design_regularized": 65970362258.04361,
+          "theta_min": 0.00038349519697141046,
+          "theta_max": 1.413716694115407
+        }
+      ],
+      "linear_off": [
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 0,
+          "mse": 34.2074814198087,
+          "r2": 0.4289543235659329,
+          "n_params": 64,
+          "cond_feature": 39673557496.834526,
+          "cond_design_regularized": 58869521880.81606,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 1,
+          "mse": 32.469897062431684,
+          "r2": 0.3945685968943904,
+          "n_params": 64,
+          "cond_feature": 39134973987.87086,
+          "cond_design_regularized": 60522739945.24136,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 2,
+          "mse": 30.200619402133533,
+          "r2": 0.5021171657359406,
+          "n_params": 64,
+          "cond_feature": 42245846624.66884,
+          "cond_design_regularized": 66848002966.028885,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 3,
+          "mse": 29.716858924876192,
+          "r2": 0.5029226653044672,
+          "n_params": 64,
+          "cond_feature": 42073159036.9127,
+          "cond_design_regularized": 67742027879.16215,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 4,
+          "mse": 34.35279818484233,
+          "r2": 0.48297669023293155,
+          "n_params": 64,
+          "cond_feature": 41304927623.99062,
+          "cond_design_regularized": 58418309676.12096,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 5,
+          "mse": 31.857626745415438,
+          "r2": 0.4590126344860682,
+          "n_params": 64,
+          "cond_feature": 42415654002.75282,
+          "cond_design_regularized": 64851099036.34047,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 6,
+          "mse": 36.51480060268171,
+          "r2": 0.4625445413849547,
+          "n_params": 64,
+          "cond_feature": 43161852239.01154,
+          "cond_design_regularized": 63968582620.641655,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": false,
+          "seed": 7,
+          "mse": 30.513585330671273,
+          "r2": 0.49464659042038894,
+          "n_params": 64,
+          "cond_feature": 39090389638.276375,
+          "cond_design_regularized": 59346140551.96176,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        }
+      ],
+      "linear_on": [
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 0,
+          "mse": 1.1929455860425054e-06,
+          "r2": 0.9999999800854552,
+          "n_params": 64,
+          "cond_feature": 39673557496.834526,
+          "cond_design_regularized": 65768006945.62296,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 1,
+          "mse": 1.1533116228168539e-06,
+          "r2": 0.9999999784954331,
+          "n_params": 64,
+          "cond_feature": 39134973987.87086,
+          "cond_design_regularized": 67096271861.718216,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 2,
+          "mse": 1.0389686042829983e-06,
+          "r2": 0.9999999828717211,
+          "n_params": 64,
+          "cond_feature": 42245846624.66884,
+          "cond_design_regularized": 67823155264.167076,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 3,
+          "mse": 1.1434441439335083e-06,
+          "r2": 0.9999999808734776,
+          "n_params": 64,
+          "cond_feature": 42073159036.9127,
+          "cond_design_regularized": 70017141161.53082,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 4,
+          "mse": 9.553183745974322e-07,
+          "r2": 0.9999999856220776,
+          "n_params": 64,
+          "cond_feature": 41304927623.99062,
+          "cond_design_regularized": 62805055523.409195,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 5,
+          "mse": 1.1112144929191831e-06,
+          "r2": 0.9999999811300131,
+          "n_params": 64,
+          "cond_feature": 42415654002.75282,
+          "cond_design_regularized": 69807581093.34938,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 6,
+          "mse": 1.1003765912724875e-06,
+          "r2": 0.9999999838037344,
+          "n_params": 64,
+          "cond_feature": 43161852239.01154,
+          "cond_design_regularized": 67796379054.21998,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        },
+        {
+          "kind": "linear",
+          "gate_on": true,
+          "seed": 7,
+          "mse": 1.1746660757184345e-06,
+          "r2": 0.9999999805456652,
+          "n_params": 64,
+          "cond_feature": 39090389638.276375,
+          "cond_design_regularized": 62593817064.587296,
+          "theta_min": 0.3,
+          "theta_max": 2.8415926535897933
+        }
+      ]
+    }
+  },
+  "part_b_wall1_snr_falsifiable_prediction": {
+    "source": "docs/RETRIEVAL_BOUND.md §3 可证伪预测",
+    "state_accounting": "S=(r+1)·D（沿用本项目状态账）；S 仅用于解析预测，不物化 1M 状态",
+    "snr_formula": "√(S/(L−1))",
+    "arms": {
+      "linear": "a_s=(q·k_s)/√D，固定维线性读出（墙一的前提）",
+      "weak_phi_gate": "a_s=(φ_q·φ_k)³ 锐化，无训练 ⇒ 指纹分辨力受 r=S/D−1 约束",
+      "oracle": "a_s=1[s=j] 精确硬指针，**构造上界，不是模型实测**"
+    },
+    "grid": [
+      {
+        "S": 64,
+        "L": 64,
+        "S_over_L": 1.0,
+        "snr_pred": 1.0079052613579393,
+        "linear_readout_EM": 0.82,
+        "weak_phi_gate_EM": 0.045,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 64,
+        "L": 256,
+        "S_over_L": 0.25,
+        "snr_pred": 0.5009794328681196,
+        "linear_readout_EM": 0.26,
+        "weak_phi_gate_EM": 0.035,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 1024,
+        "S_over_L": 0.0625,
+        "snr_pred": 0.25012215979228897,
+        "linear_readout_EM": 0.065,
+        "weak_phi_gate_EM": 0.04,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 4096,
+        "S_over_L": 0.015625,
+        "snr_pred": 0.12501526158359877,
+        "linear_readout_EM": 0.035,
+        "weak_phi_gate_EM": 0.02,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 16384,
+        "S_over_L": 0.00390625,
+        "snr_pred": 0.06250190743594874,
+        "linear_readout_EM": 0.015,
+        "weak_phi_gate_EM": 0.01,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 64,
+        "S_over_L": 1.5,
+        "snr_pred": 1.2344267996967353,
+        "linear_readout_EM": 0.725,
+        "weak_phi_gate_EM": 0.065,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 96,
+        "L": 256,
+        "S_over_L": 0.375,
+        "snr_pred": 0.6135719910778964,
+        "linear_readout_EM": 0.26,
+        "weak_phi_gate_EM": 0.06,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 1024,
+        "S_over_L": 0.09375,
+        "snr_pred": 0.3063358324269934,
+        "linear_readout_EM": 0.105,
+        "weak_phi_gate_EM": 0.005,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 4096,
+        "S_over_L": 0.0234375,
+        "snr_pred": 0.15311180047019055,
+        "linear_readout_EM": 0.015,
+        "weak_phi_gate_EM": 0.025,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 16384,
+        "S_over_L": 0.005859375,
+        "snr_pred": 0.07654889058437005,
+        "linear_readout_EM": 0.02,
+        "weak_phi_gate_EM": 0.02,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 64,
+        "S_over_L": 2.5,
+        "snr_pred": 1.5936381457791915,
+        "linear_readout_EM": 0.75,
+        "weak_phi_gate_EM": 0.22,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 160,
+        "L": 256,
+        "S_over_L": 0.625,
+        "snr_pred": 0.7921180343813394,
+        "linear_readout_EM": 0.295,
+        "weak_phi_gate_EM": 0.08,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 160,
+        "L": 1024,
+        "S_over_L": 0.15625,
+        "snr_pred": 0.39547785911211053,
+        "linear_readout_EM": 0.115,
+        "weak_phi_gate_EM": 0.025,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 4096,
+        "S_over_L": 0.0390625,
+        "snr_pred": 0.1976664844429603,
+        "linear_readout_EM": 0.01,
+        "weak_phi_gate_EM": 0.035,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 16384,
+        "S_over_L": 0.009765625,
+        "snr_pred": 0.09882419280130632,
+        "linear_readout_EM": 0.025,
+        "weak_phi_gate_EM": 0.0,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 64,
+        "S_over_L": 4.5,
+        "snr_pred": 2.138089935299395,
+        "linear_readout_EM": 0.77,
+        "weak_phi_gate_EM": 0.79,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 288,
+        "L": 256,
+        "S_over_L": 1.125,
+        "snr_pred": 1.0627378626481143,
+        "linear_readout_EM": 0.28,
+        "weak_phi_gate_EM": 0.315,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 288,
+        "L": 1024,
+        "S_over_L": 0.28125,
+        "snr_pred": 0.5305892259424583,
+        "linear_readout_EM": 0.08,
+        "weak_phi_gate_EM": 0.095,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 4096,
+        "S_over_L": 0.0703125,
+        "snr_pred": 0.26519741765271837,
+        "linear_readout_EM": 0.03,
+        "weak_phi_gate_EM": 0.06,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 16384,
+        "S_over_L": 0.017578125,
+        "snr_pred": 0.13258656775515976,
+        "linear_readout_EM": 0.01,
+        "weak_phi_gate_EM": 0.01,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 544,
+        "L": 64,
+        "S_over_L": 8.5,
+        "snr_pred": 2.9385235467698116,
+        "linear_readout_EM": 0.78,
+        "weak_phi_gate_EM": 0.995,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 544,
+        "L": 256,
+        "S_over_L": 2.125,
+        "snr_pred": 1.4605934866804429,
+        "linear_readout_EM": 0.255,
+        "weak_phi_gate_EM": 0.925,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 544,
+        "L": 1024,
+        "S_over_L": 0.53125,
+        "snr_pred": 0.7292251407918232,
+        "linear_readout_EM": 0.07,
+        "weak_phi_gate_EM": 0.35,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 544,
+        "L": 4096,
+        "S_over_L": 0.1328125,
+        "snr_pred": 0.3644789882077331,
+        "linear_readout_EM": 0.04,
+        "weak_phi_gate_EM": 0.095,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 544,
+        "L": 16384,
+        "S_over_L": 0.033203125,
+        "snr_pred": 0.18222280779754546,
+        "linear_readout_EM": 0.025,
+        "weak_phi_gate_EM": 0.05,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 1056,
+        "L": 64,
+        "S_over_L": 16.5,
+        "snr_pred": 4.094130525753272,
+        "linear_readout_EM": 0.775,
+        "weak_phi_gate_EM": 1.0,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 1056,
+        "L": 256,
+        "S_over_L": 4.125,
+        "snr_pred": 2.034988076276673,
+        "linear_readout_EM": 0.28,
+        "weak_phi_gate_EM": 1.0,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 1056,
+        "L": 1024,
+        "S_over_L": 1.03125,
+        "snr_pred": 1.016001016001524,
+        "linear_readout_EM": 0.05,
+        "weak_phi_gate_EM": 0.96,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": false
+      },
+      {
+        "S": 1056,
+        "L": 4096,
+        "S_over_L": 0.2578125,
+        "snr_pred": 0.5078143931353836,
+        "linear_readout_EM": 0.045,
+        "weak_phi_gate_EM": 0.435,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 1056,
+        "L": 16384,
+        "S_over_L": 0.064453125,
+        "snr_pred": 0.25388394818632476,
+        "linear_readout_EM": 0.05,
+        "weak_phi_gate_EM": 0.145,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      }
+    ],
+    "trigger_weak_cases": [],
+    "trigger_oracle_cases": [
+      {
+        "S": 64,
+        "L": 256,
+        "S_over_L": 0.25,
+        "snr_pred": 0.5009794328681196,
+        "linear_readout_EM": 0.26,
+        "weak_phi_gate_EM": 0.035,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 1024,
+        "S_over_L": 0.0625,
+        "snr_pred": 0.25012215979228897,
+        "linear_readout_EM": 0.065,
+        "weak_phi_gate_EM": 0.04,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 4096,
+        "S_over_L": 0.015625,
+        "snr_pred": 0.12501526158359877,
+        "linear_readout_EM": 0.035,
+        "weak_phi_gate_EM": 0.02,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 64,
+        "L": 16384,
+        "S_over_L": 0.00390625,
+        "snr_pred": 0.06250190743594874,
+        "linear_readout_EM": 0.015,
+        "weak_phi_gate_EM": 0.01,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 256,
+        "S_over_L": 0.375,
+        "snr_pred": 0.6135719910778964,
+        "linear_readout_EM": 0.26,
+        "weak_phi_gate_EM": 0.06,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 1024,
+        "S_over_L": 0.09375,
+        "snr_pred": 0.3063358324269934,
+        "linear_readout_EM": 0.105,
+        "weak_phi_gate_EM": 0.005,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 4096,
+        "S_over_L": 0.0234375,
+        "snr_pred": 0.15311180047019055,
+        "linear_readout_EM": 0.015,
+        "weak_phi_gate_EM": 0.025,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 96,
+        "L": 16384,
+        "S_over_L": 0.005859375,
+        "snr_pred": 0.07654889058437005,
+        "linear_readout_EM": 0.02,
+        "weak_phi_gate_EM": 0.02,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 1024,
+        "S_over_L": 0.15625,
+        "snr_pred": 0.39547785911211053,
+        "linear_readout_EM": 0.115,
+        "weak_phi_gate_EM": 0.025,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 4096,
+        "S_over_L": 0.0390625,
+        "snr_pred": 0.1976664844429603,
+        "linear_readout_EM": 0.01,
+        "weak_phi_gate_EM": 0.035,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 160,
+        "L": 16384,
+        "S_over_L": 0.009765625,
+        "snr_pred": 0.09882419280130632,
+        "linear_readout_EM": 0.025,
+        "weak_phi_gate_EM": 0.0,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 1024,
+        "S_over_L": 0.28125,
+        "snr_pred": 0.5305892259424583,
+        "linear_readout_EM": 0.08,
+        "weak_phi_gate_EM": 0.095,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 4096,
+        "S_over_L": 0.0703125,
+        "snr_pred": 0.26519741765271837,
+        "linear_readout_EM": 0.03,
+        "weak_phi_gate_EM": 0.06,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 288,
+        "L": 16384,
+        "S_over_L": 0.017578125,
+        "snr_pred": 0.13258656775515976,
+        "linear_readout_EM": 0.01,
+        "weak_phi_gate_EM": 0.01,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 544,
+        "L": 4096,
+        "S_over_L": 0.1328125,
+        "snr_pred": 0.3644789882077331,
+        "linear_readout_EM": 0.04,
+        "weak_phi_gate_EM": 0.095,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 544,
+        "L": 16384,
+        "S_over_L": 0.033203125,
+        "snr_pred": 0.18222280779754546,
+        "linear_readout_EM": 0.025,
+        "weak_phi_gate_EM": 0.05,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 1056,
+        "L": 4096,
+        "S_over_L": 0.2578125,
+        "snr_pred": 0.5078143931353836,
+        "linear_readout_EM": 0.045,
+        "weak_phi_gate_EM": 0.435,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      },
+      {
+        "S": 1056,
+        "L": 16384,
+        "S_over_L": 0.064453125,
+        "snr_pred": 0.25388394818632476,
+        "linear_readout_EM": 0.05,
+        "weak_phi_gate_EM": 0.145,
+        "oracle_hard_pointer_EM": 1.0,
+        "weak_gate_above_snr": false,
+        "oracle_above_snr": true
+      }
+    ],
+    "corr_S_over_L_vs_linear_EM": 0.6544295513467467,
+    "checks": {
+      "B1 线性读出 EM 随 S/L 上升（与 √(S/L) 同向）": true,
+      "B2a 弱指纹门（闭式、无训练）**未触发** §3 修正条件": true,
+      "B2b 构造上界（精确硬指针）在小 S/L 下触发 §3 条件": true,
+      "B2 双登记成立：触发与否取决于门是否被学成近硬指针": true,
+      "B3 门臂不是靠调 ρ / 调门强度（结构对照，非调参）": true,
+      "B4 未跑 1M / 4M needle（GATE-2 未过）": true
+    },
+    "interpretation": "§3 的『若实测显著高于 SNR 预测 ⇒ 学到非线性内容寻址，本框架必须修』**不是自动触发**：本轮闭式、无训练的弱指纹门在 S/L≤0.5 时未触发；只有构造性的精确硬指针上界才触发。⇒ 触发条件是『门被真正学成近硬指针』，前面 Adam 轮次 joint EM 0.958（n=32/r=16）是 toy 上『学到了』的证据，但仍只在 toy。触发后要修的是**固定维线性读出**这个前提，不是 SNR 公式本身。**只在 L≤16384、S≤1056 的 toy 尺度，不是 1M 实测**；tuan-1b 全状态 2.8 / 单层 <1、容量 6.1× 在真实规模仍不动，1M 仍需 GATE-2 分档与逐深度最差桶。"
+  },
+  "cloud_reconciliation": {
+    "compare": "722af41c...79cc6e78",
+    "status": "ahead 1 commit",
+    "commit": "79cc6e78 audit(known-arch): 同预算表纳入 RWKV/GDN/Mamba2 门控基线；质量差13.31%，最便宜证伪",
+    "files_changed": 84,
+    "path_overlap_with_gated_readout": [],
+    "corroborates_wall2": "该 commit 即 CLAIM_STATUS.md v69–v70「决定性降级」：同预算下质量是已知最便宜架构的 106–113%、状态 400%、检索约 50× ⇒ 与墙二『质量证据不可引用』完全一致",
+    "merge_risk": "路径零重叠，合并无文件冲突；语义上同属『质量轴降级』口径，本轮 README/登记文档与该 commit 的限定语一致",
+    "r62_g9_contract": "上一轮标注『本环境未能读取』；本轮仍未纳入比较，合并前由主仓库侧确认影子门作用层级（INTEGRATION_SPEC §6）"
+  },
+  "feature_checks": {
+    "A1 logfreq 数值秩亏损（含 ρ 口径）": true,
+    "A2 logfreq 特征块条件数显著更差": true,
+    "A3 修好网格后内容门显著有效（off−on CI 下界 > 0）": true,
+    "A4 塌缩网格上门增益被吃掉（增益显著更小）": true,
+    "A5 交互项 > 0 且 CI 下界 > 0（'在错误的层修' 命中）": true,
+    "A6 四臂参数集合严格相等": true,
+    "A7 闭式解无训练动态（无 Adam / 无 lr / 无步数）": true,
+    "B1 线性读出 EM 随 S/L 上升（与 √(S/L) 同向）": true,
+    "B2a 弱指纹门（闭式、无训练）**未触发** §3 修正条件": true,
+    "B2b 构造上界（精确硬指针）在小 S/L 下触发 §3 条件": true,
+    "B2 双登记成立：触发与否取决于门是否被学成近硬指针": true,
+    "B3 门臂不是靠调 ρ / 调门强度（结构对照，非调参）": true,
+    "B4 未跑 1M / 4M needle（GATE-2 未过）": true
+  },
+  "all_pass": true,
+  "caveats": [
+    "闭式 ridge、无 Adam / 无训练动态；绝对 MSE / EM 不可与前面 Adam 轮次并列",
+    "Part A 的 Λ/ρ/θ 网格是 toy 复刻，不冒充主仓库 hybrid / sgc_multi_scale 实现",
+    "Part B 只在 L≤16384、S≤1056 的 toy 尺度；**不是 1M needle 实测**，不推翻 tuan-1b 全状态 SNR≈2.8 / 单层 <1 的结论",
+    "触发 §3 条件只说明『固定维线性读出』这个前提被内容门破坏，1M 上是否成立仍需 GATE-2 分档与逐深度最差桶",
+    "等参数 ±5%、≥1B token、多 seed 真实语料、ppl 不劣于 Transformer、实测吞吐闸门**一项未过**；本轮不新增任何质量申报",
+    "本轮仍为本地待推，见 PUSH_README.md"
+  ]
+}

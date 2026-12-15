@@ -1,0 +1,23 @@
+{
+ "lam1.0": {
+  "max_abs_err": 5.198017740716204e-10,
+  "pass_": true
+ },
+ "lam0.9": {
+  "max_abs_err": 3.39063598771565e-10,
+  "pass_": true
+ },
+ "lam0.9_sharp": {
+  "max_abs_err": 5.267604661246842e-10,
+  "pass_": true
+ },
+ "lam0.7_sharp": {
+  "max_abs_err": 3.8585967783777756e-10,
+  "pass_": true
+ },
+ "hybrid_lam0.9": {
+  "max_abs_err": 3.522572472539545e-10,
+  "pass_": true
+ },
+ "all_pass": true
+}

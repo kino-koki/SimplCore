@@ -1,0 +1,139 @@
+{
+  "format": "R75_LANDING",
+  "version": 1,
+  "rows": [
+    {
+      "id": "G13",
+      "file": "scripts/validate_r56_l1.py",
+      "anchor": "scripts/validate_r56_l1.py",
+      "anchor_found": true,
+      "n_edits": 1,
+      "n_applied": 0,
+      "n_already_landed": 1,
+      "chars": [
+        {
+          "old_chars": 248,
+          "new_chars": 1034,
+          "state": "already_landed"
+        }
+      ],
+      "patched_syntax_ok": true,
+      "syntax_error": "",
+      "before_sha16": "2591aa985ba9ea5b",
+      "after_sha16": "2591aa985ba9ea5b",
+      "file_bytes_before": 26640,
+      "file_bytes_after": 26640
+    },
+    {
+      "id": "B8-A",
+      "file": "simplcore/core/model/config.py",
+      "anchor": "@dataclass\nclass GateConfig:",
+      "anchor_found": true,
+      "n_edits": 3,
+      "n_applied": 0,
+      "n_already_landed": 3,
+      "chars": [
+        {
+          "old_chars": 28,
+          "new_chars": 449,
+          "state": "already_landed"
+        },
+        {
+          "old_chars": 33,
+          "new_chars": 235,
+          "state": "already_landed"
+        },
+        {
+          "old_chars": 72,
+          "new_chars": 293,
+          "state": "already_landed"
+        }
+      ],
+      "patched_syntax_ok": true,
+      "syntax_error": "",
+      "before_sha16": "b0ec53cbca8de025",
+      "after_sha16": "b0ec53cbca8de025",
+      "file_bytes_before": 38481,
+      "file_bytes_after": 38481
+    },
+    {
+      "id": "B8-B",
+      "file": "simplcore/core/model/model.py",
+      "anchor": "    def forward(self, x: torch.Tensor, memory: Optional[torch.Tensor] ",
+      "anchor_found": true,
+      "n_edits": 1,
+      "n_applied": 0,
+      "n_already_landed": 1,
+      "chars": [
+        {
+          "old_chars": 94,
+          "new_chars": 575,
+          "state": "already_landed"
+        }
+      ],
+      "patched_syntax_ok": true,
+      "syntax_error": "",
+      "before_sha16": "67f8e28e2fec95c1",
+      "after_sha16": "67f8e28e2fec95c1",
+      "file_bytes_before": 45361,
+      "file_bytes_after": 45361
+    },
+    {
+      "id": "B8-C",
+      "file": "simplcore/core/arch/__init__.py",
+      "anchor": "__all__ = [",
+      "anchor_found": true,
+      "n_edits": 2,
+      "n_applied": 0,
+      "n_already_landed": 2,
+      "chars": [
+        {
+          "old_chars": 35,
+          "new_chars": 61,
+          "state": "already_landed"
+        },
+        {
+          "old_chars": 202,
+          "new_chars": 402,
+          "state": "already_landed"
+        }
+      ],
+      "patched_syntax_ok": true,
+      "syntax_error": "",
+      "before_sha16": "4047f67b260b2e5d",
+      "after_sha16": "4047f67b260b2e5d",
+      "file_bytes_before": 723,
+      "file_bytes_after": 723
+    }
+  ],
+  "whitelist": [
+    "scripts/validate_r56_l1.py",
+    "simplcore/core/model/config.py",
+    "simplcore/core/model/model.py",
+    "simplcore/core/arch/__init__.py"
+  ],
+  "invariants": {
+    "self_rewrite_config_frozen": true,
+    "default_off_literal": true,
+    "field_default_factory": true,
+    "validate_guard": true,
+    "attach_method": true,
+    "lazy_export": true,
+    "lazy_import_branch": true,
+    "flux_ledger_branch_intact": true,
+    "registry_symbols_present": true,
+    "registry_not_polluted": true,
+    "not_a_mixer": true,
+    "zero_attention_identifiers_added": true,
+    "g13_old_absent": true,
+    "g13_new_present": true,
+    "bounded_self_rewrite_not_in_whitelist": true
+  },
+  "anchors_all_found": true,
+  "syntax_all_ok": true,
+  "all_edits_landed": true,
+  "g13_principle": "加严不放宽：偏差有无都必须显式且自洽登记",
+  "b8_status": "WIRED_DEFAULT_OFF_NOT_A_MIXER",
+  "note": "维护侧合入：仅 4 个白名单既有文件被改，且逐字等于已验证补丁；registry.py / 注意力文件 / 历史报告未动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

@@ -1,0 +1,261 @@
+{
+ "corpus": "data/processed/books（Gutenberg 10 本，vocab 121，seq 256）",
+ "protocol": {
+  "gate": "scripts/speech_gate.py",
+  "split": "test",
+  "eval_windows": 100,
+  "prompts": 6,
+  "prompt_len": 32,
+  "max_new": 80,
+  "greedy": "argmax + 禁 4-gram 重复",
+  "sample": "T=0.8, top-k=40, 3 seeds (20261206/7/99)",
+  "phrase_ref": "train split 的词 2/3/4-gram 与字符 8-gram 集合"
+ },
+ "tiers": {
+  "readable": "unk<.05 & alpha>.75 & repeat4<.20 & word_valid>.55（两种解码都要过）",
+  "phraseful": "readable 且贪心 3 词命中率 phrase3 ≥ 0.10"
+ },
+ "arms": {
+  "single32 (3k)": {
+   "test_ppl": 4.673,
+   "top1": 0.5333,
+   "verdict": "readable",
+   "tier": "readable",
+   "greedy": {
+    "word_valid": 0.928,
+    "phrase2": 0.558,
+    "phrase3": 0.082,
+    "phrase4": 0.0,
+    "phrase8": 0.63
+   },
+   "sample": {
+    "word_valid": 0.802,
+    "phrase2": 0.247,
+    "phrase3": 0.021,
+    "phrase4": 0.0,
+    "phrase8": 0.319
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.0372,
+    "phrase3_std": 0.0115,
+    "word_valid_mean": 0.7638,
+    "word_valid_std": 0.0281
+   },
+   "params": 517250,
+   "train_tokens": 6144000,
+   "val_ppl": 4.814
+  },
+  "single32_6k": {
+   "test_ppl": 4.195,
+   "top1": 0.56,
+   "verdict": "readable",
+   "tier": "phraseful",
+   "greedy": {
+    "word_valid": 0.958,
+    "phrase2": 0.568,
+    "phrase3": 0.158,
+    "phrase4": 0.0,
+    "phrase8": 0.735
+   },
+   "sample": {
+    "word_valid": 0.865,
+    "phrase2": 0.371,
+    "phrase3": 0.049,
+    "phrase4": 0.0,
+    "phrase8": 0.479
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.0511,
+    "phrase3_std": 0.0139,
+    "word_valid_mean": 0.8544,
+    "word_valid_std": 0.0072
+   },
+   "params": 517250,
+   "train_tokens": 12288000,
+   "val_ppl": 4.313
+  },
+  "single32_12k": {
+   "test_ppl": 4.017,
+   "top1": 0.5729,
+   "verdict": "readable",
+   "tier": "readable",
+   "greedy": {
+    "word_valid": 0.991,
+    "phrase2": 0.6,
+    "phrase3": 0.1,
+    "phrase4": 0.022,
+    "phrase8": 0.642
+   },
+   "sample": {
+    "word_valid": 0.909,
+    "phrase2": 0.373,
+    "phrase3": 0.0,
+    "phrase4": 0.0,
+    "phrase8": 0.511
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.0275,
+    "phrase3_std": 0.02,
+    "word_valid_mean": 0.8865,
+    "word_valid_std": 0.0273
+   },
+   "params": 517250,
+   "train_tokens": 24576000,
+   "val_ppl": 4.125
+  },
+  "big192 (5k)": {
+   "test_ppl": 3.927,
+   "top1": 0.5787,
+   "verdict": "readable",
+   "tier": "phraseful",
+   "greedy": {
+    "word_valid": 0.945,
+    "phrase2": 0.606,
+    "phrase3": 0.162,
+    "phrase4": 0.026,
+    "phrase8": 0.68
+   },
+   "sample": {
+    "word_valid": 0.859,
+    "phrase2": 0.435,
+    "phrase3": 0.064,
+    "phrase4": 0.0,
+    "phrase8": 0.524
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.0605,
+    "phrase3_std": 0.0069,
+    "word_valid_mean": 0.8605,
+    "word_valid_std": 0.0237
+   },
+   "params": 1704963,
+   "train_tokens": 10240000,
+   "val_ppl": 4.016
+  },
+  "single (3k)": {
+   "test_ppl": 4.799,
+   "top1": 0.5291,
+   "verdict": "readable",
+   "tier": "phraseful",
+   "greedy": {
+    "word_valid": 0.943,
+    "phrase2": 0.505,
+    "phrase3": 0.159,
+    "phrase4": 0.062,
+    "phrase8": 0.58
+   },
+   "sample": {
+    "word_valid": 0.799,
+    "phrase2": 0.278,
+    "phrase3": 0.045,
+    "phrase4": 0.012,
+    "phrase8": 0.349
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.031,
+    "phrase3_std": 0.014,
+    "word_valid_mean": 0.798,
+    "word_valid_std": 0.0254
+   },
+   "params": 513090,
+   "train_tokens": 6144000,
+   "val_ppl": 4.957
+  },
+  "legacy (3k)": {
+   "test_ppl": 4.865,
+   "top1": 0.526,
+   "verdict": "readable",
+   "tier": "phraseful",
+   "greedy": {
+    "word_valid": 0.949,
+    "phrase2": 0.606,
+    "phrase3": 0.173,
+    "phrase4": 0.07,
+    "phrase8": 0.648
+   },
+   "sample": {
+    "word_valid": 0.81,
+    "phrase2": 0.23,
+    "phrase3": 0.012,
+    "phrase4": 0.0,
+    "phrase8": 0.312
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.0109,
+    "phrase3_std": 0.0085,
+    "word_valid_mean": 0.7543,
+    "word_valid_std": 0.0402
+   },
+   "params": 513090,
+   "train_tokens": 6144000,
+   "val_ppl": 5.061
+  },
+  "student KD (3k)": {
+   "test_ppl": 4.384,
+   "top1": 0.5473,
+   "verdict": "readable",
+   "tier": "phraseful",
+   "greedy": {
+    "word_valid": 0.956,
+    "phrase2": 0.514,
+    "phrase3": 0.123,
+    "phrase4": 0.01,
+    "phrase8": 0.568
+   },
+   "sample": {
+    "word_valid": 0.856,
+    "phrase2": 0.29,
+    "phrase3": 0.01,
+    "phrase4": 0.0,
+    "phrase8": 0.415
+   },
+   "sample_seed_stats": {
+    "seeds": [
+     20261206,
+     7,
+     99
+    ],
+    "phrase3_mean": 0.03,
+    "phrase3_std": 0.0149,
+    "word_valid_mean": 0.8489,
+    "word_valid_std": 0.0102
+   },
+   "params": 517250,
+   "train_tokens": 6144000,
+   "distill_teacher": "runs/books/big192/best.pt",
+   "teacher_agree": 0.8393,
+   "before_ppl": 126.29,
+   "after_eval_ppl": 4.425
+  }
+ }
+}

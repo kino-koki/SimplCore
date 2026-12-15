@@ -1,0 +1,106 @@
+{
+  "format": "simplcore.r59.migration.selfevol.compat",
+  "version": 1,
+  "timestamp": "2026-12-10T21:14:07",
+  "spec": {
+    "seed": 0,
+    "V": 1024,
+    "D": 128,
+    "L": 2,
+    "H": 512,
+    "preset": "debug",
+    "causal_len": 32,
+    "causal_split": 16,
+    "causal_tol": 0.0001,
+    "unity_num_experts": 1,
+    "unity_top_k": 1,
+    "expected_moved": 12
+  },
+  "alias_install": {
+    "n_total": 57,
+    "n_ok": 57,
+    "n_fail": 0,
+    "fail": [],
+    "all_registered": true
+  },
+  "conditions": {
+    "C1_conservative_migration": {
+      "report_ok": true,
+      "n_moved": 12,
+      "expected_moved": 12,
+      "skipped_shape_clean": true,
+      "mismatch_goes_to_skipped_shape": true,
+      "mismatch_report_still_ok": true,
+      "bad_embedding_shape_rejected": true,
+      "ok": true
+    },
+    "C2_attention_untouched": {
+      "n_attention_source_keys": 6,
+      "n_attention_keys_moved": 0,
+      "n_attention_params_in_model": 0,
+      "mixer": "SpectralGlobalConv",
+      "purity": {
+        "assert_attention_free": true,
+        "assert_architecture_pure": true
+      },
+      "ok": true
+    },
+    "C3_causality_inherited": {
+      "max_abs_delta": 2.288818359375e-05,
+      "tol": 0.0001,
+      "within_tol": true,
+      "not_bitwise_zero": true,
+      "note": "bf16/TF32 容差级不变；如实登记非零，不冒充逐位 0",
+      "ok": true
+    },
+    "C4_base_frozen": {
+      "base_requires_grad_all_false": true,
+      "base_hash_unchanged_by_construction": true,
+      "base_hash": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+      "n_experts_initial": 1,
+      "selfevo_class": "UnitySelfEvolution",
+      "selfevo_has_register_domain": true,
+      "ok": true
+    },
+    "C5_publish_keeps_base": {
+      "published_index": 1,
+      "n_experts_after": 2,
+      "experts_incremented": true,
+      "base_hash_unchanged_by_publish": true,
+      "learned_params": 393732,
+      "ok": true
+    },
+    "C6_budget_guard_rollback": {
+      "budget_guard_raised": true,
+      "base_hash_unchanged_after_reject": true,
+      "rollback_anchor": "发布只写专家槽 ⇒ 任何拒绝/撤销无需回滚主干",
+      "expert_slots_are_registered_not_generated": true,
+      "ok": true
+    }
+  },
+  "summary": {
+    "migration_selfevol_compat": "ACHIEVED_INTERFACE_ONLY",
+    "seamless_conditions": "6/6",
+    "all_conditions_pass": true,
+    "selfevolution_achieved": false,
+    "contract_released": false,
+    "real_1b_weights_migrated": false,
+    "real_experience_used": false,
+    "training_steps": 0,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI"
+  },
+  "boundaries": {
+    "zero_safetensors": true,
+    "zero_upstream_repo_name": true,
+    "zero_self_attn_module": true,
+    "zero_real_environment_feedback": true,
+    "s30_boundary_held": true,
+    "s31_boundary_held": true,
+    "not_rsi": true,
+    "note": "自进化真跑对应 R58 候选路径 A1（开放世界反馈），判定 REQUIRES_AUTHORIZATION；本轮只做接口兼容"
+  },
+  "fingerprint": "f6bbc386d64d6579e087f8ac0404f01077ebce6e182c94791e557adbc6b15185"
+}

@@ -1,0 +1,169 @@
+{
+  "format": "R74_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R74_CHECK.json"
+    },
+    {
+      "name": "★ T12(a)：189 行无一行高于解析上界 min(K,2^(m*b))",
+      "ok": true,
+      "value": "取下界 24 / 严格低于 165"
+    },
+    {
+      "name": "★ ★ 紧性门：既有取下界的构造臂，也有严格低于的 C 兼容臂",
+      "ok": true,
+      "value": "explicit 21/63 / content 3/63 / frozen 0/63"
+    },
+    {
+      "name": "★ ★ 紧性构造需「显式编号 + 硬件友好位提取」两者同时成立",
+      "ok": true,
+      "value": "21/21 取到；换浮点投影 0/42 —— T11(b) 再次印证"
+    },
+    {
+      "name": "★ ★ T12(a′) 被证伪：C 兼容协议取不到上界",
+      "ok": true,
+      "value": "上界数学上紧，契约 C 下不可达"
+    },
+    {
+      "name": "★ T12(b)：189 行读出像门 0 违反",
+      "ok": true,
+      "value": "T11(b) 在诊断语义上的推论"
+    },
+    {
+      "name": "★ ★ K=cap 分辨率缺口 8.0×，如实标注不互相销账",
+      "ok": true,
+      "value": "64 vs 8 vs 1；与 R69 的 8.0× 数值相近但不同实体"
+    },
+    {
+      "name": "★ T12(c)/(d)：与 T8/T9/T10/T11 交叉核对，D_res≤m·b 闭包不变",
+      "ok": true,
+      "value": "T8_HOLDS / T10_HOLDS_NO_DOMINANCE / T11_HOLDS_BOUND_TIGHT_G18D_FALSIFIED"
+    },
+    {
+      "name": "★ S85：构造臂显式标注 c_compliant=False，不冒充架构能力",
+      "ok": true,
+      "value": "UPPER_BOUND_CONSTRUCTION 只作解析天花板"
+    },
+    {
+      "name": "★ S86：区分力门 + 确定性门全成立",
+      "ok": true,
+      "value": "180 界内 / 9 越界"
+    },
+    {
+      "name": "★ ★ 如实销账：R74 给出紧性判定，但 R69 历史 false 不改、不判错",
+      "ok": true,
+      "value": "给出判定 ≠ G19 全部销账"
+    },
+    {
+      "name": "★ S85/S87：L2 仍 BLOCKED，上游/外部不进证据链，全超仍未达成",
+      "ok": true,
+      "value": "L2 BLOCKED / 全超未达成"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe rows; T12(a) and T12(a') falsifications registered, construction-arm legitim"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，23 项独立重算",
+      "ok": true,
+      "value": "23"
+    },
+    {
+      "name": "★ 101/101 污染负例全被 REJECT",
+      "ok": true,
+      "value": "101/101"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 探针复用 R70 同一状态编码（按文件路径加载）",
+      "ok": true,
+      "value": "公平对照"
+    },
+    {
+      "name": "★ 既有核心 / R70–R73 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + T12/G19 + S84–S87",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T12 四款 + 8.0× 缺口 + 构造臂标注 + 守恒清单",
+      "ok": true,
+      "value": "T12 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §36 含 S84–S87 且 §35/§34/§33 历史逐字保留",
+      "ok": true,
+      "value": "§36 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R74 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记紧性不可达、8.0×、R69 历史不改",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V40 已接入",
+      "ok": true,
+      "value": "V40 spec 存在"
+    },
+    {
+      "name": "★ R73 结论不翻案（T11 / G18(d) / 历史 false 不改）",
+      "ok": true,
+      "value": "R73 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉不互相销账告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause t12b.note: 8.0x vs R69 non-merging clause removed (S85/S87)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "有限空间计数证明 + 纯 NumPy 合成探针；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "证成 T12 自诊断分辨率紧性：K_res ≤ min(K,2^{m·b})、D_res ≤ m·b 对 Ψⁿ 闭包与真实梯度动态不变，且上界在数学上紧。189 行实测：0 行越界、24 行取下界、165 行严格低于；★★ 紧性构造需『显式编号 + 硬件友好位提取』两者同时成立（21/21 取到，换浮点读出 0/42），预注册 T12(a′)『C 兼容协议取到上界』0 命中被证伪 —— 上界紧但契约 C 下不可达。K=cap 位提取：上界臂 64 vs C 兼容内容门控 8 vs 冻结对照 1，缺口 8.0×（与 R69 登记的 8.0× 数值相近但不同实体，不互相销账）。R74 给出 G19 紧性判定，但 R69 历史 false 按 append-only 不改不判错、g19_cleared 恒 false。L2 真实质量轴仍 BLOCKED，全超 attention 仍未达成。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

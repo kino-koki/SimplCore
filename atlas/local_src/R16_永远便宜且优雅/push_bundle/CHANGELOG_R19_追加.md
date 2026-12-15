@@ -1,0 +1,1 @@
+- R19 独立复现：Prelude–Core–Coda 深度循环 64 轮上界；1B/3B 参数与 FLOPs 账本；能力三轴判定 CAPABILITY_3B_NOT_VERIFIED；删除现行 4090D 优化。

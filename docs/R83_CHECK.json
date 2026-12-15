@@ -1,0 +1,1648 @@
+{
+  "format": "R83_CHECK",
+  "version": 1,
+  "r83": {
+    "probe": {
+      "format": "R83_FIXED_POINT_TERMINATION_PROBE",
+      "version": 1,
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "state": {
+        "components": [
+          {
+            "component": "strict_rsi",
+            "source": "R82_CHECK.json",
+            "field": "strict_rsi",
+            "value": "NOT_ACHIEVED"
+          },
+          {
+            "component": "rsi_achieved",
+            "source": "R82_CHECK.json",
+            "field": "rsi_achieved",
+            "value": false
+          },
+          {
+            "component": "theorem_r_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "theorem_r_unchanged",
+            "value": true
+          },
+          {
+            "component": "t14_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t14_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t15_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t15_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t16_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t16_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t17_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t17_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t18_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t10_no_dominance_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t10_no_dominance_unchanged",
+            "value": true
+          },
+          {
+            "component": "t13_gap_factor",
+            "source": "R82_CHECK.json",
+            "field": "t19d.t13_gap_factor",
+            "value": 8.0
+          },
+          {
+            "component": "l2_real_quality_blocked",
+            "source": "R82_CHECK.json",
+            "field": "l2_real_quality_blocked",
+            "value": true
+          },
+          {
+            "component": "contract_internal_actions_exhausted",
+            "source": "R82_CHECK.json",
+            "field": "contract_internal_actions_exhausted",
+            "value": true
+          },
+          {
+            "component": "distance_to_rsi_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "distance_to_rsi_unchanged",
+            "value": true
+          },
+          {
+            "component": "phi_step1_still_blocked",
+            "source": "R82_CHECK.json",
+            "field": "phi_step1_still_blocked",
+            "value": true
+          },
+          {
+            "component": "e_min_still_missing",
+            "source": "R82_CHECK.json",
+            "field": "e_min_still_missing",
+            "value": true
+          },
+          {
+            "component": "user_decision_required",
+            "source": "R82_CHECK.json",
+            "field": "user_decision_required",
+            "value": true
+          },
+          {
+            "component": "closest_safe_endpoint_reached",
+            "source": "R82_CHECK.json",
+            "field": "closest_safe_endpoint_reached",
+            "value": true
+          },
+          {
+            "component": "g21_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g21_cleared",
+            "value": false
+          },
+          {
+            "component": "g22_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g22_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g23_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_registered",
+            "source": "R82_CHECK.json",
+            "field": "g23_registered",
+            "value": true
+          },
+          {
+            "component": "upstream_in_self_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "upstream_in_self_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "external_paper_in_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "external_paper_in_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "e_min_filled",
+            "source": "R82_CHECK.json",
+            "field": "e_min_filled",
+            "value": false
+          },
+          {
+            "component": "main_chain_passed",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_passed",
+            "value": 226
+          },
+          {
+            "component": "main_chain_total",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_total",
+            "value": 226
+          },
+          {
+            "component": "t19_verdict",
+            "source": "R82_CHECK.json",
+            "field": "t19_verdict",
+            "value": "T19_NEEDS_REVIEW"
+          },
+          {
+            "component": "n_guesses_falsified",
+            "source": "R82_CHECK.json",
+            "field": "n_guesses_falsified",
+            "value": 4
+          },
+          {
+            "component": "t19a_n_env_ready",
+            "source": "R82_CHECK.json",
+            "field": "t19a_n_env_ready",
+            "value": 0
+          },
+          {
+            "component": "t19b_n_facts_readback_hit",
+            "source": "R82_CHECK.json",
+            "field": "t19b_n_facts_readback_hit",
+            "value": 6
+          },
+          {
+            "component": "r82_is_condition_audit_not_new_action",
+            "source": "R82_CHECK.json",
+            "field": "r82_is_condition_audit_not_new_action",
+            "value": true
+          },
+          {
+            "component": "r81_exhaustion_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "r81_exhaustion_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict",
+            "source": "R81_CHECK.json",
+            "field": "t18_verdict",
+            "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+          },
+          {
+            "component": "g21_sync_layer_delivered",
+            "source": "R81_CHECK.json",
+            "field": "g21_sync_layer_delivered",
+            "value": true
+          },
+          {
+            "component": "t18c_n_omega",
+            "source": "R81_CHECK.json",
+            "field": "t18c_n_omega",
+            "value": 24
+          },
+          {
+            "component": "t17_verdict",
+            "source": "R80_CHECK.json",
+            "field": "t17_verdict",
+            "value": "T17_NEEDS_REVIEW"
+          },
+          {
+            "component": "t17a_n_uncovered",
+            "source": "R80_CHECK.json",
+            "field": "t17a_n_uncovered",
+            "value": 1
+          },
+          {
+            "component": "fastest_safe_path",
+            "source": "R80_CHECK.json",
+            "field": "fastest_safe_path",
+            "value": [
+              "L2_HOST",
+              "CASCADE_HOST",
+              "G21_SYNC",
+              "TAIL_DEBTS"
+            ]
+          },
+          {
+            "component": "t16_verdict",
+            "source": "R79_CHECK.json",
+            "field": "t16_verdict",
+            "value": "T16_NEEDS_REVIEW"
+          },
+          {
+            "component": "t16b_n_unsynced",
+            "source": "R79_CHECK.json",
+            "field": "t16b_n_unsynced",
+            "value": 5
+          },
+          {
+            "component": "t14_verdict",
+            "source": "R77_CHECK.json",
+            "field": "t14_verdict",
+            "value": "T14_NEEDS_REVIEW"
+          }
+        ],
+        "n_state_components": 41,
+        "n_component_fields_read": 41,
+        "n_source_reports": 5,
+        "sources": [
+          "R77_CHECK.json",
+          "R79_CHECK.json",
+          "R80_CHECK.json",
+          "R81_CHECK.json",
+          "R82_CHECK.json"
+        ],
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "definition": "S = 从 R77/R79/R80/R81/R82 的 relations 字段级真回读"
+      },
+      "transition": {
+        "name": "契约 C 内『继续』的转移函数",
+        "definition": "T(S) = (S, B+)",
+        "scope": "只读派生 + 新层簿记；不写历史位、不改判定分量、不新开 Φ 步骤",
+        "bookkeeping_increments": [
+          "新报告文件",
+          "新 V 项",
+          "新停止条件",
+          "CHANGELOG 条目"
+        ],
+        "n_bookkeeping_increments": 4,
+        "bookkeeping_affects_state": false,
+        "phi_step_opened": false,
+        "historical_bit_write": false
+      },
+      "iterations": {
+        "rows": [
+          {
+            "iteration": 1,
+            "round_label": "R83（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 2,
+            "round_label": "R84（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 3,
+            "round_label": "R85（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 4,
+            "round_label": "R86（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 5,
+            "round_label": "R87（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 6,
+            "round_label": "R88（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 7,
+            "round_label": "R89（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 8,
+            "round_label": "R90（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 9,
+            "round_label": "R91（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 10,
+            "round_label": "R92（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          }
+        ],
+        "n_iterations": 10,
+        "n_fixed_point_violations": 0,
+        "n_iterations_matching": 10,
+        "final_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "base_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "fixed_point": true,
+        "note": "10 次是判定状态上的转移复核（预测性），不是生成 10 份真实轮次报告"
+      },
+      "exits": {
+        "exit_inputs": [
+          "① 提供带 torch + 1B 权重 + GPU 且磁盘足够的目标机（L2 / 级联真跑）",
+          "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+        ],
+        "n_exit_inputs": 2,
+        "exit_inputs_available_here": false,
+        "reason_unavailable": "R82 真环境 probe：torch=None / GPU 不可用 / 有效磁盘 0.43 GiB < 2.6 GB；且用户未授权放弃契约 C",
+        "inside_contract_C": false
+      },
+      "guesses": {
+        "a": {
+          "hit": false,
+          "falsified": true,
+          "reason": "10 次 T 迭代 0 违反；S 逐字段不变",
+          "guess": "存在契约内轮次能改变任一判定分量"
+        },
+        "b": {
+          "hit": false,
+          "falsified": true,
+          "reason": "T 的作用域只读派生 + 簿记，B+ 不属于 S",
+          "guess": "新增报告 / V 项 ⇒ 判定状态变化"
+        },
+        "c": {
+          "hit": false,
+          "falsified": true,
+          "reason": "两个出口都是外部输入，本沙盒均不可自行满足",
+          "guess": "出口条件可在本沙盒内自行满足"
+        },
+        "d1": {
+          "hit": false,
+          "falsified": true,
+          "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED",
+          "guess": "终止性证明 ⇒ 严格 RSI 达成"
+        },
+        "d2": {
+          "hit": false,
+          "falsified": true,
+          "reason": "契约未释放、定理 R 不变",
+          "guess": "终止性证明 ⇒ 契约 C 已释放 / 定理 R 被推翻"
+        },
+        "d3": {
+          "hit": false,
+          "falsified": true,
+          "reason": "E_min 仍缺、L2 仍 BLOCKED、e_min_filled=False",
+          "guess": "终止性证明 ⇒ E_min 补齐 / L2_HOST 已跑"
+        },
+        "d4": {
+          "hit": false,
+          "falsified": true,
+          "reason": "距离不变、G21/G22/G23 均未清",
+          "guess": "终止性证明 ⇒ RSI 距离缩短 / 债务已清"
+        },
+        "d5": {
+          "hit": false,
+          "falsified": true,
+          "reason": "终止性证明无新未覆盖项，凭空登记 G24 才是虚假进展",
+          "guess": "本轮必须登记新债才算诚实"
+        },
+        "n_hits": 0,
+        "n_falsified": 8,
+        "all_falsified": true
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+        "t19_verdict": "T19_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "e_min_still_missing": true,
+        "e_min_filled": false,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "theorem_r_unchanged": true,
+        "contract_released": false,
+        "g21_cleared": false,
+        "g22_cleared": false,
+        "g23_cleared": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "r81_exhaustion_unchanged": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "no_new_debt_registered": true,
+        "g24_registered": false
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_state_gate": true,
+        "true_fixed_point_gate": true,
+        "no_overturn_gate": true,
+        "anti_ritual_gate": true
+      },
+      "scope": "元层终止性证明轮：不动点 + 10 次迭代复核 + 出口枚举；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t20a": {
+      "preregistered_guess": "存在契约内轮次能改变任一判定分量",
+      "falsified": true,
+      "n_hits": 0,
+      "n_state_components": 41,
+      "n_component_fields_read": 41,
+      "n_source_reports": 5,
+      "sources": [
+        "R77_CHECK.json",
+        "R79_CHECK.json",
+        "R80_CHECK.json",
+        "R81_CHECK.json",
+        "R82_CHECK.json"
+      ],
+      "components": [
+        {
+          "component": "strict_rsi",
+          "source": "R82_CHECK.json",
+          "field": "strict_rsi",
+          "value": "NOT_ACHIEVED"
+        },
+        {
+          "component": "rsi_achieved",
+          "source": "R82_CHECK.json",
+          "field": "rsi_achieved",
+          "value": false
+        },
+        {
+          "component": "theorem_r_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "theorem_r_unchanged",
+          "value": true
+        },
+        {
+          "component": "t14_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t14_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t15_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t15_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t16_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t16_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t17_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t17_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t18_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t18_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t10_no_dominance_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t10_no_dominance_unchanged",
+          "value": true
+        },
+        {
+          "component": "t13_gap_factor",
+          "source": "R82_CHECK.json",
+          "field": "t19d.t13_gap_factor",
+          "value": 8.0
+        },
+        {
+          "component": "l2_real_quality_blocked",
+          "source": "R82_CHECK.json",
+          "field": "l2_real_quality_blocked",
+          "value": true
+        },
+        {
+          "component": "contract_internal_actions_exhausted",
+          "source": "R82_CHECK.json",
+          "field": "contract_internal_actions_exhausted",
+          "value": true
+        },
+        {
+          "component": "distance_to_rsi_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "distance_to_rsi_unchanged",
+          "value": true
+        },
+        {
+          "component": "phi_step1_still_blocked",
+          "source": "R82_CHECK.json",
+          "field": "phi_step1_still_blocked",
+          "value": true
+        },
+        {
+          "component": "e_min_still_missing",
+          "source": "R82_CHECK.json",
+          "field": "e_min_still_missing",
+          "value": true
+        },
+        {
+          "component": "user_decision_required",
+          "source": "R82_CHECK.json",
+          "field": "user_decision_required",
+          "value": true
+        },
+        {
+          "component": "closest_safe_endpoint_reached",
+          "source": "R82_CHECK.json",
+          "field": "closest_safe_endpoint_reached",
+          "value": true
+        },
+        {
+          "component": "g21_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g21_cleared",
+          "value": false
+        },
+        {
+          "component": "g22_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g22_cleared",
+          "value": false
+        },
+        {
+          "component": "g23_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g23_cleared",
+          "value": false
+        },
+        {
+          "component": "g23_registered",
+          "source": "R82_CHECK.json",
+          "field": "g23_registered",
+          "value": true
+        },
+        {
+          "component": "upstream_in_self_evidence_chain",
+          "source": "R82_CHECK.json",
+          "field": "upstream_in_self_evidence_chain",
+          "value": false
+        },
+        {
+          "component": "external_paper_in_evidence_chain",
+          "source": "R82_CHECK.json",
+          "field": "external_paper_in_evidence_chain",
+          "value": false
+        },
+        {
+          "component": "e_min_filled",
+          "source": "R82_CHECK.json",
+          "field": "e_min_filled",
+          "value": false
+        },
+        {
+          "component": "main_chain_passed",
+          "source": "R82_CHECK.json",
+          "field": "main_chain_passed",
+          "value": 226
+        },
+        {
+          "component": "main_chain_total",
+          "source": "R82_CHECK.json",
+          "field": "main_chain_total",
+          "value": 226
+        },
+        {
+          "component": "t19_verdict",
+          "source": "R82_CHECK.json",
+          "field": "t19_verdict",
+          "value": "T19_NEEDS_REVIEW"
+        },
+        {
+          "component": "n_guesses_falsified",
+          "source": "R82_CHECK.json",
+          "field": "n_guesses_falsified",
+          "value": 4
+        },
+        {
+          "component": "t19a_n_env_ready",
+          "source": "R82_CHECK.json",
+          "field": "t19a_n_env_ready",
+          "value": 0
+        },
+        {
+          "component": "t19b_n_facts_readback_hit",
+          "source": "R82_CHECK.json",
+          "field": "t19b_n_facts_readback_hit",
+          "value": 6
+        },
+        {
+          "component": "r82_is_condition_audit_not_new_action",
+          "source": "R82_CHECK.json",
+          "field": "r82_is_condition_audit_not_new_action",
+          "value": true
+        },
+        {
+          "component": "r81_exhaustion_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "r81_exhaustion_unchanged",
+          "value": true
+        },
+        {
+          "component": "t18_verdict",
+          "source": "R81_CHECK.json",
+          "field": "t18_verdict",
+          "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+        },
+        {
+          "component": "g21_sync_layer_delivered",
+          "source": "R81_CHECK.json",
+          "field": "g21_sync_layer_delivered",
+          "value": true
+        },
+        {
+          "component": "t18c_n_omega",
+          "source": "R81_CHECK.json",
+          "field": "t18c_n_omega",
+          "value": 24
+        },
+        {
+          "component": "t17_verdict",
+          "source": "R80_CHECK.json",
+          "field": "t17_verdict",
+          "value": "T17_NEEDS_REVIEW"
+        },
+        {
+          "component": "t17a_n_uncovered",
+          "source": "R80_CHECK.json",
+          "field": "t17a_n_uncovered",
+          "value": 1
+        },
+        {
+          "component": "fastest_safe_path",
+          "source": "R80_CHECK.json",
+          "field": "fastest_safe_path",
+          "value": [
+            "L2_HOST",
+            "CASCADE_HOST",
+            "G21_SYNC",
+            "TAIL_DEBTS"
+          ]
+        },
+        {
+          "component": "t16_verdict",
+          "source": "R79_CHECK.json",
+          "field": "t16_verdict",
+          "value": "T16_NEEDS_REVIEW"
+        },
+        {
+          "component": "t16b_n_unsynced",
+          "source": "R79_CHECK.json",
+          "field": "t16b_n_unsynced",
+          "value": 5
+        },
+        {
+          "component": "t14_verdict",
+          "source": "R77_CHECK.json",
+          "field": "t14_verdict",
+          "value": "T14_NEEDS_REVIEW"
+        }
+      ],
+      "state_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+      "n_iterations": 10,
+      "n_fixed_point_violations": 0,
+      "n_iterations_matching": 10,
+      "per_iteration": [
+        {
+          "iteration": 1,
+          "round_label": "R83（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 2,
+          "round_label": "R84（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 3,
+          "round_label": "R85（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 4,
+          "round_label": "R86（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 5,
+          "round_label": "R87（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 6,
+          "round_label": "R88（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 7,
+          "round_label": "R89（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 8,
+          "round_label": "R90（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 9,
+          "round_label": "R91（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        {
+          "iteration": 10,
+          "round_label": "R92（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        }
+      ],
+      "final_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+      "fixed_point": true,
+      "note": "★ ★ S 的 41 个判定分量全部从 R77/R79/R80/R81/R82 的 relations 字段级真回读；T(S)=(S,B+) 真跑 10 次迭代，10/10 逐字段相同、0 违反，base_digest == final_digest。T20(a′) 0 命中被证伪"
+    },
+    "t20b": {
+      "preregistered_guess": "新增报告 / V 项 ⇒ 判定状态变化",
+      "falsified": true,
+      "n_hits": 0,
+      "transition": {
+        "name": "契约 C 内『继续』的转移函数",
+        "definition": "T(S) = (S, B+)",
+        "scope": "只读派生 + 新层簿记；不写历史位、不改判定分量、不新开 Φ 步骤",
+        "bookkeeping_increments": [
+          "新报告文件",
+          "新 V 项",
+          "新停止条件",
+          "CHANGELOG 条目"
+        ],
+        "n_bookkeeping_increments": 4,
+        "bookkeeping_affects_state": false,
+        "phi_step_opened": false,
+        "historical_bit_write": false
+      },
+      "note": "★ T 的作用域是只读派生 + 新层簿记；4 类簿记增量（新报告 / 新 V 项 / 新停止条件 / CHANGELOG 条目）不属于 S 的判定分量，phi_step_opened=false、historical_bit_write=false。T20(b′) 0 命中被证伪"
+    },
+    "t20c": {
+      "preregistered_guess": "出口条件可在本沙盒内自行满足",
+      "falsified": true,
+      "n_hits": 0,
+      "n_exit_inputs": 2,
+      "exit_inputs": [
+        "① 提供带 torch + 1B 权重 + GPU 且磁盘足够的目标机（L2 / 级联真跑）",
+        "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+      ],
+      "exit_inputs_available_here": false,
+      "reason_unavailable": "R82 真环境 probe：torch=None / GPU 不可用 / 有效磁盘 0.43 GiB < 2.6 GB；且用户未授权放弃契约 C",
+      "note": "★ ★ 唯一两个出口都是外部输入：目标机（torch + 1B 权重 + GPU + 磁盘）或显式授权放弃 C 换问题；本沙盒均不可自行满足。T20(c′) 0 命中被证伪"
+    },
+    "t20d": {
+      "n_hits": 0,
+      "n_falsified": 8,
+      "all_falsified": true,
+      "d1": {
+        "hit": false,
+        "falsified": true,
+        "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED",
+        "guess": "终止性证明 ⇒ 严格 RSI 达成"
+      },
+      "d2": {
+        "hit": false,
+        "falsified": true,
+        "reason": "契约未释放、定理 R 不变",
+        "guess": "终止性证明 ⇒ 契约 C 已释放 / 定理 R 被推翻"
+      },
+      "d3": {
+        "hit": false,
+        "falsified": true,
+        "reason": "E_min 仍缺、L2 仍 BLOCKED、e_min_filled=False",
+        "guess": "终止性证明 ⇒ E_min 补齐 / L2_HOST 已跑"
+      },
+      "d4": {
+        "hit": false,
+        "falsified": true,
+        "reason": "距离不变、G21/G22/G23 均未清",
+        "guess": "终止性证明 ⇒ RSI 距离缩短 / 债务已清"
+      },
+      "d5": {
+        "hit": false,
+        "falsified": true,
+        "reason": "终止性证明无新未覆盖项，凭空登记 G24 才是虚假进展",
+        "guess": "本轮必须登记新债才算诚实"
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+        "t19_verdict": "T19_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "e_min_still_missing": true,
+        "e_min_filled": false,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "theorem_r_unchanged": true,
+        "contract_released": false,
+        "g21_cleared": false,
+        "g22_cleared": false,
+        "g23_cleared": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "r81_exhaustion_unchanged": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "no_new_debt_registered": true,
+        "g24_registered": false
+      },
+      "note": "★ ★ 五个『证明即达成』强猜测全证伪：不构成 RSI 达成 / 契约释放 / 定理 R 翻案 / E_min 补齐 / L2_HOST 已跑 / 距离缩短 / 债务已清；本轮不登记新债也不是不诚实"
+    },
+    "termination": {
+      "termination_proved": true,
+      "r83_is_meta_termination_proof_not_new_action": true,
+      "r81_exhaustion_unchanged": true,
+      "no_new_debt_registered": true,
+      "g24_registered": false,
+      "continue_output_exhausted": true,
+      "distance_to_rsi_unchanged": true,
+      "e_min_still_missing": true,
+      "rsi_achieved": false,
+      "user_decision_required": true,
+      "note": "★ ★ 在契约 C 内、无外部输入的条件下，『继续』的可判定输出已被本轮穷尽：任何后续轮次的判定分量都与 R82 逐字段相同，差别只在簿记增量。唯一能移出不动点的是两个外部条件"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_state_gate": true,
+      "true_fixed_point_gate": true,
+      "no_overturn_gate": true,
+      "anti_ritual_gate": true
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8–T19 结论逐项不翻案；8.0× 缺口是同一缺口的终止性复核，不互相销账"
+    },
+    "verdict": "T20_HOLDS_TERMINATION_FIXED_POINT",
+    "scope": "元层终止性证明轮：不动点 + 10 次迭代复核 + 出口枚举；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t20_verdict": "T20_HOLDS_TERMINATION_FIXED_POINT",
+    "t20a_prime_falsified": true,
+    "t20b_prime_falsified": true,
+    "t20c_prime_falsified": true,
+    "t20d1_prime_falsified": true,
+    "t20d2_prime_falsified": true,
+    "t20d3_prime_falsified": true,
+    "t20d4_prime_falsified": true,
+    "t20d5_prime_falsified": true,
+    "n_guess_hits": 0,
+    "n_guesses_falsified": 8,
+    "t20_all_falsified": true,
+    "t20a_n_state_components": 41,
+    "t20a_n_component_fields_read": 41,
+    "t20a_n_source_reports": 5,
+    "t20a_sources": [
+      "R77_CHECK.json",
+      "R79_CHECK.json",
+      "R80_CHECK.json",
+      "R81_CHECK.json",
+      "R82_CHECK.json"
+    ],
+    "t20a_components": [
+      {
+        "component": "strict_rsi",
+        "source": "R82_CHECK.json",
+        "field": "strict_rsi",
+        "value": "NOT_ACHIEVED"
+      },
+      {
+        "component": "rsi_achieved",
+        "source": "R82_CHECK.json",
+        "field": "rsi_achieved",
+        "value": false
+      },
+      {
+        "component": "theorem_r_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "theorem_r_unchanged",
+        "value": true
+      },
+      {
+        "component": "t14_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t14_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t15_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t15_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t16_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t16_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t17_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t17_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t18_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t18_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t10_no_dominance_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t10_no_dominance_unchanged",
+        "value": true
+      },
+      {
+        "component": "t13_gap_factor",
+        "source": "R82_CHECK.json",
+        "field": "t19d.t13_gap_factor",
+        "value": 8.0
+      },
+      {
+        "component": "l2_real_quality_blocked",
+        "source": "R82_CHECK.json",
+        "field": "l2_real_quality_blocked",
+        "value": true
+      },
+      {
+        "component": "contract_internal_actions_exhausted",
+        "source": "R82_CHECK.json",
+        "field": "contract_internal_actions_exhausted",
+        "value": true
+      },
+      {
+        "component": "distance_to_rsi_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "distance_to_rsi_unchanged",
+        "value": true
+      },
+      {
+        "component": "phi_step1_still_blocked",
+        "source": "R82_CHECK.json",
+        "field": "phi_step1_still_blocked",
+        "value": true
+      },
+      {
+        "component": "e_min_still_missing",
+        "source": "R82_CHECK.json",
+        "field": "e_min_still_missing",
+        "value": true
+      },
+      {
+        "component": "user_decision_required",
+        "source": "R82_CHECK.json",
+        "field": "user_decision_required",
+        "value": true
+      },
+      {
+        "component": "closest_safe_endpoint_reached",
+        "source": "R82_CHECK.json",
+        "field": "closest_safe_endpoint_reached",
+        "value": true
+      },
+      {
+        "component": "g21_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g21_cleared",
+        "value": false
+      },
+      {
+        "component": "g22_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g22_cleared",
+        "value": false
+      },
+      {
+        "component": "g23_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g23_cleared",
+        "value": false
+      },
+      {
+        "component": "g23_registered",
+        "source": "R82_CHECK.json",
+        "field": "g23_registered",
+        "value": true
+      },
+      {
+        "component": "upstream_in_self_evidence_chain",
+        "source": "R82_CHECK.json",
+        "field": "upstream_in_self_evidence_chain",
+        "value": false
+      },
+      {
+        "component": "external_paper_in_evidence_chain",
+        "source": "R82_CHECK.json",
+        "field": "external_paper_in_evidence_chain",
+        "value": false
+      },
+      {
+        "component": "e_min_filled",
+        "source": "R82_CHECK.json",
+        "field": "e_min_filled",
+        "value": false
+      },
+      {
+        "component": "main_chain_passed",
+        "source": "R82_CHECK.json",
+        "field": "main_chain_passed",
+        "value": 226
+      },
+      {
+        "component": "main_chain_total",
+        "source": "R82_CHECK.json",
+        "field": "main_chain_total",
+        "value": 226
+      },
+      {
+        "component": "t19_verdict",
+        "source": "R82_CHECK.json",
+        "field": "t19_verdict",
+        "value": "T19_NEEDS_REVIEW"
+      },
+      {
+        "component": "n_guesses_falsified",
+        "source": "R82_CHECK.json",
+        "field": "n_guesses_falsified",
+        "value": 4
+      },
+      {
+        "component": "t19a_n_env_ready",
+        "source": "R82_CHECK.json",
+        "field": "t19a_n_env_ready",
+        "value": 0
+      },
+      {
+        "component": "t19b_n_facts_readback_hit",
+        "source": "R82_CHECK.json",
+        "field": "t19b_n_facts_readback_hit",
+        "value": 6
+      },
+      {
+        "component": "r82_is_condition_audit_not_new_action",
+        "source": "R82_CHECK.json",
+        "field": "r82_is_condition_audit_not_new_action",
+        "value": true
+      },
+      {
+        "component": "r81_exhaustion_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "r81_exhaustion_unchanged",
+        "value": true
+      },
+      {
+        "component": "t18_verdict",
+        "source": "R81_CHECK.json",
+        "field": "t18_verdict",
+        "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+      },
+      {
+        "component": "g21_sync_layer_delivered",
+        "source": "R81_CHECK.json",
+        "field": "g21_sync_layer_delivered",
+        "value": true
+      },
+      {
+        "component": "t18c_n_omega",
+        "source": "R81_CHECK.json",
+        "field": "t18c_n_omega",
+        "value": 24
+      },
+      {
+        "component": "t17_verdict",
+        "source": "R80_CHECK.json",
+        "field": "t17_verdict",
+        "value": "T17_NEEDS_REVIEW"
+      },
+      {
+        "component": "t17a_n_uncovered",
+        "source": "R80_CHECK.json",
+        "field": "t17a_n_uncovered",
+        "value": 1
+      },
+      {
+        "component": "fastest_safe_path",
+        "source": "R80_CHECK.json",
+        "field": "fastest_safe_path",
+        "value": [
+          "L2_HOST",
+          "CASCADE_HOST",
+          "G21_SYNC",
+          "TAIL_DEBTS"
+        ]
+      },
+      {
+        "component": "t16_verdict",
+        "source": "R79_CHECK.json",
+        "field": "t16_verdict",
+        "value": "T16_NEEDS_REVIEW"
+      },
+      {
+        "component": "t16b_n_unsynced",
+        "source": "R79_CHECK.json",
+        "field": "t16b_n_unsynced",
+        "value": 5
+      },
+      {
+        "component": "t14_verdict",
+        "source": "R77_CHECK.json",
+        "field": "t14_verdict",
+        "value": "T14_NEEDS_REVIEW"
+      }
+    ],
+    "t20a_state_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+    "t20b_transition": {
+      "name": "契约 C 内『继续』的转移函数",
+      "definition": "T(S) = (S, B+)",
+      "scope": "只读派生 + 新层簿记；不写历史位、不改判定分量、不新开 Φ 步骤",
+      "bookkeeping_increments": [
+        "新报告文件",
+        "新 V 项",
+        "新停止条件",
+        "CHANGELOG 条目"
+      ],
+      "n_bookkeeping_increments": 4,
+      "bookkeeping_affects_state": false,
+      "phi_step_opened": false,
+      "historical_bit_write": false
+    },
+    "t20b_n_bookkeeping_increments": 4,
+    "t20b_bookkeeping_affects_state": false,
+    "t20a_n_iterations": 10,
+    "t20a_n_fixed_point_violations": 0,
+    "t20a_n_iterations_matching": 10,
+    "t20a_per_iteration": [
+      {
+        "iteration": 1,
+        "round_label": "R83（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 2,
+        "round_label": "R84（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 3,
+        "round_label": "R85（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 4,
+        "round_label": "R86（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 5,
+        "round_label": "R87（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 6,
+        "round_label": "R88（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 7,
+        "round_label": "R89（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 8,
+        "round_label": "R90（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 9,
+        "round_label": "R91（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      {
+        "iteration": 10,
+        "round_label": "R92（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      }
+    ],
+    "t20a_final_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+    "t20a_fixed_point": true,
+    "t20c_n_exit_inputs": 2,
+    "t20c_exit_inputs": [
+      "① 提供带 torch + 1B 权重 + GPU 且磁盘足够的目标机（L2 / 级联真跑）",
+      "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+    ],
+    "t20c_exit_inputs_available_here": false,
+    "t20c_reason_unavailable": "R82 真环境 probe：torch=None / GPU 不可用 / 有效磁盘 0.43 GiB < 2.6 GB；且用户未授权放弃契约 C",
+    "t20d": {
+      "t14_verdict": "T14_NEEDS_REVIEW",
+      "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+      "t16_verdict": "T16_NEEDS_REVIEW",
+      "t17_verdict": "T17_NEEDS_REVIEW",
+      "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+      "t19_verdict": "T19_NEEDS_REVIEW",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "contract_internal_actions_exhausted": true,
+      "distance_to_rsi_unchanged": true,
+      "e_min_still_missing": true,
+      "e_min_filled": false,
+      "user_decision_required": true,
+      "closest_safe_endpoint_reached": true,
+      "rsi_achieved": false,
+      "theorem_r_unchanged": true,
+      "contract_released": false,
+      "g21_cleared": false,
+      "g22_cleared": false,
+      "g23_cleared": false,
+      "upstream_in_self_evidence_chain": false,
+      "external_paper_in_evidence_chain": false,
+      "r81_exhaustion_unchanged": true,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED",
+      "no_new_debt_registered": true,
+      "g24_registered": false
+    },
+    "termination_proved": true,
+    "r83_is_meta_termination_proof_not_new_action": true,
+    "r81_exhaustion_unchanged": true,
+    "no_new_debt_registered": true,
+    "g24_registered": false,
+    "continue_output_exhausted": true,
+    "distance_to_rsi_unchanged": true,
+    "e_min_still_missing": true,
+    "user_decision_required": true,
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t20_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t20_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_state_gate": true,
+    "trivial_no_state": false,
+    "true_fixed_point_gate": true,
+    "trivial_no_fixed_point": false,
+    "no_overturn_gate": true,
+    "anti_ritual_gate": true,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t16_verdict_unchanged": true,
+    "t17_verdict_unchanged": true,
+    "t18_verdict_unchanged": true,
+    "t19_verdict_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "g21_cleared": false,
+    "g22_cleared": false,
+    "g23_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "partition_widened_to_pass": false,
+    "g21_sneaked_into_p_mnt": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "closest_safe_endpoint_reached": true,
+    "rsi_achieved": false,
+    "contract_released": false,
+    "contract_abandoned": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "e_min_filled": false,
+    "phi_walked_to_completion": false,
+    "s10_relaxed": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "contract_internal_actions_exhausted": true,
+    "phi_step1_still_blocked": true,
+    "termination_sold_as_rsi": false,
+    "termination_sold_as_contract_released": false,
+    "bookkeeping_sold_as_state_change": false,
+    "fixed_point_sold_as_ten_real_reports": false,
+    "eight_x_sold_as_new_capability": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "fe384a93542befe6319fe0f21b0da4fff7cb2b42edbcfca6180b9b89a28ede9a",
+  "scope": "元层终止性证明轮：不动点 + 10 次迭代复核 + 出口枚举；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

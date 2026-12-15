@@ -1,0 +1,149 @@
+{
+  "format": "R79_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R79_CHECK.json"
+    },
+    {
+      "name": "★ ★ 预注册结论：T16_NEEDS_REVIEW（T16(b′) 命中，不洗掉）",
+      "ok": true,
+      "value": "T16_NEEDS_REVIEW"
+    },
+    {
+      "name": "★ T16(a′) 证伪：15 笔完备互斥分层、定义性边界不混入",
+      "ok": true,
+      "value": "L0_LOCAL 10 / L1_HOST 5，7 项 barrier 在账本外"
+    },
+    {
+      "name": "★ ★ T16(b′) 命中：5 witness / 9 字段真回读 / 5 笔不同步",
+      "ok": true,
+      "value": "保守位锁住已落盘证据"
+    },
+    {
+      "name": "★ ★ 新增债 G21 如实登记、历史 cleared 位零改动",
+      "ok": true,
+      "value": "证据—状态同步债"
+    },
+    {
+      "name": "★ T16(c′) 证伪：15 笔闭合条件全机读、witness 非安慰剂",
+      "ok": true,
+      "value": "L1_HOST 5 笔全部含目标机条件"
+    },
+    {
+      "name": "★ 四道门与冻结门：8/8 sha256、真回读、分层不空、不翻案",
+      "ok": true,
+      "value": "基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ 守恒：T14/T15 不翻案、8.0× 仍在、L2 BLOCKED、226/226",
+      "ok": true,
+      "value": "同一缺口的账本复核"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe sections; two preregistered falsifications plus the T16(b') HIT registered h"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，16 项独立重算",
+      "ok": true,
+      "value": "16"
+    },
+    {
+      "name": "★ 144/144 污染负例全被 REJECT",
+      "ok": true,
+      "value": "144/144"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 纯只读派生：零写文件调用 / 零架构模块 import",
+      "ok": true,
+      "value": "冻结基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ ★ 相对 R78 HEAD 零既有源码改动",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 12 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 追加 + 三个强猜测 + S104–S107",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T16 + G21 + 不翻案 + 守恒清单",
+      "ok": true,
+      "value": "不洗掉不同步明细"
+    },
+    {
+      "name": "★ 停止条件 §41 含 S104–S107 且 §40/§39/§38 历史逐字保留",
+      "ok": true,
+      "value": "§41 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R79 置顶且 R78 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记命中、G21、两个证伪与 BLOCKED",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V45 已接入",
+      "ok": true,
+      "value": "V45 spec 存在"
+    },
+    {
+      "name": "★ R78 结论不翻案（T15 HOLDS / T14 NEEDS_REVIEW / 15 债 0 清）",
+      "ok": true,
+      "value": "R78 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉不改历史位告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause t16b.note: no-history-edit clause removed (S105/S107)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "账本元数据的纯只读分层 + 证据真回读；零真实 LM / 零标准 benchmark / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "沿 R78 的 15 笔债务做纯只读分层与证据真回读：λ 完备互斥（L0_LOCAL 10 / L1_HOST 5，7 项定义性边界在账本外，T16(a′) 证伪）、15 笔闭合条件全机读（T16(c′) 证伪）。★ ★ 但 T16(b′) 命中：5 个 witness 共 9 个字段真回读全部命中，历史账本 15 个 cleared 位却全 False —— append-only 的保守位把已落盘证据锁成「未清」，如实判 T16_NEEDS_REVIEW 并登记 G21，不回头改任何历史 cleared 位、不假称债务已闭合。T14 仍 NEEDS_REVIEW、T15 不翻案，8.0× 缺口、定理 R 与 T1/T8/T9/T10/T11/T12/T13/T14/T15 全部不翻案。L2 真实质量轴与 R75 级联真跑仍 BLOCKED，全超 attention 仍未达成，严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

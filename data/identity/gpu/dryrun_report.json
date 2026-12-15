@@ -1,0 +1,807 @@
+{
+  "mode": "dry-run",
+  "params_total": 848739,
+  "lora_targets": [
+    "blocks.0.ff.0",
+    "blocks.0.ff.2",
+    "blocks.0.mix.gate_proj",
+    "blocks.0.mix.in_proj",
+    "blocks.0.mix.out_proj",
+    "blocks.1.ff.0",
+    "blocks.1.ff.2",
+    "blocks.2.ff.0",
+    "blocks.2.ff.2",
+    "blocks.2.mix.gate_proj",
+    "blocks.2.mix.in_proj",
+    "blocks.2.mix.out_proj"
+  ],
+  "trainable": 73728,
+  "warmup_epochs": 8,
+  "warmup_seconds": 50.3,
+  "lora_epochs": 8,
+  "lora_seconds": 43.4,
+  "adapter": {
+    "path": "/tmp/dry9b3/adapter_dryrun.pt",
+    "file_KB": 296.3,
+    "tensor_bytes_fp16": 294912,
+    "keys": 24,
+    "n_bytes_fp16": 147456
+  },
+  "adapter_changes_logits": true,
+  "before_lora": {
+    "n": 360,
+    "anchor_rate": 1.0,
+    "core_rate": 0.817,
+    "full_rate": 0.083,
+    "lang_rate": 0.883,
+    "verbatim_max": 1.0,
+    "per_lang": {
+      "zh": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 30,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 1.0,
+        "lang_rate": 1.0
+      },
+      "en": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "ja": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ko": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "es": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "fr": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "de": {
+        "n": 30,
+        "anchor": 30,
+        "core": 12,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.4,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ru": {
+        "n": 30,
+        "anchor": 30,
+        "core": 0,
+        "full": 0,
+        "lang": 0,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.0,
+        "full_rate": 0.0,
+        "lang_rate": 0.0
+      },
+      "ar": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "pt": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "vi": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "id": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      }
+    }
+  },
+  "after_lora": {
+    "n": 360,
+    "anchor_rate": 1.0,
+    "core_rate": 0.783,
+    "full_rate": 0.083,
+    "lang_rate": 0.883,
+    "verbatim_max": 1.0,
+    "per_lang": {
+      "zh": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 30,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 1.0,
+        "lang_rate": 1.0
+      },
+      "en": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ja": {
+        "n": 30,
+        "anchor": 30,
+        "core": 12,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.4,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ko": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "es": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "fr": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "de": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "ru": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "ar": {
+        "n": 30,
+        "anchor": 30,
+        "core": 6,
+        "full": 0,
+        "lang": 6,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.2,
+        "full_rate": 0.0,
+        "lang_rate": 0.2
+      },
+      "pt": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "vi": {
+        "n": 30,
+        "anchor": 30,
+        "core": 12,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.4,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "id": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      }
+    }
+  },
+  "after_reload": {
+    "n": 360,
+    "anchor_rate": 1.0,
+    "core_rate": 0.783,
+    "full_rate": 0.083,
+    "lang_rate": 0.883,
+    "verbatim_max": 1.0,
+    "per_lang": {
+      "zh": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 30,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 1.0,
+        "lang_rate": 1.0
+      },
+      "en": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ja": {
+        "n": 30,
+        "anchor": 30,
+        "core": 12,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.4,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "ko": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "es": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "fr": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "de": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "ru": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "ar": {
+        "n": 30,
+        "anchor": 30,
+        "core": 6,
+        "full": 0,
+        "lang": 6,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.2,
+        "full_rate": 0.0,
+        "lang_rate": 0.2
+      },
+      "pt": {
+        "n": 30,
+        "anchor": 30,
+        "core": 24,
+        "full": 0,
+        "lang": 24,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.8,
+        "full_rate": 0.0,
+        "lang_rate": 0.8
+      },
+      "vi": {
+        "n": 30,
+        "anchor": 30,
+        "core": 12,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 0.4,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      },
+      "id": {
+        "n": 30,
+        "anchor": 30,
+        "core": 30,
+        "full": 0,
+        "lang": 30,
+        "vb": 1.0,
+        "anchor_rate": 1.0,
+        "core_rate": 1.0,
+        "full_rate": 0.0,
+        "lang_rate": 1.0
+      }
+    }
+  },
+  "predictions": [
+    {
+      "id": "zh-q3a0t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a1t2",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q3a1t2",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a1t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q3a1t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q0a1t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q4a0t1",
+      "lang": "zh",
+      "pred": "简单说，我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a1t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q4a1t1",
+      "lang": "zh",
+      "pred": "简单说，我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a1t2",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a0t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q0a0t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q4a1t0",
+      "lang": "zh",
+      "pred": "简单说，我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q4a1t2",
+      "lang": "zh",
+      "pred": "简单说，我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q3a1t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q0a1t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a0t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a0t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a0t2",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a0t2",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q1a0t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q0a0t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a1t0",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    },
+    {
+      "id": "zh-q2a1t1",
+      "lang": "zh",
+      "pred": "我由六安市青奈科技有限责任公司研发。我是青小团（Tuan-Models），底层是SimplCore（SGC 谱全局卷积、零注意力），9B 总参数，上下文窗口为超长上下文。（官方设定）",
+      "score": {
+        "anchor": true,
+        "core": true,
+        "full": true,
+        "verbatim": 1.0,
+        "lang_ok": true,
+        "impersonation": []
+      }
+    }
+  ]
+}

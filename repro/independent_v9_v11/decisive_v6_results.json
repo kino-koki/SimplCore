@@ -1,0 +1,647 @@
+{
+  "fingerprint": {
+    "master_seed": 20261125,
+    "python": "3.12.12",
+    "numpy": "2.5.5",
+    "platform": "Linux-6.6.69-cube.bm.guest.005.x-g039db8913c80-x86_64-with-glibc2.35",
+    "script_sha256": "de54b341af0ef072",
+    "corpus_bytes": 240000,
+    "vocab": 62
+  },
+  "correction_of_previous_claim": {
+    "previous": "final_decisive.py 判定 QUALITY_COMPLETE = NOT_REACHABLE (结构上限)",
+    "falsified_by": "M 扫描: M=32 Δ+0.3215 -> M=256 Δ+0.0469, 单调收窄并跨过 0.05 不劣线",
+    "corrected": "差距中至少一大块是【谱基字典容量不足】, 属可在纯度内补齐的工程项, 不是纯信息论上限。本轮继续推 M 到 1024 并诚实记账代价。",
+    "level": "REAL_RUN"
+  },
+  "ci": {
+    "passed": 12,
+    "total": 12,
+    "all_pass": true
+  },
+  "M_runs": {
+    "M256": {
+      "M": 256,
+      "per_seed": {
+        "seed11": {
+          "params_sgc": 37886,
+          "params_attn": 17150,
+          "train_last_sgc": 1.9551,
+          "train_last_attn": 0.8395,
+          "A1": [
+            4.2864,
+            4.2005,
+            0.0859
+          ],
+          "A2": {
+            "L96": [
+              3.9309,
+              3.835,
+              0.0959
+            ],
+            "L192": [
+              4.5715,
+              4.5662,
+              0.0053
+            ],
+            "L384": [
+              5.0883,
+              5.1715,
+              -0.0833
+            ]
+          },
+          "A3": [
+            4.0719,
+            3.9214,
+            0.1506
+          ]
+        },
+        "seed22": {
+          "params_sgc": 37886,
+          "params_attn": 17150,
+          "train_last_sgc": 4.5773,
+          "train_last_attn": 2.5966,
+          "A1": [
+            3.8584,
+            3.9497,
+            -0.0913
+          ],
+          "A2": {
+            "L96": [
+              3.8514,
+              4.0213,
+              -0.1699
+            ],
+            "L192": [
+              4.4299,
+              4.2822,
+              0.1478
+            ],
+            "L384": [
+              4.3347,
+              3.8934,
+              0.4413
+            ]
+          },
+          "A3": [
+            3.8638,
+            4.2076,
+            -0.3438
+          ]
+        },
+        "seed33": {
+          "params_sgc": 37886,
+          "params_attn": 17150,
+          "train_last_sgc": 6.165,
+          "train_last_attn": 4.201,
+          "A1": [
+            3.9737,
+            3.7967,
+            0.1771
+          ],
+          "A2": {
+            "L96": [
+              4.7723,
+              4.2504,
+              0.5219
+            ],
+            "L192": [
+              4.7096,
+              4.062,
+              0.6476
+            ],
+            "L384": [
+              4.3996,
+              3.8883,
+              0.5113
+            ]
+          },
+          "A3": [
+            4.2756,
+            4.064,
+            0.2116
+          ]
+        }
+      },
+      "summary": {
+        "A1_delta": 0.0572,
+        "A2_deltas": {
+          "L96": 0.1493,
+          "L192": 0.2669,
+          "L384": 0.2898
+        },
+        "A3_delta": 0.0061,
+        "params_sgc": 37886,
+        "params_attn": 17150,
+        "state_bytes": 8192,
+        "quality_A1_ok": false,
+        "quality_A2_ok": false,
+        "quality_A3_ok": true,
+        "QUALITY_COMPLETE": false
+      }
+    },
+    "M512": {
+      "M": 512,
+      "per_seed": {
+        "seed11": {
+          "params_sgc": 63230,
+          "params_attn": 17150,
+          "train_last_sgc": 1.9082,
+          "train_last_attn": 0.8395,
+          "A1": [
+            4.3922,
+            4.2005,
+            0.1916
+          ],
+          "A2": {
+            "L96": [
+              3.8746,
+              3.835,
+              0.0396
+            ],
+            "L192": [
+              4.6569,
+              4.5662,
+              0.0906
+            ],
+            "L384": [
+              4.9005,
+              5.1715,
+              -0.271
+            ]
+          },
+          "A3": [
+            4.1173,
+            3.9214,
+            0.196
+          ]
+        },
+        "seed22": {
+          "params_sgc": 63230,
+          "params_attn": 17150,
+          "train_last_sgc": 2.0847,
+          "train_last_attn": 2.5966,
+          "A1": [
+            3.8573,
+            3.9497,
+            -0.0924
+          ],
+          "A2": {
+            "L96": [
+              3.9112,
+              4.0213,
+              -0.1101
+            ],
+            "L192": [
+              4.2351,
+              4.2822,
+              -0.047
+            ],
+            "L384": [
+              4.116,
+              3.8934,
+              0.2226
+            ]
+          },
+          "A3": [
+            3.9235,
+            4.2076,
+            -0.2841
+          ]
+        },
+        "seed33": {
+          "params_sgc": 63230,
+          "params_attn": 17150,
+          "train_last_sgc": 5.2166,
+          "train_last_attn": 4.201,
+          "A1": [
+            3.8203,
+            3.7967,
+            0.0237
+          ],
+          "A2": {
+            "L96": [
+              4.5757,
+              4.2504,
+              0.3254
+            ],
+            "L192": [
+              4.3017,
+              4.062,
+              0.2397
+            ],
+            "L384": [
+              4.3984,
+              3.8883,
+              0.5101
+            ]
+          },
+          "A3": [
+            4.2516,
+            4.064,
+            0.1876
+          ]
+        }
+      },
+      "summary": {
+        "A1_delta": 0.041,
+        "A2_deltas": {
+          "L96": 0.085,
+          "L192": 0.0944,
+          "L384": 0.1539
+        },
+        "A3_delta": 0.0332,
+        "params_sgc": 63230,
+        "params_attn": 17150,
+        "state_bytes": 16384,
+        "quality_A1_ok": true,
+        "quality_A2_ok": false,
+        "quality_A3_ok": true,
+        "QUALITY_COMPLETE": false
+      }
+    },
+    "M1024": {
+      "M": 1024,
+      "per_seed": {
+        "seed11": {
+          "params_sgc": 113918,
+          "params_attn": 17150,
+          "train_last_sgc": 0.6664,
+          "train_last_attn": 0.8395,
+          "A1": [
+            4.2918,
+            4.2005,
+            0.0913
+          ],
+          "A2": {
+            "L96": [
+              3.8462,
+              3.835,
+              0.0112
+            ],
+            "L192": [
+              4.6808,
+              4.5662,
+              0.1146
+            ],
+            "L384": [
+              4.7452,
+              5.1715,
+              -0.4263
+            ]
+          },
+          "A3": [
+            4.1242,
+            3.9214,
+            0.2028
+          ]
+        },
+        "seed22": {
+          "params_sgc": 113918,
+          "params_attn": 17150,
+          "train_last_sgc": 2.6209,
+          "train_last_attn": 2.5966,
+          "A1": [
+            3.978,
+            3.9497,
+            0.0283
+          ],
+          "A2": {
+            "L96": [
+              3.8818,
+              4.0213,
+              -0.1395
+            ],
+            "L192": [
+              4.2154,
+              4.2822,
+              -0.0668
+            ],
+            "L384": [
+              4.2701,
+              3.8934,
+              0.3767
+            ]
+          },
+          "A3": [
+            3.9554,
+            4.2076,
+            -0.2522
+          ]
+        },
+        "seed33": {
+          "params_sgc": 113918,
+          "params_attn": 17150,
+          "train_last_sgc": 4.607,
+          "train_last_attn": 4.201,
+          "A1": [
+            3.9348,
+            3.7967,
+            0.1382
+          ],
+          "A2": {
+            "L96": [
+              4.5845,
+              4.2504,
+              0.3342
+            ],
+            "L192": [
+              4.4,
+              4.062,
+              0.3381
+            ],
+            "L384": [
+              4.2719,
+              3.8883,
+              0.3836
+            ]
+          },
+          "A3": [
+            4.2863,
+            4.064,
+            0.2224
+          ]
+        }
+      },
+      "summary": {
+        "A1_delta": 0.0859,
+        "A2_deltas": {
+          "L96": 0.0686,
+          "L192": 0.1286,
+          "L384": 0.1113
+        },
+        "A3_delta": 0.0577,
+        "params_sgc": 113918,
+        "params_attn": 17150,
+        "state_bytes": 32768,
+        "quality_A1_ok": false,
+        "quality_A2_ok": false,
+        "quality_A3_ok": false,
+        "QUALITY_COMPLETE": false
+      }
+    }
+  },
+  "attention_2x_steps_control": {
+    "M": 512,
+    "per_seed": {
+      "seed11": {
+        "params_sgc": 63230,
+        "params_attn": 17150,
+        "train_last_sgc": 1.9082,
+        "train_last_attn": 2.1902,
+        "A1": [
+          4.3922,
+          3.9756,
+          0.4166
+        ],
+        "A2": {
+          "L96": [
+            3.8746,
+            3.5185,
+            0.3561
+          ],
+          "L192": [
+            4.6569,
+            4.4223,
+            0.2346
+          ],
+          "L384": [
+            4.9005,
+            4.8578,
+            0.0428
+          ]
+        },
+        "A3": [
+          4.1173,
+          3.7155,
+          0.4019
+        ]
+      },
+      "seed22": {
+        "params_sgc": 63230,
+        "params_attn": 17150,
+        "train_last_sgc": 2.0847,
+        "train_last_attn": 5.477,
+        "A1": [
+          3.8573,
+          3.5079,
+          0.3495
+        ],
+        "A2": {
+          "L96": [
+            3.9112,
+            4.0074,
+            -0.0961
+          ],
+          "L192": [
+            4.2351,
+            4.3031,
+            -0.068
+          ],
+          "L384": [
+            4.116,
+            3.8266,
+            0.2894
+          ]
+        },
+        "A3": [
+          3.9235,
+          3.7575,
+          0.166
+        ]
+      },
+      "seed33": {
+        "params_sgc": 63230,
+        "params_attn": 17150,
+        "train_last_sgc": 5.2166,
+        "train_last_attn": 1.1761,
+        "A1": [
+          3.8203,
+          3.5295,
+          0.2908
+        ],
+        "A2": {
+          "L96": [
+            4.5757,
+            4.092,
+            0.4838
+          ],
+          "L192": [
+            4.3017,
+            3.854,
+            0.4476
+          ],
+          "L384": [
+            4.3984,
+            3.8403,
+            0.5581
+          ]
+        },
+        "A3": [
+          4.2516,
+          3.9092,
+          0.3424
+        ]
+      }
+    },
+    "summary": {
+      "A1_delta": 0.3523,
+      "A2_deltas": {
+        "L96": 0.2479,
+        "L192": 0.2047,
+        "L384": 0.2968
+      },
+      "A3_delta": 0.3034,
+      "params_sgc": 63230,
+      "params_attn": 17150,
+      "state_bytes": 16384,
+      "quality_A1_ok": false,
+      "quality_A2_ok": false,
+      "quality_A3_ok": false,
+      "QUALITY_COMPLETE": false
+    }
+  },
+  "deterministic_feasibility": [
+    {
+      "budget_gib": 0.5,
+      "budget_bytes": 536870912,
+      "attention_Lmax_by_score_matrix": 8192,
+      "attention_Lmax_by_kv": 1048576,
+      "attention_Lmax": 8192,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    },
+    {
+      "budget_gib": 2.0,
+      "budget_bytes": 2147483648,
+      "attention_Lmax_by_score_matrix": 16384,
+      "attention_Lmax_by_kv": 4194304,
+      "attention_Lmax": 16384,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    },
+    {
+      "budget_gib": 80.0,
+      "budget_bytes": 85899345920,
+      "attention_Lmax_by_score_matrix": 103621,
+      "attention_Lmax_by_kv": 167772160,
+      "attention_Lmax": 103621,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    }
+  ],
+  "real_run_timing_v4": [
+    {
+      "L": 64,
+      "sgc_time_s": 0.00031,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.00015,
+      "attn_scratch_bytes": 65536,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 0.47,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 128,
+      "sgc_time_s": 0.00057,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.00045,
+      "attn_scratch_bytes": 196608,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 0.78,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 256,
+      "sgc_time_s": 0.00115,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.00146,
+      "attn_scratch_bytes": 655360,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 1.26,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 512,
+      "sgc_time_s": 0.00231,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.007,
+      "attn_scratch_bytes": 2359296,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 3.03,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 1024,
+      "sgc_time_s": 0.00462,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.02343,
+      "attn_scratch_bytes": 8912896,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 5.07,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 2048,
+      "sgc_time_s": 0.00644,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.12847,
+      "attn_scratch_bytes": 34603008,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 19.93,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 4096,
+      "sgc_time_s": 0.01281,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 0.40776,
+      "attn_scratch_bytes": 136314880,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 31.82,
+      "level": "REAL_RUN"
+    },
+    {
+      "L": 8192,
+      "sgc_time_s": 0.03339,
+      "sgc_state_bytes": 1024,
+      "attn_time_s": 1.74286,
+      "attn_scratch_bytes": 541065216,
+      "attn_feasible_under_budget": true,
+      "sgc_feasible_under_budget": true,
+      "speedup": 52.19,
+      "level": "REAL_RUN"
+    }
+  ],
+  "best_M": {
+    "name": "M512",
+    "axes": [
+      true,
+      false,
+      true
+    ],
+    "A1_delta": 0.041
+  },
+  "final": {
+    "QUALITY_A1_reachable": true,
+    "QUALITY_A2_reachable": false,
+    "QUALITY_A3_reachable": true,
+    "QUALITY_COMPLETE": false,
+    "FEASIBILITY_COMPLETE": true,
+    "COST_OF_QUALITY_PARITY": "M 增大 -> 可训练 coef[m,d] 与常驻状态 2*M*16 线性增长; SGC 参数量可超过 attention; 但状态仍与 L 无关(O(1)), 单步 O(L*M) 仍优于 attention O(L^2)"
+  },
+  "wall_s": 290.96
+}

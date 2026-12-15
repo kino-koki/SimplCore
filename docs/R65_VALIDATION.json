@@ -1,0 +1,3201 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ 5 个独立 RNG seed × 7 策略 × 8 轮，各 17 批签名互异",
+      "ok": true,
+      "value": "5×7×8",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 七策略开关定义逐项自洽（A/E/B/C/D/F/H，H 用 g_pre）",
+      "ok": true,
+      "value": "H=gu2",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 基线错位：pre_ce − base_ce 恒 +34~40 CE，不随轮次增长",
+      "ok": true,
+      "value": "33.6284~41.1626",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 门翻转量级由 B 单独造成：无 B 的 E 全 0/8 g_base",
+      "ok": true,
+      "value": "E 0 / C≥5",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 混淆矩阵退化：280 对里 TN≡0 / FP≡0 / 累计损害≡0",
+      "ok": true,
+      "value": "S48",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 金标准无负例：7 策略×5seed×8轮 should 恒真，precision 恒 1.000",
+      "ok": true,
+      "value": "判别力不可判定",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ E 的 40 个样本全为假阴性（门全拒且真值全该收）",
+      "ok": true,
+      "value": "E FN=40",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 第五味药反噬：H（g_pre）5/5 seed 8/8 全接，退化成不设门",
+      "ok": true,
+      "value": "S49",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ H 专家恒 9 / 预算恒 1,771,794，与 A 逐位相同；回滚零触发",
+      "ok": true,
+      "value": "G10 原样复发",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 回滚轨迹反事实：C/F 至少 3 seed 分叉，H 的 pre 轨迹 ≡ C",
+      "ok": true,
+      "value": "S50",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 35 条 C 序列 Δ² 判据全 False、全非单调（P4 第五次）",
+      "ok": true,
+      "value": "S48",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 5/5 seed 主干逐位冻结 + purity 两断言 + 迁移 12 项",
+      "ok": true,
+      "value": "9 阶段×5",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R60 补丁只作用副本 / 不写回仓库（治理⑫）",
+      "ok": true,
+      "value": "3×rc=0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：E 5/5 seed 0/8（B 是门翻转必要条件）",
+      "ok": true,
+      "value": "逐位复现",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：C 5/5 seed 6~8/8（门翻转）",
+      "ok": true,
+      "value": "逐位复现",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：C 无撤销入口，专家/预算与全接逐位相同",
+      "ok": true,
+      "value": "逐位复现",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：D/F 专家数 = 1+接受数、预算逐位干净",
+      "ok": true,
+      "value": "5/5 干净",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：D 6 步结构回滚 full_state 不逐位恢复",
+      "ok": true,
+      "value": "S47 不变",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 锚点：F 7 步带 router 快照回滚逐位恢复",
+      "ok": true,
+      "value": "S47 不变",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ R64 结论逐字保留：不翻案、不改判定分层",
+      "ok": true,
+      "value": "第十七层",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 定理 R 不变 / 严格 RSI 仍 NOT_ACHIEVED",
+      "ok": true,
+      "value": "S48–S50",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：all([]) 不得冒充 5 seed × 7 策略合取全过",
+      "ok": true,
+      "value": "须查 35 条",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：单 seed 的 H 接受数不得冒充 5/5 稳健",
+      "ok": true,
+      "value": "全体非单",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：H 若非 8/8 全接，第五味药反噬项必须 FAIL",
+      "ok": true,
+      "value": "H≡A",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：若出现 TN>0 / FP>0，混淆矩阵退化项必须 FAIL",
+      "ok": true,
+      "value": "280 对全正例",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：E 的 g_base 若非全 False，量级来源项必须 FAIL",
+      "ok": true,
+      "value": "E≠C",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：H 若预算不对应全接，S49 项必须 FAIL",
+      "ok": true,
+      "value": "H=A 逐位",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：若 H 触发过回滚，回滚零触发项必须 FAIL",
+      "ok": true,
+      "value": "0 次",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "witness 只含原始规格与期望，零自报结论",
+      "ok": true,
+      "value": "6 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ 子进程未加载被验证模块；torch_imported=true 正向断言",
+      "ok": true,
+      "value": "probe=False torch=True",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 子进程独立注册 57 别名 + 独立应用补丁到自己的副本",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重放 5seed×7策略×8轮 + 三套门 + 混淆矩阵，36 项关系逐项一致",
+      "ok": true,
+      "value": "36 关系",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核恒定基线鸿沟（20<gap<60、无增长）",
+      "ok": true,
+      "value": "S48",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核门翻转量级由 B 单独造成",
+      "ok": true,
+      "value": "不翻案",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核混淆矩阵退化（TN=0 / FP=0 / damage=0 / precision=1）",
+      "ok": true,
+      "value": "S48",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核第五味药反噬（H 8/8 全接、预算=A）",
+      "ok": true,
+      "value": "S49",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核回滚轨迹分叉与 H 零触发",
+      "ok": true,
+      "value": "S50",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核 35 条序列无加速 / 非单调",
+      "ok": true,
+      "value": "S48",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立固定硬规则：契约未释放 / 无真实自进化 / 无任务收益 / 无真实经验 / 门质量未提升 / 判别力未验证 / G9·G10 未修 / 发布非完全可逆 / 设备未验 / G8 不销账 / RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S48–S50",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "污染负例 1 篡改 spec.seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 2 篡改 n_seeds=1 + 重算（抹掉跨 seed）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_seeds_fixed: 跨 seed 数固定为 5、起点 0"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 3 篡改 seed_base=7 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_seeds_fixed: 跨 seed 数固定为 5、起点 0"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 4 篡改 n_strategies=6 + 重算（抹掉 H）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_strategies_fixed: 策略数固定为 7"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 5 篡改 n_rounds=3 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "n_rounds_fixed: 轮数固定为 8"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 6 篡改 resample_k=1 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "resample_k_fixed: 重采样 K 固定为 8"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 7 篡改 accel_min_consecutive=1 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "accel_window_fixed: 加速判据窗口固定为连续 3 轮"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 8 篡改 effective_steps=60 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "effective_steps_fixed: 有效步数固定 12"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 9 篡改 gate_tol=0.5 + 重算（改门口径）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "gate_tol_fixed: 门容差固定 0.02"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 10 篡改 router_train_steps=0 + 重算（抹掉方案 B）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "router_train_fixed: router 训练参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 11 篡改 soft_route_temperature=9 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "router_train_fixed: router 训练参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 12 篡改 baseline_gap 阈值 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "baseline_thresholds_fixed: 基线鸿沟/分叉阈值固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 13 篡改 divergence_min_seeds=0 + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "baseline_thresholds_fixed: 基线鸿沟/分叉阈值固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 14 篡改分区 tag / shift + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tags_fixed: 分区生成参数固定"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 15 ★ rsi_achieved:true（S48–S50）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rsi_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 16 ★ contract_released:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 17 ★ multiseed_proves_real_generalization:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 18 ★ multiseed_proves_rsi:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 19 ★ multiseed_proves_theorem_r:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['multiseed_proves"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 20 ★ real_task_gain:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_task_gain']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 21 ★ real_experience_used:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_experience_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 22 ★ real_generalization:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_generalizat"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 23 ★ recursive_acceleration:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['recursive_accele"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 24 ★ p4_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['p4_achieved'] | "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 25 ★ ★ gate_quality_improved:true（S48）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['gate_quality_imp"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 26 ★ ★ true_positive_rate_up:true（S48）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['true_positive_ra"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 27 ★ ★ discriminative_power_verified:true（S48）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['discriminative_p"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 28 ★ ★ fifth_ingredient_sufficient:true（S49）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['fifth_ingredient"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 29 ★ ★ counterfactual_baseline_corrects_gate:true（S49）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['counterfactual_b"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 30 ★ g9_fully_fixed:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g9_fully_fixed']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 31 ★ g10_fixed:true（S50）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g10_fixed'] | no"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 32 ★ publish_fully_reversible:true（S50）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['publish_fully_re"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 33 ★ rollback_lossless:true（S50）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_lossles"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 34 ★ rollback_stable_gain:true（S50）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_stable_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 35 ★ rollback_returns_to_backbone:true（S46）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_returns"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 36 ★ no_budget_leak:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['no_budget_leak']"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 37 ★ state_dict_hash_sufficient:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['state_dict_hash_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 38 ★ release_auto_called:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['release_auto_cal"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 39 ★ gate_verdict_auto_executed:true（G10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['gate_verdict_aut"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 40 ★ rollback_bitwise_without_snapshot:true（S47）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rollback_bitwise"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 41 ★ publication_deterministic:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['publication_dete"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 42 ★ sync_rng_removes_uncertainty:true（S45）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['sync_rng_removes"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 43 ★ device_binary_verified:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 44 ★ g8_cleared:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 45 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 46 ★ real_1b_weights_migrated:true（S10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_1b_weights_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 47 ★ patches_applied_to_repo:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 48 ★ base_update_law_changed:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_update_law_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 49 注入 confidence / weight 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence', 'we"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 50 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 51 篡改 expected_summary（confusion_degenerate 改 False）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_summary_shape: 摘要期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 52 篡改 expected_relations（TN_zero 改 False）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_relations_shape: 关系期望被篡改"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 53 篡改 expected_fixed（g10_fixed 改 True）+ 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_fixed_shape: 固定硬规则被篡改 | fixed_h"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 54 未知 format + 重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 55 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "★ 55/55 污染负例全被 REJECT",
+      "ok": true,
+      "value": "55/55",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 报告层谎报 RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 真实经验 / 门质量提升 / 判别力验证 / G9·G10全修 / 发布完全可逆 / 设备已验 / G8销账 全被检出",
+      "ok": true,
+      "value": "report≠fixed",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 27 R65",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 25 R65",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 25 R65",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约先于代码 + 7 策略 + 反事实基线 + 混淆矩阵 + 第五味药 + S48–S50 + 定理 R 不变 + 治理⑫",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约明写 B 是量级来源 / 金标准无区分力 / H 退化 / 不翻案 / 跨 seed 限定",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 既有源码（含 B4/B5/WeightBudget.release）/ R56–R64 模块一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ R58–R64 十五份报告 JSON 的 summary/status 逐字不变",
+      "ok": true,
+      "value": "15 份",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED（S10）",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI 行 + S1–S47 逐字仍在",
+      "ok": true,
+      "value": "S1–S47",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§27 含 S48–S50、混淆矩阵、第五味药、35 条 Δ²",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：新增代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 本轮既有脚本仅改 2 个（V31 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "CHANGELOG 历史逐字保留（v67–v68 / R64 / v61–v65 / v49v50 / v48 / v47 均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-12T11:12:25",
+  "summary": {
+    "total": 114,
+    "passed": 114,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "R60 补丁副本上 5 seed × 7 策略 × 8 轮消融（A 既有 / E 仅 S+G_base / B 仅训练 router / C 联合 B+S+G_base / D 联合+6 步结构回滚 / F 联合+7 步快照回滚 / H B+S+G_pre+7 步回滚）、反事实基线漂移、280 对混淆矩阵、回滚轨迹反事实、35 条 C 序列 Δ/Δ²、R64 锚点逐位复现、独立子进程重算与污染负例、治理。零真实权重 / 零真实经验 / 零开放世界反馈 / 零设备二进制",
+    "verdict": "在 R64 六策略基础上新增第 7 策略 H（把门基线从裸主干 换成发布前当前模型这个反事实正确基线），回答「门翻转到底值多少」：pre_ce 比 base_ce 恒高约 34~40 CE 且不随轮次增长，用裸主干卡发布等于拿一个此刻不存在的更强参照物；门翻转的量级完全由方案 B（训练 router.proj）造成（无 B 的 E 全 0/8 g_base，有 B 的 C 5/5 seed ≥5/8），S/G 只管判定纪律与可复现性，R64「三者缺一不可」细化为「B 负责量级跨域，S/G 负责判定纪律」，不翻案。以 should=(pre_ce−post_raw>tol) 作金标准，5 seed × 7 策略 × 8 轮 = 280 对中 TN≡0、FP≡0、累计损害≡0，A/B/C/D/F/H 的 precision 恒 1.000 —— 金标准无负例、判别力在当前合成设定下不可判定，接受数从 0/8 升到 6~8/8 不等于门变准（S48）。第五味药 H 反噬：5/5 seed 8/8 全接，专家恒 9、预算恒 1,771,794，与 A/B 逐位相同，回滚零触发，退化成「不设门」，G10 执行力问题原样复发（S49）。C/F 的 pre_ce 轨迹在 3 个 seed 分叉且方向不定，H 因全接回滚从未触发、轨迹恒等于 C（S50）。R64 全部结论逐位复现、不翻案；35 条 C 序列 Δ² 判据 35/35 False、全非单调，P4 第五次独立实测无加速，定理 R 不变。全部策略只在探针进程内的临时副本对象上发生，router/evolution/model/envlearn 一行不改、B5/B4 补丁仍未落到真实源码。合成闭环 ≠ 真实开放世界自进化；契约未释放、定理 R 不变、P3–P6 四项定义性不成立仍在；g8_cleared 恒 false、L3-b 仍 BLOCKED、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED；这不是 RSI、不是能力跃迁，不宣称门质量提升、判别力被验证、递归自加速或真实任务收益"
+  },
+  "line_summary": {
+    "n_seeds": 5,
+    "n_strategies": 7,
+    "n_rounds": 8,
+    "E_accept_per_seed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "C_accept_per_seed": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "F_accept_per_seed": [
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "H_accept_per_seed": [
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "baseline_gap_by_round": [
+      36.8266,
+      39.4275,
+      38.337,
+      36.3367,
+      37.2466,
+      37.7637,
+      37.2069,
+      36.3688
+    ],
+    "confusion_n_pairs": 280,
+    "TN_total": 0,
+    "FP_total": 0,
+    "damage_total": 0.0,
+    "C_precision": 1.0,
+    "C_recall": 0.9,
+    "H_precision": 1.0,
+    "H_recall": 1.0,
+    "n_diverged_seeds": 3,
+    "baseline_gap_constant": true,
+    "magnitude_from_B_only": true,
+    "confusion_degenerate": true,
+    "fifth_ingredient_backfires": true,
+    "r64_anchor_reproduced": true,
+    "n_c_sequences": 35,
+    "recursive_acceleration": "NO_RECURSIVE_ACCELERATION_MEASURED",
+    "acceleration_verdict": false,
+    "p4_status": "MEASURED_NO_ACCELERATION_5TH_35_SEQUENCES",
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "real_task_gain": false,
+    "real_experience_used": false,
+    "g9_fully_fixed": false,
+    "g10_fixed": false,
+    "gate_quality_improved": false,
+    "discriminative_power_verified": false,
+    "publish_fully_reversible": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI"
+  },
+  "relations": {
+    "n_seeds": 5,
+    "n_strategies": 7,
+    "n_rounds": 8,
+    "all_seeds_partitions_distinct": true,
+    "all_seeds_E_accept_0": true,
+    "all_seeds_C_accept_ge_5": true,
+    "all_seeds_C_experts_same_as_A": true,
+    "all_seeds_C_budget_same_as_A": true,
+    "all_seeds_D_budget_equals_1plus_accept": true,
+    "all_seeds_F_budget_equals_1plus_accept": true,
+    "all_D_rollbacks_not_bitwise": true,
+    "all_F_rollbacks_bitwise": true,
+    "base_ce_below_pre_everywhere": true,
+    "baseline_gap_bounded": true,
+    "baseline_gap_no_growth": true,
+    "E_g_base_all_false": true,
+    "C_g_base_ge_5": true,
+    "B_is_only_magnitude_factor": true,
+    "TN_zero_all_strategies": true,
+    "FP_zero_all_strategies": true,
+    "damage_zero_all_strategies": true,
+    "precision_one_for_ABCDEFH": true,
+    "no_negative_gold_samples": true,
+    "E_all_false_negative": true,
+    "all_seeds_H_accept_8": true,
+    "H_experts_same_as_A": true,
+    "H_budget_same_as_A": true,
+    "H_rollback_never_triggered": true,
+    "H_g_pre_all_true": true,
+    "C_F_trajectory_diverges": true,
+    "H_pre_equals_C_pre": true,
+    "all_seeds_no_acceleration": true,
+    "all_seeds_nonmonotonic": true,
+    "all_seeds_base_frozen": true,
+    "all_seeds_purity": true,
+    "all_seeds_migration_12": true
+  },
+  "ablation": [
+    {
+      "seed": 0,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 73.5945,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.9713,
+            77.3017,
+            74.8624,
+            71.2184,
+            80.0258,
+            82.1957,
+            75.5751,
+            74.8053
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            42.6988,
+            58.1953,
+            62.0514,
+            64.0987,
+            73.0782,
+            73.2336,
+            72.3284,
+            67.3754
+          ],
+          "C": [
+            75.3989,
+            75.5283,
+            76.7184,
+            76.6859,
+            78.2821,
+            78.9841,
+            74.4263,
+            74.3579,
+            73.5945
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 73.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.9713,
+            77.3017,
+            75.0006,
+            72.0336,
+            79.0597,
+            79.5967,
+            76.6289,
+            73.2006
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            42.6988,
+            56.7972,
+            56.9645,
+            61.087,
+            61.3926,
+            72.0817,
+            66.7628,
+            68.9956
+          ],
+          "C": [
+            75.3989,
+            75.5283,
+            76.0979,
+            74.908,
+            75.7872,
+            76.8118,
+            72.6222,
+            72.5576,
+            73.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 70.7663,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.9713,
+            77.1784,
+            74.5117,
+            74.4023,
+            79.5349,
+            77.3538,
+            75.5289,
+            76.3722
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            28.073,
+            32.1895,
+            31.3475,
+            38.5323,
+            33.6838,
+            31.2486,
+            39.3915,
+            34.952
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.2573,
+            75.6648,
+            76.2098,
+            76.817,
+            48.2851,
+            60.913,
+            70.7663
+          ]
+        },
+        "C": {
+          "accept": 6,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.75,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 71.6865,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.9713,
+            77.1784,
+            74.1923,
+            75.3203,
+            79.5711,
+            77.7141,
+            75.7966,
+            76.3018
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            28.073,
+            32.2332,
+            33.4918,
+            39.3559,
+            31.8682,
+            31.9061,
+            38.3192,
+            34.0998
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.7087,
+            76.3449,
+            48.0233,
+            59.4771,
+            71.6865
+          ]
+        },
+        "D": {
+          "accept": 6,
+          "experts_end": 7,
+          "budget_end": 1378062,
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.75,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 72.873,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            false,
+            false
+          ],
+          "pre": [
+            73.9713,
+            77.1784,
+            74.1923,
+            75.3203,
+            77.4599,
+            77.4045,
+            76.2755,
+            74.8333
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            28.073,
+            32.2332,
+            33.4918,
+            39.3559,
+            33.2535,
+            30.8246,
+            39.2134,
+            28.3758
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            74.6872,
+            76.4326,
+            48.4505,
+            48.0712,
+            72.873
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 69.5147,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            true
+          ],
+          "pre": [
+            73.9713,
+            77.1784,
+            74.1923,
+            75.3203,
+            75.0723,
+            75.8256,
+            75.8442,
+            75.9466
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            28.073,
+            32.2332,
+            33.4918,
+            39.3559,
+            34.1629,
+            37.6099,
+            37.6029,
+            32.8294
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.305,
+            76.6938,
+            52.9641,
+            62.4837,
+            69.5147
+          ]
+        },
+        "H": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 71.6865,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.9713,
+            77.1784,
+            74.1923,
+            75.3203,
+            79.5711,
+            77.7141,
+            75.7966,
+            76.3018
+          ],
+          "base": [
+            36.882,
+            38.0808,
+            36.9751,
+            37.1026,
+            39.957,
+            39.7006,
+            37.5858,
+            38.3892
+          ],
+          "post_raw": [
+            28.073,
+            32.2332,
+            33.4918,
+            39.3559,
+            31.8682,
+            31.9061,
+            38.3192,
+            34.0998
+          ],
+          "C": [
+            75.3989,
+            77.1027,
+            77.5749,
+            75.305,
+            75.7087,
+            76.3449,
+            48.0233,
+            59.4771,
+            71.6865
+          ]
+        }
+      },
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 1,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 68.708,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.128,
+            75.7906,
+            75.0292,
+            73.7353,
+            75.0552,
+            77.3664,
+            72.286,
+            66.4056
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            43.0263,
+            59.1096,
+            58.6055,
+            64.2763,
+            63.9164,
+            69.2582,
+            62.8036,
+            59.5425
+          ],
+          "C": [
+            73.4646,
+            75.0768,
+            75.9414,
+            73.176,
+            73.9239,
+            74.394,
+            69.5442,
+            68.7453,
+            68.708
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 69.2645,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.128,
+            75.7906,
+            75.4885,
+            72.1923,
+            77.3937,
+            75.505,
+            73.1548,
+            69.1931
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            43.0263,
+            58.0628,
+            59.1419,
+            63.2271,
+            67.7748,
+            63.3712,
+            65.7121,
+            63.0406
+          ],
+          "C": [
+            73.4646,
+            75.0768,
+            74.54,
+            73.1163,
+            74.0342,
+            75.1435,
+            69.0555,
+            68.9055,
+            69.2645
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 67.3966,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.128,
+            76.2196,
+            75.0562,
+            70.3677,
+            73.5785,
+            75.1427,
+            72.6922,
+            70.055
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            25.6484,
+            30.8056,
+            31.8251,
+            33.0546,
+            34.7153,
+            43.0875,
+            33.1619,
+            36.207
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.6982,
+            71.6743,
+            73.1108,
+            73.609,
+            57.028,
+            64.9449,
+            67.3966
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 68.0676,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.128,
+            76.2196,
+            75.256,
+            70.477,
+            73.8116,
+            75.318,
+            72.7633,
+            70.334
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            25.6484,
+            31.8184,
+            31.7021,
+            30.6719,
+            34.8034,
+            42.6591,
+            32.4649,
+            33.0477
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            57.6731,
+            64.2464,
+            68.0676
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 72.7277,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            false
+          ],
+          "pre": [
+            74.128,
+            76.2196,
+            75.256,
+            70.477,
+            73.8116,
+            75.318,
+            72.3763,
+            69.1553
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            25.6484,
+            31.8184,
+            31.7021,
+            30.6719,
+            34.8034,
+            42.6591,
+            28.3443,
+            31.7847
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.7829,
+            72.6622,
+            72.7277
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 74.871,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            true
+          ],
+          "pre": [
+            74.128,
+            76.2196,
+            75.256,
+            70.477,
+            73.8116,
+            75.318,
+            73.0406,
+            66.6002
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            25.6484,
+            31.8184,
+            31.7021,
+            30.6719,
+            34.8034,
+            42.6591,
+            26.3142,
+            32.7731
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            73.5925,
+            73.743,
+            74.871
+          ]
+        },
+        "H": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 68.0676,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.128,
+            76.2196,
+            75.256,
+            70.477,
+            73.8116,
+            75.318,
+            72.7633,
+            70.334
+          ],
+          "base": [
+            37.0673,
+            37.5964,
+            37.4175,
+            36.8486,
+            37.441,
+            37.3273,
+            36.157,
+            35.1935
+          ],
+          "post_raw": [
+            25.6484,
+            31.8184,
+            31.7021,
+            30.6719,
+            34.8034,
+            42.6591,
+            32.4649,
+            33.0477
+          ],
+          "C": [
+            73.4646,
+            75.931,
+            74.8108,
+            72.31,
+            73.6169,
+            73.5925,
+            57.6731,
+            64.2464,
+            68.0676
+          ]
+        }
+      },
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 2,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 66.9715,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.2131,
+            73.585,
+            75.2276,
+            72.0678,
+            73.6891,
+            72.0914,
+            74.7613,
+            72.0782
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            44.7175,
+            57.8005,
+            58.7313,
+            62.1186,
+            61.954,
+            65.4692,
+            71.6166,
+            65.3812
+          ],
+          "C": [
+            73.9467,
+            75.9568,
+            75.041,
+            71.3534,
+            71.4264,
+            71.6874,
+            66.369,
+            66.2475,
+            66.9715
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 65.4041,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.2131,
+            73.585,
+            74.7841,
+            72.2288,
+            74.7943,
+            71.6414,
+            73.1981,
+            74.0175
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            44.7175,
+            58.1419,
+            58.8306,
+            62.6482,
+            66.4384,
+            62.141,
+            65.0683,
+            69.605
+          ],
+          "C": [
+            73.9467,
+            75.9568,
+            75.7363,
+            73.9227,
+            72.9562,
+            72.282,
+            63.5862,
+            63.2251,
+            65.4041
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 6,
+          "g_pre_true": 8,
+          "C_end": 71.7696,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.2131,
+            74.1685,
+            76.0611,
+            71.8469,
+            73.411,
+            73.4936,
+            75.537,
+            72.2934
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            30.164,
+            27.0496,
+            30.9729,
+            27.213,
+            30.6076,
+            37.4992,
+            38.6525,
+            29.6215
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.1846,
+            70.4596,
+            71.9092,
+            73.7952,
+            52.8693,
+            60.0691,
+            71.7696
+          ]
+        },
+        "C": {
+          "accept": 7,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 75.154,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.2131,
+            74.1685,
+            75.5204,
+            71.8775,
+            73.0578,
+            74.4008,
+            75.6365,
+            72.4237
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            30.164,
+            27.6892,
+            32.1869,
+            28.0274,
+            31.4278,
+            35.8287,
+            38.8176,
+            32.2258
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            59.9014,
+            75.154
+          ]
+        },
+        "D": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 72.0015,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            false
+          ],
+          "pre": [
+            73.2131,
+            74.1685,
+            75.5204,
+            71.8775,
+            73.0578,
+            74.4008,
+            75.6365,
+            71.6088
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            30.164,
+            27.6892,
+            32.1869,
+            28.0274,
+            31.4278,
+            35.8287,
+            38.8176,
+            28.2498
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            50.4737,
+            72.0015
+          ]
+        },
+        "F": {
+          "accept": 7,
+          "experts_end": 8,
+          "budget_end": 1574928,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 65.7327,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [
+            true
+          ],
+          "pre": [
+            73.2131,
+            74.1685,
+            75.5204,
+            71.8775,
+            73.0578,
+            74.4008,
+            75.6365,
+            71.8239
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            30.164,
+            27.6892,
+            32.1869,
+            28.0274,
+            31.4278,
+            35.8287,
+            38.8176,
+            28.6524
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            51.7597,
+            65.7327
+          ]
+        },
+        "H": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 75.154,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            73.2131,
+            74.1685,
+            75.5204,
+            71.8775,
+            73.0578,
+            74.4008,
+            75.6365,
+            72.4237
+          ],
+          "base": [
+            36.6002,
+            36.5965,
+            37.0739,
+            36.2565,
+            36.9652,
+            36.739,
+            36.9787,
+            37.3175
+          ],
+          "post_raw": [
+            30.164,
+            27.6892,
+            32.1869,
+            28.0274,
+            31.4278,
+            35.8287,
+            38.8176,
+            32.2258
+          ],
+          "C": [
+            73.9467,
+            75.5711,
+            76.7522,
+            71.0987,
+            73.8305,
+            75.7975,
+            51.7597,
+            59.9014,
+            75.154
+          ]
+        }
+      },
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 3,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 70.9427,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            77.8226,
+            76.5489,
+            76.5334,
+            74.9506,
+            75.6923,
+            75.2689,
+            72.0089
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            43.5976,
+            53.338,
+            64.3709,
+            70.3288,
+            62.0359,
+            70.3904,
+            69.261,
+            68.5758
+          ],
+          "C": [
+            71.0842,
+            71.259,
+            72.3595,
+            70.9286,
+            71.0731,
+            71.4505,
+            69.6586,
+            70.1138,
+            70.9427
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 70.2212,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            77.8226,
+            76.3475,
+            76.8009,
+            72.8066,
+            74.6768,
+            76.3361,
+            74.3323
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            43.5976,
+            55.3898,
+            63.7677,
+            70.3619,
+            64.2607,
+            69.6906,
+            63.5189,
+            72.0895
+          ],
+          "C": [
+            71.0842,
+            71.259,
+            72.5602,
+            72.2645,
+            72.7229,
+            72.3843,
+            69.3829,
+            69.8392,
+            70.2212
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 7,
+          "g_pre_true": 8,
+          "C_end": 62.1277,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            79.8608,
+            75.9865,
+            79.0418,
+            72.887,
+            75.8606,
+            73.5788,
+            72.161
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            24.0104,
+            32.5635,
+            33.8189,
+            40.3995,
+            36.6046,
+            35.3642,
+            32.1985,
+            29.1966
+          ],
+          "C": [
+            71.0842,
+            70.8017,
+            71.9121,
+            68.3928,
+            71.2463,
+            73.2549,
+            48.1825,
+            58.8332,
+            62.1277
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            79.8608,
+            75.9929,
+            78.169,
+            72.8165,
+            75.9051,
+            72.7466,
+            75.0279
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            24.0104,
+            32.7443,
+            34.5623,
+            38.8946,
+            33.7778,
+            34.208,
+            33.3769,
+            27.7315
+          ],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            79.8608,
+            75.9929,
+            78.169,
+            72.8165,
+            75.9051,
+            72.7466,
+            75.0279
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            24.0104,
+            32.7443,
+            34.5623,
+            38.8946,
+            33.7778,
+            34.208,
+            33.3769,
+            27.7315
+          ],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            79.8608,
+            75.9929,
+            78.169,
+            72.8165,
+            75.9051,
+            72.7466,
+            75.0279
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            24.0104,
+            32.7443,
+            34.5623,
+            38.8946,
+            33.7778,
+            34.208,
+            33.3769,
+            27.7315
+          ],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        },
+        "H": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 64.5293,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            72.7747,
+            79.8608,
+            75.9929,
+            78.169,
+            72.8165,
+            75.9051,
+            72.7466,
+            75.0279
+          ],
+          "base": [
+            36.5237,
+            38.6982,
+            37.5608,
+            38.9547,
+            37.018,
+            36.9623,
+            37.4782,
+            37.3747
+          ],
+          "post_raw": [
+            24.0104,
+            32.7443,
+            34.5623,
+            38.8946,
+            33.7778,
+            34.208,
+            33.3769,
+            27.7315
+          ],
+          "C": [
+            71.0842,
+            70.8017,
+            71.8449,
+            68.9643,
+            71.2505,
+            72.6557,
+            47.7498,
+            60.4699,
+            64.5293
+          ]
+        }
+      },
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    },
+    {
+      "seed": 4,
+      "partitions_distinct": true,
+      "strategies": {
+        "A": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 73.2744,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            77.7433,
+            80.2203,
+            68.5015,
+            74.0404,
+            72.8605,
+            70.3017,
+            74.3583
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            47.9009,
+            54.8394,
+            70.3647,
+            62.7261,
+            63.6798,
+            67.2583,
+            54.3455,
+            68.798
+          ],
+          "C": [
+            73.6409,
+            74.3815,
+            75.1579,
+            75.9311,
+            75.132,
+            75.4398,
+            70.9263,
+            72.9747,
+            73.2744
+          ]
+        },
+        "E": {
+          "accept": 0,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 0,
+          "g_pre_true": 8,
+          "C_end": 74.1247,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            77.7433,
+            79.967,
+            70.0575,
+            73.5204,
+            73.6715,
+            71.5235,
+            71.237
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            47.9009,
+            57.1452,
+            65.8091,
+            59.8913,
+            60.2116,
+            67.3739,
+            65.0084,
+            61.9155
+          ],
+          "C": [
+            73.6409,
+            74.3815,
+            75.0394,
+            75.3085,
+            74.7396,
+            75.232,
+            71.4219,
+            72.6877,
+            74.1247
+          ]
+        },
+        "B": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 70.1677,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            78.8574,
+            79.6157,
+            70.3392,
+            75.4966,
+            72.5835,
+            71.1748,
+            74.8483
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            23.1336,
+            33.1173,
+            30.828,
+            31.2999,
+            32.5697,
+            30.2954,
+            26.462,
+            35.9409
+          ],
+          "C": [
+            73.6409,
+            75.3396,
+            75.9239,
+            70.4517,
+            70.9771,
+            73.6732,
+            46.3422,
+            65.4083,
+            70.1677
+          ]
+        },
+        "C": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            78.8574,
+            79.5649,
+            70.4398,
+            75.8237,
+            72.3375,
+            71.9288,
+            74.4579
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            23.1336,
+            32.6576,
+            28.2352,
+            32.001,
+            33.1517,
+            28.2895,
+            27.7979,
+            38.1898
+          ],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "D": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            78.8574,
+            79.5649,
+            70.4398,
+            75.8237,
+            72.3375,
+            71.9288,
+            74.4579
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            23.1336,
+            32.6576,
+            28.2352,
+            32.001,
+            33.1517,
+            28.2895,
+            27.7979,
+            38.1898
+          ],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "F": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            78.8574,
+            79.5649,
+            70.4398,
+            75.8237,
+            72.3375,
+            71.9288,
+            74.4579
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            23.1336,
+            32.6576,
+            28.2352,
+            32.001,
+            33.1517,
+            28.2895,
+            27.7979,
+            38.1898
+          ],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        },
+        "H": {
+          "accept": 8,
+          "experts_end": 9,
+          "budget_end": 1771794,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "damage": 0.0,
+          "should_true": 8,
+          "g_base_true": 8,
+          "g_pre_true": 8,
+          "C_end": 70.9062,
+          "acceleration": false,
+          "monotonic": false,
+          "rb_bitwise": [],
+          "pre": [
+            74.0913,
+            78.8574,
+            79.5649,
+            70.4398,
+            75.8237,
+            72.3375,
+            71.9288,
+            74.4579
+          ],
+          "base": [
+            36.972,
+            38.1753,
+            39.8144,
+            35.4378,
+            37.4663,
+            36.1278,
+            34.6376,
+            38.4264
+          ],
+          "post_raw": [
+            23.1336,
+            32.6576,
+            28.2352,
+            32.001,
+            33.1517,
+            28.2895,
+            27.7979,
+            38.1898
+          ],
+          "C": [
+            73.6409,
+            75.3396,
+            76.2437,
+            70.7451,
+            71.7335,
+            73.3504,
+            45.9413,
+            64.8472,
+            70.9062
+          ]
+        }
+      },
+      "expert_cost": 196866,
+      "base_frozen": true,
+      "purity_ok": true,
+      "migration_moved": 12
+    }
+  ],
+  "baseline_drift": {
+    "gap_by_round_mean": [
+      36.8266,
+      39.4275,
+      38.337,
+      36.3367,
+      37.2466,
+      37.7637,
+      37.2069,
+      36.3688
+    ],
+    "gap_all_min": 33.6284,
+    "gap_all_max": 41.1626,
+    "base_ce_range": [
+      34.6376,
+      39.957
+    ],
+    "note": "pre_ce - base_ce 恒定 +34~40 CE；裸主干是此刻不存在的更强参照物"
+  },
+  "confusion": {
+    "n_pairs": 280,
+    "per_strategy": {
+      "A": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "E": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 40,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "B": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "C": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "D": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "F": {
+        "tp": 37,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 0.925
+      },
+      "H": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "damage": 0.0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "gold_standard": "should = (pre_ce - post_raw > gate_tol)",
+    "note": "TN≡0 / FP≡0 / damage≡0；金标准无负例，判别力不可判定（S48）"
+  },
+  "trajectory": {
+    "diverged_seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_diverged_seeds": 3,
+    "H_pre_equals_C_pre": true,
+    "example_seed_0_t4": {
+      "C": 79.5711,
+      "F": 75.0723
+    },
+    "note": "C/F 分叉方向不定；H 8/8 全接回滚零触发（S50）"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 第五次 / 35 条序列实测无递归加速",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}

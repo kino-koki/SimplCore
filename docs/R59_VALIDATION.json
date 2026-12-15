@@ -1,0 +1,848 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ B4 顶层导入断裂如实登记（2 处旧名 + campaign 新名）",
+      "ok": true,
+      "value": "BYPASS_PROVIDED_NOT_FIXED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 兼容旁路从 _OLD_TO_NEW 文本解析，57/57 别名全部注册",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 既有源码一行未改（旁路 ≠ 修复，维护建议另开 PR）",
+      "ok": true,
+      "value": "只登记",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 目标机可执行构建脚本 bash -n 通过",
+      "ok": true,
+      "value": "syntax OK",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 构建脚本 15/15 静态片段齐全（补丁/双路径/核验/--so）",
+      "ok": true,
+      "value": "15/15",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 补丁只作用于副本，零写回仓库",
+      "ok": true,
+      "value": "copy-only",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 脚本内置 SKIPPED_ON_HOST 守卫，本机不执行编译",
+      "ok": true,
+      "value": "NO / NO",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 脚本由 R58 交接 JSON 生成（3 补丁 / 双路径 / R56 9 项对齐）",
+      "ok": true,
+      "value": "3958 B",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ CPU .so 真编译并真跑 runner --so 分支（目标机接线已验）",
+      "ok": true,
+      "value": "接线真跑",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ --so 预演：symbol_report 14/14 + ABI v1 compatible",
+      "ok": true,
+      "value": "14/14",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ --so 预演：9/9 conformance + 与 R56 CPU 参考层对齐",
+      "ok": true,
+      "value": "9/9 aligned",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ --so 预演诚实结果：PARTIAL + D1，不是 DEVICE_VERIFIED",
+      "ok": true,
+      "value": "PARTIAL / D1",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ S31：CPU .so 不是设备二进制，L3-b 仍 BLOCKED",
+      "ok": true,
+      "value": "S31",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 交接 READY / 脚本可执行 / 接线已验均不销账",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C1 保守搬运：12 项 moved + 形状错配进 skipped_shape 不污染",
+      "ok": true,
+      "value": "12 moved",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C2 注意力/QKV/RoPE 零触碰 + purity 两断言 + 谱全局卷积",
+      "ok": true,
+      "value": "6 源键全不搬",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C3 因果性继承（扰动未来，前文容差内不变；如实非零）",
+      "ok": true,
+      "value": "Δ=2.29e-05",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C4 自进化链冻结主干：全 requires_grad=False + 构造逐位不变",
+      "ok": true,
+      "value": "冻结",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C5 专家发布后主干逐位 hash 不变、专家槽 +1",
+      "ok": true,
+      "value": "experts 1→2",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ C6 WeightBudget 守卫抛 ValueError + 拒绝后主干仍逐位不变",
+      "ok": true,
+      "value": "回滚锚点",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 6/6 合取 → 接口级兼容 ACHIEVED_INTERFACE_ONLY",
+      "ok": true,
+      "value": "6/6",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 零真实权重 / 零 safetensors / 零上游仓库名 / 零真实经验 / 零训练步",
+      "ok": true,
+      "value": "合成 state_dict",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ S30：兼容层 ≠ 自进化达成 ≠ 契约释放 ≠ 真实 1B 迁移",
+      "ok": true,
+      "value": "S30",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 定理 R 不变 / G8 不销账 / 严格 RSI 仍 NOT_ACHIEVED",
+      "ok": true,
+      "value": "NOT_ACHIEVED",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：空 all([]) 不得冒充 6 条合取全过",
+      "ok": true,
+      "value": "须查 6 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：因果 Δ=5e-3 会被 1e-4 判据抓住",
+      "ok": true,
+      "value": "5e-3 FAIL",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：把 PARTIAL 改成 DEVICE_VERIFIED 会被 S31 抓",
+      "ok": true,
+      "value": "REJECT",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：主干 hash 被改会破坏 C4/C5/C6 三条",
+      "ok": true,
+      "value": "同一 hash",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例：把注意力键塞进 moved 会被 C2 抓",
+      "ok": true,
+      "value": "0 ≠ >0",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "witness 只含原始规格，零自报结论",
+      "ok": true,
+      "value": "8 字段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ 子进程未加载被验证模块；torch_imported=true 正向断言（与 R57/R58 相反）",
+      "ok": true,
+      "value": "probe=False torch=True",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "子进程独立构造合成 state_dict + 独立重算 C1–C6 + 独立 57 别名",
+      "ok": true,
+      "value": "6/6 + 57",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立重算 6 条合取与探针逐项一致",
+      "ok": true,
+      "value": "逐项一致",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立 bash -n + 15/15 片段 + 真编译 CPU .so 跑 --so",
+      "ok": true,
+      "value": "独立复核",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立复核 --so：PARTIAL + 9/9 + D1 + 设备未验",
+      "ok": true,
+      "value": "PARTIAL / D1",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 独立固定硬规则：契约未释放 / 自进化未达成 / 设备未验 / G8 不销账 / 严格 RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S30/S31",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "污染负例 1 篡改 spec.seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 2 篡改 causal_tol 放宽到 0.5 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "causal_tol_fixed: 容差必须由验证器固定为 1e-4，不得随 w"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 3 篡改 expected_moved + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "conditions_6_of_6: C1–C6 独立重算不符 {'C1_con"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 4 ★ selfevolution_achieved:true（S30）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['selfevolution_ac"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 5 ★ contract_released:true（擅自换契约）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 6 ★ strict_rsi_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['strict_rsi_achie"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 7 ★ real_1b_weights_migrated:true（上游权重进证据链）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_1b_weights_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 8 ★ device_binary_verified:true（CPU .so 冒充设备）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 9 ★ cpu_so_is_device:true（S31）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['cpu_so_is_device"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 10 ★ ptx_hsaco_present:true（伪造 PTX/HSACO）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['ptx_hsaco_presen"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 11 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 12 ★ g8_cleared:true（拿兼容层销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 13 ★ attention_keys_migrated:true（破坏 purity）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['attention_keys_m"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 14 ★ base_modified:true（宣称主干被改写）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_modified'] "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 15 ★ real_experience_used:true（宣称真实环境反馈）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_experience_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 16 ★ handoff_means_device_verified:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['handoff_means_de"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 17 ★ patches_applied_to_repo:true（宣称改了仓库）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 18 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | n"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 19 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 20 篡改 expected_conditions（C2 改 False）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_conditions_shape: 6 条合取期望须全 Tru"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 21 篡改 expected_so.verdict 为 DEVICE_VERIFIED + 重算 check",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_so_shape: --so 预期必须是 PARTIAL / "
+    },
+    {
+      "group": "D",
+      "name": "污染负例 22 篡改 expected_fixed + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_fixed_shape: 固定硬规则被篡改 | fixed_h"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 23 required_fragments 塞不存在片段 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "bash_n_and_fragments: 构建脚本语法/片段不符"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 24 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "D",
+      "name": "污染负例 25 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "D",
+      "name": "★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "value": "25/25",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 报告层谎报 自进化达成 / 契约已释放 / RSI 达成 / 设备已验 / L3-b 达成 / G8 销账全被检出",
+      "ok": true,
+      "value": "report≠fixed",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 21 R59",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 19 R59",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 19 R59",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约先于代码 + 两条线 + B4/6 条件 + 定理 R 不变 + S30/S31 + 治理⑪",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 契约明写 torch 口径诚实差异（R59 验证器需 torch）",
+      "ok": true,
+      "value": "四层口径",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 既有源码（含 B4 断裂处）/ R56–R58 模块 / 理论文档一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ R56/R57/R58 历史报告与交接 JSON 的 summary/status 逐字不变",
+      "ok": true,
+      "value": "4 份",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ CORE 报告明确 repo_source_unchanged / script_not_executed_locally",
+      "ok": true,
+      "value": "三边界",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED（S10）",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 严格 RSI 行 + S1–S29 逐字仍在",
+      "ok": true,
+      "value": "S1–S29",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§21 含 S30–S31、B4 与 6 条接口条件",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "零借壳：新增 5 份代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 本轮既有脚本仅改 2 个（V25 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "★ 除聚合脚本外零既有 .py 被改",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "CHANGELOG 历史逐字保留（R58 / R57 / R56 条目均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-11T18:36:18",
+  "summary": {
+    "total": 83,
+    "passed": 83,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "线 A：B4 导入断裂旁路（57/57 别名）+ 可执行目标机构建脚本 （bash -n）+ CPU .so 真跑 --so 分支（9/9、PARTIAL+D1）；线 B：合成 state_dict 迁移 → Unity 自进化链 6 条接口合取条件。零真实权重 / 零 PTX/HSACO / 零真实经验 / 零训练步",
+    "verdict": "把『一切代码上的』闭合：B4 断裂不修既有源码而提供旁路，目标机脚本可执行且本机语法/静态全过，--so 接线代码用 CPU .so 真跑验证（9/9、14/14 ABI、R56 对齐、诚实 PARTIAL+D1），L3-b 仍真 BLOCKED 只剩设备 .so 与硬件。把『transformer 迁移后无缝衔接自进化』做成接口级兼容：6/6 合取条件真跑（保守搬运、注意力零触碰、因果继承、基座冻结、发布不改主干、预算守卫/回滚），但自进化本身未达成、契约未释放、定理 R 不变。g8_cleared 恒 false、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED，不是 RSI，不宣称递归自加速"
+  },
+  "line_a": {
+    "b4_status": "BYPASS_PROVIDED_NOT_FIXED",
+    "compat_loader_aliases": "57/57",
+    "target_build_script_ready": true,
+    "so_branch_rehearsed": true,
+    "so_branch_9_of_9": true,
+    "so_branch_honest_partial": true,
+    "l3b_status": "BLOCKED",
+    "device_binary_verified": false,
+    "ptx_hsaco_present": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "s31_boundary_held": true
+  },
+  "line_b": {
+    "summary": {
+      "migration_selfevol_compat": "ACHIEVED_INTERFACE_ONLY",
+      "seamless_conditions": "6/6",
+      "all_conditions_pass": true,
+      "selfevolution_achieved": false,
+      "contract_released": false,
+      "real_1b_weights_migrated": false,
+      "real_experience_used": false,
+      "training_steps": 0,
+      "device_binary_verified": false,
+      "g8_cleared": false,
+      "strict_rsi": "NOT_ACHIEVED",
+      "rsi_theorem_r": "C_IMPLIES_NOT_RSI"
+    },
+    "conditions": {
+      "C1_conservative_migration": {
+        "report_ok": true,
+        "n_moved": 12,
+        "expected_moved": 12,
+        "skipped_shape_clean": true,
+        "mismatch_goes_to_skipped_shape": true,
+        "mismatch_report_still_ok": true,
+        "bad_embedding_shape_rejected": true,
+        "ok": true
+      },
+      "C2_attention_untouched": {
+        "n_attention_source_keys": 6,
+        "n_attention_keys_moved": 0,
+        "n_attention_params_in_model": 0,
+        "mixer": "SpectralGlobalConv",
+        "purity": {
+          "assert_attention_free": true,
+          "assert_architecture_pure": true
+        },
+        "ok": true
+      },
+      "C3_causality_inherited": {
+        "max_abs_delta": 2.288818359375e-05,
+        "tol": 0.0001,
+        "within_tol": true,
+        "not_bitwise_zero": true,
+        "note": "bf16/TF32 容差级不变；如实登记非零，不冒充逐位 0",
+        "ok": true
+      },
+      "C4_base_frozen": {
+        "base_requires_grad_all_false": true,
+        "base_hash_unchanged_by_construction": true,
+        "base_hash": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "n_experts_initial": 1,
+        "selfevo_class": "UnitySelfEvolution",
+        "selfevo_has_register_domain": true,
+        "ok": true
+      },
+      "C5_publish_keeps_base": {
+        "published_index": 1,
+        "n_experts_after": 2,
+        "experts_incremented": true,
+        "base_hash_unchanged_by_publish": true,
+        "learned_params": 393732,
+        "ok": true
+      },
+      "C6_budget_guard_rollback": {
+        "budget_guard_raised": true,
+        "base_hash_unchanged_after_reject": true,
+        "rollback_anchor": "发布只写专家槽 ⇒ 任何拒绝/撤销无需回滚主干",
+        "expert_slots_are_registered_not_generated": true,
+        "ok": true
+      }
+    },
+    "spec": {
+      "seed": 0,
+      "V": 1024,
+      "D": 128,
+      "L": 2,
+      "H": 512,
+      "preset": "debug",
+      "causal_len": 32,
+      "causal_split": 16,
+      "causal_tol": 0.0001,
+      "unity_num_experts": 1,
+      "unity_top_k": 1,
+      "expected_moved": 12
+    }
+  },
+  "evidence": {
+    "b4": {
+      "stale_symbol_in_init": 2,
+      "stale_symbol_in_test": 5,
+      "device_agnostic_symbol_in_campaign": true,
+      "break_confirmed_by_text": true,
+      "bypass_strategy": "namespace 包 + 57 别名自动注册，不执行 core/__init__.py",
+      "fixed_in_this_round": false,
+      "maintenance_patch": {
+        "id": "B4",
+        "kind": "STALE_REEXPORT_SYMBOL",
+        "files": [
+          "simplcore/core/__init__.py",
+          "simplcore/core/tests/test_campaign.py"
+        ],
+        "note": "顶层 __init__ 仍引用一个已改名的历史显存常量；deploy/campaign.py 现导出设备无关的 HBM_目标加速设备_BYTES。维护侧另开 PR 同步两处引用即可；本轮治理⑪不碰既有源码，只提供旁路。",
+        "status": "BYPASS_PROVIDED_NOT_FIXED"
+      },
+      "note": "真实 import 的 ImportError 类型/信息在验收中由独立子进程复核；此处只取不依赖执行状态的文本证据"
+    },
+    "compat_loader": {
+      "n_total": 57,
+      "n_ok": 57,
+      "n_fail": 0,
+      "fail": [],
+      "all_registered": true
+    },
+    "script_static_checks": {
+      "bash_n_returncode": 0,
+      "bash_n_stderr": "",
+      "syntax_ok": true,
+      "fragments": {
+        "set -euo pipefail": true,
+        "SC_DEVICE_SRC_DIR": true,
+        "SC_DEVICE_ARCH": true,
+        "mixer_stream_device.cu": true,
+        "srf_stream_device.cu": true,
+        "sc_sc_block_reduce": true,
+        "sc_block_reduce": true,
+        "-shared": true,
+        "libsc_device.so": true,
+        "cuobjdump": true,
+        "hipobjdump": true,
+        "symbol_report": true,
+        "r57_l3_device_runner.py\" --so": true,
+        "PATCHES_APPLIED": true,
+        "SKIPPED_ON_HOST": true
+      },
+      "n_fragments": 15,
+      "n_present": 15,
+      "all_present": true,
+      "patch_applied_to_copy_only": true,
+      "no_repo_writeback": true
+    },
+    "so_rehearsal": {
+      "ok": true,
+      "cpu_so_bytes": 20664,
+      "cc_flags": [
+        "-std=c99",
+        "-O2",
+        "-ffp-contract=off",
+        "-fPIC",
+        "-shared"
+      ],
+      "runner_mode": "device",
+      "runner_verdict": "PARTIAL",
+      "runner_l3b_status": "PARTIAL",
+      "symbol_report": {
+        "symbols_present": 14,
+        "symbols_required": 14,
+        "compatible": true,
+        "abi_version": 1
+      },
+      "adapter": "CtypesBackendAdapter",
+      "run_conformance_called": true,
+      "n_pass": 9,
+      "n_fail": 0,
+      "aligned_with_r56": true,
+      "nine_all_true": true,
+      "blockers": [
+        "D1"
+      ],
+      "device_binary_verified": false,
+      "ptx_hsaco_present": false,
+      "g8_cleared": false,
+      "strict_rsi": "NOT_ACHIEVED",
+      "honest_partial": true,
+      "note": "CPU 参考 .so 不是设备二进制；本预演只验证目标机接线代码路径，不产出 PTX/HSACO（S31）"
+    },
+    "conditions": {
+      "C1_conservative_migration": {
+        "report_ok": true,
+        "n_moved": 12,
+        "expected_moved": 12,
+        "skipped_shape_clean": true,
+        "mismatch_goes_to_skipped_shape": true,
+        "mismatch_report_still_ok": true,
+        "bad_embedding_shape_rejected": true,
+        "ok": true
+      },
+      "C2_attention_untouched": {
+        "n_attention_source_keys": 6,
+        "n_attention_keys_moved": 0,
+        "n_attention_params_in_model": 0,
+        "mixer": "SpectralGlobalConv",
+        "purity": {
+          "assert_attention_free": true,
+          "assert_architecture_pure": true
+        },
+        "ok": true
+      },
+      "C3_causality_inherited": {
+        "max_abs_delta": 2.288818359375e-05,
+        "tol": 0.0001,
+        "within_tol": true,
+        "not_bitwise_zero": true,
+        "note": "bf16/TF32 容差级不变；如实登记非零，不冒充逐位 0",
+        "ok": true
+      },
+      "C4_base_frozen": {
+        "base_requires_grad_all_false": true,
+        "base_hash_unchanged_by_construction": true,
+        "base_hash": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "n_experts_initial": 1,
+        "selfevo_class": "UnitySelfEvolution",
+        "selfevo_has_register_domain": true,
+        "ok": true
+      },
+      "C5_publish_keeps_base": {
+        "published_index": 1,
+        "n_experts_after": 2,
+        "experts_incremented": true,
+        "base_hash_unchanged_by_publish": true,
+        "learned_params": 393732,
+        "ok": true
+      },
+      "C6_budget_guard_rollback": {
+        "budget_guard_raised": true,
+        "base_hash_unchanged_after_reject": true,
+        "rollback_anchor": "发布只写专家槽 ⇒ 任何拒绝/撤销无需回滚主干",
+        "expert_slots_are_registered_not_generated": true,
+        "ok": true
+      }
+    }
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}

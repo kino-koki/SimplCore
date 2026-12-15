@@ -1,0 +1,140 @@
+{
+  "format": "simplcore.r59.code.completion",
+  "version": 1,
+  "timestamp": "2026-12-11T18:36:25",
+  "env": {
+    "nvcc": null,
+    "hipcc": null,
+    "cc": "/usr/bin/cc",
+    "gxx": "/usr/bin/g++"
+  },
+  "b4_import_break": {
+    "stale_symbol_in_init": 2,
+    "stale_symbol_in_test": 5,
+    "device_agnostic_symbol_in_campaign": true,
+    "break_confirmed_by_text": true,
+    "bypass_strategy": "namespace 包 + 57 别名自动注册，不执行 core/__init__.py",
+    "fixed_in_this_round": false,
+    "maintenance_patch": {
+      "id": "B4",
+      "kind": "STALE_REEXPORT_SYMBOL",
+      "files": [
+        "simplcore/core/__init__.py",
+        "simplcore/core/tests/test_campaign.py"
+      ],
+      "note": "顶层 __init__ 仍引用一个已改名的历史显存常量；deploy/campaign.py 现导出设备无关的 HBM_目标加速设备_BYTES。维护侧另开 PR 同步两处引用即可；本轮治理⑪不碰既有源码，只提供旁路。",
+      "status": "BYPASS_PROVIDED_NOT_FIXED"
+    },
+    "note": "真实 import 的 ImportError 类型/信息在验收中由独立子进程复核；此处只取不依赖执行状态的文本证据"
+  },
+  "compat_loader": {
+    "n_total": 57,
+    "n_ok": 57,
+    "n_fail": 0,
+    "fail": [],
+    "all_registered": true
+  },
+  "target_build_script": {
+    "path": "scripts/r59_target_build.sh",
+    "bytes": 3958,
+    "mode_from_handoff": "READY_FOR_TARGET_MACHINE",
+    "n_patches_in_handoff": 3,
+    "cuda_lines_in_handoff": 10,
+    "hip_lines_in_handoff": 13,
+    "r56_reference_n": 9,
+    "note": "脚本由 R58 交接事实生成；本机只做 bash -n 与静态断言，不执行 nvcc/hipcc（SKIPPED_ON_HOST 守卫在脚本内）"
+  },
+  "script_static_checks": {
+    "bash_n_returncode": 0,
+    "bash_n_stderr": "",
+    "syntax_ok": true,
+    "fragments": {
+      "set -euo pipefail": true,
+      "SC_DEVICE_SRC_DIR": true,
+      "SC_DEVICE_ARCH": true,
+      "mixer_stream_device.cu": true,
+      "srf_stream_device.cu": true,
+      "sc_sc_block_reduce": true,
+      "sc_block_reduce": true,
+      "-shared": true,
+      "libsc_device.so": true,
+      "cuobjdump": true,
+      "hipobjdump": true,
+      "symbol_report": true,
+      "r57_l3_device_runner.py\" --so": true,
+      "PATCHES_APPLIED": true,
+      "SKIPPED_ON_HOST": true
+    },
+    "n_fragments": 15,
+    "n_present": 15,
+    "all_present": true,
+    "patch_applied_to_copy_only": true,
+    "no_repo_writeback": true
+  },
+  "so_branch_cpu_rehearsal": {
+    "ok": true,
+    "cpu_so_bytes": 20664,
+    "cc_flags": [
+      "-std=c99",
+      "-O2",
+      "-ffp-contract=off",
+      "-fPIC",
+      "-shared"
+    ],
+    "runner_mode": "device",
+    "runner_verdict": "PARTIAL",
+    "runner_l3b_status": "PARTIAL",
+    "symbol_report": {
+      "symbols_present": 14,
+      "symbols_required": 14,
+      "compatible": true,
+      "abi_version": 1
+    },
+    "adapter": "CtypesBackendAdapter",
+    "run_conformance_called": true,
+    "n_pass": 9,
+    "n_fail": 0,
+    "aligned_with_r56": true,
+    "nine_items": {
+      "P0-backend-conformance": true,
+      "P0-stream-bitexact": true,
+      "P0-chunked-carry": true,
+      "P0-frozen-mask": true,
+      "P0-bf16-accum": true,
+      "P0-shard-2way": true,
+      "P0-no-attention": true,
+      "C-stream-serialize": true,
+      "C-rollback": true
+    },
+    "nine_all_true": true,
+    "blockers": [
+      "D1"
+    ],
+    "device_binary_verified": false,
+    "ptx_hsaco_present": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "honest_partial": true,
+    "note": "CPU 参考 .so 不是设备二进制；本预演只验证目标机接线代码路径，不产出 PTX/HSACO（S31）"
+  },
+  "summary": {
+    "b4_status": "BYPASS_PROVIDED_NOT_FIXED",
+    "compat_loader_aliases": "57/57",
+    "target_build_script_ready": true,
+    "so_branch_rehearsed": true,
+    "so_branch_9_of_9": true,
+    "so_branch_honest_partial": true,
+    "l3b_status": "BLOCKED",
+    "device_binary_verified": false,
+    "ptx_hsaco_present": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "s31_boundary_held": true
+  },
+  "boundaries": {
+    "cpu_so_not_device": true,
+    "script_not_executed_locally": true,
+    "repo_source_unchanged": true,
+    "not_rsi": true
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "title": "第二十三轮 · GATE-2 逐深度最差桶解析先验 + R64 挂账 + 推送 dry-run",
+  "goal": "补上第二十一轮欠的『1M 仍需 GATE-2 分档与逐深度最差桶』中**解析上能算的部分**，并清掉第二十二轮最后的 R64 挂账",
+  "part_a_gate2_analytic_prior": {
+    "title": "GATE-2 逐深度最差桶的解析先验（补第二十一轮欠账）",
+    "layer_curve": {
+      "repo_524k": {
+        "curve": [
+          {
+            "caliber": "repo_524k",
+            "layers": 1,
+            "state_floats": 524000.0,
+            "snr": 0.7238788047736472
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 2,
+            "state_floats": 1048000.0,
+            "snr": 1.0237192232253178
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 3,
+            "state_floats": 1572000.0,
+            "snr": 1.2537948683901894
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 4,
+            "state_floats": 2096000.0,
+            "snr": 1.4477576095472944
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 5,
+            "state_floats": 2620000.0,
+            "snr": 1.6186422149451742
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 6,
+            "state_floats": 3144000.0,
+            "snr": 1.7731337073111955
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 7,
+            "state_floats": 3668000.0,
+            "snr": 1.9152032967817458
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 8,
+            "state_floats": 4192000.0,
+            "snr": 2.0474384464506357
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 9,
+            "state_floats": 4716000.0,
+            "snr": 2.1716364143209415
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 10,
+            "state_floats": 5240000.0,
+            "snr": 2.289105773005092
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 11,
+            "state_floats": 5764000.0,
+            "snr": 2.400834389125115
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 12,
+            "state_floats": 6288000.0,
+            "snr": 2.5075897367803788
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 13,
+            "state_floats": 6812000.0,
+            "snr": 2.6099821478329717
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 14,
+            "state_floats": 7336000.0,
+            "snr": 2.708506477010409
+          },
+          {
+            "caliber": "repo_524k",
+            "layers": 15,
+            "state_floats": 7860000.0,
+            "snr": 2.8035705555608654
+          }
+        ],
+        "snr_d1": 0.7238788047736472,
+        "snr_d15": 2.8035705555608654,
+        "first_layer_snr_gt_1": 2,
+        "first_layer_snr_ge_2": 8,
+        "matches_repo_d15_approx_2_8": true
+      },
+      "amortized": {
+        "curve": [
+          {
+            "caliber": "amortized",
+            "layers": 1,
+            "state_floats": 530666.6666666666,
+            "snr": 0.7284690778158425
+          },
+          {
+            "caliber": "amortized",
+            "layers": 2,
+            "state_floats": 1061333.3333333333,
+            "snr": 1.0302108496165858
+          },
+          {
+            "caliber": "amortized",
+            "layers": 3,
+            "state_floats": 1592000.0,
+            "snr": 1.2617454545198854
+          },
+          {
+            "caliber": "amortized",
+            "layers": 4,
+            "state_floats": 2122666.6666666665,
+            "snr": 1.456938155631685
+          },
+          {
+            "caliber": "amortized",
+            "layers": 5,
+            "state_floats": 2653333.333333333,
+            "snr": 1.6289063775028079
+          },
+          {
+            "caliber": "amortized",
+            "layers": 6,
+            "state_floats": 3184000.0,
+            "snr": 1.784377534044627
+          },
+          {
+            "caliber": "amortized",
+            "layers": 7,
+            "state_floats": 3714666.6666666665,
+            "snr": 1.9273480177012785
+          },
+          {
+            "caliber": "amortized",
+            "layers": 8,
+            "state_floats": 4245333.333333333,
+            "snr": 2.0604216992331716
+          },
+          {
+            "caliber": "amortized",
+            "layers": 9,
+            "state_floats": 4776000.0,
+            "snr": 2.1854072334475276
+          },
+          {
+            "caliber": "amortized",
+            "layers": 10,
+            "state_floats": 5306666.666666666,
+            "snr": 2.3036214909004995
+          },
+          {
+            "caliber": "amortized",
+            "layers": 11,
+            "state_floats": 5837333.333333333,
+            "snr": 2.41605860249136
+          },
+          {
+            "caliber": "amortized",
+            "layers": 12,
+            "state_floats": 6368000.0,
+            "snr": 2.523490909039771
+          },
+          {
+            "caliber": "amortized",
+            "layers": 13,
+            "state_floats": 6898666.666666666,
+            "snr": 2.626532612654987
+          },
+          {
+            "caliber": "amortized",
+            "layers": 14,
+            "state_floats": 7429333.333333333,
+            "snr": 2.725681706046048
+          },
+          {
+            "caliber": "amortized",
+            "layers": 15,
+            "state_floats": 7959999.999999999,
+            "snr": 2.821348606607833
+          }
+        ],
+        "snr_d1": 0.7284690778158425,
+        "snr_d15": 2.821348606607833,
+        "first_layer_snr_gt_1": 2,
+        "first_layer_snr_ge_2": 8,
+        "matches_repo_d15_approx_2_8": true
+      }
+    },
+    "depth_decay": {
+      "L": 1000000,
+      "rho": 0.9999,
+      "rho_source": "docs/frequency_grid_fix.md：ρ 网格覆盖 0.37~0.9999（最慢基）",
+      "depth_semantics": "0=开头 / 1=末尾（标准 haystack 口径）；反向定义下排序反向，最差桶恒为离末尾最远者",
+      "rows": [
+        {
+          "depth": 0.25,
+          "steps_to_end": 750000.0,
+          "log10_residual": -32.5737148556292,
+          "residual": 2.6686102166661303e-33,
+          "residual_vs_best": 1.9239336749985215e-22
+        },
+        {
+          "depth": 0.5,
+          "steps_to_end": 500000.0,
+          "log10_residual": -21.7158099037528,
+          "residual": 1.9239336749985352e-22,
+          "residual_vs_best": 1.3870593624638187e-11
+        },
+        {
+          "depth": 0.75,
+          "steps_to_end": 250000.0,
+          "log10_residual": -10.8579049518764,
+          "residual": 1.3870593624638187e-11,
+          "residual_vs_best": 1.0
+        }
+      ],
+      "worst_depth": 0.25,
+      "worst_log10_residual": -32.5737148556292,
+      "ratio_worst_over_best": 1.9239336749985215e-22,
+      "one_minus_rho_repo": 9.999999999998899e-05,
+      "one_minus_rho_needed_for_1e-3_at_shallowest": 9.210340371976182e-06,
+      "repo_rho_insufficient_by_factor": 10.8573620475801
+    },
+    "toy_recurrence": {
+      "note": "ρ^L=e^{−α} 归一 ⇒ 离散精确解 ρ^n=e^{−αn/L}，连续近似 a(p)=e^{−α(1−p)} 与它差 O(α/L)（注入点取整 + 末尾一步）；尺度归一化对照，不是 1M 前向",
+      "grid": [
+        {
+          "L": 256,
+          "alpha": 1.0,
+          "rho": 0.9961013694701175,
+          "steps_after_injection": {
+            "0.25": 191,
+            "0.5": 127,
+            "0.75": 63
+          },
+          "measured": {
+            "0.25": 0.47421534315558234,
+            "0.5": 0.6089045535950658,
+            "0.75": 0.7818489231529655
+          },
+          "analytic_discrete": {
+            "0.25": 0.4742153431555798,
+            "0.5": 0.6089045535950636,
+            "0.75": 0.7818489231529648
+          },
+          "analytic_continuum": {
+            "0.25": 0.4723665527410147,
+            "0.5": 0.6065306597126334,
+            "0.75": 0.7788007830714049
+          },
+          "max_rel_err_vs_discrete": 5.384711805497419e-15,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.003913889338353063,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 256,
+          "alpha": 2.0,
+          "rho": 0.9922179382602435,
+          "steps_after_injection": {
+            "0.25": 191,
+            "0.5": 127,
+            "0.75": 63
+          },
+          "measured": {
+            "0.25": 0.22488019168416448,
+            "0.5": 0.3707647553888038,
+            "0.75": 0.6112877386354506
+          },
+          "analytic_discrete": {
+            "0.25": 0.22488019168416426,
+            "0.5": 0.3707647553888037,
+            "0.75": 0.6112877386354506
+          },
+          "analytic_continuum": {
+            "0.25": 0.22313016014842982,
+            "0.5": 0.36787944117144233,
+            "0.75": 0.6065306597126334
+          },
+          "max_rel_err_vs_discrete": 9.873906779521275e-16,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.007843097206448983,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 256,
+          "alpha": 4.0,
+          "rho": 0.9844964370054085,
+          "steps_after_injection": {
+            "0.25": 191,
+            "0.5": 127,
+            "0.75": 63
+          },
+          "measured": {
+            "0.25": 0.05057110061190692,
+            "0.5": 0.13746650383852027,
+            "0.75": 0.37367269940604403
+          },
+          "analytic_discrete": {
+            "0.25": 0.050571100611906464,
+            "0.5": 0.13746650383851944,
+            "0.75": 0.373672699406043
+          },
+          "analytic_continuum": {
+            "0.25": 0.049787068367863944,
+            "0.5": 0.1353352832366127,
+            "0.75": 0.36787944117144233
+          },
+          "max_rel_err_vs_discrete": 9.055903314670065e-15,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.015747708586694904,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 1024,
+          "alpha": 1.0,
+          "rho": 0.9990239141819757,
+          "steps_after_injection": {
+            "0.25": 767,
+            "0.5": 511,
+            "0.75": 255
+          },
+          "measured": {
+            "0.25": 0.472828073517942,
+            "0.5": 0.6071232641205369,
+            "0.75": 0.7795617021931913
+          },
+          "analytic_discrete": {
+            "0.25": 0.4728280735179393,
+            "0.5": 0.6071232641205341,
+            "0.75": 0.7795617021931905
+          },
+          "analytic_continuum": {
+            "0.25": 0.4723665527410147,
+            "0.5": 0.6065306597126334,
+            "0.75": 0.7788007830714049
+          },
+          "max_rel_err_vs_discrete": 5.635315262217149e-15,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.0009770394924221745,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 1024,
+          "alpha": 2.0,
+          "rho": 0.9980487811074755,
+          "steps_after_injection": {
+            "0.25": 767,
+            "0.5": 511,
+            "0.75": 255
+          },
+          "measured": {
+            "0.25": 0.22356638710669519,
+            "0.5": 0.3685986578363822,
+            "0.75": 0.6077164475263536
+          },
+          "analytic_discrete": {
+            "0.25": 0.22356638710668586,
+            "0.5": 0.36859865783637186,
+            "0.75": 0.6077164475263447
+          },
+          "analytic_continuum": {
+            "0.25": 0.22313016014842982,
+            "0.5": 0.36787944117144233,
+            "0.75": 0.6065306597126334
+          },
+          "max_rel_err_vs_discrete": 4.171411242782668e-14,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.0019550335910447176,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 1024,
+          "alpha": 4.0,
+          "rho": 0.9961013694701175,
+          "steps_after_injection": {
+            "0.25": 767,
+            "0.5": 511,
+            "0.75": 255
+          },
+          "measured": {
+            "0.25": 0.049981929443937485,
+            "0.5": 0.13586497055877653,
+            "0.75": 0.369319280594043
+          },
+          "analytic_discrete": {
+            "0.25": 0.04998192944393651,
+            "0.5": 0.13586497055877472,
+            "0.75": 0.3693192805940405
+          },
+          "analytic_continuum": {
+            "0.25": 0.049787068367863944,
+            "0.5": 0.1353352832366127,
+            "0.75": 0.36787944117144233
+          },
+          "max_rel_err_vs_discrete": 1.9574755343295587e-14,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.003913889338367186,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 4096,
+          "alpha": 1.0,
+          "rho": 0.9997558891748972,
+          "steps_after_injection": {
+            "0.25": 3071,
+            "0.5": 2047,
+            "0.75": 1023
+          },
+          "measured": {
+            "0.25": 0.4724818906851958,
+            "0.5": 0.6066787565644706,
+            "0.75": 0.7789909431932961
+          },
+          "analytic_discrete": {
+            "0.25": 0.47248189068519597,
+            "0.5": 0.6066787565644707,
+            "0.75": 0.7789909431932954
+          },
+          "analytic_continuum": {
+            "0.25": 0.4723665527410147,
+            "0.5": 0.6065306597126334,
+            "0.75": 0.7788007830714049
+          },
+          "max_rel_err_vs_discrete": 8.551239531032678e-16,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.0002441704297487579,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 4096,
+          "alpha": 2.0,
+          "rho": 0.9995118379398894,
+          "steps_after_injection": {
+            "0.25": 3071,
+            "0.5": 2047,
+            "0.75": 1023
+          },
+          "measured": {
+            "0.25": 0.22323913702548312,
+            "0.5": 0.36805911366664035,
+            "0.75": 0.6068268895772029
+          },
+          "analytic_discrete": {
+            "0.25": 0.2232391370254575,
+            "0.5": 0.3680591136666123,
+            "0.75": 0.6068268895771799
+          },
+          "analytic_continuum": {
+            "0.25": 0.22313016014842982,
+            "0.5": 0.36787944117144233,
+            "0.75": 0.6065306597126334
+          },
+          "max_rel_err_vs_discrete": 1.1475763898112564e-13,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.0004884004788093575,
+          "monotone_worst_is_shallowest": true
+        },
+        {
+          "L": 4096,
+          "alpha": 4.0,
+          "rho": 0.9990239141819757,
+          "steps_after_injection": {
+            "0.25": 3071,
+            "0.5": 2047,
+            "0.75": 1023
+          },
+          "measured": {
+            "0.25": 0.04983571229987211,
+            "0.5": 0.13546751115305425,
+            "0.75": 0.368238873913917
+          },
+          "analytic_discrete": {
+            "0.25": 0.049835712299870986,
+            "0.5": 0.13546751115305225,
+            "0.75": 0.36823887391391497
+          },
+          "analytic_continuum": {
+            "0.25": 0.049787068367863944,
+            "0.5": 0.1353352832366127,
+            "0.75": 0.36787944117144233
+          },
+          "max_rel_err_vs_discrete": 2.2556130143561347e-14,
+          "max_gap_vs_continuum_O_alpha_over_L": 0.0009770394924390501,
+          "monotone_worst_is_shallowest": true
+        }
+      ],
+      "n_cases": 9,
+      "all_monotone": true,
+      "max_rel_err_overall": 1.1475763898112564e-13,
+      "max_continuum_gap": 0.015747708586694904,
+      "continuum_gap_shrinks_with_L": true
+    },
+    "gate2_pending_table": {
+      "source": "docs/GATE2_NEEDLE.md §2（分档，不是二元 PASS/FAIL）",
+      "chance": 0.125,
+      "two_x_chance": 0.25,
+      "bands": [
+        {
+          "band": "below_chance",
+          "rule": "recall < 0.125",
+          "meaning": "管线/模型异常，硬失败候选",
+          "status": "需 GPU 实测"
+        },
+        {
+          "band": "at_chance",
+          "rule": "0.125 ≤ recall < 0.25",
+          "meaning": "符合压缩预期的诚实结果（不是失败）",
+          "status": "需 GPU 实测"
+        },
+        {
+          "band": "pass",
+          "rule": "recall ≥ 0.25",
+          "meaning": "部分检索；**不据此宣称质量优势**",
+          "status": "需 GPU 实测"
+        }
+      ],
+      "worst_depth_recall": "逐深度最差桶，防止『平均 0.5 但 0.9 深度全错』",
+      "snr_caveat": "docs/RETRIEVAL_BOUND.md §4：SNR 是条件界、不预测具体成功率，只给量级/趋势 ⇒ 本轮**不把 SNR=2.8 映射成任何 recall 数字**",
+      "analytic_prior_direction": "解析先验只给方向：离末尾最远的 depth 桶残余幅度指数级最小 ⇒ 最差桶；不承诺它落在哪一档",
+      "trigger_conditions": [
+        "课程首次进入 seq_len ≥ 1,048,576 时跑一次",
+        "默认只写 gate2.json 不阻塞训练",
+        "--gate2-strict 时 below_chance 才硬停",
+        "4M 走离线 CLI + GPU"
+      ],
+      "not_done_here": true
+    },
+    "synthesis": "墙一 §3『框架必须修』在 1M 上有**两道闸门**：(i) 第二十一轮：门须被学成近硬指针（弱指纹门未触发、构造硬指针上界才触发）；(ii) 本轮：递推衰减先把离末尾最远的needle 桶指数级抹掉。即使 (i) 成立，(ii) 仍把最差桶按在at_chance / below_chance 一侧。**这是解析先验，不是 GATE-2 实测**；RETRIEVAL_BOUND.md §4 明写 SNR 不预测具体成功率。",
+    "feature_checks": {
+      "A1 单层 SNR < 1、全 15 层 ≈ 2.8（复现仓库两个标量）": true,
+      "A2 层累积拐点 d*=2（第 2 层起 SNR>1）": true,
+      "A3 达到 SNR≥2 需 ≥8 层（『层数越多检索越好』的量化）": true,
+      "A4 双口径（524k 原文 / 均摊）结论一致，不静默改写": true,
+      "A5 1M 下最慢基 ρ=0.9999 三 depth 残余全 < 1e-10": true,
+      "A6 逐深度最差桶 = 离末尾最远者，且差 ~e^{−50}（指数级）": true,
+      "A7 仓库 ρ_max 不够：要保住浅埋桶需 1−ρ 再严一个数量级": true,
+      "A8 toy 递推 9/9 例方向一致、与离散精确解误差 < 1%、连续近似差随 L 缩小": true,
+      "A9 GATE-2 三档齐全且**不填任何 recall 数字**": true,
+      "A10 未跑 1M 前向 / 未物化 (L,D) 激活 / 未训练": true
+    },
+    "all_pass": true
+  },
+  "part_b_r64_and_push_dry_run": {
+    "r64_reconciliation": {
+      "available": true,
+      "source": "docs/R64_G9_JOINT_ABLATION_CONTRACT.md",
+      "level_word_hits": {
+        "读出": 0,
+        "递推": 0,
+        "mixer": 0,
+        "SGC": 0,
+        "sgc": 0
+      },
+      "router_proj_hits": 13,
+      "unchanged_layer": true,
+      "design": "5 seed × 6 策略消融（B 训练 router / S 同步 RNG / G 发布后实测门 / U 回滚），全在 R60 补丁临时副本上",
+      "key_results": {
+        "E_only_5_of_5_still_0_of_8": "单独『同步 RNG + 发布后实测门』5/5 seed 仍 0/8",
+        "BSG_joint": "B+S+G 联合把门从 0/8 翻成 5/5 seed 的 6~8/8 接受",
+        "still_below_oracle": "5/5 seed 仍达不到 oracle（末轮 +9.9~+19.0 CE）",
+        "g10_no_native_undo": "被拒发布仍留在模型里，C 策略恒 9 专家",
+        "needs_7th_step": "方案 B 全局训练 router 改动旧行（最大差 0.0869），须加『发布前 router 快照』第 7 步才逐位可逆",
+        "delta2": "30 条 C 序列，Δ² 判据 30/30 False",
+        "strict_rsi": "NOT_ACHIEVED；定理 R 不变；契约 C 未释放"
+      },
+      "verdict": "层级判定不变：仍是 unity/MoE 专家发布门，与 SGC 递推/读出端门零重叠；G9 未完全修复 ⇒ 降级态加强"
+    },
+    "push_manifest_file": "PUSH_MANIFEST.json",
+    "push_dry_run_note": "完整清单单独落盘；results 不内嵌清单，避免『清单含 results 哈希、results 又含清单』的循环依赖",
+    "feature_checks": {
+      "B1 R64 契约可读且层级词 0 命中（判定不变）": true,
+      "B2 R64 仍是 G9 未完全修复 / NOT_ACHIEVED / Δ² 30/30 False": true,
+      "B3 推送清单逐文件 sha256 齐备": true,
+      "B4 与当前 main tree 零路径重叠（合并无冲突）": true,
+      "B5 零凭证 / 零联网 / 零副作用": true
+    },
+    "all_pass": true
+  },
+  "feature_checks": {
+    "A1 单层 SNR < 1、全 15 层 ≈ 2.8（复现仓库两个标量）": true,
+    "A2 层累积拐点 d*=2（第 2 层起 SNR>1）": true,
+    "A3 达到 SNR≥2 需 ≥8 层（『层数越多检索越好』的量化）": true,
+    "A4 双口径（524k 原文 / 均摊）结论一致，不静默改写": true,
+    "A5 1M 下最慢基 ρ=0.9999 三 depth 残余全 < 1e-10": true,
+    "A6 逐深度最差桶 = 离末尾最远者，且差 ~e^{−50}（指数级）": true,
+    "A7 仓库 ρ_max 不够：要保住浅埋桶需 1−ρ 再严一个数量级": true,
+    "A8 toy 递推 9/9 例方向一致、与离散精确解误差 < 1%、连续近似差随 L 缩小": true,
+    "A9 GATE-2 三档齐全且**不填任何 recall 数字**": true,
+    "A10 未跑 1M 前向 / 未物化 (L,D) 激活 / 未训练": true,
+    "B1 R64 契约可读且层级词 0 命中（判定不变）": true,
+    "B2 R64 仍是 G9 未完全修复 / NOT_ACHIEVED / Δ² 30/30 False": true,
+    "B3 推送清单逐文件 sha256 齐备": true,
+    "B4 与当前 main tree 零路径重叠（合并无冲突）": true,
+    "B5 零凭证 / 零联网 / 零副作用": true
+  },
+  "all_pass": true,
+  "net_verdict": "墙一在 1M 上有两道闸门：门须学成近硬指针（R21）+ 递推衰减先抹掉浅埋 needle（R23）。后者是纯解析先验，**GATE-2 实测仍需 GPU / 训练中途**，本环境不可达。墙二硬闸门一项未过，本轮无新增质量申报。",
+  "caveats": [
+    "不跑 1M 前向 / 不跑 4M / 不训练 / 不物化 (L,D) 激活",
+    "SNR 是条件界不是定理，且 RETRIEVAL_BOUND.md §4 明写**不预测具体成功率** ⇒ 本轮不把 SNR=2.8 映射成任何 recall 数字，GATE-2 三档全部标『需 GPU 实测』",
+    "depth 按标准 haystack 口径（0=开头/1=末尾）；反向定义下排序反向，但『最差桶恒为离末尾最远者』不变",
+    "ρ_max=0.9999 是 docs/frequency_grid_fix.md 的 ρ 网格上界（最慢基）；本轮取单基衰减包络，不冒充完整 M 基混合核的精确响应",
+    "层状态双口径（原文 524k/层 与 全状态均摊 530.7k/层）分开登记，不静默改写",
+    "toy 递推用 ρ^L=e^{−α} 尺度归一，是方向验证不是 1M 实跑",
+    "R64 契约只用于层级判定复核，未重跑其 5seed×6 策略探针",
+    "PUSH_MANIFEST 是零凭证 dry-run，云端 tree 为 2026-12-12 main@79cc6e78 快照",
+    "硬闸门（等参 ±5%、≥1B token、多 seed、真实语料、ppl、吞吐）一项未过",
+    "本轮仍为本地待推，见 PUSH_README.md"
+  ]
+}

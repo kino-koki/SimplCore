@@ -1,0 +1,75 @@
+{
+ "inputs": {
+  "N": 7068400000.0,
+  "b": 16,
+  "D": 141400000000.0,
+  "h": 3.4,
+  "Delta_I_bit": 367665600000.0,
+  "Q_L0_J": 1.0555601743698001e-09
+ },
+ "Omega_a_constructive": {
+  "theorem": "𝒮(Ω) ≠ ∅ 且 inf_{𝒮(Ω)} Q = ΔI·k_BT ln2（可达下确界）",
+  "proof": [
+   "取 S* = 逻辑可逆的量子计算机（Fredkin/Toffoli 门 + Bennett 逆计算复原）。",
+   "(B): Lloyd 证明量子计算机以 E = πħΩ/(2τ) 饱和 Margolus–Levitin，Ω=ΔI 次跃迁串联。",
+   "(C): 取 R ≥ (ħc ln2/2π)·N·b / E，Bekenstein 界自动满足；R 无上界约束。",
+   "(A): 逻辑可逆 ⇒ 擦除只在初始化与输出，总量恰为 ΔI；准静态驱动使 Q→ΔI·k_BTln2。",
+   "三者【同时满足不等式】即可，无需同时取等 ⇒ 𝒮(Ω) 非空。",
+   "令准静态步数 k→∞，有限尺寸修正 (ΔS)²/(2log²d)→0 ⇒ Q 可任意逼近 Q_L0。",
+   "故 Q_L0 是下确界而非仅下界。∎"
+  ],
+  "note": "v4 只证了「(A)(B)(C) 是下界」；Ω-a 进一步证明下确界在 𝒮(Ω) 内可达（渐近）。",
+  "construct_examples": {
+   "tau=0.001s": {
+    "E_ML_required_J": 6.090445139622868e-20,
+    "R_min_satisfying_Bekenstein_m": 6476.4127886936485,
+    "beta_DeltaQ_lower": 254846374028.8806,
+    "Q_lower_J": 1.0555601743698001e-09
+   },
+   "tau=1s": {
+    "E_ML_required_J": 6.090445139622867e-23,
+    "R_min_satisfying_Bekenstein_m": 6476412.788693649,
+    "beta_DeltaQ_lower": 254846374028.8806,
+    "Q_lower_J": 1.0555601743698001e-09
+   },
+   "tau=3600s": {
+    "E_ML_required_J": 1.6917903165619076e-26,
+    "R_min_satisfying_Bekenstein_m": 23315086039.297134,
+    "beta_DeltaQ_lower": 254846374028.8806,
+    "Q_lower_J": 1.0555601743698001e-09
+   },
+   "tau=86400s": {
+    "E_ML_required_J": 7.049126319007948e-28,
+    "R_min_satisfying_Bekenstein_m": 559562064943.1312,
+    "beta_DeltaQ_lower": 254846374028.8806,
+    "Q_lower_J": 1.0555601743698001e-09
+   }
+  },
+  "R_min_at_tau_1s_m": 6476412.788693649
+ },
+ "Omega_b_strictness": {
+  "theorem": "对任何有限时间 / 有限维度过程，Q > ΔI·k_BT ln2 严格；inf Q 不可在有限资源下取到。",
+  "proof": [
+   "Reeb–Wolf 等式版 βΔQ = ΔS + I(S′:R′) + D(ρ′_R‖ρ_R)；",
+   "取等 iff ρ′_{SR}=ρ′_S⊗ρ_R 且 ρ′_R=ρ_R，即【无熵减、无热流】的平凡过程；",
+   "训练必有 ΔS ≠ 0（擦除 ΔI bit）⇒ βΔQ > ΔS 严格 ⇒ Q > Q_L0。",
+   "准静态极限 τ→∞ 才使 excess→0；任何有限 τ 下 Q > Q_L0。∎"
+  ],
+  "finite_size_correction": {
+   "DeltaS_nats": 254846374028.8806,
+   "log_d_nats_schematic": 78391064497.11868,
+   "correction_nats_schematic": 5.284377054339853,
+   "Q_excess_J_schematic": 2.188760968709179e-20,
+   "relative_to_Q_L0": 2.0735539496987296e-11,
+   "disclaimer": "d=2^(N·b) 为量级示意，非对 7B 系统的严格有限维计算；严格性由 Reeb–Wolf 推论保证，不依赖此数值"
+  },
+  "consequence": "v4 §4「三条同时取等是否相容」→ 收敛为：【有限资源下不可同时取等，可证】。(A) 取等要 τ→∞ 准静态；(B) 饱和要孤立相干快演化；(C) 饱和要 Schwarzschild 强引力载体；三者要求的物理过程类互斥。"
+ },
+ "Open_Problem_Omega_1": {
+  "statement": "是否存在一族过程 {S_k} ⊂ 𝒮(Ω)，使 (Q−Q_L0)→0、(E·τ−πħΩ/2)→0、(E·R−ħc ln2 I_mem/2π)→0 同时成立？",
+  "status": "未决。Ω′ 只证明有限资源下三者不能【同时取等】，未证明联合 excess 不能同时→0。",
+  "why_unresolved": "(A) 准静态要求 τ→∞，(B) 相干饱和要求无热浴耦合，(C) 黑洞饱和要求强引力；三者是否可由单一极限族同时渐近逼近未知。",
+  "what_would_resolve": "需要有限时间量子热力学的联合 speed-limit 定理，或证明 𝓛²/τ 型耗散与 ML 作用量下界之间存在不可兼容的交换关系。",
+  "impact_on_engineering": "无。工程层距 L0 有 1.745e19× 松弛，该开放问题的答案不改变任何排期、预算或架构选择。"
+ }
+}

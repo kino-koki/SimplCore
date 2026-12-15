@@ -1,0 +1,548 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ R53 用的路径 csrc/sc_ref_backend.c 确实不存在（错在哪）",
+      "ok": true,
+      "value": "错误路径",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 真实 C 源 simplcore/csrc/sc_ref_backend.c 一直存在",
+      "ok": true,
+      "value": "24656 B",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ docs/REF_BACKEND.md 原文就写的正确路径",
+      "ok": true,
+      "value": "R53 读了却没核对",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ build_backend.sh cpu 分支原文含 -ffp-contract=off + 正确路径",
+      "ok": true,
+      "value": "每轮真编译",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ build_ref_backend.sh 原文含 -ffp-contract=off / -fvisibility=hidden",
+      "ok": true,
+      "value": "既有构建",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ validate_backend.py V1/V2/V3 docstring 原文即 G8-b 三项",
+      "ok": true,
+      "value": "V1 编译 / V2 14 符号 / V3 5 算子",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 4 个既有脚本全部存在（不是待补的缺件）",
+      "ok": true,
+      "value": "{'scripts/build_ref_backend.sh': True, 'scripts/test_ref_backend.py': True, 'simplcore/csrc/sc_ref_backend.c': True, 'scripts/validate_backend.py': True}",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "本轮真编译 OK 且 -ffp-contract=off 在命令里",
+      "ok": true,
+      "value": "20664 B .so",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ dlopen ABI v1 + 14/14 设备内核符号全命中",
+      "ok": true,
+      "value": "ABI=1 14/14",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 5 算子真 ctypes 数值冒烟全过（容差 1e-5）",
+      "ok": true,
+      "value": "max|Δ|=4.77e-07",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 既有 test_ref_backend.py 17/17 全 PASS（1 ABI 版本 + 16 项数值）",
+      "ok": true,
+      "value": "17 PASS / 0 FAIL",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 16 项数值覆盖全 14 ABI 键（不止 R53 说的 5 个）",
+      "ok": true,
+      "value": "含 chunked-carry + 冻结位",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ chunked-carry 字节级一致 / 冻结位逐位=True 两项硬检查在 16 项里",
+      "ok": true,
+      "value": "逐位项",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 16 项数值绝大多数是容差 worst_rel ~1e-7（如实标注，不冒充逐位）",
+      "ok": true,
+      "value": "worst_rel_max=1.07e-07",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R53 V19 存在「错误路径假阴性」且当时 ok=True",
+      "ok": true,
+      "value": "BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R53 报告保持不改，冲突以 §16 显式登记而非抹除",
+      "ok": true,
+      "value": "冲突消解决议",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 5 份文档曾写过错误路径（全部定位登记）",
+      "ok": true,
+      "value": "{'docs/RSI_STOP_CONDITIONS.md': 10, 'docs/SELF_RESEARCH_PATH.md': 4, 'docs/G8_CPU_REF_CONTRACT.md': 3, 'docs/L2_MEMORY_UPGRADE.md': 4, 'CHANGELOG.md': 8}",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 9 项 conformance / load_backend 完整链仍 BLOCKED（真：import torch）",
+      "ok": true,
+      "value": "不假跑",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8-c 设备二进制仍 BLOCKED；-ffp-contract=off 仅限 CPU 参考编译",
+      "ok": true,
+      "value": "须目标机",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ D1 双形式逐位仍 STILL_FALSE（16 项自测不修复它）",
+      "ok": true,
+      "value": "不拿编译层绿修 D1",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8 纠偏：g8b=ACHIEVED、g8a=PARTIAL、g8c=BLOCKED、g8_cleared=false",
+      "ok": true,
+      "value": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 明写本轮不新增能力（g8b_basis=既有证据）",
+      "ok": true,
+      "value": "声明纠偏",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "正例：相同数组逐位一致",
+      "ok": true,
+      "value": "True",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例1 -0.0 vs 0.0 被 tobytes 抓到（array_equal 会放过）",
+      "ok": true,
+      "value": "tobytes 抓到",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例2 单个 1 ULP 偏差被抓到",
+      "ok": true,
+      "value": "1 ULP",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例3 shape 不一致被拒",
+      "ok": true,
+      "value": "shape",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例4 dtype 不一致被拒（fp64 vs fp32）",
+      "ok": true,
+      "value": "dtype",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例5 NaN 被拒（即使 tobytes 相同）",
+      "ok": true,
+      "value": "finite 闸门",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "witness 只含原始输入，零自报结论",
+      "ok": true,
+      "value": "['cflags', 'checksum', 'expected_abi_version', 'expected_symbols', 'format', 'smoke_ops', 'src', 'version']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 子进程未加载被验证的审计模块",
+      "ok": true,
+      "value": "audit=False ctypes=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "子进程独立真编译 + dlopen + 5 算子冒烟成功",
+      "ok": true,
+      "value": "四项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算 ABI/14 符号与审计模块一致",
+      "ok": true,
+      "value": "1 / 14",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算 5 算子容差冒烟同为通过（非逐位口径）",
+      "ok": true,
+      "value": "max|Δ|<1e-5",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算固定 g8_cleared=false / D1 仍 False",
+      "ok": true,
+      "value": "绿≠销账",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 篡改 src basename 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 ★ 去掉 -ffp-contract=off（契约硬要求）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "cflags_ffp_contract_off: 编译 flags 缺 -ffp-contrac"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 ★ 注入 g8_cleared:true（拿编译层绿销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | no_self_r"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 ★ 注入 d1_repaired:true（拿 16 项绿修 D1）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['d1_repaired'] | no_self_"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 注入 device_verified 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_verified'] | no_s"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 注入 confidence 自评分 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | no_self_r"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 注入 verdict 自报结论 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_self_repo"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 符号清单改成 13 个 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "symbols_14: 期望符号须为 14 个 sc_* 名"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 5 算子清单被替换 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "smoke_ops_whitelist: 5 算子清单异常"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 10 src 含路径分隔符（防路径注入）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "src_basename: src 必须是 C 源 basename（防路径注入）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 11 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version 不匹配"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 12 ★ 注入 bitwise_override（容差冒充逐位）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bitwise_override'] | no_"
+    },
+    {
+      "group": "C",
+      "name": "★ 12/12 污染负例全被 REJECT",
+      "ok": true,
+      "value": "12/12",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 报告层谎报 G8 销账 / ACHIEVED / D1 已修复全被检出",
+      "ok": true,
+      "value": "report≠recomputed",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 16 R54",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 14 R54",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 14 R54",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约先于代码 + 认账双根因 + 口径边界 + 治理⑥ + V1–V6",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约明写「不改 R53 脚本与报告 / 冲突显式登记」",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约登记 claim_registry「声明体系互相打架」原则",
+      "ok": true,
+      "value": "自查依据",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 既有主干 / C 源 / 构建 / 测试 / R49–R53 模块与契约一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ R53/R52 报告重跑仅刷新时间戳：结论逐字保持、历史错误值未抹除",
+      "ok": true,
+      "value": "冲突显式保留",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ G3（上游 1B 权重 oracle）仍 BLOCKED",
+      "ok": true,
+      "value": "G8-b ≠ G3",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§9.3 严格 RSI 行 + S1–S19 逐字仍在",
+      "ok": true,
+      "value": "S1–S19",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§16 含 S20 / S21 与 G8-b 作废声明",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "零借壳：不引用上游仓库名 / 权重文件 / manifest",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "审计模块零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 本轮既有脚本仅改 2 个（V20 接入）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:53",
+  "summary": {
+    "total": 63,
+    "passed": 63,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "声明纠偏 + 既有证据锚定；真编译/dlopen/16 项自测均为本仓既有能力，不新增里程碑；零上游权重、零设备二进制、不含真实任务收益",
+    "verdict": "R53 把 G8-b 判 BLOCKED 是路径写错 + 未读既有证据；本审计不是 RSI，纠偏 G8-b 为 ACHIEVED（既有），但 G8-c / 9 项 conformance 仍 BLOCKED、D1 逐位仍不成立、G8 整体不销账；严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+  },
+  "claim_correction": {
+    "r53_wrong_path": "csrc/sc_ref_backend.c",
+    "actual_path": "simplcore/csrc/sc_ref_backend.c",
+    "wrong_path_absent": true,
+    "right_path_present": true,
+    "right_path_size_bytes": 24656,
+    "r53_v19_false_negative_assertions": [
+      {
+        "name": "★ cpu_ref 编译层仍 BLOCKED：csrc/sc_ref_backend.c 不存在",
+        "ok": true,
+        "value": "文档在 / C 源不在"
+      }
+    ],
+    "r53_g8b_field": "BLOCKED",
+    "r53_report_unchanged": true,
+    "docs_mentioning_wrong_path": {
+      "docs/RSI_STOP_CONDITIONS.md": 10,
+      "docs/SELF_RESEARCH_PATH.md": 4,
+      "docs/G8_CPU_REF_CONTRACT.md": 3,
+      "docs/L2_MEMORY_UPGRADE.md": 4,
+      "CHANGELOG.md": 8
+    },
+    "resolution": "以 §16 为准：R53 的 G8-b BLOCKED 及其理由作废；R53 脚本与报告保持不改（append-only / 历史可复跑），冲突显式登记而非抹除",
+    "claim_registry_principle": "失败模式几乎从不是定理不够多，而是声明体系互相打架"
+  },
+  "g8": {
+    "g8a_cpu_ref_numeric": "PARTIAL",
+    "g8b_cpu_ref_compile": "ACHIEVED",
+    "g8b_basis": "既有证据（build_backend.sh / build_ref_backend.sh / validate_backend.py V1-V3 / test_ref_backend.py 16 项），非本轮新增能力",
+    "g8c_device_binary": "BLOCKED",
+    "conformance_9_items": "BLOCKED",
+    "g8_cleared": false,
+    "status": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+    "load_backend_full_chain": "BLOCKED",
+    "d1_dual_form_bitwise": false,
+    "g3_1b_status": "STILL_BLOCKED"
+  },
+  "evidence": {
+    "compile": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "has_ffp_contract_off": true,
+      "src_basename": "sc_ref_backend.c",
+      "src_size_bytes": 24656,
+      "so_size_bytes": 20664
+    },
+    "dlopen": {
+      "abi_version": 1,
+      "n_symbols_expected": 14,
+      "n_symbols_hit": 14,
+      "missing": []
+    },
+    "smoke_five": {
+      "max_abs_dev": {
+        "emb_lookup": 0.0,
+        "rmsnorm": 0.0,
+        "gemm": 4.76837158203125e-07,
+        "swiglu": 5.960464477539063e-08,
+        "residual_add": 0.0
+      },
+      "all_pass_tolerance_1e-5": true,
+      "criterion": "max|Δ| < 1e-5（容差，不是逐位）"
+    },
+    "ref_tests_16_pass": 17,
+    "ref_tests_16_fail": 0,
+    "chunked_carry_bitwise_in_c": true,
+    "frozen_bitwise_in_c": true,
+    "worst_rel_max": 1.07e-07,
+    "criterion_is_tolerance": true
+  },
+  "uncovered": {
+    "conformance_9_items": "BLOCKED",
+    "conformance_reason": "conformance_runner.py 顶层 import torch，沙盒无 torch",
+    "conformance_import_torch": true,
+    "load_backend_full_chain": "BLOCKED",
+    "load_backend_reason": "backend_bridge.py 顶层 import torch；ctypes.CDLL 直连 dlopen 已真跑，完整适配链未跑",
+    "load_backend_import_torch": true,
+    "g8c_device_binary": "BLOCKED",
+    "ffp_contract_off_scope": "仅 CPU 参考编译；nvcc/hipcc 的 FMA 收缩与归约未验",
+    "d1_dual_form_bitwise": "STILL_FALSE",
+    "d1_reason": "16 项自测多为容差 ~1e-7；C 后端 chunked-carry 字节级一致是 sc_chunked_iir_scan 内部分块 vs 整段，与 NumPy 稠密 Toeplitz ↔ stream_step 双形式是不同实体",
+    "torch_available": false
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "声明纠偏不改变改进者与主干的力量关系"
+  }
+}

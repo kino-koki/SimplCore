@@ -1,0 +1,148 @@
+{
+  "format": "R75_COLDSTART",
+  "version": 1,
+  "source_head": "286a4d1 fix(R75): statvfs must use workspace root (SOURCE.parents[1]), not one level above it; honest disk evidence",
+  "method": "git archive of the LANDED HEAD (not warm worktree) + dependency closure with full-extension trees; anti-fake-green gates retained from R69",
+  "patch": {
+    "file": "scripts/validate_r56_l1.py",
+    "landed_in_head": true,
+    "old_chars": 248,
+    "new_chars": 1034,
+    "principle": "加严不放宽"
+  },
+  "strict_rsi": "NOT_ACHIEVED",
+  "clean_host_contrast": {
+    "rows": [
+      {
+        "host": "clean (G13 failure case)",
+        "inst": "9.26.0.51",
+        "mm": false,
+        "old": false,
+        "new": true,
+        "old_got": false,
+        "new_got": true,
+        "ok": true
+      },
+      {
+        "host": "old fault host",
+        "inst": "9.29.0.40",
+        "mm": true,
+        "old": true,
+        "new": true,
+        "old_got": true,
+        "new_got": true,
+        "ok": true
+      },
+      {
+        "host": "fake deviation on clean host",
+        "inst": "9.26.0.51",
+        "mm": true,
+        "old": true,
+        "new": false,
+        "old_got": true,
+        "new_got": false,
+        "ok": true
+      },
+      {
+        "host": "hide deviation on fault host",
+        "inst": "9.29.0.40",
+        "mm": false,
+        "old": false,
+        "new": false,
+        "old_got": false,
+        "new_got": false,
+        "ok": true
+      }
+    ],
+    "all_ok": true,
+    "causal": "clean host: OLD=False (G13 cascade source), NEW=True; fake/hidden deviations still rejected by NEW — STRICTER, not looser"
+  },
+  "closure": {
+    "size": 722,
+    "rounds": [
+      {
+        "iteration": 1,
+        "size": 135,
+        "added": 118
+      },
+      {
+        "iteration": 2,
+        "size": 163,
+        "added": 28
+      },
+      {
+        "iteration": 3,
+        "size": 163,
+        "added": 0
+      }
+    ],
+    "widen": {
+      "before": 163,
+      "added": 559,
+      "after": 722,
+      "rule": "all simplcore/** + scripts/** + docs/** + paper/** (all extensions)"
+    },
+    "full_tree_size": 2597,
+    "reduction": "2597 -> 722",
+    "missing_entry": []
+  },
+  "coldstart": {
+    "performed": true,
+    "init_rc": 0,
+    "baseline_commit_rc": 0,
+    "baseline_head": "87c854c baseline: R75 landed HEAD cold-start materialisation",
+    "torch_gate": {
+      "import_torch_rc": 1,
+      "stderr_last": "ModuleNotFoundError: No module named 'torch'",
+      "disk_source": "sandbox workspace root (real quota; the _be overlay sub-mount reports a virtual large value and is NOT used)",
+      "available_disk_gib": 0.434
+    },
+    "static_checks_all_ok": true,
+    "suites": [
+      {
+        "tag": "V22",
+        "script": "validate_r56_l1.py",
+        "exit": 1,
+        "report_refreshed": false,
+        "all_pass": false,
+        "error_last": "ModuleNotFoundError: No module named 'torch'",
+        "note": "blocking evidence, not a cascade result"
+      }
+    ],
+    "status": "BLOCKED_MISSING_TORCH",
+    "cascade_all_green": null,
+    "reason": "V22's r56_l1_integration_probe imports torch; this sandbox has no torch and only ~0.4 GiB free (a torch wheel does not fit).  R69's historical 5/5 clone cascade is NOT substituted for a real re-run (S89)."
+  },
+  "materialise": {
+    "requested": 722,
+    "written": 722,
+    "empty_legit": [
+      "simplcore/core/py.typed",
+      "simplcore/safety/py.typed",
+      "simplcore/safety/tests/__init__.py"
+    ],
+    "method": "git archive --format=tar + tarfile",
+    "archive_bytes": 10915840,
+    "groups": {
+      "scripts": 145,
+      "simplcore": 372,
+      "paper": 33,
+      "docs": 169,
+      "(root)": 3
+    }
+  },
+  "static_checks": {
+    "py_files_in_closure": 487,
+    "py_compile_ok": 487,
+    "py_compile_errors": [],
+    "gitignore_in_closure": true,
+    "g13_old_absent_in_head": true,
+    "g13_new_present_in_head": true,
+    "b8_a_config": true,
+    "b8_b_model": true,
+    "b8_c_init": true,
+    "registry_unchanged_symbols": true,
+    "registry_not_polluted": true,
+    "all_ok": true
+  }
+}

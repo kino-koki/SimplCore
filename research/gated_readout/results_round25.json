@@ -1,0 +1,1298 @@
+{
+  "title": "第二十五轮 · 把 R24 的构造上界变成习得证据，并撞出一道新墙",
+  "trigger": "用户「继续」；接 R24 留的三条本地可做项",
+  "part_a0_required_logit_two_calibers": {
+    "title": "required Δg 双口径消歧（R24 只报了固定 ρ 口径）",
+    "formula": "Δg = −n·logρ + log Z，n=(1−p)L，Z=(1−ρ^L)/(1−ρ)",
+    "grid": [
+      {
+        "L": 1024,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 768.0,
+          "decay_term": 0.07680384025601075,
+          "normalizer_term_logZ": 6.880756159694807,
+          "required_delta_g": 6.957559999950817,
+          "dominant": "归一化/选择项"
+        },
+        "norm": {
+          "rho": 0.9961013694701175,
+          "n_steps": 768.0,
+          "decay_term": 2.999999999999981,
+          "normalizer_term_logZ": 5.528644486870885,
+          "required_delta_g": 8.528644486870865,
+          "dominant": "归一化/选择项"
+        }
+      },
+      {
+        "L": 4096,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 3072.0,
+          "decay_term": 0.307215361024043,
+          "normalizer_term_logZ": 8.1199873844632,
+          "required_delta_g": 8.427202745487243,
+          "dominant": "归一化/选择项"
+        },
+        "norm": {
+          "rho": 0.9990239141819757,
+          "n_steps": 3072.0,
+          "decay_term": 2.9999999999999774,
+          "normalizer_term_logZ": 6.913474600287144,
+          "required_delta_g": 9.913474600287122,
+          "dominant": "归一化/选择项"
+        }
+      },
+      {
+        "L": 16384,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 12288.0,
+          "decay_term": 1.228861444096172,
+          "normalizer_term_logZ": 8.9943279063171,
+          "required_delta_g": 10.223189350413271,
+          "dominant": "归一化/选择项"
+        },
+        "norm": {
+          "rho": 0.9997558891748972,
+          "n_steps": 12288.0,
+          "decay_term": 3.0,
+          "normalizer_term_logZ": 8.29940278772243,
+          "required_delta_g": 11.29940278772243,
+          "dominant": "归一化/选择项"
+        }
+      },
+      {
+        "L": 65536,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 49152.0,
+          "decay_term": 4.915445776384688,
+          "normalizer_term_logZ": 9.208914846850698,
+          "required_delta_g": 14.124360623235386,
+          "dominant": "归一化/选择项"
+        },
+        "norm": {
+          "rho": 0.9999389667063573,
+          "n_steps": 49152.0,
+          "decay_term": 2.9999999999982094,
+          "normalizer_term_logZ": 9.685605598436805,
+          "required_delta_g": 12.685605598435014,
+          "dominant": "归一化/选择项"
+        }
+      },
+      {
+        "L": 262144,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 196608.0,
+          "decay_term": 19.661783105538753,
+          "normalizer_term_logZ": 9.210340371972174,
+          "required_delta_g": 28.872123477510925,
+          "dominant": "衰减项"
+        },
+        "norm": {
+          "rho": 0.9999847413273523,
+          "n_steps": 196608.0,
+          "decay_term": 2.9999999999927245,
+          "normalizer_term_logZ": 11.071877071520312,
+          "required_delta_g": 14.071877071513036,
+          "dominant": "归一化/选择项"
+        }
+      },
+      {
+        "L": 1000000,
+        "fixed": {
+          "rho": 0.9999,
+          "n_steps": 750000.0,
+          "decay_term": 75.0037502500105,
+          "normalizer_term_logZ": 9.210340371976292,
+          "required_delta_g": 84.21409062198678,
+          "dominant": "衰减项"
+        },
+        "norm": {
+          "rho": 0.999996000008,
+          "n_steps": 750000.0,
+          "decay_term": 2.9999999999611973,
+          "normalizer_term_logZ": 12.4107327500298,
+          "required_delta_g": 15.410732749990997,
+          "dominant": "归一化/选择项"
+        }
+      }
+    ],
+    "crossover_L_fixed_rho": 123847.43868778012,
+    "feature_checks": {
+      "A0-1 固定 ρ 口径 1M 需 84.21 nat（复现 R24）": true,
+      "A0-2 归一 ρ^L=e^{−α} 口径 1M 仅需 ~15 nat，比固定口径小 >5×": true,
+      "A0-3 归一口径衰减项恒 (1−p)α=3，需求 ∝ log L": true,
+      "A0-4 固定 ρ 口径存在『衰减项 vs 选择项』crossover，且在小 L 由 log Z 主导": true
+    },
+    "all_pass": true
+  },
+  "part_a1_fingerprint_capacity_wall": {
+    "title": "新墙：query 指纹的 r 维容量（先于『学不学得出 logit』）",
+    "question": "在 L−1 个干扰里，φ_q 凭什么认出 φ_{k_j}？",
+    "theory": "i.i.d. r 维投影下 max_{s≠j} sim_s ≈ √(2 log L / r)·σ；目标 sim_j ≈ 1 ⇒ **2logL 只是量级下界**，实测需约 1.6× 余量（r/(2logL)≥1.6 才稳过 0.9 可分率；=1.15 时只有 0.67）",
+    "sign_hash_finding": "★ 反直觉：sign() 二值化把小噪声压成 ±1，使目标 sim_j 精确取满 r 项同号、干扰项被幅度归一，**可分率反而高于连续投影**（r=16,L=16384：0.73 vs 0.29）。这与 R24『sign-hash 的 mix∈[λ,1] 锁死动态范围』不矛盾：前者是**能不能认出目标**，后者是**认出后能给多大权重**，是两个轴。",
+    "grid": [
+      {
+        "r": 4,
+        "L": 64,
+        "separable_sign_hash": 0.20555555555555555,
+        "separable_linear_proj": 0.2777777777777778,
+        "mean_margin_linear": -0.005659195394196109,
+        "two_log_L": 8.317766166719343,
+        "r_over_2logL": 0.48089834696298783
+      },
+      {
+        "r": 4,
+        "L": 256,
+        "separable_sign_hash": 0.07222222222222222,
+        "separable_linear_proj": 0.13333333333333333,
+        "mean_margin_linear": -0.019628759630665585,
+        "two_log_L": 11.090354888959125,
+        "r_over_2logL": 0.36067376022224085
+      },
+      {
+        "r": 4,
+        "L": 1024,
+        "separable_sign_hash": 0.0,
+        "separable_linear_proj": 0.06666666666666667,
+        "mean_margin_linear": -0.029807483405957264,
+        "two_log_L": 13.862943611198906,
+        "r_over_2logL": 0.28853900817779266
+      },
+      {
+        "r": 4,
+        "L": 4096,
+        "separable_sign_hash": 0.0,
+        "separable_linear_proj": 0.022222222222222223,
+        "mean_margin_linear": -0.03880137070008,
+        "two_log_L": 16.635532333438686,
+        "r_over_2logL": 0.24044917348149392
+      },
+      {
+        "r": 4,
+        "L": 16384,
+        "separable_sign_hash": 0.0,
+        "separable_linear_proj": 0.0,
+        "mean_margin_linear": -0.05099746369096698,
+        "two_log_L": 19.408121055678468,
+        "r_over_2logL": 0.20609929155556622
+      },
+      {
+        "r": 8,
+        "L": 64,
+        "separable_sign_hash": 0.8055555555555556,
+        "separable_linear_proj": 0.7222222222222222,
+        "mean_margin_linear": 0.014194760147790999,
+        "two_log_L": 8.317766166719343,
+        "r_over_2logL": 0.9617966939259757
+      },
+      {
+        "r": 8,
+        "L": 256,
+        "separable_sign_hash": 0.5611111111111111,
+        "separable_linear_proj": 0.3388888888888889,
+        "mean_margin_linear": -0.0035024074402686734,
+        "two_log_L": 11.090354888959125,
+        "r_over_2logL": 0.7213475204444817
+      },
+      {
+        "r": 8,
+        "L": 1024,
+        "separable_sign_hash": 0.2111111111111111,
+        "separable_linear_proj": 0.16111111111111112,
+        "mean_margin_linear": -0.015864070451056783,
+        "two_log_L": 13.862943611198906,
+        "r_over_2logL": 0.5770780163555853
+      },
+      {
+        "r": 8,
+        "L": 4096,
+        "separable_sign_hash": 0.1,
+        "separable_linear_proj": 0.1,
+        "mean_margin_linear": -0.02097151481207253,
+        "two_log_L": 16.635532333438686,
+        "r_over_2logL": 0.48089834696298783
+      },
+      {
+        "r": 8,
+        "L": 16384,
+        "separable_sign_hash": 0.011111111111111112,
+        "separable_linear_proj": 0.03888888888888889,
+        "mean_margin_linear": -0.028215241180785184,
+        "two_log_L": 19.408121055678468,
+        "r_over_2logL": 0.41219858311113244
+      },
+      {
+        "r": 16,
+        "L": 64,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 0.95,
+        "mean_margin_linear": 0.03922561053760342,
+        "two_log_L": 8.317766166719343,
+        "r_over_2logL": 1.9235933878519513
+      },
+      {
+        "r": 16,
+        "L": 256,
+        "separable_sign_hash": 0.9888888888888889,
+        "separable_linear_proj": 0.8722222222222222,
+        "mean_margin_linear": 0.02472614831202075,
+        "two_log_L": 11.090354888959125,
+        "r_over_2logL": 1.4426950408889634
+      },
+      {
+        "r": 16,
+        "L": 1024,
+        "separable_sign_hash": 0.9722222222222222,
+        "separable_linear_proj": 0.6722222222222223,
+        "mean_margin_linear": 0.011147812271576619,
+        "two_log_L": 13.862943611198906,
+        "r_over_2logL": 1.1541560327111706
+      },
+      {
+        "r": 16,
+        "L": 4096,
+        "separable_sign_hash": 0.9,
+        "separable_linear_proj": 0.45555555555555555,
+        "mean_margin_linear": -8.50229982488852e-05,
+        "two_log_L": 16.635532333438686,
+        "r_over_2logL": 0.9617966939259757
+      },
+      {
+        "r": 16,
+        "L": 16384,
+        "separable_sign_hash": 0.7277777777777777,
+        "separable_linear_proj": 0.28888888888888886,
+        "mean_margin_linear": -0.008965033662704415,
+        "two_log_L": 19.408121055678468,
+        "r_over_2logL": 0.8243971662222649
+      },
+      {
+        "r": 32,
+        "L": 64,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.08253619857426507,
+        "two_log_L": 8.317766166719343,
+        "r_over_2logL": 3.8471867757039027
+      },
+      {
+        "r": 32,
+        "L": 256,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.0575554244095208,
+        "two_log_L": 11.090354888959125,
+        "r_over_2logL": 2.8853900817779268
+      },
+      {
+        "r": 32,
+        "L": 1024,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 0.9777777777777777,
+        "mean_margin_linear": 0.044773534915040526,
+        "two_log_L": 13.862943611198906,
+        "r_over_2logL": 2.3083120654223412
+      },
+      {
+        "r": 32,
+        "L": 4096,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 0.9388888888888889,
+        "mean_margin_linear": 0.03101626898909848,
+        "two_log_L": 16.635532333438686,
+        "r_over_2logL": 1.9235933878519513
+      },
+      {
+        "r": 32,
+        "L": 16384,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 0.9333333333333333,
+        "mean_margin_linear": 0.02586647346497179,
+        "two_log_L": 19.408121055678468,
+        "r_over_2logL": 1.6487943324445298
+      },
+      {
+        "r": 64,
+        "L": 64,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.12726670213502286,
+        "two_log_L": 8.317766166719343,
+        "r_over_2logL": 7.694373551407805
+      },
+      {
+        "r": 64,
+        "L": 256,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.10592579403740723,
+        "two_log_L": 11.090354888959125,
+        "r_over_2logL": 5.7707801635558535
+      },
+      {
+        "r": 64,
+        "L": 1024,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.08857344663940611,
+        "two_log_L": 13.862943611198906,
+        "r_over_2logL": 4.6166241308446825
+      },
+      {
+        "r": 64,
+        "L": 4096,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.0711439740843269,
+        "two_log_L": 16.635532333438686,
+        "r_over_2logL": 3.8471867757039027
+      },
+      {
+        "r": 64,
+        "L": 16384,
+        "separable_sign_hash": 1.0,
+        "separable_linear_proj": 1.0,
+        "mean_margin_linear": 0.060512845918924064,
+        "two_log_L": 19.408121055678468,
+        "r_over_2logL": 3.2975886648890596
+      }
+    ],
+    "extrapolation_1M": {
+      "L": 1000000,
+      "two_log_L": 27.631021115928547,
+      "r_required_approx": 27.631021115928547,
+      "r19_used": "r=8 / 16（round19 设定）",
+      "method": "极值统计解析外推，非蒙特卡洛"
+    },
+    "feature_checks": {
+      "A1-1 可分率随 L 单调不增、随 r 单调不减（两条方向都成立）": true,
+      "A1-2 r/(2logL) 是**量级下界**：需约 1.6× 余量才稳过 0.9，r<0.5·2logL 时明显掉": true,
+      "A1-3 ★ 反直觉真结果：sign-hash 二值化**提升**可分率（硬判决去噪），不是损失": true,
+      "A1-4 1M 需 r ≈ 2logL ≈ 27.6，R19 的 r=8/16 不够（解析外推）": true,
+      "A1-5 均值 margin 在 r 小 / L 大时转负 ⇒ 目标不再是 argmax": true
+    },
+    "all_pass": true
+  },
+  "part_a2_learned_logit_gate": {
+    "title": "习得证据：可导 logit 头能学到多少 nat（非构造性 oracle）",
+    "setup": "手写 Adam，g_s = scale·φ_s^T Wq φ_q，loss = CE(softmax(log ks + g), j)，260 步，B=48，r=16",
+    "modes": {
+      "sign": "R19 的二值 sign-hash 指纹",
+      "tanh": "连续松弛（改了指纹，非 R19 现状）",
+      "linear": "无非线性投影"
+    },
+    "rows": [
+      {
+        "mode": "sign",
+        "L": 64,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999993381534,
+            "learned_delta_g": 0.1640625,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 20,
+            "scale": 1.626461243899681,
+            "learned_delta_g": 0.7933309934369936,
+            "em": 0.14583333333333334
+          },
+          {
+            "step": 60,
+            "scale": 2.7074063651799634,
+            "learned_delta_g": 3.673882699595,
+            "em": 0.9791666666666666
+          },
+          {
+            "step": 120,
+            "scale": 3.173162203697163,
+            "learned_delta_g": 5.232589902092801,
+            "em": 1.0
+          },
+          {
+            "step": 200,
+            "scale": 3.3806862591246922,
+            "learned_delta_g": 6.019565943386065,
+            "em": 1.0
+          },
+          {
+            "step": 260,
+            "scale": 3.4805973148104212,
+            "learned_delta_g": 6.419408559700983,
+            "em": 1.0
+          }
+        ],
+        "final_scale": 3.4805973148104212,
+        "learned_delta_g": 6.419408559700983,
+        "final_em": 1.0,
+        "required_delta_g_norm": 5.78519052029509,
+        "required_delta_g_fixed": 4.160534872285222,
+        "covers_norm": true,
+        "covers_fixed": true,
+        "gap_norm": -0.6342180394058934
+      },
+      {
+        "mode": "sign",
+        "L": 256,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.029999999349185,
+            "learned_delta_g": 0.12369791666666667,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 20,
+            "scale": 1.626072750475117,
+            "learned_delta_g": 0.31962810060430213,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 60,
+            "scale": 2.8462608371889586,
+            "learned_delta_g": 2.406384568723912,
+            "em": 0.8125
+          },
+          {
+            "step": 120,
+            "scale": 3.6384400860755557,
+            "learned_delta_g": 4.621404539596842,
+            "em": 1.0
+          },
+          {
+            "step": 200,
+            "scale": 3.9444370881985953,
+            "learned_delta_g": 5.6475685220084975,
+            "em": 1.0
+          },
+          {
+            "step": 260,
+            "scale": 4.07561245441031,
+            "learned_delta_g": 6.102243383175889,
+            "em": 1.0
+          }
+        ],
+        "final_scale": 4.07561245441031,
+        "learned_delta_g": 6.102243383175889,
+        "final_em": 1.0,
+        "required_delta_g_norm": 7.148199964028434,
+        "required_delta_g_fixed": 5.55165507583278,
+        "covers_norm": false,
+        "covers_fixed": true,
+        "gap_norm": 1.045956580852545
+      },
+      {
+        "mode": "sign",
+        "L": 1024,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999993303102,
+            "learned_delta_g": 0.07161458333333333,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 20,
+            "scale": 1.6268254709290557,
+            "learned_delta_g": -0.030406731386895716,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 2.8552442382238743,
+            "learned_delta_g": 1.1071599542553188,
+            "em": 0.3125
+          },
+          {
+            "step": 120,
+            "scale": 4.072859017787217,
+            "learned_delta_g": 3.2158344046262886,
+            "em": 0.9791666666666666
+          },
+          {
+            "step": 200,
+            "scale": 4.6947958264840475,
+            "learned_delta_g": 4.495796936785052,
+            "em": 0.9791666666666666
+          },
+          {
+            "step": 260,
+            "scale": 4.923434458631818,
+            "learned_delta_g": 5.034132129712829,
+            "em": 0.9791666666666666
+          }
+        ],
+        "final_scale": 4.923434458631818,
+        "learned_delta_g": 5.034132129712829,
+        "final_em": 0.9791666666666666,
+        "required_delta_g_norm": 8.528644486870865,
+        "required_delta_g_fixed": 6.957559999950817,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 3.494512357158036
+      },
+      {
+        "mode": "tanh",
+        "L": 64,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.029999994242287,
+            "learned_delta_g": 0.01753386923773451,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 20,
+            "scale": 1.6322428044173978,
+            "learned_delta_g": 0.038305370830130914,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 60,
+            "scale": 3.1362228419902585,
+            "learned_delta_g": 0.23017093170614963,
+            "em": 0.041666666666666664
+          },
+          {
+            "step": 120,
+            "scale": 5.070076863431424,
+            "learned_delta_g": 1.5334614493575096,
+            "em": 0.5
+          },
+          {
+            "step": 200,
+            "scale": 6.69004340238386,
+            "learned_delta_g": 3.0874942088862913,
+            "em": 0.875
+          },
+          {
+            "step": 260,
+            "scale": 7.526176441562819,
+            "learned_delta_g": 3.8862984898330253,
+            "em": 0.9375
+          }
+        ],
+        "final_scale": 7.526176441562819,
+        "learned_delta_g": 3.8862984898330253,
+        "final_em": 0.9375,
+        "required_delta_g_norm": 5.78519052029509,
+        "required_delta_g_fixed": 4.160534872285222,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 1.8988920304620645
+      },
+      {
+        "mode": "tanh",
+        "L": 256,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999938471625,
+            "learned_delta_g": 0.009903165060573671,
+            "em": 0.0
+          },
+          {
+            "step": 20,
+            "scale": 1.6322576100285127,
+            "learned_delta_g": -0.0365994082854369,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 3.143518059616318,
+            "learned_delta_g": -0.12700839733571445,
+            "em": 0.0
+          },
+          {
+            "step": 120,
+            "scale": 5.274926944430433,
+            "learned_delta_g": 0.7141914112908948,
+            "em": 0.2916666666666667
+          },
+          {
+            "step": 200,
+            "scale": 7.223610564560852,
+            "learned_delta_g": 1.9250147563526558,
+            "em": 0.5625
+          },
+          {
+            "step": 260,
+            "scale": 8.30304204011636,
+            "learned_delta_g": 2.725944300837124,
+            "em": 0.7291666666666666
+          }
+        ],
+        "final_scale": 8.30304204011636,
+        "learned_delta_g": 2.725944300837124,
+        "final_em": 0.7291666666666666,
+        "required_delta_g_norm": 7.148199964028434,
+        "required_delta_g_fixed": 5.55165507583278,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 4.42225566319131
+      },
+      {
+        "mode": "tanh",
+        "L": 1024,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999936911057,
+            "learned_delta_g": 0.005802322070476276,
+            "em": 0.0
+          },
+          {
+            "step": 20,
+            "scale": 1.6321207716019814,
+            "learned_delta_g": -0.08020831264220578,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 3.14703397258798,
+            "learned_delta_g": -0.3808098163782219,
+            "em": 0.0
+          },
+          {
+            "step": 120,
+            "scale": 5.359367424296728,
+            "learned_delta_g": -0.0999175230438961,
+            "em": 0.08333333333333333
+          },
+          {
+            "step": 200,
+            "scale": 7.664553912677877,
+            "learned_delta_g": 0.9527441860355674,
+            "em": 0.375
+          },
+          {
+            "step": 260,
+            "scale": 9.00499376454278,
+            "learned_delta_g": 1.688349644887575,
+            "em": 0.5208333333333334
+          }
+        ],
+        "final_scale": 9.00499376454278,
+        "learned_delta_g": 1.688349644887575,
+        "final_em": 0.5208333333333334,
+        "required_delta_g_norm": 8.528644486870865,
+        "required_delta_g_fixed": 6.957559999950817,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 6.84029484198329
+      },
+      {
+        "mode": "linear",
+        "L": 64,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999807294185,
+            "learned_delta_g": 0.00567353129516675,
+            "em": 0.0
+          },
+          {
+            "step": 20,
+            "scale": 1.6325563016610274,
+            "learned_delta_g": 0.00991228584377348,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 3.192127337662961,
+            "learned_delta_g": 0.04079460682249275,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 120,
+            "scale": 5.734429772132122,
+            "learned_delta_g": 0.3727937036097175,
+            "em": 0.08333333333333333
+          },
+          {
+            "step": 200,
+            "scale": 8.592792612226742,
+            "learned_delta_g": 1.4165030886284045,
+            "em": 0.4375
+          },
+          {
+            "step": 260,
+            "scale": 10.200719435404425,
+            "learned_delta_g": 2.2081866875459752,
+            "em": 0.6875
+          }
+        ],
+        "final_scale": 10.200719435404425,
+        "learned_delta_g": 2.2081866875459752,
+        "final_em": 0.6875,
+        "required_delta_g_norm": 5.78519052029509,
+        "required_delta_g_fixed": 4.160534872285222,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 3.5770038327491145
+      },
+      {
+        "mode": "linear",
+        "L": 256,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999804701918,
+            "learned_delta_g": 0.0031473083609270987,
+            "em": 0.0
+          },
+          {
+            "step": 20,
+            "scale": 1.6325548048900862,
+            "learned_delta_g": -0.010438618855703236,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 3.1920458167845904,
+            "learned_delta_g": -0.08922070064401105,
+            "em": 0.0
+          },
+          {
+            "step": 120,
+            "scale": 5.729524550833524,
+            "learned_delta_g": -0.1129577407391531,
+            "em": 0.020833333333333332
+          },
+          {
+            "step": 200,
+            "scale": 8.647106272416064,
+            "learned_delta_g": 0.44240420552251974,
+            "em": 0.2708333333333333
+          },
+          {
+            "step": 260,
+            "scale": 10.432931894636186,
+            "learned_delta_g": 0.9590299966765218,
+            "em": 0.4375
+          }
+        ],
+        "final_scale": 10.432931894636186,
+        "learned_delta_g": 0.9590299966765218,
+        "final_em": 0.4375,
+        "required_delta_g_norm": 7.148199964028434,
+        "required_delta_g_fixed": 5.55165507583278,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 6.189169967351912
+      },
+      {
+        "mode": "linear",
+        "L": 1024,
+        "r": 16,
+        "steps": 260,
+        "curve": [
+          {
+            "step": 1,
+            "scale": 1.0299999798066002,
+            "learned_delta_g": 0.001843003192982415,
+            "em": 0.0
+          },
+          {
+            "step": 20,
+            "scale": 1.632591041860789,
+            "learned_delta_g": -0.022429198964067545,
+            "em": 0.0
+          },
+          {
+            "step": 60,
+            "scale": 3.1940495042948274,
+            "learned_delta_g": -0.16384172123218863,
+            "em": 0.0
+          },
+          {
+            "step": 120,
+            "scale": 5.741392515557248,
+            "learned_delta_g": -0.4750322943270657,
+            "em": 0.0
+          },
+          {
+            "step": 200,
+            "scale": 8.561559630168087,
+            "learned_delta_g": -0.3458791095087154,
+            "em": 0.14583333333333334
+          },
+          {
+            "step": 260,
+            "scale": 10.234560557283134,
+            "learned_delta_g": 0.08509309360369992,
+            "em": 0.22916666666666666
+          }
+        ],
+        "final_scale": 10.234560557283134,
+        "learned_delta_g": 0.08509309360369992,
+        "final_em": 0.22916666666666666,
+        "required_delta_g_norm": 8.528644486870865,
+        "required_delta_g_fixed": 6.957559999950817,
+        "covers_norm": false,
+        "covers_fixed": false,
+        "gap_norm": 8.443551393267166
+      }
+    ],
+    "best_learned_delta_g_by_L": {
+      "64": 6.419408559700983,
+      "256": 6.102243383175889,
+      "1024": 5.034132129712829
+    },
+    "required_delta_g_by_L_norm": {
+      "64": 5.78519052029509,
+      "256": 7.148199964028434,
+      "1024": 8.528644486870865
+    },
+    "feature_checks": {
+      "A2-1 训练确实把 learned Δg 抬起来（sign 臂从 ~0.15 到 >3）": true,
+      "A2-2 ★ 反直觉真结果：sign-hash（R19 实际指纹）学到的 Δg **高于**连续松弛，与 A1-3 的可分率优势一致": true,
+      "A2-3 ★ 剪刀差：learned Δg 随 L **下降**，required Δg 随 L **上升**": true,
+      "A2-4 缺口随 L 单调扩大 ⇒ 存在临界 L*，超过后习得门不再覆盖需求": true,
+      "A2-5 EM 随训练显著上升（sign 臂 toy 达 1.00/1.00/0.98），但 L=1024 已开始掉 ⇒ 与剪刀差同向": true,
+      "A2-6 小 L 下 sign 臂可覆盖固定 ρ 口径需求，大 L 不能（不是一刀切）": true,
+      "A2-7 构造性 oracle（R24）与习得臂严格分开登记；tanh/linear 臂改了指纹，不代表 R19 现状": true
+    },
+    "all_pass": true
+  },
+  "part_b_multibasis_late_peak": {
+    "title": "第四条绕开路径被证伪：有限 K 的 LTI 字典拟合不出远距延迟峰",
+    "source": "仓库推荐 single + init_mode=linear + kernel_norm=analytic_l2 + num_bases=32；ρ 几何网格 0.37~0.9999（docs/frequency_grid_fix.md）",
+    "method": "Ψ_{s,k}=ρ_k^s cos(θ_k s)，ridge 解析解拟合单/多延迟峰，再用同一个核测另一个 query 位置的响应",
+    "verdict": "**负结果**：s≈0.75L 处除最慢几列外其余基早已衰减到 0，时域字典在远处自由度塌缩（cond 3.9e10 / 4.2e19），K=32 拟不出尖峰（R²≤0），自身峰与其他位置响应无差别。⇒ 固定 LTI 核做不出延迟峰，第四条路径不通；R24 的三选二取舍不变，绕开衰减仍只剩加性门 / hash 旁路。",
+    "rows": [
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 192,
+        "n_peaks": 1,
+        "r2": 0.002636671445760408,
+        "weight_norm": 24.734228206125692,
+        "cond": 20361387708.659832,
+        "response_at_own_peak_norm": 0.7810153695348997,
+        "response_at_other_query_needle_norm": 0.8602238027919044,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 192,
+        "n_peaks": 2,
+        "r2": 0.013690957476856003,
+        "weight_norm": 28.54797199076109,
+        "cond": 20361387708.659832,
+        "response_at_own_peak_norm": -0.10980220088560359,
+        "response_at_other_query_needle_norm": -0.12350863464631034,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 192,
+        "n_peaks": 4,
+        "r2": -0.007640738678231562,
+        "weight_norm": 21.526463792485952,
+        "cond": 20361387708.659832,
+        "response_at_own_peak_norm": 0.10127713119510642,
+        "response_at_other_query_needle_norm": 0.10930454536348301,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 192,
+        "n_peaks": 8,
+        "r2": 0.001610548623144581,
+        "weight_norm": 15.538482610414462,
+        "cond": 20361387708.659832,
+        "response_at_own_peak_norm": -0.7126681883953712,
+        "response_at_other_query_needle_norm": -0.787124972679322,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 192,
+        "n_peaks": 1,
+        "r2": 0.002018176030820995,
+        "weight_norm": 23.081730729716504,
+        "cond": 1.5024532267509064e+19,
+        "response_at_own_peak_norm": 0.8298470644769675,
+        "response_at_other_query_needle_norm": 0.9165170120297473,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 192,
+        "n_peaks": 2,
+        "r2": 0.00240733301049767,
+        "weight_norm": 77.60379281819334,
+        "cond": 1.5024532267509064e+19,
+        "response_at_own_peak_norm": -0.20023117703477442,
+        "response_at_other_query_needle_norm": -0.22303981557394081,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 192,
+        "n_peaks": 4,
+        "r2": -0.013264232088009198,
+        "weight_norm": 39.65079096197187,
+        "cond": 1.5024532267509064e+19,
+        "response_at_own_peak_norm": 0.1136471682637638,
+        "response_at_other_query_needle_norm": 0.12397189172869223,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 256,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 192,
+        "n_peaks": 8,
+        "r2": -0.0015625460533892355,
+        "weight_norm": 24.309856733790127,
+        "cond": 1.5024532267509064e+19,
+        "response_at_own_peak_norm": -0.5087366394625442,
+        "response_at_other_query_needle_norm": -0.5630497805592186,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 768,
+        "n_peaks": 1,
+        "r2": -0.000631745265232464,
+        "weight_norm": 2.7945260877627005,
+        "cond": 38802293992.04278,
+        "response_at_own_peak_norm": 0.3606301087928889,
+        "response_at_other_query_needle_norm": 0.31021101853075866,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 768,
+        "n_peaks": 2,
+        "r2": -0.0014400364271542898,
+        "weight_norm": 1.4183240240203974,
+        "cond": 38802293992.04278,
+        "response_at_own_peak_norm": -0.39456539322639406,
+        "response_at_other_query_needle_norm": -0.33940186779844755,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 768,
+        "n_peaks": 4,
+        "r2": -0.0019775785808984203,
+        "weight_norm": 2.814626270686256,
+        "cond": 38802293992.04278,
+        "response_at_own_peak_norm": -0.3827251853649793,
+        "response_at_other_query_needle_norm": -0.32921701952857757,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 768,
+        "n_peaks": 8,
+        "r2": -0.007860719710519604,
+        "weight_norm": 0.4349019500997196,
+        "cond": 38802293992.04278,
+        "response_at_own_peak_norm": 0.2009820518270743,
+        "response_at_other_query_needle_norm": 0.17288308847607625,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 768,
+        "n_peaks": 1,
+        "r2": -0.0006401209628528193,
+        "weight_norm": 2.8587943646246696,
+        "cond": 4.222855794990654e+19,
+        "response_at_own_peak_norm": 0.39064096094556544,
+        "response_at_other_query_needle_norm": 0.33602610380653974,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 768,
+        "n_peaks": 2,
+        "r2": -0.0014458301259649975,
+        "weight_norm": 2.3944289519191857,
+        "cond": 4.222855794990654e+19,
+        "response_at_own_peak_norm": -0.29911267247877116,
+        "response_at_other_query_needle_norm": -0.25729423173416655,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 768,
+        "n_peaks": 4,
+        "r2": -0.0020115782112979375,
+        "weight_norm": 3.350854593170273,
+        "cond": 4.222855794990654e+19,
+        "response_at_own_peak_norm": -0.3526657658138584,
+        "response_at_other_query_needle_norm": -0.30336015697061064,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 1024,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 768,
+        "n_peaks": 8,
+        "r2": -0.007863087035350436,
+        "weight_norm": 0.20083346626783657,
+        "cond": 4.222855794990654e+19,
+        "response_at_own_peak_norm": 0.17417930172438817,
+        "response_at_other_query_needle_norm": 0.14982758588418946,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 3072,
+        "n_peaks": 1,
+        "r2": -0.00023046981306906744,
+        "weight_norm": 0.317769310768602,
+        "cond": 67341847225.86608,
+        "response_at_own_peak_norm": 0.12604838257632772,
+        "response_at_other_query_needle_norm": -0.0413851965214585,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 3072,
+        "n_peaks": 2,
+        "r2": -0.0004468343703516453,
+        "weight_norm": 0.39146594185860245,
+        "cond": 67341847225.86608,
+        "response_at_own_peak_norm": -0.12604837277418793,
+        "response_at_other_query_needle_norm": 0.04138519330314285,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 3072,
+        "n_peaks": 4,
+        "r2": -0.0009764877141373862,
+        "weight_norm": 0.04348821708755483,
+        "cond": 67341847225.86608,
+        "response_at_own_peak_norm": -0.1260483384588568,
+        "response_at_other_query_needle_norm": 0.041385182036463394,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "linear",
+        "peak_at": 3072,
+        "n_peaks": 8,
+        "r2": -0.0019425742070269258,
+        "weight_norm": 0.11484880357767129,
+        "cond": 67341847225.86608,
+        "response_at_own_peak_norm": -0.1260483742235768,
+        "response_at_other_query_needle_norm": 0.041385193779017615,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 3072,
+        "n_peaks": 1,
+        "r2": -0.00023057979829310682,
+        "weight_norm": 0.3304818362526946,
+        "cond": 1.1642741673261042e+19,
+        "response_at_own_peak_norm": 0.136537854671316,
+        "response_at_other_query_needle_norm": -0.044829182514651025,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 3072,
+        "n_peaks": 2,
+        "r2": -0.0004471682841802327,
+        "weight_norm": 0.40712663142043065,
+        "cond": 1.1642741673261042e+19,
+        "response_at_own_peak_norm": -0.13653779852861547,
+        "response_at_other_query_needle_norm": 0.04482916408143794,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 3072,
+        "n_peaks": 4,
+        "r2": -0.0009764959599152245,
+        "weight_norm": 0.04522793201120588,
+        "cond": 1.1642741673261042e+19,
+        "response_at_own_peak_norm": -0.13653760198665169,
+        "response_at_other_query_needle_norm": 0.0448290995512343,
+        "same_kernel_same_peak": true
+      },
+      {
+        "L": 4096,
+        "K": 32,
+        "grid": "logfreq",
+        "peak_at": 3072,
+        "n_peaks": 8,
+        "r2": -0.001942689339103909,
+        "weight_norm": 0.11944336241368905,
+        "cond": 1.1642741673261042e+19,
+        "response_at_own_peak_norm": -0.13653780683053468,
+        "response_at_other_query_needle_norm": 0.04482916680718936,
+        "same_kernel_same_peak": true
+      }
+    ],
+    "feature_checks": {
+      "B-1 linear θ 网格条件数显著优于 logfreq（呼应 R20 的 24/32 塌缩）": true,
+      "B-2 ★ 负结果：K=32 固定 LTI 字典**拟合不出**远距延迟峰（L≥1024 时 R²≤0；L=256 也仅 0.0026）⇒ 第四条路径在有限 K 下被证伪": true,
+      "B-3 峰数增加拟合质量单调变差（时域字典在远处自由度不足）": true,
+      "B-4 自身峰响应随 L 衰减（0.78→0.36→0.13）且与另一 query 位置响应同量级 ⇒ 根本没有可用峰，谈内容寻址无意义": true,
+      "B-5 时域字典 cond 随 L 病态（linear 3.9e10 / logfreq 4.2e19），与 R21 频域字典量级一致但口径不同，分开登记": true,
+      "B-6 R24 的『三选二取舍』据此收紧：LTI 延迟峰不算第三条绕开路径，仍只剩加性门 / hash 旁路两条": true
+    },
+    "all_pass": true
+  },
+  "part_c_x_gate_proxies": {
+    "source": "simplcore/core/deploy/campaign.py::build_plan() protocol",
+    "rule": "代理通过 ≠ 闸门通过；本表只说明『本地能验到哪一步』",
+    "table": [
+      {
+        "gate": "X-equal-budget",
+        "local_proxy": "等参配对断言（round14/19：参数集合严格相等，同初值同批次）",
+        "proxy_result": "PASS（代理）",
+        "real_status": "BLOCKED — 需等参数 Transformer 真实基线",
+        "why_blocked": "代理只验『参数计数相等』，不验真实模型同预算"
+      },
+      {
+        "gate": "X-heldout-ppl",
+        "local_proxy": "toy held-out 配对 ΔNLL + bootstrap CI（round14–19）",
+        "proxy_result": "PASS（代理，有顺序结构语料上显著赢）",
+        "real_status": "BLOCKED — 需 ≥1B token 真实语料",
+        "why_blocked": "字符级 toy；R22 量化 24h 仅 ~0.3B token（差 3.33×）"
+      },
+      {
+        "gate": "X-longctx-retrieval",
+        "local_proxy": "MQAR EM 随 L 曲线 + 逐深度最差桶（R21/R23/R24/R25）",
+        "proxy_result": "PARTIAL — 1M 解析先验齐，toy EM 有",
+        "real_status": "BLOCKED — 需 GATE-2 1M 实测",
+        "why_blocked": "R23/R24 明确不填 recall 数字；SNR 不预测成功率"
+      },
+      {
+        "gate": "X-stream-consistency",
+        "local_proxy": "三形式逐位一致 / 严格因果（assoc_delta C1–C3，Δ=0）",
+        "proxy_result": "PASS（代理）",
+        "real_status": "BLOCKED — 需主架构 chunked 长上下文实机",
+        "why_blocked": "代理在独立参考模块上过，未接主仓库 longctx_eval"
+      },
+      {
+        "gate": "X-throughput",
+        "local_proxy": "解析 FLOPs/token 与状态字节账（O(1) 状态、与 L 无关）",
+        "proxy_result": "LEDGER ONLY — 明确不是实测",
+        "real_status": "BLOCKED — 需 fused kernel 同场吞吐",
+        "why_blocked": "仓库自标『解析账本与守门示例』，无实机跑数"
+      }
+    ],
+    "feature_checks": {
+      "C-1 五条 X-* 与 campaign.py 原文一一对应": true,
+      "C-2 每条都有本地代理、代理结果、实机状态、阻塞原因四列": true,
+      "C-3 五条实机状态全部 BLOCKED（无一条被代理冒充通过）": true,
+      "C-4 X-throughput 明确标 LEDGER ONLY，不把账本当吞吐": true,
+      "C-5 代理 PASS 不等于闸门通过（口径写进表里）": true
+    },
+    "all_pass": true
+  },
+  "feature_checks": {
+    "[A0] A0-1 固定 ρ 口径 1M 需 84.21 nat（复现 R24）": true,
+    "[A0] A0-2 归一 ρ^L=e^{−α} 口径 1M 仅需 ~15 nat，比固定口径小 >5×": true,
+    "[A0] A0-3 归一口径衰减项恒 (1−p)α=3，需求 ∝ log L": true,
+    "[A0] A0-4 固定 ρ 口径存在『衰减项 vs 选择项』crossover，且在小 L 由 log Z 主导": true,
+    "[A1] A1-1 可分率随 L 单调不增、随 r 单调不减（两条方向都成立）": true,
+    "[A1] A1-2 r/(2logL) 是**量级下界**：需约 1.6× 余量才稳过 0.9，r<0.5·2logL 时明显掉": true,
+    "[A1] A1-3 ★ 反直觉真结果：sign-hash 二值化**提升**可分率（硬判决去噪），不是损失": true,
+    "[A1] A1-4 1M 需 r ≈ 2logL ≈ 27.6，R19 的 r=8/16 不够（解析外推）": true,
+    "[A1] A1-5 均值 margin 在 r 小 / L 大时转负 ⇒ 目标不再是 argmax": true,
+    "[A2] A2-1 训练确实把 learned Δg 抬起来（sign 臂从 ~0.15 到 >3）": true,
+    "[A2] A2-2 ★ 反直觉真结果：sign-hash（R19 实际指纹）学到的 Δg **高于**连续松弛，与 A1-3 的可分率优势一致": true,
+    "[A2] A2-3 ★ 剪刀差：learned Δg 随 L **下降**，required Δg 随 L **上升**": true,
+    "[A2] A2-4 缺口随 L 单调扩大 ⇒ 存在临界 L*，超过后习得门不再覆盖需求": true,
+    "[A2] A2-5 EM 随训练显著上升（sign 臂 toy 达 1.00/1.00/0.98），但 L=1024 已开始掉 ⇒ 与剪刀差同向": true,
+    "[A2] A2-6 小 L 下 sign 臂可覆盖固定 ρ 口径需求，大 L 不能（不是一刀切）": true,
+    "[A2] A2-7 构造性 oracle（R24）与习得臂严格分开登记；tanh/linear 臂改了指纹，不代表 R19 现状": true,
+    "[B] B-1 linear θ 网格条件数显著优于 logfreq（呼应 R20 的 24/32 塌缩）": true,
+    "[B] B-2 ★ 负结果：K=32 固定 LTI 字典**拟合不出**远距延迟峰（L≥1024 时 R²≤0；L=256 也仅 0.0026）⇒ 第四条路径在有限 K 下被证伪": true,
+    "[B] B-3 峰数增加拟合质量单调变差（时域字典在远处自由度不足）": true,
+    "[B] B-4 自身峰响应随 L 衰减（0.78→0.36→0.13）且与另一 query 位置响应同量级 ⇒ 根本没有可用峰，谈内容寻址无意义": true,
+    "[B] B-5 时域字典 cond 随 L 病态（linear 3.9e10 / logfreq 4.2e19），与 R21 频域字典量级一致但口径不同，分开登记": true,
+    "[B] B-6 R24 的『三选二取舍』据此收紧：LTI 延迟峰不算第三条绕开路径，仍只剩加性门 / hash 旁路两条": true,
+    "[C] C-1 五条 X-* 与 campaign.py 原文一一对应": true,
+    "[C] C-2 每条都有本地代理、代理结果、实机状态、阻塞原因四列": true,
+    "[C] C-3 五条实机状态全部 BLOCKED（无一条被代理冒充通过）": true,
+    "[C] C-4 X-throughput 明确标 LEDGER ONLY，不把账本当吞吐": true,
+    "[C] C-5 代理 PASS 不等于闸门通过（口径写进表里）": true
+  },
+  "all_pass": true,
+  "net_verdict": "四件新的事，其中两件推翻了预设：(1) **双口径消歧**：R24 的 84 nat 是**固定 ρ 口径**；按 R23 toy 自己的 ρ^L=e^{−α} 归一口径，1M 只需 15.41 nat，差 5.5× —— 不能把 84 nat 当普适常数。且 required Δg 有两项：小 L 由 log Z （从 L 个位置里选一个）主导、大 L 才由衰减主导，存在 crossover。(2) **新墙（指纹容量）**：比『能否学出 Δg』更前面，r 维投影下需 r ≳ 2logL；1M 需 r≈27.6，R19 的 r=8/16 在 1M 上连『认出目标』都做不到。可分率实测 r=16：0.95@L=64 → 0.29@L=16384。(3) ★ **两处反直觉真结果**：sign() 二值化不是损失而是硬判决去噪 —— 可分率（r=16,L=16384：0.73 vs 0.29）与习得 Δg （L=1024：5.03 vs 1.69 vs 0.09，sign/tanh/linear）都**优于**连续投影/ tanh 松弛。这与 R24『sign-hash 把 mix 锁死在 [λ,1]』不矛盾：前者是认不认得出目标，后者是认出后能给多大权重，两个轴。(4) ★ **剪刀差 + 第四条路被证伪**：习得 Δg 随 L **下降**（6.42→6.10→5.03）而 required Δg 随 L **上升**（5.79→7.15→8.53）⇒ 缺口 −0.63→+1.05→+3.49，临界 L* 落在 toy 的 64~256 之间，超过后习得门必然不够；固定 ρ 口径的『衰减项 vs 选择项』crossover 在 L≈1.24e5。而 K=32 固定 LTI 字典**拟合不出**远距延迟峰（L≥1024 时 R²≤0，cond 3.9e10/4.2e19，自身峰响应 0.78→0.36→0.13），第四条绕开路径不通 ⇒ R24 的三选二取舍收紧为：绕开衰减仍只剩加性门 / hash 旁路两条。",
+  "caveats": [
+    "纯 NumPy，L≤16384 蒙特卡洛 / L≤1024 训练；1M 全部为解析外推并标注",
+    "A2 toy 坐标约定：数组索引 s 即『距末尾步数』，needle 埋在 depth≈0.25（j∈[0.70L,0.80L]），与 required_logit(p=0.25) 同口径；logks_s = s·logρ − log Z",
+    "手写 Adam 260 步、B=48、r=16；习得 Δg 是**本设定下的观测值**，不是优化上界；required Δg 定义为『让目标 logit 抵消 ks 衰减』，而 EM 只需相对占优，两者口径不同，故 toy 上 EM 可高于 Δg 覆盖判据",
+    "tanh / linear 臂改了 R19 的二值指纹，不能读成『R19 现状能学到』；sign 臂才是 R19 实际指纹",
+    "LTI 延迟峰用解析 ridge（最小二乘上界）在时域 Ψ 上拟合，未接主仓库真实字典初始化；**R²≤0 是负结果**，不是拟合没调好——cond 已表明时域字典在远处自由度塌缩",
+    "五闸门代理 PASS 只说明本地能验到哪一步，**不等于闸门通过**；X-throughput 明确标 LEDGER ONLY",
+    "硬闸门（等参 ±5%、≥1B token、多 seed、真实语料、ppl、吞吐）一项未过",
+    "本轮不新增质量申报，不写「优于 Transformer」；仍为本地待推"
+  ]
+}

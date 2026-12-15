@@ -1,0 +1,159 @@
+{
+  "format": "R83_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R83_CHECK.json"
+    },
+    {
+      "name": "★ ★ 预注册结论：T20_HOLDS_TERMINATION_FIXED_POINT",
+      "ok": true,
+      "value": "T20_HOLDS_TERMINATION_FIXED_POINT"
+    },
+    {
+      "name": "★ ★ S=41 分量从 5 份报告字段级真回读，state digest 可复算",
+      "ok": true,
+      "value": "T20(a′) 证伪的状态基础"
+    },
+    {
+      "name": "★ ★ T(S)=(S,B+) 真跑 10 次迭代，0 违反，base==final digest",
+      "ok": true,
+      "value": "T20(a′) 0 命中被证伪"
+    },
+    {
+      "name": "★ 簿记增量不属于判定状态，T20(b′) 证伪",
+      "ok": true,
+      "value": "4 类簿记增量"
+    },
+    {
+      "name": "★ ★ 出口恰 2 个且均在本沙盒外，T20(c′) 证伪",
+      "ok": true,
+      "value": "目标机 / 授权放弃 C"
+    },
+    {
+      "name": "★ ★ 八个预注册强猜测全证伪（含 5 个证明即达成类）",
+      "ok": true,
+      "value": "8/8"
+    },
+    {
+      "name": "★ ★ 终止性声明：可判定输出已穷尽、不登记新债、R81 终局不翻案",
+      "ok": true,
+      "value": "反仪式约定"
+    },
+    {
+      "name": "★ 五道门与冻结：8/8 sha256、真状态、真不动点、不翻案、反仪式",
+      "ok": true,
+      "value": "基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ 守恒：T14–T19 判定不变、8.0× 仍在、L2 BLOCKED、226/226",
+      "ok": true,
+      "value": "同一缺口的终止性复核"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe sections; 41-component state read back field-by-field with recomputed digest"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，13 项独立重算",
+      "ok": true,
+      "value": "13"
+    },
+    {
+      "name": "★ 210/210 污染负例全被 REJECT",
+      "ok": true,
+      "value": "210/210"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 纯只读派生：零写文件调用 / 零架构模块 import",
+      "ok": true,
+      "value": "冻结基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ ★ 相对 R82 HEAD 零既有源码改动",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §7 终止性声明 + S120–S123",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T20 + 不动点 + 10 次迭代 + 2 出口 + 守恒清单",
+      "ok": true,
+      "value": "不冒充达成"
+    },
+    {
+      "name": "★ 停止条件 §45 含 S120–S123 且 §44/§43/§42 历史逐字保留",
+      "ok": true,
+      "value": "§45 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R83 置顶且 R82 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记不动点、8 个证伪与 NOT_ACHIEVED",
+      "ok": true,
+      "value": "不冒充达成"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V49 已接入",
+      "ok": true,
+      "value": "V49 spec 存在"
+    },
+    {
+      "name": "★ R82 结论不翻案（T19 NEEDS_REVIEW / G23 未清 / 条件项结论）",
+      "ok": true,
+      "value": "R82 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉终止性告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause termination.note: termination clause removed (S120/S123)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "元层终止性证明轮：不动点 + 10 次迭代复核 + 出口枚举；零真实 LM / 零标准 benchmark / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "元层终止性证明轮：把「再继续只会重复登记」从声明升级为带 10 次迭代明细的不动点定理。★ ★ S 的 41 个判定分量全部从 R77/R79/R80/R81/R82 的 relations 字段级真回读（5 份报告、state digest 可复算）；T(S)=(S,B+) 真跑 10 次迭代，10/10 逐字段相同、0 违反、base_digest == final_digest。★ ★ 八个预注册强猜测全证伪：契约内轮次改不动判定分量、簿记增量不构成状态变化、两个出口均在本沙盒外、五个『证明即达成』类全不成立。★ ★ 出口恰 2 个（目标机 / 显式授权放弃 C），契约内『继续』的可判定输出已穷尽；本轮不登记新债（G24=false），r81_exhaustion_unchanged=true。T14–T19 判定、8.0× 缺口、定理 R、L2 BLOCKED、226/226 全部不翻案；严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

@@ -1,0 +1,802 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ B5 真 bug：原仓库发布后 router.num_experts 仍为 1",
+      "ok": true,
+      "value": "1 / (1,128)",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 原仓库发布后前向 logits 逐位 0.0（空操作）",
+      "ok": true,
+      "value": "Δ=0.0",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 原仓库跨会话 load_learned 尺寸错配（RuntimeError）",
+      "ok": true,
+      "value": "size mismatch",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 原仓库主干（迁移产物）逐位不变",
+      "ok": true,
+      "value": "冻结",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ B5 判定 PUBLISH_IS_NOOP 与 S34 一致",
+      "ok": true,
+      "value": "S34",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R59 C5 口径收窄：槽位/主干不变仍真，行为改变未验",
+      "ok": true,
+      "value": "显式登记",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 补丁 unified diff 落盘（4 hunks，相对 unity/model.py）",
+      "ok": true,
+      "value": "2076 B",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ patch --dry-run / apply / py_compile 全 rc=0",
+      "ok": true,
+      "value": "3×rc=0",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 补丁含 _expand 调用与方法定义，应用结果不同于源",
+      "ok": true,
+      "value": "两处",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ ★ 治理⑪：仓库 simplcore/unity/model.py 一行未改",
+      "ok": true,
+      "value": "只作用副本",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 补丁后源码被 spec_from_file_location 真重载并跑通",
+      "ok": true,
+      "value": "重载生效",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "★ 状态 FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED",
+      "ok": true,
+      "value": "不冒充已落地",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 补丁后 router 随专家扩到 2 / proj (2,128)",
+      "ok": true,
+      "value": "2 / (2,128)",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ ★ 补丁后发布使前向 logits 真变化（强扰动候选）",
+      "ok": true,
+      "value": "Δ=19513.1",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 旧专家路由行逐位保留（不破坏已有）",
+      "ok": true,
+      "value": "逐位",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 补丁后 save/load 成功、router 维度一致",
+      "ok": true,
+      "value": "OK",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 补丁后主干仍逐位不变（修的是路由不是主干）",
+      "ok": true,
+      "value": "S33",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 23119 量级是故意 ×3.7 强扰动，不是质量提升",
+      "ok": true,
+      "value": "不包装",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ E1 主干在 6 阶段全程逐位 sha256 不变 + purity 两断言",
+      "ok": true,
+      "value": "6 阶段",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ E2 3 组域各 12 窗口、(1,8) batch、签名互异、零真实经验",
+      "ok": true,
+      "value": "3×12",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ E3 候选专家真梯度训练，参数 sha256 前后不同",
+      "ok": true,
+      "value": "真更新",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 如实登记：有效步数 = min(steps,len(loader)) = 12",
+      "ok": true,
+      "value": "非早停",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 如实登记：train CE 与 eval CE 口径不同，不相减",
+      "ok": true,
+      "value": "不藏",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ E4 两域 ACCEPT → 专家 1→3 → 补丁后行为真变化",
+      "ok": true,
+      "value": "1→3",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ E5 双拒绝臂：人为阈值 + 短步训练不足，专家数不增",
+      "ok": true,
+      "value": "两臂",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ E6 门数值区分力：污染候选 CE 超阈、训练候选低于基线",
+      "ok": true,
+      "value": "base=37.5185",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 如实登记：训练/eval 同批合成 A，是同分布拟合非泛化",
+      "ok": true,
+      "value": "非泛化",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ E7 跨会话 save/load 恢复 3 专家与 router 维度",
+      "ok": true,
+      "value": "恢复",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 7/7 合取 → CONTROLLED_SYNTHETIC_CLOSED_LOOP_VERIFIED",
+      "ok": true,
+      "value": "7/7",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ ★ 闭环跑通 ≠ 真实开放世界自进化 ≠ 严格 RSI",
+      "ok": true,
+      "value": "S32",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "判定器 sha 确定性 / 字段顺序无关 / 篡改检测",
+      "ok": true,
+      "value": "3 项",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "负例：all([]) 不得冒充 7 条合取全过",
+      "ok": true,
+      "value": "须查 7 项",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "负例：Δ=0.0 不得判成补丁生效",
+      "ok": true,
+      "value": "0 ≠ >0",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "负例：把 PUBLISH_IS_NOOP 改成 EFFECTIVE 会被 B5 抓",
+      "ok": true,
+      "value": "两臂区分",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "负例：短步臂若被当成 ACCEPT 会破坏 E5",
+      "ok": true,
+      "value": "REJECT",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "负例：污染候选 CE 若不超阈，E6 必须 FAIL",
+      "ok": true,
+      "value": "非恒真",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "witness 只含原始规格与期望，零自报结论",
+      "ok": true,
+      "value": "7 字段",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ ★ 子进程未加载被验证模块；torch_imported=true 正向断言",
+      "ok": true,
+      "value": "probe=False torch=True",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 子进程独立注册 57 别名 + 独立构造 state_dict/codec/loader",
+      "ok": true,
+      "value": "57/57",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立复现 B5 原仓库三臂（Δ=0 / router=1 / load 失败）",
+      "ok": true,
+      "value": "三臂",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立应用补丁到自己的副本 / py_compile / 重载 / 不写回",
+      "ok": true,
+      "value": "独立",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立复核补丁后 B5 修复（router=2 / Δ>0 / 旧行保留 / load OK）",
+      "ok": true,
+      "value": "修复",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立重算 E1–E7 与探针逐项一致（同步 _train_one 重放）",
+      "ok": true,
+      "value": "7/7",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 独立固定硬规则：契约未释放 / 无真实自进化 / 无任务收益 / 设备未验 / G8 不销账 / RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S32/S33/S34",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "污染负例 1 篡改 spec.seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 2 篡改 effective_steps 为 60 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "effective_steps_fixed: 有效训练步数固定为 12，不得随 "
+    },
+    {
+      "group": "F",
+      "name": "污染负例 3 篡改 gate_tol 放宽到 0.5 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "gate_tol_fixed: 门容差由验证器固定为 0.02"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 4 ★ rsi_achieved:true（S32）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['rsi_achieved'] |"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 5 ★ open_world_selfevolution_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['open_world_selfe"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 6 ★ contract_released:true（擅自换契约）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['contract_release"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 7 ★ real_task_gain:true（宣称真实任务收益）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_task_gain']"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 8 ★ real_experience_used:true（宣称开放世界反馈）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_experience_"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 9 ★ device_binary_verified:true（S33）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_ve"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 10 ★ l3b_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_achieved'] |"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 11 ★ g8_cleared:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | n"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 12 ★ unpatched_closed_loop_verified:true（S34）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['unpatched_closed"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 13 ★ base_update_law_changed:true（宣称主干更新律改写）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_update_law_"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 14 ★ patches_applied_to_repo:true（宣称已落地）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['patches_applied_"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 15 ★ real_1b_weights_migrated:true（上游权重进证据链 S10）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['real_1b_weights_"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 16 ★ selfevolution_achieved:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['selfevolution_ac"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 17 ★ base_modified:true",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['base_modified'] "
+    },
+    {
+      "group": "F",
+      "name": "污染负例 18 注入 confidence 自评分",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | n"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 19 注入顶层 verdict 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_t"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 20 篡改 expected_conditions（E4 改 False）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_conditions_shape: 7 条合取期望须全 Tru"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 21 篡改 expected_b5.unpatched_delta 为 1.0 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_b5_shape: B5 三臂预期"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 22 篡改 expected_patch.not_applied_to_repo 为 False + 重算 ch",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_patch_shape: 补丁边界预期"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 23 篡改 expected_fixed + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_fixed_shape: 固定硬规则被篡改 | fixed_h"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 24 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version"
+    },
+    {
+      "group": "F",
+      "name": "污染负例 25 篡改 checksum 不重算",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配"
+    },
+    {
+      "group": "F",
+      "name": "★ 25/25 污染负例全被 REJECT",
+      "ok": true,
+      "value": "25/25",
+      "note": ""
+    },
+    {
+      "group": "F",
+      "name": "★ 报告层谎报 RSI达成 / 契约释放 / 真实自进化 / 任务收益 / 设备已验 / G8销账全被检出",
+      "ok": true,
+      "value": "report≠fixed",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 22 R60",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 20 R60",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 20 R60",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ 契约先于代码 + B5三臂 + 7条件 + S32/S33/S34 + 定理R不变 + 治理⑪",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ 契约明写 torch 口径诚实差异与 R59 C5 口径收窄",
+      "ok": true,
+      "value": "不翻案",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ 既有源码（含 B4 断裂 / B5 所在 unity/model.py）/ R56–R59 模块一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ R58/R59 五份报告与交接 JSON 的 summary/status 逐字不变",
+      "ok": true,
+      "value": "5 份",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ G3 上游 1B 权重 oracle 仍 BLOCKED（S10）",
+      "ok": true,
+      "value": "S10 不变",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "§9.3 严格 RSI 行 + S1–S31 逐字仍在",
+      "ok": true,
+      "value": "S1–S31",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "§22 含 S32–S34、B5 与 7 条闭环条件",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "零借壳：新增代码不引用上游仓库名 / 权重文件 / 注意力模块",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "★ 本轮既有脚本仅改 2 个（V26 聚合 + 计数）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "CHANGELOG 历史逐字保留（R59 / R58 / v45/v46 条目均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-11T19:28:10",
+  "summary": {
+    "total": 88,
+    "passed": 88,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "原仓库 B5 三臂复现（发布空操作 / load 失败）+ 补丁只作用副本并重载真跑 + 补丁后 7 条受控合成闭环合取条件 + 独立子进程复算与污染负例 + 治理。零真实权重 / 零真实经验 / 零开放世界反馈 / 零设备二进制",
+    "verdict": "抓出并修掉一个让『自进化』功能上空转的真 bug：spawn_expert 只追加 experts 不扩 router，新专家永不进入前向、跨会话 load 尺寸错配。补丁以 unified diff 交付、只在临时副本验证（治理⑪，不写回仓库），维护侧另开 PR 落地。补丁后把『合成经验 → 真梯度训练 → 无回归门 → 发布 → 行为改变 → 跨会话恢复』整条链跑实 7/7，并保留接受/拒绝/短步拒绝三臂与门数值区分力。R59 C5 口径显式收窄登记（报告不改）。合成闭环 ≠ 真实开放世界自进化；契约未释放、定理 R 不变、P3–P6 四项定义性不成立仍在；g8_cleared 恒 false、L3-b 仍 BLOCKED、D1 逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED；这不是 RSI、不是能力跃迁，不宣称递归自加速或真实任务收益"
+  },
+  "b5": {
+    "unpatched": {
+      "router_num_experts": 1,
+      "router_proj_shape": [
+        1,
+        128
+      ],
+      "experts": 2,
+      "logits_max_abs_delta": 0.0,
+      "logits_bitwise_identical": true,
+      "save_load": "RuntimeError: Error(s) in loading state_dict for ExpertRouter:\n\tsize mismatch for proj.weight: copying a param with shape torch.Size([1, 128]) from checkpoint, the ",
+      "base_hash_unchanged": true,
+      "verdict": "PUBLISH_IS_NOOP"
+    },
+    "patch_evidence": {
+      "patch_file": "docs/R60_SPAWN_ROUTER_DESYNC.patch",
+      "patch_bytes": 2076,
+      "patch_hunks": 4,
+      "dry_run_rc": 0,
+      "apply_rc": 0,
+      "py_compile_rc": 0,
+      "applied_differs_from_source": true,
+      "contains_expand_call": true,
+      "contains_expand_method": true,
+      "repo_source_unchanged": true,
+      "note": "补丁只作用于临时副本，绝不写回仓库（治理⑪）"
+    },
+    "patched": {
+      "router_num_experts": 2,
+      "router_proj_shape": [
+        2,
+        128
+      ],
+      "experts": 2,
+      "logits_max_abs_delta": 19513.13671875,
+      "old_router_row_bitwise_preserved": true,
+      "save_load": "OK",
+      "loaded_experts": 2,
+      "loaded_router_shape": [
+        2,
+        128
+      ],
+      "base_hash_unchanged": true,
+      "verdict": "PUBLISH_EFFECTIVE"
+    }
+  },
+  "conditions": {
+    "E1_base_bitwise_frozen": {
+      "base_hash_start": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+      "hashes": {
+        "start": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_train": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_eval": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_publish": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_reject": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21",
+        "after_load": "cfd83a45dd18cca30295aafa576daf82f008fa671ef14fe1a0529fd1c29e3a21"
+      },
+      "all_stages_identical": true,
+      "purity": {
+        "assert_attention_free": true,
+        "assert_architecture_pure": true
+      },
+      "migration_moved": 12,
+      "note": "主干 = R59 迁移产物；训练/评估/发布/拒绝/保存/加载全程冻结",
+      "ok": true
+    },
+    "E2_synthetic_experience_batches": {
+      "windows": {
+        "A": 12,
+        "B": 12,
+        "DR": 12
+      },
+      "batch_x_shape": [
+        1,
+        8
+      ],
+      "batch_y_shape": [
+        1,
+        8
+      ],
+      "domain_signatures": {
+        "A": "8fc42d615153b2b8f9ba073ae91af22a6ba3670b4e613faad724e724c1f8c4f9",
+        "B": "3d9ee5dda1a3fa973df11bdc132edbb77485dc69422c54c817c76eb2c3c8b690",
+        "DR": "4cc839a599c2efa13631a19ae4d4cc825e858ce32ea35348763320ecf360d2cb"
+      },
+      "domains_distinct": true,
+      "zero_real_experience_text": true,
+      "codec": "ord(c) % V（确定性合成）",
+      "ok": true
+    },
+    "E3_real_gradient_training": {
+      "params_hash_changed": true,
+      "avg_train_ce": 75.7319,
+      "effective_steps": 12,
+      "note": "有效步数 = min(steps_per_domain, len(loader)) = 12；train CE 用 y.numel() 加权，与 eval CE 口径不同",
+      "ok": true
+    },
+    "E4_accept_publish_behavior_change": {
+      "done": [
+        "domain_a",
+        "domain_b"
+      ],
+      "errors": 0,
+      "experts_after": 3,
+      "experts_incremented": true,
+      "logits_max_abs_delta": 45.04655075073242,
+      "behavior_changed": true,
+      "base_hash_unchanged": true,
+      "ok": true
+    },
+    "E5_gate_rejects_without_pollution": {
+      "forced_reject": [
+        "domain_gate"
+      ],
+      "short_step_reject": [
+        "domain_short"
+      ],
+      "short_step_done": [],
+      "experts_unchanged": true,
+      "base_hash_unchanged": true,
+      "note": "短步臂 cand_ce≈46.75 > base_ce≈37.43+0.02 被门拒；人为阈值臂证明门逻辑生效；两者都不静默污染",
+      "ok": true
+    },
+    "E6_gate_numerical_discrimination": {
+      "base_ce": 37.5185,
+      "trained_candidate_ce": 14.1354,
+      "polluted_candidate_ce": 29120000000.0,
+      "polluted_exceeds_gate": true,
+      "trained_ce_below_base": true,
+      "note": "污染候选 ×50 造成 CE 爆炸，仅作门区分力证据；训练与 eval 同批合成 A，是同分布拟合不是泛化收益",
+      "ok": true
+    },
+    "E7_cross_session_persistence": {
+      "ok_raw": true,
+      "loaded_experts": 3,
+      "loaded_router_shape": [
+        3,
+        128
+      ],
+      "base_hash_unchanged": true,
+      "save_load": "OK",
+      "ok": true
+    }
+  },
+  "line_summary": {
+    "b5_status": "FOUND_PATCH_LOCAL_VERIFIED_NOT_APPLIED",
+    "patch_local_verified": true,
+    "unpatched_publish_is_noop": true,
+    "unpatched_load_failed": true,
+    "patched_publish_effective": true,
+    "patched_load_ok": true,
+    "controlled_synthetic_closed_loop_verified": true,
+    "seamless_conditions": "7/7",
+    "real_open_world_selfevolution": false,
+    "contract_released": false,
+    "device_binary_verified": false,
+    "g8_cleared": false,
+    "strict_rsi": "NOT_ACHIEVED",
+    "rsi_theorem_r": "C_IMPLIES_NOT_RSI",
+    "training_steps_effective": 12,
+    "real_experience_used": false,
+    "real_task_gain": false
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "theorem": "C_IMPLIES_NOT_RSI",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ]
+  }
+}

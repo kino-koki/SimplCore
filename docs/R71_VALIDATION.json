@@ -1,0 +1,164 @@
+{
+  "format": "R71_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  -> docs/R71_CHECK.json"
+    },
+    {
+      "name": "★ T9(a)：预注册「训练动态突破 T5」被证伪，0 突破行",
+      "ok": true,
+      "value": "T9_HOLDS_G18C_LITERAL_NARROWED"
+    },
+    {
+      "name": "★ T9(b)：κ 与 t_eps 数值一致性（不称新证明）",
+      "ok": true,
+      "value": "κ>100: 49/62 未收敛；κ≤100: 0/10"
+    },
+    {
+      "name": "★ T9(c)：W 不在 Ψ 写入域，T8 闭包不变式对训练动态同样成立",
+      "ok": true,
+      "value": "W 读出侧参数 / T8 不变"
+    },
+    {
+      "name": "★ G18(c) 字面成立（ratio 中位 1.0，最大 N 处 ≥0.5）",
+      "ok": true,
+      "value": "最大 N 处 ratio=[1.0, 1.0, 1.0, 0.875064, 1.0, 1.0, 1.0, 1.0]"
+    },
+    {
+      "name": "★ ★ 绝对崩塌不变：最大 N 处 gd 最佳 0.015625，与 R70 G18(a) 一致",
+      "ok": true,
+      "value": "从 1.000 崩到 0.015625；字面成立≠容量收益"
+    },
+    {
+      "name": "★ S73：ratio>1 口径修正留档，不包装成超越闭式上界",
+      "ok": true,
+      "value": "4 行 gd>lstsq，最大 ratio=1.500128"
+    },
+    {
+      "name": "★ S73：η=1/λmax 解析步长不冒充调参收益，合成 GD 不冒充反传框架",
+      "ok": true,
+      "value": "1/lambda_max(H) — analytically optimal fixed step"
+    },
+    {
+      "name": "★ S74：no_train 对照 + 训练真发生三元门全部成立",
+      "ok": true,
+      "value": "最小首步梯度 0.00392157"
+    },
+    {
+      "name": "★ S74：49 行未收敛中 47 行 ratio≥0.5 属弱证据层，如实登记",
+      "ok": true,
+      "value": "这些行 gd 中位 0.125"
+    },
+    {
+      "name": "★ S75：G18/碰撞率理论/硬件友好读出/G19 全部不销账",
+      "ok": true,
+      "value": "只做训练动态第一项"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw grid rows; T9(a) falsification registered, R70 wording caveat registered, placebo/"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，30 项独立重算",
+      "ok": true,
+      "value": "30"
+    },
+    {
+      "name": "★ 76/76 污染负例全被 REJECT",
+      "ok": true,
+      "value": "76/76"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 探针复用 R70 同一状态编码（按文件路径加载，非另起炉灶）",
+      "ok": true,
+      "value": "公平对照"
+    },
+    {
+      "name": "★ 既有核心 / R68–R70 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + T9/G18(c) + S72–S75",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T9 三款 + 口径修正 + 字面/绝对分层 + 守恒清单",
+      "ok": true,
+      "value": "T9 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §33 含 S72–S75 且 §32/§31/§30 历史逐字保留",
+      "ok": true,
+      "value": "§33 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R71 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记口径修正、字面/绝对分层、平凡门",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V37 已接入",
+      "ok": true,
+      "value": "V37 spec 存在"
+    },
+    {
+      "name": "★ R70 结论不翻案（T8 / G18 双证伪 / 补丁未落地）",
+      "ok": true,
+      "value": "R70 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：隐藏口径修正的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "semantic clause wording_caveat removed (MSE 最优 ≠ 离散精确恢复)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "真实梯度下降 + 解析条件数 + 有限空间计数；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力 文件触碰 / 零既有源码改动",
+    "verdict": "证成 T9 优化可达性不变式（真实梯度动态不突破 T5，κ–t_eps 数值一致，W 不在 Ψ 域）；G18(c) 字面成立但绝对崩塌不变（最大 N 处0.015625 与 R70 一致）；★ 抓出 R70「宽松上界」措辞在 0/1 指标下不严格（4 行 gd>lstsq，最大 ratio 1.500128，全部未收敛）。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

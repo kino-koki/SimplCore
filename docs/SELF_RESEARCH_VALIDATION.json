@@ -1,0 +1,277 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "模块源码零上游仓库 / 权重 / attention teacher 引用",
+      "ok": true,
+      "value": "零借壳",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "模块零 torch / numpy / 任何 ML 依赖",
+      "ok": true,
+      "value": "纯标准库",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "endogenous_evidence 签名无 scores/confidence/weight 参数",
+      "ok": true,
+      "value": "(core: 'FrozenSpectralCore', sequences: 'Sequence[Sequence[int]]') -> 'EndogenousEvidence'",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "运行时注入 confidence 被 TypeError 拒绝（G2 结构防线）",
+      "ok": true,
+      "value": "endogenous_evidence() got an unexpected keyword argument 'confidence'",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "meta_update 不读 history.evidence（全部现算，防伪造注入）",
+      "ok": true,
+      "value": "现算，history 仅作存在性判空",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "常驻状态是单个域元素（O(1)，与序列长无关）",
+      "ok": true,
+      "value": "O(1) 状态",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "递推 / 直接卷积 / 第三实现 三套逐位一致（4 配置 × 4 序列）",
+      "ok": true,
+      "value": "16/16 组合",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "四配置响应指纹两两不同（修掉 K0/K1 前两拍碰撞）",
+      "ok": true,
+      "value": "{'K0_default': '4ac416d8', 'K1_damped': 'eadc02e1', 'K2_osc': '79e7468a', 'K3_wide': '0563b865'}",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "全部配置因果违规为 0（严格因果，未来不影响过去）",
+      "ok": true,
+      "value": "0 违规",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "全部配置独立重放 / 确定性 / 零贡献断言全通过",
+      "ok": true,
+      "value": "12/12",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "EndogenousEvidence 带确定性 checksum 且可重算",
+      "ok": true,
+      "value": "64 hex",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例1：注入未来泄漏后因果断言确实报违规",
+      "ok": true,
+      "value": "detected=True",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例2：篡改单拍状态后状态序列不相等",
+      "ok": true,
+      "value": "抓到",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例3：篡改历史 evidence 字段不改变选择（全部现算）",
+      "ok": true,
+      "value": "K3_wide == K3_wide",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例4：运行时构造新配置被拒（CONFIG_SPACE 冻结）",
+      "ok": true,
+      "value": "ValueError",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "负例5：gate=1 输出确实改变（零贡献不是恒等假胜）",
+      "ok": true,
+      "value": "changed=6/6 拍",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "闭环发生真实配置替换（非恒等假胜）",
+      "ok": true,
+      "value": "K0_default → K3_wide",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "替换依据是可重算的响应指纹而非配置名顺序",
+      "ok": true,
+      "value": "数据驱动",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "稳定后 no_change=True（防凑数改进）",
+      "ok": true,
+      "value": "[True, True]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 替换前后 verified_hits 完全相同 → 登记为「无收益替换」",
+      "ok": true,
+      "value": "hits=[12, 12, 12, 12, 12, 12]",
+      "note": "换配置 ≠ 变强；不包装成改进"
+    },
+    {
+      "group": "D",
+      "name": "增益一阶差分全 0（无加速观测）",
+      "ok": true,
+      "value": "deltas=[0, 0, 0, 0, 0]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "策略空间有限且冻结（L3 有结构天花板）",
+      "ok": true,
+      "value": "4 个",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "首轮因果违规只告警、连续两轮熔断回默认配置",
+      "ok": true,
+      "value": "revert DEFAULT_CFG",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "恒无违规数据永不熔断且不误回退默认配置（防恒触发假胜）",
+      "ok": true,
+      "value": "cfg=K2_osc strikes=0",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "回滚后 fingerprint 真回到目标快照",
+      "ok": true,
+      "value": "fp=524aafeefa9e…",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "本轮未接入主链（validate_backend.py 无 V16 / endogenous）",
+      "ok": true,
+      "value": "不刷通过数",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "主链仍为 112/112，本轮新增主链通过数 = 0",
+      "ok": true,
+      "value": "112/112",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "§9.3 终版判定表与 S1–S9 不翻案（原文仍在）",
+      "ok": true,
+      "value": "未放宽",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "既有核心 + 注意力文件全部未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "模块明写「不是 RSI / 不是 L4」（否定语境）",
+      "ok": true,
+      "value": "不宣称",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "新增模块零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "模块零 eval/exec/setattr（无代码自修改）",
+      "ok": true,
+      "value": "守住 S2",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T19:21:15",
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "all_pass": true,
+    "main_chain_delta": 0,
+    "main_chain_total": 112,
+    "scope": "固定整数域 GF(2**61-1) 上的自研确定性递推；零上游权重/文档/分数"
+  },
+  "verdict": {
+    "rsi_status": "NOT_ACHIEVED",
+    "self_research_stage": "M0 内生量 + M1 内生闭环（可证伪演示）",
+    "key_finding": "证据第一次完全不借壳；但配置替换前后 verified_hits 完全相同，登记为无收益替换 —— 换配置 ≠ 变强",
+    "borrowed_evidence_eliminated": true,
+    "main_chain_score_inflation": false,
+    "measured": {
+      "verified_hits": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "swaps": [
+        {
+          "from": "K0_default",
+          "to": "K3_wide"
+        }
+      ],
+      "acceleration_observed": false
+    },
+    "still_not_rsi": [
+      "无可微权重 / 无梯度回路",
+      "元改进器固定且弱于主干",
+      "无开放世界反馈",
+      "无自主目标",
+      "Δ 实测全 0",
+      "改进者不强于被改进者"
+    ]
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "rows": [
+    {
+      "name": "L6_shared_M64_noEMA",
+      "layers": 6,
+      "M": 64,
+      "basis_mode": "shared",
+      "ema": false,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": -0.0053,
+      "A1_abs": [
+        4.8518,
+        4.8571
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.3666,
+          "attn": 4.4036,
+          "delta": -0.0371
+        },
+        "L192": {
+          "sgc": 4.7198,
+          "attn": 4.7783,
+          "delta": -0.0585
+        },
+        "L384": {
+          "sgc": 5.2389,
+          "attn": 5.1006,
+          "delta": 0.1383
+        }
+      },
+      "A2min": -0.0585,
+      "A3": 0.0067,
+      "A3_abs": [
+        4.7531,
+        4.7464
+      ],
+      "axes": true,
+      "params_sgc": 100094,
+      "params_attn": 92798,
+      "state_bytes": 46080
+    },
+    {
+      "name": "L6_shared_M64_EMA",
+      "layers": 6,
+      "M": 64,
+      "basis_mode": "shared",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": -0.0053,
+      "A1_abs": [
+        4.8518,
+        4.8571
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.3666,
+          "attn": 4.4036,
+          "delta": -0.0371
+        },
+        "L192": {
+          "sgc": 4.7198,
+          "attn": 4.7783,
+          "delta": -0.0585
+        },
+        "L384": {
+          "sgc": 5.2389,
+          "attn": 5.1006,
+          "delta": 0.1383
+        }
+      },
+      "A2min": -0.0585,
+      "A3": 0.0067,
+      "A3_abs": [
+        4.7531,
+        4.7464
+      ],
+      "axes": true,
+      "params_sgc": 100094,
+      "params_attn": 92798,
+      "state_bytes": 46080
+    },
+    {
+      "name": "L10_banded_M64_EMA",
+      "layers": 10,
+      "M": 64,
+      "basis_mode": "banded",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": -0.0149,
+      "A1_abs": [
+        4.8356,
+        4.8506
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.357,
+          "attn": 4.3995,
+          "delta": -0.0424
+        },
+        "L192": {
+          "sgc": 4.7409,
+          "attn": 4.7723,
+          "delta": -0.0315
+        },
+        "L384": {
+          "sgc": 5.2333,
+          "attn": 5.0896,
+          "delta": 0.1437
+        }
+      },
+      "A2min": -0.0424,
+      "A3": -0.0287,
+      "A3_abs": [
+        4.742,
+        4.7707
+      ],
+      "axes": false,
+      "params_sgc": 158462,
+      "params_attn": 138110,
+      "state_bytes": 54272
+    },
+    {
+      "name": "L6_banded_M128_EMA",
+      "layers": 6,
+      "M": 128,
+      "basis_mode": "banded",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": -0.013,
+      "A1_abs": [
+        4.8441,
+        4.8571
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.3704,
+          "attn": 4.4036,
+          "delta": -0.0333
+        },
+        "L192": {
+          "sgc": 4.7546,
+          "attn": 4.7783,
+          "delta": -0.0237
+        },
+        "L384": {
+          "sgc": 5.2182,
+          "attn": 5.1006,
+          "delta": 0.1176
+        }
+      },
+      "A2min": -0.0333,
+      "A3": 0.0006,
+      "A3_abs": [
+        4.7471,
+        4.7464
+      ],
+      "axes": false,
+      "params_sgc": 138110,
+      "params_attn": 92798,
+      "state_bytes": 58368
+    },
+    {
+      "name": "L6_banded_M64_EMA",
+      "layers": 6,
+      "M": 64,
+      "basis_mode": "banded",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": 0.0055,
+      "A1_abs": [
+        4.8626,
+        4.8571
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.3747,
+          "attn": 4.4036,
+          "delta": -0.029
+        },
+        "L192": {
+          "sgc": 4.7459,
+          "attn": 4.7783,
+          "delta": -0.0324
+        },
+        "L384": {
+          "sgc": 5.2802,
+          "attn": 5.1006,
+          "delta": 0.1796
+        }
+      },
+      "A2min": -0.0324,
+      "A3": 0.009,
+      "A3_abs": [
+        4.7555,
+        4.7464
+      ],
+      "axes": false,
+      "params_sgc": 100094,
+      "params_attn": 92798,
+      "state_bytes": 46080
+    },
+    {
+      "name": "L8_banded_M128_EMA",
+      "layers": 8,
+      "M": 128,
+      "basis_mode": "banded",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": 0.0226,
+      "A1_abs": [
+        4.8726,
+        4.8501
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.3803,
+          "attn": 4.3934,
+          "delta": -0.0132
+        },
+        "L192": {
+          "sgc": 4.7303,
+          "attn": 4.7288,
+          "delta": 0.0014
+        },
+        "L384": {
+          "sgc": 5.2405,
+          "attn": 5.1175,
+          "delta": 0.1231
+        }
+      },
+      "A2min": -0.0132,
+      "A3": 0.0051,
+      "A3_abs": [
+        4.7611,
+        4.7559
+      ],
+      "axes": false,
+      "params_sgc": 179966,
+      "params_attn": 115454,
+      "state_bytes": 66560
+    },
+    {
+      "name": "L8_banded_M64_EMA",
+      "layers": 8,
+      "M": 64,
+      "basis_mode": "banded",
+      "ema": true,
+      "Hmult": 4,
+      "lr": 0.002,
+      "A1": 0.0259,
+      "A1_abs": [
+        4.876,
+        4.8501
+      ],
+      "A2": {
+        "L96": {
+          "sgc": 4.383,
+          "attn": 4.3934,
+          "delta": -0.0104
+        },
+        "L192": {
+          "sgc": 4.7519,
+          "attn": 4.7288,
+          "delta": 0.0231
+        },
+        "L384": {
+          "sgc": 5.2528,
+          "attn": 5.1175,
+          "delta": 0.1353
+        }
+      },
+      "A2min": -0.0104,
+      "A3": 0.0076,
+      "A3_abs": [
+        4.7635,
+        4.7559
+      ],
+      "axes": false,
+      "params_sgc": 129278,
+      "params_attn": 115454,
+      "state_bytes": 50176
+    }
+  ],
+  "banded_vs_shared": {
+    "A1": 0.0108,
+    "A2min": 0.0261,
+    "A3": 0.0023
+  },
+  "any_three_axes": true
+}

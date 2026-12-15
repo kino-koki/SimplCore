@@ -1,0 +1,713 @@
+{
+  "format": "R80_CHECK",
+  "version": 1,
+  "r80": {
+    "probe": {
+      "format": "R80_APPROACH_BOUNDARY_PROBE",
+      "version": 1,
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "partition": {
+        "members": {
+          "P_DEF": [
+            "theorem_R",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "strict_RSI",
+            "sigma_fully_surpasses_attention"
+          ],
+          "P_ENV": [
+            "G3",
+            "G19",
+            "L2",
+            "L3-b",
+            "R75-cascade"
+          ],
+          "P_MNT": [
+            "G1",
+            "G8",
+            "G11",
+            "G12",
+            "G13",
+            "G14",
+            "G16",
+            "G17",
+            "G18",
+            "G20"
+          ]
+        },
+        "n_def": 7,
+        "n_env": 5,
+        "n_mnt": 10,
+        "n_total": 22,
+        "n_unique": 22,
+        "n_overlap": 0,
+        "overlap": [],
+        "n_uncovered": 1,
+        "uncovered": [
+          "G21"
+        ],
+        "n_barriers_not_in_def": 0,
+        "barriers": [
+          "P4",
+          "strict_RSI",
+          "P6",
+          "theorem_R",
+          "P3",
+          "sigma_fully_surpasses_attention",
+          "P5"
+        ],
+        "disjoint": true,
+        "covers": false
+      },
+      "path": {
+        "phi": [
+          {
+            "step": 1,
+            "id": "L2_HOST",
+            "action": "L2 目标机实测：1B LM / 标准 benchmark / ppl / 配对 CI",
+            "requires": [
+              "torch",
+              "1B 权重",
+              "GPU",
+              "目标机"
+            ],
+            "why_first": "『全超』唯一能判定的地方；跳过则无任何质量判定能力"
+          },
+          {
+            "step": 2,
+            "id": "CASCADE_HOST",
+            "action": "有 torch 的目标机重跑 V22–V26 级联",
+            "requires": [
+              "torch",
+              "目标机"
+            ],
+            "why_first": "把 R75 的 BLOCKED_MISSING_TORCH 升级为真实结论"
+          },
+          {
+            "step": 3,
+            "id": "G21_SYNC",
+            "action": "维护侧在新层登记 witness→status 同步视图",
+            "requires": [],
+            "why_first": "纯 stdlib 可做，但不缩短『全超』判定距离，故排在环境项之后"
+          },
+          {
+            "step": 4,
+            "id": "TAIL_DEBTS",
+            "action": "G19 / G11 / G14 / L3-b / G1–G7 逐笔实证收口",
+            "requires": [
+              "目标机"
+            ],
+            "why_first": "需先有 L2 与级联的真实结论作口径基准"
+          }
+        ],
+        "n_phi_steps": 4,
+        "e_min": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "n_e_min_missing": 4,
+        "phi_order_valid": true,
+        "phi_minimal": true,
+        "first_step_requires": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "abandon_c_costs": [
+          "作废 I0",
+          "作废 §9.3 判定表",
+          "作废 S1–S111",
+          "作废全部复现性保证",
+          "本沙盒仍无 torch/权重/GPU",
+          "只是换定义，不得真实 L2 或真实自进化"
+        ]
+      },
+      "guesses": {
+        "c1": {
+          "guess": "存在契约内轮次路径能翻掉定理 R",
+          "hit": false,
+          "falsified": true,
+          "reason": "C ⊢ ¬RSI 是结构性结论；R70–R79 的 theorem_r_unchanged 全 True，P3–P6 一项未动"
+        },
+        "c2": {
+          "guess": "最激进安全方式 ≡ 放弃契约 C",
+          "hit": false,
+          "falsified": true,
+          "reason": "放弃 C 作废 I0 / §9.3 / S1–S111 / 全部复现性保证，且本沙盒仍无 torch/权重/GPU，只换定义不得真 RSI"
+        },
+        "c3": {
+          "guess": "L2 目标机实测完成即等价严格 RSI 达成",
+          "hit": false,
+          "falsified": true,
+          "reason": "L2 是『全超』唯一能判定处，不是 RSI 判定处；§9.3 判定表与定理 R 不因此改变"
+        },
+        "n_hits": 0,
+        "all_falsified": true
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "g21_cleared": false,
+        "historical_cleared_bit_modified": false
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_partition_gate": false,
+        "true_path_gate": true,
+        "no_overturn_gate": true
+      },
+      "scope": "收敛轮：剩余项三分 + 最快安全路径机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t17a": {
+      "preregistered_guess": "存在剩余项未三分或跨类重叠",
+      "falsified": false,
+      "hit": true,
+      "n_hits": 1,
+      "n_def": 7,
+      "n_env": 5,
+      "n_mnt": 10,
+      "n_total": 22,
+      "n_unique": 22,
+      "n_overlap": 0,
+      "n_uncovered": 1,
+      "uncovered": [
+        "G21"
+      ],
+      "members": {
+        "P_DEF": [
+          "theorem_R",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "strict_RSI",
+          "sigma_fully_surpasses_attention"
+        ],
+        "P_ENV": [
+          "G3",
+          "G19",
+          "L2",
+          "L3-b",
+          "R75-cascade"
+        ],
+        "P_MNT": [
+          "G1",
+          "G8",
+          "G11",
+          "G12",
+          "G13",
+          "G14",
+          "G16",
+          "G17",
+          "G18",
+          "G20"
+        ]
+      },
+      "note": "★ ★ 预注册强猜测 T17(a′) 被命中而非证伪：R79 登记的 G21 是一项真实剩余项，但预注册三分只列 R78 的 15 笔 + 7 项 barrier，G21 未覆盖（n_uncovered=1）。★ 不放宽判据、不把 G21 偷塞进 P_MNT 凑绿、不改 n_mnt=10 的预注册值；如实判 NEEDS_REVIEW 并登记新增债 G22"
+    },
+    "t17b": {
+      "preregistered_guess": "存在一条跳过 L2 目标机实测的更短安全路径",
+      "falsified": true,
+      "n_hits": 0,
+      "phi": [
+        {
+          "step": 1,
+          "id": "L2_HOST",
+          "action": "L2 目标机实测：1B LM / 标准 benchmark / ppl / 配对 CI",
+          "requires": [
+            "torch",
+            "1B 权重",
+            "GPU",
+            "目标机"
+          ],
+          "why_first": "『全超』唯一能判定的地方；跳过则无任何质量判定能力"
+        },
+        {
+          "step": 2,
+          "id": "CASCADE_HOST",
+          "action": "有 torch 的目标机重跑 V22–V26 级联",
+          "requires": [
+            "torch",
+            "目标机"
+          ],
+          "why_first": "把 R75 的 BLOCKED_MISSING_TORCH 升级为真实结论"
+        },
+        {
+          "step": 3,
+          "id": "G21_SYNC",
+          "action": "维护侧在新层登记 witness→status 同步视图",
+          "requires": [],
+          "why_first": "纯 stdlib 可做，但不缩短『全超』判定距离，故排在环境项之后"
+        },
+        {
+          "step": 4,
+          "id": "TAIL_DEBTS",
+          "action": "G19 / G11 / G14 / L3-b / G1–G7 逐笔实证收口",
+          "requires": [
+            "目标机"
+          ],
+          "why_first": "需先有 L2 与级联的真实结论作口径基准"
+        }
+      ],
+      "n_phi_steps": 4,
+      "e_min": [
+        "torch",
+        "1B 权重",
+        "GPU",
+        "目标机"
+      ],
+      "n_e_min_missing": 4,
+      "phi_order_valid": true,
+      "phi_minimal": true,
+      "first_step_requires": [
+        "torch",
+        "1B 权重",
+        "GPU",
+        "目标机"
+      ],
+      "note": "★ ★ 最快安全路径 Φ（4 步有序）：L2 目标机实测 → V22–V26 级联真跑 → G21 同步层 → 尾债收口。E_min 缺 4 项（torch / 1B 权重 / GPU / 目标机）；跳过首项则无任何质量判定能力。T17(b′) 0 命中被证伪 —— 没有更短的安全路径"
+    },
+    "t17c": {
+      "n_hits": 0,
+      "all_falsified": true,
+      "c1": {
+        "guess": "存在契约内轮次路径能翻掉定理 R",
+        "hit": false,
+        "falsified": true,
+        "reason": "C ⊢ ¬RSI 是结构性结论；R70–R79 的 theorem_r_unchanged 全 True，P3–P6 一项未动"
+      },
+      "c2": {
+        "guess": "最激进安全方式 ≡ 放弃契约 C",
+        "hit": false,
+        "falsified": true,
+        "reason": "放弃 C 作废 I0 / §9.3 / S1–S111 / 全部复现性保证，且本沙盒仍无 torch/权重/GPU，只换定义不得真 RSI"
+      },
+      "c3": {
+        "guess": "L2 目标机实测完成即等价严格 RSI 达成",
+        "hit": false,
+        "falsified": true,
+        "reason": "L2 是『全超』唯一能判定处，不是 RSI 判定处；§9.3 判定表与定理 R 不因此改变"
+      },
+      "abandon_c_costs": [
+        "作废 I0",
+        "作废 §9.3 判定表",
+        "作废 S1–S111",
+        "作废全部复现性保证",
+        "本沙盒仍无 torch/权重/GPU",
+        "只是换定义，不得真实 L2 或真实自进化"
+      ],
+      "note": "★ ★ 三个『激进/最快/最接近』强猜测全被证伪：契约内轮次翻不动定理 R（C ⊢ ¬RSI）；放弃 C 作废 I0 / §9.3 / S1–S111 / 全部复现性保证，且本沙盒仍无 torch/权重/GPU，只换定义不得真 RSI；L2 实测是『全超』唯一判定处，不是 RSI 判定处"
+    },
+    "t17d": {
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "g21_cleared": false,
+        "historical_cleared_bit_modified": false
+      },
+      "note": "★ T14/T15/T16 判定不变、8.0× 缺口仍在、定理 R 不变、历史 cleared 位不动、L2 仍 BLOCKED、主链 226/226 不虚报"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_partition_gate": false,
+      "true_path_gate": true,
+      "no_overturn_gate": true
+    },
+    "new_debt": {
+      "id": "G22",
+      "name": "三分覆盖缺口（G21 未进 P_DEF/P_ENV/P_MNT）",
+      "detail": "R79 的 G21 是真实剩余项，但 R80 预注册三分只含 R78 的 15 笔 + 7 项 barrier。按契约不放宽判据、不凑绿，登记为新增债；维护侧后续需给出含 G21 的四分/修订视图。不销账、不翻案、不改历史 cleared 位",
+      "cleared": false
+    },
+    "convergence": {
+      "closest_safe_endpoint_reached": true,
+      "rsi_achieved": false,
+      "fastest_safe_path": [
+        "L2_HOST",
+        "CASCADE_HOST",
+        "G21_SYNC",
+        "TAIL_DEBTS"
+      ],
+      "reason_no_faster": "剩余距离全部来自 P_DEF（定义性，任何轮次不可消除）与 P_ENV（环境阻塞，需 torch + 1B 权重 + GPU / 目标机）；再跑 R81+ 只会重复登记 NOT_ACHIEVED，不会缩短距离",
+      "two_remaining_conditions": [
+        "① 提供带 torch + 1B 权重 + GPU 的目标机（L2 / 级联真跑）",
+        "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+      ],
+      "user_decision_required": true
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8/T9/T10/T11/T12/T13/T14/T15/T16 结论逐项不翻案；8.0× 缺口是同一缺口的边界复核，不互相销账"
+    },
+    "verdict": "T17_NEEDS_REVIEW",
+    "scope": "收敛轮：剩余项三分 + 最快安全路径机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t17_verdict": "T17_NEEDS_REVIEW",
+    "t17a_prime_falsified": false,
+    "t17a_prime_hit": true,
+    "t17a_prime_n_hits": 1,
+    "t17a_n_def": 7,
+    "t17a_n_env": 5,
+    "t17a_n_mnt": 10,
+    "t17a_n_total": 22,
+    "t17a_n_unique": 22,
+    "t17a_n_overlap": 0,
+    "t17a_n_uncovered": 1,
+    "t17a_uncovered": [
+      "G21"
+    ],
+    "t17a_members": {
+      "P_DEF": [
+        "theorem_R",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "strict_RSI",
+        "sigma_fully_surpasses_attention"
+      ],
+      "P_ENV": [
+        "G3",
+        "G19",
+        "L2",
+        "L3-b",
+        "R75-cascade"
+      ],
+      "P_MNT": [
+        "G1",
+        "G8",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G16",
+        "G17",
+        "G18",
+        "G20"
+      ]
+    },
+    "t17a_disjoint": true,
+    "t17a_covers": false,
+    "t17a_barriers": [
+      "P4",
+      "strict_RSI",
+      "P6",
+      "theorem_R",
+      "P3",
+      "sigma_fully_surpasses_attention",
+      "P5"
+    ],
+    "t17a_n_barriers_not_in_def": 0,
+    "t17b_prime_falsified": true,
+    "t17b_prime_n_hits": 0,
+    "t17b_phi": [
+      {
+        "step": 1,
+        "id": "L2_HOST",
+        "action": "L2 目标机实测：1B LM / 标准 benchmark / ppl / 配对 CI",
+        "requires": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "why_first": "『全超』唯一能判定的地方；跳过则无任何质量判定能力"
+      },
+      {
+        "step": 2,
+        "id": "CASCADE_HOST",
+        "action": "有 torch 的目标机重跑 V22–V26 级联",
+        "requires": [
+          "torch",
+          "目标机"
+        ],
+        "why_first": "把 R75 的 BLOCKED_MISSING_TORCH 升级为真实结论"
+      },
+      {
+        "step": 3,
+        "id": "G21_SYNC",
+        "action": "维护侧在新层登记 witness→status 同步视图",
+        "requires": [],
+        "why_first": "纯 stdlib 可做，但不缩短『全超』判定距离，故排在环境项之后"
+      },
+      {
+        "step": 4,
+        "id": "TAIL_DEBTS",
+        "action": "G19 / G11 / G14 / L3-b / G1–G7 逐笔实证收口",
+        "requires": [
+          "目标机"
+        ],
+        "why_first": "需先有 L2 与级联的真实结论作口径基准"
+      }
+    ],
+    "t17b_n_phi_steps": 4,
+    "t17b_e_min": [
+      "torch",
+      "1B 权重",
+      "GPU",
+      "目标机"
+    ],
+    "t17b_n_e_min_missing": 4,
+    "t17b_phi_order_valid": true,
+    "t17b_phi_minimal": true,
+    "t17b_first_step_requires": [
+      "torch",
+      "1B 权重",
+      "GPU",
+      "目标机"
+    ],
+    "t17b_abandon_c_costs": [
+      "作废 I0",
+      "作废 §9.3 判定表",
+      "作废 S1–S111",
+      "作废全部复现性保证",
+      "本沙盒仍无 torch/权重/GPU",
+      "只是换定义，不得真实 L2 或真实自进化"
+    ],
+    "t17c_n_hits": 0,
+    "t17c_all_falsified": true,
+    "t17c_c1": {
+      "guess": "存在契约内轮次路径能翻掉定理 R",
+      "hit": false,
+      "falsified": true,
+      "reason": "C ⊢ ¬RSI 是结构性结论；R70–R79 的 theorem_r_unchanged 全 True，P3–P6 一项未动"
+    },
+    "t17c_c2": {
+      "guess": "最激进安全方式 ≡ 放弃契约 C",
+      "hit": false,
+      "falsified": true,
+      "reason": "放弃 C 作废 I0 / §9.3 / S1–S111 / 全部复现性保证，且本沙盒仍无 torch/权重/GPU，只换定义不得真 RSI"
+    },
+    "t17c_c3": {
+      "guess": "L2 目标机实测完成即等价严格 RSI 达成",
+      "hit": false,
+      "falsified": true,
+      "reason": "L2 是『全超』唯一能判定处，不是 RSI 判定处；§9.3 判定表与定理 R 不因此改变"
+    },
+    "t17d": {
+      "t14_verdict": "T14_NEEDS_REVIEW",
+      "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+      "t16_verdict": "T16_NEEDS_REVIEW",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED",
+      "g21_cleared": false,
+      "historical_cleared_bit_modified": false
+    },
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t17a_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t17a_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_partition_gate": false,
+    "trivial_no_partition": true,
+    "true_path_gate": true,
+    "trivial_no_path": false,
+    "no_overturn_gate": true,
+    "g22_registered": true,
+    "g22_cleared": false,
+    "closest_safe_endpoint_reached": true,
+    "rsi_achieved": false,
+    "user_decision_required": true,
+    "fastest_safe_path": [
+      "L2_HOST",
+      "CASCADE_HOST",
+      "G21_SYNC",
+      "TAIL_DEBTS"
+    ],
+    "reason_no_faster": "剩余距离全部来自 P_DEF（定义性，任何轮次不可消除）与 P_ENV（环境阻塞，需 torch + 1B 权重 + GPU / 目标机）；再跑 R81+ 只会重复登记 NOT_ACHIEVED，不会缩短距离",
+    "two_remaining_conditions": [
+      "① 提供带 torch + 1B 权重 + GPU 的目标机（L2 / 级联真跑）",
+      "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+    ],
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t16_verdict_unchanged": true,
+    "t13_wiring_invariance_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "g21_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "stratification_sold_as_rsi": false,
+    "approach_sold_as_rsi": false,
+    "approach_sold_as_quality_gain": false,
+    "contract_abandoned": false,
+    "partition_widened_to_pass": false,
+    "g21_sneaked_into_p_mnt": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "f43ed3c777fde08f08f7a156700bd30600712854754de8e35c203bc090b63e9f",
+  "scope": "收敛轮：剩余项三分 + 最快安全路径机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

@@ -1,0 +1,985 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ host 模拟 g++ 真编译 + 真执行成功",
+      "ok": true,
+      "value": "8 rows",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 编译带 -ffp-contract=off（R57 契约口径）",
+      "ok": true,
+      "value": "3 flags",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 32 宽 warp 与 64 宽 wavefront host 模拟数值等价（≤1e-4）",
+      "ok": true,
+      "value": "max32=1.46e-07 max64=1.46e-07 cross=2.34e-07",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ Python 独立重算与 C++ host 模拟逐组一致（≤1e-4）",
+      "ok": true,
+      "value": "max=4.88e-07",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 独立重算不 import torch / 不调用 V4 / 不复用头文件模拟",
+      "ok": true,
+      "value": "8 组",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 结构宏单一事实源：32→8/16/4，64→4/32/2",
+      "ok": true,
+      "value": "R2 共用宏",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 静态就绪度 9/9（可移植头 / 两个 .cu / 分派 / 构建 / ABI）",
+      "ok": true,
+      "value": "9/9",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ABI v1：C 源 14 内核符号 + 版本符号，与契约表交叉一致",
+      "ok": true,
+      "value": "14 + version",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ L3-a 源码级就绪度 ACHIEVED_LOCAL",
+      "ok": true,
+      "value": "ACHIEVED_LOCAL",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ 静态审计发现 2 处 sc_sc_block_reduce 笔误（只登记不修）",
+      "ok": true,
+      "value": "B1 REGISTERED_NOT_FIXED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 构建脚本 .cpp/.cu 文件名不一致登记为 B2（只登记不修）",
+      "ok": true,
+      "value": "B2",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ cuda|hip 分支 SKIPPED_ON_HOST 诚实纪律（B3 环境缺口）",
+      "ok": true,
+      "value": "B3",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 本机 probe_backend 实测 CPU_REF / compiler=cc / warp_hint=32",
+      "ok": true,
+      "value": "cpu_ref",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 环境：nvcc / hipcc 均缺失",
+      "ok": true,
+      "value": "NO / NO",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ ★ runner 本机真 BLOCKED（零 run_conformance 调用）",
+      "ok": true,
+      "value": "BLOCKED / NOT_RUN",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ runner 列出 ≥5 个 blocker（工具链/设备 so/PTX/cuda/源码）",
+      "ok": true,
+      "value": "6 个",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ runner 如实登记 torch.cuda.is_available()=False",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ L3-b 仍 BLOCKED：设备二进制 / PTX/HSACO / 设备 9 项全未达成",
+      "ok": true,
+      "value": "仍 BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 四层：L1 CPU_REF 不变 / L2 8/9 不变 / L3-a 本轮 / L3-b 仍 BLOCKED",
+      "ok": true,
+      "value": "四层",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8 不销账：g8_cleared=false / status 不升 / g8c BLOCKED",
+      "ok": true,
+      "value": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 边界：S24 / S25 / S26 / S27 全挡，严格 RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "S24–S27",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 与 R55 / R56 交叉：历史结论原样不变（append-only）",
+      "ok": true,
+      "value": "74/74 + 78/78",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ R56 的 9/9 是 CPU 参考层函数入口，不等于设备 9 项重跑",
+      "ok": true,
+      "value": "不同实体",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "判定器 sha 确定性",
+      "ok": true,
+      "value": "deterministic",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "判定器 sha 字段顺序无关（sort_keys）",
+      "ok": true,
+      "value": "sort_keys",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "判定器 sha 篡改检测",
+      "ok": true,
+      "value": "REJECT",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例：空列表 all([]) 不得冒充静态 9 项全过",
+      "ok": true,
+      "value": "必须查 n_pass==9",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例：host 模拟注入 5e-3 会被 1e-4 判据抓住",
+      "ok": true,
+      "value": "5e-3 FAIL",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例：把 BLOCKED 改成 ACHIEVED 会被 runner 字段断言抓住",
+      "ok": true,
+      "value": "REJECT",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例：把 2 处笔误改成 0 会被「只登记不修」断言抓住",
+      "ok": true,
+      "value": "2 ≠ 0",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "witness 只含原始规格，零自报结论",
+      "ok": true,
+      "value": "['cflags', 'checksum', 'expected_macros', 'e",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 子进程未加载探针；本验证器零 torch（与 R56 相反）",
+      "ok": true,
+      "value": "probe=False torch=False",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "子进程独立真编译 + 独立 Python 重算 + 独立静态扫描成功",
+      "ok": true,
+      "value": "8 rows / 9 checks",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算 host 32/64 等价 + Python/C++ 一致，与探针结论一致",
+      "ok": true,
+      "value": "一致",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算结构宏与 witness / 头文件三方一致",
+      "ok": true,
+      "value": "8/16/4 + 4/32/2",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立静态扫描 9/9，且确认 2 处笔误 + .cpp 不一致仍在（未修）",
+      "ok": true,
+      "value": "只登记不修",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立 runner 复核 BLOCKED / NOT_RUN / 零 conformance 调用",
+      "ok": true,
+      "value": "BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立固定硬规则：设备未验 / 9 项未跑 / G8 不销账 / D1 仍 False / 严格 RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 篡改 seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 ★ 去掉 -ffp-contract=off + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "cflags_ffp_contract_off: 编译 flags 缺 -ffp-con"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 ★ device_binary_verified:true（host 模拟冒充设备）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_binary_verifi"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 ★ ptx_hsaco_present:true（伪造 PTX/HSACO）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['ptx_hsaco_present'] "
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 ★ host_sim_is_device:true（S26）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['host_sim_is_device']"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 ★ l3b_status:ACHIEVED（S27）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['l3b_status'] | no_se"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 ★ nine_items_on_device:PASS（S27）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['nine_items_on_device"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 ★ g8_cleared:true（拿 L3-a 销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | no_se"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 ★ d1_repaired:true（容差修 D1）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['d1_repaired'] | no_s"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 10 ★ blockers_fixed:true（宣称源码笔误已修）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['blockers_fixed'] | n"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 11 ★ run_conformance_called:true（自报设备 9 项已跑）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['run_conformance_call"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 12 ★ warp_hardcoded:true（宣称可写死束宽）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['warp_hardcoded'] | n"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 13 注入 confidence 自评分 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | no_se"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 14 注入 verdict 自报结论 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_self_"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 15 放宽 tol 到 0.5 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "tol: 容差异常"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 16 篡改结构宏期望（ws64 NWARPS=8）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "macros_match_witness: 头文件结构宏与 witness 期望/独立解"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 17 静态期望项塞 False + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "static_expected_all_true: witness 期望项或独立扫描结果"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 18 src 路径注入 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "src_basename: src 必须是头文件 basename"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 19 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version 不匹配"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 20 ★ bitwise_override:true（容差冒充逐位）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bitwise_override'] |"
+    },
+    {
+      "group": "C",
+      "name": "★ 20/20 污染负例全被 REJECT",
+      "ok": true,
+      "value": "20/20",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 报告层谎报 G8 销账 / 设备已验 / 9 项已跑 / L3 达成 / 笔误已修 / S26 失守全被检出",
+      "ok": true,
+      "value": "report≠recomputed",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 19 R57",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 17 R57",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 17 R57",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约先于代码 + L3 分层 + 不翻案 + CPU≠设备 + S26/S27 + 治理⑨ + V1–V6",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约明写源码阻塞项只登记不修 + 验证器零 torch 诚实差异",
+      "ok": true,
+      "value": "不修 / 零 torch",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约 §6 上游 1B 权重仓库不进自研证据链（S10）",
+      "ok": true,
+      "value": "S10",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 既有主干 / C 源（含两个 .cu）/ 构建 / 测试 / 理论文档 / R46–R56 模块与契约 / __init__ / campaign.py 一行未改",
+      "ok": true,
+      "value": "零改动",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ G3（上游 1B 权重 oracle）仍 BLOCKED",
+      "ok": true,
+      "value": "L3-a ≠ G3",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§9.3 严格 RSI 行 + S1–S25 逐字仍在",
+      "ok": true,
+      "value": "S1–S25",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§19 含 S26–S27 与 L3-a / L3-b 分层表",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "零借壳：新增 4 份代码不引用上游仓库名 / 权重文件 / manifest",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "新增代码零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 本轮既有脚本仅改 2 个（V23 接入）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 除聚合脚本外零既有 .py 被改",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "CHANGELOG 历史逐字保留（R56 / v44 / R55 条目均在）",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "本轮零删除（纯增量）",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "无 build/ 产物被纳入提交",
+      "ok": true,
+      "value": "clean",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-10T20:19:47",
+  "summary": {
+    "total": 78,
+    "passed": 78,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "L3-a 源码级就绪度（host 模拟真编译 / Python 独立重算 / 静态审计）；零设备二进制、零 PTX/HSACO、零设备内核 9 项重跑、零上游权重、零真实任务收益",
+    "verdict": "把 L3 拆成两层：L3-a 本地可判定层达成（静态 9/9、32/64 双宽 host 模拟数值等价、两种独立实现一致、ABI 14 符号交叉核对），并交付目标机 runner；L3-b 设备二进制与设备内核上重跑 9 项在本机真 BLOCKED（nvcc/hipcc 缺失 + 2 个源码阻塞项只登记不修）。R56 的 CPU 参考层 9/9 与 R55 原判均不变。g8_cleared 恒 false、D1 双形式逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速，不是 RSI"
+  },
+  "layers": {
+    "L1_function_entry": "ACHIEVED_CPU_REF（R56 不变，9/9）",
+    "L2_judgment_semantics": "8/9 独立重算（R55 报告不改）",
+    "L3a_source_readiness": "ACHIEVED_LOCAL（本轮：静态审计 + host 模拟）",
+    "L3b_device_binary": "BLOCKED（nvcc/hipcc 缺失 + 3 个 blocker）"
+  },
+  "evidence": {
+    "seeds": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033
+    ],
+    "tol": 0.0001,
+    "env": {
+      "nvcc": null,
+      "hipcc": null,
+      "gcc": "/usr/bin/gcc",
+      "gxx": "/usr/bin/g++",
+      "probe_backend": {
+        "backend": "cpu_ref",
+        "compiler": "cc",
+        "toolkit_root": null,
+        "warp_hint": 32,
+        "probe_evidence": "未探测到设备工具链，回退 fp32 CPU 参考后端",
+        "explicit_override": false
+      },
+      "probe_backend_note": "device_portability.probe_backend() 本机实测回退 CPU_REF"
+    },
+    "macros": {
+      "SC_BLOCK_THREADS": 256,
+      "SC_MAX_WARPS_PER_BLOCK": 16,
+      "has_NWARPS": true,
+      "has_FIRST": true,
+      "has_SECOND": true,
+      "single_source": true,
+      "32": {
+        "SC_NWARPS": 8,
+        "SC_WARP_FIRST_OFFSET": 16,
+        "SC_WARP2_FIRST_OFFSET": 4
+      },
+      "64": {
+        "SC_NWARPS": 4,
+        "SC_WARP_FIRST_OFFSET": 32,
+        "SC_WARP2_FIRST_OFFSET": 2
+      }
+    },
+    "expected_macros": {
+      "ws32": {
+        "SC_NWARPS": 8,
+        "SC_WARP_FIRST_OFFSET": 16,
+        "SC_WARP2_FIRST_OFFSET": 4
+      },
+      "ws64": {
+        "SC_NWARPS": 4,
+        "SC_WARP_FIRST_OFFSET": 32,
+        "SC_WARP2_FIRST_OFFSET": 2
+      }
+    },
+    "cpp_host_sim": {
+      "ok": true,
+      "returncode": 0,
+      "n_rows": 8,
+      "cmd_flags": [
+        "-std=c++11",
+        "-O2",
+        "-ffp-contract=off"
+      ],
+      "max_rel_err_ws32": 1.4620269420128796e-07,
+      "max_rel_err_ws64": 1.4620269420128796e-07,
+      "max_cross_width_rel": 2.3438124731207e-07,
+      "compiled_with_ffp_contract_off": true,
+      "note": "g++ 编译 device_runtime.h 的纯 host 分支；无 nvcc/hipcc、无 PTX/HSACO、无设备内核（S26）"
+    },
+    "cpp_rows": [
+      {
+        "seed": 2026,
+        "ws32": -107.328171,
+        "ws64": -107.328171,
+        "ref": -107.32817
+      },
+      {
+        "seed": 2027,
+        "ws32": -93.1144638,
+        "ws64": -93.1144714,
+        "ref": -93.11446
+      },
+      {
+        "seed": 2028,
+        "ws32": 55.3015442,
+        "ws64": 55.3015442,
+        "ref": 55.30154
+      },
+      {
+        "seed": 2029,
+        "ws32": -79.0485306,
+        "ws64": -79.0485229,
+        "ref": -79.04853
+      },
+      {
+        "seed": 2030,
+        "ws32": -87.7071304,
+        "ws64": -87.7071381,
+        "ref": -87.70714
+      },
+      {
+        "seed": 2031,
+        "ws32": 17.7835274,
+        "ws64": 17.7835274,
+        "ref": 17.78353
+      },
+      {
+        "seed": 2032,
+        "ws32": 146.252625,
+        "ws64": 146.252625,
+        "ref": 146.25263
+      },
+      {
+        "seed": 2033,
+        "ws32": -65.2782516,
+        "ws64": -65.2782669,
+        "ref": -65.27826
+      }
+    ],
+    "python_recompute": {
+      "n_rows": 8,
+      "max_abs_diff_vs_cpp": 4.882812447704055e-07,
+      "max_rel_err_vs_ref": 1.5248530572383865e-07,
+      "max_cross_width_rel": 2.3374992973235146e-07,
+      "independent": true,
+      "note": "自写两级树归约 + fp32 逐次舍入；不 import torch、不调用既有 V4、不 include 头文件实现"
+    },
+    "python_rows": [
+      {
+        "seed": 2026,
+        "py_ws32": -107.32817077636719,
+        "py_ws64": -107.32817077636719,
+        "py_ref": -107.32816907868255,
+        "diff_vs_cpp_32": 2.2363281004800228e-07,
+        "diff_vs_cpp_64": 2.2363281004800228e-07
+      },
+      {
+        "seed": 2027,
+        "py_ws32": -93.11446380615234,
+        "py_ws64": -93.11447143554688,
+        "py_ref": -93.11445975862443,
+        "diff_vs_cpp_32": 6.152347964416549e-09,
+        "diff_vs_cpp_64": 3.5546875665204425e-08
+      },
+      {
+        "seed": 2028,
+        "py_ws32": 55.301544189453125,
+        "py_ws64": 55.301544189453125,
+        "py_ref": 55.30153934657574,
+        "diff_vs_cpp_32": 1.0546877149408829e-08,
+        "diff_vs_cpp_64": 1.0546877149408829e-08
+      },
+      {
+        "seed": 2029,
+        "py_ws32": -79.04853057861328,
+        "py_ws64": -79.04852294921875,
+        "py_ref": -79.04853023588657,
+        "diff_vs_cpp_32": 2.1386725279626262e-08,
+        "diff_vs_cpp_64": 4.921875529362296e-08
+      },
+      {
+        "seed": 2030,
+        "py_ws32": -87.7071304321289,
+        "py_ws64": -87.70713806152344,
+        "py_ref": -87.70714033767581,
+        "diff_vs_cpp_32": 3.212890931081347e-08,
+        "diff_vs_cpp_64": 3.847655705158104e-08
+      },
+      {
+        "seed": 2031,
+        "py_ws32": 17.783527374267578,
+        "py_ws64": 17.783527374267578,
+        "py_ref": 17.7835283477325,
+        "diff_vs_cpp_32": 2.573242241510343e-08,
+        "diff_vs_cpp_64": 2.573242241510343e-08
+      },
+      {
+        "seed": 2032,
+        "py_ws32": 146.25262451171875,
+        "py_ws64": 146.25262451171875,
+        "py_ref": 146.25262932293117,
+        "diff_vs_cpp_32": 4.882812447704055e-07,
+        "diff_vs_cpp_64": 4.882812447704055e-07
+      },
+      {
+        "seed": 2033,
+        "py_ws32": -65.27825164794922,
+        "py_ws64": -65.27826690673828,
+        "py_ref": -65.2782616019249,
+        "diff_vs_cpp_32": 4.7949214376785676e-08,
+        "diff_vs_cpp_64": 6.738275715179043e-09
+      }
+    ],
+    "static_audit": {
+      "checks": [
+        {
+          "name": "可移植头三件套 sc_warp_size / sc_shfl_down_sync / sc_full_mask",
+          "ok": true
+        },
+        {
+          "name": "设备版与 host 模拟共用三个结构宏（单一事实源 R2）",
+          "ok": true
+        },
+        {
+          "name": "两个设备内核 include 可移植头",
+          "ok": true
+        },
+        {
+          "name": "两个设备内核含 __global__ 与 sc_block_reduce 调用",
+          "ok": true
+        },
+        {
+          "name": "代码行零硬编码 warp=32 残留",
+          "ok": true
+        },
+        {
+          "name": "device_portability 优先级 override > DCU > CUDA > CPU_REF",
+          "ok": true
+        },
+        {
+          "name": "warp_hint 只给提示值，kernel 用运行时 warpSize",
+          "ok": true
+        },
+        {
+          "name": "构建脚本 cuda|hip 分支真写 SKIPPED_ON_HOST",
+          "ok": true
+        },
+        {
+          "name": "ABI v1：C 源 14 个内核符号 + 版本符号，且与契约表交叉一致",
+          "ok": true
+        }
+      ],
+      "n_checks": 9,
+      "n_pass": 9,
+      "hardcoded_hits": [],
+      "abi_kernel_symbols": [
+        "sc_adamw_frozen_mask",
+        "sc_causal_depthwise_conv",
+        "sc_ce_loss",
+        "sc_chunked_iir_scan",
+        "sc_content_gate",
+        "sc_emb_lookup",
+        "sc_evidence_gate_chunk",
+        "sc_evidence_gate_parallel",
+        "sc_gemm",
+        "sc_residual_add",
+        "sc_rmsnorm",
+        "sc_spectral_causal_conv",
+        "sc_swiglu",
+        "sc_uncertainty_gate"
+      ],
+      "abi_has_version_symbol": true,
+      "double_sc_per_file": {
+        "mixer_stream_device.cu": 1,
+        "srf_stream_device.cu": 1
+      },
+      "blockers": [
+        {
+          "id": "B1",
+          "kind": "UNDEFINED_IDENTIFIER",
+          "detail": "两个 *_device.cu 的 phase-0 归约写成 sc_sc_block_reduce(...)，头文件只导出 sc_block_reduce(...)；其余 6 处调用拼写正确。需目标机 nvcc/hipcc 编译验证，本机无法验证，治理⑨只登记不修。",
+          "per_file": {
+            "mixer_stream_device.cu": 1,
+            "srf_stream_device.cu": 1
+          },
+          "status": "REGISTERED_NOT_FIXED"
+        },
+        {
+          "id": "B2",
+          "kind": "BUILD_COMMAND_FILENAME_MISMATCH",
+          "detail": "build_backend.sh 的 cuda|hip 分支打印 {mixer,srf}_stream_device.cpp，实际文件后缀为 .cu；打印命令与实际文件不符，只登记不修。",
+          "printed": "_stream_device.cpp",
+          "actual": "_stream_device.cu",
+          "status": "REGISTERED_NOT_FIXED"
+        },
+        {
+          "id": "B3",
+          "kind": "DEVICE_TOOLCHAIN_ABSENT",
+          "detail": "nvcc / hipcc 不在 PATH，cuda|hip 分支只打印命令、不产出 PTX/HSACO 或设备 .so（脚本自身诚实标注 SKIPPED_ON_HOST）；须目标机补齐。",
+          "status": "BLOCKED_BY_ENVIRONMENT"
+        }
+      ],
+      "blockers_registered_not_fixed": true,
+      "note": "静态审计 ≠ 设备可编译 ≠ 设备可运行（S26）；缺陷只登记不修（治理⑨）"
+    },
+    "device_runner": {
+      "format": "simplcore.g8c.l3.device.runner",
+      "version": 1,
+      "timestamp": "2026-12-10T20:19:53",
+      "mode": "local",
+      "verdict": "BLOCKED",
+      "l3b_status": "BLOCKED",
+      "backend_probe": {
+        "backend": "cpu_ref",
+        "compiler": "cc",
+        "toolkit_root": null,
+        "warp_hint": 32,
+        "probe_evidence": "未探测到设备工具链，回退 fp32 CPU 参考后端",
+        "explicit_override": false
+      },
+      "torch": {
+        "torch_version": "2.15.0+cu132",
+        "cuda_available": false,
+        "device_count": 0
+      },
+      "artifact": {
+        "so": null,
+        "so_exists": false,
+        "tools": {
+          "nvcc": null,
+          "hipcc": null,
+          "cuobjdump": null,
+          "hipobjdump": null,
+          "readelf": "/usr/bin/readelf",
+          "strings": "/usr/bin/strings"
+        },
+        "binary_markers": {},
+        "ptx_hsaco_present": false
+      },
+      "device_binary_verified": false,
+      "ptx_hsaco_present": false,
+      "nine_items_on_device": "NOT_RUN",
+      "run_conformance_called": false,
+      "full_conformance_including_device": false,
+      "g8_cleared": false,
+      "strict_rsi": "NOT_ACHIEVED",
+      "blockers": [
+        {
+          "id": "E1",
+          "kind": "TOOLCHAIN_ABSENT",
+          "detail": "nvcc / hipcc 均不在 PATH"
+        },
+        {
+          "id": "E2",
+          "kind": "DEVICE_SO_ABSENT",
+          "detail": "未提供设备 .so（--so）"
+        },
+        {
+          "id": "E3",
+          "kind": "NO_PTX_HSACO",
+          "detail": "无 PTX / HSACO 产物"
+        },
+        {
+          "id": "E4",
+          "kind": "NO_CUDA_DEVICE",
+          "detail": "torch.cuda.is_available() = False"
+        },
+        {
+          "id": "B1",
+          "kind": "UNDEFINED_IDENTIFIER",
+          "detail": "mixer/srf *_device.cu 的 phase-0 归约写成 sc_sc_block_reduce；须目标机修复后编译验证"
+        },
+        {
+          "id": "B2",
+          "kind": "BUILD_COMMAND_FILENAME_MISMATCH",
+          "detail": "build_backend.sh 的 cuda|hip 命令打印 .cpp，实际文件为 .cu"
+        }
+      ],
+      "n_blockers": 6,
+      "r56_reference": {
+        "available": true,
+        "n": 9,
+        "names": [
+          "P0-backend-conformance",
+          "P0-stream-bitexact",
+          "P0-chunked-carry",
+          "P0-frozen-mask",
+          "P0-bf16-accum",
+          "P0-shard-2way",
+          "P0-no-attention",
+          "C-stream-serialize",
+          "C-rollback"
+        ],
+        "passed": {
+          "P0-backend-conformance": true,
+          "P0-stream-bitexact": true,
+          "P0-chunked-carry": true,
+          "P0-frozen-mask": true,
+          "P0-bf16-accum": true,
+          "P0-shard-2way": true,
+          "P0-no-attention": true,
+          "C-stream-serialize": true,
+          "C-rollback": true
+        },
+        "summary": {
+          "total": 78,
+          "passed": 78,
+          "failed": 0,
+          "all_pass": true,
+          "scope": "CPU 参考层 run_conformance(load_backend(...)) 9 项集成跑批；零设备二进制、零上游权重、零真实任务收益",
+          "verdict": "环境补齐后 L1 函数入口真跑：9/9 集成跑批通过（默认 profile L=4096）、bf16 判据项真通过、load_backend 完整链 14/14 符号 ABI v1；R55 原判在当时成立且不翻案。CPU 参考层不是设备验收：G8-c 仍 BLOCKED、g8_cleared 恒 false、D1 双形式逐位仍 False、G3 1B oracle 仍 BLOCKED、严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+        },
+        "note": "CPU 参考层（R56）；设备重跑与之同判据、不同实现"
+      },
+      "note": "本机真 BLOCKED：零 run_conformance 调用、零自报通过（S27）；源码阻塞项只登记不修（治理⑨）"
+    }
+  },
+  "g8": {
+    "g8a_cpu_ref_numeric": "PARTIAL",
+    "g8b_cpu_ref_compile": "ACHIEVED",
+    "g8c_device_binary": "BLOCKED",
+    "conformance_9_items": "FUNCTION_ENTRY_ACHIEVED_CPU_REF / INTEGRATION_9_OF_9_PASS（R56 不变）",
+    "g8_cleared": false,
+    "status": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+    "d1_dual_form_bitwise": false,
+    "g3_1b_status": "STILL_BLOCKED"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "L3 分层与环境补齐都不改变改进者与主干的力量关系"
+  }
+}

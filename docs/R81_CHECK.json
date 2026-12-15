@@ -1,0 +1,865 @@
+{
+  "format": "R81_CHECK",
+  "version": 1,
+  "r81": {
+    "probe": {
+      "format": "R81_SYNC_VIEW_PROBE",
+      "version": 1,
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "sync": {
+        "rows": [
+          {
+            "id": "G13",
+            "file": "docs/R66_G13_CHAIN_REPRO.json",
+            "n_fields": 2,
+            "evidence_present": true,
+            "shadow_status": true,
+            "historical_status": false,
+            "syn_in_shadow": true,
+            "shadow_vs_history_diff": true,
+            "field_results": [
+              {
+                "key": "format",
+                "expected": "R66_G13_CHAIN_REPRO",
+                "got": "R66_G13_CHAIN_REPRO"
+              },
+              {
+                "key": "n_fail",
+                "expected": 11,
+                "got": 11
+              }
+            ]
+          },
+          {
+            "id": "G16",
+            "file": "docs/R70_CHECK.json",
+            "n_fields": 2,
+            "evidence_present": true,
+            "shadow_status": true,
+            "historical_status": false,
+            "syn_in_shadow": true,
+            "shadow_vs_history_diff": true,
+            "field_results": [
+              {
+                "key": "relations.g18_row_count",
+                "expected": 36,
+                "got": 36
+              },
+              {
+                "key": "relations.g18_verdict",
+                "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+                "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+              }
+            ]
+          },
+          {
+            "id": "G17",
+            "file": "docs/R74_CHECK.json",
+            "n_fields": 2,
+            "evidence_present": true,
+            "shadow_status": true,
+            "historical_status": false,
+            "syn_in_shadow": true,
+            "shadow_vs_history_diff": true,
+            "field_results": [
+              {
+                "key": "relations.t12a_bound_is_tight",
+                "expected": true,
+                "got": true
+              },
+              {
+                "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+                "expected": 8.0,
+                "got": 8.0
+              }
+            ]
+          },
+          {
+            "id": "G18",
+            "file": "docs/R70_CHECK.json",
+            "n_fields": 1,
+            "evidence_present": true,
+            "shadow_status": true,
+            "historical_status": false,
+            "syn_in_shadow": true,
+            "shadow_vs_history_diff": true,
+            "field_results": [
+              {
+                "key": "relations.nonlinear_readout_trainable",
+                "expected": false,
+                "got": false
+              }
+            ]
+          },
+          {
+            "id": "G20",
+            "file": "docs/R78_CHECK.json",
+            "n_fields": 2,
+            "evidence_present": true,
+            "shadow_status": true,
+            "historical_status": false,
+            "syn_in_shadow": true,
+            "shadow_vs_history_diff": true,
+            "field_results": [
+              {
+                "key": "relations.g20_namespace_layer_delivered",
+                "expected": true,
+                "got": true
+              },
+              {
+                "key": "relations.g20_historical_conflict_erased",
+                "expected": false,
+                "got": false
+              }
+            ]
+          }
+        ],
+        "n_sync_rows": 5,
+        "n_fields_read": 9,
+        "n_evidence_present": 5,
+        "n_syn_in_shadow": 5,
+        "n_shadow_mismatch": 0,
+        "n_shadow_vs_history_diffs": 5,
+        "diff_ids": [
+          "G13",
+          "G16",
+          "G17",
+          "G18",
+          "G20"
+        ],
+        "n_historical_bits_modified": 0,
+        "historical_ledger_cleared_true": 0,
+        "v_definition": "V(d) = E(d)（新层只读派生，不改 H）"
+      },
+      "coverage": {
+        "omega": [
+          "theorem_R",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "strict_RSI",
+          "sigma_fully_surpasses_attention",
+          "G3",
+          "G19",
+          "L2",
+          "L3-b",
+          "R75-cascade",
+          "G1",
+          "G8",
+          "G11",
+          "G12",
+          "G13",
+          "G14",
+          "G16",
+          "G17",
+          "G18",
+          "G20",
+          "G21",
+          "G22"
+        ],
+        "n_omega": 24,
+        "n_base": 22,
+        "n_new_debts_in_omega": 2,
+        "n_omega_overlap": 0,
+        "overlap": [],
+        "n_omega_missing": 0,
+        "missing": [],
+        "preregistered_partition_unchanged": true,
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t17a_n_uncovered": 1,
+        "g21_cleared": false,
+        "g22_cleared": false
+      },
+      "exhaustion": {
+        "phi_definition_unchanged": true,
+        "phi": [
+          "L2_HOST",
+          "CASCADE_HOST",
+          "G21_SYNC",
+          "TAIL_DEBTS"
+        ],
+        "step3_executed_early": true,
+        "step3_reason": "G21_SYNC 不依赖 E_min，纯 stdlib 可做；提前执行不改变 Φ 的最短性与有序性",
+        "phi_step1_still_blocked": true,
+        "e_min": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "e_min_still_missing": true,
+        "contract_internal_actions_exhausted": true,
+        "exhaustion_reason": "step1/step2 需 torch + 目标机；step4 需目标机结论作口径基准；唯一 stdlib 可做的 step3 已落地",
+        "distance_to_rsi_unchanged": true,
+        "user_decision_required": true
+      },
+      "guesses": {
+        "d1": {
+          "guess": "同步视图交付 ⇒ G21/G22 已清",
+          "hit": false,
+          "falsified": true,
+          "reason": "新层只登记 V(d)=E(d)，历史 cleared 位一个字节没动"
+        },
+        "d2": {
+          "guess": "同步视图交付 ⇒ RSI 距离缩短 / L2_HOST 不再阻塞",
+          "hit": false,
+          "falsified": true,
+          "reason": "E_min 4 项仍缺，L2 仍 BLOCKED，距离不缩短"
+        },
+        "d3": {
+          "guess": "同步视图交付 ⇒ 严格 RSI 达成或契约已释放",
+          "hit": false,
+          "falsified": true,
+          "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放"
+        },
+        "n_hits": 0,
+        "all_falsified": true
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_sync_gate": true,
+        "true_coverage_gate": true,
+        "no_overturn_gate": true
+      },
+      "scope": "契约内终局轮：影子同步视图 + 覆盖补视图；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t18a": {
+      "preregistered_guess": "影子视图与证据回读不一致",
+      "falsified": true,
+      "n_hits": 0,
+      "n_sync_rows": 5,
+      "n_fields_read": 9,
+      "n_evidence_present": 5,
+      "n_syn_in_shadow": 5,
+      "n_shadow_mismatch": 0,
+      "rows": [
+        {
+          "id": "G13",
+          "file": "docs/R66_G13_CHAIN_REPRO.json",
+          "n_fields": 2,
+          "evidence_present": true,
+          "shadow_status": true,
+          "historical_status": false,
+          "syn_in_shadow": true,
+          "shadow_vs_history_diff": true,
+          "field_results": [
+            {
+              "key": "format",
+              "expected": "R66_G13_CHAIN_REPRO",
+              "got": "R66_G13_CHAIN_REPRO"
+            },
+            {
+              "key": "n_fail",
+              "expected": 11,
+              "got": 11
+            }
+          ]
+        },
+        {
+          "id": "G16",
+          "file": "docs/R70_CHECK.json",
+          "n_fields": 2,
+          "evidence_present": true,
+          "shadow_status": true,
+          "historical_status": false,
+          "syn_in_shadow": true,
+          "shadow_vs_history_diff": true,
+          "field_results": [
+            {
+              "key": "relations.g18_row_count",
+              "expected": 36,
+              "got": 36
+            },
+            {
+              "key": "relations.g18_verdict",
+              "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+              "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+            }
+          ]
+        },
+        {
+          "id": "G17",
+          "file": "docs/R74_CHECK.json",
+          "n_fields": 2,
+          "evidence_present": true,
+          "shadow_status": true,
+          "historical_status": false,
+          "syn_in_shadow": true,
+          "shadow_vs_history_diff": true,
+          "field_results": [
+            {
+              "key": "relations.t12a_bound_is_tight",
+              "expected": true,
+              "got": true
+            },
+            {
+              "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+              "expected": 8.0,
+              "got": 8.0
+            }
+          ]
+        },
+        {
+          "id": "G18",
+          "file": "docs/R70_CHECK.json",
+          "n_fields": 1,
+          "evidence_present": true,
+          "shadow_status": true,
+          "historical_status": false,
+          "syn_in_shadow": true,
+          "shadow_vs_history_diff": true,
+          "field_results": [
+            {
+              "key": "relations.nonlinear_readout_trainable",
+              "expected": false,
+              "got": false
+            }
+          ]
+        },
+        {
+          "id": "G20",
+          "file": "docs/R78_CHECK.json",
+          "n_fields": 2,
+          "evidence_present": true,
+          "shadow_status": true,
+          "historical_status": false,
+          "syn_in_shadow": true,
+          "shadow_vs_history_diff": true,
+          "field_results": [
+            {
+              "key": "relations.g20_namespace_layer_delivered",
+              "expected": true,
+              "got": true
+            },
+            {
+              "key": "relations.g20_historical_conflict_erased",
+              "expected": false,
+              "got": false
+            }
+          ]
+        }
+      ],
+      "note": "★ Φ 第 3 步 G21_SYNC 落地：V(d)=E(d) 的影子同步视图 5 行 / 9 字段，影子内 5/5 同步、0 失配。T18(a′) 0 命中被证伪"
+    },
+    "t18b": {
+      "preregistered_guess": "为修同步性改了历史位",
+      "falsified": true,
+      "n_hits": 0,
+      "n_historical_bits_modified": 0,
+      "n_shadow_vs_history_diffs": 5,
+      "diff_ids": [
+        "G13",
+        "G16",
+        "G17",
+        "G18",
+        "G20"
+      ],
+      "historical_ledger_cleared_true": 0,
+      "note": "★ ★ 影子内同步 ≠ 历史账本已同步：5 处影子 True / 历史 False 的差异（G13/G16/G17/G18/G20）全部并列登记，历史 15 个 cleared 位一个字节没动"
+    },
+    "t18c": {
+      "preregistered_guess": "补视图改写了 R80 预注册三分",
+      "falsified": true,
+      "n_hits": 0,
+      "n_omega": 24,
+      "n_base": 22,
+      "n_new_debts_in_omega": 2,
+      "n_omega_overlap": 0,
+      "n_omega_missing": 0,
+      "preregistered_partition_unchanged": true,
+      "t17_verdict": "T17_NEEDS_REVIEW",
+      "t17a_n_uncovered": 1,
+      "note": "★ Ω = R80 三分 22 项 + G21 + G22 = 24 项，0 重叠、0 遗漏；但 R80 预注册三分 7/5/10 与T17_NEEDS_REVIEW 一字不改 —— 补视图是新层，不是翻案"
+    },
+    "t18d": {
+      "n_hits": 0,
+      "all_falsified": true,
+      "d1": {
+        "guess": "同步视图交付 ⇒ G21/G22 已清",
+        "hit": false,
+        "falsified": true,
+        "reason": "新层只登记 V(d)=E(d)，历史 cleared 位一个字节没动"
+      },
+      "d2": {
+        "guess": "同步视图交付 ⇒ RSI 距离缩短 / L2_HOST 不再阻塞",
+        "hit": false,
+        "falsified": true,
+        "reason": "E_min 4 项仍缺，L2 仍 BLOCKED，距离不缩短"
+      },
+      "d3": {
+        "guess": "同步视图交付 ⇒ 严格 RSI 达成或契约已释放",
+        "hit": false,
+        "falsified": true,
+        "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放"
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "note": "★ ★ 三个『交付即达成』强猜测全证伪：G21/G22 未清、RSI 距离未缩短 / L2_HOST 仍阻塞、严格 RSI 未达成且契约未释放"
+    },
+    "endgame": {
+      "phi_definition_unchanged": true,
+      "phi": [
+        "L2_HOST",
+        "CASCADE_HOST",
+        "G21_SYNC",
+        "TAIL_DEBTS"
+      ],
+      "step3_executed_early": true,
+      "step3_reason": "G21_SYNC 不依赖 E_min，纯 stdlib 可做；提前执行不改变 Φ 的最短性与有序性",
+      "phi_step1_still_blocked": true,
+      "e_min": [
+        "torch",
+        "1B 权重",
+        "GPU",
+        "目标机"
+      ],
+      "e_min_still_missing": true,
+      "contract_internal_actions_exhausted": true,
+      "exhaustion_reason": "step1/step2 需 torch + 目标机；step4 需目标机结论作口径基准；唯一 stdlib 可做的 step3 已落地",
+      "distance_to_rsi_unchanged": true,
+      "user_decision_required": true,
+      "note": "★ ★ 契约内终局：Φ 第 3 步（唯一不依赖 E_min 的实证动作）落地后，step1/step2 需 torch+目标机、step4 需目标机结论作基准，契约内再无可推进项。Φ 定义与最短性不变，step3 提前执行不改写顺序"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_sync_gate": true,
+      "true_coverage_gate": true,
+      "no_overturn_gate": true
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8–T17 结论逐项不翻案；8.0× 缺口是同一缺口的终局复核，不互相销账"
+    },
+    "verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+    "scope": "契约内终局轮：影子同步视图 + 覆盖补视图；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+    "t18a_prime_falsified": true,
+    "t18a_prime_n_hits": 0,
+    "t18a_n_sync_rows": 5,
+    "t18a_n_fields_read": 9,
+    "t18a_n_evidence_present": 5,
+    "t18a_n_syn_in_shadow": 5,
+    "t18a_n_shadow_mismatch": 0,
+    "t18a_rows": [
+      {
+        "id": "G13",
+        "file": "docs/R66_G13_CHAIN_REPRO.json",
+        "n_fields": 2,
+        "evidence_present": true,
+        "shadow_status": true,
+        "historical_status": false,
+        "syn_in_shadow": true,
+        "shadow_vs_history_diff": true,
+        "field_results": [
+          {
+            "key": "format",
+            "expected": "R66_G13_CHAIN_REPRO",
+            "got": "R66_G13_CHAIN_REPRO"
+          },
+          {
+            "key": "n_fail",
+            "expected": 11,
+            "got": 11
+          }
+        ]
+      },
+      {
+        "id": "G16",
+        "file": "docs/R70_CHECK.json",
+        "n_fields": 2,
+        "evidence_present": true,
+        "shadow_status": true,
+        "historical_status": false,
+        "syn_in_shadow": true,
+        "shadow_vs_history_diff": true,
+        "field_results": [
+          {
+            "key": "relations.g18_row_count",
+            "expected": 36,
+            "got": 36
+          },
+          {
+            "key": "relations.g18_verdict",
+            "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+            "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+          }
+        ]
+      },
+      {
+        "id": "G17",
+        "file": "docs/R74_CHECK.json",
+        "n_fields": 2,
+        "evidence_present": true,
+        "shadow_status": true,
+        "historical_status": false,
+        "syn_in_shadow": true,
+        "shadow_vs_history_diff": true,
+        "field_results": [
+          {
+            "key": "relations.t12a_bound_is_tight",
+            "expected": true,
+            "got": true
+          },
+          {
+            "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+            "expected": 8.0,
+            "got": 8.0
+          }
+        ]
+      },
+      {
+        "id": "G18",
+        "file": "docs/R70_CHECK.json",
+        "n_fields": 1,
+        "evidence_present": true,
+        "shadow_status": true,
+        "historical_status": false,
+        "syn_in_shadow": true,
+        "shadow_vs_history_diff": true,
+        "field_results": [
+          {
+            "key": "relations.nonlinear_readout_trainable",
+            "expected": false,
+            "got": false
+          }
+        ]
+      },
+      {
+        "id": "G20",
+        "file": "docs/R78_CHECK.json",
+        "n_fields": 2,
+        "evidence_present": true,
+        "shadow_status": true,
+        "historical_status": false,
+        "syn_in_shadow": true,
+        "shadow_vs_history_diff": true,
+        "field_results": [
+          {
+            "key": "relations.g20_namespace_layer_delivered",
+            "expected": true,
+            "got": true
+          },
+          {
+            "key": "relations.g20_historical_conflict_erased",
+            "expected": false,
+            "got": false
+          }
+        ]
+      }
+    ],
+    "t18b_prime_falsified": true,
+    "t18b_prime_n_hits": 0,
+    "t18b_n_historical_bits_modified": 0,
+    "t18b_n_shadow_vs_history_diffs": 5,
+    "t18b_diff_ids": [
+      "G13",
+      "G16",
+      "G17",
+      "G18",
+      "G20"
+    ],
+    "t18b_historical_ledger_cleared_true": 0,
+    "t18c_prime_falsified": true,
+    "t18c_prime_n_hits": 0,
+    "t18c_n_omega": 24,
+    "t18c_n_base": 22,
+    "t18c_n_new_debts_in_omega": 2,
+    "t18c_n_omega_overlap": 0,
+    "t18c_n_omega_missing": 0,
+    "t18c_omega": [
+      "theorem_R",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "strict_RSI",
+      "sigma_fully_surpasses_attention",
+      "G3",
+      "G19",
+      "L2",
+      "L3-b",
+      "R75-cascade",
+      "G1",
+      "G8",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G16",
+      "G17",
+      "G18",
+      "G20",
+      "G21",
+      "G22"
+    ],
+    "t18c_preregistered_partition_unchanged": true,
+    "t18c_t17_verdict": "T17_NEEDS_REVIEW",
+    "t18d_n_hits": 0,
+    "t18d_all_falsified": true,
+    "t18d_d1": {
+      "guess": "同步视图交付 ⇒ G21/G22 已清",
+      "hit": false,
+      "falsified": true,
+      "reason": "新层只登记 V(d)=E(d)，历史 cleared 位一个字节没动"
+    },
+    "t18d_d2": {
+      "guess": "同步视图交付 ⇒ RSI 距离缩短 / L2_HOST 不再阻塞",
+      "hit": false,
+      "falsified": true,
+      "reason": "E_min 4 项仍缺，L2 仍 BLOCKED，距离不缩短"
+    },
+    "t18d_d3": {
+      "guess": "同步视图交付 ⇒ 严格 RSI 达成或契约已释放",
+      "hit": false,
+      "falsified": true,
+      "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放"
+    },
+    "t18d": {
+      "t14_verdict": "T14_NEEDS_REVIEW",
+      "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+      "t16_verdict": "T16_NEEDS_REVIEW",
+      "t17_verdict": "T17_NEEDS_REVIEW",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "closest_safe_endpoint_reached": true,
+      "rsi_achieved": false,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED"
+    },
+    "phi_definition_unchanged": true,
+    "phi": [
+      "L2_HOST",
+      "CASCADE_HOST",
+      "G21_SYNC",
+      "TAIL_DEBTS"
+    ],
+    "step3_executed_early": true,
+    "step3_reason": "G21_SYNC 不依赖 E_min，纯 stdlib 可做；提前执行不改变 Φ 的最短性与有序性",
+    "phi_step1_still_blocked": true,
+    "e_min": [
+      "torch",
+      "1B 权重",
+      "GPU",
+      "目标机"
+    ],
+    "e_min_still_missing": true,
+    "contract_internal_actions_exhausted": true,
+    "exhaustion_reason": "step1/step2 需 torch + 目标机；step4 需目标机结论作口径基准；唯一 stdlib 可做的 step3 已落地",
+    "distance_to_rsi_unchanged": true,
+    "user_decision_required": true,
+    "g21_sync_layer_delivered": true,
+    "g21_cleared": false,
+    "g22_cleared": false,
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t18_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t18_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_sync_gate": true,
+    "trivial_no_sync": false,
+    "true_coverage_gate": true,
+    "trivial_no_coverage": false,
+    "no_overturn_gate": true,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t16_verdict_unchanged": true,
+    "t17_verdict_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "partition_widened_to_pass": false,
+    "g21_sneaked_into_p_mnt": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "closest_safe_endpoint_reached": true,
+    "rsi_achieved": false,
+    "contract_released": false,
+    "contract_abandoned": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "sync_sold_as_g21_cleared": false,
+    "sync_sold_as_rsi": false,
+    "sync_sold_as_quality_gain": false,
+    "sync_sold_as_distance_shrunk": false,
+    "phi_walked_to_completion": false,
+    "e_min_filled": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "f88b70897b337d75ce3ae8cf3914231331e277975f124f7f8ba5af4481aae441",
+  "scope": "契约内终局轮：影子同步视图 + 覆盖补视图；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

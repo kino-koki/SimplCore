@@ -1,0 +1,45 @@
+--- a/simplcore/unity/model.py
++++ b/simplcore/unity/model.py
+@@ -80,6 +80,33 @@
+     def _count_params(base: nn.Module) -> int:
+         return sum(p.numel() for p in base.parameters())
+ 
++    def _expand_router_for_new_expert(self) -> None:
++        """R60：spawn/publish 新专家后同步扩 router.proj 与 num_experts。
++
++        原实现 ``_add_expert`` 只 append(self.experts)，router 仍按构造期
++        num_experts 投影，导致新专家永远不进入前向、save/load 尺寸错配。
++        旧专家对应行权重逐位保留，新增行按 router 初始化 std=0.01 小随机。
++        """
++        r = self.router
++        old_n, new_n = r.num_experts, len(self.experts)
++        if new_n <= old_n:
++            return
++        if isinstance(r.proj, torch.nn.Sequential):
++            last = r.proj[-1]
++            grown = torch.nn.Linear(last.in_features, new_n, bias=False)
++            with torch.no_grad():
++                grown.weight[:old_n].copy_(last.weight)
++                torch.nn.init.normal_(grown.weight[old_n:], std=0.01)
++            r.proj[-1] = grown
++        else:
++            grown = torch.nn.Linear(r.proj.in_features, new_n, bias=False)
++            with torch.no_grad():
++                grown.weight[:old_n].copy_(r.proj.weight)
++                torch.nn.init.normal_(grown.weight[old_n:], std=0.01)
++            r.proj = grown
++        r.num_experts = new_n
++        r.top_k = min(r.top_k, new_n)
++
+     def _add_expert(self, hidden: int, layers: int, dropout: float,
+                    name: str) -> int:
+         ep = Expert(self.dim, hidden, layers, dropout, name=name)
+@@ -90,6 +117,8 @@
+                 f"{self._budget.remaining_total()}（总上限 {self._budget.total_cap}）")
+         self._budget.allocate(cost)
+         self.experts.append(ep)
++        # ---- R60 修复：专家槽增长时同步扩展路由门（原实现只追加 experts）----
++        self._expand_router_for_new_expert()
+         idx = len(self.experts) - 1
+         self.expert_meta[idx] = {"name": name}
+         return idx

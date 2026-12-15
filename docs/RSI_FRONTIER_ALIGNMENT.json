@@ -1,0 +1,504 @@
+{
+  "format": "RSI_FRONTIER_ALIGNMENT",
+  "version": 1,
+  "nature": "ONE-SHOT external-coordinate alignment audit",
+  "not_a_round": true,
+  "no_round_number": true,
+  "no_new_v_item": true,
+  "no_new_stop_condition": true,
+  "no_changelog_entry": true,
+  "no_main_chain_change": true,
+  "one_shot": true,
+  "second_audit_permitted": false,
+  "channel_closed_after_this_round": true,
+  "contract_released": false,
+  "contract_abandoned": false,
+  "strict_rsi": "NOT_ACHIEVED",
+  "frontier_sources": [
+    {
+      "id": "arXiv:2609.11873",
+      "title": "The Last AI Built by Humans: Toward Genuine Recursive Self-Improvement",
+      "use": "B0 + L1..L5 autonomy ladder; three loop conditions; HCI"
+    },
+    {
+      "id": "arXiv:2607.07663",
+      "title": "Recursive Self-Improvement in AI: From Bounded Self-Refinement to Autonomous Research Loops",
+      "use": "1,250-paper two-axis taxonomy; evaluator as bottleneck"
+    },
+    {
+      "id": "ICLR 2026 RSI Workshop",
+      "title": "ICLR 2026 Workshop on AI with Recursive Self-Improvement",
+      "use": "six lenses; instrumentation & rollback; PostTrainBench"
+    },
+    {
+      "id": "METR 2026",
+      "title": "AI R&D acceleration assessment proposal / Anthropic independent assessment / Q4 capability update",
+      "use": "auditable evidence list, AECI, public MCI"
+    }
+  ],
+  "freeze": {
+    "rows": [
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      },
+      {
+        "file": "R79_CHECK.json",
+        "local_sha256": "7e3cbc4b1e1b7a0ef2021642867ab951c4b80b15044469fcd4ed13dd9668c6fd",
+        "head_sha256": "7e3cbc4b1e1b7a0ef2021642867ab951c4b80b15044469fcd4ed13dd9668c6fd",
+        "match": true
+      },
+      {
+        "file": "R80_CHECK.json",
+        "local_sha256": "11d16fad66d065e7e2425a4eb3c8c49ac787badf80b798b2dce0fdd30d5a033b",
+        "head_sha256": "11d16fad66d065e7e2425a4eb3c8c49ac787badf80b798b2dce0fdd30d5a033b",
+        "match": true
+      },
+      {
+        "file": "R81_CHECK.json",
+        "local_sha256": "cb840d9bc110878a721520ba71222c75b1e3019b124b7e1e1f7db5de60522efd",
+        "head_sha256": "cb840d9bc110878a721520ba71222c75b1e3019b124b7e1e1f7db5de60522efd",
+        "match": true
+      },
+      {
+        "file": "R82_CHECK.json",
+        "local_sha256": "904288018eeb9ce6812322689c6c9a16067f003a141c109c6318e0a7c780dee5",
+        "head_sha256": "904288018eeb9ce6812322689c6c9a16067f003a141c109c6318e0a7c780dee5",
+        "match": true
+      },
+      {
+        "file": "R83_CHECK.json",
+        "local_sha256": "d5243779b4bd5a3b4bd70b196ff41b0f6d257c7e03f75806029eec35b9e2e987",
+        "head_sha256": "d5243779b4bd5a3b4bd70b196ff41b0f6d257c7e03f75806029eec35b9e2e987",
+        "match": true
+      },
+      {
+        "file": "R84_CHECK.json",
+        "local_sha256": "a3c8adb2d4d9d4943e9fa408cff567e8c33f4a886cbbe4778476b7bd584404ae",
+        "head_sha256": "a3c8adb2d4d9d4943e9fa408cff567e8c33f4a886cbbe4778476b7bd584404ae",
+        "match": true
+      },
+      {
+        "file": "BACKEND_VALIDATION.json",
+        "local_sha256": "d997bb769e14589275b2d41bd19e6a3e2a3da21e0ffeb17abee37c2abdfc2b0d",
+        "head_sha256": "d997bb769e14589275b2d41bd19e6a3e2a3da21e0ffeb17abee37c2abdfc2b0d",
+        "match": true
+      }
+    ],
+    "n_frozen": 8,
+    "n_mismatch": 0,
+    "baseline": "git show HEAD:docs/<file>"
+  },
+  "readback": {
+    "rows": [
+      {
+        "label": "strict_rsi",
+        "source": "R84_CHECK.json",
+        "field": "strict_rsi",
+        "value": "NOT_ACHIEVED"
+      },
+      {
+        "label": "rsi_achieved",
+        "source": "R84_CHECK.json",
+        "field": "rsi_achieved",
+        "value": false
+      },
+      {
+        "label": "theorem_r_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "theorem_r_unchanged",
+        "value": true
+      },
+      {
+        "label": "contract_internal_actions_exhausted",
+        "source": "R82_CHECK.json",
+        "field": "contract_internal_actions_exhausted",
+        "value": true
+      },
+      {
+        "label": "continue_output_exhausted",
+        "source": "R83_CHECK.json",
+        "field": "continue_output_exhausted",
+        "value": true
+      },
+      {
+        "label": "channel_closed_after_this_round",
+        "source": "R84_CHECK.json",
+        "field": "channel_closed_after_this_round",
+        "value": true
+      },
+      {
+        "label": "t21_verdict",
+        "source": "R84_CHECK.json",
+        "field": "t21_verdict",
+        "value": "T21_HOLDS_ONESHOT_CALIBRATION"
+      },
+      {
+        "label": "calibration_verified",
+        "source": "R84_CHECK.json",
+        "field": "calibration_verified",
+        "value": true
+      },
+      {
+        "label": "t21c_calibration_count",
+        "source": "R84_CHECK.json",
+        "field": "t21c_calibration_count",
+        "value": 1
+      },
+      {
+        "label": "t21c_rejection_rule",
+        "source": "R84_CHECK.json",
+        "field": "t21c_rejection_rule",
+        "value": "RITUAL_DUPLICATE_REJECTED"
+      },
+      {
+        "label": "e_min_still_missing",
+        "source": "R82_CHECK.json",
+        "field": "e_min_still_missing",
+        "value": true
+      },
+      {
+        "label": "e_min_filled",
+        "source": "R82_CHECK.json",
+        "field": "e_min_filled",
+        "value": false
+      },
+      {
+        "label": "l2_real_quality_blocked",
+        "source": "R82_CHECK.json",
+        "field": "l2_real_quality_blocked",
+        "value": true
+      },
+      {
+        "label": "l2_local_measurement_done",
+        "source": "R84_CHECK.json",
+        "field": "l2_local_measurement_done",
+        "value": false
+      },
+      {
+        "label": "phi_step1_still_blocked",
+        "source": "R82_CHECK.json",
+        "field": "phi_step1_still_blocked",
+        "value": true
+      },
+      {
+        "label": "r75_cascade_rerun_done",
+        "source": "R84_CHECK.json",
+        "field": "r75_cascade_rerun_done",
+        "value": false
+      },
+      {
+        "label": "device_binary_verified",
+        "source": "R84_CHECK.json",
+        "field": "device_binary_verified",
+        "value": false
+      },
+      {
+        "label": "distance_to_rsi_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "distance_to_rsi_unchanged",
+        "value": true
+      },
+      {
+        "label": "no_new_debt_registered",
+        "source": "R84_CHECK.json",
+        "field": "no_new_debt_registered",
+        "value": true
+      },
+      {
+        "label": "g24_registered",
+        "source": "R84_CHECK.json",
+        "field": "g24_registered",
+        "value": false
+      },
+      {
+        "label": "upstream_in_self_evidence_chain",
+        "source": "R82_CHECK.json",
+        "field": "upstream_in_self_evidence_chain",
+        "value": false
+      },
+      {
+        "label": "user_decision_required",
+        "source": "R82_CHECK.json",
+        "field": "user_decision_required",
+        "value": true
+      },
+      {
+        "label": "main_chain_passed",
+        "source": "R80_CHECK.json",
+        "field": "main_chain_passed",
+        "value": 226
+      },
+      {
+        "label": "main_chain_total",
+        "source": "R80_CHECK.json",
+        "field": "main_chain_total",
+        "value": 226
+      }
+    ],
+    "n_fields": 24,
+    "n_sources": 4,
+    "sources": [
+      "R80_CHECK.json",
+      "R82_CHECK.json",
+      "R83_CHECK.json",
+      "R84_CHECK.json"
+    ],
+    "digest": "c976a3f4e9d5a61aadfc93bd39df43344db2e9697598117a647b224c4b619b44"
+  },
+  "autonomy_ladder": [
+    {
+      "level": "B0",
+      "name": "任务内改进（基线，不算 RSI）",
+      "frontier": "只改当前任务里的一个答案，改完即散",
+      "here": "本架构连任务内改进也未做：每轮只做只读派生与声明自洽核对",
+      "status": "NOT_APPLICABLE",
+      "evidence": "r84_is_one_shot_calibration_not_new_action"
+    },
+    {
+      "level": "L1",
+      "name": "改进执行自治",
+      "frontier": "人定目标/数据/评价规则，AI 执行既定改进动作",
+      "here": "Φ 第 1 步需目标机，BLOCKED；无既定改进动作被 AI 执行",
+      "status": "BLOCKED",
+      "evidence": "phi_step1_still_blocked"
+    },
+    {
+      "level": "L2",
+      "name": "改进策略自治",
+      "frontier": "AI 诊断弱点、自选干预方式、生成候选、由评估决定去留",
+      "here": "候选由用户『继续』触发；诊断对象是自身声明而非能力",
+      "status": "ABSENT",
+      "evidence": "continue_output_exhausted"
+    },
+    {
+      "level": "L3",
+      "name": "经验获取自治",
+      "frontier": "学习者状态 → 经验选择 → 持久更新 → 新状态",
+      "here": "零真实 LM / 零训练经验 / 零标准 benchmark；L2 质量轴 BLOCKED",
+      "status": "ABSENT",
+      "evidence": "l2_real_quality_blocked"
+    },
+    {
+      "level": "L4",
+      "name": "部署与环境适应自治",
+      "frontier": "真实使用反馈进入持久状态并参与未来任务",
+      "here": "无部署、无设备二进制、无真实反馈回路",
+      "status": "ABSENT",
+      "evidence": "device_binary_verified"
+    },
+    {
+      "level": "L5",
+      "name": "递归元改进",
+      "frontier": "改进产生未来改进的机制本身（评价器/研究策略）",
+      "here": "定理 R 已证契约内 ¬RSI；T10 不可全超；T20 不动点",
+      "status": "PROVED_IMPOSSIBLE_UNDER_C",
+      "evidence": "theorem_r_unchanged"
+    }
+  ],
+  "three_loop_conditions": [
+    {
+      "id": "C1",
+      "frontier": "经验产生候选改动",
+      "here": "候选由用户『继续』触发，非经验；可判定输出已穷尽",
+      "status": "ABSENT",
+      "evidence": "continue_output_exhausted"
+    },
+    {
+      "id": "C2",
+      "frontier": "验证器给出接受规则",
+      "here": "有独立子进程验证器 / 负例电池 / 冻结门，但只验声明自洽，不是对能力改进的接受规则",
+      "status": "AUDIT_ONLY",
+      "evidence": "calibration_verified"
+    },
+    {
+      "id": "C3",
+      "frontier": "被接受的改动留在系统状态里，下一轮还能用上",
+      "here": "持久的是报告与账本；判定状态逐轮逐字段不变（T20 不动点）",
+      "status": "AUDIT_ONLY",
+      "evidence": "channel_closed_after_this_round"
+    }
+  ],
+  "two_axis_taxonomy": {
+    "axis1_what_improves": {
+      "frontier_options": [
+        "部署期行为",
+        "训练期策略/权重",
+        "评价器",
+        "研究过程本身"
+      ],
+      "here": "自身声明的自洽性与审计账本（不属于四类技术范畴）",
+      "status": "OUT_OF_TAXONOMY"
+    },
+    "axis2_loop_closure": {
+      "frontier_options": [
+        "human-in-the-loop",
+        "human-on-the-loop",
+        "closed loop"
+      ],
+      "here": "human-driven：每轮由用户指令启动，且 R84 已关闭造层通道",
+      "status": "HUMAN_DRIVEN"
+    },
+    "bounded_vs_open": {
+      "bounded": "固定外部标准下的有界自我改进已工业可用；本架构未以能力为优化对象，不占此格",
+      "open_ended": "连『什么叫更好』都由系统改；定理 R 下不可达",
+      "here": "BETWEEN_NEITHER_GRID"
+    },
+    "common_bottleneck": "evaluator：本架构的验证器恰是强项（但服务于审计而非能力改进）"
+  },
+  "iclr_six_lenses": [
+    {
+      "lens": "1 what changes",
+      "here": "报告 / 账本 / 停止条件（审计层）",
+      "status": "AUDIT_ONLY"
+    },
+    {
+      "lens": "2 when",
+      "here": "会话间、由人触发；非 episode/test-time/post-deployment 三类",
+      "status": "OUT_OF_SCOPE"
+    },
+    {
+      "lens": "3 how produced",
+      "here": "只读派生 + sha256 冻结门；非 reward/imitation/evolutionary",
+      "status": "OUT_OF_SCOPE"
+    },
+    {
+      "lens": "4 where",
+      "here": "代码仓与合成探针；无 web/robotics/science/enterprise 运行环境",
+      "status": "OUT_OF_SCOPE"
+    },
+    {
+      "lens": "5 alignment/security/safety",
+      "here": "★ 相对强项：不动点终止性、一次性门、反仪式、不翻案门、零删除",
+      "status": "PRESENT_AS_GOVERNANCE"
+    },
+    {
+      "lens": "6 evaluation & benchmarks",
+      "here": "无 ppl/KL/配对 CI/标准 benchmark；L2 真实质量轴 BLOCKED",
+      "status": "BLOCKED"
+    }
+  ],
+  "metr_evidence": {
+    "frontier_standard": "METR AI R&D acceleration 取证口径",
+    "items": [
+      {
+        "item": "内部模型基准分数与 AECI 历史",
+        "status": "ABSENT"
+      },
+      {
+        "item": "预训练/RL 算法效率历史",
+        "status": "ABSENT"
+      },
+      {
+        "item": "训练算力指标",
+        "status": "ABSENT"
+      },
+      {
+        "item": "实验算力（按团队/用途）",
+        "status": "ABSENT"
+      },
+      {
+        "item": "数据投入",
+        "status": "ABSENT"
+      },
+      {
+        "item": "人员数量与贡献归属",
+        "status": "ABSENT"
+      },
+      {
+        "item": "各团队 AI 赋能自评调查",
+        "status": "ABSENT"
+      },
+      {
+        "item": "代码行数 / PR 数量按时间",
+        "status": "ABSENT"
+      },
+      {
+        "item": "AI 智能体推理开支按时间",
+        "status": "ABSENT"
+      },
+      {
+        "item": "自主研究贡献内部文档",
+        "status": "ABSENT"
+      },
+      {
+        "item": "约 15 场关键人员访谈",
+        "status": "ABSENT"
+      },
+      {
+        "item": "第三方独立评估与删节口径",
+        "status": "ABSENT"
+      }
+    ],
+    "n_items": 12,
+    "n_present": 0,
+    "here_substitute": "sha256 冻结门 / 41 分量真回读 / 负例电池（自审计口径，不是研发加速证据）",
+    "external_numbers_for_context_only": {
+      "aeci_slope_ratio": "1.9 (95% CI 1.5–2.8) — METR 2026-11-05",
+      "public_mci": "2026-11-20 未见清楚斜率上弯",
+      "posttrainbench": "最佳 Agent 23.2% vs 官方 instruct 51.1%"
+    },
+    "s10": "外部数字只作坐标，不进自研证据链"
+  },
+  "regulatory_landing": {
+    "five_level_regulatory_ladder": "1 研发辅助 / 2 固定目标自动优化 / 3 修改自身结构或自主提出假设 / 4 承担大部分研发 / 5 完整 RSI",
+    "landing": "第 1 层（研发辅助），最多摸到第 2 层门槛：有隔离运行、完整日志、逐位校验，但优化对象是自身声明自洽性而非能力",
+    "level": 1,
+    "ceiling_touched": 2,
+    "not": "不是第 3–5 层；不触发专门许可 / 持续审计 / 国际通报要求"
+  },
+  "gap_to_frontier": [
+    {
+      "step": "Φ-1 目标机",
+      "need": "torch + 1B 权重 + GPU + 磁盘≥2.6 GB",
+      "status": "BLOCKED",
+      "frontier_level_unlocked": "L1 的门槛"
+    },
+    {
+      "step": "Φ-2 级联真跑",
+      "need": "有 torch 的机器重跑 V22–V26",
+      "status": "BLOCKED",
+      "frontier_level_unlocked": "L1 的门槛"
+    },
+    {
+      "step": "L2 真实质量轴",
+      "need": "ppl / KL / 配对 CI / 标准 benchmark",
+      "status": "BLOCKED",
+      "frontier_level_unlocked": "L1→L2 的证据基础"
+    },
+    {
+      "step": "闭环三条件",
+      "need": "经验产生候选 + 能力验证器 + 跨轮持久更新",
+      "status": "ABSENT",
+      "frontier_level_unlocked": "L2 起"
+    },
+    {
+      "step": "元层",
+      "need": "改进机制本身可写",
+      "status": "PROVED_IMPOSSIBLE_UNDER_C",
+      "frontier_level_unlocked": "L5（需显式授权放弃 C）"
+    }
+  ],
+  "verdict": {
+    "frontier_tier": "NOT_ON_THE_EMPIRICAL_RSI_LADDER",
+    "closest_category": "理论边界刻画 / 治理与自审计（未经外部复现、未同行评议）",
+    "highest_autonomy_level": "B0 之外的 L1 门槛也未占",
+    "bounded_self_refinement_landed": false,
+    "open_ended_rsi_landed": false,
+    "distance_to_rsi_unchanged": true,
+    "user_decision_required": true,
+    "exit_inputs": [
+      "① 提供带 torch + 1B 权重 + GPU 且磁盘足够的目标机",
+      "② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）"
+    ]
+  },
+  "gates": {
+    "true_freeze_gate": true,
+    "true_readback_gate": true,
+    "no_overturn_gate": true,
+    "no_new_debt_gate": true
+  },
+  "checksum": "283f238338650b211cbd0242e87bee483ad76822c29dbf625e380d42dc8ae1a8"
+}

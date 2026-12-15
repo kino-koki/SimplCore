@@ -1,0 +1,169 @@
+{
+  "format": "R76_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R76_CHECK.json"
+    },
+    {
+      "name": "★ 预注册结论：T13_HOLDS_WIRING_INVARIANT_THREE_FALSIFICATIONS",
+      "ok": true,
+      "value": "T13_HOLDS_WIRING_INVARIANT_THREE_FALSIFICATIONS"
+    },
+    {
+      "name": "★ ★ 沿 R75 真实 lazy 导出分支取到类，双臂对照成立",
+      "ok": true,
+      "value": "default-off 臂 + 接线启用臂"
+    },
+    {
+      "name": "★ ★ T13(a)：4 轮真实 session，submits 4→8→12→16，C 五谓词全 True",
+      "ok": true,
+      "value": "规则版本真被替换；指纹逐轮变化"
+    },
+    {
+      "name": "★ ★ ★ T13(a′) 被证伪：接线没有打开容量通道",
+      "ok": true,
+      "value": "cap=2^64 / N_max=64 / theta_bytes=160 逐轮恒定"
+    },
+    {
+      "name": "★ ★ T13(b′) 被证伪：hook 只读，V/P/F/B 不可达",
+      "ok": true,
+      "value": "ast 调用名集合恰为只读 6 项"
+    },
+    {
+      "name": "★ T13(c)：跨对象指纹一致，rollback 位真恢复",
+      "ok": true,
+      "value": "export_state / restore_state / rollback"
+    },
+    {
+      "name": "★ ★ T13(d′) 被证伪：启用状态重跑 189 行，8.0× 缺口仍在",
+      "ok": true,
+      "value": "64 / 8 / 1；与 R69/R74 的 8.0× 同型不销账"
+    },
+    {
+      "name": "★ ★ 外部分数门真跑：3 个自评分字段全 TypeError，清洁决策仍放行",
+      "ok": true,
+      "value": "PairedVerifier._FORBIDDEN 实测注入"
+    },
+    {
+      "name": "★ 守恒：NOT_A_MIXER / registry 未污染 / 零既有源码改动",
+      "ok": true,
+      "value": "S92/S94"
+    },
+    {
+      "name": "★ 历史结论不翻案：T1/T8/T10/T11/T12 与 R75 落地逐项交叉核对",
+      "ok": true,
+      "value": "R68–R75 原文未改"
+    },
+    {
+      "name": "★ L2 仍 BLOCKED，R75 级联真跑仍待有 torch 的目标机",
+      "ok": true,
+      "value": "主链 226/226 不虚报"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe rows; three preregistered falsifications registered; field-level gate consis"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，46 项独立重算",
+      "ok": true,
+      "value": "46"
+    },
+    {
+      "name": "★ 126/126 污染负例全被 REJECT",
+      "ok": true,
+      "value": "126/126"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 复用 R75 落地接线与 R74 诊断网格（按文件路径 + namespace 包）",
+      "ok": true,
+      "value": "真实路径，非另起炉灶"
+    },
+    {
+      "name": "★ ★ 相对 R75 HEAD 零既有源码改动（白名单 4 文件亦未动）",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 追加 + T13(a′/b′/d′) + S92–S95",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T13 四款 + 三个证伪 + 守恒清单",
+      "ok": true,
+      "value": "T13 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §38 含 S92–S95 且 §37/§36/§35 历史逐字保留",
+      "ok": true,
+      "value": "§38 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R76 置顶且 R75 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记三个证伪、BLOCKED、8.0× 不销账",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V42 已接入",
+      "ok": true,
+      "value": "V42 spec 存在"
+    },
+    {
+      "name": "★ R75 结论不翻案（4 白名单落地 / 级联 BLOCKED / 历史不改）",
+      "ok": true,
+      "value": "R75 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉不互相销账告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause t13d.note: 8.0x non-merging clause removed (S92/S95)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "沿真实落地接线路径的纯 NumPy 结构核对；零真实 LM / 零标准 benchmark / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "沿 R75 真实落地的 B8 lazy 导出分支 opt-in 启用有界自改写，证成 T13 接线启用不变式：4 轮真实 session（submits 4→8→12→16、指纹逐轮变化、C 五谓词全 True）下 cap=2^64 / N_max=64 / theta_bytes=160 / D_res≤m·b 逐轮恒定，Ψ 写入域与 arch_status 交集为空。三个预注册强猜测全部被证伪：T13(a′) 接线打开容量通道、T13(b′) hook 暴露可写 V/P/F/B、T13(d′) 启用使 C 兼容臂取到上界（189 行复跑 0 命中、8.0× 缺口仍在）。外部分数注入门禁 3/3 TypeError、跨对象指纹一致、rollback 位真恢复。L2 真实质量轴与 R75 级联真跑仍 BLOCKED，全超 attention 仍未达成，严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

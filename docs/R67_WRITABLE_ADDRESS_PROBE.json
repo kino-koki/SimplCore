@@ -1,0 +1,323 @@
+{
+  "format": "R67_WRITABLE_ADDRESS_PROBE",
+  "version": 1,
+  "spec": {
+    "format": "R67_WRITABLE_ADDRESS_PROBE",
+    "version": 1,
+    "n_seeds": 5,
+    "seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "d": 16,
+    "m": 8,
+    "m_wide": 64,
+    "vocab": 16,
+    "n_values": 8,
+    "n_pairs": 4,
+    "seq_len": 9,
+    "train_steps": 300,
+    "batch": 32,
+    "heldout": 300,
+    "lr": 0.15,
+    "arms": [
+      "const",
+      "trans_only",
+      "addr_only",
+      "pair_split",
+      "pair_shared",
+      "equal_param_placebo",
+      "position_only",
+      "wide_state",
+      "kv_table"
+    ],
+    "o1_arms": [
+      "const",
+      "trans_only",
+      "addr_only",
+      "pair_split",
+      "pair_shared",
+      "equal_param_placebo",
+      "position_only",
+      "wide_state"
+    ],
+    "chance": 0.125,
+    "r66_anchor_const": [
+      0.256667,
+      0.24,
+      0.226667,
+      0.216667,
+      0.31
+    ],
+    "r66_anchor_trans": [
+      0.146667,
+      0.136667,
+      0.173333,
+      0.203333,
+      0.136667
+    ],
+    "r66_anchor_kv": [
+      0.99,
+      0.996667,
+      0.97,
+      0.986667,
+      0.996667
+    ],
+    "task": "4-pair content pointer, 8 value classes (R66 verbatim)",
+    "note": "synthetic relative-arm comparison; not the archived 0.1-alpha reading"
+  },
+  "raw": {
+    "const": [
+      0.256667,
+      0.24,
+      0.226667,
+      0.216667,
+      0.31
+    ],
+    "trans_only": [
+      0.146667,
+      0.136667,
+      0.173333,
+      0.203333,
+      0.136667
+    ],
+    "addr_only": [
+      0.25,
+      0.226667,
+      0.236667,
+      0.213333,
+      0.31
+    ],
+    "pair_split": [
+      0.17,
+      0.133333,
+      0.156667,
+      0.19,
+      0.156667
+    ],
+    "pair_shared": [
+      0.143333,
+      0.136667,
+      0.18,
+      0.2,
+      0.133333
+    ],
+    "equal_param_placebo": [
+      0.256667,
+      0.24,
+      0.226667,
+      0.216667,
+      0.31
+    ],
+    "position_only": [
+      0.16,
+      0.13,
+      0.186667,
+      0.203333,
+      0.126667
+    ],
+    "wide_state": [
+      0.133333,
+      0.146667,
+      0.146667,
+      0.133333,
+      0.173333
+    ],
+    "kv_table": [
+      0.99,
+      0.996667,
+      0.97,
+      0.986667,
+      0.996667
+    ]
+  },
+  "means": {
+    "const": 0.2500002,
+    "trans_only": 0.1593334,
+    "addr_only": 0.24733339999999998,
+    "pair_split": 0.16133340000000002,
+    "pair_shared": 0.15866660000000002,
+    "equal_param_placebo": 0.2500002,
+    "position_only": 0.16133340000000002,
+    "wide_state": 0.1466666,
+    "kv_table": 0.9880002000000001
+  },
+  "relations": {
+    "const_reproduces_r66": true,
+    "trans_reproduces_r66": true,
+    "kv_reproduces_r66": true,
+    "const_eq_equal_param": true,
+    "kv_table_is_ceiling": true,
+    "pair_gt_const": false,
+    "pair_gt_trans": true,
+    "pair_minus_const": -0.088667,
+    "wide_gt_const": false,
+    "wide_gt_all_m8": false,
+    "wide_minus_const": -0.103334,
+    "chance": 0.125,
+    "all_o1_arms_finite": true
+  },
+  "structural": [
+    {
+      "r66_coef_bitwise": true,
+      "r66_w_prefix_bitwise": true,
+      "r66_anchor_bitwise": true,
+      "identity_bitwise": true,
+      "pair_differs_from_const": true,
+      "chunked_ulp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "chunked_bitwise": true,
+      "restored_cross_path_bitwise": true,
+      "chunked_is_trivial_invariant": true,
+      "long_seq_finite": true,
+      "long_seq_abs_max": 3.1135808901633286,
+      "lam_in_unit_interval": true,
+      "alpha_in_open_interval": true,
+      "state_bytes": 2048,
+      "wide_state_bytes": 16384,
+      "wide_ratio": 8,
+      "state_bytes_constant_in_L": true,
+      "frozen_param_count": 400,
+      "wide_frozen_param_count": 3200,
+      "macs_per_step": 768,
+      "causal_prefix_bitwise": true,
+      "last_token_changed_output": true
+    },
+    {
+      "r66_coef_bitwise": true,
+      "r66_w_prefix_bitwise": true,
+      "r66_anchor_bitwise": true,
+      "identity_bitwise": true,
+      "pair_differs_from_const": true,
+      "chunked_ulp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "chunked_bitwise": true,
+      "restored_cross_path_bitwise": true,
+      "chunked_is_trivial_invariant": true,
+      "long_seq_finite": true,
+      "long_seq_abs_max": 3.956855393828865,
+      "lam_in_unit_interval": true,
+      "alpha_in_open_interval": true,
+      "state_bytes": 2048,
+      "wide_state_bytes": 16384,
+      "wide_ratio": 8,
+      "state_bytes_constant_in_L": true,
+      "frozen_param_count": 400,
+      "wide_frozen_param_count": 3200,
+      "macs_per_step": 768,
+      "causal_prefix_bitwise": true,
+      "last_token_changed_output": true
+    },
+    {
+      "r66_coef_bitwise": true,
+      "r66_w_prefix_bitwise": true,
+      "r66_anchor_bitwise": true,
+      "identity_bitwise": true,
+      "pair_differs_from_const": true,
+      "chunked_ulp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "chunked_bitwise": true,
+      "restored_cross_path_bitwise": true,
+      "chunked_is_trivial_invariant": true,
+      "long_seq_finite": true,
+      "long_seq_abs_max": 4.251772576284878,
+      "lam_in_unit_interval": true,
+      "alpha_in_open_interval": true,
+      "state_bytes": 2048,
+      "wide_state_bytes": 16384,
+      "wide_ratio": 8,
+      "state_bytes_constant_in_L": true,
+      "frozen_param_count": 400,
+      "wide_frozen_param_count": 3200,
+      "macs_per_step": 768,
+      "causal_prefix_bitwise": true,
+      "last_token_changed_output": true
+    },
+    {
+      "r66_coef_bitwise": true,
+      "r66_w_prefix_bitwise": true,
+      "r66_anchor_bitwise": true,
+      "identity_bitwise": true,
+      "pair_differs_from_const": true,
+      "chunked_ulp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "chunked_bitwise": true,
+      "restored_cross_path_bitwise": true,
+      "chunked_is_trivial_invariant": true,
+      "long_seq_finite": true,
+      "long_seq_abs_max": 3.8452054511542886,
+      "lam_in_unit_interval": true,
+      "alpha_in_open_interval": true,
+      "state_bytes": 2048,
+      "wide_state_bytes": 16384,
+      "wide_ratio": 8,
+      "state_bytes_constant_in_L": true,
+      "frozen_param_count": 400,
+      "wide_frozen_param_count": 3200,
+      "macs_per_step": 768,
+      "causal_prefix_bitwise": true,
+      "last_token_changed_output": true
+    },
+    {
+      "r66_coef_bitwise": true,
+      "r66_w_prefix_bitwise": true,
+      "r66_anchor_bitwise": true,
+      "identity_bitwise": true,
+      "pair_differs_from_const": true,
+      "chunked_ulp": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "chunked_bitwise": true,
+      "restored_cross_path_bitwise": true,
+      "chunked_is_trivial_invariant": true,
+      "long_seq_finite": true,
+      "long_seq_abs_max": 4.011141194366901,
+      "lam_in_unit_interval": true,
+      "alpha_in_open_interval": true,
+      "state_bytes": 2048,
+      "wide_state_bytes": 16384,
+      "wide_ratio": 8,
+      "state_bytes_constant_in_L": true,
+      "frozen_param_count": 400,
+      "wide_frozen_param_count": 3200,
+      "macs_per_step": 768,
+      "causal_prefix_bitwise": true,
+      "last_token_changed_output": true
+    }
+  ],
+  "conclusion_path": "B",
+  "capacity_path": "WIDE_NO_GAIN",
+  "checksum": "0f8cd7aaf3eb47855b7e60848f9fe30136c73d60e7ceb6cb17c9c5185ccb2c97",
+  "strict_rsi": "NOT_ACHIEVED",
+  "g12_cleared": false,
+  "g14_cleared": false,
+  "g11_cleared": false,
+  "scope": "synthetic 4-pair pointer; relative-arm comparison only; gate projection FROZEN (G14); zero real LM / zero standard benchmark / zero attention file touched / zero existing source line modified / zero device binary"
+}

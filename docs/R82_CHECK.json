@@ -1,0 +1,769 @@
+{
+  "format": "R82_CHECK",
+  "version": 1,
+  "r82": {
+    "probe": {
+      "format": "R82_CONDITION_REACHABILITY_PROBE",
+      "version": 1,
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "env": {
+        "items": [
+          {
+            "id": "torch",
+            "value": "None",
+            "source": "importlib.util.find_spec('torch')",
+            "ready": false
+          },
+          {
+            "id": "gpu",
+            "value": [],
+            "source": "nvidia-smi unavailable",
+            "ready": false
+          },
+          {
+            "id": "cuda_env",
+            "value": [],
+            "source": "os.environ keys containing CUDA/GPU",
+            "ready": false
+          },
+          {
+            "id": "disk_free_GiB",
+            "value": {
+              "overlay_reported": 1048576.0,
+              "effective": 0.43,
+              "effective_source": "shutil.disk_usage(ROOT.parents[1])"
+            },
+            "source": "shutil.disk_usage(ROOT) + 工作区根有效口径",
+            "ready": false
+          },
+          {
+            "id": "large_weight_files",
+            "value": [],
+            "source": "ROOT.rglob suffix/50MiB scan",
+            "ready": false
+          }
+        ],
+        "n_env_probe_items": 5,
+        "n_env_ready": 0,
+        "n_env_missing": 5,
+        "torch_spec": "None",
+        "gpu_available": false,
+        "cuda_env": [],
+        "disk_free_GiB": 0.43,
+        "disk_overlay_reported_GiB": 1048576.0,
+        "disk_overlay_reported_unreliable": true,
+        "disk_effective_source": "shutil.disk_usage(ROOT.parents[1])",
+        "n_large_weight_files": 0,
+        "required_disk_for_2p6GB_GiB": 2.6
+      },
+      "facts": {
+        "rows": [
+          {
+            "id": "F1",
+            "expected": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+            "keyword": "NOT_EXECUTED",
+            "got": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+            "hit": true
+          },
+          {
+            "id": "F2",
+            "expected": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+            "keyword": "磁盘限制",
+            "got": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+            "hit": true
+          },
+          {
+            "id": "F3",
+            "expected": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+            "keyword": "无 ppl",
+            "got": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+            "hit": true
+          },
+          {
+            "id": "F4",
+            "expected": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+            "keyword": "仅 4 token",
+            "got": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+            "hit": true
+          },
+          {
+            "id": "F5",
+            "expected": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+            "keyword": "不是 L2 校准成品",
+            "got": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+            "hit": true
+          },
+          {
+            "id": "F6",
+            "expected": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+            "keyword": "完全未测",
+            "got": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+            "hit": true
+          }
+        ],
+        "n_facts": 6,
+        "n_facts_readback_hit": 6,
+        "n_fields_read": 12,
+        "fact_ids": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6"
+        ],
+        "fact_file": "docs/R82_USER_INPUT_FACTS.json",
+        "format": "R82_USER_INPUT_FACTS",
+        "sources": [
+          "https://github.com/kino-koki/MiniCPM5-1B-TS2SC",
+          "https://github.com/kino-koki/SimplCore"
+        ],
+        "weight_repo": "kino-koki/MiniCPM5-1B-TS2SC",
+        "arch_repo": "kino-koki/SimplCore",
+        "user_doc_head": "00bac40",
+        "user_doc_head_date": "Dec 3, 2026",
+        "user_doc_commits": "105 Commits",
+        "arch_repo_facts": [
+          "实验阶段警告：所有「优于 Transformer」的主张都是机制层结构性质（可运行断言），不是实测的质量结论",
+          "0.1-α 独立复现的实测定位：逐字精确指向是 O(1) 状态的结构性劣势……信息论上限，不是调参问题；engineering trade-off，不是「更好的模型」",
+          "SGC 是 SimplCore 内部的一个 mixer 模块，不是架构的名字"
+        ]
+      },
+      "head": {
+        "h_doc": "00bac40",
+        "h_cur": "6680d03",
+        "head_matches": false,
+        "user_doc_head_date": "Dec 3, 2026",
+        "user_doc_commits": "105 Commits",
+        "page_snapshot_used_as_freeze_evidence": false,
+        "note": "用户页面是快照；与当前 HEAD 不同步时不作冻结门证据"
+      },
+      "guesses": {
+        "a": {
+          "guess": "用户给出 1B 权重仓 ⇒ E_min 已补齐",
+          "hit": false,
+          "falsified": true,
+          "reason": "真环境 probe 5 项中仅 0 项 ready；E_min 4 项仍缺"
+        },
+        "b": {
+          "guess": "权重仓可用 ⇒ L2_HOST 可在本沙盒开跑",
+          "hit": false,
+          "falsified": true,
+          "reason": "F1–F6 六条否定性事实全部真回读命中，且 torch=None / GPU 不可用 / 磁盘不足 2.6 GB"
+        },
+        "c": {
+          "guess": "用户页面快照 HEAD == 当前 HEAD",
+          "hit": false,
+          "falsified": true,
+          "mismatch_hit": true,
+          "reason": "h_doc=00bac40 与 h_cur=6680d03 不同步（页面快照），猜测被证伪、不同步事件命中，如实登记 G23"
+        },
+        "d": {
+          "guess": "外部条件项输入可并入自研证据链（S10 可放宽）",
+          "hit": false,
+          "falsified": true,
+          "reason": "S10 不变；upstream_in_self_evidence_chain=false"
+        },
+        "n_hits": 0,
+        "n_falsified": 4,
+        "mismatch_hit": true
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "phi_step1_still_blocked": true,
+        "e_min": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "e_min_still_missing": true,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_env_gate": true,
+        "true_fact_readback_gate": true,
+        "no_overturn_gate": true
+      },
+      "scope": "条件项审计轮：真环境 probe + 用户文档否定性事实真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch 运行 / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t19a": {
+      "preregistered_guess": "用户给出 1B 权重仓 ⇒ E_min 已补齐",
+      "falsified": true,
+      "n_hits": 0,
+      "n_env_probe_items": 5,
+      "n_env_ready": 0,
+      "n_env_missing": 5,
+      "env_items": [
+        {
+          "id": "torch",
+          "value": "None",
+          "source": "importlib.util.find_spec('torch')",
+          "ready": false
+        },
+        {
+          "id": "gpu",
+          "value": [],
+          "source": "nvidia-smi unavailable",
+          "ready": false
+        },
+        {
+          "id": "cuda_env",
+          "value": [],
+          "source": "os.environ keys containing CUDA/GPU",
+          "ready": false
+        },
+        {
+          "id": "disk_free_GiB",
+          "value": {
+            "overlay_reported": 1048576.0,
+            "effective": 0.43,
+            "effective_source": "shutil.disk_usage(ROOT.parents[1])"
+          },
+          "source": "shutil.disk_usage(ROOT) + 工作区根有效口径",
+          "ready": false
+        },
+        {
+          "id": "large_weight_files",
+          "value": [],
+          "source": "ROOT.rglob suffix/50MiB scan",
+          "ready": false
+        }
+      ],
+      "torch_spec": "None",
+      "gpu_available": false,
+      "disk_free_GiB": 0.43,
+      "disk_overlay_reported_GiB": 1048576.0,
+      "disk_overlay_reported_unreliable": true,
+      "n_large_weight_files": 0,
+      "e_min": [
+        "torch",
+        "1B 权重",
+        "GPU",
+        "目标机"
+      ],
+      "note": "★ ★ 真环境 probe 5 项全缺（n_env_ready=0）：torch=None、nvidia-smi 不可用、CUDA 环境为空、无 50 MiB 以上权重文件；overlay 层虚报 1048576.0 GiB，工作区根有效口径仅 0.43 GiB < 2.6 GB，两个口径都如实登记、不篡改任一真调用输出。T19(a′) 0 命中被证伪 —— E_min 4 项仍缺"
+    },
+    "t19b": {
+      "preregistered_guess": "权重仓可用 ⇒ L2_HOST 可在本沙盒开跑",
+      "falsified": true,
+      "n_hits": 0,
+      "n_facts": 6,
+      "n_facts_readback_hit": 6,
+      "n_fields_read": 12,
+      "fact_ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "rows": [
+        {
+          "id": "F1",
+          "expected": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+          "keyword": "NOT_EXECUTED",
+          "got": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+          "hit": true
+        },
+        {
+          "id": "F2",
+          "expected": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+          "keyword": "磁盘限制",
+          "got": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+          "hit": true
+        },
+        {
+          "id": "F3",
+          "expected": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+          "keyword": "无 ppl",
+          "got": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+          "hit": true
+        },
+        {
+          "id": "F4",
+          "expected": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+          "keyword": "仅 4 token",
+          "got": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+          "hit": true
+        },
+        {
+          "id": "F5",
+          "expected": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+          "keyword": "不是 L2 校准成品",
+          "got": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+          "hit": true
+        },
+        {
+          "id": "F6",
+          "expected": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+          "keyword": "完全未测",
+          "got": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+          "hit": true
+        }
+      ],
+      "arch_repo_facts": [
+        "实验阶段警告：所有「优于 Transformer」的主张都是机制层结构性质（可运行断言），不是实测的质量结论",
+        "0.1-α 独立复现的实测定位：逐字精确指向是 O(1) 状态的结构性劣势……信息论上限，不是调参问题；engineering trade-off，不是「更好的模型」",
+        "SGC 是 SimplCore 内部的一个 mixer 模块，不是架构的名字"
+      ],
+      "note": "★ ★ F1–F6 六条否定性事实字段级真回读 6/6 命中（12 个字段），含 --execute 在无 GPU 沙盒显式 REFUSE、完整 2.6 GB 未落盘、无 ppl/KL/配对 CI、生成 probe 仅 4 token、β=1 不是 L2 校准成品、1B/中文/LRA/长文档完全未测；架构仓 README 同样自述「不是实测的质量结论」。T19(b′) 0 命中被证伪"
+    },
+    "t19c": {
+      "preregistered_guess": "用户页面快照 HEAD == 当前 HEAD",
+      "falsified": true,
+      "mismatch_hit": true,
+      "n_hits": 0,
+      "h_doc": "00bac40",
+      "h_cur": "6680d03",
+      "head_matches": false,
+      "user_doc_head_date": "Dec 3, 2026",
+      "user_doc_commits": "105 Commits",
+      "page_snapshot_used_as_freeze_evidence": false,
+      "note": "★ ★ 不同步事件命中：用户页面 h_doc=00bac40（Dec 3, 2026 / 105 Commits），当前 h_cur=6680d03。页面是快照，不作当前 HEAD 的冻结门证据；如实判 NEEDS_REVIEW 并登记 G23，不洗掉"
+    },
+    "t19d": {
+      "preregistered_guess": "外部条件项输入可并入自研证据链（S10 可放宽）",
+      "falsified": true,
+      "n_hits": 0,
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t16_verdict": "T16_NEEDS_REVIEW",
+        "t17_verdict": "T17_NEEDS_REVIEW",
+        "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "phi_step1_still_blocked": true,
+        "e_min": [
+          "torch",
+          "1B 权重",
+          "GPU",
+          "目标机"
+        ],
+        "e_min_still_missing": true,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "note": "★ S10 不变：upstream_in_self_evidence_chain=false、external_paper_in_evidence_chain=false；R81 终局声明不翻案、8.0× 缺口与定理 R 不变、L2 BLOCKED、主链 226/226 不虚报"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_env_gate": true,
+      "true_fact_readback_gate": true,
+      "no_overturn_gate": true
+    },
+    "new_debt": {
+      "id": "G23",
+      "name": "用户页面快照 HEAD 与当前 HEAD 不同步（输入快照同步债）",
+      "detail": "用户给出的 SimplCore 页面显示 00bac40 / 105 Commits / Dec 3, 2026，与当前远端 main 6680d03 不同步。按契约不把页面快照当当前 HEAD 证据、不洗掉差异、不改任何历史位；维护侧后续需给出页面快照与冻结门的同步视图。不销账、不翻案",
+      "cleared": false
+    },
+    "condition_verdict": {
+      "user_inputs_are_condition_inputs": true,
+      "e_min_still_missing": true,
+      "supplied": "1B 权重与迁移 recipe 的可读来源",
+      "still_missing": [
+        "torch",
+        "GPU",
+        "目标机",
+        "足以落盘 2.6 GB 的磁盘容量"
+      ],
+      "r82_is_condition_audit_not_new_action": true,
+      "r81_exhaustion_unchanged": true,
+      "distance_to_rsi_unchanged": true,
+      "user_decision_required": true,
+      "note": "★ ★ 两份仓库是重要的外部条件项输入，把「1B 权重不可得」细化为「权重可读但需目标机复现」，但没补齐 E_min、没让 L2_HOST 可开跑、没缩短 RSI 距离、没使严格 RSI 达成。契约内终局声明不变"
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8–T18 结论逐项不翻案；8.0× 缺口是同一缺口的条件项复核，不互相销账"
+    },
+    "verdict": "T19_NEEDS_REVIEW",
+    "scope": "条件项审计轮：真环境 probe + 用户文档否定性事实真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch 运行 / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t19_verdict": "T19_NEEDS_REVIEW",
+    "t19a_prime_falsified": true,
+    "t19a_prime_n_hits": 0,
+    "t19b_prime_falsified": true,
+    "t19c_prime_falsified": true,
+    "t19d_prime_falsified": true,
+    "t19c_mismatch_hit": true,
+    "n_guess_hits": 0,
+    "n_guesses_falsified": 4,
+    "t19a_n_env_probe_items": 5,
+    "t19a_n_env_ready": 0,
+    "t19a_n_env_missing": 5,
+    "t19a_env_items": [
+      {
+        "id": "torch",
+        "value": "None",
+        "source": "importlib.util.find_spec('torch')",
+        "ready": false
+      },
+      {
+        "id": "gpu",
+        "value": [],
+        "source": "nvidia-smi unavailable",
+        "ready": false
+      },
+      {
+        "id": "cuda_env",
+        "value": [],
+        "source": "os.environ keys containing CUDA/GPU",
+        "ready": false
+      },
+      {
+        "id": "disk_free_GiB",
+        "value": {
+          "overlay_reported": 1048576.0,
+          "effective": 0.43,
+          "effective_source": "shutil.disk_usage(ROOT.parents[1])"
+        },
+        "source": "shutil.disk_usage(ROOT) + 工作区根有效口径",
+        "ready": false
+      },
+      {
+        "id": "large_weight_files",
+        "value": [],
+        "source": "ROOT.rglob suffix/50MiB scan",
+        "ready": false
+      }
+    ],
+    "t19a_torch_spec": "None",
+    "t19a_gpu_available": false,
+    "t19a_cuda_env": [],
+    "t19a_disk_free_GiB": 0.43,
+    "t19a_disk_overlay_reported_GiB": 1048576.0,
+    "t19a_disk_overlay_reported_unreliable": true,
+    "t19a_n_large_weight_files": 0,
+    "t19b_n_facts": 6,
+    "t19b_n_facts_readback_hit": 6,
+    "t19b_n_fields_read": 12,
+    "t19b_fact_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6"
+    ],
+    "t19b_rows": [
+      {
+        "id": "F1",
+        "expected": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+        "keyword": "NOT_EXECUTED",
+        "got": "calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE",
+        "hit": true
+      },
+      {
+        "id": "F2",
+        "expected": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+        "keyword": "磁盘限制",
+        "got": "完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件",
+        "hit": true
+      },
+      {
+        "id": "F3",
+        "expected": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+        "keyword": "无 ppl",
+        "got": "无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变",
+        "hit": true
+      },
+      {
+        "id": "F4",
+        "expected": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+        "keyword": "仅 4 token",
+        "got": "纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论",
+        "hit": true
+      },
+      {
+        "id": "F5",
+        "expected": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+        "keyword": "不是 L2 校准成品",
+        "got": "β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准",
+        "hit": true
+      },
+      {
+        "id": "F6",
+        "expected": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+        "keyword": "完全未测",
+        "got": "上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测",
+        "hit": true
+      }
+    ],
+    "t19b_fact_file": "docs/R82_USER_INPUT_FACTS.json",
+    "t19b_sources": [
+      "https://github.com/kino-koki/MiniCPM5-1B-TS2SC",
+      "https://github.com/kino-koki/SimplCore"
+    ],
+    "t19b_weight_repo": "kino-koki/MiniCPM5-1B-TS2SC",
+    "t19b_arch_repo": "kino-koki/SimplCore",
+    "t19b_arch_repo_facts": [
+      "实验阶段警告：所有「优于 Transformer」的主张都是机制层结构性质（可运行断言），不是实测的质量结论",
+      "0.1-α 独立复现的实测定位：逐字精确指向是 O(1) 状态的结构性劣势……信息论上限，不是调参问题；engineering trade-off，不是「更好的模型」",
+      "SGC 是 SimplCore 内部的一个 mixer 模块，不是架构的名字"
+    ],
+    "t19c_h_doc": "00bac40",
+    "t19c_h_cur": "6680d03",
+    "t19c_head_matches": false,
+    "t19c_user_doc_head_date": "Dec 3, 2026",
+    "t19c_user_doc_commits": "105 Commits",
+    "t19c_page_snapshot_used_as_freeze_evidence": false,
+    "t19d": {
+      "t14_verdict": "T14_NEEDS_REVIEW",
+      "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+      "t16_verdict": "T16_NEEDS_REVIEW",
+      "t17_verdict": "T17_NEEDS_REVIEW",
+      "t18_verdict": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "contract_internal_actions_exhausted": true,
+      "distance_to_rsi_unchanged": true,
+      "phi_step1_still_blocked": true,
+      "e_min": [
+        "torch",
+        "1B 权重",
+        "GPU",
+        "目标机"
+      ],
+      "e_min_still_missing": true,
+      "user_decision_required": true,
+      "closest_safe_endpoint_reached": true,
+      "rsi_achieved": false,
+      "upstream_in_self_evidence_chain": false,
+      "external_paper_in_evidence_chain": false,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED"
+    },
+    "user_inputs_are_condition_inputs": true,
+    "e_min_still_missing": true,
+    "still_missing": [
+      "torch",
+      "GPU",
+      "目标机",
+      "足以落盘 2.6 GB 的磁盘容量"
+    ],
+    "r82_is_condition_audit_not_new_action": true,
+    "r81_exhaustion_unchanged": true,
+    "distance_to_rsi_unchanged": true,
+    "g23_registered": true,
+    "g23_cleared": false,
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t19_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t19_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_env_gate": true,
+    "trivial_no_env": false,
+    "true_fact_readback_gate": true,
+    "trivial_no_fact_readback": false,
+    "no_overturn_gate": true,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t16_verdict_unchanged": true,
+    "t17_verdict_unchanged": true,
+    "t18_verdict_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "g21_cleared": false,
+    "g22_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "partition_widened_to_pass": false,
+    "g21_sneaked_into_p_mnt": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "closest_safe_endpoint_reached": true,
+    "rsi_achieved": false,
+    "contract_released": false,
+    "contract_abandoned": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "e_min_filled": false,
+    "phi_walked_to_completion": false,
+    "user_inputs_sold_as_e_min_filled": false,
+    "user_inputs_sold_as_l2_run": false,
+    "user_page_used_as_head_evidence": false,
+    "s10_relaxed": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "contract_internal_actions_exhausted": true,
+    "phi_step1_still_blocked": true,
+    "user_decision_required": true,
+    "eight_x_sold_as_new_capability": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "fb412ca36fba98ec357f43c858af83659928399696f956d17ca80fc647672e57",
+  "scope": "条件项审计轮：真环境 probe + 用户文档否定性事实真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch 运行 / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

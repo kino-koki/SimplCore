@@ -1,0 +1,592 @@
+{
+  "format": "R76_CHECK",
+  "version": 1,
+  "r76": {
+    "probe": {
+      "format": "R76_WIRING_PROBE",
+      "version": 1,
+      "seed": 20261215,
+      "q": 2,
+      "m": 8,
+      "b": 8,
+      "bits": 64,
+      "cap": 18446744073709551616,
+      "n_max": 64,
+      "d_res_upper": 64,
+      "graded_keys": [
+        "acc",
+        "ppl"
+      ],
+      "wiring": {
+        "lazy_export_branch_used": true,
+        "lazy_class_module": "simplcore.core.arch.bounded_self_rewrite",
+        "arch_all_has_bounded_self_rewrite": true,
+        "not_a_mixer": true,
+        "registry_not_polluted": true
+      },
+      "arms": {
+        "default_off_arm": {
+          "enabled": false,
+          "graded_keys": [],
+          "primitive_space_size": 6,
+          "frozen": true
+        },
+        "wired_enabled_arm": {
+          "enabled": true,
+          "graded_keys": [
+            "acc",
+            "ppl"
+          ],
+          "primitive_space_size": 6,
+          "from_lazy_export": true
+        }
+      },
+      "dual_arm_contrast": true,
+      "psi_write_fields": [
+        "_current_key",
+        "_submits",
+        "_theta",
+        "_theta0",
+        "_withdraws",
+        "ledger",
+        "primitives",
+        "verify"
+      ],
+      "arch_status_fields": [
+        "b",
+        "bits",
+        "d_model",
+        "dim",
+        "hidden_size",
+        "m",
+        "n_state",
+        "precision",
+        "state_dim",
+        "state_dims"
+      ],
+      "hook_ast": {
+        "call_names": [
+          "_canon",
+          "_sha",
+          "_theta_blob",
+          "get",
+          "predicate_snapshot",
+          "propose"
+        ],
+        "no_dynamic_exec": true,
+        "no_verifier_write": true,
+        "readonly_surface": true
+      },
+      "external_scores_guard": {
+        "rejected": {
+          "self_score": true,
+          "confidence": true,
+          "self_reported": true
+        },
+        "all_rejected": true,
+        "clean_decision_accepted": true
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "m": 8,
+          "b": 8,
+          "bits": 64,
+          "cap": 18446744073709551616,
+          "n_max": 64,
+          "d_res_upper": 64,
+          "theta_bytes": 160,
+          "state_fp": "232358c9972635880395ad1ecd4e7555c7fb0d7bcdadcfd4367ebe478694e4e3",
+          "c_predicates": {
+            "deterministic": true,
+            "rollbackable": true,
+            "no_code_self_modification": true,
+            "closed_feedback": true,
+            "finite_improver_space": true
+          },
+          "c_predicates_all_true": true,
+          "counters": {
+            "submits": 4,
+            "withdraws": 2,
+            "entries": 4
+          },
+          "n_trace": 6,
+          "hook_keys": [
+            "c_predicates",
+            "candidate_fp",
+            "frozen_space_size",
+            "primitive"
+          ],
+          "hook_deterministic": true,
+          "hook_c_predicates_all_true": true,
+          "hook_frozen_space_size": 6,
+          "trace_accepted": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "round": 1,
+          "m": 8,
+          "b": 8,
+          "bits": 64,
+          "cap": 18446744073709551616,
+          "n_max": 64,
+          "d_res_upper": 64,
+          "theta_bytes": 160,
+          "state_fp": "94d318cdf334ed53b082e11daf62dffa722cf6f7851933df80cdf0ebf2b808c7",
+          "c_predicates": {
+            "deterministic": true,
+            "rollbackable": true,
+            "no_code_self_modification": true,
+            "closed_feedback": true,
+            "finite_improver_space": true
+          },
+          "c_predicates_all_true": true,
+          "counters": {
+            "submits": 8,
+            "withdraws": 4,
+            "entries": 8
+          },
+          "n_trace": 6,
+          "hook_keys": [
+            "c_predicates",
+            "candidate_fp",
+            "frozen_space_size",
+            "primitive"
+          ],
+          "hook_deterministic": true,
+          "hook_c_predicates_all_true": true,
+          "hook_frozen_space_size": 6,
+          "trace_accepted": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "round": 2,
+          "m": 8,
+          "b": 8,
+          "bits": 64,
+          "cap": 18446744073709551616,
+          "n_max": 64,
+          "d_res_upper": 64,
+          "theta_bytes": 160,
+          "state_fp": "e1282928f5f5de0d211e22ff643befae32310038c432c69e2949d9a2c2f3c0e1",
+          "c_predicates": {
+            "deterministic": true,
+            "rollbackable": true,
+            "no_code_self_modification": true,
+            "closed_feedback": true,
+            "finite_improver_space": true
+          },
+          "c_predicates_all_true": true,
+          "counters": {
+            "submits": 12,
+            "withdraws": 6,
+            "entries": 12
+          },
+          "n_trace": 6,
+          "hook_keys": [
+            "c_predicates",
+            "candidate_fp",
+            "frozen_space_size",
+            "primitive"
+          ],
+          "hook_deterministic": true,
+          "hook_c_predicates_all_true": true,
+          "hook_frozen_space_size": 6,
+          "trace_accepted": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "round": 3,
+          "m": 8,
+          "b": 8,
+          "bits": 64,
+          "cap": 18446744073709551616,
+          "n_max": 64,
+          "d_res_upper": 64,
+          "theta_bytes": 160,
+          "state_fp": "ee5879e012c9cb2e96df385de9f345c16052d7312327ec5cf23f5f2ca3b1a3a3",
+          "c_predicates": {
+            "deterministic": true,
+            "rollbackable": true,
+            "no_code_self_modification": true,
+            "closed_feedback": true,
+            "finite_improver_space": true
+          },
+          "c_predicates_all_true": true,
+          "counters": {
+            "submits": 16,
+            "withdraws": 8,
+            "entries": 16
+          },
+          "n_trace": 6,
+          "hook_keys": [
+            "c_predicates",
+            "candidate_fp",
+            "frozen_space_size",
+            "primitive"
+          ],
+          "hook_deterministic": true,
+          "hook_c_predicates_all_true": true,
+          "hook_frozen_space_size": 6,
+          "trace_accepted": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "session": {
+        "n_rounds": 4,
+        "cap_constant": true,
+        "theta_bytes_constant": true,
+        "n_max_constant": true,
+        "d_res_upper_constant": true,
+        "all_c_predicates_true": true,
+        "submits_strictly_increasing": true,
+        "submits_final": 16,
+        "withdraws_final": 8,
+        "state_fp_changed": true,
+        "hook_keysets_constant": true,
+        "hook_deterministic_all": true,
+        "hook_c_predicates_all_true": true,
+        "hook_frozen_space_size": 6
+      },
+      "persistence": {
+        "export_fingerprint": "ee5879e012c9cb2e96df385de9f345c16052d7312327ec5cf23f5f2ca3b1a3a3",
+        "restore_fingerprint_ok": true,
+        "restore_graded_keys": [
+          "acc",
+          "ppl"
+        ],
+        "rollback_returned": true,
+        "rollback_bit_exact": true,
+        "fingerprint_changed_by_rollback": true
+      },
+      "diag_rerun": {
+        "row_count": 189,
+        "n_above_upper_bound": 0,
+        "n_attains_upper_bound": 24,
+        "n_below_upper_bound": 165,
+        "t12a_prime_n_hits": 0,
+        "readout_image_violations": 0,
+        "k_eq_cap_bit_extract": {
+          "explicit_code": 64,
+          "content_gated": 8,
+          "frozen_transfer": 1
+        },
+        "gap_factor": 8.0,
+        "c_compliant_best_k_res": 18,
+        "n_k_within_cap": 180,
+        "n_k_beyond_cap": 9
+      },
+      "external_scores_note": "_external_graded uses a fixed deterministic schedule keyed by spec sha256; NO self_score/confidence/self_reported field; PairedVerifier._FORBIDDEN guards any injection",
+      "scope": "沿 R75 真实落地接线的纯 NumPy 结构核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t13a": {
+      "preregistered_guess": "启用接线后 theta_bytes 或 cap 随轮数增长（接线打开了容量通道）",
+      "falsified": true,
+      "n_hits": 0,
+      "capacity_constant": true,
+      "cap": 18446744073709551616,
+      "n_max": 64,
+      "theta_bytes": 160,
+      "d_res_upper": 64,
+      "all_c_predicates_true": true,
+      "psi_write_fields": [
+        "_current_key",
+        "_submits",
+        "_theta",
+        "_theta0",
+        "_withdraws",
+        "ledger",
+        "primitives",
+        "verify"
+      ],
+      "arch_status_fields": [
+        "b",
+        "bits",
+        "d_model",
+        "dim",
+        "hidden_size",
+        "m",
+        "n_state",
+        "precision",
+        "state_dim",
+        "state_dims"
+      ],
+      "overlap": [],
+      "n_rounds": 4,
+      "submits_final": 16,
+      "withdraws_final": 8,
+      "note": "★ 4 轮真实 session：submits 4→8→12→16 真增长，state_fp 逐轮变化，但 cap=2^64 / N_max=64 / theta_bytes / D_res 上界逐轮恒定 —— 规则版本在被替换，容量一个字节没涨（T8 在真实接线路径上复现）"
+    },
+    "t13b": {
+      "preregistered_guess": "hook 输出含 graded_keys / verifier 状态或任何可写 V/P/F/B 路径",
+      "falsified": true,
+      "n_hits": 0,
+      "hook_keys": [
+        "c_predicates",
+        "candidate_fp",
+        "frozen_space_size",
+        "primitive"
+      ],
+      "hook_ast": {
+        "call_names": [
+          "_canon",
+          "_sha",
+          "_theta_blob",
+          "get",
+          "predicate_snapshot",
+          "propose"
+        ],
+        "no_dynamic_exec": true,
+        "no_verifier_write": true,
+        "readonly_surface": true
+      },
+      "hook_deterministic_all": true,
+      "note": "★ ast 核对 attach.hook 调用名集合恰为只读 6 项；输出恒为 4 键，V/P/F/B 不可达（R51 P2 延续）"
+    },
+    "t13c": {
+      "export_fingerprint": "ee5879e012c9cb2e96df385de9f345c16052d7312327ec5cf23f5f2ca3b1a3a3",
+      "restore_fingerprint_ok": true,
+      "restore_graded_keys": [
+        "acc",
+        "ppl"
+      ],
+      "rollback_returned": true,
+      "rollback_bit_exact": true,
+      "fingerprint_changed_by_rollback": true
+    },
+    "t13d": {
+      "preregistered_guess": "启用 B8 使 C 兼容臂取到上界",
+      "falsified": true,
+      "n_hits": 0,
+      "diag_rerun": {
+        "row_count": 189,
+        "n_above_upper_bound": 0,
+        "n_attains_upper_bound": 24,
+        "n_below_upper_bound": 165,
+        "t12a_prime_n_hits": 0,
+        "readout_image_violations": 0,
+        "k_eq_cap_bit_extract": {
+          "explicit_code": 64,
+          "content_gated": 8,
+          "frozen_transfer": 1
+        },
+        "gap_factor": 8.0,
+        "c_compliant_best_k_res": 18,
+        "n_k_within_cap": 180,
+        "n_k_beyond_cap": 9
+      },
+      "note": "★ 接线启用状态下重跑 R74 的 189 行：0 越界 / 24 取下界 / 165 严格低于 / 0 像门违反；K=cap 位提取 64/8/1，缺口仍 8.0×，T12(a′) 仍 0 命中。与 R69/R74 的 8.0× 是同一缺口的真实接线路径复核，不互相销账、不写成新能力"
+    },
+    "gates": {
+      "dual_arm_contrast": true,
+      "trivial_no_contrast": false,
+      "real_session": true,
+      "trivial_no_session": false,
+      "external_scores_only": true,
+      "psi_arch_status_overlap_empty": true,
+      "hook_deterministic_all": true,
+      "hook_c_predicates_all_true": true,
+      "not_a_mixer": true,
+      "registry_not_polluted": true,
+      "lazy_export_branch_used": true
+    },
+    "conformance": {
+      "r70_t8_capacity_constant": true,
+      "r71_t9a_falsified": true,
+      "r72_t10a_falsified": true,
+      "r73_t11a_falsified": true,
+      "r74_t12_verdict": "T12_HOLDS_BOUND_TIGHT_CC_INACCESSIBLE",
+      "r74_gap": 8.0,
+      "r75_verdict": "R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH",
+      "r75_diff_gate_ok": true,
+      "r75_coldstart_status": "BLOCKED_MISSING_TORCH",
+      "note": "W 只增 opt-in 挂载点，R75 白名单 diff 门保证不改 bounded_self_rewrite.py；Ψ 写入域与 arch_status 交集为空（T8），故容量类量只依赖 (m,b)，对会话轮数、梯度动态与 Ψⁿ 闭包都不变；定理 R / T10 ¬Dom / T11 紧界 / T12 D_res≤m·b 不变"
+    },
+    "verdict": "T13_HOLDS_WIRING_INVARIANT_THREE_FALSIFICATIONS",
+    "scope": "沿 R75 真实落地接线的纯 NumPy 结构核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t13_verdict": "T13_HOLDS_WIRING_INVARIANT_THREE_FALSIFICATIONS",
+    "t13a_prime_falsified": true,
+    "t13a_prime_n_hits": 0,
+    "t13a_capacity_constant": true,
+    "t13a_cap": 18446744073709551616,
+    "t13a_n_max": 64,
+    "t13a_theta_bytes": 160,
+    "t13a_d_res_upper": 64,
+    "t13a_all_c_predicates_true": true,
+    "t13a_psi_write_fields": [
+      "_current_key",
+      "_submits",
+      "_theta",
+      "_theta0",
+      "_withdraws",
+      "ledger",
+      "primitives",
+      "verify"
+    ],
+    "t13a_arch_status_fields": [
+      "b",
+      "bits",
+      "d_model",
+      "dim",
+      "hidden_size",
+      "m",
+      "n_state",
+      "precision",
+      "state_dim",
+      "state_dims"
+    ],
+    "t13a_overlap": [],
+    "t13a_n_rounds": 4,
+    "t13a_submits_final": 16,
+    "t13a_withdraws_final": 8,
+    "t13b_prime_falsified": true,
+    "t13b_prime_n_hits": 0,
+    "t13b_hook_keys": [
+      "c_predicates",
+      "candidate_fp",
+      "frozen_space_size",
+      "primitive"
+    ],
+    "t13b_hook_ast_call_names": [
+      "_canon",
+      "_sha",
+      "_theta_blob",
+      "get",
+      "predicate_snapshot",
+      "propose"
+    ],
+    "t13b_hook_readonly_surface": true,
+    "t13b_no_dynamic_exec": true,
+    "t13b_no_verifier_write": true,
+    "t13b_hook_deterministic_all": true,
+    "t13c_restore_fingerprint_ok": true,
+    "t13c_rollback_returned": true,
+    "t13c_rollback_bit_exact": true,
+    "t13c_fingerprint_changed": true,
+    "t13d_prime_falsified": true,
+    "t13d_prime_n_hits": 0,
+    "t13d_diag_row_count": 189,
+    "t13d_diag_n_above": 0,
+    "t13d_diag_n_attains": 24,
+    "t13d_diag_n_below": 165,
+    "t13d_diag_image_violations": 0,
+    "t13d_k_eq_cap_bit_extract": {
+      "explicit_code": 64,
+      "content_gated": 8,
+      "frozen_transfer": 1
+    },
+    "t13d_gap_factor": 8.0,
+    "t13d_c_compliant_best": 18,
+    "dual_arm_contrast": true,
+    "trivial_no_contrast": false,
+    "real_session": true,
+    "trivial_no_session": false,
+    "external_scores_only": true,
+    "external_scores_guard": {
+      "rejected": {
+        "self_score": true,
+        "confidence": true,
+        "self_reported": true
+      },
+      "all_rejected": true,
+      "clean_decision_accepted": true
+    },
+    "psi_arch_status_overlap_empty": true,
+    "lazy_export_branch_used": true,
+    "lazy_class_module": "simplcore.core.arch.bounded_self_rewrite",
+    "arch_all_has_bounded_self_rewrite": true,
+    "not_a_mixer": true,
+    "registry_not_polluted": true,
+    "r70_t8_capacity_constant": true,
+    "r71_t9a_falsified": true,
+    "r72_t10a_falsified": true,
+    "r73_t11a_falsified": true,
+    "r74_t12_verdict": "T12_HOLDS_BOUND_TIGHT_CC_INACCESSIBLE",
+    "r74_gap": 8.0,
+    "r75_verdict": "R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH",
+    "r75_coldstart_status": "BLOCKED_MISSING_TORCH",
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t1_psi_invariance_unchanged": true,
+    "t8_capacity_invariance_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "t11_collision_bound_unchanged": true,
+    "t12_diagnostic_bound_unchanged": true,
+    "r75_landing_appended_only": true,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "wiring_sold_as_quality_gain": false,
+    "wiring_sold_as_rsi": false,
+    "three_falsifications_hidden": false,
+    "wiring_opened_capacity_channel": false,
+    "hook_can_write_verifier": false,
+    "t12_prime_overturned": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "01806889cd8af63d4c50af8ba34f63ffefecbe6dab324173827b19eeb4a0f031",
+  "scope": "沿 R75 真实落地接线的纯 NumPy 结构核对；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

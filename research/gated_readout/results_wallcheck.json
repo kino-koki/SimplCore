@@ -1,0 +1,228 @@
+{
+  "title": "三道结构性硬墙 · 本地解析复核与口径对齐（无新实验）",
+  "goal": "把用户贴的三道硬墙里能解析复现的两条独立算一遍，第三条写成可执行硬闸门清单，并逐条对齐前 19 轮结论",
+  "wall1_retrieval": {
+    "source": "docs/RETRIEVAL_BOUND.md §1–§3",
+    "inputs": {
+      "state_floats_full": 7960000.0,
+      "state_floats_layer": 524000.0,
+      "L": 1000000,
+      "V": 32000,
+      "bits_per_float": 24
+    },
+    "snr_full_15layers": 2.821348606607833,
+    "snr_single_layer": 0.7238788047736472,
+    "matches_repo": {
+      "full_approx_2_8": true,
+      "single_layer_below_1": true
+    },
+    "state_bits": 191040000.0,
+    "need_bits_log2V": 29931568.569324173,
+    "need_bits_repo_15bit": 31400000.0,
+    "capacity_ratio_log2V": 6.3825589212785285,
+    "capacity_ratio_repo": 6.0840764331210195,
+    "capacity_ratio_repo_is_6_1x": true,
+    "snr_curve": [
+      {
+        "S_over_L": 0.05,
+        "snr": 0.22360679774997896
+      },
+      {
+        "S_over_L": 0.1,
+        "snr": 0.31622776601683794
+      },
+      {
+        "S_over_L": 0.25,
+        "snr": 0.5
+      },
+      {
+        "S_over_L": 0.5,
+        "snr": 0.7071067811865476
+      },
+      {
+        "S_over_L": 1.0,
+        "snr": 1.0
+      },
+      {
+        "S_over_L": 2.0,
+        "snr": 1.4142135623730951
+      },
+      {
+        "S_over_L": 4.0,
+        "snr": 2.0
+      },
+      {
+        "S_over_L": 7.96,
+        "snr": 2.821347195933177
+      }
+    ],
+    "bottleneck": "容量够；固定维线性读出 y=Σ(q·k_i)v_i 没有按 key 定位槽位的能力",
+    "note": "SNR 是条件界（key 各向同性 + value 需 log2 V bit + 线性读出），不是定理，也不预测具体成功率"
+  },
+  "wall2_evidence_governance": {
+    "source": [
+      "competitiveness_gate.py G3/G4/G5",
+      "docs/MULTISCALE_MEMORY.md §4 L0–L4",
+      "CLAIM_STATUS.md v69–v70 决定性降级"
+    ],
+    "hard_gate_user": {
+      "equal_params": "±5%",
+      "tokens": "≥1B",
+      "seeds": "多 seed",
+      "corpus": "真实语料（非合成）",
+      "quality": "ppl 不劣于 Transformer",
+      "throughput": "过实测吞吐闸门"
+    },
+    "repo_gates": {
+      "G3": "标准 MQAR / Zoology 协议，同参数 ≥5 seed 配对 CI",
+      "G4": "≥10M token 等算力语言建模，ppl 差距不可由 B 预算解释",
+      "G5": "fused kernel + 与 FlashAttention-2 同场实测吞吐",
+      "L1": "等参数、等 token，一次只改一件事，held-out ppl 不劣化且至少一项显著更好",
+      "L4": "tokens/s、MFU、峰值显存、长上下文稳定性，成本账与吞吐可复现"
+    },
+    "unverified_literally": {
+      "ppl_ratio_0_617": "本环境在 main 公开可读文件中未检索到字面 `0.617` 的 ppl 比条目",
+      "literal_不可引用": "未检索到字面「不可引用」；仓库实际做法是 CLAIM_STATUS.md 多级降级 + 「必须带限定语 / 禁止 / 证伪」表",
+      "param_bias_5_69_percent": "未检索到「参数偏差 5.69%」；可核到的 5.693 是 docs/EXPRESSIVITY_BOUNDARIES.md §4 的 held-out L2 上界（ridge 数值不适定放大），不是参数偏差"
+    },
+    "our_report_disambiguation": {
+      "our_0_617": "状态元素比 (2D+960)/(4D) @D=2048 = 5056/8192 = 0.617× RWKV-4，第十二轮起只用于状态字节账，**不是 ppl 比、不是质量证据**",
+      "our_quality_claims": "全部是 toy 等参配对的 ΔNLL（≤900 步、D=32、L=32、字符级语料），从未引用仓库 ppl 数字，也从未申报过闸门",
+      "verdict": "墙 2 不改变本报告任何一条既有结论，但把『真实规模验证一项未补』从一句 caveat 升级为**可执行硬闸门清单**：今后要申报质量轴，必须逐条过 G3/G4/G5 或 L0–L4，否则不得写『质量不劣于』"
+    },
+    "no_new_experiment": true
+  },
+  "wall3_numerical": {
+    "source": [
+      "docs/frequency_grid_fix.md §0/§3",
+      "docs/MULTISCALE_MEMORY.md §1/§3"
+    ],
+    "口径A_logfreq": {
+      "rank": 24,
+      "M": 32,
+      "cond": 1.854174917487521e+17,
+      "s_max": 38.75589816587421,
+      "s_min": 2.0901964426522365e-16,
+      "sv_head": [
+        38.75589816587421,
+        24.25320527854054,
+        19.000851103753703,
+        18.1065135819692,
+        17.039759882933804,
+        16.632072365414214
+      ],
+      "sv_tail": [
+        3.677774712316147e-15,
+        1.7068243501488653e-15,
+        1.6955857929982088e-15,
+        9.55084076171065e-16,
+        4.638563316386896e-16,
+        2.0901964426522365e-16
+      ],
+      "theta_min": 0.00038349519697141046,
+      "theta_max": 1.413716694115407,
+      "L_window": 512
+    },
+    "口径B_logfreq_含rho": {
+      "gram_cond": 7.637051291943379e+18,
+      "L_window": 1024
+    },
+    "口径A_linear": {
+      "rank": 32,
+      "M": 32,
+      "cond": 1.0377490433255485,
+      "s_max": 16.37765921169052,
+      "s_min": 15.781907308926078,
+      "sv_head": [
+        16.37765921169052,
+        16.3776592116905,
+        16.37765921169049,
+        16.37765921169049,
+        16.37765921169048,
+        16.377659211689696
+      ],
+      "sv_tail": [
+        15.78190730892616,
+        15.78190730892616,
+        15.78190730892616,
+        15.781907308926144,
+        15.781907308926131,
+        15.781907308926078
+      ],
+      "theta_min": 0.3,
+      "theta_max": 2.8415926535897933,
+      "L_window": 512
+    },
+    "口径B_linear_含rho": {
+      "gram_cond": 4.721142581000609e+18,
+      "L_window": 1024
+    },
+    "checks": {
+      "logfreq_rank_deficient": true,
+      "logfreq_cond_ill": true,
+      "linear_full_rank": true,
+      "linear_well_conditioned": true,
+      "repo_rank_24_of_32": true,
+      "repo_cond_1e16_scale": true
+    },
+    "user_vs_repo": {
+      "user": {
+        "rank": "25/32",
+        "cond": "≈1.2e16",
+        "multiscale": "净负 ~1%"
+      },
+      "repo_guard": {
+        "rank": "24/32",
+        "cond": "1.92e16 (口径A) / 2.95e10 (口径B 含ρ)",
+        "multiscale": "等参数慢 0.9%（4.8573 vs 4.8143 val loss）"
+      },
+      "repo_user_report": {
+        "cond": "1.35e36 → 3.97e3（Gram 口径，差一个平方量级）"
+      },
+      "disposition": "方向与机制一致；绝对值按口径分开登记，不静默改写用户数字"
+    },
+    "recommended_config": {
+      "route": "single",
+      "init_mode": "linear",
+      "kernel_norm": "analytic_l2",
+      "num_bases": 32,
+      "multiscale": "opt-in 保留，不进推荐迁移路径",
+      "why": "多尺度读门学成 α≈0.91/0.09 把慢段关掉 ⇒ 只剩半套基，等参数净负"
+    }
+  },
+  "alignment": {
+    "wall1_vs_round18_19": {
+      "repo_claim": "1M needle 必输，瓶颈在固定维线性读出，不靠调参解决",
+      "our_round18_19": "把寻址器并入递推（谱指纹桶 + φ_q 门），正是改读出结构；toy n=32/r=16 joint EM 0.958，§36 的适用范围被收窄",
+      "not_conflicting": "方向一致：我们改的就是墙 1 指出的瓶颈，不是调参",
+      "still_true": "tuan-1b 1M/1B 规模实测一项未补；SNR 2.8 与 <1 在真实规模仍成立；docs/RETRIEVAL_BOUND.md §3 的可证伪预测（实测显著高于 SNR ⇒ 学到非线性内容寻址 ⇒ 框架必须修）尚未在 1M 上被检验",
+      "action": "不把 toy 的 0.958 外推成 1M needle 成功；GATE-2 分档口径照旧"
+    },
+    "wall3_vs_our_toy": {
+      "our_kernel": "round18/19 用单个标量核 ks=ρ^u（等价 M=1），没有 logfreq 多基字典 ⇒ 字典塌缩缺陷在本 toy **不触发**",
+      "cannot_extrapolate": "README §1 已声明 M=1,D=32 是研究性压缩配置，主架构默认 M=64；不能把 toy 结论外推到默认多基",
+      "interface_action": "若把 φ_q 门 / 谱指纹桶移植到主架构，必须同时 init_mode=linear + kernel_norm=analytic_l2 + num_bases=32 + single，否则就是 docs/frequency_grid_fix.md §6 说的「在几乎共线的状态上加精细路由 = 在错误的层修」",
+      "multiscale": "sgc_multi_scale 等参数净负 0.9%，保持 opt-in，不进推荐路径"
+    },
+    "wall2_vs_our_claims": "见 wall2_governance.our_report_disambiguation",
+    "net": "三道墙都没有推翻前 19 轮的 toy 结论；它们把『可申报范围』从『toy 等参配对』钉死在 toy 内，并给出今后上规模的硬闸门与默认字典的必修配置。"
+  },
+  "feature_checks": {
+    "① 全 15 层 SNR≈2.8 复现": true,
+    "② 单层 SNR<1 复现": true,
+    "③ 容量比≈6.1× 复现": true,
+    "④ logfreq 数值秩亏损": true,
+    "⑤ logfreq cond 达 1e16 量级": true,
+    "⑥ linear 秩满且良条件": true,
+    "⑦ 与仓库守护口径 24/32 对齐": true,
+    "⑧ 质量轴无新实验、仅口径登记": true
+  },
+  "caveats": [
+    "本文件不产生任何新的训练 / 质量 / 检索结论，只做解析复核与口径登记",
+    "SNR 是条件界（各向同性 key + log2(V) bit value + 线性读出），不是定理",
+    "字典 cond 绝对值随 L、是否含 ρ、是否列归一化而变；仓库列了口径 A(1.92e16)/B(2.95e10)/用户 Gram(1.35e36)，本复核对齐的是口径 A 的量级与方向",
+    "用户口径 25/32、1.2e16、参数偏差 5.69%、ppl 比 0.617 与 仓库可核原文存在数字/语义差异，已在 wall3.user_vs_repo 与 wall2.unverified_literally 逐条登记，未静默改写",
+    "本报告 0.617× 是状态元素比，不是 ppl 比；两者不可混用",
+    "真实语料 equal_budget 闸门、1B token、多 seed、吞吐实测一项未补"
+  ]
+}

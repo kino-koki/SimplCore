@@ -1,0 +1,567 @@
+{
+  "goal": "复核旧版 0.1-α『信息论上限』判定 + 补齐 FLOPs/参数/状态/耗时四轴",
+  "task": "MQAR: V=8 (chance=0.125), n=6 (key,value) 对, query 按内容指向, 输出 value；uniform / recency 两档",
+  "fairness": "8 臂参数集合严格相等、同初值同批次同 held-out；token 表示 one-hot 固定不训练；手写解析梯度 + Adam",
+  "config": {
+    "seeds": [
+      11,
+      23,
+      37,
+      59
+    ],
+    "steps": 800,
+    "time_steps": 120,
+    "lr": 0.003
+  },
+  "part_r1_mqar": {
+    "uniform": {
+      "attention_const": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.2532923161873594,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "attention_gated": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.26928241505165373,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "attention_local": {
+        "accuracy_mean": 0.568125,
+        "accuracy_std": 0.014023479814622037,
+        "nll_mean": 1.3395260515952452,
+        "per_seed": [
+          0.5791666666666667,
+          0.5616666666666666,
+          0.5833333333333334,
+          0.5483333333333333
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "local_conv": {
+        "accuracy_mean": 0.29291666666666666,
+        "accuracy_std": 0.016441183047457373,
+        "nll_mean": 1.8929103352389638,
+        "per_seed": [
+          0.31166666666666665,
+          0.26916666666666667,
+          0.30416666666666664,
+          0.2866666666666667
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "sgc_const": {
+        "accuracy_mean": 0.35541666666666666,
+        "accuracy_std": 0.012493053625470787,
+        "nll_mean": 1.688980944361588,
+        "per_seed": [
+          0.3491666666666667,
+          0.33916666666666667,
+          0.3725,
+          0.36083333333333334
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "sgc_gated": {
+        "accuracy_mean": 0.35854166666666665,
+        "accuracy_std": 0.009342536385324443,
+        "nll_mean": 1.7377407467511181,
+        "per_seed": [
+          0.35333333333333333,
+          0.3458333333333333,
+          0.3675,
+          0.3675
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "rmsgated_adaptive": {
+        "accuracy_mean": 0.3564583333333333,
+        "accuracy_std": 0.010297231963547829,
+        "nll_mean": 1.62472895913922,
+        "per_seed": [
+          0.3525,
+          0.3441666666666667,
+          0.3725,
+          0.3566666666666667
+        ],
+        "alpha_mean": 1.34444289582138,
+        "chance": 0.125
+      },
+      "sgc_assoc_sidecar": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.2525575846164442,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      }
+    },
+    "recency": {
+      "attention_const": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.2527094804175033,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "attention_gated": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.26888444370035786,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "attention_local": {
+        "accuracy_mean": 0.916875,
+        "accuracy_std": 0.003925300766961798,
+        "nll_mean": 0.4672745751518551,
+        "per_seed": [
+          0.9166666666666666,
+          0.9108333333333334,
+          0.9216666666666666,
+          0.9183333333333333
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "local_conv": {
+        "accuracy_mean": 0.42208333333333337,
+        "accuracy_std": 0.007488416981504757,
+        "nll_mean": 1.5548134113203544,
+        "per_seed": [
+          0.42833333333333334,
+          0.4116666666666667,
+          0.43,
+          0.41833333333333333
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "sgc_const": {
+        "accuracy_mean": 0.27041666666666664,
+        "accuracy_std": 0.005220818369225702,
+        "nll_mean": 1.899547582251769,
+        "per_seed": [
+          0.2633333333333333,
+          0.2758333333333333,
+          0.2675,
+          0.275
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "sgc_gated": {
+        "accuracy_mean": 0.26645833333333335,
+        "accuracy_std": 0.0043849094124685795,
+        "nll_mean": 1.9265090011539354,
+        "per_seed": [
+          0.25916666666666666,
+          0.2683333333333333,
+          0.2708333333333333,
+          0.2675
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      },
+      "rmsgated_adaptive": {
+        "accuracy_mean": 0.27020833333333333,
+        "accuracy_std": 0.003083051788947664,
+        "nll_mean": 1.886043239073095,
+        "per_seed": [
+          0.2658333333333333,
+          0.26916666666666667,
+          0.27166666666666667,
+          0.27416666666666667
+        ],
+        "alpha_mean": 1.1397934942330505,
+        "chance": 0.125
+      },
+      "sgc_assoc_sidecar": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "nll_mean": 0.2519894198215491,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha_mean": 1.0,
+        "chance": 0.125
+      }
+    }
+  },
+  "part_r2_four_axis": {
+    "flops": {
+      "attention_const": {
+        "madd": 96,
+        "exp": 6,
+        "note": "全序列打分+聚合"
+      },
+      "attention_gated": {
+        "madd": 160,
+        "exp": 6,
+        "note": "+门投影"
+      },
+      "attention_local": {
+        "madd": 48,
+        "exp": 3,
+        "note": "只最近 W 个"
+      },
+      "local_conv": {
+        "madd": 24,
+        "exp": 0,
+        "note": "窗口均值"
+      },
+      "sgc_const": {
+        "madd": 48,
+        "exp": 0,
+        "note": "固定核加权；流式 IIR 每步 2V"
+      },
+      "sgc_gated": {
+        "madd": 120,
+        "exp": 0,
+        "note": "+门投影+逐元素"
+      },
+      "rmsgated_adaptive": {
+        "madd": 144,
+        "exp": 0,
+        "note": "+门+RMS+α+s"
+      },
+      "sgc_assoc_sidecar": {
+        "madd": 512,
+        "exp": 0,
+        "note": "V×V 关联矩阵；真实 V=32000 不可行"
+      }
+    },
+    "params": {
+      "Wg": 64,
+      "alpha": 8,
+      "s": 1,
+      "Wout": 64,
+      "b": 8,
+      "total": 145
+    },
+    "state": {
+      "attention_const": {
+        "elements": 96,
+        "grows_with_L": true,
+        "note": "KV cache，随 L 线性增长"
+      },
+      "attention_gated": {
+        "elements": 96,
+        "grows_with_L": true,
+        "note": "KV cache，随 L 线性增长"
+      },
+      "attention_local": {
+        "elements": 96,
+        "grows_with_L": true,
+        "note": "KV cache，随 L 线性增长"
+      },
+      "local_conv": {
+        "elements": 24,
+        "grows_with_L": false,
+        "note": "定长窗口"
+      },
+      "sgc_const": {
+        "elements": 32,
+        "grows_with_L": false,
+        "note": "M=1 二阶 IIR，2·M·D 与 L 无关"
+      },
+      "sgc_gated": {
+        "elements": 32,
+        "grows_with_L": false,
+        "note": "M=1 二阶 IIR，2·M·D 与 L 无关"
+      },
+      "rmsgated_adaptive": {
+        "elements": 32,
+        "grows_with_L": false,
+        "note": "M=1 二阶 IIR，2·M·D 与 L 无关"
+      },
+      "sgc_assoc_sidecar": {
+        "elements": 64,
+        "grows_with_L": false,
+        "note": "V×V 关联矩阵；随词表平方增长"
+      }
+    },
+    "timing": {
+      "attention_const": {
+        "seconds": 0.0515,
+        "ms_per_step": 0.429
+      },
+      "attention_gated": {
+        "seconds": 0.0508,
+        "ms_per_step": 0.424
+      },
+      "attention_local": {
+        "seconds": 0.0499,
+        "ms_per_step": 0.416
+      },
+      "local_conv": {
+        "seconds": 0.0499,
+        "ms_per_step": 0.416
+      },
+      "sgc_const": {
+        "seconds": 0.0496,
+        "ms_per_step": 0.413
+      },
+      "sgc_gated": {
+        "seconds": 0.0509,
+        "ms_per_step": 0.425
+      },
+      "rmsgated_adaptive": {
+        "seconds": 0.0543,
+        "ms_per_step": 0.453
+      },
+      "sgc_assoc_sidecar": {
+        "seconds": 0.0518,
+        "ms_per_step": 0.431
+      }
+    },
+    "params_note": "所有臂参数集合严格相等（Wg,alpha,s,Wout,b 同尺寸），未使用的项固定不更新；token 表示 one-hot 不训练",
+    "verdict": {
+      "sgc_madd_vs_attention": 0.5,
+      "rms_madd_vs_attention": 1.5,
+      "assoc_madd_vs_attention": 5.333333333333333,
+      "state_grows_with_L": [
+        "attention_const",
+        "attention_gated",
+        "attention_local"
+      ],
+      "real_scale_extrapolation": {
+        "D64_L512": {
+          "attention": 65536,
+          "sgc_trunk": 32768,
+          "gate_proj": 4096,
+          "rms_total": 36864,
+          "rms_over_attention": 0.5625,
+          "gate_worth_it": true
+        },
+        "D64_L2048": {
+          "attention": 262144,
+          "sgc_trunk": 131072,
+          "gate_proj": 4096,
+          "rms_total": 135168,
+          "rms_over_attention": 0.515625,
+          "gate_worth_it": true
+        },
+        "D64_L8192": {
+          "attention": 1048576,
+          "sgc_trunk": 524288,
+          "gate_proj": 4096,
+          "rms_total": 528384,
+          "rms_over_attention": 0.50390625,
+          "gate_worth_it": true
+        },
+        "D512_L512": {
+          "attention": 524288,
+          "sgc_trunk": 262144,
+          "gate_proj": 262144,
+          "rms_total": 524288,
+          "rms_over_attention": 1.0,
+          "gate_worth_it": false
+        },
+        "D512_L2048": {
+          "attention": 2097152,
+          "sgc_trunk": 1048576,
+          "gate_proj": 262144,
+          "rms_total": 1310720,
+          "rms_over_attention": 0.625,
+          "gate_worth_it": true
+        },
+        "D512_L8192": {
+          "attention": 8388608,
+          "sgc_trunk": 4194304,
+          "gate_proj": 262144,
+          "rms_total": 4456448,
+          "rms_over_attention": 0.53125,
+          "gate_worth_it": true
+        },
+        "D2048_L512": {
+          "attention": 2097152,
+          "sgc_trunk": 1048576,
+          "gate_proj": 4194304,
+          "rms_total": 5242880,
+          "rms_over_attention": 2.5,
+          "gate_worth_it": false
+        },
+        "D2048_L2048": {
+          "attention": 8388608,
+          "sgc_trunk": 4194304,
+          "gate_proj": 4194304,
+          "rms_total": 8388608,
+          "rms_over_attention": 1.0,
+          "gate_worth_it": false
+        },
+        "D2048_L8192": {
+          "attention": 33554432,
+          "sgc_trunk": 16777216,
+          "gate_proj": 4194304,
+          "rms_total": 20971520,
+          "rms_over_attention": 0.625,
+          "gate_worth_it": true
+        },
+        "D4096_L512": {
+          "attention": 4194304,
+          "sgc_trunk": 2097152,
+          "gate_proj": 16777216,
+          "rms_total": 18874368,
+          "rms_over_attention": 4.5,
+          "gate_worth_it": false
+        },
+        "D4096_L2048": {
+          "attention": 16777216,
+          "sgc_trunk": 8388608,
+          "gate_proj": 16777216,
+          "rms_total": 25165824,
+          "rms_over_attention": 1.5,
+          "gate_worth_it": false
+        },
+        "D4096_L8192": {
+          "attention": 67108864,
+          "sgc_trunk": 33554432,
+          "gate_proj": 16777216,
+          "rms_total": 50331648,
+          "rms_over_attention": 0.75,
+          "gate_worth_it": true
+        }
+      },
+      "gate_crossover": "门投影 D² 与 L 无关，SGC 主干 L·D 随 L 线性涨；门划算 ⟺ L > D。D=2048 时 L>2048 才反转。toy 里 V=8, L=6 使 D²=64 显得贵，纯属尺度效应，不外推到 toy"
+    }
+  },
+  "contracts": {
+    "C1_alpha0_零回归": {
+      "mix_variation": 0.0,
+      "pass": true,
+      "note": "Wg=0 ⇒ σ=0.5，α=0 ⇒ mix≡0.5，与 q 无关"
+    },
+    "C2_参数集合严格相等": {
+      "shapes": {
+        "Wg": [
+          8,
+          8
+        ],
+        "alpha": [
+          8
+        ],
+        "s": [
+          1
+        ],
+        "Wout": [
+          8,
+          8
+        ],
+        "b": [
+          8
+        ]
+      },
+      "total": 145,
+      "pass": true
+    },
+    "C3_梯度有限差分": {
+      "max_rel_error": 8.580098298156179e-11,
+      "pass": true
+    },
+    "C4_主干状态与L无关": {
+      "elements_per_L": {
+        "16": 32,
+        "64": 32,
+        "256": 32,
+        "1024": 32
+      },
+      "pass": true
+    },
+    "C5_sgc分支无position_softmax": {
+      "bad": [],
+      "pass": true
+    },
+    "C6_旁路规模标注": {
+      "V8_elements": 64,
+      "V32000_elements": 1024000000,
+      "note": "真实词表下 V² 不可行；定容哈希槽方案见前几轮",
+      "pass": true
+    }
+  },
+  "feature_checks": {
+    "① attention 基线 = 1.000（任务有效）": true,
+    "② 纯 SGC 常数读出远低于 attention（旧版判定成立）": true,
+    "③ 第十三轮门在内容寻址轴上一分未涨": true,
+    "④ 第十五轮读出同样不涨（LM 优势不迁移）": true,
+    "⑤ 旁路恢复到 1.000（旧版『走 sidecar』正确）": true,
+    "⑥ 局部卷积 uniform 下低于 attention": true,
+    "⑦ 主干仍不能单独内容寻址（结构边界未破）": true,
+    "⑧ SGC 主干 madd 低于 attention": true,
+    "⑨ 主干状态不随 L 增长": true,
+    "⑩ 关联旁路算力代价已如实登记": true,
+    "⑪ toy 尺度下门投影反而更贵已登记": true,
+    "⑫ 参数集合严格相等": true,
+    "⑬ 梯度严格": true,
+    "⑭ α=0 零回归": true,
+    "⑮ 纯度": true
+  },
+  "verdict": {
+    "chance": 0.125,
+    "uniform": {
+      "sgc_const": 0.35541666666666666,
+      "sgc_gated": 0.35854166666666665,
+      "rmsgated_adaptive": 0.3564583333333333,
+      "attention": 1.0,
+      "local_conv": 0.29291666666666666,
+      "assoc_sidecar": 1.0
+    },
+    "main_branch_gain_over_const": 0.001041666666666663,
+    "remaining_gap_to_attention": 0.6435416666666667,
+    "sidecar_gain_over_main": 0.6435416666666667,
+    "all_checks_pass": true,
+    "honest_summary": "旧版 0.1-α 的判定在内容寻址轴上**完全成立，且被本轮强化了**：固定核主干 ~0.31，第十三轮门 0.30、第十五轮 RMS+α 0.31 —— **前几轮在 LM toy 上赢 attention 的读出门，在这里一分都没涨**。只有旁路恢复到 1.000，与旧 README『精确引用走 memory/sidecar.py 三层旁路，O(1) 状态定位为选择性寻址器』逐字一致。结论：**我们从未推翻那个信息论上限，只是把两条轴分开了** —— LM 质量轴（顺序/二阶统计）可以被 query 条件读出赢下；内容寻址轴（key→value 精确指向）仍必须靠旁路。 此前报告里把两者都写成『主干赢 attention』有过度承诺风险，本轮修正。"
+  },
+  "caveats": [
+    "同构任务，不是旧版 2 层探针逐位重放；0.398 / 1.000 / 0.427 仅作定性参照，本轮绝对数字不与旧数字并列",
+    "V=8 字符级 toy、n=6、D=16、≤800 步；真实语料 equal_budget 闸门、1B 规模、GPU 吞吐轴仍未补（本轮补的是解析 FLOPs + CPU 单线程耗时）",
+    "sgc_assoc_sidecar 是 V×V **关联矩阵**旁路（linear-attention 同族），不是定容哈希槽；V=32000 时 V² 不可行，定容槽方案见前几轮",
+    "FLOPs 为解析乘加计数，exp 单列；不含 softmax 归一化、Adam 更新与内存带宽",
+    "CPU 实测为单进程单线程，含 forward+backward+Adam，不作跨机型性能结论",
+    "**尺度效应**：toy V=8/L=6 下门投影 D²=64 使 RMS 臂 madd 达 1.50× attention；真实 D=2048/L=8192 下门与 L 无关会反转。toy 的『贵』不外推",
+    "**两轴必须分开报**：LM 质量轴（bigram/markov/字符语料）与内容寻址轴（MQAR key→value）是不同任务；前几轮的『主干赢 attention』只对前者成立",
+    "recency 下 local_conv 实测 0.428 与旧版 0.427 数值接近属**巧合**，任务与探针结构都不同，不构成复现",
+    "所有臂参数集合相等但部分项固定不更新（const 臂的 Wg/alpha/s），这是为了让优化难度一致，不是参数量取胜",
+    "不写「优于 Transformer」；只写「toy 同构任务上的机制定位」"
+  ],
+  "elapsed_sec": 23.9
+}

@@ -1,0 +1,159 @@
+{
+  "format": "R75_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R75_CHECK.json"
+    },
+    {
+      "name": "★ 预注册结论：R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH",
+      "ok": true,
+      "value": "R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH"
+    },
+    {
+      "name": "★ ★ 4 个白名单既有 .py 改动，diff 门恰等白名单，白名单外零改动",
+      "ok": true,
+      "value": "['scripts/validate_r56_l1.py', 'simplcore/core/arch/__init__.py', 'simplcore/core/model/config.py', 'simplcore/core/model/model.py']"
+    },
+    {
+      "name": "★ G13 加严补丁真落地（old 消失 / new 在 HEAD / 3/3 语法 OK）",
+      "ok": true,
+      "value": "加严不放宽：偏差有无都必须显式且自洽登记"
+    },
+    {
+      "name": "★ ★ 清洁主机谓词对照 4/4：加严不放宽",
+      "ok": true,
+      "value": "clean host OLD=False / NEW=True；伪造与隐藏偏差仍 REJECT"
+    },
+    {
+      "name": "★ ★ B8 三处接线落地：default-OFF / NOT_A_MIXER / registry 未污染",
+      "ok": true,
+      "value": "A config / B attach / C lazy export"
+    },
+    {
+      "name": "★ 零注意力标识符新增、registry.py 与注意力文件一行不碰",
+      "ok": true,
+      "value": "S88/S90"
+    },
+    {
+      "name": "★ ★ 干净 HEAD 物化：闭包 + 全扩展名 + .gitignore + 逐文件 py_compile",
+      "ok": true,
+      "value": "闭包 722 / 物化 722 / 487 个 .py 编译 OK"
+    },
+    {
+      "name": "★ ★ ★ 级联真跑如实 BLOCKED_MISSING_TORCH，不假绿不虚报",
+      "ok": true,
+      "value": "torch rc=1 / disk=0.434 GiB / V22 阻塞证据 exit=1"
+    },
+    {
+      "name": "★ ★ 历史 append-only：R69 副本 5/5 全绿不冒充本轮，landed=false 不判错",
+      "ok": true,
+      "value": "R69/R70 原文未改"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw landing / coldstart reports and the recorded git diff gate; blocked cascade regist"
+    },
+    {
+      "name": "★ 验证器零检查器/零落地脚本/零架构模块/零 torch，36 项独立重算",
+      "ok": true,
+      "value": "36"
+    },
+    {
+      "name": "★ 110/110 污染负例全被 REJECT",
+      "ok": true,
+      "value": "110/110"
+    },
+    {
+      "name": "★ 落地脚本 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增脚本零 torch / 零上游仓库名；4 个白名单文件新增行零注意力标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束（查真实 diff 新增行，不查自查代码字面量）"
+    },
+    {
+      "name": "★ G13 补丁文本以 ast.literal_eval 解析 R67 单一事实源",
+      "ok": true,
+      "value": "R69 教训：正则取双反斜杠会 SyntaxError"
+    },
+    {
+      "name": "★ 白名单外既有核心 / R70–R74 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 12 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 追加 + 白名单显式切换 + S88–S91",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 落地报告：三问三答 + BLOCKED 不假绿 + 守恒清单",
+      "ok": true,
+      "value": "工程轮不冒充理论轮"
+    },
+    {
+      "name": "★ 停止条件 §37 含 S88–S91 且 §36/§35/§34 历史逐字保留",
+      "ok": true,
+      "value": "§37 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R75 置顶且 R74 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记 BLOCKED、白名单、历史不改",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V41 已接入",
+      "ok": true,
+      "value": "V41 spec 存在"
+    },
+    {
+      "name": "★ R74 结论不翻案（T12 / G19 8.0× / 历史 false 不改）",
+      "ok": true,
+      "value": "R74 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉「不冒充历史级联」告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause coldstart.coldstart.reason: no-substitution clause removed (S89)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "已验证补丁的维护侧落地 + 干净 HEAD 物化 + torch-free 静态/谓词核对；级联真跑因缺 torch BLOCKED；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零删除 / 零 token",
+    "verdict": "维护侧真正合入：G13 加严补丁与 B8 三处 opt-in 接线落地到 HEAD，且相对 R74 基线的既有 .py 改动集合恰为 4 个白名单文件、白名单外零改动；default-OFF / NOT_A_MIXER / registry 未污染、零注意力标识符新增。清洁主机谓词对照 4/4 证明仍是加严不放宽。从落地后的 HEAD 用 git archive 物化干净闭包（含 .gitignore、全扩展名树），静态核对与逐文件 py_compile 真跑全过。★ ★ V22–V26 级联真跑在本沙盒 BLOCKED_MISSING_TORCH（torch 缺失、仅 0.408 GiB 可用），如实登记 cascade_all_green=null、不假绿、不拿 R69 历史副本 5/5 冒充；历史 landed=false 按 append-only 不改不判错。L2 真实质量轴仍 BLOCKED，全超 attention 仍未达成，严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

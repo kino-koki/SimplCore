@@ -1,0 +1,18 @@
+{
+ "gA0.1_h16_pnTrue": {
+  "max_abs": 7.071572910577473e-10,
+  "pass_": true
+ },
+ "gA1.0_h16_pnTrue": {
+  "max_abs": 5.362794253810366e-10,
+  "pass_": true
+ },
+ "gA3.0_h24_pnTrue": {
+  "max_abs": 6.969267489498332e-10,
+  "pass_": true
+ },
+ "gA0.3_h16_pnFalse": {
+  "max_abs": 7.24730732891421e-10,
+  "pass_": true
+ }
+}
