@@ -61,7 +61,7 @@ def test_evidence_chunk_matches_full_parallel() -> None:
 @pytest.mark.parametrize("chunk", [1, 5, 16, 64, 200])
 def test_mixer_chunk_matches_full(chunk: int) -> None:
     m = _mixer(local_kernel=4, content_gate=True, evidence_gate=True,
-               uncertainty_gate=True, path_gate=True, out_gate=True)
+               uncertainty_gate=True, out_gate=True)
     x = torch.randn(2, 64, 16)
     with torch.no_grad():
         full = m(x)
@@ -73,7 +73,7 @@ def test_mixer_chunk_matches_full(chunk: int) -> None:
     {"init_mode": "logfreq"},                       # 小 theta 的重根极限支
     {"local_kernel": 1},                            # 无局部卷积缓冲
     {"content_gate": False, "evidence_gate": False,
-     "uncertainty_gate": False, "path_gate": False, "out_gate": False},
+     "uncertainty_gate": False, "out_gate": False},
 ])
 def test_mixer_variants_chunk_matches_full(kw: dict) -> None:
     m = _mixer(**kw)
@@ -101,7 +101,7 @@ def _model(**over) -> SimplCoreModel:
     cfg = SimplCoreConfig(vocab_size=64, dim=32, num_layers=2, num_bases=6,
                           ffn_ratio=2.0, local_kernel=4, dropout=0.0,
                           evidence_gate=True, uncertainty_gate=True,
-                          sgc_path_gate=True, **over)
+                          **over)
     torch.manual_seed(0)
     return SimplCoreModel(cfg).eval()
 
@@ -146,12 +146,15 @@ def test_model_chunk_gradients_finite_and_truncated() -> None:
                for p in m.parameters())
 
 
-def test_unsupported_mixer_fails_loudly() -> None:
+def test_sgc_h_chunked_training_runs() -> None:
     cfg = SimplCoreConfig(vocab_size=64, dim=32, num_layers=2, num_bases=6,
-                          ffn_ratio=2.0, mixer="srf", srf_heads=2, srf_chunk=8)
+                          ffn_ratio=2.0, mixer="sgc-h", sgc_h_slots=64)
     m = SimplCoreModel(cfg).eval()
-    with pytest.raises(ValueError, match="forward_chunk"):
-        m.forward_chunked(torch.randint(0, 64, (1, 16)))
+    x = torch.randint(0, 64, (1, 16))
+    with torch.no_grad():
+        logits, loss = m.forward_chunked(x, x, chunk_size=8)
+    assert tuple(logits.shape) == (1, 16, 64)
+    assert torch.isfinite(loss)
 
 def test_forward_chunk_step_matches_forward_chunked() -> None:
     """训练用的逐块接口与便利接口必须给出同一组 logits/loss。"""

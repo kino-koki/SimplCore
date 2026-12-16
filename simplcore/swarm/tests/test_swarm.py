@@ -92,10 +92,15 @@ def test_fallback_handoff_happens_once():
 
 def test_meeting_picks_gate_passing_candidate_by_priority():
     from simplcore.swarm import Blackboard, TaskGraph, Node, min_chars
-    from simplcore.moa.registry import default_registry
+
+    class _Priority:
+        """本地最小注册表：只提供开会定序用的 priority（原 moa 残留已清理）。"""
+        def get(self, owner):
+            return type("S", (), {"priority": {"loop": 0, "qwen3.8": 1}.get(owner, 99)})()
+
     with tempfile.TemporaryDirectory() as tmp:
         bb = Blackboard(tmp, "s2")
-        g = TaskGraph(bb, registry=default_registry())
+        g = TaskGraph(bb, registry=_Priority())
 
         def ex(owner, intent, inputs, node):
             body = "好" * 40 if owner in ("loop", "qwen3.8") else "差" * 3

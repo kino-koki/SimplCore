@@ -258,23 +258,32 @@ def check_train_determinism(rep: Report, work: Path) -> None:
 def check_override_effective(rep: Report, work: Path) -> None:
     if not _need_corpus(rep, "override_effective"):
         return
-    """多个 --override 必须同时生效（历史 bug：store 语义只剩最后一个）。"""
+    """多个 --override 必须同时生效；退役旋钮必须被明确拒绝（不静默忽略）。
+
+    归一化路由轴（sgc_path_gate / sgc_multi_scale / num_kernels）已证伪并退役，
+    这里同时守住两条：合法 override 生效、退役旋钮开启时报错而非被吞掉。
+    """
     o = work / "ovr"
     p = _run(["-m", "simplcore.core.train", "--preset", "debug",
               "--data-dir", str(ROOT / "data/processed/ts"), "--seq-len", "128",
               "--max-steps", "6", "--micro-batch", "4", "--eval-every", "6",
               "--seed", "7", "--out-dir", str(o),
-              "--override", "sgc_multi_scale=true", "sgc_scale_groups=3",
-              "num_bases=12", "sgc_init_mode=linear"])
+              "--override", "num_bases=12", "sgc_init_mode=linear",
+              "sgc_kernel_norm=analytic_l2"])
     if p.returncode != 0:
         rep.add("override_effective", False, f"失败: {p.stderr[-300:]}")
         return
     cfg = _cfg(o)
-    got = (cfg["sgc_multi_scale"], cfg["sgc_scale_groups"], cfg["num_bases"],
-           cfg["sgc_init_mode"])
-    want = (True, 3, 12, "linear")
-    rep.add("override_effective", got == want,
-            f"run.json = ms={got[0]} G={got[1]} M={got[2]} init={got[3]}（四个同时生效）")
+    got = (cfg["num_bases"], cfg["sgc_init_mode"], cfg["sgc_kernel_norm"])
+    want = (12, "linear", "analytic_l2")
+    ok = got == want
+    q = _run(["-m", "simplcore.core.train", "--preset", "debug",
+              "--data-dir", str(ROOT / "data/processed/ts"), "--seq-len", "128",
+              "--max-steps", "1", "--micro-batch", "4", "--out-dir", str(work / "ovr_retired"),
+              "--override", "sgc_multi_scale=true"])
+    rejected = q.returncode != 0 and "retired" in (q.stderr + q.stdout)
+    rep.add("override_effective", ok and rejected,
+            f"合法 override={got} 生效={ok}；退役旋钮明确拒绝={rejected}")
 
 
 def check_resume(rep: Report, work: Path) -> None:

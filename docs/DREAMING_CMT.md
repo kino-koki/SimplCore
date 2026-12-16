@@ -1,5 +1,13 @@
 # Dreaming 模式与 CMT 连续知识学习 —— SGC 架构层设计
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 > 配套阅读：`docs/SGC_SPEC.md`（算子规格）、`docs/ARCHITECTURE_PIVOT.md`（总路线）、
 > `.learnings/2026-10-26-architecture-pivot.md`（决策理由）。
 > 本文所有"已实现"条目均有守护测试；"待验证"条目明确标注。

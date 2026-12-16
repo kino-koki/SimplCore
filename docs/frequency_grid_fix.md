@@ -1,5 +1,10 @@
 # 频率网格修复：零成本拿回表征容量
 
+> **【当前有效性标注 · 2026-12-15】本文描述的是**当前主干仍在使用**的机制，
+> 不属于已归档的退役 mixer 台账：``sgc_init_mode=linear`` 是 ``README.md`` §5
+> 推荐配方的组成部分，守护测试 ``simplcore/core/tests/test_linear_grid.py`` 在跑。
+
+
 > 关联：`init_mode="linear"`（`simplcore/core/arch/sgc.py`）、`tests/test_linear_grid.py`。
 > 本文回答的是**性能—成本**问题，不是"像不像 Attention"。
 

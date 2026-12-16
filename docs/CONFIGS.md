@@ -21,10 +21,12 @@ model:                      # 透传给 SimplCoreConfig
   local_kernel: 4
   num_heads: 16
   ffn_ratio: 2.9
-  mixer: sgc-d
-  sgc_delta_heads: 8
-  sgc_delta_chunk: 64
-  sgc_delta_shift: 1
+  mixer: sgc-h
+  sgc_h_slots: 128
+  sgc_h_code_dim: 16
+  sgc_h_tag_dim: 16
+  sgc_h_probes: 2
+  sgc_h_first_write: true
 train:                      # 训练器读这一段
   seq_len: 4096
   micro_batch: 4
@@ -61,27 +63,30 @@ python -m simplcore.core.train --config configs/pretrain/general-350m.yaml \
 
 | 文件 | total | non-embed | 定位 |
 |---|---|---|---|
-| `configs/ci/tiny.yaml` | 0.2M | 0.2M | 测试夹具，**任何质量数字都不能用它** |
-| `configs/pretrain/general-350m.yaml` | 342.6M | 309.9M | 单卡 24 GB / bf16 / seq 4096 |
-| `configs/pretrain/general-1b.yaml` | 1013.9M | 948.4M | 单卡 80 GB 或多卡；Adafactor |
-| `configs/pretrain/general-3b.yaml` | 3491.7M | 3409.8M | 多卡；`train_chunk: 4096` |
+| `configs/ci/tiny.yaml` | 0.63M | 0.50M | 测试夹具，**任何质量数字都不能用它** |
+| `configs/pretrain/general-350m.yaml` | 280.2M | 247.4M | 单卡 24 GB / bf16 / seq 4096 |
+| `configs/pretrain/general-1b.yaml` | 825.7M | 760.1M | 单卡 80 GB 或多卡；Adafactor |
+| `configs/pretrain/general-3b.yaml` | 2863.9M | 2781.9M | 多卡；`train_chunk: 4096` |
+
+配方名沿用历史档位；切到 `sgc-h` 后内容通路不再有 delta 的 `3D²` 投影，
+参数量比归档 `sgc-d` 时代的旧表低约 18–20%，上表为 `analytic_params`
+在当前主干的实算值，与 `README.md` §4、`docs/TRAINING.md` §3 三处一致。
 
 参数账由 `analytic_params(cfg)` 解析给出，与 `model.num_params()` 逐位一致
 （`simplcore/core/tests/test_mixer_math.py` 锁死这条）。
 
-## 3. 为什么 FFN 比例是 2.9 / 3.0 / 3.4 而不是 4.0
+## 3. FFN 比例与内容通路参数账
 
-`sgc-d` 每层多一条内容寻址通路：三个 `D×D` 投影 + `D→H` 的 β 投影 + 3 个标量，
-即 `3D² + DH + 3`。这与 attention 层里的 QKV 是同一量级——所以"同参数量对齐"
-不能靠在 FFN 里白拿，必须从 FFN 让出：
+当前 `sgc-h` 每层内容通路只有 `D·c + c·t + c·D + 4` 个参数
+（c=code_dim、t=tag_dim；默认 c=t=16），**没有 `3D²` 级投影**，
+冻结 LSH 投影与定容表都是 buffer / 激活，不计参数。因此
+"与同预算 Transformer 对齐"的旧推导（从 FFN 让出 QKV 等价项）不再适用；
+2.9 / 3.0 / 3.4 是历史沿用值，调 FFN 应直接看 `analytic_params` 实算。
+归档 `sgc-d` 时代的推导见 `atlas/legacy_mixers/README.md`。
 
-```
-per_layer ∝ 3D²（QKV 等价） + 2.9–3.4 · 3D²（SwiGLU）
-```
-
-350M 用 2.9、1B 用 3.0、3B 用 3.4，使"总参数 / 非嵌入参数"落在档位名上，且
-1B 的推理常驻（bf16 权重 + fp32 master + Adafactor 状态）落在 2 GiB 以内
-（`simplcore/core/deploy/deploy_budget.py` 的账本）。
+常驻状态另计：SGC 基类 M=64/D=1024 时每层 ≈524 KiB，
+`sgc-h` 旁路 `(S+1)(c+t)·4 B`（S=128、c=t=16 时 16,512 B），
+均与序列长度无关。
 
 ## 3.5 历史档位：`configs/legacy/` 与 `--preset`
 
@@ -104,8 +109,10 @@ python -m simplcore.core.train --preset tuan-2b --data-dir data/processed/zh
 
 为什么保留而不是删干净：仓库里有 42 处 `get_preset(...)` / `--preset`（campaign、
 deploy_budget、acceptance 脚本、`scripts/verify_pipeline.py` 的全流程自检）。
-删掉表而不同时提供别名，等于让"自检 13/13"这条验收链直接断掉——那不是简化，
-是把可复现性换成洁癖。别名方案两头都成立：**调用点不改，数字在文件里**。
+删掉表而不同时提供别名，等于让当时的"自检 13/13"这条验收链直接断掉——
+那不是简化，是把可复现性换成洁癖。别名方案两头都成立：**调用点不改，数字在文件里**。
+（口径注记 2026-12-16：自检现已扩到 14 项，此处 13/13 是当时快照，见
+`docs/PIPELINE_VERIFICATION.md` 与 `README.md` §2。）
 
 `_CTX_2B_4M` / `_CTX_LONGCTX_4M` 这两个模块级常量同理：用 PEP 562 的
 `__getattr__` 从 legacy YAML 的 `context` 段延迟解析，不再复制字面 dict。

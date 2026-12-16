@@ -1,5 +1,13 @@
 # R58 契约：把「做完」闭合到目标机交接，把「另辟蹊径」变成可判定定理
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 > 本文件**先于** `scripts/r58_l3b_handoff.py`、
 > `scripts/r58_rsi_reachability.py`、`scripts/r58_verifier_entry.py`、
 > `scripts/validate_r58.py` 落盘，沿用 R46/R50–R57「先契约后写码」范式。

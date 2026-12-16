@@ -1,5 +1,13 @@
 # 上游待修清单落地报告（2026-11-04）
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 核对对象：`docs/upstream_fixlist.md`（另一 Agent 对 `kino-koki/SimplCore` 的
 静态逐行核对 + 按源码公式独立复算）。本报告逐条记录**实际改了什么、跑了什么、
 哪些没做到**，不把「计划」写成「完成」。

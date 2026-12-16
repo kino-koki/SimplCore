@@ -1,5 +1,13 @@
 # SFSC / FD-CAO 双猜想判别性前哨实验
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 > **日期**：2026-11-05　**执行**：纯 NumPy / fp64，2 核 CPU 沙盒，手写 BPTT
 > **代码**：`tools/sfsc_fdcao_probe/sfsc_fdcao.py`
 > **原始数据**：`tools/sfsc_fdcao_probe/results/`

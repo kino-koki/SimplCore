@@ -1,5 +1,13 @@
 # R62 契约：G9 工程债副本对照 —— 影子发布门 / router 训练 / 累计结构性损害
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 > 本文件**先于** `scripts/r62_g9_gate_probe.py`、
 > `scripts/r62_verifier_entry.py`、`scripts/validate_r62.py`
 > 与 `docs/R62_G9_VALIDATION.json` 落盘。

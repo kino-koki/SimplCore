@@ -1,5 +1,14 @@
 # R57 契约：L3 设备二进制判据分层（源码就绪度审计 + 目标机 runner 固化）
 
+> **【主干收敛注记 · 2026-12-15】本文为历史交付 / 设计 / 审计台账，正文数字与结论
+> 逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` / ``sgc-h``
+> （另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` / ``sgc-bind`` /
+> ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK / ``path_gate``
+> 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``（兼容层按要求直接删除）。
+> 唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``；本文"已落地 / 建议 /
+> 本轮"等表述一律按**当时状态**读。
+
+
 > 本文件**先于** `scripts/r57_l3_readiness_probe.py`、
 > `scripts/r57_l3_device_runner.py`、`scripts/r57_verifier_entry.py`、
 > `scripts/validate_r57_l3.py` 四份交付脚本落盘，

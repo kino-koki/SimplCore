@@ -91,6 +91,35 @@ def make_norm(kind: str, dim: int, eps: float = 1e-6) -> nn.Module:
 # ----------------------------------------------------------------------------
 # Streaming state
 # ----------------------------------------------------------------------------
+def _iter_content_tensors(obj):
+    """Yield tensors held by a content-path state (Tensor / tuple / list / dict)."""
+    if torch.is_tensor(obj):
+        yield obj
+    elif isinstance(obj, (tuple, list)):
+        for x in obj:
+            yield from _iter_content_tensors(x)
+    elif isinstance(obj, dict):
+        for x in obj.values():
+            yield from _iter_content_tensors(x)
+
+
+def _detach_content_state(obj):
+    """Detach every tensor in the content-path state, preserving its container shape."""
+    if torch.is_tensor(obj):
+        return obj.detach()
+    if isinstance(obj, tuple):
+        return tuple(_detach_content_state(x) for x in obj)
+    if isinstance(obj, list):
+        return [_detach_content_state(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _detach_content_state(v) for k, v in obj.items()}
+    return obj
+
+
+def _content_state_bytes(obj) -> int:
+    return sum(t.numel() * t.element_size() for t in _iter_content_tensors(obj))
+
+
 @dataclass
 class LayerStreamState:
     """Constant-size recurrent state of one SGC mixer (independent of sequence length).
@@ -102,18 +131,15 @@ class LayerStreamState:
         length: number of tokens consumed so far.
         energy_sum: (B, 1) running sum of the per-position input energy,
             used by the L2 evidence gate. Constant size.
-        spike_membrane: (B, D) optional LIF membrane state for the experimental
-            SNN-SGC mixer.
-        ssm_state: 仅 SRF 路径使用——持久保存的 :class:`SelectiveSpectralSSM`
-            状态（含 step 的复用 scratch）。SGM/SGC 路径恒为 ``None``。用 ``Any``
-            标型以避免与 ``ssm.py`` 的循环导入；其持有的 ``h_re``/``h_im`` 与
-            ``y1``/``y2`` 是同一批张量（别名），所以递推态字节仍由 ``y1``/``y2`` 计，
-            不重复计费；scratch 工作集不计入常驻递推态。
-        bind_slots: 仅 ``sgc-bind`` mixer 使用——定容绑定记忆的
-            ``(slot_k, slot_v, u_prev)`` 三元组（O(S·D) + O(D)，与 L 无关）。
-            其它 mixer 恒为 ``None``。用 ``Any`` 标型避免与 ``bsgc.py`` 循环导入。
-        delta_state: 仅 ``sgc-d`` mixer 使用——delta 规则联想记忆的矩阵状态
-            ``(B, H, d, d)``（fp32，与 L 无关）。其它 mixer 恒为 ``None``。
+        ssm_state: 仅 ``ops/srf_stream`` 兼容件使用——持久保存的
+            :class:`SelectiveSpectralSSM` 状态；主干 mixer 恒为 ``None``。
+            其 ``h_re``/``h_im`` 与 ``y1``/``y2`` 是同一批张量（别名），
+            所以递推态字节仍由 ``y1``/``y2`` 计，不重复计费。
+        content_state: 内容通路钩子的通用状态槽，形态由子类决定：
+            ``sgc-h`` 为定容哈希表张量，``sgc`` 的 ``sgc_u_*`` 统一档为
+            ``(h_prev, theta)`` 二元组，纯 SGC 恒为 ``None``。
+            一律与 L 无关；``detach`` / ``num_bytes`` 按 Tensor 或 Tensor
+            容器统一处理，不再为每条历史通路预留专属字段。
     """
 
     y1: torch.Tensor
@@ -122,9 +148,7 @@ class LayerStreamState:
     length: int = 0
     energy_sum: Optional[torch.Tensor] = None
     ssm_state: Optional[Any] = None
-    spike_membrane: Optional[torch.Tensor] = None
-    bind_slots: Optional[Any] = None
-    delta_state: Optional[Any] = None
+    content_state: Optional[Any] = None
 
 
 @dataclass
@@ -156,12 +180,8 @@ class SGCStreamState:
             st.y2 = st.y2.detach()
             if st.conv_buf is not None:
                 st.conv_buf = st.conv_buf.detach()
-            if st.spike_membrane is not None:
-                st.spike_membrane = st.spike_membrane.detach()
-            if st.bind_slots is not None:
-                sk, sv, up = st.bind_slots
-                st.bind_slots = (sk.detach(), sv.detach(), up.detach())
-            # SRF 路径持久保存了 ssm_state，其 h_re/h_im 与 y1/y2 是别名；
+            st.content_state = _detach_content_state(st.content_state)
+            # 兼容件持久保存了 ssm_state，其 h_re/h_im 与 y1/y2 是别名；
             # detach 后必须重新锚定，否则持久状态会指向旧（未 detach）张量。
             if st.ssm_state is not None:
                 st.ssm_state.h_re = st.y1
@@ -187,12 +207,7 @@ class SGCStreamState:
                 total += st.conv_buf.numel() * st.conv_buf.element_size()
             if st.energy_sum is not None:
                 total += st.energy_sum.numel() * st.energy_sum.element_size()
-            if st.spike_membrane is not None:
-                total += st.spike_membrane.numel() * st.spike_membrane.element_size()
-            if st.bind_slots is not None:
-                for t in st.bind_slots:
-                    if isinstance(t, torch.Tensor):
-                        total += t.numel() * t.element_size()
+            total += _content_state_bytes(st.content_state)
         if self.concept_state is not None:
             total += self.concept_state.numel() * self.concept_state.element_size()
         return total
@@ -322,7 +337,20 @@ class SpectralGlobalConv(nn.Module):
         kernel_norm: str = "none",
         multi_scale: bool = False,
         scale_groups: int = 2,
+        fast_proj: bool = False,
+        compile_forward: bool = False,
+        gate_init_spread: Optional[float] = None,
     ) -> None:
+        # 已退役的 opt-in 归一化路由轴（MoK / path_gate / multi_scale）：
+        # 实测自由度退回均匀解，A 类零增益，且引入 softmax 归一化权重。
+        # 保留参数名仅为兼容老 checkpoint / 脚本的默认值透传；
+        # 任何非默认开启都明确拒绝，不做静默忽略。
+        if int(num_kernels) != 1 or bool(path_gate) or bool(multi_scale):
+            raise ValueError(
+                "num_kernels / path_gate / multi_scale retired: "
+                "softmax-normalized routing axles were falsified "
+                "(uniform-solution collapse, zero A-class gain); "
+                "see atlas/legacy_mixers/README.md")
         super().__init__()
         if dim <= 0:
             raise ValueError("dim must be positive")
@@ -352,17 +380,14 @@ class SpectralGlobalConv(nn.Module):
         # 仅在 fp32 + 扩展已构建时生效，否则 step() 自动回退。
         self.use_mixer_stream = bool(use_mixer_stream)
 
-        # --- v1.2 增强（全部默认关，开启后不影响 FFT/IIR 对偶） --------------
-        # path_gate：三路（长程/局部/瞬时）逐位置自适应混合。
-        #   混合权重是**当前 token 的因果函数** w_t = softmax(W h_t)，与序列
-        #   其余位置无关 → 并行形式与流式形式逐位一致，对偶性不破坏。
-        #   比固定相加多了"按内容选路"的表达力：路由型任务可以让长程路静默。
-        self.path_gate = path_gate
-        if path_gate:
-            self.path_gate_proj = nn.Linear(dim, 3, bias=True)
         # inst_nonlin：瞬时项非线性 feed·SiLU(u)（默认关，保持 feed·u）。
         #   逐点函数不经过卷积/递推，两种形式天然一致；给"当下"路径一个
         #   非线性响应，与长程线性卷积形成曲率对比。
+        self.path_gate = False          # 退役轴，只读兼容属性
+        self.multi_scale = False
+        self.num_kernels = 1
+        self.scale_groups = 1
+        self._band_slices: Tuple[slice, ...] = ()
         self.inst_nonlin = inst_nonlin
         # init_mode：振荡基网格初始化，见 _init_oscillator_grid。
         #   * "logfreq"（历史默认）：theta 对数分布 [pi/decay_max, 0.9*pi/2]。
@@ -409,43 +434,39 @@ class SpectralGlobalConv(nn.Module):
             self.out_gate_proj = nn.Linear(dim, dim, bias=False)
         self.out_proj = nn.Linear(dim, dim, bias=False)
 
-        # --- long-range oscillator bank --------------------------------------
-        # multi_scale：多尺度分层记忆（默认关，关闭时与历史路径逐位等价）
-        #   * 极点按 **时间尺度** 分组：第 g 组的衰减常数 λ 落在
-        #     [decay_max^(g/G), decay_max^((g+1)/G)]（几何分段），
-        #     第 0 组是最快（局部短语），第 G-1 组最慢（跨段/全局锚点）。
-        #   * 组内 θ 用**线性**栅格而非 logfreq：logfreq 把最慢基周期配到
-        #     decay_max，使 θ_min = π/decay_max → 1/|sinθ| 发散、字典塌缩
-        #     （实测 M=32 秩 24/32、cond 1.9e16）。多尺度分段后每组 θ 区间
-        #     的下界是 π/(2G) 量级（G=2 时 π/4），条件数天然良好。
-        #   * 每组有独立读出门 α_g(h_t)（softmax over G，逐 token 因果）。
-        #     写入门仍是 content_gate（乘在 u 上），读出门独立 → "读写分离"。
-        # 关键契约：α_g 只缩放 **已算好的逐组卷积结果**，是当前 token 的
-        #   因果函数，因此并行(FFT) / 分块 / 流式(IIR) 三种形式同算子；
-        #   递推状态仍是逐基的 (y1,y2)∈(B,M,D)，**字节数完全不变**。
-        if multi_scale and int(num_kernels) > 1:
-            raise ValueError(
-                "multi_scale=True is incompatible with num_kernels>1 "
-                "(both re-use the kernel axis; pick one)")
-        if scale_groups < 1:
-            raise ValueError("scale_groups must be >= 1")
-        self.multi_scale = bool(multi_scale)
-        self.scale_groups = int(scale_groups)
-        self._band_slices: Tuple[slice, ...] = ()
-        if self.multi_scale:
-            if self.scale_groups < 2:
-                raise ValueError("multi_scale needs scale_groups >= 2")
-            if num_bases < self.scale_groups:
-                raise ValueError(
-                    f"num_bases={num_bases} < scale_groups={self.scale_groups}")
-            rho0, theta0 = _init_multiscale_grid(
-                num_bases, decay_max, self.scale_groups,
-                theta_floor=self.linear_floor)
-        else:
-            rho0, theta0 = _init_oscillator_grid(
-                num_bases, decay_max, mode=self.init_mode,
-                theta_floor=self.linear_floor)
+        # --- 训练速度能力层（opt-in，默认关，关闭时逐位等价）---------------
+        # fast_proj：把 in_proj+gate_proj 融合成一次 GEMM（数学等价，少一次
+        #   kernel launch、单次 GEMM 更大）；仅在 content_gate 时可用。
+        # compile_forward：torch.compile 包装 forward，融合逐元素链。
+        #   两者都不改参数/state_dict，都不引入任何 attention/KV/softmax。
+        self.fast_proj = bool(fast_proj) and bool(content_gate)
+        self.compile_forward = bool(compile_forward)
+        self._fused_ig = None
+        if self.fast_proj:
+            try:
+                from simplcore.core.arch.fastpath import FusedInGateProjection
+                self._fused_ig = FusedInGateProjection(self.in_proj, self.gate_proj)
+            except Exception:
+                self._fused_ig = None
+                self.fast_proj = False
+        self._compiled_forward = None
+
+        # --- 容量利用（训练侧，默认关，逐位等价）--------------------------
+        # gate_cache：训练配方挂上后收集各层门值供 CapacityUtilizationLoss 用；
+        #   默认 enabled=False → _project_content 不 push，零开销。
+        from simplcore.core.arch.capacity import GateCache
+        self.gate_cache = GateCache(enabled=False)
+        # gate_init_spread：打破门控对称初始化。None=保持原 nn.Linear 默认；
+        #   给定 std 时用该标准差重采 gate_proj 权重，让各基从 step0 就分化，
+        #   缓解"门控坍塌到均匀解"。仅影响初始化，不改结构/纯度。
+        if gate_init_spread is not None and content_gate and float(gate_init_spread) > 0:
+            with torch.no_grad():
+                self.gate_proj.weight.normal_(mean=0.0, std=float(gate_init_spread))
+
         # θ 钳制下界在构造时冻结（跟随 decay_max，见 theta_clamp_floor）
+        rho0, theta0 = _init_oscillator_grid(
+            num_bases, decay_max, mode=self.init_mode,
+            theta_floor=self.linear_floor)
         self._theta_floor = theta_clamp_floor(decay_max)
         if rho_param == "logspace":
             # softplus(x) = 1/lam  =>  x = log(expm1(1/lam))
@@ -458,88 +479,7 @@ class SpectralGlobalConv(nn.Module):
         # (with coef == 0 the kernel does not depend on rho/theta at all).
         # multi_scale 下乘以 G：α 均匀(=1/G)时 Σ_g α_g·conv(u,K_g) 等于
         # 全基卷积，初始化幅度不因分组而衰减（仍可学到 one-hot 选择）。
-        coef_std = 0.02 * (self.scale_groups if self.multi_scale else 1)
-        self.coef = nn.Parameter(torch.randn(num_bases, dim) * coef_std)
-
-        # --- multi_scale: 逐尺度读出门 ----------------------------------------
-        # α = softmax(W h_t) 是当前 token 的因果函数（与 content_gate /
-        # path_gate 同构），只缩放"已算好的逐组卷积"，不参与递推内部，
-        # 因此 FFT / chunk / IIR 三种形式严格同算子。
-        # 与写入门（content_gate，乘在 u 上）是两组独立参数 → 读写分离。
-        self.scale_route: Optional[nn.Linear] = None
-        if self.multi_scale:
-            sizes = _band_sizes(num_bases, self.scale_groups)
-            off = 0
-            sl = []
-            for n in sizes:
-                sl.append(slice(off, off + n))
-                off += n
-            self._band_slices = tuple(sl)
-            self.scale_route = nn.Linear(dim, self.scale_groups, bias=True)
-            with torch.no_grad():
-                # 小随机打破对称（同 MoK router 的理由：zero-init + 相同子核
-                # 会让各尺度收到同一梯度，永不分化）。
-                self.scale_route.weight.normal_(0, 0.01)
-                self.scale_route.bias.zero_()
-
-        # --- MoK: Mixture-of-Kernels（逐位置内容路由，修复 pairwise 缺陷）----
-        #
-        # 架构缺陷（实测，非推测）
-        # ----------------------
-        # 注意力:  y[i] = Σ_j softmax(q_i·k_j/√d)·v_j
-        #   权重 a[i,j] 是**位置对 (i,j) 的内容函数** —— 二阶（pairwise）交互。
-        # SGC:     y[i] = Σ_τ K[τ]·u[i-τ]
-        #   核 K 是**输入无关的常数**；输入相关部分只有逐元素门控
-        #   （content_gate / evidence_gate / uncertainty_gate / path_gate），
-        #   这些门控只能逐位置、逐通道地缩放，**无法表达
-        #   "位置 i 应当聚合历史的哪种模式"**。
-        #   → 余弦只能拟合"平均位置分布"，复现不了逐 token 的内容路由。
-        #   这是 TS→SC 迁移里 mixer 余弦长期卡在 0.55~0.97 的结构性原因。
-        #
-        # 修复：核本身成为输入的函数 —— N 个核的**逐位置**加权混合
-        #   y_long[t] = Σ_k g_k(h_t) · conv(u, K_k)[t],   g = softmax(W h_t)
-        #
-        # 为什么这修的是根因
-        #   * 逐位置：每个 token 依据自身内容选择不同的历史聚合模式
-        #     → 同一序列里不同位置可以有不同的"关注模式"，这是 pairwise
-        #       路由在卷积框架下可达到的最强形式。
-        #   * 仍然卷积：每个 conv(u, K_k) 是纯因果卷积 → FFT 仍 O(L log L)。
-        #
-        # 为什么核心契约不破（这是本设计的关键）
-        #   所有核**共享同一组振荡基 psi**（rho/theta），只有 readout 系数
-        #   coef 不同。于是 IIR 递推
-        #       y_new = a·y1 + b·y2 + c·u
-        #   与核无关 —— 状态 (y1,y2) 的形状/字节数与 num_kernels 完全无关，
-        #   **O(1) 流式状态逐字节不变**。多核只体现在 readout：
-        #       nxt_k = einsum("bmd,kmd->bkd", y_new, coefs)
-        #       nxt   = Σ_k g_k · nxt_k
-        #   代价是 readout 的 K 倍常数 FLOPs，与序列长度无关。
-        #
-        # 对偶性：g_k(h_t) 是 h_t 的因果函数，与序列其余位置无关 —— 与
-        #   content_gate / path_gate 同构 → 并行(FFT) 与流式(IIR) 逐位一致。
-        #
-        # 兼容：num_kernels=1 时不创建任何新参数、走原代码路径，逐位等价。
-        self.num_kernels = int(num_kernels)
-        if self.num_kernels < 1:
-            raise ValueError("num_kernels must be >= 1")
-        if self.num_kernels > 1:
-            # 多核 readout 系数；coef[0] 是原核，其余小随机初始化，
-            # 保证 num_kernels=1 的参数语义不变。
-            self.coefs = nn.Parameter(
-                torch.randn(self.num_kernels, num_bases, dim) * 0.02)
-            with torch.no_grad():
-                self.coefs[0].copy_(self.coef)
-            # 逐位置路由器：D → K。
-            # ★ 不能 zero-init：若 g 恒为均匀 1/K 且所有核初始相同，
-            #   ∂L/∂K_k ∝ g_k·G 对每个 k 完全相同 → 对称性锁定，
-            #   各核永远收到同一梯度、无法分化（MoE 经典陷阱，见
-            #   RoutedSpectralGlobalConv.route_proj 的同类处理）。
-            #   用 0.01 小随机打破对称：g 仍近似均匀（≈1/K），
-            #   起步接近"平均核"，但梯度已能分流。
-            self.kernel_route = nn.Linear(dim, self.num_kernels, bias=True)
-            with torch.no_grad():
-                self.kernel_route.weight.normal_(0, 0.01)
-                self.kernel_route.bias.zero_()
+        self.coef = nn.Parameter(torch.randn(num_bases, dim) * 0.02)
 
         # Per-channel instantaneous (diagonal) term; init 1 keeps the block close
         # to identity at the start of training.
@@ -584,56 +524,11 @@ class SpectralGlobalConv(nn.Module):
     # -- kernel ---------------------------------------------------------------
     def _load_from_state_dict(self, state_dict, prefix, local_metadata, strict,
                               missing_keys, unexpected_keys, error_msgs) -> None:
-        """在两种 rho 参数化之间迁移 checkpoint；并把单核 checkpoint 热启动到 MoK。
+        """在 sigmoid / logspace 两种 rho 参数化之间迁移 checkpoint。
 
-        MoK 热启动（重要，否则 TS2SC 已有全部 mixer 权重作废）
-        ------------------------------------------------------
-        单核 checkpoint 只有 ``coef``，没有 ``coefs`` / ``kernel_route``。
-        映射规则：
-          * ``coefs[k] = coef`` 对所有 k（所有核初始化为同一个核）
-          * ``kernel_route`` 保持 zero-init（路由均匀 = 1/K）
-        因为 Σ_k g_k = 1 且所有 K_k 相同，若 router 也置零则
-            y_long = Σ_k g_k · conv(u, K) = conv(u, K)
-        → 输出**逐位等价**（可显式把 router 置零来获得精确热启动）。
-        但默认注入 0.01 小随机 router 以打破梯度对称，此时输出是
-        **近似等价**（相对误差 ~1% 量级）：起步接近"平均核"，
-        不丢已有知识、不引入初始化冲击，且训练能真正让各核分化。
+        归档 mixer 的 MoK / multi_scale 热启动分支已随路由轴退役移除；
+        见 atlas/legacy_mixers/README.md。
         """
-        if self.num_kernels > 1:
-            ck = prefix + "coefs"
-            c1 = prefix + "coef"
-            if ck not in state_dict and c1 in state_dict:
-                coef = state_dict[c1]
-                state_dict[ck] = coef.unsqueeze(0).expand(
-                    self.num_kernels, -1, -1).clone()
-                # 注意：保留 state_dict[c1]（不删）。多核模块仍注册 ``coef``
-                # 作为兼容占位参数（M×D，前向不走它），这样单核/多核
-                # checkpoint 都能 strict=True 双向加载，不破坏任何既有权重。
-                # 补上 router 参数，使 strict=True 也能直接加载。
-                # 必须是**小随机而非零**：热启动时所有核被复制成同一个核，
-                # 若 g 还恒等于 1/K，则梯度对称、多核永久退化为单核。
-                state_dict[prefix + "kernel_route.weight"] = (
-                    torch.randn(self.num_kernels, self.dim, dtype=coef.dtype,
-                                device=coef.device) * 0.01)
-                state_dict[prefix + "kernel_route.bias"] = torch.zeros(
-                    self.num_kernels, dtype=coef.dtype, device=coef.device)
-
-        if self.multi_scale and self.scale_route is not None:
-            # 单尺度 checkpoint 热启动到 multi_scale：补上读门参数（全零 →
-            # softmax 均匀 = 1/G）。此时 Σ_g α_g K_g = (1/G)·K_full，
-            # 长程注入幅度会小 G 倍，属**近似**热启动（与 MoK 热启动同性质）：
-            # 不丢基/系数/极点，只是初始混合偏保守，训练会立刻学出各段权重。
-            kw = prefix + "scale_route.weight"
-            kb = prefix + "scale_route.bias"
-            if kw not in state_dict and kb not in state_dict:
-                w = state_dict.get(prefix + "coef")
-                dev = w.device if w is not None else torch.device("cpu")
-                dt = w.dtype if w is not None else torch.float32
-                state_dict[kw] = torch.zeros(self.scale_groups, self.dim,
-                                             dtype=dt, device=dev)
-                state_dict[kb] = torch.zeros(self.scale_groups,
-                                             dtype=dt, device=dev)
-
         old = prefix + "raw_rho"
         new = prefix + "raw_rho_log"
         if self.rho_param == "logspace" and old in state_dict and new not in state_dict:
@@ -692,13 +587,6 @@ class SpectralGlobalConv(nn.Module):
         inv = self._psi_l2_inv(dtype)
         return c if inv is None else c * inv.unsqueeze(1)
 
-    def _coefs_eff(self, dtype) -> torch.Tensor:
-        """readout 系数（MoK 多核）：形状 (K,M,D)。"""
-        c = self.coefs.to(dtype) if self.num_kernels > 1 \
-            else self.coef.to(dtype).unsqueeze(0)
-        inv = self._psi_l2_inv(dtype)
-        return c if inv is None else c * inv.view(1, -1, 1)
-
     def oscillator_params(self) -> Tuple[torch.Tensor, torch.Tensor]:
         """Return (rho, theta), both of shape (M,), with rho in (0,1), theta in (0,pi).
 
@@ -740,64 +628,9 @@ class SpectralGlobalConv(nn.Module):
         tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)      # (1,L)
         log_rho = torch.log(rho.to(dtype)).unsqueeze(1)                          # (M,1)
         psi = torch.exp(log_rho * tau) * torch.sin((tau + 1.0) * theta.to(dtype).unsqueeze(1))
-        c = self._coefs_eff(dtype)[0] if self.num_kernels > 1 \
-            else self._coef_eff(dtype)
+        c = self._coef_eff(dtype)
         kernel = c.t() @ psi                                                     # (D, M) @ (M, L)
         return kernel.t().contiguous()                                           # (L, D)
-
-    def _build_band_kernel(self, band: int, length: int,
-                           device=None, dtype=None) -> torch.Tensor:
-        """第 ``band`` 尺度组的核 ``(length, D)``（multi_scale 专用）。
-
-        与 :meth:`build_kernel` 的唯一差别：``psi`` 与 ``coef`` 都只取该组的
-        基切片。卷积算子本身不变（仍是纯因果卷积），因此对偶与 O(1) 状态
-        不受影响。
-        """
-        sl = self._band_slices[band]
-        rho, theta = self.oscillator_params()
-        rho_b, theta_b = rho[sl], theta[sl]
-        device = device if device is not None else self.coef.device
-        dtype = dtype if dtype is not None else self.coef.dtype
-        tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)
-        log_rho = torch.log(rho_b.to(dtype)).unsqueeze(1)
-        psi = torch.exp(log_rho * tau) * torch.sin(
-            (tau + 1.0) * theta_b.to(dtype).unsqueeze(1))                        # (M_g, L)
-        c = self._coef_eff(dtype)[sl]                                            # (M_g, D)
-        return (c.t() @ psi).t().contiguous()
-
-    def _scale_alpha(self, h: torch.Tensor) -> torch.Tensor:
-        """逐 token 逐尺度读门 ``α``，shape ``(B, L, G)``，沿 G 归一。
-
-        当前 token 的因果函数（只看 ``h_t``）→ 并行/流式同算子。
-        """
-        return torch.softmax(self.scale_route(h), dim=-1)
-
-    def build_kernels(self, length: int, device=None, dtype=None) -> torch.Tensor:
-        """物化 MoK 核栈，shape ``(K, length, D)``。
-
-        所有核共享同一组振荡基 ``psi``（rho/theta），只有 readout 系数不同 ——
-        这是"多核不增大 O(1) 状态"的结构原因（见 ``__init__`` 的 MoK 注释）。
-        ``num_kernels == 1`` 时返回单核栈，与 :meth:`build_kernel` 一致。
-        """
-        rho, theta = self.oscillator_params()
-        device = device if device is not None else self.coef.device
-        dtype = dtype if dtype is not None else self.coef.dtype
-        tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)      # (1,L)
-        log_rho = torch.log(rho.to(dtype)).unsqueeze(1)                          # (M,1)
-        psi = torch.exp(log_rho * tau) * torch.sin((tau + 1.0) * theta.to(dtype).unsqueeze(1))
-        # (K, M, D) @ (M, L) -> (K, D, L) -> (K, L, D)
-        coefs = self._coefs_eff(dtype)
-        kernels = torch.matmul(coefs.transpose(-1, -2), psi)
-        return kernels.transpose(-1, -2).contiguous()
-
-    def _kernel_route_weights(self, h: torch.Tensor) -> torch.Tensor:
-        """逐位置核路由权重 ``g``，shape ``(B, L, K)``，沿 K 归一。
-
-        ``g[t] = softmax(W h_t)`` 是**当前 token 的因果函数**，与序列其余位置
-        无关 —— 与 ``content_gate`` / ``path_gate`` 同构，因此并行(FFT)与
-        流式(IIR)两种形式在 fp32 内逐位一致，FFT/IIR 对偶性不被破坏。
-        """
-        return torch.softmax(self.kernel_route(h), dim=-1)
 
     # -- forward --------------------------------------------------------------
     def _instant_term(self, u: torch.Tensor) -> torch.Tensor:
@@ -836,7 +669,7 @@ class SpectralGlobalConv(nn.Module):
 
         基类不实现内容寻址（谱核时不变、无成对打分），因此返回 None，
         前向与历史路径逐位不变。``sgc-d`` 的
-        :class:`~simplcore.core.arch.content_addressed.ContentAddressedSGC` 覆盖本方法。
+        :class:`HashAddressedSGC`（arch/hsgc.py）覆盖本方法；旧 content_addressed 实现已归档。
         """
         return None
 
@@ -850,33 +683,35 @@ class SpectralGlobalConv(nn.Module):
         """内容寻址通路的**逐 token** 读出 + 新状态（O(1) 流式）。"""
         return None, None
 
+    def _project_content(self, h: torch.Tensor):
+        """内容门控投影。fast_proj 开启且可用时走融合单次 GEMM，否则走原两次
+        Linear —— 关闭时与本仓库历史路径**逐位等价**。数学上两路完全一致。
+
+        容量利用：当 ``self.gate_cache.enabled``（仅训练配方显式挂上）时，把
+        sigmoid 门值 push 进缓存供 ``CapacityUtilizationLoss`` 消费；未挂时
+        完全不触碰、零开销、逐位等价。不清空梯度，损失在优化步内计算。"""
+        if self._fused_ig is not None:
+            u, g = self._fused_ig(h)
+            gate = torch.sigmoid(g)
+            if self.gate_cache.enabled:
+                self.gate_cache.push(gate)
+            return u * gate
+        u = self.in_proj(h)
+        if self.content_gate:
+            gate = torch.sigmoid(self.gate_proj(h))
+            if self.gate_cache.enabled:
+                self.gate_cache.push(gate)
+            return u * gate
+        return u
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         residual = x
         B, L, D = x.shape
         h = self.norm(x)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
+        u = self._project_content(h)
 
-        if self.num_kernels > 1:
-            # MoK：逐位置内容路由的核混合（修复 pairwise 表达力缺陷）
-            kernels = self.build_kernels(L, device=u.device, dtype=u.dtype)   # (K,L,D)
-            g = self._kernel_route_weights(h)                                  # (B,L,K)
-            long = torch.zeros_like(u)
-            for k in range(self.num_kernels):
-                long = long + g[..., k:k + 1] * fft_causal_conv(
-                    u, kernels[k], self.fft_dtype)
-        elif self.multi_scale:
-            # 多尺度分层读：每尺度一条核，逐 token 逐尺度门 α 混合。
-            alpha = self._scale_alpha(h)                                       # (B,L,G)
-            long = torch.zeros_like(u)
-            for gi in range(self.scale_groups):
-                kg = self._build_band_kernel(gi, L, device=u.device, dtype=u.dtype)
-                long = long + alpha[..., gi:gi + 1] * fft_causal_conv(
-                    u, kg, self.fft_dtype)
-        else:
-            kernel = self.build_kernel(L, device=u.device, dtype=u.dtype)
-            long = fft_causal_conv(u, kernel, self.fft_dtype)
+        kernel = self.build_kernel(L, device=u.device, dtype=u.dtype)
+        long = fft_causal_conv(u, kernel, self.fft_dtype)
         local = self._local_conv_full(u)
 
         if self.evidence_gate:
@@ -885,12 +720,7 @@ class SpectralGlobalConv(nn.Module):
             long = long * self._uncertainty_weights(long, local)
 
         inst = self._instant_term(u)
-        if self.path_gate:
-            w = torch.softmax(self.path_gate_proj(h), dim=-1)   # (B,L,3)
-            y = (w[..., 0:1] * long + w[..., 1:2] * local
-                 + w[..., 2:3] * inst)
-        else:
-            y = long + local + inst
+        y = long + local + inst
         y = self._scale_base(y)
 
         # 内容寻址通路（仅 sgc-d）：delta 规则记忆的整段读出，加性进入
@@ -904,6 +734,17 @@ class SpectralGlobalConv(nn.Module):
             out = out * torch.sigmoid(self.out_gate_proj(h))
         res = residual + self.out_scale * out
         return self._content_residual(res, content)
+
+    def get_forward(self):
+        """返回 forward 可调用对象；compile_forward 开启时用 torch.compile 包装
+        （惰性编译一次并缓存）。关闭/不可用时返回原始 forward，零影响。"""
+        if not self.compile_forward:
+            return self.forward
+        if self._compiled_forward is None:
+            from simplcore.core.arch.fastpath import maybe_compile
+            self._compiled_forward = maybe_compile(
+                self.forward, True, name="SpectralGlobalConv.forward")
+        return self._compiled_forward
 
     # -- chunked / stateful parallel form --------------------------------------
     def _homogeneous(self, state: LayerStreamState, rd: torch.dtype):
@@ -974,19 +815,11 @@ class SpectralGlobalConv(nn.Module):
             sl = self._band_slices[band]
             p, q = p[sl], q[sl]
             a_eff, b_eff = a_eff[:, sl], b_eff[:, sl]
-        if g is not None and self.num_kernels > 1:
-            coefs = self._coefs_eff(rd)                               # (K,M,D)
-            a_k = a_eff.unsqueeze(1) * coefs.unsqueeze(0)              # (B,K,M,D)
-            b_k = b_eff.unsqueeze(1) * coefs.unsqueeze(0)
-            h_k = torch.einsum("mt,bkmd->bktd", p, a_k)
-            h_k = h_k + torch.einsum("mt,bkmd->bktd", q, b_k)
-            h = torch.einsum("bktd,btk->btd", h_k, g.to(rd))
-        else:
-            coef = self._coef_eff(rd)
-            if band is not None:
-                coef = coef[self._band_slices[band]]
-            h = torch.einsum("mt,bmd->btd", p, a_eff * coef.unsqueeze(0))
-            h = h + torch.einsum("mt,bmd->btd", q, b_eff * coef.unsqueeze(0))
+        coef = self._coef_eff(rd)
+        if band is not None:
+            coef = coef[self._band_slices[band]]
+        h = torch.einsum("mt,bmd->btd", p, a_eff * coef.unsqueeze(0))
+        h = h + torch.einsum("mt,bmd->btd", q, b_eff * coef.unsqueeze(0))
         return h.to(u.dtype)
 
     def _tail_state(self, u: torch.Tensor,
@@ -1049,34 +882,12 @@ class SpectralGlobalConv(nn.Module):
         residual = x
         B, T, D = x.shape
         h = self.norm(x)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
+        u = self._project_content(h)
 
-        g = None
-        if self.multi_scale:
-            alpha = self._scale_alpha(h)                                      # (B,T,G)
-            long = torch.zeros_like(u)
-            for gi in range(self.scale_groups):
-                kg = self._build_band_kernel(gi, T, device=u.device, dtype=u.dtype)
-                lg = fft_causal_conv(u, kg, self.fft_dtype)
-                if state is not None and state.length > 0:
-                    lg = lg + self._free_response(u, state, band=gi)
-                long = long + alpha[..., gi:gi + 1] * lg
-        elif self.num_kernels > 1:
-            kernels = self.build_kernels(T, device=u.device, dtype=u.dtype)   # (K,T,D)
-            g = self._kernel_route_weights(h)                                  # (B,T,K)
-            long = torch.zeros_like(u)
-            for k in range(self.num_kernels):
-                long = long + g[..., k:k + 1] * fft_causal_conv(
-                    u, kernels[k], self.fft_dtype)
-        else:
-            kernel = self.build_kernel(T, device=u.device, dtype=u.dtype)
-            long = fft_causal_conv(u, kernel, self.fft_dtype)
-        if state is not None and state.length > 0 and not self.multi_scale:
-            # multi_scale 已在逐 band 循环内按组注入齐次响应（必须按组加权，
-            # 否则 α 与历史贡献的配对会错位），这里不再重复叠加整段响应。
-            long = long + self._free_response(u, state, g)
+        kernel = self.build_kernel(T, device=u.device, dtype=u.dtype)
+        long = fft_causal_conv(u, kernel, self.fft_dtype)
+        if state is not None and state.length > 0:
+            long = long + self._free_response(u, state)
 
         buf = state.conv_buf if state is not None else None
         local, new_buf = depthwise_causal_conv(u, self.local_conv.weight, buf)
@@ -1093,12 +904,7 @@ class SpectralGlobalConv(nn.Module):
             long = long * self._uncertainty_weights(long, local)
 
         inst = self._instant_term(u)
-        if self.path_gate:
-            w = torch.softmax(self.path_gate_proj(h), dim=-1)
-            y = (w[..., 0:1] * long + w[..., 1:2] * local
-                 + w[..., 2:3] * inst)
-        else:
-            y = long + local + inst
+        y = long + local + inst
         y = self._scale_base(y)
 
         # 内容寻址通路（仅 sgc-d）：分块读出 + 跨块状态续接。
@@ -1122,7 +928,7 @@ class SpectralGlobalConv(nn.Module):
                       and new_buf.shape[1] > 0 else None),
             length=state.length + T,
             energy_sum=(new_energy.detach() if new_energy is not None else None),
-            delta_state=(new_delta.detach() if new_delta is not None else None))
+            content_state=(_detach_content_state(new_delta) if new_delta is not None else None))
         return y, new_state
 
     def _local_conv_full(self, u: torch.Tensor) -> torch.Tensor:
@@ -1216,7 +1022,7 @@ class SpectralGlobalConv(nn.Module):
         # C++/CUDA。非 fp32 精度由 ops.mixer_stream 在 Python 层归一化为 fp32 后再计算
         # （IIR 递推恒在 fp32 执行、输出 cast 回原精度），因此 bf16 的推理/服务
         # 也能用上融合算子；其余情况（扩展未构建、(B,D) 直调）回退纯 PyTorch。
-        if (self.use_mixer_stream and not squeeze and not self.multi_scale
+        if (self.use_mixer_stream and not squeeze
                 and x_t.dtype in (torch.float32, torch.bfloat16, torch.float16)):
             from ...ops import is_available, mixer_stream_step
             if is_available():
@@ -1231,9 +1037,7 @@ class SpectralGlobalConv(nn.Module):
         rd = state.y1.dtype
 
         h = self.norm(x_t)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
+        u = self._project_content(h)
 
         rho, theta = self.oscillator_params()
         a = (2.0 * rho * torch.cos(theta)).to(rd)                       # (M,)
@@ -1244,25 +1048,7 @@ class SpectralGlobalConv(nn.Module):
         y_new = a.view(1, M, 1) * state.y1 + b.view(1, M, 1) * state.y2 + c.view(1, M, 1) * um
         state.y2, state.y1 = state.y1, y_new
 
-        if self.multi_scale:
-            # 逐尺度读：状态按基分组切片读出，再用当前 token 的 α 混合。
-            # 状态形状/字节与单尺度完全一致（只是读出时按组切），
-            # 故 O(1) 常驻内存不变。
-            coef = self._coef_eff(rd)
-            alpha = self._scale_alpha(h)                                     # (B,1,G)
-            nxt = torch.zeros(B, 1, D, device=u.device, dtype=rd)
-            for gi, sl in enumerate(self._band_slices):
-                ng = torch.einsum("bmd,md->bd",
-                                  y_new[:, sl], coef[sl]).unsqueeze(1)
-                nxt = nxt + alpha[..., gi:gi + 1].to(rd) * ng
-        elif self.num_kernels > 1:
-            # MoK readout：状态递推与核无关（共享 psi），故 y1/y2 形状不变，
-            # 多核只体现在 readout 的 K 路 einsum + 逐位置路由加权。
-            nxt_k = torch.einsum("bmd,kmd->bkd", y_new, self._coefs_eff(rd))     # (B,K,D)
-            g_t = self._kernel_route_weights(h)                                  # (B,1,K)
-            nxt = torch.einsum("bkd,bk->bd", nxt_k, g_t.squeeze(1)).unsqueeze(1)
-        else:
-            nxt = torch.einsum("bmd,md->bd", y_new, self._coef_eff(rd)).unsqueeze(1)
+        nxt = torch.einsum("bmd,md->bd", y_new, self._coef_eff(rd)).unsqueeze(1)
         nxt = nxt.to(u.dtype)                                          # 回到计算精度再混合
         loc, state.conv_buf = depthwise_causal_conv(u, self.local_conv.weight, state.conv_buf)
 
@@ -1275,15 +1061,10 @@ class SpectralGlobalConv(nn.Module):
             nxt = nxt * self._uncertainty_weights(nxt, loc).to(nxt.dtype)
 
         inst = self._instant_term(u)
-        if self.path_gate:
-            w = torch.softmax(self.path_gate_proj(h), dim=-1)   # (B,1,3)
-            y = (w[..., 0:1] * nxt + w[..., 1:2] * loc
-                 + w[..., 2:3] * inst)
-        else:
-            y = nxt + loc + inst
+        y = nxt + loc + inst
         y = self._scale_base(y)
 
-        content, state.delta_state = self._content_step(h, state)
+        content, state.content_state = self._content_step(h, state)
         if content is not None:
             y = y + content
 
@@ -1301,11 +1082,8 @@ class SpectralGlobalConv(nn.Module):
                 f"local_kernel={self.local_kernel}, content_gate={self.content_gate}, "
                 f"out_gate={self.out_gate}, evidence_gate={self.evidence_gate}, "
                 f"uncertainty_gate={self.uncertainty_gate}, "
-                f"path_gate={self.path_gate}, inst_nonlin={self.inst_nonlin}, "
-                f"num_kernels={self.num_kernels}, init_mode={self.init_mode!r}, "
-                f"kernel_norm={self.kernel_norm!r}, "
-                f"multi_scale={self.multi_scale}, "
-                f"scale_groups={self.scale_groups}")
+                f"inst_nonlin={self.inst_nonlin}, init_mode={self.init_mode!r}, "
+                f"kernel_norm={self.kernel_norm!r}")
 
     def streaming_state_bytes(self, batch: int, dtype=torch.float32) -> int:
         """Bytes of constant streaming state, independent of sequence length.
@@ -1327,11 +1105,6 @@ class SpectralGlobalConv(nn.Module):
     def effective_kernel_rank(self, length: int) -> int:
         """Numerical rank of the kernel bank; shows the expressivity of the basis."""
         with torch.no_grad():
-            # MoK：对 K 个核分别求秩，取最大（保守上界）
-            if self.num_kernels > 1:
-                Ks = self.build_kernels(length)
-                return max(torch.linalg.matrix_rank(Ks[k]).item()
-                           for k in range(self.num_kernels))
             K = self.build_kernel(length)
             return int(torch.linalg.matrix_rank(K.t().float()))
 
@@ -1339,360 +1112,6 @@ class SpectralGlobalConv(nn.Module):
 # ----------------------------------------------------------------------------
 # SGC-R: routed spectral-basis variant (MiTA-style shared expert + routed
 # experts, no token-pair scoring)
-# ----------------------------------------------------------------------------
-class RoutedSpectralGlobalConv(SpectralGlobalConv):
-    """SGC-R：谱专家路由变体 —— 在不改变 SGC 时序算子身份的前提下，吸收
-    MiTA（arXiv:2602.01219, NeurIPS 2026）的核心主张：**shared expert +
-    deformable routed experts + reusable top-k**。
-
-    定位（MiTA 快权重分类法）
-    ------------------------
-    SGC 的 FFT 全局通路本身就是 MiTA 意义下的 "narrow shared expert"：
-    把 N 宽的输入诱导快权重 MLP 压缩到 M 个振荡基（低秩时间基）。SGC 缺的
-    是 **routing 分支**。本类把它补齐：M 个基按频率连续分成 G 组"谱专家"，
-    逐 token 路由器 top-k 选择注入哪几组。deformable = 激活基组随内容变化
-    （不是刚性分块）；reusable top-k = 每步只做一次路由决策、被切换掉的
-    专家记忆仍在 O(1) 状态里齐次衰减，不丢失。
-
-    与注意力的边界（purity 契约的语义依据）
-    --------------------------------------
-    * 路由是 **逐 token → 固定专家集合** 的 MoE 选择（Linear + top-k），
-      不存在 token↔token 成对打分、softmax 相似度矩阵或任何 KV 载体；
-    * 未被路由的专家不接收输入注入，但递推照常推进 —— 门控只作用于
-      **输入注入端**，不作用于状态演化；
-    * O(1) 流式状态的形状与字节与 ``SpectralGlobalConv`` **逐字节相同**
-      （(B, M, D)×2 + conv_buf + 证据门标量）。
-
-    FFT/IIR 对偶性保持的证明要点
-    ----------------------------
-    路由权重 ``w_g(t)`` 是**当前 token 的因果函数**（``route_proj(h_t)``），
-    与序列其余位置无关 —— 与 ``content_gate`` / ``path_gate`` 同构。专家 g
-    的有效输入是 ``u_g(t) = w_g(t)·u(t)``，其 IIR 解为 齐次解 +
-    ``Σ_{s≤t} c·psi(t-s)·w_g(s)·u(s)``，即以 ``u_g`` 为输入的标准谱卷积。
-    因此并行形式（对各 ``u_g`` 做因果 FFT 卷积后求和）与流式形式（把
-    ``w_g(t)·u(t)`` 注入第 g 组递推）是同一算子；块间延续沿用父类的
-    ``_free_response``（纯齐次，不依赖 u）与 per-group 的 ``_tail_state``。
-    由 ``tests/test_sgc_routed.py`` 按 ``test_mixer_math`` 同等强度守护。
-
-    梯度与负载均衡
-    --------------
-    训练时 straight-through：前向 hard top-k、反向梯度流经 dense softmax
-    （MoE 惯例）。另暴露 switch 风格负载均衡 aux（:meth:`router_aux_loss`），
-    **由训练侧显式取用** —— model/train 主路径不自动加，保持现有训练行为
-    逐位不变。
-
-    显存口径
-    --------
-    训练核按组循环"即建即弃"（峰值 = 1×(T, D) 核 + G 份 ``u_g`` 激活），
-    不做 G 组核批量物化；``train_window_bytes`` 的 O(L·D) 核预算口径对
-    本类**不变**，G 倍只出现在激活内存（属于激活预算，不属核预算）。
-    """
-
-    def __init__(self, *args, route_groups: int = 4, route_topk: int = 2,
-                 route_aux: float = 1.0, **kwargs) -> None:
-        # 融合 C++/CUDA 流式算子按父类属性布局编写，未实现路由注入；
-        # 显式关闭而不是静默给出错误结果。
-        kwargs["use_mixer_stream"] = False
-        super().__init__(*args, **kwargs)
-        if self.num_kernels > 1:
-            raise ValueError(
-                "RoutedSpectralGlobalConv 使用自己的分组谱专家路由，"
-                "与 MoK(num_kernels>1) 的逐位置核路由是两套不同的混入机制；"
-                "叠加会静默忽略 MoK 而给出不一致结果。请二选一。")
-        M = self.num_bases
-        if route_groups < 1 or M % route_groups:
-            raise ValueError(
-                f"route_groups must divide num_bases (M={M}, G={route_groups})")
-        if not (1 <= route_topk <= route_groups):
-            raise ValueError(
-                f"route_topk must be in [1, {route_groups}], got {route_topk}")
-        self.route_groups = route_groups
-        self.route_topk = route_topk
-        self.route_aux = float(route_aux)
-        per = M // route_groups
-        #: 基 → 组 的连续频率段划分（rho 从快到慢，组 = 时间尺度特化先验）
-        self._group_slices = [
-            (g, slice(g * per, (g + 1) * per)) for g in range(route_groups)]
-        self._group_of_base = torch.arange(M) // per
-        # 路由器：D → G logits。小随机初始化打破并列（zero init 会让 top-k
-        # 恒选中同一批组，未激活专家成为梯度死区）。
-        self.route_proj = nn.Linear(self.dim, route_groups, bias=True)
-        with torch.no_grad():
-            self.route_proj.weight.normal_(0, 0.01)
-            self.route_proj.bias.zero_()
-        #: 最近一次前向的 switch 负载均衡损失（未乘 :attr:`route_aux` 权重）
-        self.last_route_aux: Optional[torch.Tensor] = None
-
-    # -- routing --------------------------------------------------------------
-    def _route_weights(self, h: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        """逐位置路由：返回 ``(w, soft)``，均为 (B, L, G)。
-
-        ``w`` 是注入权重：top-k 集合内为 renormalized softmax 值、集合外为 0。
-        训练且有梯度时用 straight-through（前向数值 = hard，反向梯度 =
-        dense softmax）；eval / no_grad（含流式 ``step``）恒为纯 hard ——
-        保证"训练前向"与"O(1) 流式推理"在 fp32 精度内是同一决策。
-        """
-        logits = self.route_proj(h)
-        soft = torch.softmax(logits, dim=-1)
-        k = min(self.route_topk, soft.shape[-1])
-        topv, topi = torch.topk(soft, k, dim=-1)
-        topn = topv / topv.sum(-1, keepdim=True).clamp_min(1e-9)
-        hard = torch.zeros_like(soft).scatter(-1, topi, topn)
-        if self.training and torch.is_grad_enabled():
-            return soft + (hard - soft).detach(), soft
-        return hard, soft
-
-    def _switch_aux(self, w: torch.Tensor, soft: torch.Tensor) -> torch.Tensor:
-        """switch 风格负载均衡：``aux = G · Σ_g f_g · P_g``。
-
-        ``f_g`` = hard 分到的权重份额（w 逐位置均值），``P_g`` = dense softmax
-        概率均值。均衡时 f = P = 1/G，aux = 1；失衡时 aux > 1。
-        """
-        G = self.route_groups
-        f = w.mean(dim=(0, 1))
-        p = soft.mean(dim=(0, 1))
-        return G * (f * p).sum()
-
-    def router_aux_loss(self) -> Optional[torch.Tensor]:
-        """训练侧负载均衡辅助损失（``route_aux`` 权重已乘）；未路由时 None。"""
-        if self.last_route_aux is None:
-            return None
-        return self.route_aux * self.last_route_aux
-
-    # -- kernels --------------------------------------------------------------
-    def _oscillator_psi(self, length: int, device=None, dtype=None) -> torch.Tensor:
-        """全基时间基矩阵 psi，形状 (M, L)：``psi_m[tau] = rho^tau sin((tau+1)theta)``。"""
-        rho, theta = self.oscillator_params()
-        device = device if device is not None else self.coef.device
-        dtype = dtype if dtype is not None else self.coef.dtype
-        tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)   # (1,L)
-        log_rho = torch.log(rho.to(dtype)).unsqueeze(1)                       # (M,1)
-        return torch.exp(log_rho * tau) \
-            * torch.sin((tau + 1.0) * theta.to(dtype).unsqueeze(1))
-
-    def _group_kernel(self, sel: slice, length: int, device, dtype) -> torch.Tensor:
-        """第 ``sel`` 组基的核 bank (L, D)：``coef[sel].T @ psi[sel]``。"""
-        psi = self._oscillator_psi(length, device=device, dtype=dtype)
-        return (self._coef_eff(dtype)[sel].t() @ psi[sel]).t().contiguous()
-
-    def _grouped_long(self, u: torch.Tensor, w: torch.Tensor,
-                      length: int) -> torch.Tensor:
-        """长程通路：Σ_g fft_causal_conv(u·w_g, K_g)。核按组即建即弃。"""
-        long = None
-        for g, sel in self._group_slices:
-            u_g = u * w[..., g: g + 1]
-            k_g = self._group_kernel(sel, length, device=u.device, dtype=u.dtype)
-            part = fft_causal_conv(u_g, k_g, self.fft_dtype)
-            long = part if long is None else long + part
-        return long
-
-    # -- forward (parallel / training form) ------------------------------------
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        residual = x
-        B, L, D = x.shape
-        h = self.norm(x)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
-
-        w, soft = self._route_weights(h)
-        long = self._grouped_long(u, w, L)
-        local = self._local_conv_full(u)
-
-        if self.evidence_gate:
-            long = long * self._evidence_weights(u)
-        if self.uncertainty_gate:
-            long = long * self._uncertainty_weights(long, local)
-
-        inst = self._instant_term(u)
-        if self.path_gate:
-            pw = torch.softmax(self.path_gate_proj(h), dim=-1)   # (B,L,3)
-            y = (pw[..., 0:1] * long + pw[..., 1:2] * local
-                 + pw[..., 2:3] * inst)
-        else:
-            y = long + local + inst
-
-        out = self.out_proj(y)
-        if self.out_gate:
-            out = out * torch.sigmoid(self.out_gate_proj(h))
-        self.last_route_aux = self._switch_aux(w, soft)
-        return residual + self.out_scale * out
-
-    # -- chunked / stateful parallel form --------------------------------------
-    def forward_chunk(self, x: torch.Tensor,
-                      state: Optional[LayerStreamState] = None,
-                      *, update_state: bool = True
-                      ) -> Tuple[torch.Tensor, Optional[LayerStreamState]]:
-        """带跨块状态的并行前向：与 :meth:`forward` 逐位一致（fp32 误差内），
-        梯度语义为截断 BPTT（与父类 :meth:`SpectralGlobalConv.forward_chunk`
-        相同口径）。长程通路按组卷积；块间齐次延续不依赖路由决策（路由门只
-        作用于输入注入端）。"""
-        residual = x
-        B, T, D = x.shape
-        h = self.norm(x)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
-
-        w, soft = self._route_weights(h)
-        long = self._grouped_long(u, w, T)
-        if state is not None and state.length > 0:
-            long = long + self._free_response(u, state)
-
-        buf = state.conv_buf if state is not None else None
-        local, new_buf = depthwise_causal_conv(u, self.local_conv.weight, buf)
-
-        new_energy = None
-        if self.evidence_gate:
-            ew, new_energy = evidence_weights_chunk(
-                u,
-                state.energy_sum if state is not None else None,
-                state.length if state is not None else 0,
-                self.evidence_gain, self.evidence_pos_gain, self.evidence_bias)
-            long = long * ew.to(long.dtype)
-        if self.uncertainty_gate:
-            long = long * self._uncertainty_weights(long, local)
-
-        inst = self._instant_term(u)
-        if self.path_gate:
-            pw = torch.softmax(self.path_gate_proj(h), dim=-1)
-            y = (pw[..., 0:1] * long + pw[..., 1:2] * local
-                 + pw[..., 2:3] * inst)
-        else:
-            y = long + local + inst
-
-        out = self.out_proj(y)
-        if self.out_gate:
-            out = out * torch.sigmoid(self.out_gate_proj(h))
-        self.last_route_aux = self._switch_aux(w, soft)
-        y = residual + self.out_scale * out
-        if state is None or not update_state:
-            return y, state
-
-        with torch.no_grad():
-            y1, y2 = self._tail_state(u.detach(), w.detach(), state)
-        new_state = LayerStreamState(
-            y1=y1, y2=y2,
-            conv_buf=(new_buf.detach() if new_buf is not None
-                      and new_buf.shape[1] > 0 else None),
-            length=state.length + T,
-            energy_sum=(new_energy.detach() if new_energy is not None else None))
-        return y, new_state
-
-    def _tail_state(self, u: torch.Tensor, w: torch.Tensor,
-                    state: LayerStreamState) -> Tuple[torch.Tensor, torch.Tensor]:
-        """块末 ``(y1, y2)`` 的 per-group 版本。
-
-        与父类唯一的不同：第 m 基的历史贡献用其所属组的加权输入
-        ``u_g = w_g·u`` 累计（父类用共享 u）。齐次部分 ``_h_at`` 与输入
-        无关，逐字复用父类数学（振荡支 + 重根极限支）。
-        """
-        B, T, D = u.shape
-        rd = state.y1.dtype
-        M = self.num_bases
-        rho, theta, a_eff, b_eff, small = self._homogeneous(state, rd)
-        tau = torch.arange(T, device=u.device, dtype=rd)
-        log_rho = torch.log(rho.clamp(min=1e-12)).view(-1, 1)
-        psi = torch.exp(log_rho * tau.view(1, -1)) \
-            * torch.sin((tau + 1.0).view(1, -1) * theta.view(-1, 1))   # (M, T)
-        flip1 = psi.flip(-1)                       # psi[T-1-s]
-        if T >= 2:
-            flip2 = torch.cat([flip1[:, 1:],
-                               torch.zeros(M, 1, device=u.device, dtype=rd)], dim=1)
-        else:
-            flip2 = torch.zeros_like(flip1)
-        u_rd = u.to(rd)
-        w_rd = w.to(rd)
-        z1 = torch.zeros(B, M, D, device=u.device, dtype=rd)
-        z2 = torch.zeros(B, M, D, device=u.device, dtype=rd)
-        for g, sel in self._group_slices:
-            u_g = u_rd * w_rd[..., g: g + 1]
-            z1[:, sel, :] = torch.einsum("ms,bsd->bmd", flip1[sel], u_g)
-            z2[:, sel, :] = torch.einsum("ms,bsd->bmd", flip2[sel], u_g)
-
-        def _h_at(t: int) -> torch.Tensor:
-            # 振荡支：h[t] = rho^(t+1) (A cos((t+1)θ) + B sin((t+1)θ))
-            ph = float(t + 1) * theta.view(-1, 1)
-            decay = torch.exp(log_rho * float(t + 1)).view(1, -1, 1)
-            osc = decay * (a_eff * torch.cos(ph).view(1, -1, 1)
-                           + b_eff * torch.sin(ph).view(1, -1, 1))
-            # 重根支：h[t] = (C + D t) rho^t
-            lin = (a_eff + b_eff * float(t)) \
-                * torch.exp(log_rho * float(t)).view(1, -1, 1)
-            return torch.where(small, lin, osc)
-
-        return z1 + _h_at(T - 1), z2 + _h_at(T - 2)
-
-    # -- streaming ------------------------------------------------------------
-    @torch.no_grad()
-    def step(self, x_t: torch.Tensor,
-             state: LayerStreamState) -> Tuple[torch.Tensor, LayerStreamState]:
-        """One token, O(1) state —— 与父类唯一的差别是输入注入端多一个
-        per-group 路由门 ``w_g(t)``；未激活组的递推照常推进（纯齐次衰减），
-        其历史记忆仍通过 einsum 全基输出贡献给当前位（reusable top-k 的
-        SGC 对应物：切换专家不丢记忆）。"""
-        squeeze = x_t.dim() == 2
-        if squeeze:
-            x_t = x_t.unsqueeze(1)
-        B, one, D = x_t.shape
-        M = self.num_bases
-        assert one == 1, "step() consumes exactly one position"
-        rd = state.y1.dtype
-
-        h = self.norm(x_t)
-        u = self.in_proj(h)
-        if self.content_gate:
-            u = u * torch.sigmoid(self.gate_proj(h))
-
-        w, _soft = self._route_weights(h)                     # (B, 1, G)
-        # 每个基的注入权重 = 所属组的路由权重；(B, G) -> (B, M)
-        w_base = w[:, 0, :].index_select(
-            -1, self._group_of_base.to(x_t.device))           # (B, M)
-
-        rho, theta = self.oscillator_params()
-        a = (2.0 * rho * torch.cos(theta)).to(rd)             # (M,)
-        b = (-(rho ** 2)).to(rd)
-        c = torch.sin(theta).to(rd)
-
-        # 注入项按基带各自组的权重：c_m · w_{g(m)} · u_d，形状 (B, M, D)
-        u_inj = u.squeeze(1).to(rd).unsqueeze(1) \
-            * w_base.to(rd).unsqueeze(-1)                    # (B,1,D)*(B,M,1)
-        y_new = a.view(1, M, 1) * state.y1 + b.view(1, M, 1) * state.y2 \
-            + c.view(1, M, 1) * u_inj
-        state.y2, state.y1 = state.y1, y_new
-
-        nxt = torch.einsum("bmd,md->bd", y_new, self._coef_eff(rd)).unsqueeze(1)
-        nxt = nxt.to(u.dtype)
-        loc, state.conv_buf = depthwise_causal_conv(
-            u, self.local_conv.weight, state.conv_buf)
-
-        if self.evidence_gate:
-            nxt = nxt * self._evidence_step(u, state).to(nxt.dtype)
-        if self.uncertainty_gate:
-            nxt = nxt * self._uncertainty_weights(nxt, loc).to(nxt.dtype)
-
-        inst = self._instant_term(u)
-        if self.path_gate:
-            pw = torch.softmax(self.path_gate_proj(h), dim=-1)   # (B,1,3)
-            y = (pw[..., 0:1] * nxt + pw[..., 1:2] * loc
-                 + pw[..., 2:3] * inst)
-        else:
-            y = nxt + loc + inst
-
-        out = self.out_proj(y)
-        if self.out_gate:
-            out = out * torch.sigmoid(self.out_gate_proj(h))
-        state.length += 1
-        y_t = x_t + self.out_scale * out
-        return (y_t.squeeze(1) if squeeze else y_t), state
-
-    # -- introspection --------------------------------------------------------
-    def extra_repr(self) -> str:
-        return (super().extra_repr()
-                + f", route_groups={self.route_groups}, route_topk={self.route_topk}")
-
-
-
 # ----------------------------------------------------------------------------
 # Initialisation helpers
 # ----------------------------------------------------------------------------

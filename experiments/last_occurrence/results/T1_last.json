@@ -1,0 +1,56 @@
+{
+ "protocol": "X-mqar",
+ "task": {
+  "pairs": 4,
+  "filler": 0,
+  "vocab": 32,
+  "chance": 0.0625
+ },
+ "config": {
+  "dim": 64,
+  "layers": 2,
+  "heads": 4,
+  "ref_ffn": 264,
+  "steps": 120,
+  "batch": 32,
+  "lr": 0.001,
+  "seeds": 3,
+  "hash_first_write": false,
+  "pairs_curriculum": false
+ },
+ "results": {
+  "sgc-h": [
+   {
+    "seed": 0,
+    "arm": "sgc-h",
+    "acc": 0.9921875,
+    "params": 134730,
+    "non_embed": 134730,
+    "tokens": 34560,
+    "wall_s": 6.261077404022217
+   },
+   {
+    "seed": 1,
+    "arm": "sgc-h",
+    "acc": 0.970703125,
+    "params": 134730,
+    "non_embed": 134730,
+    "tokens": 34560,
+    "wall_s": 6.850940465927124
+   },
+   {
+    "seed": 2,
+    "arm": "sgc-h",
+    "acc": 0.931640625,
+    "params": 134730,
+    "non_embed": 134730,
+    "tokens": 34560,
+    "wall_s": 6.8430399894714355
+   }
+  ]
+ },
+ "gates": {
+  "X-param-budget": true,
+  "X-above-chance": true
+ }
+}

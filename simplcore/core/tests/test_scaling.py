@@ -123,11 +123,12 @@ def test_state_bytes_include_only_allocated_evidence_accumulators() -> None:
         4 * on.num_layers
 
 
-def test_snn_stream_bytes_include_membrane_state() -> None:
-    cfg = _sgc(mixer="snn-sgc")
+def test_sgc_h_stream_bytes_include_hash_table() -> None:
+    cfg = _sgc(mixer="sgc-h")
     base = _sgc()
+    table = (cfg.sgc_h_slots + 1) * (cfg.sgc_h_code_dim + cfg.sgc_h_tag_dim)
     assert stream_state_bytes(cfg) - stream_state_bytes(base) == \
-        4 * cfg.num_layers * cfg.dim
+        4 * cfg.num_layers * table
 
 
 # ---------------------------------------------------------------------------

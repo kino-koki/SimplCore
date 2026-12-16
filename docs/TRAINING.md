@@ -40,20 +40,23 @@ python -m simplcore.core.train --config configs/pretrain/general-350m.yaml \
 与"这条路径能训 4M"是两件事，后者由 `--max-kernel-gib` 与 `--train-chunk` 决定。
 静默 OOM 是最糟的失败方式，这里选择启动即拒绝并给出三条可行动作。
 
-## 3. 参数预算：为什么 FFN 要缩到 2.9–3.4
+## 3. 参数预算（当前主干：`sgc-h`）
 
-`sgc-d` 每层比裸 `sgc` 多 `3D² + DH + 3`（内容寻址的 k/v/q 投影、β 投影、三个
-标量），与 attention 层的 QKV 同量级。要让"350M/1B/3B"这个名字与同预算
-decoder-only Transformer 可比，这部分必须从 FFN 让出：
+主干召回通路由 ``mixer="sgc-h"`` 承担。它不用 Q/K/V 三投影，因此内容通路
+的参数增量是 ``d·c + c·t + c·d + 4``（``c``=code_dim、``t``=tag_dim，默认均 16），
+远小于归档 ``sgc-d`` 时代的 ``3D² + DH + 3``（k/v/q 投影 + β 投影 + 三个标量）。
+这也是切到 sgc-h 后三份配方参数量比旧表低 18–20% 的原因。
 
-| 配方 | dim / layers | ffn_ratio | total | non-embed |
-|---|---|---|---|---|
-| `general-350m.yaml` | 1024 / 20 | 2.9 | 342.6M | 309.9M |
-| `general-1b.yaml` | 2048 / 15 | 3.0 | 1013.9M | 948.4M |
-| `general-3b.yaml` | 2560 / 32 | 3.4 | 3491.7M | 3409.8M |
+| 配方 | total | non-embed | 定位 |
+|---|---|---|---|
+| `general-350m.yaml` | 280.2M | 247.4M | 单卡 24 GB / bf16 / seq 4096 |
+| `general-1b.yaml` | 825.7M | 760.1M | 单卡 80 GB 或多卡；Adafactor |
+| `general-3b.yaml` | 2863.9M | 2781.9M | 多卡；`train_chunk: 4096` |
 
-`analytic_params()` 与 `model.num_params()` 逐位一致（`test_mixer_math.py` 锁死）；
-1B 的部署常驻（bf16 权重 + fp32 master + Adafactor 状态）在 1.95 GiB 以内。
+上表为 `analytic_params` 实算值，与 `docs/CONFIGS.md` §2 一致；
+`analytic_params()` 与 `model.num_params()` 逐位一致（`test_mixer_math.py` 锁死）。
+归档 `sgc-d` 时代的 FFN 让位推导（2.9–3.4 与 3D² 账）见
+`atlas/legacy_mixers/README.md`，**不再是当前配方口径**。
 
 ## 4. 这一步没做什么（诚实边界）
 

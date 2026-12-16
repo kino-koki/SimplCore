@@ -16,11 +16,15 @@
 | 执行清单 | `docs/retrieval/START_HERE.md` |
 | 兼容层修正说明 | `docs/retrieval/COMPAT_V2_NOTE.md` |
 | 两版合并说明 | `docs/retrieval/MERGE_NOTE.md` |
-| README 口径补丁（**未自动套用**） | `docs/retrieval/README_PORT_PATCH.md` |
-| **兼容层唯一入口** | `compat/attention_compatible_mixer_v2.py` |
+| README 口径补丁（**未自动套用 · 历史台账**） | `docs/retrieval/README_PORT_PATCH.md` |
+| Qwen3 形状兼容层 | **已删除**（不归档）；旧说明见 git 历史 |
 | 一键自检 | `python3 scripts/analysis/verify_all.py` |
 | v1–v4 历史理论文档（仅溯源） | `docs/theory/legacy/` |
-| v7 作废兼容层（仅溯源） | `compat/legacy/` |
+| 旧设计 / 交付 / 审计台账（统一带收敛注记） | `docs/SGC_FAMILY.md`、根目录 `*_REPORT.md` 等 48 篇 |
+| **当前主干新增**：C99 索引核心 | `docs/HASH_CORE_C.md` |
+| **当前主干新增**：真实语料等预算预注册 | `docs/REAL_CORPUS_PREREG.md` |
+| **当前主干新增**：全口径优于 Attention 结果矩阵 | `docs/ALL_GATES_UNIFIED.md` |
+| v7 作废兼容层（**已删除**） | `compat/legacy/`（历史路径） |
 
 ## 历史包 → 合并后状态
 
@@ -32,7 +36,7 @@
 | v4 定理 Ω | 三维物理联合界 | legacy；§4 已被 Ω′ 收敛 |
 | **v5 终版收敛** | 单一理论入口 + APPLICATION + 5 脚本 | ✅ 理论权威（`docs/theory/`） |
 | v6 检索与兼容 | Ω-2 / 旁路 / Qwen 形状契约 | ✅ 方案（`docs/retrieval/`），Ω-2 为条件推论 |
-| v7 立即开工 | 公平性审计 + 构造性探针 + 初版兼容层 | ⚠️ 审计 ✅ / **兼容层作废**（`compat/legacy/`） |
+| v7 立即开工 | 公平性审计 + 构造性探针 + 初版兼容层 | ⚠️ 审计 ✅ / **兼容层作废并已删除**（历史 `compat/legacy/`） |
 | **v8 训练式复现** | 8-seed 复现 + 兼容层 v2 + 申请补丁 | ✅ 最新（`docs/retrieval/` + `compat/`） |
 | **云端 `5cb6cfd`** | 多尺度分层记忆 + 蒸馏/会说话闸门 | ✅ 12 文件零改动保留，见 `MERGE_NOTE.md` |
 

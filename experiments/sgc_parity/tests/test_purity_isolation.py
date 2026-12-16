@@ -55,6 +55,29 @@ def test_every_rung_is_pure(rung):
     assert evidence["mixer"] not in ("attn", "hybrid", "hybrid-gqa", "hybrid-yarn")
 
 
+@pytest.mark.parametrize("rung", ladder.RETIRED_RUNGS,
+                         ids=[r.name for r in ladder.RETIRED_RUNGS])
+def test_retired_rungs_are_explicitly_rejected(rung):
+    """退役档必须被明确拒绝，不能静默忽略或悄悄构造出旧 mixer。
+
+    L2–L6 用到的 path_gate / sgc-r / sgc-bind 已证伪并移出主干；
+    定义留在 ``RETIRED_RUNGS`` 作证据链，但主干必须抛错。
+    """
+    with pytest.raises(ValueError) as exc:
+        ladder.student_purity("smoke", rung.overrides)
+    msg = str(exc.value)
+    assert "retired" in msg or "unknown mixer" in msg, msg
+
+
+def test_retired_rungs_not_in_active_rungs_or_name_lookup():
+    """活跃阶梯与名字查表都不得包含退役档。"""
+    assert {r.name for r in ladder.RUNGS}.isdisjoint(
+        {r.name for r in ladder.RETIRED_RUNGS})
+    assert len(ladder.RETIRED_RUNGS) == 5
+    with pytest.raises(ValueError, match="已退役"):
+        ladder.rungs_by_name(["L6-bind"])
+
+
 def test_core_never_exports_attention():
     """产品线模型包里不允许出现 attention 符号；注册表里也不允许。"""
     from simplcore.core.arch import purity

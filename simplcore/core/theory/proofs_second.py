@@ -751,7 +751,7 @@ NT16_30 = [
         use=("Draws the exact capacity regime: the architecture answers from "
              "the last S bindings and cannot answer from evicted ones. This "
              "is the precise, testable boundary of the channel."),
-        source="core/arch/bsgc.py FIFO slot assignment",
+        source="atlas/legacy_mixers/arch/bsgc.py (archived): FIFO slot assignment",
         relates="operationalizes NT31 for recall; bounds NT33's applicability"),
 
     Thm(
@@ -786,7 +786,7 @@ NT16_30 = [
         use=("Proves the constructive mechanism that the training experiments "
              "validate: the binding memory implements exact multi-key recall "
              "whenever the keys are separable."),
-        source="core/arch/bsgc.py residual binding; research/binding",
+        source="atlas/legacy_mixers/arch/bsgc.py (archived): residual binding; research/binding",
         relates="extends NT01 to the multi-key memory channel"),
 
     Thm(
@@ -815,7 +815,7 @@ NT16_30 = [
         use=("Underpins the streaming == batch equivalence of the whole "
              "byte-level path: the model can be used online with O(1) "
              "state."),
-        source="core/arch/bsgc.py binding write/read order",
+        source="atlas/legacy_mixers/arch/bsgc.py (archived): binding write/read order",
         relates="pairs with NT31/NT32 for the streaming guarantee"),
 
     # ====================================================== GROUP VIII

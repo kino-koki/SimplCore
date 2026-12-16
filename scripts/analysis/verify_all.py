@@ -18,9 +18,7 @@ def chk(cond, msg):
     if not cond: ok = False
 
 print('=== 1. 脚本语法 ===')
-pys = sorted(glob.glob(os.path.join(HERE,'*.py'))) + [
-    os.path.join(ROOT,'compat','attention_compatible_mixer_v2.py'),
-    os.path.join(ROOT,'compat','legacy','attention_compatible_mixer.py')]
+pys = sorted(glob.glob(os.path.join(HERE,'*.py')))
 for p in pys:
     try:
         ast.parse(open(p,encoding='utf-8').read()); chk(True, os.path.relpath(p,ROOT))
@@ -67,11 +65,19 @@ for f in sorted(glob.glob(os.path.join(ROOT,'docs','theory','legacy','*.md'))):
     print(f'  {os.path.basename(f):<28} {"⚠ 含作废 "+str(flags) if flags else "干净"}')
 print('  → 对照 docs/theory/THEORY_CONSOLIDATED.md §6；legacy 仅溯源不引用（预期）')
 
-print('\n=== 5. 云端新版文件完整性（确认合并未丢）===')
-cloud=['docs/MULTISCALE_MEMORY.md','docs/EVIDENCE_MULTISCALE.json',
+print('\n=== 5. 主干文件完整性（已退役项改为校验归档路径）===')
+cloud=['atlas/legacy_mixers/docs/MULTISCALE_MEMORY.md',
+       'atlas/legacy_mixers/docs/EVIDENCE_MULTISCALE.json',
        'scripts/distill.py','scripts/speech_gate.py',
-       'simplcore/core/tests/test_sgc_multiscale.py',
        'simplcore/core/arch/sgc.py','simplcore/core/arch/registry.py',
+       'simplcore/core/arch/hsgc.py','simplcore/core/arch/htc.py',
+       'simplcore/csrc/hash_table_core.h','simplcore/csrc/hash_table_core.c',
+       'scripts/build_hash_core.sh','scripts/bench_hash_core.py',
+       'simplcore/core/tests/test_hash_table_core.py',
+       'docs/HASH_CORE_C.md','docs/REAL_CORPUS_PREREG.md',
+       'docs/ALL_GATES_UNIFIED.md','scripts/summarize_all_gates.py',
+       'scripts/build_multilingual_corpus.py','scripts/robustness_sweep.sh','scripts/prepare_paper_corpus.sh',
+       'docs/FASTPATH_BENCH.md','scripts/bench_train_speed.py',
        'simplcore/core/model/config.py','simplcore/core/training/train/cli.py']
 for f in cloud: chk(os.path.exists(os.path.join(ROOT,f)), f)
 

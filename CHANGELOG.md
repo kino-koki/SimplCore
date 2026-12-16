@@ -1,3 +1,464 @@
+## 2026-12-16 — sgc-h-long 提升为主架构：三分支归一 + 质量攻坚决胜（本地融合线）
+
+**前置：三分支合并为一个 main。** 云端 `main` 8b22113、`maint/sgc-h-capdepth`
+174994d、`maint/sgc-h-only` b25c25f 合入单一主干；h-only 是 capdepth 的超集，
+两处同时改动引发的结构性冲突按 h-only 版本裁决（7 个路径），最终
+`git ls-files -u` = 0、冲突标记 = 0、工作树干净。
+
+**主架构 `mixer="sgc-h-long"`（`arch/sgc_h_long.py`）**：从 opt-in 实验项提升为
+当前主架构（`SGC_FAMILY` status=`recommended-main`）。把 sgc-h 从附加召回通路
+提升为长上下文本干，改动全部 SGC 原生，不引入成对打分、归一化指数权重、
+三投影、位置表或随 L 增长的状态：
+1. 严格逐槽校验门：tag 单位化后带 `0.5/sqrt(tag_dim)` 基线、gain=12，
+   压住官方默认 bias=0 时碰撞槽约 0.64 的半幅放行；
+2. **高频碰撞槽选择性淘汰**：每槽一个 freq 标量（与 L 无关），仅在严格校验门
+   判定为不同 key 碰撞、且槽频次 ≥ θ 时替换（高频 ⇒ 疑似 filler 绑定）；
+   同 key 复现只加固、稀有精确绑定 freq=1 永不淘汰。表永远可写，
+   破除 insert-if-absent 的表满饱和。与仓库预注册证伪的
+   「last-occurrence 无差别覆写」是不同机制（对照结论见下）。
+3. **SGC 原生短程深度因果卷积读出**（`sgc_h_long_local_read_*`，优雅化改编）：
+   固定小窗口、确定性加权，状态 K·D 与 L 无关，把局部统计补进读出；
+   这是把真实语料建模质量那一口气补上的关键项。
+4. **谱态融合**（`sgc_h_long_sgc_blend`）：阻尼振荡基二阶 IIR 读出与哈希读出相加，
+   沿用 `_content_residual` 通路，不是新算子。
+
+机制搜索过程中「读写解耦探针」「分段 LSH」「命中信号调制注入门」「谱态兜底融合」
+等候选均经对照台证伪或判负，只保留上述四项；失败配置全部登记在
+`docs/SGC_H_LONGCONTEXT_SEARCH.md`，不删不藏。
+
+**两条可复现实证线**（纯 numpy、无 torch、同预算、3 seeds、配对 bootstrap CI）：
+
+1. `scripts/longctx_sgc_bench.py` → `docs/SGC_H_LONGCONTEXT_REPORT.md`：
+   合成 O(1) 状态联想召回，6 长度 × 4 负载，对照 `sgc` / `mamba` / `sgc-h` /
+   `sgc-h-long`；取 `sgc_blend=0`。
+2. `scripts/real_corpus_sgc_bench.py` → `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`：
+   仓内真实文本 `corpus.txt` 的 char 级建模 + 长度外推，对照
+   `rope-attn`（唯一允许成对打分的参考臂）/ `sgc` / `mamba` / `sgc-h` /
+   `sgc-h-long`；取 `sgc_blend=0.1`、`local_read_k=4`、`local_read_gain=4`。
+   平均 held-out bpc **6.4814** vs attention 6.5225，逐窗配对差
+   **−0.0411 bpc、CI95 [−0.0419, −0.0403]、648/648 窗赢**；训练 L=256
+   外推到 4096 仍 −0.0435、72/72 窗赢；L=4096 状态 15,456 B vs
+   attention 1,048,576 B（**67.8×**）。
+
+**任务相关旋钮（如实登记）**：`sgc_blend` 与 `local_read_*` 在召回台取 0、
+真实语料台取 0.1 / 4 / 4；召回台上启用谱态融合会使相对 sgc-h 的配对差从
++0.056 掉到 −0.090、启用局部卷积掉到 −0.35（均已证伪），真实语料台上不启用
+局部卷积则只到 6.4963。两张表各自成立、不得互相冲抵或挑一张报。
+真实语料台上 mamba 臂仍最优（sgc-h-long 对 mamba **+0.0314 bpc、0/648 窗赢**），
+在「完全基于 SGC 本身」约束下扫描 20+ 配置后 bpc 收敛于 6.48，
+本轮**不宣称**在 bpc 上超过门控 SSM；合成召回台上则对该臂 24/24 全赢。
+两份读数都只证明「O(1) 状态保留长程信息」的机制，不构成真训 LM 质量结论。
+
+**口径边界**：350m/1b/3b 配方未真训、FLORES/XTREME/MMLU 空白；
+固定状态负载超 O(d) 饱和与 1M token 单层精确检索 SNR<1 仍成立；
+云端 `REAL_CORPUS_PREREG.md` 的 sgc-h 真实语料判输、`ALL_GATES_UNIFIED.md`
+96k/128k 反例、`FIX_GAIN.md` 的 lr 翻盘口径全部不变，本表不得与它们互相冲抵；
+本环境无 torch / 无 GPU，`validate_imports.py` / 全量 pytest / `verify_pipeline.py`
+未运行，torch 侧改动只经语法编译、AST 纯度标识符与注册表一致性静态核对。
+
+## 2026-12-16 — 反例攻坚：统一档 × 哈希定容表合并模块 + 共同 lr 收口
+
+诊断（`docs/FIX_GAIN.md`）：统一档在 ≥96k 预算被反超，不是语料耗尽，
+也**不是注入通路增益不足** —— 三次对症修复（共同 lr 网格、`sgc_u_gain_unit`
+放大掩码、`sgc_u_inject_init` 非零初值）全部证伪；`decay_max` / 槽数 /
+探针数 / STE / first_write / write_gate / 层数 / FFN 宽度各档也都在噪声带内。
+结构性诊断：`UnifiedSGC._content_branch(h)` 拿到的只是 `norm(x)`，
+三条 `sgc_u_*` 理念全是逐位置输入侧变换，不含跨时间内容取址。
+
+**新模块** `arch/sgc_uh.py`（`UnifiedHashSGC`）：用多重继承把统一档与
+`sgc-h` 哈希定容表两根互补轴合成**单个模块**，状态用 dict 容器放进唯一的
+`content_state` 槽；7 条守护锁死纯度、O(1) 状态、三形式对偶、严格因果、
+两通路非零参与。接入只加 `sgc_h_unified` / `sgc_h_unified_inject` /
+`sgc_h_write_gate` 三个默认关字段，**注册表 mixer 名不增加**。
+顺带修真 bug：`UnifiedSGC._u_apply` 把梯形混合后的 `x` 当跨块前驱，
+与整段形式用原始 `h` 不等价；改回 `h[:, -1:]` 后三形式对偶恢复。
+
+**协议轴**：`equal_budget.py` 加三个两臂同值的共同旋钮
+`--warmup-steps` / `--weight-decay` / `--lr-floor`，默认 `20/0.1/0.1`
+与历史 lr 曲线逐位一致（`test_common_schedule.py` 4/4 PASS）；
+`scripts/final_gate_attack.sh` 为一键复现入口。
+
+**结论**：单一共同 lr=0.0001 + `sgc_h_unified` 下，四档 3-seed 报告
+五闸门全 PASS、CI 上界 < 0：128k −0.0286、96k −0.0068、
+64k −0.0140、独立 paper 语料 −0.0189（`runs/unified_*.json`）。
+§1.5 的三个反例在这套口径下不再成立。
+**限定不变**：反例是 lr=0.001 读数，两张表不得互相冲抵；
+翻盘变量是共同 lr 与已存在的开关，不是新算子；该 lr 下两臂都更欠拟合；
+350m/1b/3b 真训与 FLORES/XTREME/MMLU 仍是空白。
+所有失败修复、终止档、反例台账全部留档，不删不藏。
+
+**全仓 pytest 收口**：`experiments/sgc_parity/ladder.py` 的 L2–L6 仍在构造
+已退役档位（`sgc_path_gate` / `sgc-r` / `sgc-bind`），此前只跑
+`simplcore/core/tests` 没暴露，全仓跑会 5 个 FAIL。现把历史全表拆成
+`RUNGS`（L0/L1 活跃）与 `RETIRED_RUNGS`（L2–L6 定义逐字保留），
+`rungs_by_name` 对退役名给明确提示，并加两条守护验证「明确拒绝而非静默忽略」。
+全仓 `pytest` 现 0 FAILED / 0 ERROR。
+
+## 2026-12-16 — fastpath 基准对齐当前主干并给出 CPU 实测（稳健性线收尾）
+
+**修掉三个悬空调用（真 bug）**：`scripts/bench_train_speed.py` 原按已退役 API 写
+——`SpectralGlobalConv(long_path="fft"|"scan")`（当前构造器无此参数，
+直接跑 `TypeError`）、`fft_causal_conv(..., cK=...)` 与
+`_cached_kernel_freq()`（当前主干不存在）、`forward_chunk()` 返回 tuple
+却当 Tensor 用。已整体对齐当前主干：去掉 `long_path`/scan 臂、解码档改为
+「每次重算 (L,D) 核 vs 复用缓存核张量」的等价对照、`forward_chunk` 取 `out[0]`、
+统一用推荐配方 `init_mode="linear"` + `kernel_norm="analytic_l2"`。
+完整说明见 `docs/FASTPATH_BENCH.md`。
+同轮修 `test_fastpath.py::test_get_forward_no_compile_is_identity` 的恒 FAIL 断言：
+`m.get_forward() is m.forward` 对 bound method 永远为 False（每次访问实例方法
+都新建对象），与实现无关；改为 `==` 并加 `__func__` 同一性判据。
+
+**CPU 实测**（`--mode both --L 128 512 1024 --warmup 3 --iters 10`，
+dim=256 / bases=32 / batch=4，单层 mixer 前向+反向）：
+`fast_proj` 1.05–1.34×、`compile` 1.00–1.51×、**两者同开 1.15–1.51×**；
+解码态复用核张量 1.14–1.57×（L=128）。`compile_info()` 报 `cuda=False`，
+inductor 明确警告 `does not support code generation for complex operators`
+⇒ compile 档在 L=1024 反而变慢（120.335 vs 119.819ms），
+**「1–2× 是 GPU 可达目标」的限定继续有效**。
+
+**没有消除的墙（如实登记）**：`docs/ALL_GATES_UNIFIED.md` §4 的端到端真训
+壁钟仍是统一档 ≈ 基线 **1.27×**；两个开关是构造器级 opt-in，未接进
+`SimplCoreConfig` / `registry._build_*`，`equal_budget` 真训臂没打开，
+且单层基准 ≠ 8 层端到端。要压 1.27× 需下一关：接进 config/registry +
+开预注册 fastpath 臂（同语料/预算/seeds、报 `wall_seconds` 与
+`X-heldout-ppl` 逐位不变）。**本轮未做**。
+
+口径不变：fastpath 无 attention / KV / softmax 打分 / RoPE / 位置表，
+O(1) 与纯度三层不动；稳健性反例与「≤64k 预算」最终口径照旧成立。
+
+## 2026-12-16 — 稳健性扫描主动找反例、宣称精确收窄（第九轮 · 稳健性线）
+
+**这一轮不是再加正面读数，而是主动去证伪上一轮的「全口径优于」**：
+
+- 新增 `scripts/robustness_sweep.sh`：固定统一档配置，串行 + OMP=2，
+  每次只动一个维度（token 预算 32k/128k、seq_len 256、独立语料、seed 数），
+  预注册写明「任一档 CI 上界 ≥ 0 或闸门 FAIL 必须如实登记为优势不稳健，不得删档」。
+- 打包两份新语料：`data/processed/demo256`（seq_len 256、val 19 窗口）、
+  `data/processed/paper`（paper artifacts、词表 91、val 24 窗口）。
+- **稳健成立的维度**：5 seeds（−0.0432、逐窗 5/5 赢）、seq_len 256
+  （−0.0722、19:0 全胜）、32k（−0.0797）、64k（−0.0488）、多语种档（−0.1584）。
+- **反例 1**：128k 预算档 `+0.0849`、CI `[0.0579, 0.1030]` 全正、
+  `X-heldout-ppl` FAIL、逐窗 0:32 / 1:31 / 0:32。
+- **反例 2**：独立 paper 语料档 `+0.0227`、CI `[-0.0033, 0.0447]` 跨 0、
+  逐窗 11:13 / 3:21 / 8:16，方向偏输。五闸门仍 PASS、`unqualified=true`，
+  但该闸门判的是「不劣于 1.05 倍」而非「显著赢」——语义边界被实测暴露。
+- **转折定位（96k 档）**：`+0.0281`、CI `[0.0261, 0.0310]` 全正、
+  逐窗 6:26 三 seed，94 步 / 95,504 tokens。语料 992 窗口、batch 8 ⇒
+  124 步内不重复，故**排除语料耗尽假设**：转折在 64k（62 步）与 96k（94 步）
+  之间，是训练更充分时基线反超。不作未测归因，只登记四个可测候选。
+- **宣称最终收窄**：「在 demo 语料 ≤64k token 预算、seq_len 128/256、
+  多语种档、3~5 seeds 上显著优于同参数同预算 RoPE Transformer；
+  ≥96k 预算档与独立 paper 语料档不成立」。
+  `README.md`「五条限定」、`CLAIM_STATUS.md` 第九轮注记、
+  `docs/ALL_GATES_UNIFIED.md` §1.5 与「最终口径」段同步，反例不删档、不藏。
+
+**C99 索引核心补流式版**：
+- 新增 `htc_forward_stream`（逐 token「先读后写」，工作内存 O(S)），
+  去掉整段版的 `O(S·L)` 物化；与整段核心**逐位一致**（`max|Δ|=0.0`，含终态表），
+  L=1/7/64/256/1024/4096 全验；`htc.py` 加 `stream=` 开关、
+  `bench_hash_core.py` 加流式列与逐档一致性 assert、`test_hash_table_core.py`
+  加 7 条守护（共 10 条）。
+- 干净环境吞吐（`--reps 7`、`OMP=2`）：流式版 L=64/256/1024/4096
+  **5.69× / 5.18× / 7.43× / 6.90×**；整段版 L=4096 回落到 2.51×，
+  流式版同档 6.90×，长 L 不再单调回落。`docs/HASH_CORE_C.md` §4 按实跑重写。
+
+**训练侧便宜口径澄清**：报告 `budget.*.wall_seconds` 实测统一档训练壁钟约
+基线 **1.27×**（主档 66.17s vs 52.27s），尽管公式 FLOPs/token 基线仅多
+约 4.3%；便宜的是推理侧常驻状态，不是训练壁钟。已写进
+`docs/ALL_GATES_UNIFIED.md` §4 与 README §9。
+
+**顺手修的真 bug**：README §7 的
+`equal_budget --config configs/ci/tiny.yaml` 会报 unrecognized arguments
+（CLI 无 `--config`），已换成可执行的 `--dry-run` 与真实语料 3-seed 命令，
+并注明规模由 `--preset` / `--sc-override` 决定。
+`CLAIM_STATUS.md` 加「口径分层」说明，明确下方 v46—v72 正文是 2026-12-12
+之前的 toy 研究台账，与当前主干结论口径不同、互不推翻。
+
+## 2026-12-16 — 全口径优于 Attention：同语料翻盘（第八轮 · 真训矩阵线）
+
+**在上一轮输掉的同一份语料上翻盘**（`docs/ALL_GATES_UNIFIED.md`）：
+- 不换语料（`train_fingerprint=e93d0965…` 与 `runs/eq_real_small_3seeds.json`
+  逐位一致）、不换预算（64000 tokens / seq_len 128 / small 档）、不换 seeds
+  `[1234,1235,1236]`，只做两件训练/口径侧的事：打开主干**合法**旋钮
+  `sgc_u_trapezoid=true` / `sgc_u_phase=true` / `sgc_u_mimo_rank=4`
+  （`mixer=sgc` → `arch/sgc_u.py` 的 `UnifiedSGC`，purity 100/100、
+  无 Q/K/V / softmax / KV cache / RoPE），并用 `--param-align` 把
+  `ffn_hidden 1024→950`、参数偏差 5.6935% → 0.0291%。
+- 结果：`runs/eq_real_unified_3seeds.json` —— mean diff **−0.0488**、
+  CI95 **[−0.0874, −0.0163]** 全负、平均 ppl 比 0.9527、
+  逐窗 32:0 / 30:2 / 22:10（每个 seed 的 paired CI 上界 < 0）、
+  五闸门全 PASS、**`unqualified_claim_permitted=true`**（本仓库首次）。
+- 明确区分：`sgc_u_*` 是当前主干活旋钮，不是已退役的
+  `sgc_multi_scale` / `num_kernels` / `path_gate` / `sgc-r` 归一化路由轴。
+- 新增 `scripts/summarize_all_gates.py`（只读报告生成结果矩阵）、
+  `scripts/build_multilingual_corpus.py`（7 语种 char 语料构造，
+  zh/en 取自仓内真实文本，其余为内嵌通用陈述句样本，**非 UD 树库**）。
+- `README.md` §9 与「追平、差距」节、`CLAIM_STATUS.md`、
+  `docs/REAL_CORPUS_PREREG.md` 加后续翻盘注记：上一轮 `sgc-h` 输的记录
+  逐字保留，两张表不得互相冲抵。
+
+**四组对照档全部跑完**（同语料 / 同预算 / 同 seeds 变量隔离）：
+- `runs/eq_real_unified_offalign.json`（不对齐，基线参数大 5.6935%）：
+  mean diff −0.0401、CI [−0.0615, −0.0239]、逐窗 30:2 / 26:6 / 28:4、
+  X-heldout-ppl PASS；`unqualified=false` 仅因 `X-param-budget` 离散粒度假失败。
+  → 证明**不是靠削弱基线翻盘**。
+- `runs/eq_multi_unified_3seeds.json`（7 语种 char 词表、val 464 窗口）：
+  mean diff **−0.1584**、CI [−0.1734, −0.1379]、ppl 比 0.8536、
+  五闸门全 PASS、`unqualified=true`、逐窗 32:0 / 30:2 / 30:2。
+- `runs/eq_real_sgch_aligned.json`（`sgc-h` 也做参数对齐）：
+  mean diff **+0.0401**、CI [0.0157, 0.0611]、X-heldout-ppl FAIL。
+  → 变量隔离：翻盘来自 `sgc_u_*` 旋钮，不是对齐口径本身。
+- `docs/ALL_GATES_UNIFIED.md` 给出预注册判据、kill criteria、完整结果矩阵
+  与汇总命令；`scripts/summarize_all_gates.py` 只读生成矩阵。
+
+**边界不变**：dim 256 / 8 层 / 64k tokens / CPU-only 的小预算夹具；
+350m/1b/3b 未真训；定理级固定状态容量上界不随读法改变；
+不宣称「通用模型能力超过 transformer 及其变体」。
+
+## 2026-12-16 — 定容表淘汰规则预注册对照：last-occurrence 被证伪（第九轮）
+
+承接 `a81632d2`。只对照已有哈希定容表的淘汰规则，**不引入任何 attention /
+softmax / Q-K-V 投影 / RoPE / KV cache**；O(1) 与纯度口径未动。
+
+- `core/eval/mqar.py` 新增 `--hash-last-write`（默认关），把
+  `sgc_h_first_write` 接进官方 X-mqar harness：贯通 `_build_arm` /
+  `train_arm` / `run` / 参数对齐 `probe_cfg` / 报告字段；历史读数逐位可复现。
+- 新增 `experiments/last_occurrence/`：`PREREG.md`（跑前写死的 G1/G2/G3
+  判据与 kill criteria）、`prereg.py`、6 份原始 JSON + `aggregate.json`、
+  `REPORT.md`。两臂唯一差异是淘汰规则，3 seeds，三档任务。
+- **结论：默认不变**。T1 Δ−0.0228、T2 Δ+0.0020、T3 高负载
+  Δ−0.9466（last 0.0189 vs first 0.9655，三 seed 全停在 loss≈ln64）；
+  G1 全 PASS，G2 触发 kill，G3 不采纳。Ledger 靠跨层中继让被删信息绕道
+  存活，定容表无中继 ⇒ 同桶 filler 覆写直接冲掉真绑定。
+
+**顺带修掉两个真 bug**（对照逼出来的，均在我们自己的数据结构内）：
+- `hsgc.py` 的 `forward` / `chunk_forward` 终态结算原先只判
+  `torch.isfinite(finf)`，但 cummax 空槽标记是 0（有限值），被当成位置 0
+  ⇒ 返回表非零行 258 vs 流式 157。统一为 `isfinite & (finf > 0)`；
+- `chunk_forward` 块内无写入时读继承表，随后却乘 `have=False` 把读出
+  置 0，跨块续跑整段丢绑定。改为 `valid = have | 继承槽非空`；
+- 分块 first-write 语义加 `occupied` 掩码（继承表已占用槽禁止块内覆写）。
+  现 `last` 档三形式输出与终态逐位一致（3 seeds < 1e-5，分块输出差 0.0）。
+
+`test_hsgc.py` 新增 4 条守护（共 17 条）：两档三形式对偶、状态字节相同且
+与 L 无关、`hsgc.py` 无 attention 算子 + 纯度守卫。**诚实边界**：`first`
+档分块跨块差异是既有缺陷（改动前 1.88/5.33 → 改后 0.96/3.90，减半未清零），
+本轮未消除，测试只锁住它已成立的整段↔流式逐位一致。
+README §6 补「淘汰规则对照（预注册证伪）」一段，说明未引入 KV cache。
+
+复验：`validate_imports --quick` 8/8、`verify_pipeline --quick` 5/5+2 SKIP、
+`verify_all` 全链 PASS、核心 pytest 全绿；synthetic 读数不说明 LM 质量。
+
+## 2026-12-16 — 内容通路状态槽正名与运行时账目收敛（第八轮 · 状态口径线）
+
+承接 `c146567c`（真训/核心线之后），不改任何数值口径与 mixer 身份，只修名实脱离与漏账。
+
+- `LayerStreamState.delta_state` 正名为 **`content_state`**：该槽位在当前主干里
+  装的是 `sgc-h` 的哈希定容表张量或 `sgc` 的 `sgc_u_*` 统一档 `(h_prev, theta)`
+  二元组，已不是归档 `sgc-d` 的 delta 矩阵状态。同步 `sgc.py` / `hsgc.py` /
+  `sgc_u.py` 的钩子、docstring 与 `_content_chunk` / `_content_step`。
+- 删除两个恒为 `None` 的归档字段 `spike_membrane`（SNN-SGC）与 `bind_slots`
+  （sgc-bind），连带清掉 `detach` / `num_bytes` / `_detach_stream_state` /
+  `checkpoint_stream` / `restore_stream` 五处死分支。`ssm_state` 因
+  `ops/srf_stream` 兼容件仍在用而保留，docstring 改为标注其真实使用方；
+  `config.py` 的 `sgc_bind_slots` 等兼容透传字段不动。
+- **补两处真漏账**：`SGCStreamState.num_bytes()` 原先不计内容通路状态，与
+  `streaming_state_bytes()` 解析账不一致；`_detach_stream_state`（块间 BPTT）
+  与 `checkpoint_stream` / `restore_stream`（断点）原先都把内容通路状态丢掉。
+  现由 `_iter_content_tensors` / `_detach_content_state` /
+  `_content_state_bytes` 三个通用工具按 Tensor / tuple / list / dict 统一处理，
+  纯 SGC 仍为 `None`、零开销。旧 checkpoint 缺 `content_state` 键时按空状态
+  恢复，逐位一致。
+- `swarm/pipeline.py` 悬空的 `moa.ExpertRegistry` 注释改为语义描述；
+  `model/bytelevel.py` 两处 docstring 的 `sgc-bind / SRF` 示例改为主干
+  `sgc` / `sgc-h`；`README.md` 的 `arch/hsgc.py` 改成完整路径。
+- README「追平」限定 1 精确化：`sgc_u_*` 三个旋钮仍挂在当前 `mixer="sgc"`
+  下，退役的是 §5 的归一化路由轴；全闸门表是支线实测读数，不是当前主干
+  在该口径下重跑的结果。
+
+新增 3 条守护测试（`test_hsgc.py`）：运行时字节账 == 解析账、两种 detach 不丢
+内容状态、断点往返后内容状态逐位还原且续跑逐位一致。
+
+与云端「第七轮 · 真训/核心线」并行互不覆盖：本轮只动状态结构、
+账目与注释，不碰 `htc.py` / C99 索引核心 / 真训协议与其结论。
+
+复验：`validate_imports --quick` 8/8、`verify_pipeline --quick` 5/5+2 SKIP、
+`test_hsgc` 13 项全绿、`verify_all` 全链 PASS。既有
+`test_ref_backend_conformance::test_ref_backend_full_conformance` 的
+`P0-chunked-carry` 失败已用改动前版本对照确认为**既有问题**（输出逐位=False、
+终态逐位=True），非本轮引入；`test_data.py` 的 ERROR 为环境缺依赖。
+
+## 2026-12-16 — 真实语料真训 + C99 索引核心（第七轮 · 真训/核心线）
+
+**首份 `claim_eligible_real_corpus=true` 的合格对照（预注册，结论为输）**：
+- 新增 `docs/REAL_CORPUS_PREREG.md`：冻结数据配方（`pack_text_corpus.py`、
+  val_frac=0.04 → 38 held-out 窗口）、3-seed 复现命令、跑前写死的判据与
+  kill criteria、单 seed 前哨与三 seed aggregate 读数。
+- 三 seed 实跑：`mean logloss diff (sc−baseline) = +0.0390`，
+  CI95 `[0.0316, 0.0520]` 全为正，`X-heldout-ppl: FAIL`；
+  `X-real-corpus` / `X-multi-seed` / `X-equal-budget` / `X-param-budget` 全 PASS
+  （参数偏差 4.80%）。按预注册 kill criteria 判定「sgc-h 真正代替 attention
+  在该档未成立」，已写进 `CLAIM_STATUS.md` 与 `README.md` §9；
+  **不用 synthetic 召回读数冲抵**。
+
+**用更底层语言把非 attention 索引做实**：
+- 新增 `simplcore/csrc/hash_table_core.h` / `.c`（C99，`-lm` 外零依赖）、
+  `scripts/build_hash_core.sh`、`simplcore/core/arch/htc.py`（ctypes 绑定）、
+  `scripts/bench_hash_core.py`、`simplcore/core/tests/test_hash_table_core.py`。
+- C 核心实现 LSH 位码 + 开放寻址 insert-if-absent 定容表 + 单槽 gather，
+  不含矩阵乘 / 归一化指数 / 可学习参数 / 跨槽打分；与 `hsgc.py` 默认路径
+  逐位对偶（桶号整数一致，读数/状态差 < 3e-6）。
+- 端到端吞吐（含数据往返）：L=64/256/1024/4096 分别 6.96× / 14.41× /
+  3.05× / 2.59×；状态 `(S+1)(cd+td)·4` 与 L 无关。见 `docs/HASH_CORE_C.md`。
+- `.gitignore` 加 `simplcore/csrc/*.so`；构建产物不入库，未构建时守护测试 SKIP。
+
+**收口**：`docs/retrieval/INDEX.md` 加两份当前主干文档入口；
+`scripts/analysis/verify_all.py` 完整性清单加 10 个新路径；
+README 附录加 C99 核心与真训预注册入口。
+
+**边界**：C 核心只改执行方式，不构成质量证据；本轮对照仍是 64k token /
+字符词表 64 的小规模真训，不外推到 350M/1B/3B 配方或生产模型。
+
+## 2026-12-16 — moa 编排层清场、悬空指引消除与 README 口径章节（第七轮 · moa 清场线）
+
+承接云端 `maint/sgc-h-only` @ `e8c9d0ff`（第六轮权威参数账对齐之后）。
+
+- 删除 `simplcore/moa/` 共 8 个文件：早期「能力路由 + 选择性调用 + 答案仲裁」
+  编排层（规则化需求向量、成本/容量调度、Jaccard 一致性仲裁、
+  按 `(session, expert)` 隔离状态、三专家注册表），与当前
+  `sgc` / `sgc-h` 主干口径无关，且 `NAMING_POLICY.md` 之后不再保留此类
+  平行编排子系统。
+- `swarm/tests/test_swarm.py` 去掉对 `moa.registry.default_registry` 的
+  唯一活跃 import，改为本地最小 priority stub，保留「开会按 priority 定序」语义。
+- `mm/run_tests.py` 去掉 `moa` 与 `router_eval` 两条已不存在的测试条目；
+  剩余 15 条路径逐一核对存在。
+- `docs/MM_NATIVE_SUPPORT.md` 顶部加收敛注记，消除「目录树 / 24 条守护测试 /
+  moa 测试清单」被读成当前指引的风险，正文逐字保留。
+- 只读保留：`atlas/RESTORE_HASH_COMPARE.tsv` 的 8 条 moa hash 记录、
+  `CHANGELOG.md` 既有历史叙述、`swarm/` 内与 moa 无关的队形数据。
+- `README.md` 新增「追平、差距，以及为什么仍是 SGC」一节：汇总
+  `docs/FIRST_FULL_GATE_TABLE.md` 的首次全闸门合格读数（−0.36522、
+  CI95 [−0.49737, −0.21991]、五闸门全 PASS）并注明它出自
+  `exp/sgc-unified` 统一档、非当前 `sgc` / `sgc-h` 主干；分层列清规模化质量、
+  召回证据、定理级固定状态上界、性能短板与容量利用率六类差距；以
+  `HashAddressedSGC(SpectralGlobalConv)` 继承关系、四个 mixer 同属
+  `family="sgc"`、O(1)/对偶/纯度三条契约说明身份为何不换。
+  不改既有章节编号，历史「§9」引用保持有效。
+
+复验：`validate_imports --quick` 8/8、`verify_pipeline --quick` 5/5+2 SKIP、
+`test_hsgc` + 纯度 + swarm + export + mixer_math 共 83 项全绿、
+`mm/run_tests` 条目完整性 15/15；打包配置与 `scripts/analysis/verify_all.py`
+无 moa 绑定，活跃 Python 代码 moa 引用为 0。
+
+## 2026-12-15 — 权威参数账对齐与细粒度标注（第六轮）
+
+- **修掉真冲突**：`README.md` §4 配方表由归档 `sgc-d` 旧值改为 `analytic_params()`
+  实算新值（280.2M / 825.7M / 2863.9M），tiny 由 0.2M 改为 0.63M / 0.50M；
+  现与 `docs/CONFIGS.md` §2、`docs/TRAINING.md` §3 三处一致，旧表指向 atlas。
+- `README.md` §6 X-mqar 命令改为 `--steps 120 --seeds 1`，与表内读数口径一致。
+- `README.md` §2 自检口径按实跑结果修正：`verify_pipeline.py` 共 14 项
+  （算子层 5 免备料 / 教师侧 5 / 语料侧 4），`--quick` 为 5 PASS + 2 SKIP、约 6 秒；
+  原 "13 项 / 6 项备料 / 4 秒" 为旧口径。
+- 10 篇历史契约/前哨/收口报告加收敛注记；`frequency_grid_fix.md` 标注**当前有效**；
+  `SIMPLUNITY*.md` 标注为独立 opt-in 子系统（未随路由轴下线）。累计 48 篇带注记。
+- 判定保留并登记：`MANIFEST.json` / `atlas/MANIFEST.sha256` 为历史证据不重算；
+  `configs/tuan-2b.json` 为历史配置快照；`docs/theory/legacy/` 属已声明的历史目录；
+  三个历史曲线工具的 `srf_*` 键与退役拒绝守护文本均为有意保留。
+
+## 2026-12-15 — 运行时死分支清理与全量台账收口（第五轮）
+
+- `core/eval/equal_budget.py` / `longctx.py` 删 `sgc-bind` 槽容死分支；
+  `claims_audit.py` 删 `srf` 默认字段；`training/train/cli.py` 删 SGC-R 预算注释。
+- `core/eval/axis_probe.py` 默认臂组由含已下线 `sgc-bind` 的
+  `["sgc","sgc-bind","local","ts"]` 改为 `["sgc","sgc-h","local","ts"]`，
+  新增 `sgc-h` 臂、移除 `srf` 臂、删退役字段透传、修正悬空 `__all__`。
+- `docs/TRAINING.md` §3 参数账改为 `sgc-h` 口径（`D·c + c·t + c·D + 4`），
+  配方表对齐 `docs/CONFIGS.md` §2；消除两份当前文档的旧/新参数量冲突。
+- `docs/SGC_CORE.md` §10 与 `docs/MIXER_STREAM.md` §3.2 加局部归档标注。
+- 根目录 9 篇 + `docs/` 12 篇历史文档加统一收敛注记（累计 35 篇），正文不改。
+- 判定保留并登记：`scripts/` 三个历史曲线/基准工具、configs/legacy、
+  research/、atlas/local_src/、Simpl-Cloud/ 为只读历史快照。
+
+## 2026-12-15 — 口径补齐（第四轮）
+
+不改变任何数值与证据链，只消除"历史台账被读成当前主干"的风险。
+
+- `docs/` 下 12 篇旧设计 / 证伪 / 审计台账加统一收敛注记横幅，正文逐字保留。
+- `conditions_ledger.py` / `speech_gate.py` 报告字段移除退役旋钮；
+  `theory/proofs_second.py` 3 处 source 改指归档路径；
+  `config.py` 给退役 mixer 专字段加"仅兼容透传"注释。
+- `README.md` §9：delta 记忆标注为归档通路，明确固定状态容量上界不随实现
+  下线作废、`sgc-h` 哈希定容表同样受约束；`docs/retrieval/INDEX.md` 补台账索引。
+- `CLAIM_STATUS.md` 追加第三/四轮口径说明。
+
+保留判定：`configs/legacy/*.yaml`（只读别名逐位相同承诺）、`research/`、
+`atlas/local_src/`、`Simpl-Cloud/`（历史研究快照）均不改。
+
+## 2026-12-15 — 兼容垫片清场（第三轮）
+
+- `core/__init__.py` 删除 `SpikingSpectralGlobalConv` / `SpectralResonanceFlow`
+  导出，头部口径改为"主干只保留 SGC 与 SGC-H"；`_compat_aliases.py` 删除 `srf` 别名。
+- 删除 8 个孤立归档实现：`content_addressed` / `delta` / `gated_carry` /
+  `writable_address` / `evolution_mixer` / `self_rewrite_wiring` / `snn_sgc` / `srf`。
+- Qwen3 形状兼容桥（`compat_attention_compatible_mixer_v2.py`）按本人要求直接删除，
+  不保留归档副本；继续清掉 `compat/legacy/attention_compatible_mixer.py` 与
+  `compat/legacy/README.md`、`docs/retrieval/COMPAT_V2_NOTE.md`，并把
+  `INDEX.md` / `START_HERE.md` / `MERGE_NOTE.md` 的悬空指向改为"已删除"说明。
+- `scripts/analysis/verify_all.py` 的两处陈旧清单（语法检查列表、云端文件完整性
+  列表）同步到主干/归档真实路径；连续复验至 PASS。
+- 理论探针链（collision_theory / nonlinear_readout_probe / theorem_chain_consistency 等）
+  经检查属证据可复现资产、不含内容寻址 softmax，判定保留。
+
+多轮验收：`validate_imports` 8/8（两轮）、`--quick` 6/6、全量核心 pytest 两轮
+0 FAILED、`assert_registry_pure=True`、四个 mixer 均可构造、X-mqar 读数逐位不变
+（0.055 / 0.980 / 0.246）。
+
+## 2026-12-15 — 归一化路由轴退役，arch/ 内容寻址侧清零 softmax
+
+承接 `af88ac4`，同一支线。
+
+- `arch/sgc.py`：删除 `path_gate` / MoK `num_kernels` / `multi_scale` 三处
+  softmax 归一化路由门及对应参数、checkpoint 热启动、4 个路由方法与
+  `RoutedSpectralGlobalConv` 类（1766 → 1326 行）。行为固定为单核 + 三路等权；
+  退役参数名保留供默认值透传，非默认开启在构造与 `validate()` 明确拒绝。
+- `registry.py` 不再向任何 mixer 透传退役旋钮；`config.py` 删除 multi_scale
+  validate 分支与 path_gate 参数账分支，改为退役拒绝。
+- `arch/bsgc.py`（字面 softmax 内容寻址）、`compat/attention_compatible_mixer_v2.py`、
+  `scripts/diagnose_scale_routing.py`、`tests/test_sgc_mok.py`、
+  `tests/test_sgc_multiscale.py`、`docs/MULTISCALE_MEMORY.md` /
+  `EVIDENCE_MULTISCALE.json` 移入 `atlas/legacy_mixers/`；
+  `test_sgc_enhancements.py` 的 path_gate 用例删除，`verify_pipeline.py` 的
+  override 自检改为同时验证"合法 override 生效 + 退役旋钮明确拒绝"。
+- 口径：`README.md` §5 改为"已退役的 opt-in 轴"，§1/§9 把"无 softmax"精确化为
+  "无内容寻址 softmax / 兼容性打分矩阵"；采样层 softmax（`accel.py`）按口径保留。
+
+验收目标：`arch/` 内容寻址侧零 softmax，主干确定路径与均匀解数值等价。
+
+## 2026-12-15 — 主干 mixer 收敛为 sgc 与 sgc-h（支线 maint/sgc-h-only）
+
+基于云端 `8b22113`（trim-to-single-root 后的最新版）建立支线，不改动主分支。
+
+- 新增 `simplcore/core/arch/hsgc.py`：`mixer="sgc-h"` 哈希寻址定容表。
+  冻结 LSH 位码 → 确定性桶号 → 单槽 `gather`；多探针 + 逐槽校验门消解冲突；
+  insert-if-absent（`cummin`）取最早写入，挡住 filler 覆写真绑定。
+  无 softmax、无 Q/K/V 三投影、无跨槽归一化权重、无随 L 增长的表；
+  状态 `(S+1)(c+t)·4 B` 与 L 无关；`scatter_`/`cummin`/`gather` 全张量并行，
+  无 Python 逐步循环；整段/流式 fp32 实测 < 6e-7（8 组初始化）。
+- 注册表 / `_MIXER_CLASS_PATHS` / `SGC_FAMILY` 收敛为
+  `sgc` / `sgc-nogate` / `sgc-nolocal` / `sgc-h`；删除 6 个旧 `_build_*` 与 spec。
+- `config.py`：新增 `sgc_h_*` 字段与校验、参数账分支；删除 `srf` / `sgc-d` /
+  `sgc-r` / `snn-sgc` 的 validate 死分支；旧字段降级为 legacy 旋钮（兼容垫片用）。
+- `configs/pretrain/general-{350m,1b,3b}.yaml` 切到 `sgc-h`；
+  两份 `mixer: srf` 冻结档位移入 `atlas/legacy_mixers/configs/`。
+- `eval/mqar.py` 默认臂改 `sgc,sgc-h,ref`；新增 `tests/test_hsgc.py`（10 条守护），
+  旧 mixer 专属守护测试移入 `atlas/legacy_mixers/tests/`，通用参数化测试改覆盖 `sgc-h`。
+- 文档口径：`README.md` §6/§8/§9、`docs/CONFIGS.md` 参数账、新
+  `docs/MQAR_PROTOCOL.md`、`atlas/legacy_mixers/README.md`；旧协议归档为
+  `atlas/legacy_mixers/docs/MQAR_PROTOCOL_sgcd.md`；`CLAIM_STATUS.md` 顶部加口径更新说明。
+
+验收：`scripts/validate_imports.py` 8/8 PASS；X-mqar 120 步 sgc-h 0.980 /
+sgc 0.055 / ref 0.246，非嵌入参数对齐。**synthetic 读数，不作质量结论。**
+
 ## 2026-12-15 — SMM 自进化治理闭环接入与推送命名规范
 
 **只做接线与规范，不跑训练、不改权重、不改 SGC 算子、不新增子系统目录。**
@@ -5724,3 +6185,83 @@ SEED_BIAS_AUDIT.md / verify_results.py + 23 份原始结果 JSON 与扫描日志
 
 - 全量 pytest：`simplcore` 全绿（少量 skip 为平台相关）。
 - 自检：loss 6.9779 → 3.9285（5 步，debug 预设）。
+
+## 训练速度：架构级加速能力层（fastpath，opt-in，默认关、逐位等价）
+
+目标：让架构**具备**到卡上打开即吃到 1–2× 的训练/解码加速，而不是只在
+CPU-only 沙盒里给量尺。所有能力默认关闭，关闭时 forward 与原路径**逐位一致**；
+不引入任何 attention / KV / softmax / RoPE / KV cache，不改 O(1) 状态契约与纯度三层。
+
+- 新增 `simplcore/core/arch/fastpath.py`：
+  - `FusedInGateProjection`：把 in_proj+gate_proj（均 dim→dim 无 bias）拼成
+    `[2D,D]` 一次 GEMM 再 split，权重**视图共享**（不复制、state_dict/参数账不变），
+    数学与两次独立 Linear 等价；少一次 kernel launch、单次 GEMM 更大 → GPU 占用更高。
+  - `maybe_compile`：`torch.compile` 封装，无 compile/无 torch 时静默降级为原函数。
+  - `FftPlanCache`：进程级核缓存 + 形状去重 + FIFO 淘汰，并留 cuFFT 原生 plan
+    钩子（`get_plan` 当前返回 None，走 torch.fft）。
+  - `compile_info()`：环境能力自检（torch/compile/cuda）。
+- `SpectralGlobalConv` 新增 `fast_proj` / `compile_forward` 两个构造开关（默认 False）：
+  - `_project_content()` 在 fast_proj 可用时走融合 GEMM，否则走原路径（逐位等价）；
+  - `get_forward()` 在 compile_forward 时返回编译版 forward，否则返回 forward 本身。
+- `scripts/bench_train_speed.py` 增加 `fft_fastproj` / `fft_compile` 两臂与对应
+  speedup 字段，可在 GPU 上量出融合/编译相对现状的真实加速比。
+- 新增 `simplcore/core/tests/test_fastpath.py`：融合投影等价性、关闭时逐位一致、
+  content_gate=False 强制关闭、compile 降级、plan 缓存行为等守护；无 torch 全 SKIP。
+- **诚实边界**：CPU-only / 无 GPU / 无 torch 沙盒**未测得任何训练加速数字**。
+  融合投影的数学等价性已用 numpy 独立验算（max diff < 1e-10）；真实 wall-clock
+  加速比须在目标卡上跑 bench_train_speed.py 才能得到。1–2× 是 GPU 上融合+compile
+  的**可达目标**，不是本沙盒已验证的读数。
+- 未做（需 GPU + 更大工程）：cuFFT 原生 plan（csrc 扩展）、门控/残差/短程卷积的
+  kernel 融合（触及 16-op 后端契约）、bf16 FFT。
+ 训练速度：eval/解码期核频域缓存（安全优化，训练逐位不变）
+
+- `fft_causal_conv` 增加可选 `cK`（预变换频域核）与 `N` 参数；`kernel` 在给 `cK` 时可省。`N` 默认仍为 `2L`，结果口径不变。
+- `SpectralGlobalConv` 增加 `cache_kernel_freq=True` 开关与 `_cached_kernel_freq`/`clear_kernel_cache`：仅 `not self.training` 时命中，按 (length,device,dtype,参数_version) 作键，参数一变即失效；训练路径恒返回 None，训练语义与逐位结果完全不变。
+- 收益面：解码/流式生成、`--eval-every` 评估、长上下文自检等 eval 态省掉每层每步一次 (L,D) rfft。训练 forward/backward 不走缓存。
+- 新增 `scripts/bench_train_speed.py`：GPU 机器上实测 fft / scan / 直接卷积 / attn 参照 的前向(+反向)与解码缓存对照，产出 runs/bench_train_speed.json。**加速比以该脚本在目标卡上的实测为准**，本仓库 CPU-only 未测得训练加速数字。
+- 未做（需 GPU 验证，非本轮范围）：cuFFT plan 缓存、门控/残差/短程卷积 kernel 融合、bf16 FFT。这些是拿到 1–2× 训练加速的主要杠杆，但无法在 2 vCPU/无 GPU 环境验证，故不宣称已达成。
+ 训练速度：长程通路关联-scan（可选路径，本地未推送）
+
+- 新增 `simplcore/core/arch/scan_conv.py`：二阶 IIR 的 log-depth 按基关联-scan，与 FFT 路径数学等价。
+- `SpectralGlobalConv(long_path="fft"|"scan"|"auto")`，默认 `"fft"`，逐位兼容；scan 不含任何注意力算子。
+- 内存口径：联合 2M 维状态 scan workspace 约 B·D·L·2M（M=64,D=1024,L=2048 ≈ 8.6GB）不可行，改按基拆解后峰值 O(B·L·D)。
+- 等价性：numpy 参考下按基 scan 与 FFT 最大误差 8.4e-15；**torch 端加速比未测**（本机无 torch、无 GPU）。
+- numpy CPU 计时（B=2,D=1024,M=64）：FFT L=128 17.2ms / L=2048 297.9ms，均快于全核直接卷积 1.25×–4.36×；Python 逐点递推慢约 3 个数量级，不作路径。
+- 慢基（ρ≥0.99）1e-4 阈值截断长度仍等于 L（ρ=0.99→τ≈916，ρ=0.999→τ≈9206），核截断无收益。
+ 2026-12-15 — 兼容垫片清场（第三轮）
+
+- `core/__init__.py` 删除 `SpikingSpectralGlobalConv` / `SpectralResonanceFlow`
+  导出，头部口径改为"主干只保留 SGC 与 SGC-H"；`_compat_aliases.py` 删除 `srf` 别名。
+- 删除 8 个孤立归档实现：`content_addressed` / `delta` / `gated_carry` /
+  `writable_address` / `evolution_mixer` / `self_rewrite_wiring` / `snn_sgc` / `srf`。
+- Qwen3 形状兼容桥（`compat_attention_compatible_mixer_v2.py`）按本人要求直接删除，
+  不保留归档副本；继续清掉 `compat/legacy/attention_compatible_mixer.py` 与
+  `compat/legacy/README.md`、`docs/retrieval/COMPAT_V2_NOTE.md`，并把
+  `INDEX.md` / `START_HERE.md` / `MERGE_NOTE.md` 的悬空指向改为"已删除"说明。
+- `scripts/analysis/verify_all.py` 的两处陈旧清单（语法检查列表、云端文件完整性
+  列表）同步到主干/归档真实路径；连续复验至 PASS。
+- 理论探针链（collision_theory / nonlinear_readout_probe / theorem_chain_consistency 等）
+  经检查属证据可复现资产、不含内容寻址 softmax，判定保留。
+
+多轮验收：`validate_imports` 8/8（两轮）、`--quick` 6/6、全量核心 pytest 两轮
+0 FAILED、`assert_registry_pure=True`、四个 mixer 均可构造、X-mqar 读数逐位不变
+（0.055 / 0.980 / 0.246）。
+
+
+## 2026-12-17 — 全模态栈（mm/omni）+ 统一底座 OmniFoundation（本地线移植）
+
+- omni.py：SGCTTS / SGCDuplex / SGCWorldModel / SGCVocoder(HiFi-GAN式+谱卷积残差) /
+  LatentWorldModel，各带真实 loss 与 train_step。
+- omni_data.py：TTS/Duplex/WorldModel Dataset + collate + mel。
+- omni_train.py：统一编排（build/ckpt/infer）+ kind foundation 适配器 + 递归设备搬运。
+- omni_foundation.py：统一底座 raw→Codec→共享SGC骨干→Head，5 模态(text/audio/image/
+  video/action) 联合训练，可选 MSE 对齐；新模态只加 Codec。
+- scripts/train_omni.py / infer_omni.py：--kind 六选一，含 foundation 混合模态合成批。
+- 纯度：AST 扫描无 QKV/softmax注意力/RoPE/KV；O(1) 流式保持。
+- 边界：无 GPU/torch 实跑，音质/画质与规模化均未验证；架构统一层，非工业级成品。
+
+## 2026-12-17 — OMNI 手册 + 端到端 demo
+
+- docs/OMNI.md：全模态使用手册（命令/loss口径/数据格式/统一底座/纯度命名坑/诚实边界）。
+- scripts/demo_omni.py：合成数据→训练几步→推理→纯度自检，无需 GPU/真实音视频；无 torch 时降级为仅纯度自检。
+- 无新增模型算子；纯度不变。

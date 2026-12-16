@@ -1,5 +1,14 @@
 # 全模块命名台账（SGC 族 + simplcore 产品线）
 
+> **【主干收敛注记 · 2026-12-15】本文是历史设计 / 证伪 / 审计台账，数值与结论逐字保留，
+> 但文中所述 mixer 名、opt-in 旋钮与源码路径**均已从当前主干移除或退役**：
+> 注册表只剩 `sgc` / `sgc-h`（另含 `sgc-nogate` / `sgc-nolocal` 两个消融变体）；
+> `sgc-d` / `sgc-bind` / `sgc-r` / `snn-sgc` / `srf`、`sgc_multi_scale` / MoK /
+> `path_gate` 与 Qwen3 形状兼容层见 `atlas/legacy_mixers/`（兼容层按要求直接删除）。
+> 当前主干口径以 `README.md` 与 `CLAIM_STATUS.md` 为唯一权威；开启退役旋钮会明确报错。
+> 本文所有"已落地 / 可用 / 建议开启"等表述一律按**当时状态**读，不代表当前实现。
+
+
 > 分支 `exp/naming-cleanup`，基于 `exp/sgc-unified`（`dac4b46`）。
 > 本轮做三件事：① 统一 SGC 族模块命名口径；② 找全 X+数字迭代脚步并
 > 实测裁决；③ 删掉未选中版本（留在 git 历史）。

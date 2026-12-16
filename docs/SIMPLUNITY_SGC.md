@@ -1,5 +1,12 @@
 # SimplUnity（SGC 栈重制版）· 模型粘合 / MoE 效果 设计文档
 
+> **【主干收敛注记 · 2026-12-15】本文描述 ``simplcore/unity/`` 这个**独立 opt-in
+> 子系统**（冻结 SGC 基座 + 域专属专家黏合），默认关闭、不进 mixer 注册表，
+> 因此**未随归一化路由轴下线**，仍属当前仓库资产。但文中提到 ``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` 等 mixer 名的地方按**当时状态**读；主干 mixer 口径
+> 以 ``README.md`` 与 ``CLAIM_STATUS.md`` 为准。
+
+
 > 状态：**已实现并接训练闭环（opt-in，默认关闭）**。本文件描述设计、与旧 Archive 的关系、4M 上下文定位、自进化闭环，以及运行方式。
 > 配套代码：`simplcore/unity/`（config / router / expert / model）+ `simplcore/core/training/training_integration.py` 的 `UnityEnhancer`。
 

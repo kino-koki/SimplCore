@@ -73,7 +73,6 @@ _OLD_TO_NEW = {
     "sft": "simplcore.core.training.sft",
     "sgc": "simplcore.core.arch.sgc",
     "smm": "simplcore.core.memory.smm",
-    "srf": "simplcore.core.arch.srf",
     "ssm": "simplcore.core.arch.ssm",
     # 命名审计修复：真实子包 simplcore.core.theory 已存在，旧平铺别名
     # ("theory" -> eval.claims_audit) 会抢占 sys.modules 的真实包名，

@@ -36,10 +36,10 @@ def _assert_same_model(a: SimplCoreModel, b: SimplCoreModel) -> None:
 
 
 @pytest.mark.parametrize("tie", [True, False])
-@pytest.mark.parametrize("mixer", ["sgc", "srf"])
+@pytest.mark.parametrize("mixer", ["sgc", "sgc-h"])
 def test_round_trip(tmp_path, tie, mixer):
     torch.manual_seed(0)
-    m = SimplCoreModel(_cfg(tie=tie, mixer=mixer, srf_heads=2, srf_chunk=8))
+    m = SimplCoreModel(_cfg(tie=tie, mixer=mixer, sgc_h_slots=64))
     out = str(tmp_path / "export")
     save_pretrained(m, out)
     assert os.path.exists(os.path.join(out, CONFIG_NAME))

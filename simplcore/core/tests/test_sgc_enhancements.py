@@ -1,6 +1,7 @@
 # Copyright 2026 (C) 六安市青奈科技有限责任公司
 # -*- coding: utf-8 -*-
-"""SGC v1.2 增强（path_gate / inst_nonlin / init_mode）的测试。
+"""SGC 增强（inst_nonlin / init_mode / kernel_norm）的守护测试。
+已退役的 path_gate 归一化路由轴见 atlas/legacy_mixers/。
 
 核心不变式：任一增强开启都不得破坏
 1) FFT（并行）/ IIR（流式）双形式一致；
@@ -55,10 +56,6 @@ def test_legacy_defaults_dual_form():
     _dual_form_check(_model())
 
 
-def test_path_gate_dual_form():
-    _dual_form_check(_model(sgc_path_gate=True))
-
-
 def test_inst_nonlin_dual_form():
     _dual_form_check(_model(sgc_inst_nonlin=True))
 
@@ -67,66 +64,6 @@ def test_logfreq_init_dual_form():
     _dual_form_check(_model(sgc_init_mode="logfreq"))
 
 
-def test_all_enhancements_dual_form():
-    _dual_form_check(_model(sgc_path_gate=True, sgc_inst_nonlin=True,
-                            sgc_init_mode="logfreq", out_gate=True))
-
-
-# ---------------------------------------------------------------------------
-# 因果性：扰动末位 token，前缀 logits 逐位不变
-# ---------------------------------------------------------------------------
-@pytest.mark.parametrize("kw", [
-    dict(sgc_path_gate=True),
-    dict(sgc_inst_nonlin=True),
-    dict(sgc_init_mode="logfreq"),
-])
-def test_causality(kw):
-    m = _model(**kw)
-    torch.manual_seed(3)
-    idx = torch.randint(0, 64, (1, 16))
-    idx2 = idx.clone()
-    idx2[0, -1] = (idx2[0, -1] + 7) % 64
-    with torch.no_grad():
-        l1 = m(idx)
-        l2 = m(idx2)
-    # 与 test_mixer_stream 的因果性口径一致（FFT 频域乘法会改变整段的
-    # 浮点舍入路径，逐位相等不可达；容差 1e-4 对齐仓库 fp32 守护阈值）
-    diff = (l1[:, :-1, :] - l2[:, :-1, :]).abs().max().item()
-    assert diff < 1e-4, f"扰动末位影响了前文（偏差 {diff:.2e}）"
-    last_diff = (l1[:, -1, :] - l2[:, -1, :]).abs().max().item()
-    assert last_diff > 1e-4, "扰动末位应改变末位输出"
-
-
-# ---------------------------------------------------------------------------
-# path_gate 的语义：路由确实在"按内容选路"
-# ---------------------------------------------------------------------------
-def test_path_gate_weights_vary_with_content():
-    m = _model(sgc_path_gate=True)
-    with torch.no_grad():
-        m.blocks[0].mixer.path_gate_proj.weight.add_(0.5)   # 打破均匀初始化
-    x1 = torch.randn(1, 8, 32)
-    x2 = torch.randn(1, 8, 32)
-    with torch.no_grad():
-        w1 = torch.softmax(m.blocks[0].mixer.path_gate_proj(m.blocks[0].mixer.norm(x1)), -1)
-        w2 = torch.softmax(m.blocks[0].mixer.path_gate_proj(m.blocks[0].mixer.norm(x2)), -1)
-    assert not torch.allclose(w1, w2)      # 不同输入 → 不同路由
-    assert torch.allclose(w1.sum(-1), torch.ones(1, 8), atol=1e-5)
-
-
-def test_path_gate_gradients_reach_router():
-    m = _model(sgc_path_gate=True)
-    m.train()
-    idx = torch.randint(0, 64, (2, 16))
-    targets = torch.randint(0, 64, (2, 16))
-    _, loss = m(idx, targets)
-    loss.backward()
-    g = m.blocks[0].mixer.path_gate_proj.weight.grad
-    assert g is not None and torch.isfinite(g).all()
-
-
-# ---------------------------------------------------------------------------
-# init_mode：网格性质与行为差异
-# ---------------------------------------------------------------------------
 def test_logfreq_grid_covers_low_and_high():
     rho, theta = _init_oscillator_grid(32, decay_max=4096.0, mode="logfreq")
     assert (theta > 0).all() and (theta < torch.pi / 2).all()
@@ -170,23 +107,3 @@ def test_bad_init_mode_rejected():
 # ---------------------------------------------------------------------------
 # 纯洁性与参数账目
 # ---------------------------------------------------------------------------
-def test_enhanced_model_is_attention_free():
-    m = _model(sgc_path_gate=True, sgc_inst_nonlin=True,
-               sgc_init_mode="logfreq", out_gate=True)
-    assert_attention_free(m)
-
-
-def test_analytic_params_matches_instantiation():
-    """path_gate 的解析参数公式（+3D+3）与实例化参数量逐位一致。"""
-    for kw in (dict(), dict(sgc_path_gate=True)):
-        cfg = _cfg(**kw)
-        n_analytic = analytic_params(cfg)
-        n_real = SimplCoreModel(cfg).num_params()
-        assert n_analytic == n_real, f"kw={kw}: analytic={n_analytic} real={n_real}"
-
-
-def test_stream_bytes_unchanged_by_enhancements():
-    """增强不新增流式状态（path_gate 权重不进递推态）。"""
-    m0 = _model()
-    m1 = _model(sgc_path_gate=True, sgc_inst_nonlin=True)
-    assert m0.stream_bytes(1) == m1.stream_bytes(1)

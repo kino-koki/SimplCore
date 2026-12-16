@@ -269,9 +269,6 @@ def run_longctx(*, preset: str = "smoke", mixer: str = "sgc",
         corpus = NeedleCorpus(L, seed=seed)
         if sc_kw is not None:
             cfg = SimplCoreConfig(**{**sc_kw, "vocab_size": corpus.vocab_size})
-            if mixer == "sgc-bind":
-                # 槽容 ≥ 窗口长：needle 的 (close→value) 绑定须驻留到查询位
-                cfg.sgc_bind_slots = max(cfg.sgc_bind_slots, 2 * L)
         else:
             cfg = sc_cfg
         # ---- 账本（先于跑：TS 放不下就不跑假对照） -------------------------

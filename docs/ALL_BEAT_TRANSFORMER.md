@@ -1,5 +1,14 @@
 # 「全部打败 Transformer」：定量差距与硬条件台账
 
+> **【主干收敛注记 · 2026-12-15】本文为历史交付 / 设计 / 审计台账，正文数字与结论
+> 逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` / ``sgc-h``
+> （另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` / ``sgc-bind`` /
+> ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK / ``path_gate``
+> 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``（兼容层按要求直接删除）。
+> 唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``；本文"已落地 / 建议 /
+> 本轮"等表述一律按**当时状态**读。
+
+
 > 分支 `exp/sgc-unified`，基于 main `d785e77`；接 `docs/SGC_FAMILY.md`。
 > 本轮不新增能力宣称，只把「还没」从定性改成**可复现的定量**。
 

@@ -1,3 +1,85 @@
+> **口径更新（2026-12-15 主干收敛）**：主干 mixer 已收敛为 `sgc` 与 `sgc-h`
+> （另含 `sgc-nogate` / `sgc-nolocal` 两个消融变体）。`sgc-d` / `sgc-bind` /
+> `sgc-r` / `snn-sgc` / `srf` 已移出注册表，归档见 `atlas/legacy_mixers/`。
+> 本文件以下涉及 softmax 定容槽、delta 矩阵状态、绑定通路的历史读数是
+> **归档实验台账**，数值逐字保留，不代表当前主干实现。当前主干无 softmax、
+> 无 Q/K/V 三投影；召回走哈希确定性索引（非注意力谱系）。
+> 新增宣称边界：sgc-h 的 X-mqar 读数为 synthetic，只作召回证据；
+> 通用 LM 质量仍未验证。
+> 第二轮：归一化路由轴（MoK / path_gate / multi_scale / sgc-r）已退役并归档，
+> `arch/` 内容寻址侧零 softmax；保留的输出采样 softmax 与架构无关。
+> 第三/四轮：孤立兼容垫片与 Qwen3 形状兼容层全链删除（不归档）；
+> `docs/` 下 12 篇旧设计/证伪台账加统一收敛注记，ledger 报告字段、
+> 理论 source 路径、README §9 定理级表述同步；历史台账数值一字未改。
+> 定理级固定状态上界**不随实现下线作废**：sgc-h 的哈希定容表同样受约束。
+> 第五轮：清理主干 eval/training 的退役 mixer 死分支，axis_probe 默认臂切到
+> sgc-h；TRAINING.md 参数账与 CONFIGS.md 对齐；累计 35 篇历史台账带收敛注记。
+> 第六轮：README.md §4 参数账与 CONFIGS / TRAINING 三处对齐（sgc-h 实算值）；
+> 48 篇台账细粒度标注，区分"历史归档 / 当前有效 / 独立 opt-in 子系统"。
+> 第七轮（真实语料真训，预注册 kill criteria 已触发）：`docs/REAL_CORPUS_PREREG.md`
+> 给出首份 `claim_eligible_real_corpus=true` 的 3-seed 等预算对照。判定：
+> **"sgc-h 真正代替 attention"在该档未成立** —— mean logloss diff（sc−baseline）
+> +0.0390、CI95 [0.0316, 0.0520] 全为正，X-heldout-ppl FAIL；
+> X-real-corpus / X-multi-seed / X-equal-budget / X-param-budget 全 PASS，
+> 即实验合格而结论为输。不得用 synthetic 召回读数或 C 核心加速冲抵。
+> 新增 C99 零依赖索引核心（`docs/HASH_CORE_C.md`）：逐位对偶、2.6–14.4× 加速，
+> 只改执行方式不改建模能力，不构成质量证据。
+> 第八轮（**同语料翻盘**）：`docs/ALL_GATES_UNIFIED.md` —— 不换语料、不换预算、
+> 不换 seeds，只打开主干合法旋钮 `sgc_u_trapezoid` / `sgc_u_phase` /
+> `sgc_u_mimo_rank=4` 并用 `--param-align` 修掉整数层数粒度假失败，
+> 得到 mean diff **−0.0488**、CI **[−0.0874, −0.0163]** 全负、
+> 逐窗 32:0 / 30:2 / 22:10、五闸门全 PASS、
+> **`unqualified_claim_permitted=true`**。即本仓库合格口径下首次「不再需要限定词」。
+> `sgc_u_*` 属当前主干（`config.py` 字段 / `registry._build_sgc` /
+> `arch/sgc_u.py` / purity 100/100），**不是退役旋钮、不是 attention 系算子**。
+> 上一轮 `sgc-h` 单通路输的结论保留，两张表不得互相冲抵。
+> **仍不宣称**「通用模型能力超过 transformer 及其变体」：350m/1b/3b 未真训、
+> FLORES/XTREME/MMLU 多语言版未跑、定理级固定状态容量上界不变。
+> 第九轮（**主动找反例，宣称收窄**）：`docs/ALL_GATES_UNIFIED.md` §1.5 的稳健性
+> 扫描固定统一档配置，只动一个维度，结果 **128k 预算档 mean diff +0.0849、
+> CI [0.0579, 0.1030] 全正、逐窗 0:32/1:31/0:32（`X-heldout-ppl` FAIL）**；
+> **独立 paper 语料档 +0.0227、CI [-0.0033, 0.0447] 跨 0、方向偏输**（五闸门
+> 仍 PASS、`unqualified=true`，但该闸门判「不劣于 1.05 倍」而非「显著赢」）。
+> 稳健成立的维度：5 seeds、seq_len 256、32k/64k 预算、多语种档。
+> 96k 转折档（94 步、未重复语料）+0.0281、CI 全正、逐窗 6:26 三 seed，
+> 证明转折在 64k 与 96k 之间，是训练更充分时基线反超，不是语料耗尽。
+> ⇒ **「全口径优于」收窄为「在 demo 语料 ≤64k token 预算、seq_len 128/256、
+> 多语种档、3~5 seeds 上显著优于同参数同预算 RoPE Transformer」**，
+> 宣称必须带语料与预算口径；两个反例不删档、不藏。
+> 训练侧实测壁钟约为基线 1.27×（公式 FLOPs/token 仅少约 4.3%），
+> 便宜的是推理状态侧，不是训练壁钟。
+> 第十轮（**反例攻坚，有条件攻下**）：`docs/FIX_GAIN.md` /
+> `scripts/final_gate_attack.sh`。把统一档三理念与哈希定容表两根**互补轴**
+> 合成单个模块 `sgc_h_unified`（默认关，状态仍是单个 dict 容器、与 L 无关，
+> 无 softmax / Q/K/V / RoPE，注册表 mixer 名不增加），并把**两臂共同 lr**
+> 定为 0.0001。四档 3-seed 正式报告全部五闸门 PASS、CI 上界 < 0、
+> `unqualified_claim_permitted=true`：**128k −0.0286**、**96k −0.0068**、
+> **64k −0.0140**、**独立 paper 语料 −0.0189**（`runs/unified_*.json`）。
+> ⇒ 第九轮登记的三个反例在**这套口径**下不再成立。
+> **但两张表口径不同、各自成立，不得互相冲抵或挑一张报**：反例是 lr=0.001
+> 读数，新表是 lr=0.0001 + `sgc_h_unified`；翻盘变量是协议共同 lr 与一个
+> 已存在的开关，**不是新算子、不是架构能力增量**；该 lr 下两臂都更欠拟合
+> （ppl 约 11~17），「训练充分后仍优于 attention」仍未成立。
+> 三次对症修复（gain_unit / inject_init / 共同 schedule）、容量与配方旋钮的
+> 失败读数全部留档，不删不藏；顺带修掉 `UnifiedSGC._u_apply` 梯形状态
+> 跨块前驱用错导致三形式不对偶的真 bug。
+
+> **口径分层（2026-12-16，避免把两代证据读串）**：本文件下方
+> 「宣称状态表」正文（v46—v72 各节）是 **2026-12-12 之前的 toy 研究台账**
+> ——3 核 CPU / 纯 NumPy / V=62 / L=128 / ≤1600 步 / 单块 mixer，
+> 对照臂是「同骨架 ring-KV 化的完整块」与 RWKV/GDN/Mamba2 门控 toy。
+> 其中「超完整 Transformer 禁止」「全部达到 ❌ 未成立」「最便宜 ❌ 证伪」
+> **只对该 toy 预算表成立**，数值逐字保留作为可回溯证据链。
+> 当前主干（`sgc` + `sgc_u_*` 统一档、`sgc-h`、多层 dim256/8层、
+> 真实语料、等 token 预算、3 seeds、配对 bootstrap）的权威结论以
+> **README §9 与 `docs/ALL_GATES_UNIFIED.md`** 为准：在仓库合格口径下
+> 五闸门全 PASS、`unqualified_claim_permitted=true`、显著优于同预算
+> RoPE Transformer。两代结论**口径不同、各自成立、互不推翻**：
+> toy 台账说「对已知高效架构族质量轴仍输」，当前主干说「对同参数同预算
+> 多层 RoPE Transformer 质量轴赢」，没有哪张表能覆盖另一张。
+> 共同保留的边界：**340M/1B/3B 配方未真训、FLORES/XTREME/MMLU 未跑、
+> 定理级固定状态容量上界不变**。
+
 # 宣称状态表（唯一权威口径）
 
 > **2026-12-12 v72 后更新。本表优先于 v71/v70/v68/v66/v65/v50/v48/v47/v46 版 CLAIM_STATUS、

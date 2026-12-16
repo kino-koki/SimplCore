@@ -15,6 +15,13 @@
 
 阶梯本身（L0 → L6）都在同一个 ``decay_max`` 上做，避免"顺手把上下文拉长"
 把差距藏进预算差里；真正的长上下文对照必须换 ``decay_max`` 并单独记账。
+
+**收敛注记（2026-12-16）**：L2–L6 用到的 ``sgc_path_gate`` / ``sgc-r`` /
+``sgc-bind`` 已被证伪并移出主干（归一化路由轴 uniform-solution collapse、
+A 类零增益；softmax 定容槽属 attention 系）。这些档位定义**逐字保留**在
+``RETIRED_RUNGS`` 作证据链，但不再可构造：``config.validate`` /
+``registry.get_mixer_spec`` 会明确抛错。``RUNGS`` 只保留当前主干能跑的
+L0 / L1；``run_rung`` 遇到退役档会在纯度取证阶段直接失败，不会静默忽略。
 """
 from __future__ import annotations
 
@@ -28,8 +35,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import protocol
 
-__all__ = ["Rung", "RUNGS", "rungs_by_name", "student_purity", "run_rung",
-           "run_ladder", "append_ledger"]
+__all__ = ["Rung", "RUNGS", "RETIRED_RUNGS", "rungs_by_name",
+           "student_purity", "run_rung", "run_ladder", "append_ledger"]
 
 
 @dataclass(frozen=True)
@@ -39,8 +46,9 @@ class Rung:
     overrides: Dict[str, Any] = field(default_factory=dict)
 
 
-#: 单变量阶梯。L0 是原生 SGC，L6 是"纯度内允许的最强形态"。
-RUNGS: Sequence[Rung] = (
+#: 单变量阶梯（历史全表，L0 原生 SGC → L6 纯度内最强形态）。
+#: L2–L6 已退役，定义逐字保留作证据链；见文件头收敛注记。
+_LADDER_HISTORY: Sequence[Rung] = (
     Rung(
         "L0-native",
         "原生 SGC：logfreq 初始网格 + sigmoid 极点 + 无核归一。作为全部对照的零点。",
@@ -92,6 +100,13 @@ RUNGS: Sequence[Rung] = (
     ),
 )
 
+#: 当前主干可构造的档位（不碰任何退役旋钮）。
+RUNGS: Sequence[Rung] = tuple(r for r in _LADDER_HISTORY
+                              if r.name in ("L0-native", "L1-kernel-norm"))
+#: 已证伪/已下线档位，保留定义与假设文本，仅供回溯与拒绝测试使用。
+RETIRED_RUNGS: Sequence[Rung] = tuple(r for r in _LADDER_HISTORY
+                                      if r not in RUNGS)
+
 
 def rungs_by_name(names: Optional[Sequence[str]] = None) -> List[Rung]:
     if not names:
@@ -99,7 +114,12 @@ def rungs_by_name(names: Optional[Sequence[str]] = None) -> List[Rung]:
     table = {r.name: r for r in RUNGS}
     unknown = [n for n in names if n not in table]
     if unknown:
-        raise ValueError(f"unknown rung(s) {unknown}; available: {sorted(table)}")
+        retired = [n for n in unknown
+                   if n in {r.name for r in RETIRED_RUNGS}]
+        hint = ("；这些档位已退役，见 RETIRED_RUNGS 与 "
+                "atlas/legacy_mixers/README.md" if retired else "")
+        raise ValueError(f"unknown rung(s) {unknown}; available: "
+                         f"{sorted(table)}{hint}")
     return [table[n] for n in names]
 
 

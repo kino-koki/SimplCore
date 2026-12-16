@@ -30,7 +30,7 @@ Mamba-3 的三条理念本来都可以落在 SSM 的输入投影 / readout 侧�
 ------
 * 无 Q/K/V 投影、无 softmax 成对打分、无 KV 缓冲 / cache、无 RoPE / 位置表
   ⇒ ``purity.py`` 二元守卫全绿，``purity_score.py`` 语义评分 **100/100**。
-* 状态 = ``(h_prev(B,1,D), theta(B,1))`` 两个常数项（复用 ``delta_state``
+* 状态 = ``(h_prev(B,1,D), theta(B,1))`` 两个常数项（复用 ``content_state``
   槽位），每 token 读 O(R·D)，**与 L 无关**，O(1) 严格不破。
 * 注入门为**零初始化乘子** ⇒ 前向与纯 SGC 逐位相等（max|Δ|=0），
   零点梯度非零，由任务决定是否打开。
@@ -72,6 +72,8 @@ class UnifiedSGC(SpectralGlobalConv):
                  trapezoid: bool = False,
                  phase: bool = False,
                  mimo_rank: int = 1,
+                 gain_unit: bool = False,
+                 inject_init: float = 0.0,
                  **kwargs: Any) -> None:
         super().__init__(dim=dim, **kwargs)
         self.u_trapezoid = bool(trapezoid)
@@ -92,11 +94,23 @@ class UnifiedSGC(SpectralGlobalConv):
         # 理念 3：rank-R 读出（状态不变，逐位置输入混合）
         self.proj = nn.Linear(dim, dim, bias=False)
         nn.init.orthogonal_(self.proj.weight)
-        self.mask_bank = nn.Parameter(torch.randn(self.u_rank, dim) * 0.02)
+        # 增益瓶颈修复（默认关，关闭时与历史构造逐位等价）：
+        # 历史 0.02 尺度使注入项幅度 ≈ inject·0.04·||x||，而 inject 零初始化
+        # 且 AdamW 每步更新受 lr 限制 ⇒ 中/长训练里这条通路几乎打不开，
+        # 统一档退化成纯 SGC。gain_unit 把掩码尺度抬到 1/sqrt(R)，
+        # 使 inject 只需学 O(1) 即可有效注入；参数数量、状态字节、纯度均不变。
+        _gain_scale = (1.0 / math.sqrt(self.u_rank)) if gain_unit else 0.02
+        self.mask_bank = nn.Parameter(torch.randn(self.u_rank, dim) * _gain_scale)
+        self.u_gain_unit = bool(gain_unit)
         self.mix_w = nn.Linear(dim, self.u_rank, bias=False)
         nn.init.zeros_(self.mix_w.weight)
         # 零初始化乘子 ⇒ 初始前向逐位等于纯 SGC，零点梯度非零
-        self.inject = nn.Parameter(torch.tensor(0.0))
+        # 零初始化乘子保证「关闭时逐位等价」，但 AdamW 更新尺度不变：
+        # 从 0 出发每步最多走 ~lr，125 步仅 ~0.125 ⇒ 注入通路长训练里
+        # 仍打不开（实测 gain_unit 放大掩码无效，Adam 归一化抵消了）。
+        # inject_init>0 直接给通路一个有效起点；默认 0.0 保持历史读数逐位等价。
+        self.u_inject_init = float(inject_init)
+        self.inject = nn.Parameter(torch.tensor(self.u_inject_init))
 
     # -- 状态 ---------------------------------------------------------------
     def _u_state(self, batch: int, device) -> State:
@@ -110,7 +124,7 @@ class UnifiedSGC(SpectralGlobalConv):
     def init_state(self, batch: int, device, dtype) -> LayerStreamState:
         st = super().init_state(batch, device, dtype)
         if self.knobs_on:
-            st.delta_state = self._u_state(batch, device)
+            st.content_state = self._u_state(batch, device)
         return st
 
     def streaming_state_bytes(self, batch: int, dtype=torch.float32) -> int:
@@ -141,7 +155,11 @@ class UnifiedSGC(SpectralGlobalConv):
         c = torch.sigmoid(self.mix_w(h)).to(z.dtype)                 # (B,T,R)
         bank = self.mask_bank[None, None].to(z.dtype)                # (1,1,R,D)
         o = (c.unsqueeze(-1) * (z.unsqueeze(-2) * bank)).sum(-2)
-        return self.inject.to(o.dtype) * o, x[:, -1:].detach(), acc.detach()
+        # 梯形通路的跨块/流式前驱必须是**原始 h** 的最后一步，不是混合后的 x：
+        # 整段形式 shifted = cat([zeros, h[:, :-1]])，流式若把 x_{t-1} 当
+        # 前驱会变成 0.5·x_{t-1}+0.5·h_t 的二级递推，与整段不等价
+        # （实测 max|Δ|≈0.02，inject 放大后暴露）。修复后三形式对偶。
+        return self.inject.to(o.dtype) * o, h[:, -1:].detach(), acc.detach()
 
     def _content_branch(self, h: torch.Tensor):
         if not self.knobs_on:
@@ -154,7 +172,7 @@ class UnifiedSGC(SpectralGlobalConv):
                        state: Optional[LayerStreamState]):
         if not self.knobs_on:
             return None, None
-        s = state.delta_state if state is not None else None
+        s = state.content_state if state is not None else None
         hp, th = s if s is not None else self._u_state(h.shape[0], h.device)
         o, nhp, nth = self._u_apply(h, hp, th)
         return o, (nhp, nth)
@@ -162,7 +180,7 @@ class UnifiedSGC(SpectralGlobalConv):
     def _content_step(self, h: torch.Tensor, state: LayerStreamState):
         if not self.knobs_on:
             return None, None
-        s = state.delta_state
+        s = state.content_state
         hp, th = s if s is not None else self._u_state(h.shape[0], h.device)
         o, nhp, nth = self._u_apply(h, hp, th)
         return o, (nhp, nth)
@@ -170,4 +188,5 @@ class UnifiedSGC(SpectralGlobalConv):
     def extra_repr(self) -> str:
         return (f"{super().extra_repr()}, u_trapezoid={self.u_trapezoid}, "
                 f"u_phase={self.u_phase}, u_rank={self.u_rank}, "
+                f"u_inject_init={self.u_inject_init}, "
                 f"u_state_bytes={self.u_state_bytes(1) if self.knobs_on else 0}")

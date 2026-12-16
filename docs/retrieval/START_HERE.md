@@ -1,7 +1,7 @@
 # 立即执行清单（按序，别跳）
 
 > **合并后路径已更新**（2026-12-06）：所有复算脚本在 `scripts/analysis/`，
-> 兼容层唯一入口 `compat/attention_compatible_mixer_v2.py`。
+> Qwen3 形状兼容层已删除（不归档）；主干 mixer 只保留 `sgc` / `sgc-h`。
 
 ## 0. 已在沙盒跑完（无需重做）
 - `scripts/analysis/fair_retrieval_probe.py` → 同预算 16 KiB，L=4096/G=16：
@@ -30,36 +30,16 @@ python scripts/analysis/run_fair_retrieval.py mqar_fair.json
 > 它修的是尺度选择/字典塌缩/读写耦合，与 `sgc-bind` 的 key→value 精确检索
 > **互补不冲突**，见 `docs/retrieval/MERGE_NOTE.md`。
 
-## 2. 接兼容层（Qwen3-1.7B 迁移验证）
+## 2. Qwen3 形状兼容层已删除
 
-⚠️ **不要**用 `compat/legacy/attention_compatible_mixer.py`（v7 初版，
-backbone 签名与形状桥都错，已作废）。
+`compat/attention_compatible_mixer_v2.py` 与 `compat/legacy/attention_compatible_mixer.py`
+已按维护决定**直接删除、不归档**（需要时从更早的 git 历史取回）。原因：兼容层
+以已退役的 `BindingSpectralConv`（字面 softmax 内容寻址）为 backbone，主干收敛到
+`sgc` / `sgc-h` 后不再有可对接的 mixer；它验证的"接口兼容/可训练性"本就不是
+能力继承证据。
 
-唯一入口 `compat/attention_compatible_mixer_v2.py`：
+主干 mixer 只有 `sgc` 与 `sgc-h`，形状契约见 `simplcore/core/arch/registry.py`。
 
-- 类名 `Qwen3SimplCoreAttention(config, backbone, layer_idx)`
-- `build_backbone_from_repo(dim, n_slots=128)` **直接实例化仓库已有
-  `BindingSpectralConv`**，不另写 mixer
-- 形状桥：`q_proj → [B,Hq,S,D] → reshape [B,S,Hq·D] → backbone.forward(x) → o_proj`；
-  断言 `Hq·D == hidden_size`（Qwen3-1.7B：16×128=2048）
-- `head_dim` **显式读 config**（128），不写 `hidden_size//num_heads`
-- GQA `Hq=16/Hkv=8`，`g=Hq//Hkv`；QK-Norm → RoPE 顺序不能反
-- packed 权重按 shard_id 拆 `qkv_proj`/`gate_up_proj`；`tie_word_embeddings` 别重复分配
-- **能力边界**：backbone 自包含，teacher 的 `k_proj`/`v_proj` 加载但**不参与主干**；
-  这是接口兼容/可训练性验证，**不是能力继承**，不作精度证据
-
-```python
-from compat.attention_compatible_mixer_v2 import (
-    Qwen3SimplCoreAttention, build_backbone_from_repo,
-    contract_selfcheck)
-bb = build_backbone_from_repo(dim=config.hidden_size)
-m = Qwen3SimplCoreAttention(config, bb)
-print(contract_selfcheck(config, build_backbone_from_repo))
-print(m.delta_sidecar(hidden_states))   # 必须 > 1e-6，否则是假迁移
-```
-
-`delta_sidecar()` 把 `mem_gate` 置 `-1e4`（σ≈0，关记忆通道）比较输出，
-对应仓库 `verify_arch.py` 的 `delta_sgc` 判据。
 
 ## 3. 公平 A/B（决定能不能写「超越」）
 - 冻结语料 / 参数偏差 ≤5% / 同 token 预算 / **≥5 seeds** / 配对 bootstrap ≥4000 次

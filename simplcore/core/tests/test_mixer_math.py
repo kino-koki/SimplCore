@@ -242,8 +242,8 @@ def test_length_extrapolation_beyond_training_length():
 
 def test_non_sgc_mixer_runs():
     """Any non-attention mixer (here SRFN) must run, backward, and shape correctly."""
-    cfg = SimplCoreConfig(vocab_size=64, dim=32, num_layers=2, mixer="srf",
-                         srf_heads=2, srf_chunk=8, num_heads=2)
+    cfg = SimplCoreConfig(vocab_size=64, dim=32, num_layers=2, mixer="sgc-h",
+                         sgc_h_slots=64, num_heads=2)
     m = SimplCoreModel(cfg)
     idx = torch.randint(0, cfg.vocab_size, (2, 16))
     logits, loss = m(idx, idx)
@@ -273,8 +273,7 @@ def test_analytic_params_matches_real_model():
     from simplcore.core.config import analytic_params, load_config
 
     for mixer, extra in [("sgc", {}), ("sgc-nogate", {}), ("sgc-nolocal", {}),
-                         ("snn-sgc", {}),
-                         ("srf", {"srf_heads": 2, "srf_chunk": 8}),
+                         ("sgc-h", {"sgc_h_slots": 64}),
                          ("sgc", {"gate_ab": True, "num_heads": 4})]:
         cfg = SimplCoreConfig(vocab_size=128, dim=32, num_layers=3, num_bases=8,
                          local_kernel=4, mixer=mixer, **extra)

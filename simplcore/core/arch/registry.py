@@ -94,6 +94,8 @@ def _build_sgc(cfg):
         return UnifiedSGC(
             dim=cfg.dim,
             trapezoid=knobs[0], phase=knobs[1], mimo_rank=knobs[2],
+            gain_unit=bool(getattr(cfg, "sgc_u_gain_unit", False)),
+            inject_init=float(getattr(cfg, "sgc_u_inject_init", 0.0)),
             num_bases=cfg.num_bases,
             decay_max=cfg.decay_max,
             local_kernel=cfg.local_kernel,
@@ -105,15 +107,11 @@ def _build_sgc(cfg):
             fft_dtype=cfg.resolve_fft_dtype(),
             eps=cfg.norm_eps,
             use_mixer_stream=cfg.use_mixer_stream,
-            path_gate=getattr(cfg, "sgc_path_gate", False),
-            num_kernels=int(getattr(cfg, "num_kernels", 1)),
-            inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+                    inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
             init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
             rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
             kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
-            multi_scale=getattr(cfg, "sgc_multi_scale", False),
-            scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
-        )
+                )
     from .sgc import SpectralGlobalConv
     return SpectralGlobalConv(
         dim=cfg.dim,
@@ -128,14 +126,10 @@ def _build_sgc(cfg):
         fft_dtype=cfg.resolve_fft_dtype(),
         eps=cfg.norm_eps,
         use_mixer_stream=cfg.use_mixer_stream,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
-        multi_scale=getattr(cfg, "sgc_multi_scale", False),
-        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 
@@ -154,14 +148,10 @@ def _build_sgc_nogate(cfg):
         fft_dtype=cfg.resolve_fft_dtype(),
         eps=cfg.norm_eps,
         use_mixer_stream=cfg.use_mixer_stream,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
-        multi_scale=getattr(cfg, "sgc_multi_scale", False),
-        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 
@@ -180,20 +170,30 @@ def _build_sgc_nolocal(cfg):
         fft_dtype=cfg.resolve_fft_dtype(),
         eps=cfg.norm_eps,
         use_mixer_stream=cfg.use_mixer_stream,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
-        multi_scale=getattr(cfg, "sgc_multi_scale", False),
-        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
     )
 
 
-def _build_sgc_routed(cfg):
-    from .sgc import RoutedSpectralGlobalConv
-    return RoutedSpectralGlobalConv(
+def _build_sgc_h(cfg):
+    """SGC + LSH 哈希寻址定容表（``sgc-h``）。
+
+    确定性整数索引读出，无兼容性打分、无归一化指数算子、无 Q/K/V 三投影；
+    状态为 (S+1)(code_dim+tag_dim) 的有界表，与序列长度无关。
+    """
+    extra = {}
+    if bool(getattr(cfg, "sgc_h_unified", False)):
+        # 统一档 × 哈希定容表：互补两根轴合成单个模块（docs/FIX_GAIN.md）
+        from .sgc_uh import UnifiedHashSGC
+        cls = UnifiedHashSGC
+        extra["unified_inject"] = float(
+            getattr(cfg, "sgc_h_unified_inject", 0.5))
+    else:
+        from .hsgc import HashAddressedSGC
+        cls = HashAddressedSGC
+    return cls(
         dim=cfg.dim,
         num_bases=cfg.num_bases,
         decay_max=cfg.decay_max,
@@ -205,21 +205,27 @@ def _build_sgc_routed(cfg):
         norm=cfg.norm,
         fft_dtype=cfg.resolve_fft_dtype(),
         eps=cfg.norm_eps,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
+        use_mixer_stream=False,
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
-        init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
+        init_mode="linear",
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
-        route_groups=getattr(cfg, "sgc_route_groups", 4),
-        route_topk=getattr(cfg, "sgc_route_topk", 2),
-        route_aux=getattr(cfg, "sgc_route_aux", 1.0),
+        kernel_norm="analytic_l2",
+        n_slots=int(getattr(cfg, "sgc_h_slots", 128)),
+        code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+        tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+        n_probes=int(getattr(cfg, "sgc_h_probes", 2)),
+        ste_hash=bool(getattr(cfg, "sgc_h_ste_hash", False)),
+        first_write=bool(getattr(cfg, "sgc_h_first_write", True)),
+        hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
+        write_gate=bool(getattr(cfg, "sgc_h_write_gate", False)),
+        **extra,
     )
 
 
-def _build_sgc_d(cfg):
-    """SGC + delta 规则内容寻址（``sgc-d``）。"""
-    from .content_addressed import ContentAddressedSGC
-    return ContentAddressedSGC(
+def _build_sgc_h_long(cfg):
+    """长上下文主干：SGC 谱卷积 × 哈希定容表（严格校验门 + 冗余探针 + 命中调制）。"""
+    from .sgc_h_long import LongContextHashSGC
+    return LongContextHashSGC(
         dim=cfg.dim,
         num_bases=cfg.num_bases,
         decay_max=cfg.decay_max,
@@ -231,91 +237,28 @@ def _build_sgc_d(cfg):
         norm=cfg.norm,
         fft_dtype=cfg.resolve_fft_dtype(),
         eps=cfg.norm_eps,
-        use_mixer_stream=False,          # 融合算子不含 delta 通路，显式回退
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
+        use_mixer_stream=False,
         inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
-        init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
+        init_mode="linear",
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
-        kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
-        multi_scale=getattr(cfg, "sgc_multi_scale", False),
-        scale_groups=int(getattr(cfg, "sgc_scale_groups", 2)),
-        delta_heads=int(getattr(cfg, "sgc_delta_heads", 8)),
-        delta_chunk=int(getattr(cfg, "sgc_delta_chunk", 64)),
-        delta_gate_init=float(getattr(cfg, "sgc_delta_gate_init", 0.0)),
-        delta_shift=int(getattr(cfg, "sgc_delta_shift", 0)),
-        base_scale_init=float(getattr(cfg, "sgc_base_scale_init", 0.1)),
-        content_scale_init=float(getattr(cfg, "sgc_content_scale_init", 1.0)),
-        delta_only=bool(getattr(cfg, "sgc_delta_only", False)),
-    )
-
-
-def _build_sgc_bind(cfg):
-    from .bsgc import BindingSpectralConv
-    return BindingSpectralConv(
-        dim=cfg.dim,
-        num_bases=cfg.num_bases,
-        decay_max=cfg.decay_max,
-        local_kernel=cfg.local_kernel,
-        content_gate=cfg.content_gate,
-        out_gate=cfg.out_gate,
-        evidence_gate=cfg.evidence_gate,
-        uncertainty_gate=cfg.uncertainty_gate,
-        norm=cfg.norm,
-        fft_dtype=cfg.resolve_fft_dtype(),
-        eps=cfg.norm_eps,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        num_kernels=int(getattr(cfg, "num_kernels", 1)),
-        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
-        init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
-        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
-        n_slots=getattr(cfg, "sgc_bind_slots", 128),
-        mem_gate_init=getattr(cfg, "sgc_bind_gate_init", 0.0),
-        write_mode=getattr(cfg, "sgc_bind_mode", "bound"),
-    )
-
-
-def _build_snn_sgc(cfg):
-    from .snn_sgc import SpikingSpectralGlobalConv
-    return SpikingSpectralGlobalConv(
-        dim=cfg.dim,
-        num_bases=cfg.num_bases,
-        decay_max=cfg.decay_max,
-        local_kernel=cfg.local_kernel,
-        content_gate=cfg.content_gate,
-        out_gate=cfg.out_gate,
-        evidence_gate=cfg.evidence_gate,
-        uncertainty_gate=cfg.uncertainty_gate,
-        norm=cfg.norm,
-        fft_dtype=cfg.resolve_fft_dtype(),
-        eps=cfg.norm_eps,
-        use_mixer_stream=cfg.use_mixer_stream,
-        path_gate=getattr(cfg, "sgc_path_gate", False),
-        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
-        init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
-        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
-        snn_decay=cfg.snn_decay,
-        snn_threshold=cfg.snn_threshold,
-        snn_surrogate_slope=cfg.snn_surrogate_slope,
-    )
-
-
-def _build_srf(cfg):
-    from .srf import SpectralResonanceFlow
-    return SpectralResonanceFlow(
-        dim=cfg.dim,
-        num_bases=cfg.num_bases,
-        num_heads=cfg.srf_heads,
-        chunk_size=cfg.srf_chunk,
-        decay_max=cfg.decay_max,
-        local_kernel=cfg.local_kernel,
-        content_gate=cfg.content_gate,
-        out_gate=cfg.out_gate,
-        evidence_gate=cfg.evidence_gate,
-        uncertainty_gate=cfg.uncertainty_gate,
-        norm=cfg.norm,
-        eps=cfg.norm_eps,
-        use_mixer_stream=cfg.use_mixer_stream,
+        kernel_norm="analytic_l2",
+        n_slots=int(getattr(cfg, "sgc_h_slots", 128)),
+        code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+        tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+        n_probes=int(getattr(cfg, "sgc_h_long_probes", 4)),
+        check_gain=float(getattr(cfg, "sgc_h_long_check_gain", 12.0)),
+        scale_groups=int(getattr(cfg, "sgc_h_long_scale_groups", 4)),
+        hit_modulation=float(getattr(cfg, "sgc_h_long_hit_modulation", 1.0)),
+        hash_alpha=float(getattr(cfg, "sgc_h_long_hash_alpha", 0.0)),
+        collision_theta=float(getattr(cfg, "sgc_h_long_collision_theta", 2.0)),
+        sgc_blend=float(getattr(cfg, "sgc_h_long_sgc_blend", 0.0)),
+        local_read_k=int(getattr(cfg, "sgc_h_long_local_read_k", 0)),
+        local_read_decay=float(getattr(cfg, "sgc_h_long_local_read_decay", 0.5)),
+        local_read_gain=float(getattr(cfg, "sgc_h_long_local_read_gain", 0.0)),
+        ste_hash=bool(getattr(cfg, "sgc_h_ste_hash", False)),
+        first_write=bool(getattr(cfg, "sgc_h_first_write", True)),
+        hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
+        write_gate=bool(getattr(cfg, "sgc_h_write_gate", False)),
     )
 
 
@@ -342,35 +285,18 @@ def _register_builtin() -> None:
             docstring="SGC 去深度局部卷积消融变体",
         ),
         MixerSpec(
-            name="sgc-r",
-            build=_build_sgc_routed,
+            name="sgc-h",
+            build=_build_sgc_h,
             family="sgc",
-            docstring="SGC-R 谱专家路由变体（MiTA 式 shared+routed，MoE top-k，非注意力）",
+            docstring="SGC + LSH 哈希寻址定容表（确定性整数索引、无 softmax、O(1) 流式）",
         ),
         MixerSpec(
-            name="sgc-bind",
-            build=_build_sgc_bind,
+            name="sgc-h-long",
+            build=_build_sgc_h_long,
             family="sgc",
-            docstring="SGC + 定容绑定记忆辅助通路（key/value 分离读写，修复 MQAR 绑定缺陷）",
+            docstring="SGC 长上下文主干：严格校验门 + 高频碰撞槽选择性淘汰（表永远可写）",
         ),
-        MixerSpec(
-            name="sgc-d",
-            build=_build_sgc_d,
-            family="sgc",
-            docstring="SGC + delta 规则矩阵状态内容寻址（读写分离、O(1) 流式）",
-        ),
-        MixerSpec(
-            name="snn-sgc",
-            build=_build_snn_sgc,
-            family="sgc",
-            docstring="实验性 SGC + 有符号 LIF 脉冲读出（surrogate-gradient）",
-        ),
-        MixerSpec(
-            name="srf",
-            build=_build_srf,
-            family="srf",
-            docstring="谱振流网络（SGC + selective SSM，输入相关 Δ）",
-        ),
+
     ):
         register_mixer(spec)
 
@@ -383,11 +309,8 @@ _MIXER_CLASS_PATHS = {
     "sgc": ("sgc", "SpectralGlobalConv"),
     "sgc-nogate": ("sgc", "SpectralGlobalConv"),
     "sgc-nolocal": ("sgc", "SpectralGlobalConv"),
-    "sgc-r": ("sgc", "RoutedSpectralGlobalConv"),
-    "sgc-bind": ("bsgc", "BindingSpectralConv"),
-    "sgc-d": ("content_addressed", "ContentAddressedSGC"),
-    "snn-sgc": ("snn_sgc", "SpikingSpectralGlobalConv"),
-    "srf": ("srf", "SpectralResonanceFlow"),
+    "sgc-h": ("hsgc", "HashAddressedSGC"),
+    "sgc-h-long": ("sgc_h_long", "LongContextHashSGC"),
 }
 
 
@@ -396,16 +319,13 @@ _MIXER_CLASS_PATHS = {
 #:  * 可学习增强一律走统一前缀 ``sgc_u_*`` 旋钮，挂在 ``mixer="sgc"`` 下；
 #:  * 历史机制名保留为兼容别名，但在此表标注等价旋钮 / 推荐度，不再扩散。
 SGC_FAMILY: Dict[str, dict] = {
-    "sgc": {"kind": "主名（唯一推荐默认）", "knobs": "sgc_u_*", "status": "recommended"},
+    "sgc": {"kind": "主名（SGC 主干，家族基准）", "knobs": "sgc_u_*", "status": "recommended"},
     "sgc-nogate": {"kind": "消融", "knobs": "content_gate=False", "status": "ablation"},
     "sgc-nolocal": {"kind": "消融", "knobs": "local_kernel=1", "status": "ablation"},
-    "sgc-r": {"kind": "读出侧路由（MoK 另一实现）", "knobs": "num_kernels / sgc_u_mimo_rank",
-              "status": "opt-in"},
-    "sgc-bind": {"kind": "定容绑定记忆", "knobs": "—", "status": "opt-in"},
-    "sgc-d": {"kind": "delta 规则内容寻址", "knobs": "—",
+    "sgc-h": {"kind": "LSH 哈希寻址定容表（召回通路）", "knobs": "sgc_h_*",
               "status": "recommended-for-content-addressing"},
-    "snn-sgc": {"kind": "脉冲读出实验", "knobs": "—", "status": "experimental"},
-    "srf": {"kind": "谱振流（输入相关 Δ）", "knobs": "—", "status": "opt-in"},
+    "sgc-h-long": {"kind": "长上下文主干（严格校验门 + 高频碰撞槽淘汰）",
+                   "knobs": "sgc_h_long_*", "status": "opt-in-long-context"},
 }
 
 

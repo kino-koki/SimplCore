@@ -29,7 +29,6 @@ attention/mHC 参数，保存前用纯度断言再验一遍。
 
     python scripts/distill.py --teacher-ckpt runs/demo_train/best.pt \\
         --data-dir data/processed/demo --seq-len 128 --steps 400 \\
-        --multi-scale --out runs/distill_ms
 """
 from __future__ import annotations
 
@@ -71,11 +70,11 @@ def _build_student(teacher_cfg: SimplCoreConfig, args) -> SimplCoreConfig:
     # 学生与教师共享 tokenizer/词表（KD 的前提）；结构上只保留纯 SGC 可搬部分。
     d["mixer"] = "sgc"
     if args.multi_scale:
-        d["sgc_multi_scale"] = True
-        d["sgc_scale_groups"] = args.scale_groups
-        # 新训练用线性正交栅格（cond≈1.04），不用历史 logfreq（cond≈1e16）
-        d["sgc_init_mode"] = "linear"
-        d["sgc_kernel_norm"] = args.kernel_norm
+        raise SystemExit("--multi-scale retired (softmax-normalized routing was "
+                         "falsified); see atlas/legacy_mixers/README.md")
+    # 新训练用线性正交栅格（cond≈1.04），不用历史 logfreq（cond≈1e16）
+    d["sgc_init_mode"] = "linear"
+    d["sgc_kernel_norm"] = args.kernel_norm
     if args.dim:
         d["dim"] = args.dim
     if args.layers:
@@ -128,7 +127,6 @@ def main(argv=None) -> int:
                     help="KD 权重；1-alpha 给真标签 CE")
     ap.add_argument("--multi-scale", action="store_true",
                     help="学生启用多尺度分层记忆（推荐）")
-    ap.add_argument("--scale-groups", type=int, default=2)
     ap.add_argument("--kernel-norm", default="analytic_l2")
     ap.add_argument("--dim", type=int, default=0, help="覆盖学生宽度（0=同教师）")
     ap.add_argument("--layers", type=int, default=0)

@@ -172,9 +172,19 @@ class SimplCoreConfig:
     fft_dtype: str = "float32"
     grad_checkpoint: bool = False
     init_std: float = 0.02
+    #: 深度缩放（ReZero/LayerScale 式，**opt-in 默认关闭**）。设为 float 时，
+    #: 每个 block 的 mixer / ffn 残差分支各获得一个可学习标量，前向为
+    #: ``x = x + scale * (branch(x) - x)``：scale 小值初始化时深层从近恒等起步、
+    #: 训练中逐步学会"改写浅层已定型的表示"，专治"深度堆叠学不动 / 新轴零增益"。
+    #: None（默认）= 不创建参数、走原路径，**逐位等价**。不引入任何注意力算子；
+    #: 与 capacity.py（容量利用）正交——那条治"门控坍塌"，这条治"深度不用"。
+    #: 典型取值：1e-4（LayerScale，CaiT）或 0.0（ReZero，严格从恒等起步）。
+    depth_scale_init: Optional[float] = None
     gate_ab: bool = False
     use_mixer_stream: bool = False
     # -- SRFN（谱振流网络）-----------------------------------------------------
+    #: 【已退役】``srf`` mixer 的 Delta 头数。字段仅为兼容旧脚本默认值透传，
+    #: mixer="srf" 已移出注册表；下列 srf_* / sgc_* 退役旋钮同理。
     #: ``srf`` mixer 的 Delta 头数：同一个头内的通道共享步长。
     #: 取 ``dim // 40`` 附近比较自然（head_dim≈40 时 8 个头）。
     srf_heads: int = 8
@@ -199,6 +209,10 @@ class SimplCoreConfig:
     # -- SGC v1.2 增强（全部默认关；开启不影响 FFT/IIR 对偶与纯洁性）----------
     #: 三路（长程/局部/瞬时）softmax 自适应混合：w_t = softmax(W h_t + b)，
     #: 逐位置因果，并行/流式逐位一致。关闭时保持固定相加。
+    # 以下四个是已退役归一化路由轴的 legacy 旋钮（见 arch/sgc.py 的拒绝分支）；
+    # 另有 srf_heads / srf_chunk / sgc_bind_* 等退役 mixer 专字段，均为兼容透传，
+    # 不参与任何当前主干构造；新配置请勿使用。
+    # 保留字段名只为兼容旧脚本默认值透传，validate() 显式拒绝开启。
     sgc_path_gate: bool = False
     #: 瞬时项非线性 feed·SiLU(u)（关闭时 feed·u）。
     sgc_inst_nonlin: bool = False
@@ -253,7 +267,7 @@ class SimplCoreConfig:
     ncm_group_classes: int = 0
     #: 可选 token-group 辅助损失权重。
     ncm_group_weight: float = 1.0
-    # -- SGC-R 谱专家路由（mixer="sgc-r"）------------------------------------
+    # -- SGC-R 谱专家路由（已归档）------------------------------------------
     #: 把 M 个振荡基按频率连续分成 G 组"谱专家"，逐 token 路由器 top-k 选择
     #: 注入组（MoE 路由，无 token↔token 成对打分，非注意力）。O(1) 流式
     #: 状态与 sgc 逐字节相同。要求 num_bases % G == 0。
@@ -263,7 +277,7 @@ class SimplCoreConfig:
     #: switch 负载均衡辅助损失权重（0 = 关闭；训练侧显式取用，
     #: model/train 主路径不自动加）。
     sgc_route_aux: float = 1.0
-    # -- SGC-Bind 定容绑定记忆辅助通路（mixer="sgc-bind"）---------------------
+    # -- SGC-Bind 定容绑定记忆辅助通路（已归档）-----------------------------
     #: 槽数 S（定容 O(S·D)，与序列长度无关）。应 ≥ 任务的关键绑定数；
     #: 序列长于 S 时最老绑定被 FIFO 覆盖。
     sgc_bind_slots: int = 128
@@ -279,7 +293,63 @@ class SimplCoreConfig:
     sgc_u_phase: bool = False
     #: MIMO / rank-R 读出秩；状态尺寸不变，每 token 计算 ×R。
     sgc_u_mimo_rank: int = 1
-    # -- SGC-D delta 规则内容寻址（mixer="sgc-d"）----------------------------
+    #: 注入通路掩码尺度修复（默认 False ⇒ 历史 0.02，逐位等价）；
+    #: True ⇒ 1/sqrt(R)，消除「零初始化乘子 × 极小掩码」的增益瓶颈。
+    sgc_u_gain_unit: bool = False
+    #: 注入乘子初值（默认 0.0 ⇒ 历史逐位等价）；>0 消除零初始化 + Adam
+    #: 尺度不变导致的「长训练打不开」瓶颈。
+    sgc_u_inject_init: float = 0.0
+    # -- SGC-H 哈希寻址定容表（mixer="sgc-h"）--------------------------------
+    #: 槽数 S（必须是 2 的幂）；常驻状态 (S+1)(code_dim+tag_dim)·4 B，与 L 无关。
+    #: 统一档 × 哈希定容表合并模块（默认 False ⇒ 历史 sgc-h 逐位等价）。
+    #: True 时 sgc-h 同时带三条 SGC 原生理念（trapezoid / phase / rank-4），
+    #: 状态仍是单个 dict 容器、与 L 无关；不新增 mixer 名。
+    sgc_h_unified: bool = False
+    #: 合并模块里三理念注入乘子的初值（0 ⇒ 通路不激活，仅名义合并）。
+    sgc_h_unified_inject: float = 0.5
+    #: surprise 写入门（opt-in，默认 False）：只让"新息"写表，减少 filler 覆写。
+    sgc_h_write_gate: bool = False
+    sgc_h_slots: int = 128
+    #: 压缩码维度；推荐远小于 dim。
+    sgc_h_code_dim: int = 16
+    #: 校验 tag 维度。
+    sgc_h_tag_dim: int = 16
+    #: 多探针数（固定小常数，不做跨槽打分）。
+    sgc_h_probes: int = 2
+    #: 符号码直通估计；False = 硬哈希（码不可微），两者数值等价。
+    sgc_h_ste_hash: bool = False
+    #: insert-if-absent：取最早一次写入，避免 filler 覆写真绑定。
+    sgc_h_first_write: bool = True
+    #: 冻结 LSH 投影的随机种子。
+    sgc_h_seed: int = 0
+    # -- 长上下文主干（mixer="sgc-h-long"）--------------------------------
+    #: 冗余探针数（同一绑定写多个槽，冲突时任一存活即可读出）。
+    sgc_h_long_probes: int = 4
+    #: 逐槽校验门增益（带 0.5/sqrt(tag_dim) 基线，压住碰撞槽半幅放行）。
+    sgc_h_long_check_gain: float = 12.0
+    #: 槽按 SGC 阻尼因子分的尺度段数。
+    sgc_h_long_scale_groups: int = 4
+    #: 命中信号对卷积注入门的调制强度。
+    sgc_h_long_hit_modulation: float = 1.0
+    #: 哈希读出直接叠加到输出的系数；0 = 只走注入门调制（语料建模档），
+    #: >0 = 联想召回档（见 docs/SGC_H_LONGCONTEXT_REPORT.md 双协议结论）。
+    sgc_h_long_hash_alpha: float = 0.0
+    #: 高频碰撞槽选择性淘汰阈值（当前主干机制）：freq ≥ θ 且判定为不同 key
+    #: 碰撞才替换；稀有精确绑定 freq=1 永不淘汰，表永远可写。
+    sgc_h_long_collision_theta: float = 2.0
+    #: 谱态融合系数（任务相关旋钮）：联想召回台取 0、真实语料建模台取 0.1，
+    #: 两张对照各自成立、不得互相冲抵或挑一张报。默认 0 = 纯哈希主干。
+    sgc_h_long_sgc_blend: float = 0.0
+    #: SGC 原生短程深度因果卷积（local_kernel 的优雅化改编）：固定小窗口、
+    #: 确定性加权读出，状态 K·D 与 L 无关。任务相关旋钮：真实语料建模台
+    #: 取 4 / gain 4，联想召回台取 0（启用会显著损害召回，已登记证伪）。
+    sgc_h_long_local_read_k: int = 0
+    sgc_h_long_local_read_decay: float = 0.5
+    sgc_h_long_local_read_gain: float = 0.0
+    # 说明：本段及以下 sgc_route_/sgc_bind_/sgc_delta_ 字段为归档 mixer 的
+    # legacy 旋钮。实现文件保留在 arch/ 以兼容 __init__ 与历史测试，但已从
+    # 注册表与 mixer 白名单移除，不构成可用 mixer。
+    # -- SGC-D delta 规则内容寻址（已归档）--------------------------------
     #: delta 记忆的头数 H（``dim % H == 0``）；每头独立一个 ``d×d`` 矩阵状态，
     #: ``d = dim/H``。状态字节 = ``H·d²`` = ``dim²/H``（与序列长度无关）。
     sgc_delta_heads: int = 8
@@ -405,18 +475,6 @@ class SimplCoreConfig:
         _sr = getattr(self, "self_rewrite", None)
         if getattr(_sr, "enabled", False) and not getattr(_sr, "graded_keys", ()):
             raise ValueError("self_rewrite.graded_keys must be non-empty when enabled")
-        if self.mixer == "srf":
-            if self.dim % self.srf_heads:
-                raise ValueError("dim must be divisible by srf_heads")
-            if self.srf_chunk < 1:
-                raise ValueError("srf_chunk must be >= 1")
-        if self.mixer == "sgc-d":
-            if self.dim % self.sgc_delta_heads:
-                raise ValueError(
-                    f"dim must be divisible by sgc_delta_heads "
-                    f"(dim={self.dim}, heads={self.sgc_delta_heads})")
-            if self.sgc_delta_chunk < 1:
-                raise ValueError("sgc_delta_chunk must be >= 1")
         if self.use_ncm:
             if self.ncm_dim <= 0 or self.ncm_dim > self.dim:
                 raise ValueError(f"ncm_dim must be in (0, dim], got {self.ncm_dim}")
@@ -436,8 +494,15 @@ class SimplCoreConfig:
         if (self.sgc_u_trapezoid or self.sgc_u_phase or self.sgc_u_mimo_rank > 1) \
                 and self.mixer != "sgc":
             raise ValueError(
-                "sgc_u_* knobs belong to the unified mixer='sgc'; "
-                "use the dedicated mixer name for that mechanism")
+                "sgc_u_* knobs belong to the unified mixer='sgc' only")
+        if self.mixer == "sgc-h":
+            slots = self.sgc_h_slots
+            if slots <= 0 or (slots & (slots - 1)):
+                raise ValueError("sgc_h_slots must be a positive power of two")
+            if self.sgc_h_code_dim <= 0 or self.sgc_h_tag_dim <= 0:
+                raise ValueError("sgc_h_code_dim / sgc_h_tag_dim must be positive")
+            if not (1 <= self.sgc_h_probes <= 4):
+                raise ValueError("sgc_h_probes must be in [1,4]")
         if self.num_bases < 1:
             raise ValueError("num_bases must be >= 1")
         if self.local_kernel < 1:
@@ -467,45 +532,23 @@ class SimplCoreConfig:
                 f"sgc_rho_param must be 'sigmoid' or 'logspace', "
                 f"got {rho_param!r}")
         if rho_param == "logspace" and self.mixer not in (
-                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-r", "snn-sgc"):
+                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-h"):
             # SRF / selective 的 SSM 复极点参数化不同；静默忽略会让配置
             # "看起来开了 logspace"却仍被 1e-6 夹住 —— 直接拒绝。
             raise ValueError(
                 "sgc_rho_param='logspace' 仅支持 SGC 家族 mixer "
-                f"(sgc/sgc-nogate/sgc-nolocal/sgc-r/snn-sgc)，got {self.mixer!r}")
-        if getattr(self, "sgc_multi_scale", False):
-            groups = int(getattr(self, "sgc_scale_groups", 2))
-            if groups < 2:
+                f"(sgc/sgc-nogate/sgc-nolocal/sgc-h)，got {self.mixer!r}")
+        # 已退役的归一化路由轴：不做静默忽略，开启即明确拒绝。
+        for knob in ("sgc_path_gate", "sgc_multi_scale"):
+            if bool(getattr(self, knob, False)):
                 raise ValueError(
-                    f"sgc_scale_groups must be >= 2, got {groups}")
-            if self.num_bases < groups:
-                raise ValueError(
-                    f"num_bases={self.num_bases} < sgc_scale_groups={groups}")
-            if int(getattr(self, "num_kernels", 1)) > 1:
-                raise ValueError(
-                    "sgc_multi_scale 与 num_kernels>1 不能同时开启"
-                    "（两者都占用核轴，语义会互相覆盖）")
-            if self.mixer not in ("sgc", "sgc-nogate", "sgc-nolocal"):
-                raise ValueError(
-                    "sgc_multi_scale 仅支持基础 SGC mixers "
-                    "(sgc/sgc-nogate/sgc-nolocal)，"
-                    f"got {self.mixer!r}")
-        if self.mixer == "sgc-r":
-            groups = getattr(self, "sgc_route_groups", 4)
-            topk = getattr(self, "sgc_route_topk", 2)
-            if groups < 1 or self.num_bases % groups:
-                raise ValueError(
-                    "sgc_route_groups 必须整除 num_bases "
-                    f"(num_bases={self.num_bases}, sgc_route_groups={groups})")
-            if not (1 <= topk <= groups):
-                raise ValueError(
-                    f"sgc_route_topk 必须在 [1, sgc_route_groups] 内，"
-                    f"got {topk} (groups={groups})")
+                    f"{knob} retired: softmax-normalized routing was falsified "
+                    "(uniform-solution collapse, zero A-class gain); "
+                    "see atlas/legacy_mixers/README.md")
+        if int(getattr(self, "num_kernels", 1) or 1) != 1:
+            raise ValueError("num_kernels retired (Mixture-of-Kernels routing); "
+                             "see atlas/legacy_mixers/README.md")
         if self.gate_ab:
-            if self.mixer == "snn-sgc":
-                raise ValueError(
-                    "mixer='snn-sgc' cannot be combined with gate_ab; "
-                    "the SNN mixer already wraps the SGC readout")
             # gate_ab 走 GatedSpectralConv2 的多头谱基（每 head 独立谱基），
             # 因此 dim 必须能被 num_heads 整除。
             if self.num_heads < 1:
@@ -515,20 +558,6 @@ class SimplCoreConfig:
                     "dim must be divisible by num_heads when gate_ab is enabled "
                     f"(dim={self.dim}, num_heads={self.num_heads}); "
                     "GatedSpectralConv2 splits the channel dim across heads")
-        if self.mixer == "snn-sgc":
-            if not math.isfinite(self.snn_decay) \
-                    or not 0.0 <= self.snn_decay < 1.0:
-                raise ValueError(
-                    f"snn_decay must be in [0, 1), got {self.snn_decay}")
-            if not math.isfinite(self.snn_threshold) \
-                    or self.snn_threshold <= 0.0:
-                raise ValueError(
-                    f"snn_threshold must be positive, got {self.snn_threshold}")
-            if not math.isfinite(self.snn_surrogate_slope) \
-                    or self.snn_surrogate_slope <= 0.0:
-                raise ValueError(
-                    "snn_surrogate_slope must be positive, "
-                    f"got {self.snn_surrogate_slope}")
         return self
 
 
@@ -754,24 +783,13 @@ def analytic_params(cfg: SimplCoreConfig) -> int:
         k = cfg.local_kernel if spec.respects_local_conv else 1
         per += d * k + 1
         per += sgc_gate_params(cfg)
-        # SGC v1.2 增强：path_gate 的三路路由 W(D→3)+b(3)
-        if getattr(cfg, "sgc_path_gate", False):
-            per += 3 * d + 3
-        # SGC-R 谱专家路由器：W(D→G)+b(G)
-        if cfg.mixer == "sgc-r":
-            per += cfg.sgc_route_groups * d + cfg.sgc_route_groups
-        # SGC-Bind 定容绑定记忆辅助通路：addr_key/addr_value/addr_query 三个
-        # D×D 投影 + 读出锐度 τ(1) + 注入强度标量 1；soft 模式另有写入门
-        # W(2D→S)+b(S)（bound 模式无写入门参数）。
-        # SGC-D delta 规则内容寻址：key/val/qry 三个 D×D 投影 + β 投影
-        # D→H + 三个标量（记忆注入门 mem_gate、三路幅度 base_scale、
-        # 内容通路残差尺度 content_scale）。状态是激活，不是参数。
-        if cfg.mixer == "sgc-d":
-            per += 3 * d * d + d * cfg.sgc_delta_heads + 3
-        if cfg.mixer == "sgc-bind":
-            per += 3 * d * d + 2
-            if cfg.sgc_bind_mode == "soft":
-                per += cfg.sgc_bind_slots * (2 * d) + cfg.sgc_bind_slots
+        # SGC-H 哈希寻址定容表：val_proj(D×c) + tag_proj(c×t) +
+        # out_proj(c×D) + 四个标量（gate / read_scale / base_scale /
+        # content_scale）。冻结 LSH 投影是 buffer，不计参数；
+        # hash_in / wgate 仅在 opt-in 时启用，默认配置不含。
+        if cfg.mixer == "sgc-h":
+            c, t = cfg.sgc_h_code_dim, cfg.sgc_h_tag_dim
+            per += d * c + c * t + c * d + 4
         return per
 
     per = sgc_per()

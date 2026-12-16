@@ -1,5 +1,12 @@
 # SimplUnity 技术文档：冻结基座 + 路由门 + 域专属专家的 Mixture-of-Adapters
 
+> **【主干收敛注记 · 2026-12-15】本文描述 ``simplcore/unity/`` 这个**独立 opt-in
+> 子系统**（冻结 SGC 基座 + 域专属专家黏合），默认关闭、不进 mixer 注册表，
+> 因此**未随归一化路由轴下线**，仍属当前仓库资产。但文中提到 ``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` 等 mixer 名的地方按**当时状态**读；主干 mixer 口径
+> 以 ``README.md`` 与 ``CLAIM_STATUS.md`` 为准。
+
+
 > **定位**：SimplUnity 是 SimplCore 的「数个小模型合体」子系统——一个冻结的
 > SGC 基座，之上粘合 N 个**域专属**小参数专家（gated MLP 栈）与一个 token 级
 > top-k 路由门，合成 MoE 的动态容量效果；配合 `UnitySelfEvolution` 后台自进化

@@ -1,5 +1,14 @@
 # 两版合并说明（2026-12-06）
 
+> **【主干收敛注记 · 2026-12-15】本文是历史设计 / 证伪 / 审计台账，数值与结论逐字保留，
+> 但文中所述 mixer 名、opt-in 旋钮与源码路径**均已从当前主干移除或退役**：
+> 注册表只剩 `sgc` / `sgc-h`（另含 `sgc-nogate` / `sgc-nolocal` 两个消融变体）；
+> `sgc-d` / `sgc-bind` / `sgc-r` / `snn-sgc` / `srf`、`sgc_multi_scale` / MoK /
+> `path_gate` 与 Qwen3 形状兼容层见 `atlas/legacy_mixers/`（兼容层按要求直接删除）。
+> 当前主干口径以 `README.md` 与 `CLAIM_STATUS.md` 为唯一权威；开启退役旋钮会明确报错。
+> 本文所有"已落地 / 可用 / 建议开启"等表述一律按**当时状态**读，不代表当前实现。
+
+
 本次推送把**云端最新版**与**本地补充版**合并，双方内容都保留。
 
 ## 云端版（合并前 HEAD = `5cb6cfd`，2 个新 commit）
@@ -25,7 +34,7 @@
 | `APPLICATION.md` + `docs/retrieval/APPLICATION.patch.md` | 申请骨架与口径补丁 |
 | `docs/retrieval/` | 公平性审计、定容绑定旁路方案、训练式 8-seed 复现 |
 | `scripts/analysis/` | 11 个纯标准库复算脚本 + 10 份结果 JSON + `verify_all.py` |
-| `compat/` | Qwen3 形状兼容层 v2（v7 初版已在 `compat/legacy/` 标作废） |
+| `compat/`（**已删除**） | Qwen3 形状兼容层 v2；主干收敛后不再提供兼容层 |
 
 **核心发现**：旧 README 的「SGC 0.398 vs attention 1.000 = 信息论上限」
 是**任务定义不同 / 单 seed / 无显著性检验**的旧口径，且 attention 臂拿的是
@@ -45,7 +54,7 @@ CI95 [+0.390,+0.505]）已经把精确检索补上。
 | 默认 | `sgc_multi_scale=false` | `sgc-bind` 已注册，opt-in 切换 |
 
 云端文档明说「精确检索靠别的机制」——正好由本地这条线接上。**不要重复造轮子**：
-`compat/attention_compatible_mixer_v2.py` 的 `build_backbone_from_repo()`
+（已删除的 Qwen3 形状兼容层）的 `build_backbone_from_repo()`
 直接实例化仓库已有的 `BindingSpectralConv`，不另写一份 mixer。
 
 ## 合并纪律（逐条可核验）

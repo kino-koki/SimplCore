@@ -1,5 +1,14 @@
 # 分支合并决策（一次性审计，纯新增合入）
 
+> **【主干收敛注记 · 2026-12-15】本文是历史设计 / 证伪 / 审计台账，数值与结论逐字保留，
+> 但文中所述 mixer 名、opt-in 旋钮与源码路径**均已从当前主干移除或退役**：
+> 注册表只剩 `sgc` / `sgc-h`（另含 `sgc-nogate` / `sgc-nolocal` 两个消融变体）；
+> `sgc-d` / `sgc-bind` / `sgc-r` / `snn-sgc` / `srf`、`sgc_multi_scale` / MoK /
+> `path_gate` 与 Qwen3 形状兼容层见 `atlas/legacy_mixers/`（兼容层按要求直接删除）。
+> 当前主干口径以 `README.md` 与 `CLAIM_STATUS.md` 为唯一权威；开启退役旋钮会明确报错。
+> 本文所有"已落地 / 可用 / 建议开启"等表述一律按**当时状态**读，不代表当前实现。
+
+
 > 对 `kino-koki/SimplCore` 全部 9 个分支做 ahead/behind、差异文件、重叠面与
 > 口径冲突核对。结论：**只合并一条纯新增研究线**，其余分支逐条给出取舍理由。
 > 本轮不改任何既有源码、不改 registry、不改判据、不删文件。

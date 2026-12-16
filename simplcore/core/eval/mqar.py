@@ -32,7 +32,7 @@ RoPE 是 decoder-only 注意力区分相对位置的标准做法（作者自己�
 
 用法::
 
-    python -m simplcore.core.eval.mqar --arms sgc,sgc-d,ref \\
+    python -m simplcore.core.eval.mqar --arms sgc,sgc-h,ref \\
         --pairs 4 --steps 300 --batch 32 --dim 64 --layers 2 --seeds 3
 """
 # purity: allow-attention-reference
@@ -231,14 +231,16 @@ def match_reference_ffn(sc_non_embed: int, dim: int, layers: int) -> int:
 # 训练 / 评测
 # ---------------------------------------------------------------------------
 def _build_arm(name: str, vocab: int, dim: int, layers: int, heads: int,
-               ffn: int, shift: int = 0) -> nn.Module:
+               ffn: int, shift: int = 0,
+               hash_first_write: bool = True) -> nn.Module:
     if name == "ref":
         return ReferenceLM(vocab, dim, layers, heads, ffn)
     cfg = SimplCoreConfig.from_dict({
         "vocab_size": vocab, "dim": dim, "num_layers": layers,
         "num_bases": min(32, dim), "mixer": name,
-        "sgc_delta_heads": heads, "sgc_delta_chunk": 32,
-        "sgc_delta_shift": shift,
+        "sgc_h_slots": 128, "sgc_h_code_dim": 16,
+        "sgc_h_tag_dim": 16, "sgc_h_probes": 2,
+        "sgc_h_first_write": hash_first_write,
         "sgc_init_mode": "linear", "sgc_kernel_norm": "analytic_l2",
     })
     cfg.validate()
@@ -249,9 +251,11 @@ def train_arm(name: str, *, pairs: int, filler: int, vocab: int, dim: int,
               layers: int, heads: int, steps: int, batch: int, lr: float,
               seed: int, device, ffn: int, shift: int = 0,
               curriculum: bool = False, log_every: int = 100,
+              hash_first_write: bool = True,
               ) -> Dict[str, float]:
     torch.manual_seed(seed)
-    model = _build_arm(name, vocab, dim, layers, heads, ffn, shift).to(device)
+    model = _build_arm(name, vocab, dim, layers, heads, ffn, shift,
+                       hash_first_write).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95),
                             weight_decay=0.01)
     warm, tail = 20, 0.25
@@ -274,7 +278,7 @@ def train_arm(name: str, *, pairs: int, filler: int, vocab: int, dim: int,
     tokens_seen = 0
     # 配对数量课程（可选，三臂**同一**调度）：G=4 直接开训时，SGC 的长程平均
     # 通路已经能从上下文里读出"这批 value 是哪几个"，ln G 是个很深的局部最优
-    # （实测停在 loss≈ln4=1.386、acc≈0.27）。纯 delta 记忆没有这条捷径，
+    # （实测停在 loss≈ln4=1.386、acc≈0.27）。哈希定容表没有这条捷径，
     # 400 步内就把 MQAR-4 训到 0（见 docs/MQAR.md 的分解实验）。所以先用
     # G=1→2→3→4 让绑定先学出来，再上满负载——这不是给谁放水，三臂同调度。
     cur_start = 1 if curriculum else pairs
@@ -324,11 +328,12 @@ def train_arm(name: str, *, pairs: int, filler: int, vocab: int, dim: int,
 def run(arms: Sequence[str], *, pairs: int, filler: int, vocab: int,
         dim: int, layers: int, heads: int, steps: int, batch: int,
         lr: float, seeds: int, device: str = "cpu", shift: int = 0,
-        curriculum: bool = False, out: Optional[str] = None) -> Dict:
+        curriculum: bool = False, out: Optional[str] = None,
+        hash_first_write: bool = True) -> Dict:
     dev = torch.device(device)
     # 参考臂的 ffn 按**参与对照的每个臂**里最大的非嵌入参数解出（取上界，
-    # 保证参考臂不吃参数亏）。早先只按裸 ``sgc`` 探测，sgc-d 会多出
-    # 3D²+DH+3 每层，闸门于是永远 false——那等于默认给 SGC 送优势。
+    # 保证参考臂不吃参数亏）。早先只按裸 ``sgc`` 探测，内容寻址臂会多出
+    # 每层投影参数，闸门于是永远 false——那等于默认给 SGC 送优势。
     sc_ne, who = 0, ""
     for arm in arms:
         if arm == "ref":
@@ -336,8 +341,9 @@ def run(arms: Sequence[str], *, pairs: int, filler: int, vocab: int,
         probe_cfg = SimplCoreConfig.from_dict({
             "vocab_size": vocab, "dim": dim, "num_layers": layers,
             "num_bases": min(32, dim), "mixer": arm,
-            "sgc_delta_heads": heads, "sgc_delta_chunk": 32,
-            "sgc_delta_shift": shift,
+            "sgc_h_slots": 128, "sgc_h_code_dim": 16,
+            "sgc_h_tag_dim": 16, "sgc_h_probes": 2,
+            "sgc_h_first_write": hash_first_write,
             "sgc_init_mode": "linear", "sgc_kernel_norm": "analytic_l2"})
         ne = scg_non_embedding_params(probe_cfg)
         if ne > sc_ne:
@@ -354,7 +360,8 @@ def run(arms: Sequence[str], *, pairs: int, filler: int, vocab: int,
             r = train_arm(arm, pairs=pairs, filler=filler, vocab=vocab,
                           dim=dim, layers=layers, heads=heads, steps=steps,
                           batch=batch, lr=lr, seed=s, device=dev, ffn=ffn,
-                          shift=shift, curriculum=curriculum)
+                          shift=shift, curriculum=curriculum,
+                          hash_first_write=hash_first_write)
             runs.append(r)
             print(f"  {arm} seed{s}: acc={r['acc']:.3f} "
                   f"params={r['params']:,} non_embed={r['non_embed']:,}")
@@ -376,7 +383,8 @@ def run(arms: Sequence[str], *, pairs: int, filler: int, vocab: int,
                  "chance": 1.0 / (vocab // 2)},
         "config": {"dim": dim, "layers": layers, "heads": heads,
                    "ref_ffn": ffn, "steps": steps, "batch": batch,
-                   "lr": lr, "seeds": seeds, "delta_shift": shift,
+                   "lr": lr, "seeds": seeds,
+                   "hash_first_write": hash_first_write,
                    "pairs_curriculum": curriculum},
         "results": {a: [{"seed": i, **r} for i, r in enumerate(rs)]
                     for a, rs in results.items()},
@@ -391,7 +399,7 @@ def run(arms: Sequence[str], *, pairs: int, filler: int, vocab: int,
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="X-mqar 内容寻址评测")
-    ap.add_argument("--arms", default="sgc,sgc-d,ref")
+    ap.add_argument("--arms", default="sgc,sgc-h,ref")
     ap.add_argument("--pairs", type=int, default=4)
     ap.add_argument("--filler", type=int, default=0)
     ap.add_argument("--vocab", type=int, default=32)
@@ -404,15 +412,19 @@ def main(argv=None) -> int:
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--delta-shift", type=int, default=1,
-                    help="delta 记忆的 key 移位；必须与简化配置默认值 (1) 一致，0 会让 k/v 互相污染")
+                    help="兼容占位（旧 delta 臂的 key 移位）；sgc-h 用 insert-if-absent 语义，不再消费此值")
     ap.add_argument("--pairs-curriculum", action="store_true",
                     help="配对数量课程 1→2→…→--pairs（三臂同一调度）")
+    ap.add_argument("--hash-last-write", action="store_true",
+                    help="定容表改用 last-occurrence 覆写（默认 insert-if-absent）；"
+                         "仅作用于 sgc-h 臂，参数量不变")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     run(a.arms.split(","), pairs=a.pairs, filler=a.filler, vocab=a.vocab,
         dim=a.dim, layers=a.layers, heads=a.heads, steps=a.steps,
         batch=a.batch, lr=a.lr, seeds=a.seeds, device=a.device,
-        shift=a.delta_shift, curriculum=a.pairs_curriculum, out=a.out)
+        shift=a.delta_shift, curriculum=a.pairs_curriculum, out=a.out,
+        hash_first_write=not a.hash_last_write)
     return 0
 
 

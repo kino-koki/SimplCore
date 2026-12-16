@@ -56,8 +56,8 @@ def test_sgc_1b_preset_is_pure() -> None:
     assert_pure_config(cfg)  # 只查配置，不实例化 1B
 
 
-def test_srf_is_attention_free() -> None:
-    cfg = _tiny(mixer="srf", srf_heads=2, srf_chunk=8)
+def test_sgc_h_is_attention_free() -> None:
+    cfg = _tiny(mixer="sgc-h", sgc_h_slots=64)
     assert_pure_config(cfg)
     assert assert_attention_free(SimplCoreModel(cfg)) is True
 
@@ -123,7 +123,7 @@ def test_validate_whitelist_matches_registry() -> None:
     """validate() 的白名单与注册表必须同源（防两处漂移）."""
     from simplcore.core.registry import mixer_kinds
     for kind in mixer_kinds():
-        cfg = _tiny(mixer=kind, srf_heads=2, srf_chunk=8)
+        cfg = _tiny(mixer=kind, sgc_h_slots=64)
         cfg.validate()                    # 注册表内合法取值必须全部放行
     with pytest.raises(ValueError):
         _tiny(mixer="attn").validate()    # 注册表外取值必须被拒
@@ -139,7 +139,7 @@ def test_every_registered_mixer_builds_and_streams() -> None:
     """注册表每种 mixer 都必须能构造出模型并支持 O(1) 流式."""
     from simplcore.core.registry import mixer_kinds
     for kind in mixer_kinds():
-        cfg = _tiny(mixer=kind, srf_heads=2, srf_chunk=8)
+        cfg = _tiny(mixer=kind, sgc_h_slots=64)
         m = SimplCoreModel(cfg)
         assert m.supports_streaming, f"mixer {kind!r} 不支持 O(1) 流式"
 

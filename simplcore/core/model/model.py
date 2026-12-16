@@ -80,6 +80,15 @@ class SimplCoreBlock(nn.Module):
             self.mixer = build_mixer(config)
         self.ffn = SwiGLU(config.dim, config.hidden, norm=config.norm,
                           dropout=config.dropout, eps=config.norm_eps)
+        # 深度缩放（ReZero/LayerScale 式，opt-in）。None=不创建、走原路径逐位等价；
+        # float=每分支一个可学习标量，小值初始化让深层从近恒等起步、逐步学会改写表示。
+        dsi = getattr(config, "depth_scale_init", None)
+        if dsi is not None:
+            self.mixer_scale = nn.Parameter(torch.full((), float(dsi)))
+            self.ffn_scale = nn.Parameter(torch.full((), float(dsi)))
+        else:
+            self.mixer_scale = None
+            self.ffn_scale = None
         # mixer 构造完成后消费 既有实验 分层 decay（SGC 家族；其它静默跳过）
         pending = getattr(self, "_decay_scale_pending", None)
         if pending is not None and pending != config.decay_max:
@@ -98,17 +107,32 @@ class SimplCoreBlock(nn.Module):
         self._self_rewrite_ledger = ledger
         return ledger.attach(self.mixer)
 
+    def _run_mixer(self, x: torch.Tensor) -> torch.Tensor:
+        """mixer 分支，depth-scale 开启时按 ``x + scale*(mixer(x)-x)`` 包裹。
+
+        scale=1 ↔ 原路径逐位一致；scale→0 ↔ 近恒等（深层不扰动已定型表示）。
+        """
+        if self.mixer_scale is None:
+            return self.mixer(x)
+        return x + self.mixer_scale * (self.mixer(x) - x)
+
+    def _run_ffn(self, x: torch.Tensor) -> torch.Tensor:
+        """ffn 分支，depth-scale 开启时按 ``x + scale*(ffn(x)-x)`` 包裹。"""
+        if self.ffn_scale is None:
+            return self.ffn(x)
+        return x + self.ffn_scale * (self.ffn(x) - x)
+
     def forward(self, x: torch.Tensor, memory: Optional[torch.Tensor] = None) -> torch.Tensor:
         if memory is not None:
             # CMT 式记忆注入：把检索到的压缩记忆作为**残差流上的加性项**。
             # SGC 没有注意力、没有 KV 缓存，残差流是它原生的注入点。
             x = x + memory.unsqueeze(1)
         if self.config.grad_checkpoint and self.training:
-            x = torch.utils.checkpoint.checkpoint(self.mixer, x, use_reentrant=False)
-            x = torch.utils.checkpoint.checkpoint(self.ffn, x, use_reentrant=False)
+            x = torch.utils.checkpoint.checkpoint(self._run_mixer, x, use_reentrant=False)
+            x = torch.utils.checkpoint.checkpoint(self._run_ffn, x, use_reentrant=False)
             return x
-        x = self.mixer(x)
-        return self.ffn(x)
+        x = self._run_mixer(x)
+        return self._run_ffn(x)
 
 
 # ----------------------------------------------------------------------------
@@ -598,7 +622,8 @@ class SimplCoreModel(nn.Module):
     @staticmethod
     def _detach_stream_state(state: "SGCStreamState") -> "SGCStreamState":
         """把流式状态整体 detach（截断 BPTT 的块间语义）。"""
-        from ..arch.sgc import LayerStreamState, SGCStreamState
+        from ..arch.sgc import (LayerStreamState, SGCStreamState,
+                              _detach_content_state)
         layers = []
         for st in state.layers:
             if isinstance(st, LayerStreamState):
@@ -609,10 +634,8 @@ class SimplCoreModel(nn.Module):
                     length=st.length,
                     energy_sum=(st.energy_sum.detach()
                                 if st.energy_sum is not None else None),
-                    spike_membrane=(st.spike_membrane.detach()
-                                    if st.spike_membrane is not None else None),
-                    bind_slots=(tuple(t.detach() for t in st.bind_slots)
-                                if st.bind_slots is not None else None)))
+                    ssm_state=st.ssm_state,
+                    content_state=_detach_content_state(st.content_state)))
             else:
                 layers.append(st)
         return SGCStreamState(
@@ -751,10 +774,9 @@ class SimplCoreModel(nn.Module):
                     # L2 证据门的前缀能量和：漏掉它会让 restore 之后的
                     # 闸门从 0 重新累积，流式输出与不中断的生成不再逐位一致。
                     "energy_sum": st.energy_sum,
-                    "spike_membrane": st.spike_membrane,
-                    # sgc-bind 定容绑定记忆：漏掉它会让断点恢复后的绑定
-                    # 检索丢掉全部已写内容（该层辅助通路记忆归零）。
-                    "bind_slots": st.bind_slots,
+                    # 内容通路状态（sgc-h 定容表 / sgc_u 统一档旋钮）：漏掉它
+                    # 会让断点恢复后内容通路从空状态重新累积。
+                    "content_state": st.content_state,
                 })
         # CMT 记忆注入：漏掉它会让带记忆的长会话在断点恢复后
         # 记忆注入静默消失——这正是 _project_memory 声明要杜绝的"静默丢弃"。
@@ -782,8 +804,8 @@ class SimplCoreModel(nn.Module):
                     conv_buf=item.get("conv_buf"),
                     length=item.get("length", 0),
                     energy_sum=item.get("energy_sum"),
-                    spike_membrane=item.get("spike_membrane"),
-                    bind_slots=item.get("bind_slots")))
+                    ssm_state=item.get("ssm_state"),
+                    content_state=item.get("content_state")))
             else:
                 layers.append(item)
         return SGCStreamState(layers=layers, length=ckpt.get("length", 0),

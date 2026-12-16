@@ -7,13 +7,14 @@ model:
   decay_max: 8192
   local_kernel: 4
   num_heads: 16
-  # ffn 2.9：delta 通路的 3D² 从 FFN 让出，总量落在 ~350M
+  # ffn 与哈希通路参数账见 docs/CONFIGS.md；sgc-h 每层仅 D·c + c·t + c·D + 4
   ffn_ratio: 2.9
-  mixer: sgc-d
-  sgc_delta_heads: 8
-  sgc_delta_chunk: 64
-  sgc_delta_shift: 1
-  sgc_delta_gate_init: 0.0
+  mixer: sgc-h
+  sgc_h_slots: 128
+  sgc_h_code_dim: 16
+  sgc_h_tag_dim: 16
+  sgc_h_probes: 2
+  sgc_h_first_write: true
 train:
   seq_len: 4096
   micro_batch: 4

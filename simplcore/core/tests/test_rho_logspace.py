@@ -77,10 +77,13 @@ def test_tuan_2b_enables_logspace_for_4m() -> None:
     cfg.validate()
 
 
-def test_logspace_rejected_for_non_sgc_mixer() -> None:
-    cfg = SimplCoreConfig(mixer="srf", srf_heads=2, sgc_rho_param="logspace")
-    with pytest.raises(ValueError, match="仅支持 SGC"):
-        cfg.validate()
+def test_logspace_allowed_for_sgc_family_only() -> None:
+    # 注册表收敛后只剩 SGC 家族五个名字（含长上下文主干 sgc-h-long），
+    # 均允许 logspace；非 SGC 家族的拒绝分支已随 mixer 下线而消失。
+    from simplcore.core.arch.registry import mixer_kinds
+    assert set(mixer_kinds()) == {"sgc", "sgc-nogate", "sgc-nolocal", "sgc-h", "sgc-h-long"}
+    for name in mixer_kinds():
+        SimplCoreConfig(mixer=name, sgc_rho_param="logspace").validate()
 
 
 def test_invalid_rho_param_rejected() -> None:

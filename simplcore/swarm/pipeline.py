@@ -88,7 +88,7 @@ class TaskGraph:
         self.nodes: Dict[str, Node] = {}
         self.order: List[str] = []
         self.seeds = set(seeds or [])
-        self.registry = registry          # moa.ExpertRegistry，用于开会排序（可选）
+        self.registry = registry          # 可选注册表：get(owner).priority 用于开会定序
 
     # -- 构造 ----------------------------------------------------------------
     def add(self, node: Node) -> "TaskGraph":

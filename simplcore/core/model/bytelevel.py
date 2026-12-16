@@ -19,8 +19,7 @@
 * **ByT5 / CHAR-S**：无 patch 的字符/字节级，算力需求更高但更稳健。
 
 本模块把上述机制移植到 SimplCore 的 LTI/SGC 体系：字节流 → **动态 patch**
-→ patch 级 latent token 序列 → 任意 SimplCore mixer（SGC / sgc-bind /
-SRF…）。mixer 的 O(1) 状态、严格因果、流式推理全部保持——patcher 只是
+→ patch 级 latent token 序列 → 主干 mixer（``sgc`` / ``sgc-h``）。mixer 的 O(1) 状态、严格因果、流式推理全部保持——patcher 只是
 一个**因果的、可流式的、纯函数式的字节分段器**，不引入任何注意力或
 KV cache。
 
@@ -346,7 +345,7 @@ def byte_level_logits_ids(model, byte_ids, codec: Optional[ByteLevelCodec] = Non
 
     **纯字节空间**入口：不做任何 bytes↔str 往返——生成/评测的上下文
     永不因非法 UTF-8 而被替换字符改写。兼容任意 SimplCore mixer
-    （SGC / sgc-bind / SRF…）。分块走纯批量 :meth:`EntropyPatcher.boundaries`
+    （``sgc`` / ``sgc-h``）。分块走纯批量 :meth:`EntropyPatcher.boundaries`
     （同一上下文 ⇒ 同一 patch 划分 ⇒ 同一 logits，无跨调用状态泄漏）。
 
     返回 (logits (n_patches, byte_vocab))；最后一个位置的 logits 即

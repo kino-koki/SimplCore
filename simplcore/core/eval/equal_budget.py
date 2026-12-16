@@ -690,6 +690,7 @@ def train_arm(name: str, model: nn.Module, source: Any,
               eval_source: Optional[Any] = None,
               seed: int, lr: float = 1e-3, batch_size: int = 8,
               warmup_steps: int = 20, weight_decay: float = 0.1,
+              lr_floor: float = 0.1,
               grad_clip: float = 1.0, eval_windows: int = 16,
               eval_every_tokens: int = 32000,
               keep_state: bool = True) -> ArmResult:
@@ -721,7 +722,10 @@ def train_arm(name: str, model: nn.Module, source: Any,
             return lr * (step + 1) / effective_warmup_steps
         t = ((step - effective_warmup_steps)
              / max(total_steps - effective_warmup_steps, 1))
-        return lr * (0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * min(t, 1.0))))
+        # lr_floor 默认 0.1 ⇒ 与原式 (0.1 + 0.9*a) 逐位一致；
+        # 共同 schedule 旋钮只作用于协议层，两臂始终取同一个值。
+        a = 0.5 * (1.0 + math.cos(math.pi * min(t, 1.0)))
+        return lr * (lr_floor + (1.0 - lr_floor) * a)
 
     # Validation must come from an independent split/source when supplied.
     validation = source if eval_source is None else eval_source
@@ -909,6 +913,8 @@ def run_comparison(*, preset: str = "smoke", mode: str = "equal_token",
                    token_budget: int = 64000, seq_len: Optional[int] = None,
                    corpus_root: Any = None, out_path: Any = None,
                    seed: int = 1234, lr: float = 1e-3, batch_size: int = 8,
+                   warmup_steps: int = 20, weight_decay: float = 0.1,
+                   lr_floor: float = 0.1,
                    data_seed: int = 20261111,
                    ppl_factor: float = DEFAULT_PPL_FACTOR,
                    device: Optional[str] = None,
@@ -930,7 +936,7 @@ def run_comparison(*, preset: str = "smoke", mode: str = "equal_token",
         ppl_factor: ``X-heldout-ppl`` 容差。
         sc_mixer: SimplCore 主臂 mixer 名（默认 ``sgc``）。
         sc_overrides: 覆盖 ``SimplCoreConfig`` 任意字段的 dict（LM 调参用：
-            init_mode / kernel_norm / decay_max / num_bases / sgc_bind_* …）。
+            sgc_init_mode / sgc_kernel_norm / decay_max / num_bases / sgc_h_* …）。
         param_align: 仅 transformer 基线有效；在 ±10% 内微调 TS 的
             ``ffn_hidden`` 消除整数层数粒度造成的参数偏差（默认关，
             关闭时与历史读数逐位一致）。调整量写进 ``param_alignment``。
@@ -947,11 +953,6 @@ def run_comparison(*, preset: str = "smoke", mode: str = "equal_token",
     _over = dict(sc_overrides or {})
     _over.setdefault("mixer", sc_mixer)
     sc_cfg = _default_sc_cfg(preset, **_over)
-    if getattr(sc_cfg, "mixer", "sgc") == "sgc-bind":
-        # 绑定记忆槽容按任务窗口长度取：S ≥ L 时全部绑定单元可驻留
-        # （MQAR/needle 的关键绑定分布在全窗口）。定容判据不变：S 是
-        # 固定超参，状态 O(S·D) 与 L 无关。
-        sc_cfg.sgc_bind_slots = max(sc_cfg.sgc_bind_slots, 2 * (seq_len or 64))
     if seq_len is None:
         seq_len = 64 if preset == "smoke" else 512
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -1069,10 +1070,14 @@ def run_comparison(*, preset: str = "smoke", mode: str = "equal_token",
         sc_res = train_arm("simplcore", sc_model, src, token_budget, seq_len,
                            eval_source=eval_src,
                            seed=seed, lr=lr, batch_size=batch_size,
+                           warmup_steps=warmup_steps,
+                           weight_decay=weight_decay, lr_floor=lr_floor,
                            eval_every_tokens=eval_every_tokens)
         ts_res = train_arm(baseline, ts_model, src, ts_budget, seq_len,
                            eval_source=eval_src,
                            seed=seed, lr=lr, batch_size=batch_size,
+                           warmup_steps=warmup_steps,
+                           weight_decay=weight_decay, lr_floor=lr_floor,
                            eval_every_tokens=eval_every_tokens)
         # 统一账本回填（train_arm 不懂 FLOPs 公式 —— 单一事实源在调用方）
         sc_res.train_flops = sc_flops_tok * sc_res.tokens_trained
@@ -1185,11 +1190,13 @@ def run_comparison(*, preset: str = "smoke", mode: str = "equal_token",
         "training": {
             "optimizer": "AdamW",
             "betas": [0.9, 0.999],
-            "weight_decay": 0.1,
+            "weight_decay": float(weight_decay),
             "gradient_clip_norm": 1.0,
+            "warmup_steps": int(warmup_steps),
+            "lr_floor": float(lr_floor),
             "precision": str(next(sc_native.parameters()).dtype),
             "eval_every_tokens": int(eval_every_tokens),
-            "lr_schedule": "linear warmup then cosine decay to 0.1x",
+            "lr_schedule": f"linear warmup then cosine decay to {lr_floor:g}x",
         },
         "budget": {
             "simplcore": sc_res.to_dict(include_curve=False),
@@ -1375,6 +1382,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="真实语料目录（含 index.json）；缺省用合成语料（仅冒烟）")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--batch-size", type=int, default=8)
+    p.add_argument("--warmup-steps", type=int, default=20,
+                   help="共同 warmup 步数（两臂同值，默认 20）")
+    p.add_argument("--weight-decay", type=float, default=0.1,
+                   help="共同 AdamW weight_decay（两臂同值）")
+    p.add_argument("--lr-floor", type=float, default=0.1,
+                   help="共同 cosine 下限倍数（默认 0.1 ⇒ 历史逐位等价）")
     p.add_argument("--ppl-factor", type=float, default=DEFAULT_PPL_FACTOR)
     p.add_argument("--seed", type=int, default=1234)
     p.add_argument("--seeds", type=int, nargs="+", default=None,
@@ -1414,6 +1427,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         preset=args.preset, mode=args.mode, baseline=args.baseline,
         token_budget=args.tokens, seq_len=args.seq_len,
         corpus_root=args.corpus, lr=args.lr, batch_size=args.batch_size,
+        warmup_steps=args.warmup_steps, weight_decay=args.weight_decay,
+        lr_floor=args.lr_floor,
         ppl_factor=args.ppl_factor, dry_run=args.dry_run,
         sc_overrides=ov, param_align=args.param_align)
     if args.seeds:

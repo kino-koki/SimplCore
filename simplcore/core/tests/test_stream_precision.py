@@ -10,7 +10,7 @@
 * fp32 计算时行为与原实现逐位一致（状态即 fp32，零行为变化）。
 * 流式输出必须有限（无 NaN / Inf）。
 
-fp32 等价性由 ``test_mixer_stream.py`` / ``test_srf.py`` 等守护；本文件只守
+fp32 等价性由 ``test_mixer_stream.py`` / ``test_hsgc.py`` 等守护；本文件只守
 "低精度下递推状态精度"这一新增不变式。无 torch 时整文件被 importorskip 跳过。
 """
 from __future__ import annotations
@@ -26,11 +26,11 @@ from simplcore.core.model import SimplCoreModel
 def _build(mixer: str, compute_dtype):
     torch.manual_seed(0)
     kw = dict(vocab_size=64, dim=32, num_layers=2, num_bases=4, ffn_ratio=2.0,
-              local_kernel=3, num_heads=2, srf_heads=2, srf_chunk=4)
+              local_kernel=3, num_heads=2)
     if mixer == "sgc":
         kw["mixer"] = "sgc"
-    elif mixer == "srf":
-        kw["mixer"] = "srf"
+    elif mixer == "sgc-h":
+        kw["mixer"] = "sgc-h"
     elif mixer == "gated":
         kw["mixer"] = "sgc"
         kw["gate_ab"] = True
@@ -43,7 +43,7 @@ def _build(mixer: str, compute_dtype):
     return m
 
 
-@pytest.mark.parametrize("mixer", ["sgc", "srf", "gated"])
+@pytest.mark.parametrize("mixer", ["sgc", "sgc-h", "gated"])
 @pytest.mark.parametrize("compute_dtype", [torch.bfloat16, torch.float32])
 def test_recurrent_state_dtype_and_finite(mixer, compute_dtype):
     """低精度计算时递推状态退化为 fp32；fp32 计算时保持 fp32；输出有限。"""
@@ -65,7 +65,7 @@ def test_recurrent_state_dtype_and_finite(mixer, compute_dtype):
     assert torch.isfinite(last).all(), f"{mixer}/{compute_dtype}: 流式输出含 NaN/Inf"
 
 
-@pytest.mark.parametrize("mixer", ["sgc", "srf", "gated"])
+@pytest.mark.parametrize("mixer", ["sgc", "sgc-h", "gated"])
 def test_low_precision_state_is_fp32(mixer):
     """针对 bf16 训练的关键断言：低精度计算时递推状态必为 fp32。
 

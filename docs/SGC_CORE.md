@@ -219,7 +219,12 @@ long_t ← w_t · long_t
 
 ---
 
-## 10. SGC-R：谱专家路由（MiTA 核心主张的非注意力融入）
+## 10. SGC-R：谱专家路由（**归档节，非当前主干**）
+
+> **【主干收敛注记】** 本节描述的 ``mixer="sgc-r"`` / ``RoutedSpectralGlobalConv``
+> 已随归一化路由轴退役，源码快照见 ``atlas/legacy_mixers/arch/routed_spectral_sgc.py.txt``。
+> 注册表只剩 ``sgc`` / ``sgc-h``（含两个消融变体）；当前主干无归一化路由权重。
+> 以下公式、对偶性与预算结论按**当时实现**逐字保留，供溯源与证伪链使用。
 
 `mixer="sgc-r"`（`RoutedSpectralGlobalConv`，2026-10-31 引入）把 MiTA
 （Mixture-of-Top-k Attention, arXiv:2602.01219, NeurIPS 2026）的核心主张

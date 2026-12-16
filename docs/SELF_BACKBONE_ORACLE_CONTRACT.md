@@ -1,5 +1,13 @@
 # M3 契约：本仓自研主干 logits 逐位 oracle（R52）
 
+> **【主干收敛注记 · 2026-12-15】本文为历史设计 / 契约 / 前哨 / 收口报告，
+> 正文数字与结论逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` /
+> ``sgc-h``（另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` /
+> ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
+> ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
+> （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+
+
 > 本文件**先于** `simplcore/core/memory/self_backbone_oracle.py`、
 > `scripts/oracle_verifier_entry.py` 落盘，沿用 R46/R50/R51
 > 「先契约后写码」范式。对应 `docs/SELF_RESEARCH_PATH.md` §7 自己登记的

@@ -100,9 +100,6 @@ def _tiny_model(mixer: str = "sgc", **kw) -> SimplCoreModel:
     base = dict(vocab_size=64, dim=32, num_layers=2, num_bases=8, decay_max=128,
                 local_kernel=4, num_heads=2, ffn_ratio=2.0, mixer=mixer)
     base.update(kw)
-    if mixer == "srf":
-        base.setdefault("srf_heads", 2)
-        base.setdefault("srf_chunk", 4)
     return SimplCoreModel(SimplCoreConfig(**base))
 
 

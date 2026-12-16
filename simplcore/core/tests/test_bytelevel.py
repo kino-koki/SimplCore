@@ -169,7 +169,7 @@ def _tiny_model(mixer, vocab):
     return SimplCoreModel(cfg)
 
 
-@pytest.mark.parametrize("mixer", ["sgc", "sgc-bind", "srf"])
+@pytest.mark.parametrize("mixer", ["sgc", "sgc-h"])
 def test_bridge_forward_backward_through_mixers(mixer):
     codec = ByteLevelCodec()
     bridge = BytePatchBridge(codec)
@@ -227,7 +227,7 @@ def test_bridge_vocab_overflow_raises():
 # =============================================================================
 def test_byte_level_logits_matches_manual_path():
     from simplcore.core.model.bytelevel import byte_level_logits
-    model = _tiny_model("sgc-bind", 256)
+    model = _tiny_model("sgc-h", 256)
     text = "你好，byte-level world！"
     logits = byte_level_logits(model, text)
     # 与手动路径（bridge + blocks）逐值一致
@@ -255,7 +255,7 @@ def test_byte_level_logits_ids_pure_byte_space():
     # 纯字节空间入口：非法 UTF-8 上下文（孤立续字节）不被替换字符改写；
     # 同一上下文重复前向逐值一致（无跨调用状态泄漏）
     from simplcore.core.model.bytelevel import byte_level_logits_ids
-    model = _tiny_model("sgc-bind", 256)
+    model = _tiny_model("sgc-h", 256)
     ids = [0x41, 0xF0, 0x9F, 0x41, 0x80]   # 截断码点 + 孤立续字节
     a = byte_level_logits_ids(model, ids)
     b = byte_level_logits_ids(model, ids)

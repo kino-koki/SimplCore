@@ -246,9 +246,6 @@ def train_window_bytes(seq_len: int, dim: int) -> int:
     "架构支持 4M" 与 "这条训练路径能跑 4M" 是两件事：前者由核的闭式定义
     保证，后者由本函数给出硬预算。
 
-    SGC-R（``mixer="sgc-r"``）口径不变：分组核按组**即建即弃**（峰值仍是
-    1×(L, D) 核），路由的 G 倍开销落在 ``u_g`` 激活内存（属激活预算，
-    不属本核预算）。启用 --train-chunk 后按 chunk 长度计，同理不变。
     """
     return int(seq_len) * int(dim) * _KERNEL_DTYPE_BYTES
 

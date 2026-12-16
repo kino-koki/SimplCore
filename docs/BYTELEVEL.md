@@ -1,5 +1,14 @@
 # Byte-Level 主路径（工业级 tokenizer-free 模块）
 
+> **【主干收敛注记 · 2026-12-15】本文为历史交付 / 设计 / 审计台账，正文数字与结论
+> 逐字保留，不作当前主干口径使用。当前注册表只剩 ``sgc`` / ``sgc-h``
+> （另含 ``sgc-nogate`` / ``sgc-nolocal`` 两个消融变体）；``sgc-d`` / ``sgc-bind`` /
+> ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK / ``path_gate``
+> 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``（兼容层按要求直接删除）。
+> 唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``；本文"已落地 / 建议 /
+> 本轮"等表述一律按**当时状态**读。
+
+
 > **目标**（维护约定）：抛弃 BPE 分词器这一「最丑陋」的设计，让模型**直接
 > 理解原始字节**；性能不降、语言能力反升；本模块开发到工业级，并与
 > SimplCore 全部模块完美兼容。

@@ -31,7 +31,6 @@ from simplcore.core.eval.claims_audit import (                        # noqa: E4
 #: ``docs/THEORETICAL_EDGE.md`` §3 优势总表里逐条点名的模块
 DOCUMENTED_MODULES = (
     "sgc.py",
-    "srf.py",
     "selective.py",
     "gates.py",
     "abstain.py",

@@ -178,18 +178,21 @@ def stream_state_bytes(cfg: SimplCoreConfig, batch: int = 1) -> int:
     无关。理由见 ``.sgc.recurrent_dtype`` 单一事实源——低精度（bf16/fp16）计算时
     递推状态仍分配为 fp32（业界通行做法，Mamba/Mamba2 同），避免逐 token 累积
     舍入误差；因此流式显存账单以 fp32 元素大小（4 字节）为准，不随计算精度缩半。
-    局部卷积缓冲按 fp32 计费，能量和仅在启用证据门时计入。最后加 ``4·D``
-    为轻量跨层缓冲。
+    局部卷积缓冲按 fp32 计费，能量和仅在启用证据门时计入；
+    ``sgc-h`` 另计 ``(S+1)(code_dim+tag_dim)`` 的哈希定容表旁路（fp32）。
+    最后加 ``4·D`` 为轻量跨层缓冲。
 
     注意 M 因子不可省略：M=128、D=2048 时每层 ≈2.02 MiB，
     是早期版本（漏 M，误报 ≈48 KiB/层）的 128 倍 —— 该错误由
     mathproof P12 的 ≤2 GiB 硬断言在修正时暴露。
     """
-    snn_state = cfg.dim if cfg.mixer == "snn-sgc" else 0
+    hash_state = ((cfg.sgc_h_slots + 1)
+                  * (cfg.sgc_h_code_dim + cfg.sgc_h_tag_dim)) \
+        if cfg.mixer == "sgc-h" else 0
     per_layer = (2 * cfg.num_bases * cfg.dim
                  + (cfg.local_kernel - 1) * cfg.dim
                  + int(bool(cfg.evidence_gate))
-                 + snn_state) * BYTES_FP32
+                 + hash_state) * BYTES_FP32
     return int((per_layer * cfg.num_layers + 4 * cfg.dim) * batch)
 
 

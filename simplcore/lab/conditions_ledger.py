@@ -224,10 +224,10 @@ def scale_ledger(
 
     return {
         "preset": PRESET_NAME,
+        # 退役旋钮（sgc_path_gate / srf_heads）不再进 ledger；主干只记有效字段。
         "shape": {"dim": cfg.dim, "layers": cfg.num_layers, "bases": cfg.num_bases,
-                  "mixer": cfg.mixer, "srf_heads": cfg.srf_heads,
-                  "enhancements": {"sgc_path_gate": cfg.sgc_path_gate,
-                                    "sgc_inst_nonlin": cfg.sgc_inst_nonlin,
+                  "mixer": cfg.mixer,
+                  "enhancements": {"sgc_inst_nonlin": cfg.sgc_inst_nonlin,
                                     "sgc_init_mode": cfg.sgc_init_mode}},
         "params_total": params,
         "params_non_embedding": non_emb,

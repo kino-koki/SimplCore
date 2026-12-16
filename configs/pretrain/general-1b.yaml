@@ -8,13 +8,14 @@ model:
   decay_max: 16384
   local_kernel: 4
   num_heads: 16
-  # ffn 3.0：sgc-d 的 delta 通路每层多 3D²（与 QKV 同量级），
-  # 从 FFN 让出这部分，非嵌入参数与同预算 Transformer 对齐。
+  # ffn / 参数账见 docs/CONFIGS.md；sgc-h 走哈希定容表，不引入 3D² 投影。
   ffn_ratio: 3.0
-  mixer: sgc-d
-  sgc_delta_heads: 16
-  sgc_delta_chunk: 64
-  sgc_delta_shift: 1
+  mixer: sgc-h
+  sgc_h_slots: 128
+  sgc_h_code_dim: 16
+  sgc_h_tag_dim: 16
+  sgc_h_probes: 2
+  sgc_h_first_write: true
 train:
   seq_len: 4096
   micro_batch: 2

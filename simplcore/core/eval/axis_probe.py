@@ -24,8 +24,13 @@
 | ``markov`` | 一阶 Markov 语言建模（NLL，非准确率） | log V |
 | ``mqar_g4`` | 轴 C：4 对 key→value 联想召回（P1-3 补齐） | 1/8 |
 
-臂：``sgc``（默认 mixer）/ ``local``（num_bases=2 退化近局部的 SGC）/ 
-``ts``（本文件内自包含迷你 Transformer 对照臂）/ chance（解析基线）。
+臂：``sgc``（基线）/ ``sgc-h``（哈希寻址定容表召回）/ ``local``
+（num_bases=2 退化近局部的 SGC）/ ``ts``（本文件内自包含迷你 Transformer
+对照臂）/ chance（解析基线）。
+
+**主干收敛注记**：原 ``sgc-bind`` / ``srf`` 臂已随 mixer 下线移除
+（见 ``atlas/legacy_mixers/``）；默认臂组改为 ``sgc`` / ``sgc-h`` /
+``local`` / ``ts``，不再构造注册表外的 mixer 名。
 
 诚实口径
 --------
@@ -48,7 +53,8 @@ import torch.nn.functional as F
 from ..model.config import SimplCoreConfig
 from ..model.model import SimplCoreModel
 
-__all__ = ["TASKS", "ARMS", "run_probe", "AxisProbeReport"]
+__all__ = ["TASK_SPECS", "run_probe", "run_probe_multiseed",
+           "AxisProbeReport", "bootstrap_ci"]
 
 VOCAB = 32
 MARKER = VOCAB - 1          # 31：needle 标记
@@ -149,7 +155,7 @@ def _sgc_like(dim: int, layers: int, num_bases: int, vocab_out: int,
     cfg = SimplCoreConfig(vocab_size=VOCAB, dim=dim, num_layers=layers,
                           num_bases=num_bases, ffn_ratio=2.0,
                           decay_max=256.0, local_kernel=4,
-                          mixer=mixer, srf_heads=4, srf_chunk=32,
+                          mixer=mixer,
                           tie_embeddings=False)
     model = SimplCoreModel(cfg)
     # 输出类别 > 词表时扩表头（任务类别空间与输入 vocab 解耦）
@@ -183,16 +189,10 @@ def _make_arm(arm: str, dim: int, layers: int, vocab_out: int,
               seed: int) -> Tuple[nn.Module, Dict[str, int]]:
     if arm == "sgc":
         m = _sgc_like(dim, layers, num_bases=64, vocab_out=vocab_out, seed=seed)
-    elif arm == "sgc-bind":
-        # 既有实验 修复落地臂：SGC + 定容绑定记忆辅助通路（key/value 分离 + 可微
-        # 门控写入）。槽数覆盖本协议最长序列（mqar L=96 / counting L=96 →
-        # 绑定单元数 = L-1），保证「信号绑定不被容量挤出」的机制前提。
+    elif arm == "sgc-h":
+        # 唯一主干召回通路：哈希寻址定容表（确定性整数索引，无 softmax）。
         m = _sgc_like(dim, layers, num_bases=64, vocab_out=vocab_out,
-                      seed=seed, mixer="sgc-bind")
-    elif arm == "srf":
-        # 仓库内置 selective-SSM mixer（Mamba 机制）——任务级内部对照臂
-        m = _sgc_like(dim, layers, num_bases=16, vocab_out=vocab_out,
-                      seed=seed, mixer="srf")
+                      seed=seed, mixer="sgc-h")
     elif arm == "local":
         m = _sgc_like(dim, layers, num_bases=2, vocab_out=vocab_out, seed=seed)
     elif arm == "ts":
@@ -270,7 +270,7 @@ def run_probe(tasks: Optional[List[str]] = None,
     seed 全程固定：同参数重跑结果确定性一致（可复现性由测试锁定）。
     """
     tasks = tasks or list(TASK_SPECS)
-    arms = arms or ["sgc", "sgc-bind", "local", "ts"]
+    arms = arms or ["sgc", "sgc-h", "local", "ts"]
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     rows: Dict[str, Dict[str, Any]] = {}
     for task in tasks:
@@ -319,7 +319,7 @@ def run_probe_multiseed(tasks: Optional[List[str]] = None,
     胜出）；CI 不重叠才可写"高于"。
     """
     tasks = tasks or list(TASK_SPECS)
-    arms = arms or ["sgc", "sgc-bind", "local", "ts"]
+    arms = arms or ["sgc", "sgc-h", "local", "ts"]
     rows: Dict[str, Dict[str, Any]] = {}
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     for task in tasks:
@@ -349,7 +349,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="轴 C/D 能力对照（X-axis-probe）")
     ap.add_argument("--tasks", nargs="+", default=list(TASK_SPECS))
     ap.add_argument("--arms", nargs="+",
-                    default=["sgc", "sgc-bind", "local", "ts"])
+                    default=["sgc", "sgc-h", "local", "ts"])
     ap.add_argument("--steps", type=int, default=600)
     ap.add_argument("--dim", type=int, default=32)
     ap.add_argument("--layers", type=int, default=2)

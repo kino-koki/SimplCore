@@ -29,7 +29,7 @@ from simplcore.core.model import SimplCoreModel                   # noqa: E402
 def _cfg(mixer: str = "sgc", **kw) -> SimplCoreConfig:
     base = dict(vocab_size=128, dim=32, num_layers=4, num_heads=4,
                 num_bases=8, local_kernel=4, mixer=mixer,
-                srf_heads=2, srf_chunk=8)
+                sgc_h_slots=64)
     base.update(kw)
     return SimplCoreConfig(**base)
 
@@ -72,8 +72,8 @@ def test_sgc_checkpoint_restore_bitexact():
 # ---------------------------------------------------------------------------
 # 2. SRF checkpoint/restore
 # ---------------------------------------------------------------------------
-def test_srf_checkpoint_restore():
-    cfg = _cfg("srf")
+def test_sgc_h_checkpoint_restore():
+    cfg = _cfg("sgc-h")
     m = SimplCoreModel(cfg).eval()
     ids = torch.randint(0, cfg.vocab_size, (1, 8))
     out_partial, state_mid = _run_stream(m, ids, 2)

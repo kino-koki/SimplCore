@@ -4,8 +4,9 @@
 
 本包是 **SimplCore** 的正式生产实现: 一个彻底脱离 Transformer/softmax 自注意力
 的序列建模架构。SGC(谱全局卷积, ``simplcore.core.sgc``)只是 SimplCore 内部的一个
-mixer 模块, 不是整个架构的名字 —— 架构叫 **SimplCore**, 它下面可以有多种 mixer
-(SGC / SRFN / GatedSpectralConv2), 全部都是非注意力的。
+mixer 模块, 不是整个架构的名字 —— 架构叫 **SimplCore**。主干只保留两个
+mixer: SGC(谱全局卷积) 与 SGC-H(哈希寻址定容表召回), 都是非注意力的；
+已证伪的归一化路由轴与 attention 系分支 mixer 见 atlas/legacy_mixers/。
 
 为什么不是 Transformer (核心论点, 详见 `docs/THEORETICAL_EDGE.md`)
 -------------------------------------------------------------------
@@ -25,10 +26,10 @@ mixer 模块, 不是整个架构的名字 —— 架构叫 **SimplCore**, 它下
        常驻状态 2*M*D 个浮点, **与序列长度 L 无关**, 推理为 O(1)/token。
    两者在 fp32 下数值一致(实测 max abs err < 4e-5), 见 `tests/test_mixer_math.py`。
 
-3. **内容路由 (selective)**: 引入输入相关门控 `g = sigmoid(W_g * norm(x))`,
-   作用在卷积输入上: `u = W_in * norm(x) * g`。有效核随内容变化
-   (GLA/GSS 家族做法), 直接针对"位置相对核无法按内容路由"的瓶颈,
-   且不引入任何 Q/K/V softmax 注意力、不改变 O(L log L) / O(1) 的复杂度阶。
+3. **逐元素内容门控**: `g = sigmoid(W_g * norm(x))` 作用在卷积输入上
+   `u = W_in * norm(x) * g`；另有 SGC-H 的确定性哈希索引召回通路。
+   两者都不是 softmax 归一化路由门，也不引入 Q/K/V 成对打分；
+   复杂度阶 O(L log L) 训练 / O(1) 推理不变。
 
 SimplCore 相对传统 Transformer 的理论优势: 无 KV cache 线性膨胀、无位置嵌入表、
 FFT O(L log L) 训练 / IIR O(1) 推理双形态、对偶形式 bit-exact 等价。
@@ -52,9 +53,6 @@ from .model.config import (
     MODEL_CODENAME,
 )
 from .arch.sgc import SpectralGlobalConv, SGCStreamState
-from .arch.snn_sgc import SpikingSpectralGlobalConv
-# SRFN（谱振流网络）：SGC 的 SSM 化版本。mixer="srf" 时启用。
-from .arch.srf import SpectralResonanceFlow
 from .arch.ssm import SelectiveSpectralSSM, SSMState
 from .memory.memory import (
     CompressedMemoryBank,
@@ -340,12 +338,9 @@ __all__ = [
     "MODEL_NAME",
     "MODEL_CODENAME",
     "SpectralGlobalConv",
-    "SpikingSpectralGlobalConv",
     "SGCStreamState",
-    # 谱振流网络（SRFN）：selective SSM + 谱核 + 推理 O(1) 状态
     "SelectiveSpectralSSM",
     "SSMState",
-    "SpectralResonanceFlow",
     # 四层闸门（L2 证据门 / L3 不确定门在 mixer 内，L4 拒答门在输出侧）
     "AbstentionHead",
     "AbstentionState",

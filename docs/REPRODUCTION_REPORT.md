@@ -1,5 +1,14 @@
 # 复现报告：SGC 的 key→value 绑定缺陷定位与修复路线（2026-10-31）
 
+> **【主干收敛注记 · 2026-12-15】本文是历史设计 / 证伪 / 审计台账，数值与结论逐字保留，
+> 但文中所述 mixer 名、opt-in 旋钮与源码路径**均已从当前主干移除或退役**：
+> 注册表只剩 `sgc` / `sgc-h`（另含 `sgc-nogate` / `sgc-nolocal` 两个消融变体）；
+> `sgc-d` / `sgc-bind` / `sgc-r` / `snn-sgc` / `srf`、`sgc_multi_scale` / MoK /
+> `path_gate` 与 Qwen3 形状兼容层见 `atlas/legacy_mixers/`（兼容层按要求直接删除）。
+> 当前主干口径以 `README.md` 与 `CLAIM_STATUS.md` 为唯一权威；开启退役旋钮会明确报错。
+> 本文所有"已落地 / 可用 / 建议开启"等表述一律按**当时状态**读，不代表当前实现。
+
+
 > **归档注记（0.1-α）**：本报告是外部独立复现的原始记录，正文结论已按
 > 下方"落地状态"进入正式文档（`SimplCore_Paper.md` §7.2 轴注记、
 > `docs/THEORETICAL_EDGE.md` 实测对照与路线分级节）。原始结论一字未改，

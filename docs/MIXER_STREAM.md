@@ -71,7 +71,11 @@ fp32 输入走零拷贝快路径，与 `test_mixer_stream.py` 的守护逐位一
 > 因此 bf16 卡上即使融合扩展未构建（回退纯 PyTorch），流式递推仍然是数值可信的 fp32；
 > 融合算子只是把同一策略搬进 C++/CUDA 以获得速度。详见 `SKILL.md` §2 低精度数值策略。
 
-### 3.2 SRF 融合（平行模块，`srf_stream`）
+### 3.2 SRF 融合（**归档/可选后端模块**，`srf_stream`）
+
+> **【主干收敛注记】** ``SpectralResonanceFlow`` / ``mixer="srf"`` 已移出注册表；
+> 本节所述 csrc/ops 文件作为**可选后端资产**保留在仓库，但不进当前主干 mixer
+> 构造路径，守护测试已归档至 ``atlas/legacy_mixers/tests/``。
 
 SRF（`SpectralResonanceFlow`）与 SGC 是不同 mixer 家族——前者是 **input-dependent
 selective SSM**（复数递推、步长 `Δ=softplus(dt_proj(u))` 由输入预测），后者是
@@ -83,7 +87,7 @@ time-invariant IIR。二者数学不同，故融合也分模块、分守护测�
 | `simplcore/csrc/srf_stream_ext.cpp` | SRF 融合 torch 扩展入口，pybind 注册 `srf_stream_step`，CPU/CUDA 分发 |
 | `simplcore/csrc/srf_stream_device.cu` | SRF 融合 设备 kernel `srf_kernel`（与 SGC 同款并行归约；多一个 `delta` 的块内点积归约相位） |
 | `simplcore/ops/srf_stream.py` | SRF 融合 JIT 加载 + `srf_stream_step()` / `srf_is_available()` / `srf_self_test()` |
-| `simplcore/core/tests/test_srf_stream.py` | pytest 守护：fp32 融合 vs 纯 PyTorch（≤1e-3）、bf16 可运行性（扩展未构建时 skip） |
+| `atlas/legacy_mixers/tests/test_srf_stream.py`（归档） | pytest 守护：fp32 融合 vs 纯 PyTorch（≤1e-3）、bf16 可运行性（扩展未构建时 skip） |
 
 接入方式与 SGC 对称：`SpectralResonanceFlow(use_mixer_stream=True)`（或经
 `registry._build_srf` 由 `config.use_mixer_stream` 传入）→ `step()` 在同样条件下下沉
