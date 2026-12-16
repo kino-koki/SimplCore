@@ -3,6 +3,11 @@
 > 口径：所有候选只在 `scripts/longctx_sgc_bench.py`（合成 O(1) 联想召回台）
 > 与 `scripts/real_corpus_sgc_bench.py`（真实语料 bpc 台）上跑，纯 numpy、
 > 同预算、同 seeds、配对 bootstrap CI。**失败配置逐条留档，不删不藏。**
+>
+> **名字收口注（2026-12-16）**：本文与两份报告里的 `sgc-h-long` 是**对照臂标识**，
+> 不是 mixer 名。最终机制已作为 `sgc_h_long_enabled` 开关融入唯一主名
+> `mixer="sgc"`（见 `README.md` §1.1 与 `CHANGELOG.md`），`sgc-h-long` 仅为兼容别名。
+> 实现与对照脚本逐字未动，本文全部读数与判据不因此重算或改写。
 
 ## 最终采纳
 

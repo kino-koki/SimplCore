@@ -1,3 +1,40 @@
+## 2026-12-16 — 名字收口：长上下文本干融入唯一主名 `sgc`（融合，不覆盖）
+
+**诉求**：既然哈希定容表已经与谱卷积融为一体，就不要 `sgc-h-long` 这类后缀名，
+直接叫 `sgc`。
+
+**做法（原地融入，不覆盖原实现）**：
+- `simplcore/core/model/config.py` 新增唯一开关 `sgc_h_long_enabled: bool = False`；
+  默认关闭 ⇒ `_build_sgc` 逐位不变（`SpectralGlobalConv`，或 `sgc_u_*` 打开时
+  `UnifiedSGC`），既有 `state_dict()` 键、公共 API、12 个写 `mixer: sgc` 的配置
+  与 `ALL_GATES_UNIFIED.md` 的统一档真训读数全部不动。
+- `_build_sgc` 在开关打开时**直接 return `_build_sgc_h_long(cfg)`**，复用
+  `arch/sgc_h_long.py` 的同一份 `LongContextHashSGC`，不新建类 / 文件 / 并行版本；
+  `sgc-h-long` spec 也指向同一 builder ⇒ 主名与别名同一实现。
+- `SGC_FAMILY`：`sgc` = `recommended-main`（knobs `sgc_u_* / sgc_h_long_*`），
+  `sgc-h` / `sgc-h-long` = `alias`，注释明确「不再扩散、不再新增后缀名」。
+  `mixer_kinds()` / `_MIXER_CLASS_PATHS` / 家族表三表集合保持 5 项不变
+  （兼容别名保留，守护测试不受影响）。
+- 三份 `configs/pretrain/general-*.yaml` 仍写 `mixer: sgc-h`：那是云端已跑过的
+  训练配方，本轮**不改配置、不冒充新主架构的真训证据**；主架构的启用方式由
+  `README.md` §1.1 给出 `--override sgc_h_long_enabled=true ...`。
+
+**纪律依据**：`NAMING_POLICY.md` 第 3 节「改进是原地改这一份，不是另存一份」、
+第 4 节「既有键一律保留、新增能力用可选字段 + 默认关闭」；registry 家族表
+原有注释「mixer 名只表示序列混合机制族，历史机制名保留为兼容别名，不再扩散」。
+
+**读数不变**：本轮只动 registry 接线、config 一个默认关闭字段与文档措辞；
+`sgc_h_long.py` 实现与两个纯 numpy 对照台脚本逐字未动，故
+`docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`（6.4814 / −0.0411 / 648:0）与
+`docs/SGC_H_LONGCONTEXT_REPORT.md`（0.620 / +0.0272 / 24:0）的读数与边界
+**全部沿用、不重算、不改写**。报告里的 `sgc-h-long` 是**对照臂标识**，
+不是 mixer 名，不受名字收口影响。静态检查：语法编译、AST 纯度标识符、
+registry 三表一致、无冲突标记、对照台 quick 复跑可用。
+
+**边界不变**：只验证机制正确性、未验证规模化质量；真实语料 bpc 台 mamba 仍最优；
+两张对照各自成立、不得互相冲抵或挑一张报；本环境无 torch / 无 GPU，
+`validate_imports.py` / 全量 pytest / `verify_pipeline.py` 未运行。
+
 ## 2026-12-16 — sgc-h-long 提升为主架构：三分支归一 + 质量攻坚决胜（本地融合线）
 
 **前置：三分支合并为一个 main。** 云端 `main` 8b22113、`maint/sgc-h-capdepth`

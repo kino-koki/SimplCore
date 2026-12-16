@@ -2,8 +2,9 @@
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：
 序列混合由「阻尼振荡基的因果卷积」承担，训练走 FFT、推理走 O(1) 二阶 IIR 递推。
-**当前主架构是 `sgc-h-long`**（谱卷积 × 哈希定容表的长上下文本干，见 §1.1），
-仍是 SGC 家族、不是 attention 变体。
+**主架构就叫 `sgc`**：长上下文哈希定容表已作为旋钮**融入这一个名字**下的
+同一份实现（`mixer="sgc"` + `sgc_h_long_enabled=true`，见 §1.1），不再分后缀名；
+不是 attention 变体，也不是 Mamba 变体。
 
 本仓库只保留主架构与它自己的验证工具；第三方模型的微调/迁移脚本、营销与投稿
 文档、历史产物已移出（可从 git 历史取回）。
@@ -31,12 +32,25 @@
 细节见 `docs/SGC_CORE.md`（公式与代码逐条对应）、`docs/NUMERICAL_STABILITY.md`、
 `docs/MIXER_STREAM.md`。
 
-## 1.1 当前主架构：`sgc-h-long`（2026-12-16）
+## 1.1 唯一主名 `sgc`：长上下文本干融入（2026-12-16）
 
-三分支（`main` / `maint/sgc-h-capdepth` / `maint/sgc-h-only`）已归一为单一主干，
-`sgc-h-long` 由 opt-in 实验项提升为**主架构**：把哈希定容表从「附加召回通路」
-变成与谱卷积共存的长上下文本干。实现仍是 SGC 原生组件
-（`simplcore/core/arch/sgc_h_long.py`），历史 `sgc-h` 逐位不变、仍可选用。
+三分支（`main` / `maint/sgc-h-capdepth` / `maint/sgc-h-only`）已归一为单一主干。
+**名字收口**：`mixer` 只保留 `sgc` 一个主名，哈希定容表长上下文机制不再单独
+占一个后缀名，而是作为 `sgc_h_long_enabled` 开关**原地融入 `_build_sgc`**；
+开启时复用 `simplcore/core/arch/sgc_h_long.py` 的同一份 `LongContextHashSGC`
+实现，关闭时逐位回到原 `SpectralGlobalConv` / `sgc_u_*` 统一档。
+
+```bash
+python -m simplcore.core.train --config configs/ci/tiny.yaml \
+  --override sgc_h_long_enabled=true sgc_h_long_sgc_blend=0.1 \
+  sgc_h_long_local_read_k=4 sgc_h_long_local_read_gain=4
+```
+
+`sgc-h` / `sgc-h-long` 降级为**兼容别名**（`SGC_FAMILY` status=`alias`），
+只为历史配置与证据链保留、指向同一实现，不再扩散、不再新增后缀名；
+三份 `configs/pretrain/general-*.yaml` 写 `mixer: sgc-h` 是云端已跑过的配方，
+不冒充新主架构的真训证据。这符合 `NAMING_POLICY.md` 第 3/4 节：
+改进是**原地改这一份**、缺省行为逐位不变、既有键与公共 API 一律保留。
 
 **机制（四项，全部 SGC 原生）**
 
@@ -68,7 +82,7 @@
   逐窗配对差 **−0.0411**、CI95 **[−0.0419, −0.0403]**、**648/648 窗赢**；
   训练 L=256 外推到 4096 仍 −0.0435、72/72 窗赢；L=4096 状态 15,456 B vs
   attention 1,048,576 B（**67.8×**，前者与 L 无关、后者随 L 线性增长）。
-* **联想召回超过 sgc-h**：平均 EM 0.620 vs 0.593，配对差 **+0.0272**、
+* **联想召回超过历史 `sgc-h` 别名**：平均 EM 0.620 vs 0.593，配对差 **+0.0272**、
   CI95 [+0.0081, +0.0486]，对 `sgc` 与 `mamba` 各 **24/24 档赢**。
 * **任务相关旋钮，两台各自成立、不得互相冲抵或挑一张报**：
 
@@ -87,13 +101,15 @@
 两份对照都是「冻结混合器 + 闭式 ridge 读出头」的**机制对照**，
 不是端到端梯度真训；350m/1b/3b 未真训、FLORES/XTREME/MMLU 空白，
 固定状态负载超 O(d) 饱和与 1M token 单层精确检索 SNR<1 仍是定理级边界。
-云端 `docs/REAL_CORPUS_PREREG.md` 的 sgc-h 判输、`ALL_GATES_UNIFIED.md`
-96k/128k 反例、`FIX_GAIN.md` 的 lr 翻盘口径**全部不变、各自成立**。
+云端 `docs/REAL_CORPUS_PREREG.md` 的 `sgc-h` 判输、`ALL_GATES_UNIFIED.md`
+96k/128k 反例、`FIX_GAIN.md` 的 lr 翻盘口径**全部不变、各自成立**；
+`mixer="sgc"` 在 `ALL_GATES_UNIFIED.md` 里承载的是 `sgc_u_*` 统一档真训读数，
+与本节的机制对照是不同口径，不得互相冲抵。
 本环境无 torch / 无 GPU，`validate_imports.py`、全量 pytest、
 `verify_pipeline.py` 未运行，torch 侧改动只经语法编译、AST 纯度标识符
 与注册表一致性静态核对。三份 `configs/pretrain/general-*.yaml` 仍写
 `mixer: sgc-h`：那是云端已跑过的训练配方，新主架构的端到端梯度真训尚未执行，
-不冒充默认配方；`sgc_h_long_*` 旋钮已就位，真训后再原地改这一份。
+不冒充默认配方；`sgc_h_long_*` 旋钮已并入 `sgc` 主名，真训后再原地改这一份。
 
 ## 2. 安装与自检
 
@@ -392,7 +408,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
   但"通用模型能力超过 transformer 及其变体"不是可证明的命题：它取决于数据、
   规模、优化器与预算，只能靠**预注册实验**证伪/证实，不能靠论证。
 
-**主架构注记（2026-12-16）**：`sgc-h-long` 的两条机制对照已在
+**主架构注记（2026-12-16）**：`mixer="sgc"` 融入长上下文本干后的两条机制对照已在
 「质量超过 RoPE attention、联想召回超过 sgc-h」这两件事上给出配对区间证据
 （见 §1.1），但它们是冻结混合器 + 闭式读出头的机制对照，不是端到端梯度真训；
 上面「只验证了机制正确性，没有验证规模化的质量」这一条**不因此撤销**。
@@ -412,9 +428,10 @@ LSH 位码 + 开放寻址定容表 + 单槽 gather，与 PyTorch 路径逐位对
 
 `docs/REAL_CORPUS_PREREG.md`：真实语料等预算预注册、复现命令、判据与已跑读数。
 
-## 附：三分支归一与机制搜索（2026-12-16）
+## 附：三分支归一、名字收口与机制搜索（2026-12-16）
 
-三分支归一为单一主干、主架构能力与证据统一写在 **§1.1**；失败候选逐条登记在
+三分支归一为单一主干、`sgc-h-long` 已作为旋钮并入唯一主名 `sgc`；
+主架构能力与证据统一写在 **§1.1**；失败候选逐条登记在
 `docs/SGC_H_LONGCONTEXT_SEARCH.md`，两张对照台的完整矩阵分别在
 `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md` 与 `docs/SGC_H_LONGCONTEXT_REPORT.md`。
 口径边界不在本节重复，随结论一起读 §1.1 与 §9。

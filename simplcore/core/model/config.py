@@ -322,7 +322,12 @@ class SimplCoreConfig:
     sgc_h_first_write: bool = True
     #: 冻结 LSH 投影的随机种子。
     sgc_h_seed: int = 0
-    # -- 长上下文主干（mixer="sgc-h-long"）--------------------------------
+    # -- 长上下文本干旋钮（融入唯一主名 mixer="sgc"）----------------------
+    #: 把哈希定容表长上下文机制并入 `mixer="sgc"` 的唯一开关。
+    #: 默认 False ⇒ `_build_sgc` 逐位不变（SpectralGlobalConv 或 sgc_u_* 统一档）；
+    #: True ⇒ 原地走同一份 `LongContextHashSGC` 实现，得到当前主架构。
+    #: `mixer="sgc-h-long"` 作为兼容别名直接指向该实现，不新增后缀名。
+    sgc_h_long_enabled: bool = False
     #: 冗余探针数（同一绑定写多个槽，冲突时任一存活即可读出）。
     sgc_h_long_probes: int = 4
     #: 逐槽校验门增益（带 0.5/sqrt(tag_dim) 基线，压住碰撞槽半幅放行）。

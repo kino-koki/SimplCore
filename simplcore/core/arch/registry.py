@@ -85,7 +85,15 @@ def register_mixer(spec: MixerSpec) -> None:
 # 内置 mixer 的构造函数（惰性 import：config.py 引用本模块时不得连带 torch）
 # ----------------------------------------------------------------------------
 def _build_sgc(cfg):
-    """统一主名：三个 sgc_u_* 旋钮打开时走原生三理念实现，否则逐位不变。"""
+    """唯一主名：长上下文本干融入开关 / sgc_u_* 旋钮打开时走对应实现，否则逐位不变。
+
+    融入（不是覆盖）：``sgc_h_long_enabled=true`` 时原地复用
+    :func:`_build_sgc_h_long` 这**同一份**实现，不新建类、不新建文件；
+    关闭时仍回到原来的 ``SpectralGlobalConv`` / ``UnifiedSGC`` 路径，
+    缺省行为逐位不变。兼容别名 ``sgc-h-long`` 也指向同一实现。
+    """
+    if bool(getattr(cfg, "sgc_h_long_enabled", False)):
+        return _build_sgc_h_long(cfg)
     knobs = (bool(getattr(cfg, "sgc_u_trapezoid", False)),
              bool(getattr(cfg, "sgc_u_phase", False)),
              int(getattr(cfg, "sgc_u_mimo_rank", 1)))
@@ -268,7 +276,7 @@ def _register_builtin() -> None:
             name="sgc",
             build=_build_sgc,
             family="sgc",
-            docstring="内容门控因果谱全局卷积（默认 mixer）",
+            docstring="唯一主名 SGC：内容门控因果谱全局卷积；sgc_h_long_enabled 融入长上下文本干",
         ),
         MixerSpec(
             name="sgc-nogate",
@@ -294,7 +302,7 @@ def _register_builtin() -> None:
             name="sgc-h-long",
             build=_build_sgc_h_long,
             family="sgc",
-            docstring="SGC 长上下文主干：严格校验门 + 高频碰撞槽选择性淘汰（表永远可写）",
+            docstring="兼容别名：等价 mixer=sgc + sgc_h_long_enabled=true（不再新增后缀名）",
         ),
 
     ):
@@ -315,17 +323,19 @@ _MIXER_CLASS_PATHS = {
 
 
 #: SGC 家族命名单一真源。规则：
-#:  * ``mixer`` 名只表示「序列混合机制族」，不再为每条可学习增强新增名字；
-#:  * 可学习增强一律走统一前缀 ``sgc_u_*`` 旋钮，挂在 ``mixer="sgc"`` 下；
-#:  * 历史机制名保留为兼容别名，但在此表标注等价旋钮 / 推荐度，不再扩散。
+#:  * **唯一主名是 ``sgc``**：所有能力（含长上下文本干）由旋钮融入这一份实现；
+#:  * ``mixer`` 名只表示「序列混合机制族」，不再为每条增强新增名字；
+#:  * 可学习增强走统一前缀 ``sgc_u_*``，本干机制走 ``sgc_h_long_*``；
+#:  * 带后缀的历史机制名**保留为兼容别名**、标注等价入口，不再扩散、不再新增。
 SGC_FAMILY: Dict[str, dict] = {
-    "sgc": {"kind": "主名（SGC 主干，家族基准）", "knobs": "sgc_u_*", "status": "recommended"},
+    "sgc": {"kind": "唯一主名（当前主架构；旋钮融入长上下文本干）",
+            "knobs": "sgc_u_* / sgc_h_long_*", "status": "recommended-main"},
     "sgc-nogate": {"kind": "消融", "knobs": "content_gate=False", "status": "ablation"},
     "sgc-nolocal": {"kind": "消融", "knobs": "local_kernel=1", "status": "ablation"},
-    "sgc-h": {"kind": "LSH 哈希寻址定容表（召回通路）", "knobs": "sgc_h_*",
-              "status": "recommended-for-content-addressing"},
-    "sgc-h-long": {"kind": "长上下文主干（严格校验门 + 高频碰撞槽淘汰）",
-                   "knobs": "sgc_h_long_*", "status": "opt-in-long-context"},
+    "sgc-h": {"kind": "兼容别名（历史 LSH 召回通路配方）", "knobs": "sgc_h_*",
+              "status": "alias"},
+    "sgc-h-long": {"kind": "兼容别名（等价 mixer=sgc + sgc_h_long_enabled=true）",
+                   "knobs": "sgc_h_long_*", "status": "alias"},
 }
 
 
