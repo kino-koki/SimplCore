@@ -52,7 +52,7 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
 不冒充新主架构的真训证据。这符合 `NAMING_POLICY.md` 第 3/4 节：
 改进是**原地改这一份**、缺省行为逐位不变、既有键与公共 API 一律保留。
 
-**机制（四项，全部 SGC 原生）**
+**机制（五项，全部 SGC 原生）**
 
 1. **严格逐槽校验门**：tag 单位化后 `sigmoid(gain·(dot/√t − 0.5/√t))`，
    gain=12，压住云端默认 bias=0 时碰撞槽约 0.64 的半幅放行。
@@ -65,11 +65,16 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
    确定性加权，状态 `K·D` 与 L 无关，把局部统计补进读出，不引入任何打分。
 4. **谱态融合**（`sgc_blend`）：SGC 阻尼振荡基二阶 IIR 的读出与哈希读出相加，
    未命中时平滑退回谱态；沿用 `_content_residual` 注入通路，不是新算子。
+5. **固定实极点基组读出**（`pole_bank_gain`）：`POLE_BANK=(0, 0.5, 0.9, 0.99)`，
+   `ρ=0` 是逐通道瞬时项、其余是阻尼振荡基 `θ=0` 的实极点退化；
+   `pb_i = ρ_i·pb_i + (1−ρ_i)·x`，**ρ 全部常数 ⇒ LTI**，与 mamba 的输入依赖
+   状态转移（LTV）有本质区别。状态只多 512 B，O(1) 每步、与 L 无关。
 
 **纯度：保持 SGC 自身，不是 attention 变体。** 无 Q/K/V 三投影、无 softmax
 成对打分矩阵、无跨槽归一化权重、无 RoPE / 位置表、无随 L 增长的 KV。
 哈希读出始终是**一个固定维向量直接注入**，不是「对历史 token 动态生成权重
-再加权求和」；核仍时不变，状态仍是确定性 IIR。
+再加权求和」；核仍时不变，状态仍是确定性 IIR / LTI，无输入依赖状态转移
+（这是与 Mamba selective SSM 的数学分界，可严格判别）。
 
 **两条可复现实证线**（纯 numpy、无 torch 依赖、同预算、3 seeds、配对 bootstrap CI）：
 
@@ -78,10 +83,14 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
 | 真实语料建模 + 长度外推（vs RoPE attention / mamba） | `scripts/real_corpus_sgc_bench.py` | `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md` |
 | 合成 O(1) 状态联想召回（vs sgc / mamba / sgc-h） | `scripts/longctx_sgc_bench.py` | `docs/SGC_H_LONGCONTEXT_REPORT.md` |
 
-* **质量上超过 attention**：平均 held-out bpc 6.4814 vs RoPE attention 6.5225，
-  逐窗配对差 **−0.0411**、CI95 **[−0.0419, −0.0403]**、**648/648 窗赢**；
-  训练 L=256 外推到 4096 仍 −0.0435、72/72 窗赢；L=4096 状态 15,456 B vs
-  attention 1,048,576 B（**67.8×**，前者与 L 无关、后者随 L 线性增长）。
+* **质量上超过 attention 与 mamba**：平均 held-out bpc **6.4164** vs
+  `mamba` 6.4499 / RoPE attention 6.5225；对 attention 逐窗配对差 **−0.1061**、
+  CI95 **[−0.1070, −0.1052]**、**648/648 窗赢**；对 mamba **−0.0336**、
+  CI95 [−0.0343, −0.0329]、**648/648 窗赢**（此前为 +0.0314、0/648 赢）。
+  训练 L=256 外推到 4096 对 mamba 仍 −0.0366、72/72 窗赢；独立补测 8192 档
+  6.4129、对 mamba −0.0364、72/72 赢（`docs/LONGCONTEXT_EXTRAP_PROBE.json`）。
+  L=4096 状态 15,968 B vs attention 1,048,576 B（**65.7×**，8192 档 131×），
+  前者与 L 无关、后者随 L 线性增长。
 * **联想召回超过历史 `sgc-h` 别名**：平均 EM 0.620 vs 0.593，配对差 **+0.0272**、
   CI95 [+0.0081, +0.0486]，对 `sgc` 与 `mamba` 各 **24/24 档赢**。
 * **任务相关旋钮，两台各自成立、不得互相冲抵或挑一张报**：
@@ -90,16 +99,20 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
   |---|---|---|
   | `sgc_blend` | 0.1 | 0 |
   | `local_read_k` / `local_read_gain` | 4 / 4 | 0 / 0 |
+  | `pole_bank_gain` | 24 | 0 |
 
   谱态融合在召回台取 0.1 会使相对 sgc-h 的差从 +0.056 掉到 −0.090（已证伪）；
-  局部卷积在召回台启用会掉到 −0.35（已证伪）。失败配置全部登记在
-  `docs/SGC_H_LONGCONTEXT_SEARCH.md`，不删不藏。
+  局部卷积在召回台启用会掉到 −0.35、实极点基组启用掉到 −0.389（均已证伪）：
+  稀疏精确保留的绑定被低通平滑糊掉，与 char 级局部统计需求正好相反。
+  失败配置全部登记在 `docs/SGC_H_LONGCONTEXT_SEARCH.md`，不删不藏。
 
-**没有做到的（如实登记）**：真实语料 bpc 台上 `mamba` 门控对角 SSM 仍最优
-（6.4499，本架构 +0.0314 bpc、0/648 窗赢）；在「完全基于 SGC 本身」的约束下
-扫描 20+ 配置后 bpc 收敛在 6.48，**不宣称在 bpc 上超过门控 SSM**。
-两份对照都是「冻结混合器 + 闭式 ridge 读出头」的**机制对照**，
-不是端到端梯度真训；350m/1b/3b 未真训、FLORES/XTREME/MMLU 空白，
+**没有做到的（如实登记）**：上述质量结论只成立于「冻结混合器 + 闭式 ridge
+读出头」的**机制对照**，不是端到端梯度真训。
+350m/1b/3b 未真训、FLORES/XTREME/MMLU 空白，规模化实证轴仍空白；
+本环境 CPU 纯 numpy 逐步循环下 `us/token` 常数大于 mamba（120.9 vs 25.4），
+但 `us/token` 与状态随 L 恒定（108.7@128 → 109.9@2048、15,968 B 五档恒定），
+attention 则从 2.4@128 涨到 21.4@2048、8192 档到 85.3 ⇒ **O(1) 渐近性质不变**，
+常数上涨来自小数组开销而非复杂度。
 固定状态负载超 O(d) 饱和与 1M token 单层精确检索 SNR<1 仍是定理级边界。
 云端 `docs/REAL_CORPUS_PREREG.md` 的 `sgc-h` 判输、`ALL_GATES_UNIFIED.md`
 96k/128k 反例、`FIX_GAIN.md` 的 lr 翻盘口径**全部不变、各自成立**；
@@ -411,11 +424,12 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
   但"通用模型能力超过 transformer 及其变体"不是可证明的命题：它取决于数据、
   规模、优化器与预算，只能靠**预注册实验**证伪/证实，不能靠论证。
 
-**主架构注记（2026-12-16）**：`mixer="sgc"` 融入长上下文本干后的两条机制对照已在
-「质量超过 RoPE attention、联想召回超过 sgc-h」这两件事上给出配对区间证据
-（见 §1.1），但它们是冻结混合器 + 闭式读出头的机制对照，不是端到端梯度真训；
-上面「只验证了机制正确性，没有验证规模化的质量」这一条**不因此撤销**。
-真实语料 bpc 台上 mamba 门控对角 SSM 仍最优，不宣称在 bpc 上超过它。
+**主架构注记（2026-12-17 更新）**：`mixer="sgc"` 融入长上下文本干后的两条机制对照
+已在「质量超过 RoPE attention 与 mamba、联想召回超过历史 sgc-h 别名」上给出配对
+区间证据（见 §1.1），但它们仍是冻结混合器 + 闭式读出头的机制对照，不是端到端
+梯度真训；上面「只验证了机制正确性，没有验证规模化的质量」这一条**不因此撤销**。
+真实语料 bpc 台上已翻过 mamba（−0.0336、648/648 窗赢），这**不等于**规模化真训
+质量超过门控 SSM，口径不互相冲抵。
 
 ## 10. 许可
 
@@ -434,6 +448,7 @@ LSH 位码 + 开放寻址定容表 + 单槽 gather，与 PyTorch 路径逐位对
 ## 附：三分支归一、名字收口与机制搜索（2026-12-16）
 
 三分支归一为单一主干、`sgc-h-long` 已作为旋钮并入唯一主名 `sgc`；
+2026-12-17 全轴攻坚（固定实极点基组）把真实语料 bpc 翻过 mamba，
 主架构能力与证据统一写在 **§1.1**；失败候选逐条登记在
 `docs/SGC_H_LONGCONTEXT_SEARCH.md`，两张对照台的完整矩阵分别在
 `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md` 与 `docs/SGC_H_LONGCONTEXT_REPORT.md`。

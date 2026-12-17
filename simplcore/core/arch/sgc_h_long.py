@@ -42,6 +42,11 @@ __all__ = ["LongContextHashMemory", "LongContextHashSGC"]
 Table = Dict[str, torch.Tensor]
 
 
+# SGC 阻尼振荡基的实极点退化组（θ=0）：ρ 常数 ⇒ LTI，非输入依赖 selective SSM。
+# 0.0 = 逐通道瞬时项；其余为三个固定衰减实极点。由 pole_bank_gain 旋钮启用。
+POLE_BANK = (0.0, 0.5, 0.9, 0.99)
+
+
 class LongContextHashMemory(nn.Module):
     """定容哈希表 + 严格校验门 + 高频碰撞槽选择性淘汰。"""
 
@@ -50,7 +55,8 @@ class LongContextHashMemory(nn.Module):
                  seed: int = 0, check_gain: float = 12.0,
                  theta: float = 2.0, local_read_k: int = 0,
                  local_read_decay: float = 0.5,
-                 local_read_gain: float = 0.0) -> None:
+                 local_read_gain: float = 0.0,
+                 pole_bank_gain: float = 0.0) -> None:
         super().__init__()
         if n_slots & (n_slots - 1):
             raise ValueError("n_slots must be a power of two")
@@ -66,6 +72,14 @@ class LongContextHashMemory(nn.Module):
         if self.local_read_k:
             w = torch.tensor([self.local_read_decay ** k for k in range(self.local_read_k)])
             self.register_buffer("local_w", (w / w.sum()).float(), persistent=False)
+        # 固定实极点基组读出：只读旋钮，0 = 关闭且逐位不变。ρ 常数、无输入依赖
+        # 状态转移；状态 K·D 与 L 无关。任务相关：真实语料台启用，召回台取 0。
+        self.pole_bank_gain = float(pole_bank_gain)
+        if self.pole_bank_gain > 0:
+            rho = torch.tensor(POLE_BANK)
+            self.register_buffer("pole_rho", rho.float(), persistent=False)
+            w = (torch.arange(len(POLE_BANK)).float() + 1.0) ** -0.5
+            self.register_buffer("pole_w", (w / w.sum()).float(), persistent=False)
         g = torch.Generator().manual_seed(seed)
         P = torch.randn(self.P, self.n_bits, self.cd, generator=g)
         self.register_buffer("probe", F.normalize(P, dim=-1))   # 冻结 LSH
@@ -102,14 +116,17 @@ class LongContextHashMemory(nn.Module):
                 "freq": torch.zeros(batch, self.n_slots, device=device, dtype=dtype),
                 "pj": torch.zeros(batch, self.P, device=device, dtype=torch.long),
                 "pt": torch.zeros(batch, self.td, device=device, dtype=dtype),
-                "lbuf": (torch.zeros(batch, self.local_read_k, dim, device=device,
-                                     dtype=dtype) if self.local_read_k else None)}
+                "lbuf": (torch.zeros(batch, self.local_read_k, self.dim, device=device,
+                                     dtype=dtype) if self.local_read_k else None),
+                "pb": (torch.zeros(batch, len(POLE_BANK), self.dim, device=device,
+                                   dtype=dtype) if self.pole_bank_gain > 0 else None)}
 
     def state_bytes(self, batch: int = 1, dtype=torch.float32) -> int:
         it = torch.empty(0, dtype=dtype).element_size()
         return int(batch * (self.n_slots * (self.cd + self.td)
                             + 2 * self.n_slots + self.td
-                            + self.local_read_k * dim) * it)
+                            + self.local_read_k * self.dim
+                            + (len(POLE_BANK) * self.dim if self.pole_bank_gain > 0 else 0)) * it)
 
     # -- 单步（整段 / chunk / step 共用的唯一实现）-------------------------
     def step(self, x: torch.Tensor, st: Table) -> Tuple[torch.Tensor, Table]:
@@ -144,6 +161,15 @@ class LongContextHashMemory(nn.Module):
             nocc[idx, jj] = nocc[idx, jj] | replace
             nfreq[idx, jj] = torch.where(replace, torch.ones_like(nfreq[idx, jj]),
                                         nfreq[idx, jj] + torch.ones_like(nfreq[idx, jj]))
+        # SGC 原生固定实极点基组读出：pb_i = ρ_i·pb_i + (1-ρ_i)·x，ρ_i 常数 ⇒ LTI。
+        # 无输入依赖状态转移、无打分 / 归一化；状态 K·D 与 L 无关。
+        if self.pole_bank_gain > 0:
+            pb = st["pb"]
+            npb = (self.pole_rho.view(1, -1, 1) * pb
+                   + (1.0 - self.pole_rho.view(1, -1, 1)) * x.unsqueeze(1))
+            o = o + self.pole_bank_gain * (npb * self.pole_w.view(1, -1, 1)).sum(1)
+        else:
+            npb = None
         # SGC 原生局部卷积读出（确定性加权，无打分 / 无归一化）
         if self.local_read_k:
             buf = st["lbuf"]
@@ -154,7 +180,7 @@ class LongContextHashMemory(nn.Module):
         else:
             nbuf = None
         return o, {"v": nv, "t": nt, "occ": nocc, "freq": nfreq,
-                   "pj": j, "pt": tag, "lbuf": nbuf}
+                   "pj": j, "pt": tag, "lbuf": nbuf, "pb": npb}
 
     # -- 三形式：forward 即反复 step（构造性对偶）-------------------------
     def forward(self, h: torch.Tensor, state: Optional[Table] = None
@@ -180,6 +206,7 @@ class LongContextHashSGC(HashAddressedSGC):
                  collision_theta: float = 2.0, n_probes: int = 2,
                  sgc_blend: float = 0.0, local_read_k: int = 0,
                  local_read_decay: float = 0.5, local_read_gain: float = 0.0,
+                 pole_bank_gain: float = 0.0,
                  scale_groups: int = 4,
                  hit_modulation: float = 1.0, hash_alpha: float = 0.0,
                  **kwargs: Any) -> None:
@@ -195,7 +222,7 @@ class LongContextHashSGC(HashAddressedSGC):
             n_probes=n_probes, seed=seed,
             check_gain=check_gain, theta=collision_theta,
             local_read_k=local_read_k, local_read_decay=local_read_decay,
-            local_read_gain=local_read_gain)
+            local_read_gain=local_read_gain, pole_bank_gain=pole_bank_gain)
         self.sgc_blend = float(sgc_blend)
         # 兼容早期旋钮名（实验期登记，不参与当前实现）
         self.scale_groups = int(scale_groups)

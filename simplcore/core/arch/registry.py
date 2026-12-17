@@ -263,6 +263,7 @@ def _build_sgc_h_long(cfg):
         local_read_k=int(getattr(cfg, "sgc_h_long_local_read_k", 0)),
         local_read_decay=float(getattr(cfg, "sgc_h_long_local_read_decay", 0.5)),
         local_read_gain=float(getattr(cfg, "sgc_h_long_local_read_gain", 0.0)),
+        pole_bank_gain=float(getattr(cfg, "sgc_h_long_pole_bank_gain", 0.0)),
         ste_hash=bool(getattr(cfg, "sgc_h_ste_hash", False)),
         first_write=bool(getattr(cfg, "sgc_h_first_write", True)),
         hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),

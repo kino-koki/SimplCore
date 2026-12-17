@@ -51,6 +51,7 @@ ARMS = ['rope-attn', 'sgc', 'mamba', 'sgc-h', 'sgc-h-long']
 BLEND = 0.0       # 谱态融合旋钮：真实语料台取 0.1，联想召回台取 0
 LOCAL_K = 0       # SGC 原生短程深度因果卷积：真实语料台取 4，联想召回台取 0
 LOCAL_GAIN = 0.0  # 局部读出增益（两张台各自成立、不得互相冲抵）
+POLE_GAIN = 0.0   # 固定实极点基组读出增益：真实语料台启用，召回台取 0
 
 
 # --------------------------------------------------------------------------
@@ -140,7 +141,7 @@ def features(codec, arm_name, win, attn, t0):
     if arm_name == 'rope-attn':
         return attn.readouts(codec.E, win)
     arm = {'sgc': B.SGCArm(), 'mamba': B.MambaArm(),
-           'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN)}[arm_name]
+           'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN, pole_bank_gain=POLE_GAIN)}[arm_name]
     st = arm.init()
     rs = []
     for t in win:
@@ -153,7 +154,7 @@ def state_bytes(arm_name, L, attn):
     if arm_name == 'rope-attn':
         return attn.state_bytes(L)
     return {'sgc': B.SGCArm(), 'mamba': B.MambaArm(),
-            'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN)}[arm_name].state_bytes()
+            'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN, pole_bank_gain=POLE_GAIN)}[arm_name].state_bytes()
 
 
 # --------------------------------------------------------------------------
@@ -219,11 +220,12 @@ def main():
     ap.add_argument('--blend', type=float, default=0.1, help='sgc-h-long 谱态融合系数')
     ap.add_argument('--local-k', type=int, default=4, help='SGC 原生局部卷积窗口')
     ap.add_argument('--local-gain', type=float, default=4.0, help='局部读出增益')
+    ap.add_argument('--pole-gain', type=float, default=0.0, help='固定实极点基组读出增益（召回台口径取 0）')
     ap.add_argument('--extrap', action='store_true', help='加长度外推档')
     ap.add_argument('--extrap-train', type=int, default=256)
     a = ap.parse_args()
-    global BLEND, LOCAL_K, LOCAL_GAIN
-    BLEND, LOCAL_K, LOCAL_GAIN = a.blend, a.local_k, a.local_gain
+    global BLEND, LOCAL_K, LOCAL_GAIN, POLE_GAIN
+    BLEND, LOCAL_K, LOCAL_GAIN, POLE_GAIN = a.blend, a.local_k, a.local_gain, a.pole_gain
     corpus = Corpus(a.corpus, a.V)
     Ls = [128, 512] if a.quick else [128, 256, 512, 1024, 2048]
     n_train, n_eval = (12, 8) if a.quick else (36, 24)
@@ -232,7 +234,7 @@ def main():
                     'V': corpus.V, 'chars': len(corpus.ids), 'D': B.D,
                     'Ls': Ls, 'n_train': n_train, 'n_eval': n_eval,
                     'seeds': a.seeds, 'lam': lam, 'extrap': a.extrap, 'blend': a.blend,
-                    'local_k': a.local_k, 'local_gain': a.local_gain,
+                    'local_k': a.local_k, 'local_gain': a.local_gain, 'pole_gain': a.pole_gain,
                     'extrap_train': a.extrap_train if a.extrap else None,
                     'note': '真实语料 char 级、冻结混合器 + 多类 ridge 闭式读出头的机制对照；非端到端梯度真训'},
            'grid': []}

@@ -44,6 +44,9 @@ M = 8                  # SGC 振荡基 / SSM 对角基 数
 S = 128                # 哈希槽数
 P = 2                  # 探针数
 G = 4                  # 多尺度槽分段数
+# SGC 阻尼振荡基的实极点退化组（θ=0）：ρ 常数 ⇒ LTI，非输入依赖 selective SSM。
+# 0.0 = 逐通道瞬时项；其余为三个固定衰减实极点。由 pole_bank_gain 旋钮启用。
+POLE_BANK = (0.0, 0.5, 0.9, 0.99)
 
 
 def ortho(rng, a, b):
@@ -365,7 +368,8 @@ class CollisionAwareHashArm(Arm):
                  selective=False, sel_lo=0.4, sel_hi=1.6,
                  inject_gate="none", dual_proj=False,
                  theta_scale=1.0, per_base_inject=False,
-                 local_kernel=0, local_decay=0.5, local_gain=0.0):
+                 local_kernel=0, local_decay=0.5, local_gain=0.0,
+                 pole_bank_gain=0.0):
         self.gain = float(gain); self.theta = float(theta)
         self.P = int(read_probes); self.sgc_blend = float(sgc_blend)
         self.selective = bool(selective)
@@ -379,6 +383,9 @@ class CollisionAwareHashArm(Arm):
         self.local_kernel = int(local_kernel)
         self.local_decay = float(local_decay)
         self.local_gain = float(local_gain)
+        # 固定实极点基组读出（SGC 原生 θ=0 退化 + 瞬时项，LTI）：只读旋钮，
+        # 0 = 关闭且逐位不变。真实语料建模台启用，联想召回台取 0（启用显著损害召回）。
+        self.pole_bank_gain = float(pole_bank_gain)
 
     def init(self):
         return {"v": np.zeros((S, CD), np.float32),
@@ -389,7 +396,9 @@ class CollisionAwareHashArm(Arm):
                 "pt": np.zeros(TD, np.float32),
                 "sgc": np.zeros((2, M, D), np.float32),
                 "lbuf": (np.zeros((self.local_kernel, D), np.float32)
-                         if self.local_kernel else None)}
+                         if self.local_kernel else None),
+                "pb": (np.zeros((len(POLE_BANK), D), np.float32)
+                       if self.pole_bank_gain > 0 else None)}
 
     def step(self, st, x, codec):
         j, tag, z = codec.codes(x, gain=self.gain)
@@ -446,6 +455,14 @@ class CollisionAwareHashArm(Arm):
             else:
                 st["freq"][jj] += 1.0
         st["pj"], st["pt"] = j[:self.P], tag
+        # SGC 原生固定实极点基组读出：pb_i = ρ_i·pb_i + (1-ρ_i)·x，ρ_i 常数 ⇒ LTI。
+        # 无输入依赖状态转移、无打分 / 归一化；状态 4·D 与 L 无关。
+        if self.pole_bank_gain > 0:
+            rho = np.array(POLE_BANK, np.float32)[:, None]
+            st["pb"] = rho * st["pb"] + (1.0 - rho) * x[None, :]
+            w = (np.arange(len(POLE_BANK), dtype=np.float32) + 1.0) ** -0.5
+            w /= (w.sum() + 1e-9)
+            r = r + self.pole_bank_gain * (w[:, None] * st["pb"]).sum(0)
         # SGC 原生短程深度因果卷积读出（确定性加权，无打分 / 无归一化；
         # 状态 K·D 与 L 无关）。任务相关旋钮：真实语料台启用，召回台取 0。
         if self.local_kernel:
@@ -461,6 +478,7 @@ class CollisionAwareHashArm(Arm):
     def state_bytes(self):
         extra = 2 * M * D if self.sgc_blend > 0 else 0
         extra += self.local_kernel * D if self.local_kernel else 0
+        extra += len(POLE_BANK) * D if self.pole_bank_gain > 0 else 0
         return (S * (CD + TD) + S + TD + self.P * 8 + extra) * 4
 
 

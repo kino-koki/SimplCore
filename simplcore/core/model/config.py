@@ -351,6 +351,11 @@ class SimplCoreConfig:
     sgc_h_long_local_read_k: int = 0
     sgc_h_long_local_read_decay: float = 0.5
     sgc_h_long_local_read_gain: float = 0.0
+    #: 固定实极点基组读出增益（SGC 阻尼振荡基 θ=0 退化 + 瞬时项，LTI）。
+    #: ρ=(0,0.5,0.9,0.99) 为常数，状态 4·D 与 L 无关；0 = 关闭且逐位不变。
+    #: 任务相关旋钮：真实语料建模台取 24，联想召回台取 0（启用显著损害召回，
+    #: 判负对照见 docs/SGC_H_LONGCONTEXT_SEARCH.md）。
+    sgc_h_long_pole_bank_gain: float = 0.0
     # 说明：本段及以下 sgc_route_/sgc_bind_/sgc_delta_ 字段为归档 mixer 的
     # legacy 旋钮。实现文件保留在 arch/ 以兼容 __init__ 与历史测试，但已从
     # 注册表与 mixer 白名单移除，不构成可用 mixer。
