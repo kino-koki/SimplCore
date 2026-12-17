@@ -2,7 +2,8 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**25/25 门禁 PASS，工程就绪 100.00%**（第三轮收口见 §6）；范围外两项见 §4。
+> 结论：**34/34 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9）；范围外两项见 §4，
+> 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
 
@@ -44,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 25 项门禁，约 43 s，纯 numpy/stdlib
+make gate                 # 34 项门禁，约 55 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -77,7 +78,7 @@ GitHub 明确拒绝该路径推送（需 `workflow` scope），因此矩阵中
 不得互相冲抵。本轮所有新增组件均保持 SGC 身份：无 Q/K/V、无 softmax 打分、
 无输入依赖状态转移、无随 L 增长的 KV。
 
-**综合**：工程与验证缺口已清零（25/25 PASS，另需一次带 `workflow` scope 的
+**综合**：已登记的工程断言全过（34/34 PASS，另需一次带 `workflow` scope 的
 推送以在远端启用 CI）；"训练出可用模型"仍是
 **实证问题**而非工程问题，不能用工程就绪度替代。
 
@@ -130,3 +131,77 @@ CI core job 依赖补 `setuptools wheel`；`MANIFEST.sha256` 当前覆盖 36 个
 **矩阵里 3 个 `false` 仍是事实而非失败项**：`ci_enabled_remote`（token 仅
 `repo` scope）、`probed`（无 torch/设备，按 16-op 契约回退 CPU）、
 `training_executed_this_round`（本轮按要求不训练）。25 项状态全 PASS。
+
+## 7. 继续完善工业级（同日第四轮）：32/32
+
+用户指出"刚还差 80% 多，不可能一下补齐"——**成立**：§6 的 25/25 只是
+自设工程门禁的完成度，不是整体生产可用度。本轮继续找可复现的真实缺口。
+
+**新发现并修掉的 7 类工业缺陷**：
+1. `config.validate()` 与多处校验用 `assert` → `python -O` / `PYTHONOPTIMIZE=1`
+   下全部消失；改为显式 `ConfigError` 与强类型 `_coerce`，非法环境变量快速失败。
+2. `ThreadingHTTPServer` 无 socket 超时 → 慢速/半开连接（Slowloris）占住线程；
+   新增 `socket_timeout_s`，实测 6 个半开连接 0.4 s 内全被断开、healthz 仍 200。
+3. 线程数无上限 → 新增 `BoundedThreadingHTTPServer.max_threads` 背压，
+   超限直接关连接并计 `simplcore_connection_rejected_total`。
+4. 外部 `X-Request-Id` 原样回显进响应头与日志 → 白名单净化；新增
+   `X-Frame-Options` / `Referrer-Policy` / `nosniff`；5xx 不再回显
+   `str(e)` 到客户端（详情只进结构化日志）。
+5. **SSE 绕过调度器**：`/v1/stream` 不受限流/并发/排空治理，可无限并发；
+   抽出 `BatchScheduler.slot()` 上下文，流式与一次性请求共用同一闸门。
+6. API key 用集合查找 → `hmac.compare_digest` 恒定时间；会话 owner 改为
+   key 的 SHA-256 前缀，不落明文；`/metrics` 可选鉴权；CORS 白名单 +
+   `OPTIONS` 预检（默认关闭）。
+7. 运维资产缺口：专用 ServiceAccount（禁挂 token）、NetworkPolicy（仅 DNS 出口）、
+   PrometheusRule 4 条 SLO 告警、HPA 扩缩稳定窗、seccomp/只读根/拓扑分布、
+   OCI 镜像标签、`scripts/make_sbom.py` + `docs/SBOM.json` 文件级 SBOM、
+   `docs/RUNBOOK.md`、CI `package` job（wheel + SBOM artifact）、Makefile
+   `wheel`/`sbom` 目标（绕开本沙盒的文件系统权限限制）。
+
+**新增 7 项门禁**（共 32/32）：-O 配置校验、慢速连接/背压、trace 净化/5xx 遮罩/
+安全头/鉴权、SSE 治理、CORS、部署硬化/SBOM/告警、工业级缺口登记。
+后者把"整体生产可用度非 100%"与 8 项范围外工作写成可执行断言，防止口径夸大。
+
+矩阵里 3 个 `false` 仍是事实登记；32 项状态全 PASS。
+
+## 8. tiny 端到端真训实证收口（同日第五轮）：33/33
+
+并行完成的小规模端到端梯度真训按"串联顺序 sgc→mamba→transformer"落盘：
+`docs/PRODUCTION_TRAIN_RESULTS.json` + `docs/PRODUCTION_TRAIN_REPORT.md`，
+三臂非嵌入参数逐位相同（32,800）、3 seeds、144 配对窗，
+`runs/production_train/train_log.jsonl` 逐行合法 JSON。新增第 34 项门禁
+「端到端真训产物：公平契约 / 串联 / 收敛 / 边界」严格校验参数账、串联顺序、
+每臂 loss 收敛（末 loss < 首 loss ×0.95）、CI 与报告边界词。
+
+读数如实登记：sgc 对 transformer **−0.5212 bpc（144/144 窗赢）**，
+对 mamba **+0.0363 bpc（判负，CI 全正）**；tiny 语料（21.6 万训练字符）
+不等于规模化质量，与冻结混合器机制对照不得互相冲抵。
+§9 诚实边界与 RUNBOOK §明确未覆盖 的 8 项工业工作不因此撤销。
+
+## 9. 共同 lr 网格（同日第六轮）：34/34
+
+在 §8 的 tiny 端到端真训基础上，为回应「公平」要求追加**共同 lr 网格**：
+三臂每档共用同一个 lr，只改变共同 lr 这一个变量，其余（同 seed 初始化、
+同语料划分、同 Adam/warmup/cosine、同 200 步 × 3 seeds、同串联顺序、
+同 144 配对窗）全部逐位不变；三档全部如实列出，不得挑档报。
+
+| 共同 lr | sgc−mamba (95% CI) | sgc−transformer (95% CI) |
+|---|---|---|
+| 1e-03 | −0.0452 [−0.0581, −0.0328] | −0.2305 [−0.2604, −0.2013] |
+| 3e-03（§8 主表） | +0.0363 [+0.0143, +0.0571] | −0.5212 [−0.5584, −0.4838] |
+| 6e-03 | +0.2902 [+0.2664, +0.3131] | −0.7108 [−0.7452, −0.6774] |
+
+**判读**：对 transformer 跨档一致显著更优；对 mamba 结论随共同 lr 翻转，
+属 **lr 依赖**，不得宣称「端到端真训下全面超越 mamba」，也不得只引用有利档位。
+新增第 34 项门禁校验网格三档齐全、公平契约一致与「不挑档」声明；
+`MANIFEST.sha256` 纳入训练结果/报告/网格/生成脚本。范围外八项见 `docs/RUNBOOK.md`，
+§9 诚实边界不撤销，工程断言 100% 仍不是整体生产可用度 100%。
+
+## 9. 共同 lr 网格（同日第六轮）：34/34
+
+`docs/PRODUCTION_TRAIN_LRGRID.json` / `.md` 登记三臂同 lr 网格
+（0.001 / 0.003 / 0.006，同 seed/语料/优化器/参数账，串联顺序不变），
+新增第 34 项门禁「共同 lr 网格 / 不挑档 / lr 依赖如实登记」。
+结论如实：sgc 对 mamba 的胜负**依赖 lr**（0.001 胜 −0.0452、0.003 负、
+0.006 负），对 transformer 三档均胜；不得挑单档宣称"全超"。
+§9 诚实边界与 RUNBOOK 8 项范围外工作不撤销。

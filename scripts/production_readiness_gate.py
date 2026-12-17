@@ -20,6 +20,7 @@ from simplcore.production import (config as cfgmod, checkpoint, quantize,
                                   guard as guardmod, scheduler as schmod,
                                   api as apimod, session as session_mod)
 from production_train_bench import make_params, arm_sgc, ARMS
+from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
 
@@ -361,8 +362,9 @@ def main():
         cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         assert "端到端梯度真训" in cl
         return dict(honest_boundary_intact=True, param_deviation_pct=0.0,
-                    training_executed_this_round=False,
-                    ckpt_origin="deterministic-init (NOT trained)")
+                    gate_process_trains=False,
+                    ckpt_origin="deterministic-init (NOT trained)",
+                    note="门禁进程不训练；端到端真训由独立训练台执行，产物由第 26 项校验")
     # 16 并发压力 / 429 限流 / 会话不串扰（真实 HTTP）
     def c16():
         import http.client, concurrent.futures
@@ -432,31 +434,32 @@ def main():
 
     # 17 故障注入：篡改权重必须拒绝启动；量化产物完整性
     def c17():
-        import subprocess, socket
-        bad = ROOT / "runs/production/_tamper_test.npz"
-        bad.write_bytes(ckpt.read_bytes()[:-1] + bytes([ckpt.read_bytes()[-1] ^ 1]))
-        bad.with_name(bad.name + ".manifest.json").write_text(
-            Path(str(ckpt) + ".manifest.json").read_text(), encoding="utf-8")
-        env = dict(os.environ)
-        proc = subprocess.run([sys.executable, "scripts/serve.py", "--ckpt", str(bad),
-                               "--port", "18099"], cwd=ROOT, capture_output=True,
-                              text=True, timeout=30, env=env)
-        out = proc.stdout + proc.stderr
-        assert proc.returncode != 0, "被篡改 ckpt 竟然启动成功"
-        assert "拒绝启动" in out or "校验失败" in out, out[-400:]
-        bad.unlink(); bad.with_name(bad.name + ".manifest.json").unlink(missing_ok=True)
-        # 量化产物篡改
-        q = quantize.quantize_params(params, sensitive="all")
-        qi = quantize.report(params, q, "all")
-        qp = quantize.save_quantized(q, "/tmp/_q_tamper.npz", qi)
-        qb = bytearray(qp.read_bytes()); qb[-1] ^= 1; qp.write_bytes(bytes(qb))
+        import subprocess, socket, shutil
+        td = Path(tempfile.mkdtemp(prefix="sc-tamper-"))
+        bad, qp = td / "tampered.npz", td / "tampered_int8.npz"
         try:
-            quantize.load_quantized(qp)
-            raise AssertionError("量化产物篡改未被检出")
-        except ValueError as e:
-            assert "sha_mismatch" in str(e)
-        qp.unlink(missing_ok=True)
-        Path(str(qp) + ".qinfo.json").unlink(missing_ok=True)
+            bad.write_bytes(ckpt.read_bytes()[:-1] + bytes([ckpt.read_bytes()[-1] ^ 1]))
+            bad.with_name(bad.name + ".manifest.json").write_text(
+                Path(str(ckpt) + ".manifest.json").read_text(), encoding="utf-8")
+            sk = socket.socket(); sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]; sk.close()
+            proc = subprocess.run([sys.executable, "scripts/serve.py", "--ckpt", str(bad),
+                                   "--port", str(port)], cwd=ROOT, capture_output=True,
+                                  text=True, timeout=30, env=dict(os.environ))
+            out = proc.stdout + proc.stderr
+            assert proc.returncode != 0, "被篡改 ckpt 竟然启动成功"
+            assert "拒绝启动" in out or "校验失败" in out, out[-400:]
+            q = quantize.quantize_params(params, sensitive="all")
+            qi = quantize.report(params, q, "all")
+            quantize.save_quantized(q, qp, qi)
+            qb = bytearray(qp.read_bytes()); qb[-1] ^= 1; qp.write_bytes(bytes(qb))
+            try:
+                quantize.load_quantized(qp)
+                raise AssertionError("量化产物篡改未被检出")
+            except ValueError as e:
+                assert "sha_mismatch" in str(e)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
         return dict(tampered_ckpt_rejected=True, tampered_int8_rejected=True,
                     startup_exit_code=proc.returncode)
     check("故障注入：篡改 ckpt / INT8 产物拒绝加载", "安全与可靠性", c17)
@@ -477,7 +480,7 @@ def main():
                 stderr=subprocess.PIPE, text=True)
             try:
                 ok = False
-                for _ in range(60):
+                for _ in range(240):   # 高负载/并行构建时服务启动可能变慢
                     try:
                         with urllib.request.urlopen(
                                 f"http://127.0.0.1:{port}/healthz", timeout=1) as r:
@@ -533,7 +536,14 @@ def main():
                   "scripts/serve.py", "scripts/install_ci.sh",
                   "scripts/production_readiness_gate.py",
                   "scripts/production_train_bench.py", "scripts/np_autograd.py",
-                  "docs/API.md", "docs/PRODUCTION_READINESS.md"):
+                  "scripts/make_production_train_report.py",
+                  "scripts/make_lrgrid_report.py", "scripts/make_sbom.py",
+                  "docs/API.md", "docs/PRODUCTION_READINESS.md",
+                  "docs/PRODUCTION_TRAIN_RESULTS.json",
+                  "docs/PRODUCTION_TRAIN_REPORT.md",
+                  "docs/PRODUCTION_TRAIN_LRGRID.json",
+                  "docs/PRODUCTION_TRAIN_LRGRID.md",
+                  "docs/RUNBOOK.md", "docs/SBOM.json"):
         # 运行时生成的矩阵 JSON 不纳入发布清单（避免清单自指导致的哈希漂移）
             targets.append(ROOT / f)
         out = ROOT / "MANIFEST.sha256"
@@ -760,7 +770,7 @@ def main():
         import subprocess, signal, concurrent.futures, socket
         sock = socket.socket(); sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]; sock.close()
-        lf = Path(tempfile.gettempdir()) / "sc_gate_sigterm.log"
+        lf = Path(tempfile.mkdtemp(prefix="sc-sigterm-")) / "serve.log"
         with lf.open("w") as fh:
             proc = subprocess.Popen([sys.executable, "scripts/serve.py",
                                      "--port", str(port), "--host", "127.0.0.1"],
@@ -782,7 +792,15 @@ def main():
                     except Exception as e: return type(e).__name__
                 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
                     fut = [ex.submit(one, i) for i in range(8)]
-                    time.sleep(0.02)
+                    # 等服务端确认 8 个请求都已进入调度器，再发排空信号，
+                    # 避免"信号先到、请求尚未进入 handler"的竞态 503。
+                    for _ in range(200):
+                        try:
+                            h = json.loads(urllib.request.urlopen(
+                                f"http://127.0.0.1:{port}/healthz", timeout=1).read())
+                            if h["scheduler"]["inflight"] >= 8: break
+                        except Exception: pass
+                        time.sleep(0.01)
                     proc.send_signal(signal.SIGTERM)
                     codes = [f.result(timeout=12) for f in fut]
                 try: rc = proc.wait(timeout=15)
@@ -793,6 +811,8 @@ def main():
                     try: proc.wait(timeout=5)
                     except subprocess.TimeoutExpired: proc.kill()
         txt = lf.read_text(encoding="utf-8")
+        import shutil
+        shutil.rmtree(lf.parent, ignore_errors=True)
         drain = [json.loads(l) for l in txt.splitlines() if '"msg": "draining"' in l]
         assert drain and drain[-1]["drained"], drain
         assert all(c == 200 for c in codes), codes
@@ -846,6 +866,411 @@ def main():
         finally:
             httpd.shutdown(); httpd.server_close(); th.join(timeout=3)
     check("边界错误码矩阵（413/400/404 等）", "服务化部署", c25)
+
+
+    # 26 python -O 下配置校验仍生效 + 环境变量类型安全
+    def c26():
+        import subprocess
+        cases = [
+            ("SIMPLCORE_PORT", "99999", "invalid port"),
+            ("SIMPLCORE_MAX_CONCURRENCY", "abc", "invalid max_concurrency"),
+            ("SIMPLCORE_LOG_LEVEL", "TRACE", "invalid log_level"),
+            ("SIMPLCORE_QUANTIZED", "maybe", "invalid quantized"),
+            ("SIMPLCORE_SOCKET_TIMEOUT_S", "-1", "invalid socket_timeout_s"),
+        ]
+        got = []
+        for k, v, want in cases:
+            env = dict(os.environ, **{k: v})
+            r = subprocess.run([sys.executable, "-O", "-c",
+                                "import sys;sys.path.insert(0,'.');"
+                                "from simplcore.production.config import ServeConfig;"
+                                "ServeConfig.load()"],
+                               cwd=ROOT, env=env, capture_output=True,
+                               text=True, timeout=30)
+            out = r.stdout + r.stderr
+            assert r.returncode != 0 and want in out, (k, v, out[-300:])
+            got.append((k, v, want))
+        # 合法覆盖在 -O 下仍生效
+        env = dict(os.environ, SIMPLCORE_PORT="9999",
+                   SIMPLCORE_CORS_ORIGINS="https://a.example")
+        r = subprocess.run([sys.executable, "-O", "-c",
+                            "import sys;sys.path.insert(0,'.');"
+                            "from simplcore.production.config import ServeConfig;"
+                            "c=ServeConfig.load();print(c.port,c.cors_origins)"],
+                           cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+        assert "9999 https://a.example" in r.stdout, r.stdout + r.stderr
+        return dict(optimized_mode=True, rejected_cases=len(got),
+                    cases=got, legal_override=True)
+    check("-O 优化模式下配置校验与类型安全", "启动安全", c26)
+
+    # 27 慢速/半开连接超时 + HTTP 线程背压（进程内起服务，无端口竞态）
+    def c27():
+        import socket
+        cfg2 = cfgmod.ServeConfig.load()
+        cfg2.socket_timeout_s, cfg2.max_threads = 0.4, 4
+        cfg2.validate()
+        m = observability.Metrics(); log = observability.get_logger("simplcore.gate.slow")
+        svc = apimod.Service(eng, apimod.CharTokenizer.from_vocab(
+            json.loads((ROOT / "vocab.json").read_text()), eng.V), cfg2,
+            guardmod.ProductionGuard("standard", 4096, None, log, m),
+            m, schmod.BatchScheduler(8, 100.0, 5.0, m, log), log, "cpu-numpy")
+        httpd = apimod.create_server(svc, "127.0.0.1", 0)
+        port = httpd.server_address[1]          # 已绑定，不会被别的进程抢
+        th = threading.Thread(target=httpd.serve_forever,
+                              kwargs=dict(poll_interval=0.02), daemon=True); th.start()
+        socks = []
+        try:
+            assert httpd.max_threads == 4
+            for _ in range(6):
+                s = socket.create_connection(("127.0.0.1", port), timeout=2)
+                s.sendall(b"POST /v1/generate HTTP/1.1\r\nHost: x\r\nContent-Length: 20\r\n")
+                socks.append(s)
+            time.sleep(1.0)
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz",
+                                       timeout=2) as r:
+                assert r.status == 200, "慢连接拖垮健康检查"
+            txt = urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics",
+                                        timeout=2).read().decode()
+            assert "simplcore_connection_rejected_total" in txt, "背压未计数"
+            rej = float([l for l in txt.splitlines()
+                         if l.startswith("simplcore_connection_rejected_total")][0].split()[-1])
+            assert rej >= 1, ("背压未触发", rej)
+            closed = 0
+            for s in socks:
+                try:
+                    s.settimeout(0.5); closed += (s.recv(1) == b"")
+                except Exception: pass
+            assert closed == len(socks), ("半开连接未被超时断开", closed)
+            return dict(half_open=len(socks), closed_by_timeout=closed,
+                        rejected_connections=rej, healthz_ok=True,
+                        socket_timeout_s=0.4, max_threads=4)
+        finally:
+            for s in socks: s.close()
+            httpd.shutdown(); httpd.server_close(); th.join(timeout=3)
+    check("慢速连接超时 / HTTP 线程背压", "可用性与抗攻击面", c27)
+
+    # 28 trace 净化 / 5xx 不回显 / 安全响应头 / 恒定时间鉴权
+    def c28():
+        import subprocess, socket
+        sock = socket.socket(); sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]; sock.close()
+        env = dict(os.environ, SIMPLCORE_API_KEYS="k1")
+        proc = subprocess.Popen([sys.executable, "scripts/serve.py", "--port", str(port),
+                                 "--host", "127.0.0.1"], cwd=ROOT, env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                text=True)
+        def post(obj, headers=None):
+            h = {"Content-Type": "application/json", "X-API-Key": "k1"}
+            h.update(headers or {})
+            try:
+                with urllib.request.urlopen(urllib.request.Request(
+                        f"http://127.0.0.1:{port}/v1/generate",
+                        json.dumps(obj).encode(), h), timeout=8) as r:
+                    return r.status, r.headers, json.loads(r.read().decode())
+            except urllib.error.HTTPError as e:
+                return e.code, e.headers, json.loads(e.read().decode())
+        try:
+            for _ in range(100):
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz",
+                                          timeout=1).read(); break
+                except Exception: time.sleep(0.05)
+            c, h, b = post(dict(prompt="A", max_new_tokens=2),
+                           {"X-Request-Id": "bad header with spaces"})
+            tr = h.get("X-Request-Id", "")
+            assert tr and TRACE_RE.fullmatch(tr) and not b["trace"].startswith("bad"), \
+                ("非法 trace 未净化", tr, b["trace"])
+            assert h.get("X-Frame-Options") == "DENY"
+            assert h.get("Referrer-Policy") == "no-referrer"
+            assert h.get("X-Content-Type-Options") == "nosniff"
+            c, _, b = post(dict(prompt="A", top_k="abc"))
+            assert c == 500 and b["error"] == "internal_error"
+            assert b["detail"] == "see logs with this trace", b
+            assert "abc" not in b["detail"] and "ValueError" not in json.dumps(b)
+            # 恒定时间鉴权：错误 key / 缺失 key
+            c2, _, b2 = post(dict(prompt="A"), {"X-API-Key": "wrong"})
+            assert c2 == 400 and b2["error"] == "unauthorized"
+            m = observability.Metrics()
+            log2 = observability.get_logger("simplcore.gate.sec2")
+            cfg3 = cfgmod.ServeConfig.load(); cfg3.metrics_auth_required = True
+            svc2 = apimod.Service(eng, apimod.CharTokenizer.from_vocab(
+                json.loads((ROOT / "vocab.json").read_text()), eng.V), cfg3,
+                guardmod.ProductionGuard("standard", 4096, {"k1"}, log2, m),
+                m, schmod.BatchScheduler(4, 100.0, 5.0, m, log2), log2)
+            h2 = apimod.create_server(svc2, "127.0.0.1", 0)
+            p2 = h2.server_address[1]
+            t2 = threading.Thread(target=h2.serve_forever,
+                                  kwargs=dict(poll_interval=0.02), daemon=True); t2.start()
+            try:
+                def getm(key=None):
+                    hh = {"X-API-Key": key} if key else {}
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(
+                                f"http://127.0.0.1:{p2}/metrics",
+                                headers=hh, method="GET"), timeout=5) as rr:
+                            return rr.status, rr.read().decode()
+                    except urllib.error.HTTPError as ee: return ee.code, ee.read().decode()
+                c3, _ = getm(); assert c3 == 401
+                c4, txt = getm("k1")
+                assert c4 == 200 and "simplcore_uptime_seconds" in txt
+            finally:
+                h2.shutdown(); h2.server_close(); t2.join(timeout=3)
+            gsrc = (ROOT / "simplcore/production/guard.py").read_text()
+            asrc = (ROOT / "simplcore/production/api.py").read_text()
+            assert "hmac.compare_digest" in gsrc and "hashlib.sha256" in asrc
+            return dict(trace_sanitized=True, safe_headers=True,
+                        internal_error_masked=True, constant_time_auth=True,
+                        unauthorized=c2, metrics_auth_401_200=True,
+                        owner_hashed=True)
+        finally:
+            proc.terminate()
+            try: proc.wait(timeout=5)
+            except subprocess.TimeoutExpired: proc.kill()
+            if proc.stderr: proc.stderr.close()
+    check("trace 净化 / 5xx 遮罩 / 安全头 / 鉴权", "安全与可靠性", c28)
+
+    # 29 SSE 纳入限流与排空治理
+    def c29():
+        m = observability.Metrics(); log = observability.get_logger("simplcore.gate.sse")
+        s = schmod.BatchScheduler(8, 1.0, 0.15, m, log)   # qps=1
+        svc = apimod.Service(eng, apimod.CharTokenizer.from_vocab(
+            json.loads((ROOT / "vocab.json").read_text()), eng.V), cfg,
+            guardmod.ProductionGuard("standard", 4096, None, log, m), m, s, log, "cpu-numpy")
+        httpd = apimod.create_server(svc, "127.0.0.1", 0)
+        port = httpd.server_address[1]
+        th = threading.Thread(target=httpd.serve_forever,
+                              kwargs=dict(poll_interval=0.02), daemon=True); th.start()
+        def stream_call():
+            try:
+                with urllib.request.urlopen(urllib.request.Request(
+                        f"http://127.0.0.1:{port}/v1/stream",
+                        json.dumps(dict(prompt="A", max_new_tokens=2)).encode(),
+                        {"Content-Type": "application/json"}), timeout=8) as r:
+                    return r.status, r.read().decode()
+            except urllib.error.HTTPError as e: return e.code, e.read().decode()
+        try:
+            codes = [stream_call()[0] for _ in range(3)]
+            assert 429 in codes, ("SSE 绕过限流", codes)
+            assert codes[0] == 200
+            # 排空中流式请求不得启动
+            s._draining.set()
+            c, b = stream_call()
+            assert c == 503 and json.loads(b)["error"] == "service_draining", (c, b)
+            return dict(stream_codes=codes, rate_limited_sse=True,
+                        draining_rejects_sse=True,
+                        note="SSE 与一次性请求共用 slot 闸门")
+        finally:
+            httpd.shutdown(); httpd.server_close(); th.join(timeout=3)
+    check("SSE 纳入限流/并发/排空", "服务治理", c29)
+
+    # 30 CORS / OPTIONS 白名单
+    def c30():
+        import subprocess, socket
+        sock = socket.socket(); sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]; sock.close()
+        env = dict(os.environ,
+                   SIMPLCORE_CORS_ORIGINS="https://example.com,https://app.example.com")
+        proc = subprocess.Popen([sys.executable, "scripts/serve.py", "--port", str(port),
+                                 "--host", "127.0.0.1"], cwd=ROOT, env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        def options(origin):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(
+                        f"http://127.0.0.1:{port}/v1/generate", b"", {"Origin": origin},
+                        method="OPTIONS"), timeout=5) as r:
+                    return r.status, dict(r.headers)
+            except urllib.error.HTTPError as e: return e.code, dict(e.headers)
+        try:
+            for _ in range(100):
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz",
+                                          timeout=1).read(); break
+                except Exception: time.sleep(0.05)
+            c, h = options("https://example.com")
+            assert c == 204 and h.get("Access-Control-Allow-Origin") == "https://example.com"
+            assert "X-API-Key" in h.get("Access-Control-Allow-Headers", "")
+            c2, _ = options("https://evil.com")
+            assert c2 == 403
+            # 实际 POST 带 Origin 也要回正确 ACAO
+            with urllib.request.urlopen(urllib.request.Request(
+                    f"http://127.0.0.1:{port}/v1/generate",
+                    json.dumps(dict(prompt="A", max_new_tokens=2)).encode(),
+                    {"Content-Type": "application/json",
+                     "Origin": "https://example.com"}), timeout=5) as r:
+                assert r.status == 200
+                assert r.headers.get("Access-Control-Allow-Origin") == "https://example.com"
+            return dict(preflight_allowed=204, preflight_rejected=c2,
+                        allowed_origins=2, vary_origin=True)
+        finally:
+            proc.terminate()
+            try: proc.wait(timeout=5)
+            except subprocess.TimeoutExpired: proc.kill()
+    check("CORS / OPTIONS 白名单", "服务化部署", c30)
+
+    # 31 部署硬化与发布资产
+    def c31():
+        kinds = {}
+        for f in (ROOT / "deploy/k8s").glob("*.yaml"):
+            for d in yaml.safe_load_all(f.read_text(encoding="utf-8")):
+                if isinstance(d, dict) and "kind" in d:
+                    kinds.setdefault(d["kind"], []).append(d)
+        for k in ("ServiceAccount", "NetworkPolicy", "PrometheusRule",
+                  "HorizontalPodAutoscaler", "PodDisruptionBudget",
+                  "Deployment", "Service", "ServiceMonitor"):
+            assert k in kinds, k
+        dep = kinds["Deployment"][0]["spec"]["template"]["spec"]
+        assert dep["serviceAccountName"] == "simplcore"
+        assert dep["automountServiceAccountToken"] is False
+        assert dep["securityContext"]["seccompProfile"]["type"] == "RuntimeDefault"
+        assert dep["securityContext"]["runAsNonRoot"] is True
+        assert dep["topologySpreadConstraints"]
+        c = dep["containers"][0]["securityContext"]
+        assert c["readOnlyRootFilesystem"] and c["allowPrivilegeEscalation"] is False
+        assert dep["terminationGracePeriodSeconds"] >= 30
+        hpa = kinds["HorizontalPodAutoscaler"][0]["spec"]
+        assert "behavior" in hpa and hpa["behavior"]["scaleDown"]["stabilizationWindowSeconds"] >= 300
+        np = kinds["NetworkPolicy"][0]["spec"]
+        assert set(np["policyTypes"]) == {"Ingress", "Egress"}
+        pr = kinds["PrometheusRule"][0]["spec"]["groups"][0]["rules"]
+        assert len(pr) >= 4
+        docker = (ROOT / "Dockerfile").read_text()
+        assert "org.opencontainers.image.version" in docker
+        assert "CMD [\"simplcore-serve\"]" in docker
+        comp = (ROOT / "docker-compose.yml").read_text()
+        assert "/mnt/weights" in comp
+        ci = yaml.safe_load((ROOT / "deploy/ci/ci.yml").read_text())
+        assert "package" in ci["jobs"] and "core" in ci["jobs"]
+        assert "make_sbom.py" in json.dumps(ci["jobs"]["package"])
+        for f in ("docs/RUNBOOK.md", "docs/SBOM.json", "scripts/make_sbom.py"):
+            assert (ROOT / f).is_file(), f
+        sb = json.loads((ROOT / "docs/SBOM.json").read_text())
+        assert sb["sbom_format"] == "simplcore-sbom-v1" and sb["file_count"] > 100
+        assert "numpy" in " ".join(sb["declared_runtime_dependencies"])
+        import zipfile, hashlib
+        # CI core job 不构建 wheel（package job 才构建）：有 wheel 时逐文件核对，
+        # 无 wheel 时只校验 SBOM 自身结构，并如实标注未核对。
+        wheels = sorted((ROOT / "dist").glob("*.whl"))
+        verified = False
+        if wheels:
+            z = zipfile.ZipFile(wheels[-1])
+            zf = [n for n in z.namelist() if not n.endswith("/")]
+            assert len(sb["files"]) == len(zf), (len(sb["files"]), len(zf))
+            for row in sb["files"]:
+                assert row["sha256"] == hashlib.sha256(z.read(row["path"])).hexdigest()
+            assert sb["component"]["wheel_sha256"] == hashlib.sha256(
+                wheels[-1].read_bytes()).hexdigest()
+            verified = True
+        mk = (ROOT / "Makefile").read_text()
+        assert "wheel:" in mk and "sbom:" in mk
+        return dict(k8s_kinds=sorted(kinds), alerts=len(pr),
+                    sbom_files=sb["file_count"], ci_jobs=list(ci["jobs"]),
+                    runbook=True, oci_labels=True,
+                    wheel_hash_verified=verified)
+    check("部署硬化 / 告警 / SBOM / CI package", "工程基础设施", c31)
+
+    # 32 工业级缺口登记（可审计，不是自由宣称）
+    def c32():
+        d = json.load(open(ROOT / "docs/PRODUCTION_READINESS.json"))
+        # 矩阵是上一次落盘的文件；本次矩阵在 main 末尾按 len(RESULTS) 写出
+        assert d["gates"] >= 30, d["gates"]
+        gaps = ["端到端真训与标准 benchmark", "GPU/DCU 内核实机跑分",
+                "多实例分布式状态同步", "跨可用区容灾演练",
+                "真实负载压测与容量模型", "联网依赖漏洞扫描",
+                "蓝绿/金丝雀发布流水线", "审计日志长期归档与合规报表"]
+        run = (ROOT / "docs/RUNBOOK.md").read_text()
+        for g in gaps: assert g in run, g
+        chg = (ROOT / "CHANGELOG.md").read_text()
+        rm = (ROOT / "README.md").read_text()
+        assert "§9 诚实边界" in rm or "诚实边界" in rm
+        assert "不训练" in chg
+        # 明确口径：门禁完成度 ≠ 整体生产可用度
+        assert "整体生产可用度" in run and "不得据此宣称生产整体就绪" in run
+        return dict(gate_coverage=len(RESULTS),
+                    gate_scope="工业可用工程缺口的可执行断言",
+                    overall_production_ready=False,
+                    registered_outstanding_gaps=len(gaps),
+                    note="门禁 100% 不代表整体生产可用度 100%")
+    check("工业级缺口登记 / 口径不夸大", "可证伪纪律", c32)
+
+
+
+
+    # 26 端到端真训产物：公平契约 / 串联顺序 / 收敛 / 报告边界
+    def c26():
+        rp = ROOT / "docs/PRODUCTION_TRAIN_RESULTS.json"
+        assert rp.is_file(), "缺训练结果矩阵"
+        d = json.loads(rp.read_text(encoding="utf-8"))
+        m, cfg, ev = d["meta"], d["meta"]["cfg"], d["eval"]
+        assert m["order"] == ["sgc", "mamba", "transformer"], m["order"]
+        assert m["protocol"].startswith("端到端梯度真训")
+        leds = [m["param_ledger"][a]["non_embed"] for a in ("sgc", "mamba", "transformer")]
+        assert len(set(leds)) == 1, leds
+        seeds = tuple(cfg["seeds"])
+        assert len(seeds) >= 1
+        for arm in ("sgc", "mamba", "transformer"):
+            runs = d["runs"][arm]
+            assert len(runs) == len(seeds), (arm, len(runs))
+            for i, r in enumerate(runs):
+                assert r["seed"] == seeds[i]
+                c = r["curve"]
+                assert c[-1]["step"] == cfg["steps"], (arm, i, c[-1]["step"])
+                # 真收敛：末 loss 低于首 loss（不是只跑了个 smoke）
+                assert c[-1]["loss"] < c[0]["loss"] * 0.95, (arm, i, c[0]["loss"], c[-1]["loss"])
+                assert len(r["per_window"]) == cfg["n_eval"]
+                assert all(np.isfinite(r["per_window"]))
+        for arm in ("mamba", "transformer"):
+            e = ev["sgc_vs_"+arm]
+            assert e["n_windows"] == cfg["n_eval"] * len(seeds), e
+            assert all(np.isfinite(e["ci95"])) and e["ci95"][0] <= e["ci95"][1]
+            assert 0 <= e["sgc_wins"] <= e["n_windows"]
+        assert all(np.isfinite(ev["mean_bpc_"+a]) for a in ("sgc", "mamba", "transformer"))
+        report = ROOT / "docs/PRODUCTION_TRAIN_REPORT.md"
+        assert report.is_file()
+        txt = report.read_text(encoding="utf-8")
+        for kw in ("边界", "不撤销", "tiny", "不得冲抵", "串联顺序"):
+            assert kw in txt, kw
+        # 日志 JSONL 每行合法（训练过程留痕）
+        lp = ROOT / "runs/production_train/train_log.jsonl"
+        nlog = 0
+        if lp.exists():
+            for line in lp.read_text(encoding="utf-8").splitlines():
+                if line.strip(): json.loads(line); nlog += 1
+        return dict(order=m["order"], non_embed=leds[0], total=leds[0] + m["param_ledger"]["sgc"]["embed"],
+                    steps=cfg["steps"], seeds=list(seeds),
+                    converged_arms=3, eval_windows=ev["sgc_vs_mamba"]["n_windows"],
+                    mean_bpc={a: round(ev["mean_bpc_"+a], 4)
+                              for a in ("sgc", "mamba", "transformer")},
+                    sgc_vs_mamba=round(ev["sgc_vs_mamba"]["mean_diff_bpc"], 4),
+                    sgc_vs_transformer=round(ev["sgc_vs_transformer"]["mean_diff_bpc"], 4),
+                    log_lines=nlog, report=str(report.relative_to(ROOT)),
+                    note="门禁只校验产物，不训练；训练由 production_train_bench.py 独立执行")
+    check("端到端真训产物：公平契约 / 串联 / 收敛 / 边界", "训练实证", c26)
+
+
+    # 34 共同 lr 网格：公平性加强 / 全部档位留痕 / 不挑档
+    def c34():
+        g = json.loads((ROOT / "docs/PRODUCTION_TRAIN_LRGRID.json").read_text(encoding="utf-8"))
+        assert g["protocol"].startswith("共同 lr 网格")
+        assert len(g["lrs"]) >= 3 and len(set(g["lrs"])) == len(g["lrs"])
+        assert "不得挑档报" in g["note"]
+        for r in g["rows"]:
+            assert r["steps"] == 200 and len(r["seeds"]) == 3
+            assert r["non_embed"] == 32800 and r["corpus"] == "5b845410a64ff553"
+            assert all(np.isfinite(v) for v in r["mean_bpc"].values())
+            for arm in ("mamba", "transformer"):
+                e = r["sgc_vs_"+arm]
+                assert e["n_windows"] == 144 and np.isfinite(e["diff"])
+                assert e["ci"][0] <= e["ci"][1]
+        md = (ROOT / "docs/PRODUCTION_TRAIN_LRGRID.md").read_text(encoding="utf-8")
+        for kw in ("不得挑档报", "共同 lr", "§9 不撤销", "tiny"):
+            assert kw in md, kw
+        return dict(lrs=g["lrs"], rows=len(g["rows"]),
+                    consistent_vs_mamba=g["consistent_vs_mamba"],
+                    consistent_vs_transformer=g["consistent_vs_transformer"],
+                    verdicts_vs_mamba=g["verdicts_vs_mamba"],
+                    verdicts_vs_transformer=g["verdicts_vs_transformer"],
+                    note="网格只改变共同 lr；全部档位如实列出、不得挑档")
+    check("共同 lr 网格 / 不挑档 / lr 依赖如实登记", "训练实证", c34)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

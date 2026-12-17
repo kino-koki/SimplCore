@@ -5,7 +5,7 @@
 liveness/readiness/startup 探针与 Prometheus 抓取。
 """
 from __future__ import annotations
-import json, signal, threading, time
+import hashlib, hmac, json, re, signal, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 from . import observability, guard as guard_mod, session as session_mod
 
 VERSION = "1.0.0"
+TRACE_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,128}$")
+SAFE_OWNER = re.compile(r"^[A-Za-z0-9._:\-]{1,128}$")
 
 
 class CharTokenizer:
@@ -57,7 +59,8 @@ class Service:
             import numpy as np
             probe = np.zeros((1, 2), dtype=np.int64)
             out = self.engine.forward(probe)
-            self.selftest = bool(np.isfinite(out).all()) and                 self.engine.state_bytes() > 0
+            self.selftest = bool(np.isfinite(out).all()) and \
+                self.engine.state_bytes() > 0
         except Exception as e:
             self.log.error("selftest_failed", extra=dict(err=str(e)))
             self.selftest = False
@@ -130,6 +133,8 @@ def make_handler(svc: Service):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version = f"SimplCore/{VERSION}"
+        # 慢速/半开连接：socket 超时后由 socketserver 断开并释放线程
+        timeout = svc.cfg.socket_timeout_s
 
         def log_message(self, fmt, *args): pass   # 结构化日志接管
 
@@ -141,18 +146,46 @@ def make_handler(svc: Service):
             self.send_header("Content-Type", ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cache-Control", "no-store" if code >= 400 else "no-cache")
+            origins = [o.strip() for o in svc.cfg.cors_origins.split(",") if o.strip()]
+            origin = self.headers.get("Origin")
+            if origin and origin in origins:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
             for k, v in (extra or {}).items(): self.send_header(k, v)
             self.end_headers()
             try: self.wfile.write(data)
             except (BrokenPipeError, ConnectionResetError): pass
 
         def _trace(self) -> str:
-            return (self.headers.get(svc.cfg.trace_header)
-                    or observability.new_trace_id())
+            v = self.headers.get(svc.cfg.trace_header)
+            # 外部可控头不得原样回显进响应头/结构化日志（防头注入与日志污染）
+            return v if v and TRACE_RE.fullmatch(v) else observability.new_trace_id()
 
         def _err(self, code: int, err: str, detail: str = "", trace: str = ""):
             svc.m.inc("errors_total", code=str(code), err=err)
+            # 5xx 不向客户端回显内部异常文本/路径；详情只进结构化日志
+            if code >= 500:
+                if detail: svc.log.error("request_failed", extra=dict(trace=trace, err=detail[:400]))
+                detail = "see logs with this trace"
             self._send(code, dict(error=err, detail=detail, trace=trace))
+
+        def do_OPTIONS(self):
+            origins = [o.strip() for o in svc.cfg.cors_origins.split(",") if o.strip()]
+            origin = self.headers.get("Origin")
+            if not (origin and origin in origins):
+                return self._err(403, "cors_not_allowed", trace=self._trace())
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers",
+                             "Content-Type, X-API-Key, " + svc.cfg.trace_header)
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_GET(self):
             p = urlparse(self.path).path
@@ -161,6 +194,10 @@ def make_handler(svc: Service):
                 self._send(200 if h["status"] == "ok" else 503, h)
             elif p == "/metrics":
                 if not svc.cfg.metrics_enabled: return self._err(404, "not_found")
+                if svc.cfg.metrics_auth_required:
+                    try: svc.guard.authenticate(self.headers.get("X-API-Key"))
+                    except guard_mod.GuardRejection as e:
+                        return self._err(401, e.code, trace=self._trace())
                 self._send(200, svc.m.render(), "text/plain; version=0.0.4")
             elif p == "/v1/status":
                 self._send(200, dict(version=VERSION, backend=svc.backend,
@@ -169,7 +206,12 @@ def make_handler(svc: Service):
 
         def do_POST(self):
             p = urlparse(self.path).path; tr = self._trace()
-            owner = self.headers.get("X-API-Key") or "anon"
+            key = self.headers.get("X-API-Key")
+            # owner 不存明文 API key，避免会话元数据/日志泄露凭据
+            owner = ("key:" + hashlib.sha256(key.encode()).hexdigest()[:16]
+                     if key and SAFE_OWNER.fullmatch(key) else "anon")
+            if not svc.ready:
+                return self._err(503, "service_not_ready", trace=tr)
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if n > 1 << 20: return self._err(413, "payload_too_large", trace=tr)
@@ -183,23 +225,25 @@ def make_handler(svc: Service):
                     self._send(200, f.result(timeout=svc.cfg.request_timeout_s),
                                extra={svc.cfg.trace_header: tr})
                 elif p == "/v1/stream":
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                    self.send_header("Cache-Control", "no-cache")
-                    # SSE 无 Content-Length：HTTP/1.1 keep-alive 客户端（curl/浏览器）
-                    # 必须显式收到连接结束，否则会无限等待响应体终止。
-                    self.send_header("Connection", "close")
-                    self.close_connection = True
-                    self.send_header(svc.cfg.trace_header, tr)
-                    self.end_headers()
-                    try:
-                        for ev in svc.stream(body, tr, owner):
-                            self.wfile.write(f"data: {json.dumps(ev, ensure_ascii=False)}\n\n".encode())
-                            self.wfile.flush()
-                        self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
-                    except (BrokenPipeError, ConnectionResetError): pass
-                    finally:
+                    # 流式请求同样受限流/并发/排空治理（此前是绕过调度器的真缺口）
+                    with svc.sched.slot("stream"):
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                        self.send_header("Cache-Control", "no-cache")
+                        # SSE 无 Content-Length：keep-alive 客户端必须显式收到连接结束
+                        self.send_header("Connection", "close")
                         self.close_connection = True
+                        self.send_header(svc.cfg.trace_header, tr)
+                        self.end_headers()
+                        try:
+                            for ev in svc.stream(body, tr, owner):
+                                self.wfile.write(
+                                    f"data: {json.dumps(ev, ensure_ascii=False)}\n\n".encode())
+                                self.wfile.flush()
+                            self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
+                        except (BrokenPipeError, ConnectionResetError): pass
+                        finally:
+                            self.close_connection = True
                 elif p == "/v1/batch":
                     prompts = body.get("prompts", [])
                     if not isinstance(prompts, list) or len(prompts) > 32:
@@ -223,15 +267,51 @@ def make_handler(svc: Service):
             except guard_mod.GuardRejection as e:
                 self._err(400, e.code, e.detail, tr)
             except Exception as e:
-                code = 429 if str(e) in ("rate_limited", "overloaded") else 500
-                if code == 500: svc.log.error("request_failed", extra=dict(trace=tr, err=str(e)))
-                self._err(code, "rate_limited" if code == 429 else "internal_error",
-                          str(e)[:200], tr)
+                code = (429 if str(e) in ("rate_limited", "overloaded")
+                        else 503 if str(e) == "service_draining" else 500)
+                self._err(code, {429: "rate_limited", 503: "service_draining"}.get(
+                    code, "internal_error"), str(e)[:400], tr)
     return Handler
 
 
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """HTTP 线程硬上限：超限时直接关闭新连接并计数（背压，不让线程无限增长）。"""
+    request_queue_size = 128
+
+    def __init__(self, *a, max_threads: int = 256, metrics=None, **kw):
+        super().__init__(*a, **kw)
+        self.max_threads = int(max_threads)
+        self.m = metrics
+        self._n = 0
+        self._nlock = threading.Lock()
+        self.rejected_connections = 0
+
+    def process_request(self, request, client_address):
+        with self._nlock:
+            if self._n >= self.max_threads:
+                self.rejected_connections += 1
+                if self.m: self.m.inc("connection_rejected_total")
+                try: request.shutdown(2)
+                except Exception: pass
+                try: request.close()
+                except Exception: pass
+                return
+            self._n += 1
+        t = threading.Thread(target=self._worker, args=(request, client_address),
+                             daemon=True)
+        t.start()
+
+    def _worker(self, request, client_address):
+        try:
+            self.process_request_thread(request, client_address)
+        finally:
+            with self._nlock: self._n -= 1
+
+
 def create_server(svc: Service, host: str = "127.0.0.1", port: int = 0):
-    httpd = ThreadingHTTPServer((host, port), make_handler(svc))
+    httpd = BoundedThreadingHTTPServer((host, port), make_handler(svc),
+                                       max_threads=svc.cfg.max_threads,
+                                       metrics=svc.m)
     httpd.daemon_threads = True
     return httpd
 

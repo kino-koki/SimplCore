@@ -1,3 +1,94 @@
+## 2026-12-17 — 真正跑训练：tiny 端到端梯度真训 + 共同 lr 网格（34/34 门禁）
+
+**本轮真正执行了训练**，并把「公平」做成可审计的网格，不再只是工程门禁。
+
+**主表**（`scripts/production_train_bench.py`，纯 numpy mini-autograd，无 torch/GPU）：
+- 串联顺序固定 `sgc → mamba → transformer`，先训完 sgc 再训另两者；
+- 三臂同张量形状 / 同 seed 初始化 ⇒ **non-embed 32800，偏差 0.00%**（total 36768）；
+- 同语料（`corpus.txt` sha `5b845410a64ff553`，216000/24000 划分、V=62）、
+  同 batch 流、同 Adam + warmup20 + cosine、同 200 步 × 3 seeds、
+  同 48 个 held-out 窗（len 128）、逐窗配对 bootstrap 95% CI；
+- 梯度闸门 finite-diff 最差相对误差 **1.646e-7**；三臂 loss 均真收敛。
+- 结果：mean held-out bpc `sgc 4.3571` / `mamba 4.3208` / `transformer 4.8783`；
+  对 transformer **−0.5212**（CI 全负、144/144 窗赢），
+  对 mamba **+0.0363**（CI [+0.0143,+0.0571] 全正 ⇒ **sgc 判负**）。
+
+**共同 lr 网格**（`docs/PRODUCTION_TRAIN_LRGRID.md`，为回应「注意公平」追加）：
+三臂每档共用同一 lr，只改变共同 lr，其余变量与主表逐位相同；
+三档 `1e-3 / 3e-3 / 6e-3` **全部如实列出、不得挑档报**：
+
+| 共同 lr | sgc−mamba | sgc−transformer |
+|---|---|---|
+| 1e-3 | −0.0452（sgc 优） | −0.2305（sgc 优） |
+| 3e-3 | +0.0363（mamba 优） | −0.5212（sgc 优） |
+| 6e-3 | +0.2902（mamba 优） | −0.7108（sgc 优） |
+
+**判读（不粉饰）**：对 transformer 跨档一致显著更优；**对 mamba 属 lr 依赖**，
+结论随共同 lr 翻转，不得宣称「端到端真训下全面超越 mamba」，也不得只引用有利档位。
+这是本轮最重要的发现——之前机制对照台（冻结混合器 + ridge）里 sgc 翻过 mamba，
+与真训台结论不同，正印证「两张表各自成立、不得冲抵」。
+
+**新增产物**：`docs/PRODUCTION_TRAIN_RESULTS.json`（完整曲线/逐窗/配对 CI）、
+`docs/PRODUCTION_TRAIN_REPORT.md`、`docs/PRODUCTION_TRAIN_LRGRID.json` / `.md`、
+`scripts/make_production_train_report.py`、`scripts/make_lrgrid_report.py`；
+权重/曲线日志在 `runs/production_train/`（不入库，报告登记 SHA-256 前 16 位）。
+新增**门禁第 33 项**（训练产物公平契约/串联/收敛/边界）与**第 34 项**
+（共同 lr 网格三档齐全、不挑档声明），`MANIFEST.sha256` 纳入上述交付物；
+c15 字段改名为 `gate_process_trains=false` 并加注「门禁进程不训练，
+真训由独立台执行」，避免与训练产物口径冲突。**34/34 PASS**。
+
+**边界不因真训放宽**：36768 参数、128 token 窗、200 步 × 3 seeds 仍是 tiny 规模，
+不是 350m/1b/3b 配方真训；三档均为共同 lr、未做单臂调参；
+无 FLORES/XTREME/MMLU、无 >64k 真训预算档、无 GPU/DCU 实机跑分；
+§9 诚实边界不撤销；工程断言 100% 仍不是整体生产可用度 100%
+（`docs/RUNBOOK.md` 八项未覆盖如实保留）。
+
+## 2026-12-17 — 并行训练实证口径调和（append-only 注记）
+
+**并行训练实证口径调和**：本轮工业硬化本身不训练；同日另有 tiny 级端到端
+梯度真训（sgc→mamba→transformer 串联、3 seeds、144 配对窗）落盘
+`docs/PRODUCTION_TRAIN_REPORT.md`，对 transformer −0.5212 bpc、对 mamba
++0.0363 bpc（判负）。该文件与冻结混合器机制对照各自成立、不得冲抵，
+不改变 §9 规模化质量边界；门禁第 33 项对其做严格留痕校验；第 34 项校验共同 lr 网格与不挑档口径。
+
+## 2026-12-17 — 继续完善工业级：7 类真实缺口 + 32/32 门禁（仍不训练）
+
+**口径纠正**：上一轮 25/25（及更早的 100%）是**自设工程门禁完成度**，
+不是整体生产可用度 100%。用户指出"刚还差 80% 多，不可能一下补齐"成立；
+`docs/RUNBOOK.md` §明确未覆盖 已登记 8 项范围外工作，本轮把它们做成可执行断言。
+
+**新发现并修掉 7 类可复现的工业缺陷**（均有实测/门禁回归）：
+1. 校验依赖 `assert` → `python -O` 下消失；`config.py` 改显式 `ConfigError`
+   + 强类型 `_coerce`，非法环境变量快速失败并带字段名。
+2. HTTP 无 socket 超时 → 慢速/半开连接占线程；新增 `socket_timeout_s`，
+   实测 6 个半开连接 0.4 s 内全部断开、healthz 仍 200。
+3. 线程无上限 → `BoundedThreadingHTTPServer.max_threads` 背压，超限关连接
+   并计 `simplcore_connection_rejected_total`。
+4. 外部 `X-Request-Id` 原样回显 → 白名单净化；新增 `X-Frame-Options: DENY`、
+   `Referrer-Policy: no-referrer`、`nosniff`；5xx 不再回显异常文本到客户端
+   （`detail: see logs with this trace`，详情只进结构化日志）。
+5. **SSE 绕过调度器**（此前 `/v1/stream` 不受限流/并发/排空，可无限并发）；
+   抽出 `BatchScheduler.slot()`，流式与一次性请求共用同一闸门，突发出现 429、
+   排空时 503。
+6. API key 集合查找 → `hmac.compare_digest` 恒定时间；会话 owner 改 SHA-256
+   前缀不落明文；`/metrics` 可选鉴权（401/200）；CORS 白名单 + `OPTIONS`
+   预检（204/403，默认关闭）。
+7. 运维资产：专用 ServiceAccount（禁挂 token）、NetworkPolicy（仅 DNS 出口）、
+   PrometheusRule 4 条 SLO 告警、HPA 扩缩稳定窗、seccomp/只读根/拓扑分布、
+   OCI 镜像标签、`scripts/make_sbom.py` + `docs/SBOM.json` 文件级 SBOM
+   （与 wheel 逐文件 SHA-256 一致）、`docs/RUNBOOK.md`、CI `package` job、
+   Makefile `wheel`/`sbom`（绕开沙盒文件系统权限限制）。
+
+**门禁 25 → 32/32 PASS（约 55 s）**，新增 7 项对应上述 7 类；其中
+「工业级缺口登记」把"整体生产可用度非 100%"与 8 项范围外工作写成断言。
+README §10、docs/API.md、docs/PRODUCTION_READINESS.md §7、RUNBOOK、
+MANIFEST.sha256 全部同步到 32 项口径。
+
+**口径不变**：本轮仍**不训练**；`runs/production/final.npz` 为确定性未训练权重；
+§9 诚实边界不撤销；端到端真训质量实证与 GPU/DCU 实机跑分仍为范围外两项，
+另 6 项工业工作见 RUNBOOK。`ci_enabled_remote=false` / `probed=false` /
+`training_executed_this_round=false` 如实保留。
+
 ## 2026-12-17 — 真正工业级收口：发布产物 + 会话 + 可运维性，25/25 门禁（仍不训练）
 
 **基线**：`39ba2fb`（20/20）之上继续，把"能跑的服务"补成"能发布的产物 + 能运维的系统"。

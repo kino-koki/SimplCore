@@ -1,4 +1,4 @@
-.PHONY: check gate serve docker k8s-validate install-ci clean
+.PHONY: check gate serve docker k8s-validate install-ci wheel sbom clean
 check:
 	python -m compileall -q .
 	python simplcore/core/tests/test_smm_self_evolution.py
@@ -11,6 +11,13 @@ k8s-validate:
 	python -c "import yaml; yaml.safe_load(open('docker-compose.yml')); yaml.safe_load(open('deploy/ci/ci.yml')); print('compose/CI yaml OK')"
 install-ci:
 	bash scripts/install_ci.sh
+wheel:
+	@tmp=$$(mktemp -d); mkdir -p dist; \
+	tar cf - --exclude=.git --exclude=runs --exclude=__pycache__ --exclude=build --exclude=dist . | (cd $$tmp && tar xf -); \
+	(cd $$tmp && python setup.py -q bdist_wheel --dist-dir "$(CURDIR)/dist"); \
+	rm -rf $$tmp; ls -lh dist/*.whl
+sbom:
+	python scripts/make_sbom.py --wheel "$$(ls dist/*.whl | head -1)" --out docs/SBOM.json
 docker:
 	docker build -t simplcore:1.0.0 .
 	docker compose config -q

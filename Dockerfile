@@ -1,5 +1,9 @@
 # 生产镜像跑的是**安装产物**（wheel），不是源码树复制。
 FROM python:3.12-slim AS base
+LABEL org.opencontainers.image.title="SimplCore serving" \
+      org.opencontainers.image.description="Attention-free O(1)-state numpy serving" \
+      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.licenses="Apache-2.0"
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 RUN python -m pip install --no-cache-dir setuptools wheel "numpy>=2" pyyaml

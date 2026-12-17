@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """生产安全层：复用 simplcore.safety 的纯 stdlib 组件，统一拒绝码与审计。"""
 from __future__ import annotations
-import re
+import hmac, re
 from typing import Any, Dict, Optional
 
 from . import observability
@@ -38,8 +38,12 @@ class ProductionGuard:
 
     def authenticate(self, key: Optional[str]) -> None:
         if self.api_keys is None: return
-        if not key or key not in self.api_keys:
-            raise GuardRejection("unauthorized", "missing or invalid API key")
+        # 恒定时间比较，避免用集合查找/短路比较做凭据判定
+        ok = False
+        if isinstance(key, str):
+            for k in self.api_keys:
+                ok |= hmac.compare_digest(key, k)
+        if not ok: raise GuardRejection("unauthorized", "missing or invalid API key")
 
     def check_input(self, text: str, trace: str = "") -> str:
         if not isinstance(text, str): raise GuardRejection("bad_request", "text must be str")

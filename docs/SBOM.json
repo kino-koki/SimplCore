@@ -1,0 +1,1473 @@
+{
+  "sbom_format": "simplcore-sbom-v1",
+  "generated_utc": "2026-12-17T12:35:26+00:00",
+  "component": {
+    "name": "simplcore",
+    "version": "0.1a0",
+    "wheel": "simplcore-0.1a0-py3-none-any.whl",
+    "wheel_sha256": "80adc9c01be3ed1d390241c6815fd536d0d82340dad93e9009a36503d71c8519"
+  },
+  "declared_runtime_dependencies": [
+    "numpy>=1.24",
+    "torch>=2.1"
+  ],
+  "files": [
+    {
+      "path": "simplcore-0.1a0.dist-info/METADATA",
+      "sha256": "1506786cda4dcd0aee96f797dfcf91c9a2736174fb944fd9b11952ce97acbdc0",
+      "bytes": 34551
+    },
+    {
+      "path": "simplcore-0.1a0.dist-info/RECORD",
+      "sha256": "22f43222d54aedc263976777f708b1cbb286f29c70ba9d85aac8ef6f0de04039",
+      "bytes": 27100
+    },
+    {
+      "path": "simplcore-0.1a0.dist-info/WHEEL",
+      "sha256": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+      "bytes": 91
+    },
+    {
+      "path": "simplcore-0.1a0.dist-info/entry_points.txt",
+      "sha256": "6028ffc6a270df576a5d86045471dff6c5cb7342361aa3b3b320556659651ba8",
+      "bytes": 1261
+    },
+    {
+      "path": "simplcore-0.1a0.dist-info/licenses/LICENSE",
+      "sha256": "1e1b93b10f56e6e50020955a45c352a18189a589dfeedfc075ff1c40625c9a3a",
+      "bytes": 11372
+    },
+    {
+      "path": "simplcore-0.1a0.dist-info/top_level.txt",
+      "sha256": "3d11e2f389435efee8ad4b2f363c5d107ae52c15f65abf173a039c9f012d80cf",
+      "bytes": 10
+    },
+    {
+      "path": "simplcore/__init__.py",
+      "sha256": "b9cdc49c763bea1ee85179345886c908f54e2b14f9d4923cc1605f8cec2207d3",
+      "bytes": 1633
+    },
+    {
+      "path": "simplcore/__main__.py",
+      "sha256": "a5073674f5e09120e514e5ca4641de36a24620fd1d8249959554d1b4ae364023",
+      "bytes": 990
+    },
+    {
+      "path": "simplcore/config.py",
+      "sha256": "d9cd37febf4f9853f371c447d2da0fce42e9f8c7c586f46a021024b55af0e5b0",
+      "bytes": 16109
+    },
+    {
+      "path": "simplcore/configuration_simplcore.py",
+      "sha256": "2c6339632d9c70231609a8ae79259652b2ec5e87f346821ee7274637e1e4e8b3",
+      "bytes": 1226
+    },
+    {
+      "path": "simplcore/core/__init__.py",
+      "sha256": "cfb8640662f51ab14e11d475f38e6a48a1704819860b421dba9cb2968f70abdb",
+      "bytes": 17279
+    },
+    {
+      "path": "simplcore/core/_compat_aliases.py",
+      "sha256": "179671e68f03aaad56996c8e1ff58e91fc3939b9877c6cb6aac20af461eef640",
+      "bytes": 7922
+    },
+    {
+      "path": "simplcore/core/arch/__init__.py",
+      "sha256": "90b3402a9e0bbcd29068df7fc27ac333e7a69a9f7841db4b994a5c267c0cfede",
+      "bytes": 713
+    },
+    {
+      "path": "simplcore/core/arch/abstain.py",
+      "sha256": "e68d86289a84a63f5e8788fe6743451cbbb8c5e8a89d55eeb5abfad14ef61b8e",
+      "bytes": 19292
+    },
+    {
+      "path": "simplcore/core/arch/accel.py",
+      "sha256": "86812e96a24d2c280ad52751a7377acf8d790c6c5e7e3e43ac830190693f0929",
+      "bytes": 12211
+    },
+    {
+      "path": "simplcore/core/arch/bounded_self_rewrite.py",
+      "sha256": "18d101b2956ef436a357acbf5eb83ab2c88d8502d7d1c3c29387807f6f1ebbab",
+      "bytes": 20111
+    },
+    {
+      "path": "simplcore/core/arch/capacity.py",
+      "sha256": "823968118fc70559ec25b84204017020535c8af6ab3169d8172652d225ff26d8",
+      "bytes": 9228
+    },
+    {
+      "path": "simplcore/core/arch/collision_theory.py",
+      "sha256": "3cad0a2c91f0fdf80f4385c6e0d51b8228347ca7a763ff8697e70e98a7fc8bb4",
+      "bytes": 7993
+    },
+    {
+      "path": "simplcore/core/arch/condition_reachability.py",
+      "sha256": "4261b551bd82562c9bcc461afb2f731eb6e4ebfdfba87e658eba162e6e115d53",
+      "bytes": 14184
+    },
+    {
+      "path": "simplcore/core/arch/debt_stratification.py",
+      "sha256": "cc95daf8086f3a710bbd1ad2df811e19e05ee32e310335091c674cca367ec881",
+      "bytes": 11597
+    },
+    {
+      "path": "simplcore/core/arch/diagnostic_resolution.py",
+      "sha256": "531fa6e3bada4079cfb91d2fb897c514a3b6916244730511f15272325278da27",
+      "bytes": 8856
+    },
+    {
+      "path": "simplcore/core/arch/dominance_scorecard.py",
+      "sha256": "748b3a45e830829a316ae0264f58e8c331a1f30bb2077e2e16a0b53d51e2a069",
+      "bytes": 9996
+    },
+    {
+      "path": "simplcore/core/arch/fastpath.py",
+      "sha256": "a4b8a79916f6aa46a2c113035efe480874a46fe67dbed7be9353363d669cbba1",
+      "bytes": 7706
+    },
+    {
+      "path": "simplcore/core/arch/fixed_point_termination.py",
+      "sha256": "ef508fbef3d5fb809185a01a1b833248c1c4c8ae08448877e14e560363a91ed6",
+      "bytes": 16167
+    },
+    {
+      "path": "simplcore/core/arch/flux_ledger.py",
+      "sha256": "cb21a6ba7cfbacdd6ec42fb7cbf3454c802618529b801e63a0c544882b528af2",
+      "bytes": 10764
+    },
+    {
+      "path": "simplcore/core/arch/gates.py",
+      "sha256": "85848bb60a15bcfc866c11f3a86c619abebfb3d9d89666ef6d7f1eaebde5a72c",
+      "bytes": 7591
+    },
+    {
+      "path": "simplcore/core/arch/grounding.py",
+      "sha256": "0f53b0475a52b22e534e80ddb2255a9a6479e8da5b91508758b455d0861174fe",
+      "bytes": 23173
+    },
+    {
+      "path": "simplcore/core/arch/hsgc.py",
+      "sha256": "733962bd9465cda056385f1f101fd60879d106e2b3774e912295300334a7ecaa",
+      "bytes": 23370
+    },
+    {
+      "path": "simplcore/core/arch/htc.py",
+      "sha256": "f542b06a5c7ff4a131cf41536055f13c6ab94bf20cba677348c99b61f977da58",
+      "bytes": 4244
+    },
+    {
+      "path": "simplcore/core/arch/key_namespace.py",
+      "sha256": "9d540d7a89d9f1f71819c377acbf41ef79dc0adb06b5d767fadadec14aba6241",
+      "bytes": 9241
+    },
+    {
+      "path": "simplcore/core/arch/nonlinear_readout_probe.py",
+      "sha256": "408377b0fa9c14550642fb4815ce70602382510fbe29d28ba3f22d556ece7892",
+      "bytes": 11133
+    },
+    {
+      "path": "simplcore/core/arch/numerical_stability.py",
+      "sha256": "bde6e11d0aaebfce82a69e0436b2495cfbdbe4d5ffed78e6c74400d9d675f863",
+      "bytes": 11250
+    },
+    {
+      "path": "simplcore/core/arch/one_shot_calibration.py",
+      "sha256": "67846be96619ec457e18f617bd6df8a363aa390ccbbada56fbca859014133748",
+      "bytes": 17128
+    },
+    {
+      "path": "simplcore/core/arch/purity.py",
+      "sha256": "6159803744863ab48a3fa9eb067eb9f771a8d5b7642816e14a33755cc4e804cf",
+      "bytes": 15340
+    },
+    {
+      "path": "simplcore/core/arch/purity_score.py",
+      "sha256": "5f558249c563517ba679dc100d3b45ea921cb533b5f502d26a54d9e9dd182f9e",
+      "bytes": 5932
+    },
+    {
+      "path": "simplcore/core/arch/readout_training_dynamics.py",
+      "sha256": "8dad11f44fca2efabc5c187f78f1318b5ced82358057e4348494c217556c0a86",
+      "bytes": 8127
+    },
+    {
+      "path": "simplcore/core/arch/registry.py",
+      "sha256": "21708ea8dfc7e98749d89d4811764e30785c127a07befae158c5f222c9968902",
+      "bytes": 15903
+    },
+    {
+      "path": "simplcore/core/arch/rsi_approach_boundary.py",
+      "sha256": "9780e6c60867b717ce04a394cdc3256d916d61fbb8ab8a059cd8f980e62d962a",
+      "bytes": 10711
+    },
+    {
+      "path": "simplcore/core/arch/selective.py",
+      "sha256": "f4d73c93e41d1b7dab8f9f6241190e01f3ff6ec4675be781c0612614f578036f",
+      "bytes": 21051
+    },
+    {
+      "path": "simplcore/core/arch/sgc.py",
+      "sha256": "b49ff81bc6e882d3fe733743a0e8bdbb0225ce17acaee80a3c137479e04ef731",
+      "bytes": 71246
+    },
+    {
+      "path": "simplcore/core/arch/sgc_h_long.py",
+      "sha256": "7d403cd34bb29eb9ed63e4aaad3a8a66a18b9296d1c50b338bd7afd76cba18ac",
+      "bytes": 13184
+    },
+    {
+      "path": "simplcore/core/arch/sgc_u.py",
+      "sha256": "700fab721ffd9c8112a34754c9ae23a4ebbfc1877fdd3a95c60bbf4d0bddadfa",
+      "bytes": 9876
+    },
+    {
+      "path": "simplcore/core/arch/sgc_uh.py",
+      "sha256": "956d8355d77bd5d4017170c93d59e33c0ced7a49fae2e40a13f396e2c2ca191b",
+      "bytes": 5988
+    },
+    {
+      "path": "simplcore/core/arch/ssm.py",
+      "sha256": "1bd45d5d33f2de6ba8319ac0855daced74a39695b8c29b0d94f0690e5adfa9e3",
+      "bytes": 17647
+    },
+    {
+      "path": "simplcore/core/arch/sync_view.py",
+      "sha256": "da2416c491cb76b39cd991ec4b01198318520425f9a65f7339aa06fdc29fb695",
+      "bytes": 10708
+    },
+    {
+      "path": "simplcore/core/arch/theorem_chain_consistency.py",
+      "sha256": "3512cd18302606dd9cc3157851ce3bf5e5306200913210f43fa41c0afa3a025b",
+      "bytes": 12233
+    },
+    {
+      "path": "simplcore/core/arch/wiring_enabled_probe.py",
+      "sha256": "532ce9e8a5570d4f7c0188f6ff99ec31af9d5db2aa8d3183d44ed4c6addf2d9d",
+      "bytes": 15174
+    },
+    {
+      "path": "simplcore/core/backend/__init__.py",
+      "sha256": "9468bf946b7cba9b057ba513f95e9bc0881c599a5ca87e167a6800238a044832",
+      "bytes": 335
+    },
+    {
+      "path": "simplcore/core/backend/backend_bridge.py",
+      "sha256": "3ac3c48841486466e88ab76067491cfba9591bae424e6cda1c2b2fec9bcedda6",
+      "bytes": 31616
+    },
+    {
+      "path": "simplcore/core/backend/backend_contract.py",
+      "sha256": "e47050d1d7c75093b36256c36f1f7ce982bf49a744e230da118db0809b5ea7b5",
+      "bytes": 15531
+    },
+    {
+      "path": "simplcore/core/backend/conformance_runner.py",
+      "sha256": "4cdc84b7985ee4546e48660d47660e7bcf8e7b005fe9354d9367e7ffe52a0a84",
+      "bytes": 30944
+    },
+    {
+      "path": "simplcore/core/backend/device_portability.py",
+      "sha256": "3f5cb6ad9f8d34e43048d0e5a9809994789ede6bb6781cb496bf8f7886cdfc27",
+      "bytes": 4555
+    },
+    {
+      "path": "simplcore/core/bio_enhance.py",
+      "sha256": "eeef7a5e2bfabc2588bb2d8463e74d202b061d6b79116a4e73694a4d3ec262d3",
+      "bytes": 30490
+    },
+    {
+      "path": "simplcore/core/common.py",
+      "sha256": "eb9fe911464151d3f569cdce10019ff142a1fbb4f5acea73af15e54c99adce5e",
+      "bytes": 6384
+    },
+    {
+      "path": "simplcore/core/deploy/__init__.py",
+      "sha256": "8b99fc0407fbb79177a9a73f833ef7998eb3f43effc6b034abc9ac5646a20e77",
+      "bytes": 114
+    },
+    {
+      "path": "simplcore/core/deploy/campaign.py",
+      "sha256": "61f788430339976a314cd32fe23d266a1dfa7ff5465bd48c19a0fd7d5f12c1b9",
+      "bytes": 29635
+    },
+    {
+      "path": "simplcore/core/deploy/deploy_budget.py",
+      "sha256": "c3b542395c7304a6dac61b8f3df37d99d68fa355d5b213d2e05f51df271633a9",
+      "bytes": 10539
+    },
+    {
+      "path": "simplcore/core/dialogue/__init__.py",
+      "sha256": "cd84da1a4e32e8c3000f0c0a0e328879fff262f0789e813436d9fd7ab92c8590",
+      "bytes": 116
+    },
+    {
+      "path": "simplcore/core/dialogue/chat.py",
+      "sha256": "578d51dc0c45b1932b5cfa7a93ea8a49212e8696cf1c4caa085f37d7884db7e1",
+      "bytes": 29644
+    },
+    {
+      "path": "simplcore/core/dialogue/dialogue_data.py",
+      "sha256": "47c68b5fbcf625cd849ae9ffabbbfa6acc37acd0dba87f9c29eb10332acb6fbd",
+      "bytes": 17327
+    },
+    {
+      "path": "simplcore/core/dialogue/dialogue_eval.py",
+      "sha256": "f6771af2ebb71b9289ac49eb5b56ed885430856c06999b3a4ae6edd26d7a9fee",
+      "bytes": 42665
+    },
+    {
+      "path": "simplcore/core/dialogue/dialogue_runtime.py",
+      "sha256": "5dc353e646744060ae79fed9e9624ae965c7fc593cffb191e322316ad3be8b9b",
+      "bytes": 18616
+    },
+    {
+      "path": "simplcore/core/dialogue/reasoning.py",
+      "sha256": "5f0fc677cbff6720689de1b871c527127f561ce97272e0d2da9e986d63fb6434",
+      "bytes": 13005
+    },
+    {
+      "path": "simplcore/core/eval/__init__.py",
+      "sha256": "8c519a4755c87780f13ad401d5ca970c265d568ad82e2da1725d16a62b8eb529",
+      "bytes": 561
+    },
+    {
+      "path": "simplcore/core/eval/axis_probe.py",
+      "sha256": "37db84947e3fa6cdd95ff1f123f718598c9ec5c6bcab12aa741a5c6e1a8ab28b",
+      "bytes": 17717
+    },
+    {
+      "path": "simplcore/core/eval/bench.py",
+      "sha256": "0aaa1e32e62b488eb8b83b9fb2f7caea1dacd81611060e9c189b977058676fc7",
+      "bytes": 33071
+    },
+    {
+      "path": "simplcore/core/eval/claims_audit.py",
+      "sha256": "63c123abe649f511543b99f234e73c00a587fad58fc790a6094f63a43d3e1942",
+      "bytes": 29576
+    },
+    {
+      "path": "simplcore/core/eval/code_passk.py",
+      "sha256": "857491151db70b8dfd1f9eaba61044796a39fc9e083e53bb6980eab6ca2365ea",
+      "bytes": 22026
+    },
+    {
+      "path": "simplcore/core/eval/equal_budget.py",
+      "sha256": "134bbcdbba85670061f826297f90ada07be71459c08e20e3ebd9f45fe8dfc572",
+      "bytes": 68717
+    },
+    {
+      "path": "simplcore/core/eval/eval.py",
+      "sha256": "f0653af7be92debbb84f821b3e070c6ad7dd355e0ba07bfc94d33b97e62acd66",
+      "bytes": 31101
+    },
+    {
+      "path": "simplcore/core/eval/extrapolation.py",
+      "sha256": "c2fafaa8791c3b0caf6f1e54e85b0b1796c2d7b50180cade687c4cbc8f5862ce",
+      "bytes": 13155
+    },
+    {
+      "path": "simplcore/core/eval/gate2.py",
+      "sha256": "cb5676fe063df5a3dcce1c1deddedf4dfcfc6eed234bbd77110789459bca55eb",
+      "bytes": 7631
+    },
+    {
+      "path": "simplcore/core/eval/longctx.py",
+      "sha256": "911ef95eb3654c79d22aee8bcd4d8e9c82175043705e5622c089fcd68291b781",
+      "bytes": 23591
+    },
+    {
+      "path": "simplcore/core/eval/mathproof.py",
+      "sha256": "a6e0687f9261bf6cedde708a9a113309002cf660bd2d55715d6ea7110ac3f983",
+      "bytes": 36655
+    },
+    {
+      "path": "simplcore/core/eval/memprobe.py",
+      "sha256": "bfde0d6e27ec30fab5d4e3384065efd4079cf5fbb46193506a08e6e8245d0dd8",
+      "bytes": 11853
+    },
+    {
+      "path": "simplcore/core/eval/mqar.py",
+      "sha256": "74342a12188a41ef44bc3525928ad64654ba8387d742f12d3940833f8c4d181c",
+      "bytes": 19832
+    },
+    {
+      "path": "simplcore/core/eval/osc_probe.py",
+      "sha256": "017ba8315ae342116f955aabd7a1786a964ecc2361241b6bc389507dfb8b4884",
+      "bytes": 13282
+    },
+    {
+      "path": "simplcore/core/eval/probes.py",
+      "sha256": "6df5e7ba716aff045a73cea9494da61eeb1cb1acdf87da7a47c5476bad6a4163",
+      "bytes": 42978
+    },
+    {
+      "path": "simplcore/core/eval/retrieval_bound.py",
+      "sha256": "ce10cfeabbb74aae4ecacb4324a61285ac83113e3af1ad1494fb7751d20a464a",
+      "bytes": 4474
+    },
+    {
+      "path": "simplcore/core/eval/scaling.py",
+      "sha256": "92f1d1940c7b111c60250da90e5050fc94777183985cca40b48ebcc4b73ad0b1",
+      "bytes": 21780
+    },
+    {
+      "path": "simplcore/core/eval/throughput.py",
+      "sha256": "091a3e9b54c1718bcc8c604b28b2739e96678b233a199606722cc3a72b8a3e03",
+      "bytes": 20473
+    },
+    {
+      "path": "simplcore/core/eval/world_probe.py",
+      "sha256": "bdb9c6ed15042851f4fed86664c01ea355892b84c88ed07f96c39443243f0ea1",
+      "bytes": 9580
+    },
+    {
+      "path": "simplcore/core/memory/__init__.py",
+      "sha256": "d14c18423481a28836cf7a4cb859e50be6e123e07cc2e1a1800495a5c889f614",
+      "bytes": 569
+    },
+    {
+      "path": "simplcore/core/memory/binding_memory.py",
+      "sha256": "206d557fa2c4144220eefb9a9990dbf1d69bd136d495f5335558e8138927ce92",
+      "bytes": 15662
+    },
+    {
+      "path": "simplcore/core/memory/code_exec.py",
+      "sha256": "efb37a364f1196f5e59dae6e0dcb2e01b43655c0447a0038ee1d111635736136",
+      "bytes": 20707
+    },
+    {
+      "path": "simplcore/core/memory/dream/__init__.py",
+      "sha256": "d7170dc153c517d5622f91116895e00925ec884e315752c4607c1491401532d4",
+      "bytes": 3726
+    },
+    {
+      "path": "simplcore/core/memory/dream/buffer.py",
+      "sha256": "a90ba547aac94a1b9022ece25cdac8dc15e08a65ac3df14283fc7bbe061ab708",
+      "bytes": 3092
+    },
+    {
+      "path": "simplcore/core/memory/dream/evaluation.py",
+      "sha256": "403054981a1fc022a8d99b822204be424bb6861c67cbda80ad40a3f589761b74",
+      "bytes": 9360
+    },
+    {
+      "path": "simplcore/core/memory/dream/hooks.py",
+      "sha256": "44deb27d3c29b68661b62541c4fc2135857d784b29905ebf654b465c2b0091d5",
+      "bytes": 18739
+    },
+    {
+      "path": "simplcore/core/memory/dream/loop.py",
+      "sha256": "42c2d9da3134604bac27af766bf0ea6bba1216d231a70a68f3f4168c20f82763",
+      "bytes": 26184
+    },
+    {
+      "path": "simplcore/core/memory/dream/types.py",
+      "sha256": "ec5bbc232d319eb6eaa65537d8b6f5aed3b92a5ce1212967216392ec3db99d5f",
+      "bytes": 4540
+    },
+    {
+      "path": "simplcore/core/memory/endogenous_probe.py",
+      "sha256": "cee3b59f89177858523ff86bbaa1a49c009f300934258f2fac4fd5332253c08c",
+      "bytes": 18049
+    },
+    {
+      "path": "simplcore/core/memory/g8_cpu_ref_probe.py",
+      "sha256": "d2965d52620c9ba25fcba58e0d41a0c56d2fe00e33562f08f1e1e59f33f46361",
+      "bytes": 17109
+    },
+    {
+      "path": "simplcore/core/memory/independent_verifier.py",
+      "sha256": "9bfd6507480366f2220b7f5dc4864a59649e7799675b9d725f75dcb9e1a213b5",
+      "bytes": 16640
+    },
+    {
+      "path": "simplcore/core/memory/l2_ledger.py",
+      "sha256": "9c4a5b37532695e391df782a5c5cb82d6d8b2727582c1f319678c5aba57efb3e",
+      "bytes": 30652
+    },
+    {
+      "path": "simplcore/core/memory/l3_improver.py",
+      "sha256": "36da174a7b660214bc58030415ac44eb192e4fcc071ef50306195312af3bd30a",
+      "bytes": 23721
+    },
+    {
+      "path": "simplcore/core/memory/l3_state.py",
+      "sha256": "3db77289d90d0a9b6cf5b9efc8621f5042250ea1cf679a4122c3a0711aefec12",
+      "bytes": 6638
+    },
+    {
+      "path": "simplcore/core/memory/memory.py",
+      "sha256": "a813382de324c30b278c7877e11462beafc795d84f85d02492fd49b3c6865b6e",
+      "bytes": 26323
+    },
+    {
+      "path": "simplcore/core/memory/rsi_like_improver.py",
+      "sha256": "90755f8f67eeda3f2829224ae6bfd2f486cd85f6302b051d18c3023537a30674",
+      "bytes": 27165
+    },
+    {
+      "path": "simplcore/core/memory/self_backbone_oracle.py",
+      "sha256": "701b3cee2aa8f7c92c6f5e775b9aa89126247f0c98d67f604caed0ba89023fc4",
+      "bytes": 12872
+    },
+    {
+      "path": "simplcore/core/memory/self_evolution.py",
+      "sha256": "294787cf4652e07a741a4101699bdca8ff2a0c8260482d8b5b5f1c93d1f216bb",
+      "bytes": 17857
+    },
+    {
+      "path": "simplcore/core/memory/sidecar.py",
+      "sha256": "0cdf453811c00bc100011525ac01affadd0d21ad8219ae74f862e4e21c0dcc08",
+      "bytes": 16059
+    },
+    {
+      "path": "simplcore/core/memory/sidecar_exact_attn.py",
+      "sha256": "9b6f7d1e9b5d00f2db5a7289bf98b40702f37a9524d0ac18949190373097ea14",
+      "bytes": 4619
+    },
+    {
+      "path": "simplcore/core/memory/smm.py",
+      "sha256": "4f28523ced06b02c3f832cf1ca5d71402845c1b0d771794e2913db2086381c85",
+      "bytes": 24829
+    },
+    {
+      "path": "simplcore/core/memory/workflow.py",
+      "sha256": "0599f3e8f315d823c9b1d75cea10a5a92d00adafd757d9ea0063158a76809393",
+      "bytes": 16598
+    },
+    {
+      "path": "simplcore/core/model/__init__.py",
+      "sha256": "11f09ee3ec8d4c1bdf0aab71e2715b8da6892c47455772e04c3a702883a8ed11",
+      "bytes": 565
+    },
+    {
+      "path": "simplcore/core/model/adapter.py",
+      "sha256": "918aca3aef3ec89ebc6f6c9d007f34de38348a769c032ea3a04e1ab69affb6eb",
+      "bytes": 15120
+    },
+    {
+      "path": "simplcore/core/model/bytelevel.py",
+      "sha256": "22a3afca19fd6123b8a1b176812dea7532aae558a9d7b3d4fa900d473be9f437",
+      "bytes": 19714
+    },
+    {
+      "path": "simplcore/core/model/config.py",
+      "sha256": "774f6d93a1581936267e1e74e7a70e7448eade98a4ca75fd2e9067ec83bb3d83",
+      "bytes": 43731
+    },
+    {
+      "path": "simplcore/core/model/export.py",
+      "sha256": "39a957a48945f651bec30801544e5f3645750106546da76d24ab5be74fe173ee",
+      "bytes": 5155
+    },
+    {
+      "path": "simplcore/core/model/hf_bridge.py",
+      "sha256": "cac88b7daf68baed431327fe3c8e00414868c2da520335b04d1f61e77ac5c200",
+      "bytes": 17291
+    },
+    {
+      "path": "simplcore/core/model/model.py",
+      "sha256": "2b6adfa0ae301f23d6c686e54b21d43f2ceb8f34f221029413c7cfdf10c9af3c",
+      "bytes": 46756
+    },
+    {
+      "path": "simplcore/core/model/multimodal.py",
+      "sha256": "b6aa38addc99f076e6ed18553db096557111d7e322bdd9e6c0baadface9b05e7",
+      "bytes": 8641
+    },
+    {
+      "path": "simplcore/core/model/nonlinear.py",
+      "sha256": "b7ff4151c565fa143ed8b99cddfd39c1e6f94c2ce7eddffe81993a7fb1027703",
+      "bytes": 15455
+    },
+    {
+      "path": "simplcore/core/model/physics_world.py",
+      "sha256": "f2518b86db25526f2997a8d77754d1f264c668292bacb3cd34c14f54447246b3",
+      "bytes": 16139
+    },
+    {
+      "path": "simplcore/core/model/tokenization.py",
+      "sha256": "18ebb2de381b0d2ec41456950ab618c495d190253a99e8bb6a86370fe6312ec5",
+      "bytes": 20231
+    },
+    {
+      "path": "simplcore/core/model/tokenizer.py",
+      "sha256": "d6089aada70f89c45491a10007722b3e62f006b93ccb665a0557b0e9753e2599",
+      "bytes": 29941
+    },
+    {
+      "path": "simplcore/core/py.typed",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "simplcore/core/tests/__init__.py",
+      "sha256": "f094e65c4d7b46209e08e077ff5335836475e451fa6ff6c2281de3689272d0e8",
+      "bytes": 196
+    },
+    {
+      "path": "simplcore/core/tests/_cfg.py",
+      "sha256": "19b94f0818353fc37582482da4a3e192cd7f82fefafc28ac911523120b95bce2",
+      "bytes": 1551
+    },
+    {
+      "path": "simplcore/core/tests/test_ab_sft.py",
+      "sha256": "7fda636c589a38388bc2a9a51fcaae7f2c58b0fdcc859270b91b040020097a0b",
+      "bytes": 16818
+    },
+    {
+      "path": "simplcore/core/tests/test_accel.py",
+      "sha256": "e1796d0a373ef734862757173c8a67daa35580e43e6b9cf524d2fd6eabbae5ce",
+      "bytes": 2309
+    },
+    {
+      "path": "simplcore/core/tests/test_adafactor.py",
+      "sha256": "38af69fbc8d86e1f44cad9f141ea8f749ec6bfce4cc6ecd3427532381c727041",
+      "bytes": 3302
+    },
+    {
+      "path": "simplcore/core/tests/test_adapter.py",
+      "sha256": "9978c0d24262315f6a7335f490303f46edaed66f4f4f310a3cad7943b1e444e4",
+      "bytes": 5995
+    },
+    {
+      "path": "simplcore/core/tests/test_adaptive_curriculum.py",
+      "sha256": "5ba82055f524e8b5e6577db56650088dac22d13ed30c4359194c2367a7a16543",
+      "bytes": 7632
+    },
+    {
+      "path": "simplcore/core/tests/test_architecture_purity.py",
+      "sha256": "0352b26d0709f78d760bbce5b907f9f6be7bdb9f9290c3d5cc129878e9ad9f55",
+      "bytes": 7809
+    },
+    {
+      "path": "simplcore/core/tests/test_audit_guards.py",
+      "sha256": "49107730ea4404a8621f103e58e81b535463a67c2f3976fbbe365d20e78a9ecf",
+      "bytes": 17323
+    },
+    {
+      "path": "simplcore/core/tests/test_backend_bridge.py",
+      "sha256": "d009166e5df7ed637489b7682e2d602dd9c7fec4b3ce585aebdd116697f45b70",
+      "bytes": 10048
+    },
+    {
+      "path": "simplcore/core/tests/test_backend_contract.py",
+      "sha256": "931a92fcb64825a8e0062cea105ecfd945610ec6aada08351521e56005a68a62",
+      "bytes": 3303
+    },
+    {
+      "path": "simplcore/core/tests/test_binding_memory.py",
+      "sha256": "653ca33db2b4ff7a9b1e0ca55df4e312980c916d5e4d2fbeae932f774941fd83",
+      "bytes": 14567
+    },
+    {
+      "path": "simplcore/core/tests/test_bio.py",
+      "sha256": "8ba13e40ed1e28b9943b2044658a8280ae26ccec3f7f89912cc4c8ab0ed70939",
+      "bytes": 9251
+    },
+    {
+      "path": "simplcore/core/tests/test_bio_stream.py",
+      "sha256": "4a8727a6e2cff990073addebd750c4ed0fe97a7738cbfe09015c0290b6c6080c",
+      "bytes": 6771
+    },
+    {
+      "path": "simplcore/core/tests/test_bytelevel.py",
+      "sha256": "001b43acd9a2ada497eeb6e7d0622fbd01f36f12cf36af6f385ea1149f700e63",
+      "bytes": 10367
+    },
+    {
+      "path": "simplcore/core/tests/test_campaign.py",
+      "sha256": "7a99f69efc0d484d4bb283ae64df4e712ddc23793edd813ab6bcc408858e3fd0",
+      "bytes": 11372
+    },
+    {
+      "path": "simplcore/core/tests/test_capacity.py",
+      "sha256": "77d92ea45d79dc0c1094da8af427a5fab003c23baacb4ba3d3398d61c1b88e0c",
+      "bytes": 5840
+    },
+    {
+      "path": "simplcore/core/tests/test_chat.py",
+      "sha256": "9924bb6b44d75b58cf033dc1e413c7c0f108a667a59d3427f3946d58c9674937",
+      "bytes": 15635
+    },
+    {
+      "path": "simplcore/core/tests/test_chunked_training.py",
+      "sha256": "5a1725dad428d09a9fb3aaaf694ed4820540294c70979ef78544817dbdad179f",
+      "bytes": 6827
+    },
+    {
+      "path": "simplcore/core/tests/test_claims_audit.py",
+      "sha256": "c7493369b4b2f238c7ccdbfbd99c06c4e8342d5622818871b76f5bf9cfce7618",
+      "bytes": 3075
+    },
+    {
+      "path": "simplcore/core/tests/test_code_exec.py",
+      "sha256": "c9e0cfa6641d0cc07269ce2cadc1ac6488b5d21b06da176f9fb3eaebeafaa4e8",
+      "bytes": 3611
+    },
+    {
+      "path": "simplcore/core/tests/test_code_passk.py",
+      "sha256": "aff702ed9c9a7ee08abdf82c827a6d0a94d3ea4479d12e5e4295de21a00b95c8",
+      "bytes": 6613
+    },
+    {
+      "path": "simplcore/core/tests/test_common_schedule.py",
+      "sha256": "6d6f019317d0cbbe19cb3640c28eab174a91d2522e7e90ec64c4a810b4c4dab2",
+      "bytes": 2442
+    },
+    {
+      "path": "simplcore/core/tests/test_config_linear_grid.py",
+      "sha256": "62daea1d9c3ed0e468413f39c3fa16910dc0b9742c1fb2ce35f71e095e003d85",
+      "bytes": 2973
+    },
+    {
+      "path": "simplcore/core/tests/test_conformance_runner.py",
+      "sha256": "986b0efa85a22e337f512d9875128879ae8893c08091d554c30c13748012a302",
+      "bytes": 6896
+    },
+    {
+      "path": "simplcore/core/tests/test_consolidation.py",
+      "sha256": "0167450aef5e6cd975e949e00989573b6f325fff6cd6fbdfdd545158fc1b61b0",
+      "bytes": 8600
+    },
+    {
+      "path": "simplcore/core/tests/test_curriculum.py",
+      "sha256": "11105a2efdf2dc59a642f3bd69a5a896014165d4434bfcddfb88ba64819c7019",
+      "bytes": 10394
+    },
+    {
+      "path": "simplcore/core/tests/test_data.py",
+      "sha256": "484a9837416a1e55f6cd164502d3cde405ca383b12099305121a7b095e6bdc87",
+      "bytes": 34185
+    },
+    {
+      "path": "simplcore/core/tests/test_dc_bias.py",
+      "sha256": "089cfc326634c40ee30c915e3a34d784a2aa378d6a674afe20e78a2ddbe54505",
+      "bytes": 2747
+    },
+    {
+      "path": "simplcore/core/tests/test_deploy_budget.py",
+      "sha256": "899722e9174afc06d5fd93f00309d660ca60de25e4b170a98ea3fda433051636",
+      "bytes": 3004
+    },
+    {
+      "path": "simplcore/core/tests/test_depth_scale.py",
+      "sha256": "d8c0a510fc54479a3b0aa0b9b484fe00b4ec61aa0b369e3d6e02526cf05dc1ec",
+      "bytes": 4837
+    },
+    {
+      "path": "simplcore/core/tests/test_dialogue_eval.py",
+      "sha256": "3bde395a173007101b9106198042255bfd7069ad0a1df0632c2ffc94a1ec854d",
+      "bytes": 12167
+    },
+    {
+      "path": "simplcore/core/tests/test_dialogue_runtime.py",
+      "sha256": "0b1209936d9a4d979ea53782f61f8052f6dc6c440cf06ab090153a42c9480910",
+      "bytes": 14834
+    },
+    {
+      "path": "simplcore/core/tests/test_distill_kd_scale.py",
+      "sha256": "8d06a14cc23b5229c65911d067e634ba11a315345f127fe8a00aafc002c0e6d0",
+      "bytes": 2309
+    },
+    {
+      "path": "simplcore/core/tests/test_dream.py",
+      "sha256": "4630e2ed723c2222162009c4bbd4f45a62ff534ab330eeb8fce39e546d495ed8",
+      "bytes": 12833
+    },
+    {
+      "path": "simplcore/core/tests/test_dream_code_integration.py",
+      "sha256": "c3df0cfca7a744d6e5830229703d887a7ece0be2ee54a7582dab33c53040661b",
+      "bytes": 2367
+    },
+    {
+      "path": "simplcore/core/tests/test_dream_evolution.py",
+      "sha256": "40d04c18c10654934ade29624ee5ba06a90c8f7474f9600ec30264059027e01a",
+      "bytes": 21208
+    },
+    {
+      "path": "simplcore/core/tests/test_enhancement_registry.py",
+      "sha256": "50219d0fa0d411e1c2e81ca906c75e7d8d3e2d9a41377f9a255c37848ce75841",
+      "bytes": 3831
+    },
+    {
+      "path": "simplcore/core/tests/test_envlearn.py",
+      "sha256": "fd7b457ea0f944dd8dcc871deb3110732c9b06d5f7a848b7a0e0f2125e318fcb",
+      "bytes": 6196
+    },
+    {
+      "path": "simplcore/core/tests/test_equal_budget.py",
+      "sha256": "7134cde80b83c903f509d8f3adbddabd965299c48ff04bac477888eb3e8f96c7",
+      "bytes": 17021
+    },
+    {
+      "path": "simplcore/core/tests/test_eval.py",
+      "sha256": "c24ae0bdc2b4f39f7fdfd245c688d933e9dbc610d0e4fc81e3a66a8292204ae7",
+      "bytes": 22145
+    },
+    {
+      "path": "simplcore/core/tests/test_export.py",
+      "sha256": "d9d3f7249ba67efaf25a4c66216996b4f1f9d1d853bef09c97e9f616de51c83b",
+      "bytes": 4297
+    },
+    {
+      "path": "simplcore/core/tests/test_extrapolation.py",
+      "sha256": "24cba5a97515e7349b91b24e16d31c25b1051918758e3c3cb986b0d6359f3db7",
+      "bytes": 5032
+    },
+    {
+      "path": "simplcore/core/tests/test_fastpath.py",
+      "sha256": "04efce998ff32de10843852b0014632468e1618001931b4115c8006ee012ea17",
+      "bytes": 4195
+    },
+    {
+      "path": "simplcore/core/tests/test_flux_ledger.py",
+      "sha256": "8e8224956866dad1906d378c191217afdb99d3fe030d0bfc5f6624364e91d16c",
+      "bytes": 3655
+    },
+    {
+      "path": "simplcore/core/tests/test_gate2.py",
+      "sha256": "251766b890029c3d8c9a8d4d8a4bf32fb7bf6861ec0dfe5e0a13b27b623bd5f4",
+      "bytes": 4377
+    },
+    {
+      "path": "simplcore/core/tests/test_gates.py",
+      "sha256": "3c9bc065642124af9adc2d80d9f1c61364fe7d0507703cd8baabb67edc682ddb",
+      "bytes": 8803
+    },
+    {
+      "path": "simplcore/core/tests/test_gates_selective.py",
+      "sha256": "061c07ab836405681700d7e817032f0916d315d40f4fc434e0c8a8dccdcd2aca",
+      "bytes": 7576
+    },
+    {
+      "path": "simplcore/core/tests/test_grid_hybrid.py",
+      "sha256": "2d3807d352cd6e626e1a8ba5b3d6bc7c07e6f9d4f4cc5102d95afc6af605448d",
+      "bytes": 4609
+    },
+    {
+      "path": "simplcore/core/tests/test_grounding.py",
+      "sha256": "9b4335c961a30f32df8c20f0fb8f58bf7e30889483cf59ba5e1abb4ab0019bcd",
+      "bytes": 16251
+    },
+    {
+      "path": "simplcore/core/tests/test_hash_table_core.py",
+      "sha256": "e445e7803f50751f82f3ffaa9830db14b93d54c1819c1f13310090e6952adebb",
+      "bytes": 5720
+    },
+    {
+      "path": "simplcore/core/tests/test_hf_bridge.py",
+      "sha256": "97e6e79b7ff694120eecf25cced166d93c9d0553dc81c7637559e54cd6296af4",
+      "bytes": 7398
+    },
+    {
+      "path": "simplcore/core/tests/test_hsgc.py",
+      "sha256": "2923f1f08c9371e1b5e7faddbdb6d316dc8d4d8d9c9888510c429c7fcdc72ed0",
+      "bytes": 8431
+    },
+    {
+      "path": "simplcore/core/tests/test_impl_isolation.py",
+      "sha256": "9255b1b886f9a773e65e840a11b8bb48dec162b851c272af0fa43bb4f0832cee",
+      "bytes": 5430
+    },
+    {
+      "path": "simplcore/core/tests/test_jitrl.py",
+      "sha256": "7474a42431fe37da6abea5f2a02e81d5672abc73032c48ae23e39510712e31a4",
+      "bytes": 9596
+    },
+    {
+      "path": "simplcore/core/tests/test_linear_grid.py",
+      "sha256": "b1a77e0ca1cf84a54c797c311cfd020d537f6e6851862036d9991d36bb64b28d",
+      "bytes": 7166
+    },
+    {
+      "path": "simplcore/core/tests/test_long_sequence_error.py",
+      "sha256": "4aab48955aa74b51571c8abfef30c1c5b2f1320402cb096a9705cfc1a952276d",
+      "bytes": 2924
+    },
+    {
+      "path": "simplcore/core/tests/test_longctx.py",
+      "sha256": "99f4af2f2eae1f729cf6c486c0ec65d41932050d1203acfb128bc6da2162840f",
+      "bytes": 10872
+    },
+    {
+      "path": "simplcore/core/tests/test_mathproof.py",
+      "sha256": "69c1a48ea716d55d33ac66dd2e6fe169d3e3524b8f666f6618aa7c1af2521c13",
+      "bytes": 3266
+    },
+    {
+      "path": "simplcore/core/tests/test_memory_channel.py",
+      "sha256": "928eedfe6faebd45e4bfc1aa01881bf1716b599d2b7a68bb88c1a218266cac14",
+      "bytes": 33086
+    },
+    {
+      "path": "simplcore/core/tests/test_mixer_math.py",
+      "sha256": "5f1bba730fa3d7c82a35a18c9f33dd82c486248a1026260e4ba888078eedad58",
+      "bytes": 11512
+    },
+    {
+      "path": "simplcore/core/tests/test_mixer_stream.py",
+      "sha256": "534e9b92f132cfee19d4d644de90798af1d674b1456ffbcdb70dbecb45e5641f",
+      "bytes": 3872
+    },
+    {
+      "path": "simplcore/core/tests/test_multimodal.py",
+      "sha256": "dafd3319e816f87e35e3054de7a8c7ae8836a687c569f6548037d1ed6efce4a5",
+      "bytes": 7202
+    },
+    {
+      "path": "simplcore/core/tests/test_nonlinear.py",
+      "sha256": "efb150d77aef75db4afe152c866af110b79c9ef5733e14355c7c22f15a532ed5",
+      "bytes": 4639
+    },
+    {
+      "path": "simplcore/core/tests/test_numerical_stability.py",
+      "sha256": "59ae722d3b5417027509c23a3313fe1b5dc77c367c2c7fd789e08642f3a6aa55",
+      "bytes": 5320
+    },
+    {
+      "path": "simplcore/core/tests/test_package_meta.py",
+      "sha256": "5c6990c9d787b07f63b8425c6d811326e8a464f135c812173f4b914200fc1a02",
+      "bytes": 360
+    },
+    {
+      "path": "simplcore/core/tests/test_physics_world.py",
+      "sha256": "2c8b8bc8de2aef4c494800005e5d45943a3dc97603a4ae91e7c5b535f6d8f461",
+      "bytes": 7648
+    },
+    {
+      "path": "simplcore/core/tests/test_pilot.py",
+      "sha256": "9e8979653dbae8c4c7f8a18630faf5c2824342667f6e74f32fba41bcecbff5df",
+      "bytes": 2356
+    },
+    {
+      "path": "simplcore/core/tests/test_reasoning.py",
+      "sha256": "6c11d301ece44a412b6eae4e1e7183789d8a90abaf0e4d3f0c593779e2d2bd86",
+      "bytes": 3141
+    },
+    {
+      "path": "simplcore/core/tests/test_ref_backend_conformance.py",
+      "sha256": "fd1158d70ca184bf91209f7473679b827e0f22673a6fb2ca770c57f1fc026422",
+      "bytes": 2429
+    },
+    {
+      "path": "simplcore/core/tests/test_reproducibility.py",
+      "sha256": "8cbce2db3e83d6a4fbb36c563910349703dbfba3f8382a6df2e3ab35781421bd",
+      "bytes": 6350
+    },
+    {
+      "path": "simplcore/core/tests/test_retrieval_bound.py",
+      "sha256": "d87c3b65960f97eab53a4f76cb138408ea16d8320f0cf87515343f9eb4ae6c37",
+      "bytes": 2194
+    },
+    {
+      "path": "simplcore/core/tests/test_rho_logspace.py",
+      "sha256": "5dada0434520292675137203b09febf6bca103be4f86c33ccf7a71b482934924",
+      "bytes": 4444
+    },
+    {
+      "path": "simplcore/core/tests/test_scaling.py",
+      "sha256": "475e6a2ea032a0930e3d8b56868404bf755c540b694bef6aaf2beee818b6e3ec",
+      "bytes": 8921
+    },
+    {
+      "path": "simplcore/core/tests/test_selective.py",
+      "sha256": "19c5e9ea5102f0261a8ddae7d41e7a84941858d550ec8da89b18e4c8db857842",
+      "bytes": 10439
+    },
+    {
+      "path": "simplcore/core/tests/test_seqlen_curriculum.py",
+      "sha256": "2ade66bdc3d49114c480ade38b85891728ef9df59ba4349a934f18a9abc2ae19",
+      "bytes": 4080
+    },
+    {
+      "path": "simplcore/core/tests/test_sgc_enhancements.py",
+      "sha256": "f8d2facdf34ae5ba9a2347e09348a50ad378129e4856666ce0e31c444d9dbbbc",
+      "bytes": 4292
+    },
+    {
+      "path": "simplcore/core/tests/test_sgc_u_gain.py",
+      "sha256": "a2de5a552bcb10c687f20dc11d677cabf4345301bb5f3615f9142b3c535cd75c",
+      "bytes": 5396
+    },
+    {
+      "path": "simplcore/core/tests/test_sgc_uh.py",
+      "sha256": "9bf7cf3ad8a05470f2cb105d26492575a70cc90f820b18708ea1254d3e3925dc",
+      "bytes": 3901
+    },
+    {
+      "path": "simplcore/core/tests/test_sidecar.py",
+      "sha256": "1c1232dc1b49e8f0f89fc0f578444afdc3b48c08619527eca5d337a116434586",
+      "bytes": 8522
+    },
+    {
+      "path": "simplcore/core/tests/test_simplunity_modular.py",
+      "sha256": "6e3ee31717855783d5fb92df6b743fc794563fd02f890a58d7cc00cbfc704f5a",
+      "bytes": 6349
+    },
+    {
+      "path": "simplcore/core/tests/test_smm.py",
+      "sha256": "38dce98ad00ecde198728076fa8294ac1b08d7c3759b7cf8d363b4d1098d7916",
+      "bytes": 11662
+    },
+    {
+      "path": "simplcore/core/tests/test_smm_self_evolution.py",
+      "sha256": "9ba61305fe3db70ff297a73cc5065f76bba6de9c6c7a523293e340a08267f237",
+      "bytes": 6786
+    },
+    {
+      "path": "simplcore/core/tests/test_snapshot.py",
+      "sha256": "e097ed92e93095525e6043642937f650c25139ffeed22ec395dbd713d3fdc32d",
+      "bytes": 940
+    },
+    {
+      "path": "simplcore/core/tests/test_stream_checkpoint.py",
+      "sha256": "6bbc8d929e4c8cfe750ac14fead1295de0e7073fd96bf541b36ba5c728a3a244",
+      "bytes": 8289
+    },
+    {
+      "path": "simplcore/core/tests/test_stream_precision.py",
+      "sha256": "3a490baf2901db7130a15d93a30278dddbbaaa653f07b3da571f99b265311522",
+      "bytes": 3339
+    },
+    {
+      "path": "simplcore/core/tests/test_throughput.py",
+      "sha256": "7ade0ad7240a06c3a1d6cc65bb49e7df7816bb74ff13586021cc08e0044a07fc",
+      "bytes": 8338
+    },
+    {
+      "path": "simplcore/core/tests/test_tokenization.py",
+      "sha256": "9b0ff2c6a0b1afadeeb5230be6eeaff82c410881b6c3a44b047d7d241dcd51fa",
+      "bytes": 11300
+    },
+    {
+      "path": "simplcore/core/tests/test_tokenization_speed.py",
+      "sha256": "4cd7d50ba1904d85c699723fbf51260f348260eba07b79697a202c2214bb3c8b",
+      "bytes": 5038
+    },
+    {
+      "path": "simplcore/core/tests/test_train_window_budget.py",
+      "sha256": "6c959cd0f215688b8d800fbc6d9047a44d77b9f9926481f6a8286c3dd2805933",
+      "bytes": 2423
+    },
+    {
+      "path": "simplcore/core/tests/test_trainer.py",
+      "sha256": "6a672d691ea0f4a23ca4f5e8aef73bebcfa1fe4d87fc7d97799c70243fb48193",
+      "bytes": 5844
+    },
+    {
+      "path": "simplcore/core/tests/test_training_integration.py",
+      "sha256": "76c4a483723a1a0a78706c394e806cb58b4cea170f260975d274312ad563f751",
+      "bytes": 4724
+    },
+    {
+      "path": "simplcore/core/tests/test_tuan_2b_budget.py",
+      "sha256": "a9ac637b53f1adef18735a2c81ba09102dc4b1d4bf287132b505ed3ea89a7af6",
+      "bytes": 3582
+    },
+    {
+      "path": "simplcore/core/tests/test_unity.py",
+      "sha256": "197f40677bed33fb8445298e5fdf3a23c6f595cd0d5024e0f2aed38402d8b23b",
+      "bytes": 10655
+    },
+    {
+      "path": "simplcore/core/tests/test_world_probe.py",
+      "sha256": "404159251df01afb508287b432ec280aac5aa533a0e5599ae575eba9b532acc0",
+      "bytes": 4939
+    },
+    {
+      "path": "simplcore/core/theory/__init__.py",
+      "sha256": "a7fee2ba58c95ff9fc286bb89b1e1d749bbd49371ab700d13fdb58dac1a5b0e0",
+      "bytes": 2620
+    },
+    {
+      "path": "simplcore/core/theory/audit.py",
+      "sha256": "c707574b553405aae6554c585e83babb1865972fa9f2d6c50f531a74b339a8f6",
+      "bytes": 29907
+    },
+    {
+      "path": "simplcore/core/theory/bridge.py",
+      "sha256": "2a3f29e62f073df82a290442f90836f726839e426c662a95c9909ad9c6934734",
+      "bytes": 8844
+    },
+    {
+      "path": "simplcore/core/theory/ledger.py",
+      "sha256": "283d1867ff0614a554f1bd8e093fef782ae2772d357ec4c1b052865e86786895",
+      "bytes": 5662
+    },
+    {
+      "path": "simplcore/core/theory/proofs_first.py",
+      "sha256": "0ff76c09c24680d9cb8d5ce4fec20236e0cce09e92d54be7864e8908fd05cb49",
+      "bytes": 39771
+    },
+    {
+      "path": "simplcore/core/theory/proofs_second.py",
+      "sha256": "48c0daf9bff04b18b705cc983769195803a29e45bb6c94bd428ec9bb6579aaac",
+      "bytes": 94142
+    },
+    {
+      "path": "simplcore/core/theory/smm_sgc.py",
+      "sha256": "29311a6d7e633d6bebe0f8b6471506be5595054e18b27ac5edf8a5d98e0622a2",
+      "bytes": 21701
+    },
+    {
+      "path": "simplcore/core/theory/statements.py",
+      "sha256": "7063af11fd5e883f627d2df7bd5cebde01fef6536ace543296d9b467112bef03",
+      "bytes": 16059
+    },
+    {
+      "path": "simplcore/core/theory/verify.py",
+      "sha256": "7237b7281e12f3bb44e20838f7572fe75068954716b24d1d73a9b65edc095cc7",
+      "bytes": 20837
+    },
+    {
+      "path": "simplcore/core/theory/verify_binding.py",
+      "sha256": "41aae84a9276154c3b850b891f17ae5e3c803e6ca7c9c4977ad10893f4cd899a",
+      "bytes": 6996
+    },
+    {
+      "path": "simplcore/core/theory/verify_bytelevel.py",
+      "sha256": "7230184ea6462697fd022309dc9bbc05e6bfa663d48da2332e80013319a0c00a",
+      "bytes": 7160
+    },
+    {
+      "path": "simplcore/core/theory/verify_first_echelon.py",
+      "sha256": "625da7ca515b57605eb3228d64b5f02c96753ca4260587cc9bed1860b6f9b4c1",
+      "bytes": 22469
+    },
+    {
+      "path": "simplcore/core/theory/verify_precision.py",
+      "sha256": "e42153538ae64686477d5cde1635808af5a8804dab97d010d6428a0b3034f8ac",
+      "bytes": 17747
+    },
+    {
+      "path": "simplcore/core/theory/verify_smm_sgc.py",
+      "sha256": "ac278ce118d2d9e4c13a3e2904853cd377a35f519a29176df8b5c81673a8ff0b",
+      "bytes": 12247
+    },
+    {
+      "path": "simplcore/core/training/__init__.py",
+      "sha256": "cb8f05342f48ae0bf27e29994a9f9cbd37aa3a5ef68ec4590af99e7c05c6a1a8",
+      "bytes": 116
+    },
+    {
+      "path": "simplcore/core/training/ab.py",
+      "sha256": "00112bec5d8f62327fad82f0a489b912436e1862662b65252976aec0315a9638",
+      "bytes": 11717
+    },
+    {
+      "path": "simplcore/core/training/curriculum.py",
+      "sha256": "978ecdc62085eda1a139700ad407669283cc9758d0445b2ad4597480449a6131",
+      "bytes": 21071
+    },
+    {
+      "path": "simplcore/core/training/envlearn.py",
+      "sha256": "774954231c9e4804df16f122eee769dcda86e20dc3ea4eae0a8b6ea9fc330f01",
+      "bytes": 28475
+    },
+    {
+      "path": "simplcore/core/training/seqlen_curriculum.py",
+      "sha256": "f0b5e38a42a3cac9e7e32f8e95fd0be47b8b42274cc0bf297191ce35886bdbca",
+      "bytes": 10971
+    },
+    {
+      "path": "simplcore/core/training/sft.py",
+      "sha256": "265c0af228ddbe2664667726f1c43003aec04e522e31c55b959cbadda6ecfcc8",
+      "bytes": 16496
+    },
+    {
+      "path": "simplcore/core/training/trainer.py",
+      "sha256": "a7fe7575946ab2c112890a358f9dcec17624158cb322c5a0203fa26c9386cfe9",
+      "bytes": 19105
+    },
+    {
+      "path": "simplcore/core/training/training_integration.py",
+      "sha256": "80b331f609fdf05e96d4ac98014ce23cf282fbf73831c607bccb2df015654c98",
+      "bytes": 28744
+    },
+    {
+      "path": "simplcore/csrc/device_runtime.h",
+      "sha256": "dabf1c59134fa4f4ec269708caf139d9e433722eac5a07eae5cff1f2351076b6",
+      "bytes": 6469
+    },
+    {
+      "path": "simplcore/csrc/hash_table_core.h",
+      "sha256": "1c280fb95756e32fd69bcc539f94d60976387734587c409235761468ddcee98f",
+      "bytes": 12751
+    },
+    {
+      "path": "simplcore/csrc/mixer_stream.h",
+      "sha256": "ccfe43648f2d7cbfe6d3dcb1bcab803dce8023513c936c0a8bef611433fda257",
+      "bytes": 10279
+    },
+    {
+      "path": "simplcore/csrc/mixer_stream_device.cu",
+      "sha256": "ff6aec9e0a93edb951762920c0dfabfd774dea78440dabb28d9da51e47ca7cf8",
+      "bytes": 8215
+    },
+    {
+      "path": "simplcore/csrc/mixer_stream_ext.cpp",
+      "sha256": "a3e84d7c69474eee5a5172d10dab55c1e0f092bace3449c967f3b7190bf6f55e",
+      "bytes": 5777
+    },
+    {
+      "path": "simplcore/csrc/srf_stream.h",
+      "sha256": "cb20a6c99be9d10e0dc9b165433a4ca6cda29db0acb12f04afd8d1486a1236a2",
+      "bytes": 10501
+    },
+    {
+      "path": "simplcore/csrc/srf_stream_device.cu",
+      "sha256": "c3542bd52678ade67395c6fa4cdac54cd9c6271583aba6dcdcb8cbfa2fc03191",
+      "bytes": 8298
+    },
+    {
+      "path": "simplcore/csrc/srf_stream_ext.cpp",
+      "sha256": "b8fe0c732677248e71f0ecabe8f2c2ac32201c69501bc182f284c89b3250a525",
+      "bytes": 6307
+    },
+    {
+      "path": "simplcore/csrc/test_device_runtime.cpp",
+      "sha256": "247d5eeded9b4939ef38d9d526a2f1d3a811a9ed72ced2348bc746be8a470573",
+      "bytes": 3096
+    },
+    {
+      "path": "simplcore/csrc/test_mixer_stream.cpp",
+      "sha256": "bfb359d0ca245d0d0e7f20c8171ebfa0d5db9dbe4a502fe6b8dee422f62d38db",
+      "bytes": 9008
+    },
+    {
+      "path": "simplcore/csrc/test_srf_stream.cpp",
+      "sha256": "4dfe2548f9f37a2f68d505027c12881bd778fd880997076d9d0544b68d444e0f",
+      "bytes": 6066
+    },
+    {
+      "path": "simplcore/functional.py",
+      "sha256": "70045d48588c7d9d32003adb7ecf66f00706c3a764fa8b2cbdf51aee63cbe5c6",
+      "bytes": 18550
+    },
+    {
+      "path": "simplcore/generation.py",
+      "sha256": "b61d6c61448170086ec970f68b4d64e149701d22c66366f689f0374ba37628bd",
+      "bytes": 7515
+    },
+    {
+      "path": "simplcore/lab/__init__.py",
+      "sha256": "d8c93b7d3c37ff8401deb332f90f77a174988e9c1d09cc3af25ba678ba58cae9",
+      "bytes": 319
+    },
+    {
+      "path": "simplcore/lab/conditions_ledger.py",
+      "sha256": "575f3472578f96521a6129dda45638c4865ef5da037b565f96a4e3b0d07cfa87",
+      "bytes": 15688
+    },
+    {
+      "path": "simplcore/lab/jitrl.py",
+      "sha256": "6fe3b30bdcbc3cf1832096d54b6546ed01989b957cb558912a94db23298ac989",
+      "bytes": 11871
+    },
+    {
+      "path": "simplcore/lab/pilot.py",
+      "sha256": "480e2e847baaa5d90e33e32da41b5b2ae11de6846f4e1264f7ff8cf10a6c2004",
+      "bytes": 18438
+    },
+    {
+      "path": "simplcore/loop.py",
+      "sha256": "d2a61024693dc0dd9124b3d8dfc85552253d974e936ad278e9777a764039c8d8",
+      "bytes": 7070
+    },
+    {
+      "path": "simplcore/modeling_simplcore.py",
+      "sha256": "9c5ce9cc93aab631ce1688e88d90df6a1776bb3da205fb0041480a703a2531ee",
+      "bytes": 5509
+    },
+    {
+      "path": "simplcore/ops/__init__.py",
+      "sha256": "091172519934cb7742ef448fdedc877032617f0dd1824babaf785c86e0ad84af",
+      "bytes": 1627
+    },
+    {
+      "path": "simplcore/ops/mixer_stream.py",
+      "sha256": "279eccfa24ba19f3be32073176a0a78a22a75c8f4e6c859314da0815b86cde13",
+      "bytes": 9701
+    },
+    {
+      "path": "simplcore/ops/srf_stream.py",
+      "sha256": "90115a822cb140f18287bea6c104bfd5a5e97cfed49da398b7b88322e77d1361",
+      "bytes": 9450
+    },
+    {
+      "path": "simplcore/production/__init__.py",
+      "sha256": "53a6dc6ac72fba808b974107c99d25cf14dc31396265a2382ecd6b2006b12bc9",
+      "bytes": 1290
+    },
+    {
+      "path": "simplcore/production/api.py",
+      "sha256": "877b8cbd7ea2b8e025c969a6d5298eb76bd2cf32d9dc459d75bbaa0e9484d8ac",
+      "bytes": 16168
+    },
+    {
+      "path": "simplcore/production/checkpoint.py",
+      "sha256": "f08836e0d71c7d3481bea956a992a1077d8a8219e0d51c08a51d17d0532962e9",
+      "bytes": 3928
+    },
+    {
+      "path": "simplcore/production/cli.py",
+      "sha256": "00c851b70f2a560549d81ece545c1b2eaa726821d8314bb83d5e66e61bbe93f0",
+      "bytes": 8105
+    },
+    {
+      "path": "simplcore/production/config.py",
+      "sha256": "a94f5bded234d517e004f8a5ed211a00ee7809ac3f7373fa966150aadcf47511",
+      "bytes": 5212
+    },
+    {
+      "path": "simplcore/production/defaults.json",
+      "sha256": "49dcfb1508eb4d0423e7bd5e0648130b1b8dc3c05d6c46e436fa730c0c1de9b9",
+      "bytes": 613
+    },
+    {
+      "path": "simplcore/production/engine.py",
+      "sha256": "e9d8a2055968b6afc58f6c6d56b568f7018ec44fdea0227b2db0e30017e5e39a",
+      "bytes": 7250
+    },
+    {
+      "path": "simplcore/production/guard.py",
+      "sha256": "80173b3d551c1272713f197e4e60a04b2ac35b8cbb903a18c254c54ade4893b7",
+      "bytes": 3710
+    },
+    {
+      "path": "simplcore/production/observability.py",
+      "sha256": "eb700abf88b3f50675c25d56eaf2269835f01aa3b95848396524818d1184875b",
+      "bytes": 5439
+    },
+    {
+      "path": "simplcore/production/quantize.py",
+      "sha256": "00b2cd081443a556d870d899267714d241438ce5cb98cae94246df87777ee9b6",
+      "bytes": 5484
+    },
+    {
+      "path": "simplcore/production/scheduler.py",
+      "sha256": "a8c54868cb5e833a50ad47149264fdb40c74e8847658a188e56aa77f4836963f",
+      "bytes": 5722
+    },
+    {
+      "path": "simplcore/production/session.py",
+      "sha256": "8a892a767823bbbfcf7ace0cbb79f9e3122d1f0ea93bb8bc1b66106a42768f75",
+      "bytes": 3260
+    },
+    {
+      "path": "simplcore/production/vocab.json",
+      "sha256": "f14bf272bf8d55d9cfe9734f214e9cc05fee804723565629631bab1a2c1e0d0a",
+      "bytes": 336
+    },
+    {
+      "path": "simplcore/purity.py",
+      "sha256": "d088a52eea611429db827012c32015d0f7b92ae1fd1be481498cafa67c154e89",
+      "bytes": 6263
+    },
+    {
+      "path": "simplcore/retrieval.py",
+      "sha256": "5b070d29dd551105850e5b7ea3594d91740d5e759700a3250ac083b12697bbbe",
+      "bytes": 16344
+    },
+    {
+      "path": "simplcore/safety/__init__.py",
+      "sha256": "2b605dbabee94e3932327a08fa66481b22e23389838c549bbb0fafd1118bca49",
+      "bytes": 1403
+    },
+    {
+      "path": "simplcore/safety/audit_logger.py",
+      "sha256": "4ad217f1a341227604ce3af9e8c0a20234c4933b86de8e7e2535cca76f2ac63f",
+      "bytes": 13143
+    },
+    {
+      "path": "simplcore/safety/bias_detector.py",
+      "sha256": "bbc659c156999f42777ca4a16bfee188d477b4bf7832cb291df39160d981baed",
+      "bytes": 17877
+    },
+    {
+      "path": "simplcore/safety/configs/guardrail_config.yaml",
+      "sha256": "921d85e1556d6882a5b4dc37b0562858ae58fe9d7d2a746eaf384d5cf7c72263",
+      "bytes": 4373
+    },
+    {
+      "path": "simplcore/safety/configs/policy_rules.yaml",
+      "sha256": "b56fc55c70c7b44f56c6197f20bc46e78c861d2ab18586781a87c042adc71e08",
+      "bytes": 7444
+    },
+    {
+      "path": "simplcore/safety/configs/safety_config.yaml",
+      "sha256": "99d57410779c6da31cb1eaa74a938984aa64c045623c42774fdc737f34729e27",
+      "bytes": 4546
+    },
+    {
+      "path": "simplcore/safety/configs/sensitivity_list.txt",
+      "sha256": "5d5e2a9efd253e0e95177fa57d96e30db6742fc47d3d282408c725597791c746",
+      "bytes": 12088
+    },
+    {
+      "path": "simplcore/safety/content_filter.py",
+      "sha256": "3e2d165960c4fe1cac805e8c948fd26125127ae7bf720a2c6cd2f5e7f7388cfe",
+      "bytes": 15998
+    },
+    {
+      "path": "simplcore/safety/content_policy.py",
+      "sha256": "9965ff29c1ffde2ff577d01d1b69e0ee871824e3a4807c50f8c584bcd8e3527a",
+      "bytes": 17107
+    },
+    {
+      "path": "simplcore/safety/crypto.py",
+      "sha256": "4004ac161cd9075c095f8acc254b34290532aead323017afcced8756b867fda1",
+      "bytes": 7653
+    },
+    {
+      "path": "simplcore/safety/jailbreak_detector.py",
+      "sha256": "36b62aca18a14523d2a93a20661ce94be7e3b2185a2223d06bbd87c31abddac4",
+      "bytes": 19279
+    },
+    {
+      "path": "simplcore/safety/memory_guard.py",
+      "sha256": "2bc0c44f463fef4cfa34f75152c1cf15a80f0c4775fa670e5ad9821a1c5ce742",
+      "bytes": 6615
+    },
+    {
+      "path": "simplcore/safety/model_guardrail.py",
+      "sha256": "f5ee94ea9a5ecf8efd818b36192b80d878086d0be4806d9516cecba707aea50e",
+      "bytes": 15090
+    },
+    {
+      "path": "simplcore/safety/privacy_filter.py",
+      "sha256": "9b46310e2d7703f5c51ae05025c67d7a069862e8353b5a7cf2f5c27d6e704ac4",
+      "bytes": 17153
+    },
+    {
+      "path": "simplcore/safety/py.typed",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "simplcore/safety/rbac.py",
+      "sha256": "52248a349333f51f5d84fc9641657bbca2c6bdf8c0d422b85889daee5f489322",
+      "bytes": 8527
+    },
+    {
+      "path": "simplcore/safety/safety_evaluator.py",
+      "sha256": "24a06852a245d3d65c0ac39125336d1b0e759ebc267cbf49f3523cc07f5f3f02",
+      "bytes": 15545
+    },
+    {
+      "path": "simplcore/safety/toxicity_detector.py",
+      "sha256": "6c6edff1235f693136cc0257b58c633522bdf4b701272805721f0c10431018eb",
+      "bytes": 14038
+    },
+    {
+      "path": "simplcore/safety/watermark_policy.py",
+      "sha256": "6dc4bf6f55e4835d2de69066966e3ff477057d64cf4776bd4cf068c101b4d698",
+      "bytes": 3560
+    }
+  ],
+  "file_count": 291,
+  "note": "文件级清单；非 CycloneDX/SPDX 全量依赖图（无联网解析）"
+}

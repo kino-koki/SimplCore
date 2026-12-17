@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """限流 / 并发闸门 / 连续批处理调度 / 优雅排空（纯 stdlib）。"""
 from __future__ import annotations
-import threading, time
+import contextlib, threading, time
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
 
@@ -42,7 +42,9 @@ class BatchScheduler:
         self._inflight = 0
         self._lock = threading.Lock()
 
-    def submit(self, fn: Callable[[], Any], op: str = "generate") -> Future:
+    @contextlib.contextmanager
+    def slot(self, op: str = "generate"):
+        """限流 + 并发闸门 + 排空检查；流式(SSE)与一次性请求共用同一套治理。"""
         if self._draining.is_set(): raise RuntimeError("service_draining")
         if not self.limiter.acquire(timeout=self.timeout):
             self.m.inc("rate_limited_total", op=op)
@@ -51,15 +53,37 @@ class BatchScheduler:
             self.m.inc("overloaded_total", op=op)
             raise RuntimeError("overloaded")
         with self._lock: self._inflight += 1
+        try:
+            with observability.Span(self.m, self.log, op):
+                yield
+        finally:
+            self.sem.release()
+            with self._lock: self._inflight -= 1
+
+    def submit(self, fn: Callable[[], Any], op: str = "generate") -> Future:
+        # 先在调用方线程完成限流/并发准入，再进线程池，避免无界排队
+        self._enter(op)
 
         def run():
             try:
                 with observability.Span(self.m, self.log, op):
                     return fn()
             finally:
-                self.sem.release()
-                with self._lock: self._inflight -= 1
+                self._exit()
         return self.pool.submit(run)
+
+    def _enter(self, op: str):
+        if self._draining.is_set(): raise RuntimeError("service_draining")
+        if not self.limiter.acquire(timeout=self.timeout):
+            self.m.inc("rate_limited_total", op=op); raise RuntimeError("rate_limited")
+        if not self.sem.acquire(timeout=self.timeout):
+            self.m.inc("overloaded_total", op=op); raise RuntimeError("overloaded")
+        with self._lock: self._inflight += 1
+        return op
+
+    def _exit(self):
+        self.sem.release()
+        with self._lock: self._inflight -= 1
 
     def drain(self, wait: bool = True, timeout: float = 60.0) -> Dict[str, Any]:
         self._draining.set()

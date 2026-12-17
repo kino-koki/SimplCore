@@ -18,5 +18,9 @@
   "log_backups": 5,
   "session_max": 1024,
   "session_ttl_s": 1800.0,
-  "allow_bootstrap": false
+  "allow_bootstrap": false,
+  "socket_timeout_s": 5.0,
+  "max_threads": 256,
+  "cors_origins": "",
+  "metrics_auth_required": false
 }

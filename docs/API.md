@@ -44,6 +44,13 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 `/v1/session/clear` 显式清理。非法 sid → `invalid_session_id`，
 跨租户 → `session_forbidden`。
 
+**安全响应头**：`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、
+`Referrer-Policy: no-referrer`；5xx 只返回 `detail: "see logs with this trace"`，
+内部异常文本不回显客户端。外部 `X-Request-Id` 不合字符集时由服务端生成新
+trace，不回显原值。CORS 由 `SIMPLCORE_CORS_ORIGINS` 白名单控制（默认关闭），
+`OPTIONS` 预检仅对白名单来源返回 204。`/metrics` 可设
+`SIMPLCORE_METRICS_AUTH_REQUIRED=1` 要求 `X-API-Key`。
+
 **错误码**：400 `bad_json` / `bad_request` / `empty_prompt` / `prompt_too_long` /
 `prompt_injection` / `content_policy` / `unauthorized` / `bad_batch` /
 `invalid_session_id` / `session_forbidden`；
@@ -62,6 +69,6 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 权重由卷挂载（`SIMPLCORE_CKPT`）。
 
 **口径**：推理走 O(1) 常驻状态（与序列长度无关），无 KV cache、无注意力算子；
-`scripts/production_readiness_gate.py` 的 25 项门禁逐条验证上述端点与性质，
+`scripts/production_readiness_gate.py` 的 34 项门禁逐条验证上述端点与性质，
 含 wheel 安装产物、会话治理、16 路并发、429 限流、SIGTERM 排空、
 日志轮转、故障注入与 `MANIFEST.sha256` 交付清单。

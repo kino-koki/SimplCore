@@ -1,0 +1,30 @@
+# SLO 告警规则（Prometheus Operator）；阈值按 docs/RUNBOOK.md 的 SLO 口径
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: simplcore
+  labels: {release: prometheus, app: simplcore}
+spec:
+  groups:
+    - name: simplcore.slo
+      rules:
+        - alert: SimplCoreNotReady
+          expr: up{job="simplcore"} == 0 or simplcore_uptime_seconds < 60
+          for: 2m
+          labels: {severity: critical}
+          annotations: {summary: "SimplCore 实例不可用", runbook: "docs/RUNBOOK.md#实例不可用"}
+        - alert: SimplCoreHighErrorRate
+          expr: sum(rate(simplcore_errors_total{code=~"5.."}[5m])) / clamp_min(sum(rate(simplcore_requests_total[5m])), 0.001) > 0.01
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: "5xx 比例 >1%", runbook: "docs/RUNBOOK.md#错误率升高"}
+        - alert: SimplCoreRateLimited
+          expr: sum(rate(simplcore_rate_limited_total[5m])) / clamp_min(sum(rate(simplcore_requests_total[5m])), 0.001) > 0.05
+          for: 10m
+          labels: {severity: warning}
+          annotations: {summary: "限流比例 >5%，需扩容或调 qps", runbook: "docs/RUNBOOK.md#限流"}
+        - alert: SimplCoreRejectedConnections
+          expr: increase(simplcore_connection_rejected_total[5m]) > 0
+          for: 2m
+          labels: {severity: warning}
+          annotations: {summary: "HTTP 线程触顶，出现连接拒绝", runbook: "docs/RUNBOOK.md#背压"}
