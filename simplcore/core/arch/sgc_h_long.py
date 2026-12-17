@@ -170,7 +170,11 @@ class LongContextHashMemory(nn.Module):
     chunk_forward = forward
 
 class LongContextHashSGC(HashAddressedSGC):
-    """``mixer="sgc-h-long"``：把哈希定容表提升为长上下文主干的调制源。"""
+    """唯一主名 ``mixer="sgc"`` 的长上下文本干实现（``sgc_h_long_enabled=true``）。
+
+    把哈希定容表作为谱卷积共存的本干调制源；``mixer="sgc-h-long"`` 仅是
+    指向本类的兼容别名，不再是独立机制名。全部改动仍为 SGC 原生组件。
+    """
 
     def __init__(self, dim: int, *, check_gain: float = 12.0,
                  collision_theta: float = 2.0, n_probes: int = 2,

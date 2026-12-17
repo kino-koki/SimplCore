@@ -31,8 +31,18 @@
 不是 mixer 名，不受名字收口影响。静态检查：语法编译、AST 纯度标识符、
 registry 三表一致、无冲突标记、对照台 quick 复跑可用。
 
+**本轮实跑验证（免 torch 部分）**：`python3 simplcore/core/tests/test_smm_self_evolution.py`
+按文件直载方式跑 **12/12 OK**（含 `TestNamingPolicy` 三条：命名规范条款、
+无迭代编号新增产物、单一规范实现；另含 `TestSMMIntegration` 编译与默认关闭检查）；
+registry 接线三态验证（开→复用同一实现、关→不进融合分支、别名→同 builder）通过；
+语法编译、AST 纯度标识符、`mixer_kinds()` / `_MIXER_CLASS_PATHS` / `SGC_FAMILY`
+三表一致、两台对照 quick 复跑可用（真实语料台 6.4826 与历史读数一致）。
+`pytest` 已可安装（9.2.0），但收集任何包内测试都会经 `simplcore/core/__init__.py`
+的兼容别名导入链落到 `import torch`，故 pytest 全量套件仍跑不起来。
+
 **边界不变**：只验证机制正确性、未验证规模化质量；真实语料 bpc 台 mamba 仍最优；
-两张对照各自成立、不得互相冲抵或挑一张报；本环境无 torch / 无 GPU，
+两张对照各自成立、不得互相冲抵或挑一张报；本环境无 torch / 无 GPU
+（磁盘余量约 213 MB，不足以容纳 CPU 版 torch wheel 及其解压体积），
 `validate_imports.py` / 全量 pytest / `verify_pipeline.py` 未运行。
 
 ## 2026-12-16 — sgc-h-long 提升为主架构：三分支归一 + 质量攻坚决胜（本地融合线）
