@@ -19,6 +19,12 @@ from simplcore.production import observability, guard as guardmod, scheduler, ap
 def load_engine(ckpt: str, quantized: bool, profile: str = "lossless",
                 d: int = 32, n_layers: int = 1):
     """权重缺失时生成确定性未训练权重（服务链路可跑，绝不冒充训练产物）。"""
+    if Path(ckpt).exists():
+        v = checkpoint.verify(ckpt)
+        # 无清单的旧 ckpt 允许兼容加载；sha/指纹/格式不符一律拒绝启动，
+        # 绝不静默加载被篡改或不完整的权重。
+        if not v.get("ok") and v.get("reason") != "missing_manifest":
+            raise SystemExit(f"checkpoint 校验失败，拒绝启动: {v['reason']} ({ckpt})")
     if not Path(ckpt).exists():
         import sys as _s
         _s.path.insert(0, str(ROOT / "scripts"))
@@ -36,6 +42,13 @@ def load_engine(ckpt: str, quantized: bool, profile: str = "lossless",
         sens = "all" if lossless else None
         thr = 1e-3 if lossless else 1e-2
         qpath = Path(str(ckpt) + f".int8-{profile}.npz")
+        if qpath.exists():
+            # 旧格式（无 format/sha256）自动迁移重建，绝不静默加载未校验产物
+            _ip = Path(str(qpath) + ".qinfo.json")
+            try: _old = json.loads(_ip.read_text(encoding="utf-8"))
+            except Exception: _old = {}
+            if _old.get("format") != "simplcore-int8-v1" or not _old.get("sha256"):
+                qpath.unlink(missing_ok=True); _ip.unlink(missing_ok=True)
         if not qpath.exists():
             raw = checkpoint.load(ckpt, strict=False)
             q = quantize.quantize_params(raw, sensitive=sens)
@@ -53,7 +66,7 @@ def load_engine(ckpt: str, quantized: bool, profile: str = "lossless",
                       f"{info['worst_rel_fro_err']:.3e}（计算前反量化，不宣称 INT8 加速）",
                       file=sys.stderr, flush=True)
         if quantized:
-            q, info = quantize.load_quantized(qpath)
+            q, info = quantize.load_quantized(qpath)   # 内含 sha256 完整性校验
             params = quantize.dequantize(q)
             info["active"] = True; info["profile"] = profile
     if not quantized:

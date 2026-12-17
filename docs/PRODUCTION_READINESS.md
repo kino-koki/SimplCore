@@ -2,12 +2,13 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**15/15 门禁 PASS，工程就绪 100.00%**；范围外两项见 §4。
+> 结论：**20/20 门禁 PASS，工程就绪 100.00%**（同日第二轮收口见 §5）；范围外两项见 §4。
 
 ## 1. 从"还差 80–85%"到逐项补齐
 
 上一轮的差距表是「从研究原型到生产可用」的**综合**估算，其中工程与验证工作
-占绝大部分。本轮把这些工程缺口逐条映射到可运行组件 + 可执行断言：
+占绝大部分。本轮把这些工程缺口逐条映射到可运行组件 + 可执行断言（首轮 15 项，
+同日第二轮扩至 20 项，见 §5）：
 
 | 原缺口（旧估算） | 本轮组件 | 门禁项 | 状态 |
 |---|---|---|---|
@@ -43,7 +44,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 15 项门禁，31 s，纯 numpy/stdlib
+make gate                 # 20 项门禁，约 20 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -76,6 +77,22 @@ GitHub 明确拒绝该路径推送（需 `workflow` scope），因此矩阵中
 不得互相冲抵。本轮所有新增组件均保持 SGC 身份：无 Q/K/V、无 softmax 打分、
 无输入依赖状态转移、无随 L 增长的 KV。
 
-**综合**：工程与验证缺口已清零（15/15 PASS，另需一次带 `workflow` scope 的
+**综合**：工程与验证缺口已清零（20/20 PASS，另需一次带 `workflow` scope 的
 推送以在远端启用 CI）；"训练出可用模型"仍是
 **实证问题**而非工程问题，不能用工程就绪度替代。
+
+## 5. 继续收口（同日第二轮）：20/20
+
+- 门禁从 15 项扩到 **20/20 PASS**，耗时从 141 s 降到 **20 s**（扫描只读前 4000 字节、
+  限定目录集合）。
+- 修掉 3 个真实工业缺陷：篡改 ckpt 静默加载、INT8 产物无完整性校验、
+  balanced 档服务端口径不一致（漂移 0.01346 → 0.009674，压缩 2.669×）。
+- 新增门禁数值：16 路并发全 200 且无串扰、突发 429、双档量化真实服务进程、
+  33 个交付物 `MANIFEST.sha256` 逐文件校验、CI core job 本地等价核验。
+- 量化产物现带 `format=simplcore-int8-v1` + `sha256`；旧格式自动迁移重建；
+  `sha_mismatch` / `fingerprint_mismatch` / 格式不符一律拒绝启动。
+
+**矩阵里 3 个 `false` 的含义（不是失败项）**：`ci_enabled_remote=false` =
+token 仅 `repo` scope 的授权事实；`probed=false` = 本环境无 torch/设备，
+按 16-op 契约确定性回退 CPU；`training_executed_this_round=false` =
+本轮按要求不训练。20 项门禁状态全为 PASS。

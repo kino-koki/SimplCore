@@ -1,3 +1,43 @@
+## 2026-12-17 — 继续收口：修 3 个真实工业缺陷 + 门禁扩到 20/20（仍不训练）
+
+**基线**：`6d98562`（SSE keep-alive EOF、双档量化 serving、更强断言）之上继续。
+
+**发现并修掉的 3 个真实缺陷**（都是可复现的工业可靠性问题，非测试装饰）：
+1. **篡改 ckpt 会被静默加载**：`serve.py` 的 `load_engine` 对已存在的权重走
+   `checkpoint.load(..., strict=False)`，SHA/指纹不符时仍会 `np.load` 成功并起服务。
+   现改为启动前先 `checkpoint.verify(ckpt)`，除"无清单的旧 ckpt"兼容项外，
+   `sha_mismatch` / `fingerprint_mismatch` / `format` 一律 `拒绝启动`；
+   故障注入门禁以子进程实测非 0 退出验证。
+2. **量化产物无完整性校验**：`qinfo.json` 原本只有误差报告，篡改 `.int8-*.npz`
+   不会被发现。现 `save_quantized` 写 `format=simplcore-int8-v1` + `sha256`，
+   `load_quantized(strict=True)` 校验格式版本与哈希；旧格式（无 format/sha256）
+   由 `serve.py` 自动迁移重建，不静默加载；`np.savez_compressed` 改传 file object，
+   避免 numpy 对非 `.npz` 文件自动追加后缀写出空产物。
+3. **均衡档量化与服务端口径不一致**：`serve.py` 对 balanced 传 `sensitive=None`，
+   而 `quantize_params` 把 `None` 当空集 ⇒ 没有 E 的双段残差，logits 漂移
+   **0.01346（>1% 阈值）却因权重 Fro 误差 0.0057 被判通过**。现 `None` 归一化为
+   `DEFAULT_SENSITIVE=("E",)`，与门禁 c2 同口径；重建后漂移 **0.009674**，
+   压缩 2.669×（此前误为 3.53×，那是无残差档）。c18 新增 `sensitive` 档位断言。
+
+**门禁 15 → 20 项，全 PASS，耗时 141 s → 20 s**（冲突标记扫描改为只读前 4000 字节 +
+限定目录集合，不再用 `read_bytes()` 全量读入后切片）：
+- `并发压力 / 429 限流 / 会话不串扰`：16 路真实 HTTP 并发，全 200、同 prompt
+  逐位一致、不同 prompt 无串扰；metrics 计数 ≥24；独立 qps=1 实例突发出现 429。
+- `故障注入`：篡改 ckpt 子进程拒绝启动、篡改 INT8 产物抛 `sha_mismatch`。
+- `INT8 双档端到端 serving`：lossless / balanced 各起真实服务进程，healthz 200、
+  generate 200、状态字节一致，logits 漂移 5.167e-5 / 0.009674 分别 < 1e-3 / 1e-2，
+  qinfo `format` 与 `sensitive` 档位断言。
+- `发布清单`：`MANIFEST.sha256` 覆盖 33 个交付物，逐行重算 SHA-256 全一致
+  （复用 `checkpoint.write_manifest`，与 `atlas/MANIFEST.sha256` 同口径）。
+- `CI core job 本地等价核验`：解析 `deploy/ci/ci.yml` 的 `jobs.core.steps`，
+  实跑 compileall、解析守卫与门禁入口、校验 actions 版本；门禁自身以
+  "本进程即执行实例"声明，**不递归**。
+
+**口径不变**：本轮仍**不训练**；`runs/production/final.npz` 为确定性未训练权重
+（manifest 标 `NOT trained`）；§9 诚实边界不撤销；范围外仍是端到端真训质量实证
+与 GPU/DCU 实机跑分。`ci_enabled_remote=false` 与 `probed=false` 是授权/设备事实，
+不是代码缺口，矩阵如实保留。
+
 ## 2026-12-17 — 工业可用缺口全补齐：生产化层 + 15/15 门禁（本轮不训练）
 
 **诉求**：这几轮不跑训练，只把"距生产 80–85%"的工程缺口补到极佳（1% 都不差）。

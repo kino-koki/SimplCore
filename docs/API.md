@@ -40,9 +40,16 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 `prompt_injection` / `content_policy` / `unauthorized` / `bad_batch`；
 413 `payload_too_large`；429 `rate_limited`；500 `internal_error`；503（排空中）。
 
+**权重完整性**：启动前校验 `ckpt` 的 SHA-256 / 张量指纹；量化产物
+（`.int8-<profile>.npz` + `.qinfo.json`）带 `format=simplcore-int8-v1` 与 `sha256`，
+格式不符或篡改一律拒绝启动（无清单的旧 ckpt 为唯一兼容例外）。
+量化档 `--quant-profile lossless`（漂移 0.005%）/ `balanced`（漂移 <1%、
+压缩 2.669×），误差超阈值自动回退原权重；计算前反量化，不宣称 INT8 算子加速。
+
 **治理**：令牌桶限流、并发闸门、请求超时、`X-Request-Id` 追踪、
 结构化 JSON 日志、Prometheus 指标、SIGTERM 优雅排空、非 root 容器、
 `no-new-privileges`、只读根文件系统、HPA/PDB/探针。
 
 **口径**：推理走 O(1) 常驻状态（与序列长度无关），无 KV cache、无注意力算子；
-`scripts/production_readiness_gate.py` 逐条验证上述端点与性质。
+`scripts/production_readiness_gate.py` 的 20 项门禁逐条验证上述端点与性质，
+含 16 路并发压力、429 限流、故障注入与 `MANIFEST.sha256` 交付清单。

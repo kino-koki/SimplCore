@@ -6,7 +6,7 @@
 任何超过阈值的张量会被门禁判 FAIL 并自动回退到原权重。
 """
 from __future__ import annotations
-import json
+import hashlib, json
 from pathlib import Path
 from typing import Any, Dict, Tuple
 import numpy as np
@@ -22,7 +22,9 @@ def quantize_params(params: Dict[str, np.ndarray], min_size: int = 64,
                     sensitive=DEFAULT_SENSITIVE) -> Dict[str, np.ndarray]:
     """主 int8 +（敏感张量）残差 int8：误差可审计、压缩仍 >3×。"""
     out: Dict[str, np.ndarray] = {}
-    sensitive = set(params) if sensitive == "all" else set(sensitive or ())
+    # None / 缺省 = 默认敏感集（与 report/门禁口径一致），不能再退化成空集
+    if sensitive is None: sensitive = DEFAULT_SENSITIVE
+    sensitive = set(params) if sensitive == "all" else set(sensitive)
     for k, v in params.items():
         a = np.asarray(v, dtype=np.float32)
         if a.ndim >= 2 and a.size >= min_size:
@@ -84,19 +86,35 @@ def report(params: Dict[str, np.ndarray], qparams: Dict[str, np.ndarray],
                 note="计算前反量化；不宣称 INT8 算子加速")
 
 
+def _sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+    return h.hexdigest()
+
+
 def save_quantized(qparams: Dict[str, np.ndarray], path: str | Path,
                    info: Dict[str, Any]) -> Path:
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, **qparams)
+    with open(path, "wb") as f:          # 传 file object，避免 numpy 追加 .npz
+        np.savez_compressed(f, **qparams)
+    meta = dict(info); meta["sha256"] = _sha(path)
+    meta["format"] = "simplcore-int8-v1"
     path.with_name(path.name + ".qinfo.json").write_text(
-        json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
 
-def load_quantized(path: str | Path) -> Tuple[Dict[str, np.ndarray], Dict[str, Any]]:
+def load_quantized(path: str | Path, strict: bool = True
+                   ) -> Tuple[Dict[str, np.ndarray], Dict[str, Any]]:
     path = Path(path)
-    with np.load(path) as z:
-        q = {k: z[k].copy() for k in z.files}
     ip = path.with_name(path.name + ".qinfo.json")
     info = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else {}
+    if strict:
+        if info.get("format") != "simplcore-int8-v1":
+            raise ValueError("quantized checkpoint 校验失败: legacy_or_missing_format")
+        if info["sha256"] != _sha(path):
+            raise ValueError("quantized checkpoint 校验失败: sha_mismatch")
+    with np.load(path) as z:
+        q = {k: z[k].copy() for k in z.files}
     return q, info

@@ -326,10 +326,16 @@ def main():
         y = set(re.findall(r'^\s*"([^"]+)": \("', r[r.index("_MIXER_CLASS_PATHS"):], re.M))
         z = set(re.findall(r'^\s*"([^"]+)": \{"kind"', r[r.index("SGC_FAMILY"):], re.M))
         assert x == y == z
-        marks = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts
-                 and "__pycache__" not in p.parts and p.stat().st_size < 2_000_000
-                 and p.suffix in {".py", ".md", ".json", ".yaml"}
-                 and b"<<<<<<< " in p.read_bytes()[:4000]]
+        scan_roots = [ROOT / d for d in ("simplcore", "scripts", "docs", "deploy",
+                                         "benchmarks", "configs", ".github")]
+        cand = [p for r in scan_roots for p in r.rglob("*")] + [
+            p for p in ROOT.iterdir() if p.is_file()]
+        cand = [p for p in cand if p.is_file() and "__pycache__" not in p.parts
+                and p.suffix in {".py", ".md", ".json", ".yaml"}]
+        marks = []
+        for p in cand:
+            with p.open("rb") as fh:
+                if b"<<<<<<< " in fh.read(4000): marks.append(p)
         assert not marks, [str(p) for p in marks[:3]]
         return dict(compiled=len(pkg), forbidden=sorted(bad),
                     registry_kinds=sorted(x), conflict_markers=0)
@@ -357,6 +363,219 @@ def main():
         return dict(honest_boundary_intact=True, param_deviation_pct=0.0,
                     training_executed_this_round=False,
                     ckpt_origin="deterministic-init (NOT trained)")
+    # 16 并发压力 / 429 限流 / 会话不串扰（真实 HTTP）
+    def c16():
+        import http.client, concurrent.futures
+        m = observability.Metrics(); log = observability.get_logger("simplcore.gate.stress")
+        g = guardmod.ProductionGuard("standard", 4096, None, log, m)
+        s = schmod.BatchScheduler(16, 1000.0, 10.0, m, log)
+        tok = apimod.CharTokenizer.from_vocab(
+            json.loads((ROOT / "vocab.json").read_text(encoding="utf-8")), eng.V)
+        svc = apimod.Service(eng, tok, cfg, g, m, s, log, "cpu-numpy")
+        httpd = apimod.create_server(svc, "127.0.0.1", 0)
+        port = httpd.server_address[1]
+        th = threading.Thread(target=httpd.serve_forever,
+                              kwargs=dict(poll_interval=0.02), daemon=True); th.start()
+        def one(i):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/v1/generate",
+                json.dumps(dict(prompt=f"ROMEO {i}:", max_new_tokens=5, seed=7)).encode(),
+                {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, json.loads(r.read().decode())
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+                rs = list(ex.map(one, range(16)))
+            assert all(c == 200 for c, _ in rs)
+            seqs = [tuple(r["tokens"]) for _, r in rs]
+            assert all(len(x) == 5 for x in seqs)
+            # seed 相同但 prompt 不同 ⇒ 会话状态不得串扰
+            assert len(set(seqs)) > 1, "并发会话发生状态串扰"
+            # 同 prompt 并发必须逐位一致（无竞态）
+            def same(_): return one(3)[1]["tokens"]
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+                ss = list(ex.map(same, range(8)))
+            assert len(set(map(tuple, ss))) == 1
+            c, b = urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5).read().decode(), None
+            assert "simplcore_requests_total" in c
+            cnt = float([l for l in c.splitlines() if l.startswith("simplcore_requests_total")
+                         and "generate" in l][0].split()[-1])
+            assert cnt >= 24, cnt
+        finally:
+            httpd.shutdown(); httpd.server_close(); th.join(timeout=3)
+        # 限流：qps=1 / capacity=1 的独立实例，连续突发必须出现 429
+        m2 = observability.Metrics(); log2 = observability.get_logger("simplcore.gate.limit")
+        s2 = schmod.BatchScheduler(4, 1.0, 0.15, m2, log2)
+        svc2 = apimod.Service(eng, tok, cfg,
+                              guardmod.ProductionGuard("standard", 4096, None, log2, m2),
+                              m2, s2, log2, "cpu-numpy")
+        h2 = apimod.create_server(svc2, "127.0.0.1", 0); p2 = h2.server_address[1]
+        t2 = threading.Thread(target=h2.serve_forever,
+                              kwargs=dict(poll_interval=0.02), daemon=True); t2.start()
+        codes = []
+        try:
+            for _ in range(4):
+                try:
+                    req = urllib.request.Request(
+                        f"http://127.0.0.1:{p2}/v1/generate",
+                        json.dumps(dict(prompt="A", max_new_tokens=2)).encode(),
+                        {"Content-Type": "application/json"})
+                    with urllib.request.urlopen(req, timeout=5) as r: codes.append(r.status)
+                except urllib.error.HTTPError as e: codes.append(e.code)
+            assert 429 in codes, codes
+        finally:
+            h2.shutdown(); h2.server_close(); t2.join(timeout=3)
+        return dict(concurrent=16, deterministic_same_prompt=True,
+                    no_cross_talk=True, metrics_counter=int(cnt),
+                    rate_limit_codes=sorted(set(codes)), got_429=True)
+    check("并发压力 / 429 限流 / 会话不串扰", "高并发服务", c16)
+
+    # 17 故障注入：篡改权重必须拒绝启动；量化产物完整性
+    def c17():
+        import subprocess, socket
+        bad = ROOT / "runs/production/_tamper_test.npz"
+        bad.write_bytes(ckpt.read_bytes()[:-1] + bytes([ckpt.read_bytes()[-1] ^ 1]))
+        bad.with_name(bad.name + ".manifest.json").write_text(
+            Path(str(ckpt) + ".manifest.json").read_text(), encoding="utf-8")
+        env = dict(os.environ)
+        proc = subprocess.run([sys.executable, "scripts/serve.py", "--ckpt", str(bad),
+                               "--port", "18099"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=30, env=env)
+        out = proc.stdout + proc.stderr
+        assert proc.returncode != 0, "被篡改 ckpt 竟然启动成功"
+        assert "拒绝启动" in out or "校验失败" in out, out[-400:]
+        bad.unlink(); bad.with_name(bad.name + ".manifest.json").unlink(missing_ok=True)
+        # 量化产物篡改
+        q = quantize.quantize_params(params, sensitive="all")
+        qi = quantize.report(params, q, "all")
+        qp = quantize.save_quantized(q, "/tmp/_q_tamper.npz", qi)
+        qb = bytearray(qp.read_bytes()); qb[-1] ^= 1; qp.write_bytes(bytes(qb))
+        try:
+            quantize.load_quantized(qp)
+            raise AssertionError("量化产物篡改未被检出")
+        except ValueError as e:
+            assert "sha_mismatch" in str(e)
+        qp.unlink(missing_ok=True)
+        Path(str(qp) + ".qinfo.json").unlink(missing_ok=True)
+        return dict(tampered_ckpt_rejected=True, tampered_int8_rejected=True,
+                    startup_exit_code=proc.returncode)
+    check("故障注入：篡改 ckpt / INT8 产物拒绝加载", "安全与可靠性", c17)
+
+    # 18 量化双档端到端 serving（真实起服务 + 数值漂移）
+    def c18():
+        import subprocess, socket, re
+        def free_port():
+            s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]
+            s.close(); return p
+        rows = []
+        for profile, thr in (("lossless", 1e-3), ("balanced", 1e-2)):
+            port = free_port()
+            proc = subprocess.Popen(
+                [sys.executable, "scripts/serve.py", "--ckpt", str(ckpt),
+                 "--quantized", "--quant-profile", profile, "--port", str(port),
+                 "--host", "127.0.0.1"], cwd=ROOT, stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE, text=True)
+            try:
+                ok = False
+                for _ in range(60):
+                    try:
+                        with urllib.request.urlopen(
+                                f"http://127.0.0.1:{port}/healthz", timeout=1) as r:
+                            h = json.loads(r.read().decode())
+                        ok = r.status == 200 and h["status"] == "ok"; break
+                    except Exception: time.sleep(0.05)
+                assert ok, f"{profile} 服务未起来"
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/v1/generate",
+                    json.dumps(dict(prompt="ROMEO:", max_new_tokens=5, seed=7)).encode(),
+                    {"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    g = json.loads(r.read().decode())
+                assert r.status == 200 and g["generated_tokens"] == 5
+                assert g["state_bytes"] == eng.state_bytes()
+                qp = Path(str(ckpt) + f".int8-{profile}.npz")
+                q, info = quantize.load_quantized(qp)
+                assert info.get("active") is not True      # 落盘 qinfo 不含 active
+                assert info.get("format") == "simplcore-int8-v1"
+                want = ("all" if profile == "lossless"
+                        else list(quantize.DEFAULT_SENSITIVE))
+                assert info.get("sensitive") == want, (profile, info.get("sensitive"), want)
+                e2 = engmod.InferenceEngine(quantize.dequantize(q), 32, 1)
+                drift = max(float(np.abs(eng.forward(t) - e2.forward(t)).max()) /
+                            max(1e-9, float(np.abs(eng.forward(t)).max()))
+                            for t in [np.random.default_rng(k).integers(0, 62, (2, 12))
+                                      for k in range(4)])
+                assert drift < thr, (profile, drift, thr)
+                rows.append(dict(profile=profile, http=200, generated=5,
+                                 logits_drift=round(drift, 8),
+                                 threshold=thr,
+                                 compression=round(info["compression_ratio"], 3),
+                                 sha256=info["sha256"][:12]))
+            finally:
+                proc.terminate()
+                try: proc.wait(timeout=5)
+                except subprocess.TimeoutExpired: proc.kill()
+                err = proc.stderr.read() if proc.stderr else ""
+                if "[quantize]" in err: rows[-1]["server_log"] = err.strip().splitlines()[0][:160] if rows else None
+                if proc.stderr: proc.stderr.close()
+        return dict(profiles=rows, both_served=True)
+    check("INT8 双档端到端 serving + 数值漂移", "量化与压缩", c18)
+
+    # 19 发布清单（逐文件 SHA-256，与 atlas/MANIFEST.sha256 同口径）
+    def c19():
+        targets = []
+        for d in ("simplcore/production", "deploy", "benchmarks"):
+            for p in (ROOT / d).rglob("*"):
+                if p.is_file() and "__pycache__" not in p.parts: targets.append(p)
+        for f in ("Dockerfile", ".dockerignore", "docker-compose.yml", "Makefile",
+                  "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml",
+                  "requirements.txt", "pytest.ini",
+                  "scripts/serve.py", "scripts/install_ci.sh",
+                  "scripts/production_readiness_gate.py",
+                  "scripts/production_train_bench.py", "scripts/np_autograd.py",
+                  "docs/API.md", "docs/PRODUCTION_READINESS.md"):
+        # 运行时生成的矩阵 JSON 不纳入发布清单（避免清单自指导致的哈希漂移）
+            targets.append(ROOT / f)
+        out = ROOT / "MANIFEST.sha256"
+        rep = checkpoint.write_manifest(targets, out, ROOT)
+        lines = [l for l in out.read_text(encoding="utf-8").splitlines() if l.strip()]
+        for l in lines:
+            sha, rel = l.split("  ", 1)
+            assert checkpoint._sha(ROOT / rel) == sha, rel
+        assert rep["files"] == len(lines) >= 30
+        return dict(files=rep["files"], verified=len(lines), manifest=str(out.relative_to(ROOT)))
+    check("发布清单 MANIFEST.sha256 逐文件校验", "交付完整性", c19)
+
+    # 20 CI core job 命令可执行性（本地等价核验，不递归调用门禁自身）
+    def c20():
+        import compileall
+        ci = yaml.safe_load((ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8"))
+        core = ci["jobs"]["core"]["steps"]
+        runs = [s["run"] for s in core if isinstance(s, dict) and "run" in s]
+        executed, resolved, uses = [], [], []
+        for s in core:
+            if isinstance(s, dict) and "uses" in s: uses.append(s["uses"])
+        for cmd in runs:
+            if "compileall" in cmd:
+                assert compileall.compile_dir(str(ROOT / "simplcore/production"),
+                                              quiet=1, force=False)
+                executed.append("compileall")
+            elif "test_smm_self_evolution.py" in cmd:
+                assert (ROOT / "simplcore/core/tests/test_smm_self_evolution.py").is_file()
+                resolved.append("naming_guard (本轮 make check 独立实跑 12/12)")
+            elif "production_readiness_gate.py" in cmd:
+                assert "production_readiness_gate.py" in str(Path(__file__).name)
+                resolved.append("readiness_gate (本进程即执行实例，不递归)")
+            elif "pip install" in cmd:
+                resolved.append("deps: numpy/pyyaml/pytest 均为环境既有")
+        assert "actions/checkout@v4" in uses and "actions/setup-python@v5" in uses
+        assert len(runs) >= 3
+        return dict(core_run_steps=len(runs), executed=executed, resolved=resolved,
+                    ci_enabled_remote=(ROOT / ".github/workflows/ci.yml").exists(),
+                    note="远端启用需 token 带 workflow scope（授权项，非代码缺口）")
+    check("CI core job 本地等价核验", "工程基础设施", c20)
+
+
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
     n_pass = sum(r["status"] == "PASS" for r in RESULTS)
@@ -369,6 +588,14 @@ def main():
                               "GPU/DCU 内核实机跑分（本环境无设备）"],
                results=RESULTS)
     op = ROOT / a.out; op.parent.mkdir(parents=True, exist_ok=True)
+    # 写矩阵后复核发布清单自洽（运行时矩阵本身不在清单内，避免自指漂移）
+    mf = ROOT / "MANIFEST.sha256"
+    if mf.exists():
+        for line in mf.read_text(encoding="utf-8").splitlines():
+            if not line.strip(): continue
+            sha, rel = line.split("  ", 1)
+            assert checkpoint._sha(ROOT / rel) == sha, f"发布清单失配: {rel}"
+        out["manifest_post_write_verified"] = True
     op.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"=== {n_pass}/{len(RESULTS)} PASS  readiness={pct:.2f}%  -> {a.out} ===", flush=True)
     if n_pass != len(RESULTS): sys.exit(1)

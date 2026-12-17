@@ -436,7 +436,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 15 项生产就绪门禁（不训练、无 torch）
+make gate                              # 20 项生产就绪门禁（不训练、无 torch，约 20 s）
 python3 scripts/serve.py --config simplcore/production/defaults.json
 python3 scripts/serve.py --config simplcore/production/defaults.json \
   --quantized --quant-profile lossless   # 或 balanced（压缩更大、误差 <1%）
@@ -455,11 +455,12 @@ Prometheus 指标、输入输出安全、stdlib HTTP/SSE API（keep-alive 客户
 CI 工作流已作为可安装资产交付在 `deploy/ci/ci.yml`：`make install-ci` 后推送即启用
 （向 `.github/workflows/` 推送需 token 带 `workflow` scope，当前 token 仅 `repo` scope）。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 15/15 PASS 全部为可执行断言，
-其中「部署引擎 ↔ autograd 训练臂逐位对偶」误差 < 1e-10，
-「近无损量化」logits 漂移 < 0.1%、「均衡档」< 1%，
-「三臂公平闸门」参数偏差 0%，
-另有 keep-alive SSE 终止、服务入口双档量化真实生效两条回归断言。详见 `docs/PRODUCTION_READINESS.md` 与 `docs/API.md`。
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **20/20 PASS** 全部为可执行断言：
+部署引擎 ↔ autograd 训练臂对偶误差 < 1e-10；近无损量化 logits 漂移 0.005%、
+均衡档 0.967%；三臂公平闸门参数偏差 0%；keep-alive SSE 正常终止；
+双档量化在真实服务进程中生效；16 路并发无串扰、突发触发 429；
+篡改 ckpt / INT8 产物**拒绝启动**；`MANIFEST.sha256` 33 个交付物逐文件校验；
+CI core job 命令本地等价核验。详见 `docs/PRODUCTION_READINESS.md` 与 `docs/API.md`。
 
 **边界**：本层补齐的是**工业可用的工程缺口**，不含端到端真训质量实证，
 也不含 GPU/DCU 内核实机跑分（本环境无设备）。`runs/production/final.npz`
