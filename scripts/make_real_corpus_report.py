@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""由 real_full.json 生成 docs/REAL_CORPUS_LONGCONTEXT_REPORT.md（只读汇总）。"""
+"""由 real_corpus_results.json 生成 docs/REAL_CORPUS_LONGCONTEXT_REPORT.md（只读汇总）。"""
 import json
 import statistics as st
 
@@ -35,6 +35,11 @@ add('> 本地融合线 2026-12-16。数据来自 `scripts/real_corpus_sgc_bench.
 add('> 仓内真实文本 `corpus.txt`（char 级冻结配方），3 seeds、配对 bootstrap CI。')
 add('> **协议是「冻结混合器 + 多类 ridge 闭式读出头」的机制对照，不是端到端梯度真训 LM**；')
 add('> 结论只覆盖「O(1) 状态保留多少可用于预测的信息」，不外推到 350m/1b/3b 真训质量。')
+add('')
+add('> **名字收口注（2026-12-16）**：本文 `sgc-h-long` 是**对照臂标识**，不是 mixer 名。')
+add('> 唯一主名是 `sgc`，该臂机制已由 `sgc_h_long_enabled` 融入 `README.md` §1.1')
+add('> 所述的同一份实现；`sgc-h-long` 仅为兼容别名。全部读数与判据不因名字收口')
+add('> 重算或改写，见 `docs/SGC_H_LONGCONTEXT_SEARCH.md`。')
 add('')
 add('## 1. 结论摘要')
 same = [row(L, None) for L in Ls]
@@ -88,7 +93,7 @@ add('| 配对统计 | 逐窗 logloss 差 + 配对 bootstrap CI95（4000 次，�
 add('')
 add('**五臂**：`rope-attn` 是唯一允许成对打分的参考臂（RoPE + causal softmax，')
 add('KV cache 状态按 2·L·D·4 如实计）；`sgc` 阻尼振荡基 IIR；`mamba` 选择性门控')
-add('对角 SSM；`sgc-h` 云端原版冻结 LSH 定容表；`sgc-h-long` 本轮主干。')
+add('对角 SSM；`sgc-h` 云端原版冻结 LSH 定容表；`sgc-h-long` 本轮对照臂（融入唯一主名 `sgc`）。')
 add('所有臂的混合器均为冻结随机初始化、五臂共享同一套 token 嵌入 E，')
 add('比较的是**混合器保留信息的能力**，不是端到端训练后的模型质量。')
 add('')

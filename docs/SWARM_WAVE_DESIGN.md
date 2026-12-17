@@ -6,6 +6,10 @@
 > ``sgc-bind`` / ``sgc-r`` / ``snn-sgc`` / ``srf``、``sgc_multi_scale`` / MoK /
 > ``path_gate`` 与 Qwen3 形状兼容层均已下线，见 ``atlas/legacy_mixers/``
 > （兼容层按要求直接删除）。唯一权威口径为 ``README.md`` 与 ``CLAIM_STATUS.md``。
+> **【名字收口更新 · 2026-12-16】**：当前唯一主名是 `sgc`；长上下文哈希定容表已作为
+> `sgc_h_long_enabled` 开关融入 `_build_sgc` 同一份实现，`sgc-h` / `sgc-h-long`
+> 降为兼容别名（`SGC_FAMILY` status=`alias`），`sgc-nogate` / `sgc-nolocal` 仍为消融变体。
+> 上方"注册表只剩"按当时状态读；当前口径以 `README.md` §1.1 与 `CHANGELOG.md` 顶部条目为准。
 
 
 本轮（2026-12-02）在这一版代码里落下了三件事：**波场核（Wave Field Core）**作为视觉/生成侧的新底座、**TS2SC 对齐审计**（每个参数都必须有归属，不许 unknown）、**蜂群交棒编排（swarm relay）**作为多模型协作的制度层。92 条守护测试全绿（`python3 -m simplcore.mm.run_tests`），全部数字都是本机实算，失败的尝试也写进来了。

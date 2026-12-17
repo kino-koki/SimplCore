@@ -63,6 +63,15 @@
 > 三次对症修复（gain_unit / inject_init / 共同 schedule）、容量与配方旋钮的
 > 失败读数全部留档，不删不藏；顺带修掉 `UnifiedSGC._u_apply` 梯形状态
 > 跨块前驱用错导致三形式不对偶的真 bug。
+> **【名字收口更新 · 2026-12-16】**：唯一主名收敛为 `sgc`；长上下文哈希定容表
+> 已作为 `sgc_h_long_enabled` 开关融入 `registry._build_sgc` 同一份实现
+> （`arch/sgc_h_long.py`），`sgc-h` / `sgc-h-long` 降为兼容别名
+> （`SGC_FAMILY` status=`alias`），`sgc-nogate` / `sgc-nolocal` 仍为消融变体。
+> 上方"收敛为 `sgc` 与 `sgc-h`"按当时状态读；当前口径以 `README.md` §1.1、
+> `CHANGELOG.md` 顶部条目为准。召回证据、质量边界与两张对照台口径不变：
+> `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`、`docs/SGC_H_LONGCONTEXT_REPORT.md`、
+> `docs/SGC_H_LONGCONTEXT_SEARCH.md` 里的 `sgc-h-long` 是**对照臂标识**，不是 mixer 名。
+
 
 > **口径分层（2026-12-16，避免把两代证据读串）**：本文件下方
 > 「宣称状态表」正文（v46—v72 各节）是 **2026-12-12 之前的 toy 研究台账**

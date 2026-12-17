@@ -225,6 +225,10 @@ long_t ← w_t · long_t
 > 已随归一化路由轴退役，源码快照见 ``atlas/legacy_mixers/arch/routed_spectral_sgc.py.txt``。
 > 注册表只剩 ``sgc`` / ``sgc-h``（含两个消融变体）；当前主干无归一化路由权重。
 > 以下公式、对偶性与预算结论按**当时实现**逐字保留，供溯源与证伪链使用。
+> **【名字收口注 · 2026-12-16】**：当前唯一主名是 `sgc`（详见 `README.md` §1.1）；
+> 上方"注册表只剩"按当时状态读，`sgc-h` / `sgc-h-long` 现为兼容别名，
+> 长上下文本干已由 `sgc_h_long_enabled` 开关融入 `sgc` 同一份实现。
+
 
 `mixer="sgc-r"`（`RoutedSpectralGlobalConv`，2026-10-31 引入）把 MiTA
 （Mixture-of-Top-k Attention, arXiv:2602.01219, NeurIPS 2026）的核心主张

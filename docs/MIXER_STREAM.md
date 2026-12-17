@@ -76,6 +76,10 @@ fp32 输入走零拷贝快路径，与 `test_mixer_stream.py` 的守护逐位一
 > **【主干收敛注记】** ``SpectralResonanceFlow`` / ``mixer="srf"`` 已移出注册表；
 > 本节所述 csrc/ops 文件作为**可选后端资产**保留在仓库，但不进当前主干 mixer
 > 构造路径，守护测试已归档至 ``atlas/legacy_mixers/tests/``。
+> **【名字收口注 · 2026-12-16】**：当前唯一主名是 `sgc`（详见 `README.md` §1.1）；
+> 上方"注册表只剩"按当时状态读，`sgc-h` / `sgc-h-long` 现为兼容别名，
+> 长上下文本干已由 `sgc_h_long_enabled` 开关融入 `sgc` 同一份实现。
+
 
 SRF（`SpectralResonanceFlow`）与 SGC 是不同 mixer 家族——前者是 **input-dependent
 selective SSM**（复数递推、步长 `Δ=softplus(dt_proj(u))` 由输入预测），后者是

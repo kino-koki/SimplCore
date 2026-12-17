@@ -5,6 +5,11 @@
 > **协议是「冻结混合器 + 多类 ridge 闭式读出头」的机制对照，不是端到端梯度真训 LM**；
 > 结论只覆盖「O(1) 状态保留多少可用于预测的信息」，不外推到 350m/1b/3b 真训质量。
 
+> **名字收口注（2026-12-16）**：本文 `sgc-h-long` 是**对照臂标识**，不是 mixer 名。
+> 唯一主名是 `sgc`，该臂机制已由 `sgc_h_long_enabled` 融入 `README.md` §1.1
+> 所述的同一份实现；`sgc-h-long` 仅为兼容别名。全部读数与判据不因名字收口
+> 重算或改写，见 `docs/SGC_H_LONGCONTEXT_SEARCH.md`。
+
 ## 1. 结论摘要
 - 平均 held-out bpc（越低越好）：`rope-attn` 6.5225、`sgc` 6.5110、`mamba` 6.4499、`sgc-h` 6.5223、`sgc-h-long` 6.4814。
 - **sgc-h-long 对 RoPE attention**：逐窗配对差均值 -0.0411 bpc，配对 bootstrap CI95 [-0.0419, -0.0403]，648/648 窗赢。
@@ -25,7 +30,7 @@
 
 **五臂**：`rope-attn` 是唯一允许成对打分的参考臂（RoPE + causal softmax，
 KV cache 状态按 2·L·D·4 如实计）；`sgc` 阻尼振荡基 IIR；`mamba` 选择性门控
-对角 SSM；`sgc-h` 云端原版冻结 LSH 定容表；`sgc-h-long` 本轮主干。
+对角 SSM；`sgc-h` 云端原版冻结 LSH 定容表；`sgc-h-long` 本轮对照臂（融入唯一主名 `sgc`）。
 所有臂的混合器均为冻结随机初始化、五臂共享同一套 token 嵌入 E，
 比较的是**混合器保留信息的能力**，不是端到端训练后的模型质量。
 

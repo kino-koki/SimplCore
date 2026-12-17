@@ -5,6 +5,10 @@
 > 因此**未随归一化路由轴下线**，仍属当前仓库资产。但文中提到 ``sgc-d`` /
 > ``sgc-bind`` / ``sgc-r`` 等 mixer 名的地方按**当时状态**读；主干 mixer 口径
 > 以 ``README.md`` 与 ``CLAIM_STATUS.md`` 为准。
+> **【名字收口更新 · 2026-12-16】**：当前唯一主名是 `sgc`；长上下文哈希定容表已作为
+> `sgc_h_long_enabled` 开关融入 `_build_sgc` 同一份实现，`sgc-h` / `sgc-h-long`
+> 降为兼容别名（`SGC_FAMILY` status=`alias`），`sgc-nogate` / `sgc-nolocal` 仍为消融变体。
+> 上方"注册表只剩"按当时状态读；当前口径以 `README.md` §1.1 与 `CHANGELOG.md` 顶部条目为准。
 
 
 > **定位**：SimplUnity 是 SimplCore 的「数个小模型合体」子系统——一个冻结的
