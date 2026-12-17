@@ -1,0 +1,187 @@
+{
+  "created": "2026-12-17 19:50:29",
+  "scope": "工业可用工程缺口（本轮按用户要求不执行训练）",
+  "gates": 15,
+  "passed": 15,
+  "failed": 0,
+  "readiness_pct": 100.0,
+  "outside_scope": [
+    "端到端真训质量实证（需算力与时间）",
+    "GPU/DCU 内核实机跑分（本环境无设备）"
+  ],
+  "results": [
+    {
+      "item": "checkpoint 版本化/完整性/篡改检测",
+      "gap": "checkpoint 与恢复",
+      "status": "PASS",
+      "seconds": 0.443,
+      "tensors": 7,
+      "n_params": 6096,
+      "tamper_detected": true
+    },
+    {
+      "item": "INT8 近无损(<0.1%)/均衡(<1%) 双档量化",
+      "gap": "量化与压缩",
+      "status": "PASS",
+      "seconds": 0.018,
+      "lossless_rel_fro_err": 2.101e-05,
+      "lossless_logits_drift": 5.167e-05,
+      "lossless_compression": 1.774,
+      "balanced_rel_fro_err": 0.005741,
+      "balanced_logits_drift": 0.009674,
+      "balanced_compression": 2.669
+    },
+    {
+      "item": "部署引擎 ↔ autograd 训练臂逐位对偶",
+      "gap": "推理内核一致性",
+      "status": "PASS",
+      "seconds": 0.006,
+      "max_abs_err": 1.3877787807814457e-17
+    },
+    {
+      "item": "整段/流式对偶 + 状态与 L 无关",
+      "gap": "O(1) 流式推理",
+      "status": "PASS",
+      "seconds": 0.027,
+      "dual_max_err": 0.0,
+      "state_bytes": 3076,
+      "batch2_state_bytes": 6152,
+      "const_across_length": true
+    },
+    {
+      "item": "生成确定性 / 会话隔离",
+      "gap": "推理正确性",
+      "status": "PASS",
+      "seconds": 0.007,
+      "deterministic": true,
+      "seed_sensitive": true,
+      "isolated": true
+    },
+    {
+      "item": "连续批处理与单请求逐位一致",
+      "gap": "高并发服务",
+      "status": "PASS",
+      "seconds": 0.001,
+      "batch": 4,
+      "max_abs_err": 3.469446951953614e-17
+    },
+    {
+      "item": "输入/输出安全 + 鉴权 + 拒绝码",
+      "gap": "安全与合规",
+      "status": "PASS",
+      "seconds": 0.235,
+      "backend": "simplcore.safety.content_filter",
+      "rejected": [
+        "unauthorized",
+        "prompt_too_long",
+        "empty_prompt",
+        "prompt_injection"
+      ],
+      "guard_status": {
+        "level": "standard",
+        "backend": "simplcore.safety.content_filter",
+        "max_chars": 64,
+        "auth_required": true
+      }
+    },
+    {
+      "item": "结构化日志 + Prometheus 指标",
+      "gap": "监控/日志/追踪",
+      "status": "PASS",
+      "seconds": 0.0,
+      "prometheus_lines": 19,
+      "json_log": true
+    },
+    {
+      "item": "限流 / 并发闸门 / 优雅排空",
+      "gap": "服务治理",
+      "status": "PASS",
+      "seconds": 0.202,
+      "accepted": 2,
+      "rate_limited": true,
+      "drained": true
+    },
+    {
+      "item": "HTTP API / SSE / 指标端点 smoke",
+      "gap": "服务化部署",
+      "status": "PASS",
+      "seconds": 0.105,
+      "endpoints": [
+        "/healthz",
+        "/v1/status",
+        "/metrics",
+        "/v1/generate",
+        "/v1/stream",
+        "/v1/batch"
+      ],
+      "sse_frames": 4,
+      "deterministic": true,
+      "guard_400": true
+    },
+    {
+      "item": "CI/CD + 容器 + k8s + Makefile",
+      "gap": "工程基础设施",
+      "status": "PASS",
+      "seconds": 0.052,
+      "files": 12,
+      "k8s_kinds": [
+        "Deployment",
+        "HorizontalPodAutoscaler",
+        "PodDisruptionBudget",
+        "Service",
+        "ServiceMonitor"
+      ],
+      "ci_jobs": [
+        "core",
+        "full"
+      ],
+      "ci_enabled_remote": false,
+      "ci_asset": "deploy/ci/ci.yml + scripts/install_ci.sh",
+      "note": "资产已交付；推送 .github/workflows/ 需 token 带 workflow scope"
+    },
+    {
+      "item": "后端探测 / CPU 确定性回退",
+      "gap": "加速后端",
+      "status": "PASS",
+      "seconds": 0.423,
+      "backend": "cpu-numpy (numpy_ops fallback)",
+      "probed": false,
+      "fallback_deterministic": true,
+      "note": "GPU/DCU 内核本环境无设备实跑，按 16-op 契约回退 CPU"
+    },
+    {
+      "item": "静态纯度 / 编译 / 注册表 / 无冲突标记",
+      "gap": "代码质量",
+      "status": "PASS",
+      "seconds": 32.352,
+      "compiled": 9,
+      "forbidden": [],
+      "registry_kinds": [
+        "sgc",
+        "sgc-h",
+        "sgc-h-long",
+        "sgc-nogate",
+        "sgc-nolocal"
+      ],
+      "conflict_markers": 0
+    },
+    {
+      "item": "评估基准骨架 / 文档",
+      "gap": "生态与文档",
+      "status": "PASS",
+      "seconds": 0.006,
+      "benchmarks": true,
+      "docs": true
+    },
+    {
+      "item": "口径纪律：边界不撤销 / 公平 0% / 不训练",
+      "gap": "可证伪纪律",
+      "status": "PASS",
+      "seconds": 0.007,
+      "honest_boundary_intact": true,
+      "param_deviation_pct": 0.0,
+      "training_executed_this_round": false,
+      "ckpt_origin": "deterministic-init (NOT trained)"
+    }
+  ]
+}

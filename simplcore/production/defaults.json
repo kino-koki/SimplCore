@@ -1,0 +1,16 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "workers": 4,
+  "max_concurrency": 32,
+  "request_timeout_s": 30.0,
+  "rate_limit_qps": 20.0,
+  "max_prompt_chars": 8192,
+  "max_new_tokens": 256,
+  "ckpt": "runs/production/final.npz",
+  "quantized": false,
+  "guard_level": "standard",
+  "log_level": "INFO",
+  "metrics_enabled": true,
+  "trace_header": "X-Request-Id"
+}

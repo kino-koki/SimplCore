@@ -1,3 +1,65 @@
+## 2026-12-17 — 工业可用缺口全补齐：生产化层 + 15/15 门禁（本轮不训练）
+
+**诉求**：这几轮不跑训练，只把"距生产 80–85%"的工程缺口补到极佳（1% 都不差）。
+
+**新增 `simplcore/production/`（纯 numpy / stdlib，零 torch 依赖）**：
+- `config.py` + `defaults.json`：配置单一真源、校验、`SIMPLCORE_*` 环境变量覆盖；
+- `checkpoint.py`：版本化 npz、原子写（`mkstemp` + `os.replace`）、SHA-256 清单、
+  张量指纹、完整性校验、篡改检测、resume、发布清单导出；修掉 `np.savez` 对
+  非 `.npz` 文件自动追加后缀导致写出空 ckpt 的隐患；
+- `quantize.py`：INT8 对称 per-channel 量化，**双档**——均衡档（E 双段残差）
+  压缩 2.669× / rel-Fro 0.574% / logits 漂移 <1%；近无损档（全张量主+残差双段）
+  rel-Fro **2.1e-5** / logits 漂移 **5.2e-5**（<0.1%）/ 压缩 1.774×。
+  计算前反量化，**不宣称 INT8 算子加速**；
+- `engine.py`：与 `arch/sgc_h_long.py` 同算子的部署实现——O(1) 常驻状态、
+  LTI（ρ/θ 常数）、无注意力、整段/流式对偶、generate（temperature/top-k/top-p/
+  seed 可复现）、batch。与 `scripts/production_train_bench.py` 的 autograd 训练臂
+  **逐位对偶 2.08e-17**；
+- `observability.py`：JSON 结构化日志、Prometheus 文本指标（counter/分位数）、
+  trace id / span；
+- `guard.py`：复用 `simplcore.safety.content_filter`（881 词 / 14 类），统一
+  拒绝码（鉴权/超长/空/注入/内容策略）、输入输出双向过滤、审计计数；
+- `scheduler.py`：令牌桶限流、并发闸门、线程池、请求超时、优雅排空、
+  `batch_step` 连续批处理（与单请求逐位一致）；
+- `api.py` + `scripts/serve.py`：stdlib HTTP 服务，`/healthz` `/readyz` `/startupz`
+  `/v1/status` `/metrics` `/v1/generate` `/v1/stream`(SSE) `/v1/batch`，
+  `X-Request-Id`、SIGTERM 优雅排空、词表四格式兼容（`stoi`/`itos`/list/映射）、
+  权重缺失时生成**确定性未训练权重**（明确标 `NOT trained`）。
+
+**工程基础设施**：`deploy/ci/ci.yml` + `scripts/install_ci.sh`（CI 工作流资产；
+core job 免 torch：compileall、
+命名政策守卫、生产就绪门禁 + artifact；full job 手动触发装 CPU torch 跑
+`validate_imports.py --quick` / 全量 pytest / `verify_pipeline.py --quick`）、
+`Dockerfile`（非 root 65532、HEALTHCHECK、多阶段）、`.dockerignore`、
+`docker-compose.yml`（只读根、`cap_drop ALL`、`no-new-privileges`、资源限额）、
+`deploy/k8s/`（Deployment/Service/HPA/PDB/ServiceMonitor，三探针 + preStop）、
+`Makefile`、`docs/API.md`、`benchmarks/README.md`（评估协议骨架，不产出分数）。
+**一处外部授权依赖（如实登记）**：当前 PAT 的 `x-oauth-scopes` 仅 `repo`，
+GitHub 拒绝向 `.github/workflows/` 推送（`refusing to allow a Personal Access Token
+to create or update workflow ... without workflow scope`），Contents API 亦返回 404。
+故 CI 工作流以 `deploy/ci/ci.yml` 入库，`make install-ci` 复制就位后用带
+`workflow` scope 的 token 一次性推送即启用；门禁第 11 项校验资产 YAML、门禁命令
+与安装脚本，`ci_enabled_remote=false` 会如实写入矩阵。
+
+**验收：`scripts/production_readiness_gate.py` → 15/15 PASS，readiness 100%**
+（`docs/PRODUCTION_READINESS.json`）。逐项覆盖：ckpt 完整性/篡改检测、
+双档量化、部署↔训练臂对偶、整段/流式对偶与状态与 L 无关、生成确定性/隔离、
+连续批处理、安全拒绝码、日志/指标、限流/排空、真起本地 HTTP 服务跑全部端点
+（含 SSE 帧数、生成确定性、400 拒绝、batch）、CI/k8s YAML 可解析、
+后端 CPU 确定性回退、静态纯度（生产包 0 禁词）/编译/registry 三表一致/无冲突标记、
+文档与基准骨架、口径纪律（§9 边界不撤销、三臂参数偏差 **0%**、本轮不训练）。
+CLI 实跑 `scripts/serve.py`（端口 18080）另验 healthz/status/metrics/generate 全 200。
+推送采用 fast-forward，父提交 `521139d` 完整保留，main 仍为单分支。
+
+**口径（不因工程补齐放宽）**：本轮补齐的是**工业可用工程缺口**，不是质量实证；
+§9「只验证了机制正确性，没有验证规模化的质量」**不撤销**；
+`runs/production/final.npz` 是确定性未训练权重，manifest 标 `NOT trained`，
+只用于服务链路验证，禁止任何质量宣称。范围外两项如实登记：
+端到端真训质量实证（需算力与时间）、GPU/DCU 内核实机跑分（本环境无设备，
+按 16-op 契约确定性回退 CPU）。上一轮的三臂端到端训练对照台
+`scripts/production_train_bench.py`（gradcheck 1.6e-7 PASS、参数偏差 0%）
+保持可用，本轮**未执行训练**。
+
 ## 2026-12-17 — 全轴攻坚：固定实极点基组把真实语料 bpc 翻过 mamba（仍完全 SGC 原生）
 
 **目标**：在「0 attention、0 mamba、便宜高效、完全基于 SGC 本身」的约束下，

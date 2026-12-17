@@ -114,6 +114,7 @@ packages = [
     "simplcore.core.deploy",
     "simplcore.core.theory",
     "simplcore.core.tests",
+    "simplcore.production",
     "simplcore.lab",
     "simplcore.safety",
     "simplcore.ops",
@@ -122,6 +123,8 @@ packages = [
 [tool.setuptools.package-data]
 "simplcore.core" = ["py.typed"]
 "simplcore.safety" = ["py.typed"]
+# 生产服务配置的单一真源必须随 wheel 发布（pip install 路径也要能起服务）
+"simplcore.production" = ["defaults.json"]
 # 融合热路径的 C++/CUDA 源文件需随包发布，供 torch.utils.cpp_extension 在
 # 目标机上 JIT 编译（无需把源码另存）。
 "simplcore" = ["csrc/*.h", "csrc/*.cpp", "csrc/*.cu"]

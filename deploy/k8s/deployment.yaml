@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: simplcore, labels: {app: simplcore}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: simplcore}}
+  template:
+    metadata: {labels: {app: simplcore}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, fsGroup: 65532}
+      containers:
+        - name: simplcore
+          image: simplcore:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: SIMPLCORE_PORT, value: "8080"}
+            - {name: SIMPLCORE_MAX_CONCURRENCY, value: "16"}
+            - {name: SIMPLCORE_RATE_LIMIT_QPS, value: "20"}
+          resources:
+            requests: {cpu: "500m", memory: "256Mi"}
+            limits: {cpu: "2", memory: "1Gi"}
+          startupProbe:
+            httpGet: {path: /startupz, port: http}
+            periodSeconds: 3
+            failureThreshold: 10
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 15
+          lifecycle:
+            preStop: {exec: {command: ["python", "-c", "import time;time.sleep(5)"]}}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+      terminationGracePeriodSeconds: 45

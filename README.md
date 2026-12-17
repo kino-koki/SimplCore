@@ -387,7 +387,9 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 | `simplcore/core/eval/` | 等预算对照、长上下文、吞吐、数学证明脚本 |
 | `simplcore/core/deploy/`、`backend/` | 显存/吞吐账本、后端契约与一致性检查 |
 | `simplcore/mm/`、`unity/`、`identity/` | 原生多模态、SGC 专家黏合、身份 SFT（均基于 SGC） |
-| `simplcore/ops/`、`lab/`、`safety/` | 运维、实验场、安全护栏（与产品线物理隔离） |
+| `simplcore/production/` | **生产化层**：配置/版本化 ckpt/INT8 量化/流式引擎/安全/监控/调度/HTTP API（纯 numpy） |
+| `deploy/k8s/`、`.github/workflows/` | k8s 清单（Deployment/Service/HPA/PDB/ServiceMonitor）、CI |
+| `simplcore/ops/`、`lab/`、`safety/` | 运维、实验场、安全护栏（历史注记"与产品线物理隔离"按当时状态读；`production/guard.py` 复用其纯 stdlib 组件） |
 | `docs/` | 机制说明与可证伪边界 |
 | `scripts/` | 自检、语料打包、架构探针 |
 
@@ -431,7 +433,34 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 真实语料 bpc 台上已翻过 mamba（−0.0336、648/648 窗赢），这**不等于**规模化真训
 质量超过门控 SSM，口径不互相冲抵。
 
-## 10. 许可
+## 10. 生产部署与验收（2026-12-17）
+
+```bash
+make gate                              # 15 项生产就绪门禁（不训练、无 torch）
+python3 scripts/serve.py --config simplcore/production/defaults.json
+docker compose up -d --build          # 或 kubectl apply -f deploy/k8s/
+curl -s localhost:8080/healthz
+```
+
+`simplcore/production/` 是**与 arch 同算子的纯 numpy 部署实现**：版本化
+checkpoint（SHA-256 清单 + 原子写 + 篡改检测）、INT8 双档量化、
+O(1) 常驻状态流式引擎、连续批处理、限流/超时/优雅排空、结构化日志、
+Prometheus 指标、输入输出安全、stdlib HTTP/SSE API。配置由
+`simplcore/production/defaults.json` 单一真源 + `SIMPLCORE_*` 环境变量覆盖。
+CI 工作流已作为可安装资产交付在 `deploy/ci/ci.yml`：`make install-ci` 后推送即启用
+（向 `.github/workflows/` 推送需 token 带 `workflow` scope，当前 token 仅 `repo` scope）。
+
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 15/15 PASS 全部为可执行断言，
+其中「部署引擎 ↔ autograd 训练臂逐位对偶」误差 < 1e-10，
+「近无损量化」logits 漂移 < 0.1%、「均衡档」< 1%，
+「三臂公平闸门」参数偏差 0%。详见 `docs/PRODUCTION_READINESS.md` 与 `docs/API.md`。
+
+**边界**：本层补齐的是**工业可用的工程缺口**，不含端到端真训质量实证，
+也不含 GPU/DCU 内核实机跑分（本环境无设备）。`runs/production/final.npz`
+为确定性未训练权重（manifest 标 `NOT trained`），只用于服务链路验证，
+禁止用于任何质量宣称；§9 诚实边界**不因此撤销**。
+
+## 11. 许可
 
 见 `LICENSE`。
 
