@@ -3,13 +3,22 @@
 服务入口：`python3 scripts/serve.py --config simplcore/production/defaults.json`
 （纯 numpy / stdlib，无 torch；配置可用 `SIMPLCORE_*` 环境变量覆盖）。
 
+INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`）。
+量化产物由 checkpoint 确定性派生为 `<ckpt>.int8-<profile>.npz`，首次启动自动生成；
+近无损档误差 <0.1%（压缩约 1.77×），均衡档 <1%（压缩约 3.53×）。
+误差超档位阈值自动回退原权重，日志以 `active` 字段如实标注。
+计算前反量化为 fp，**不宣称 INT8 算子加速**。
+
+鉴权：设置 `SIMPLCORE_API_KEYS=k1,k2` 后所有 `/v1/*` 请求需带 `X-API-Key`；
+未带返回 400 `unauthorized`（`/healthz` `/metrics` 不受限）。
+
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/healthz` `/readyz` `/startupz` | k8s 三探针；返回 status/version/backend/vocab/state_bytes/scheduler |
 | GET | `/v1/status` | 版本、后端、安全策略、词表 |
 | GET | `/metrics` | Prometheus text exposition |
 | POST | `/v1/generate` | 一次性生成 |
-| POST | `/v1/stream` | SSE 逐 token（`data: {...}`，末尾 `data: [DONE]`） |
+| POST | `/v1/stream` | SSE 逐 token（`data: {...}`，末尾 `data: [DONE]`；响应带 `Connection: close`，keep-alive 客户端也能正常收到 EOF） |
 | POST | `/v1/batch` | 最多 32 条 prompts 批量 |
 
 请求体（`generate`/`stream`）：

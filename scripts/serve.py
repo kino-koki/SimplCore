@@ -16,7 +16,8 @@ from simplcore.production import config as cfgmod, checkpoint, quantize, engine
 from simplcore.production import observability, guard as guardmod, scheduler, api
 
 
-def load_engine(ckpt: str, quantized: bool, d: int = 32, n_layers: int = 1):
+def load_engine(ckpt: str, quantized: bool, profile: str = "lossless",
+                d: int = 32, n_layers: int = 1):
     """权重缺失时生成确定性未训练权重（服务链路可跑，绝不冒充训练产物）。"""
     if not Path(ckpt).exists():
         import sys as _s
@@ -29,12 +30,36 @@ def load_engine(ckpt: str, quantized: bool, d: int = 32, n_layers: int = 1):
         print(f"[bootstrap] 未发现 {ckpt}，已生成确定性未训练权重（NOT trained）",
               file=sys.stderr, flush=True)
     if quantized:
-        q, info = quantize.load_quantized(ckpt)
-        params = quantize.dequantize(q)
-    else:
+        # INT8 档：量化产物由原始 checkpoint 确定性派生（<ckpt>.int8.npz），
+        # 首次启动自动生成；误差超近无损阈值则回退原权重，绝不静默降精度。
+        lossless = profile == "lossless"
+        sens = "all" if lossless else None
+        thr = 1e-3 if lossless else 1e-2
+        qpath = Path(str(ckpt) + f".int8-{profile}.npz")
+        if not qpath.exists():
+            raw = checkpoint.load(ckpt, strict=False)
+            q = quantize.quantize_params(raw, sensitive=sens)
+            info = quantize.report(raw, q, sens)
+            if info["worst_rel_fro_err"] >= thr:
+                print(f"[quantize] {profile} 误差 {info['worst_rel_fro_err']:.3e} "
+                      f"超阈值 {thr:.0e}，回退原权重", file=sys.stderr, flush=True)
+                quantized = False
+                info = {"active": False, "profile": profile,
+                        "reason": "quant_error_over_threshold"}
+            else:
+                quantize.save_quantized(q, qpath, info)
+                print(f"[quantize] 生成 {qpath.name}（{profile}），压缩 "
+                      f"{info['compression_ratio']:.2f}×，worst_rel_fro_err="
+                      f"{info['worst_rel_fro_err']:.3e}（计算前反量化，不宣称 INT8 加速）",
+                      file=sys.stderr, flush=True)
+        if quantized:
+            q, info = quantize.load_quantized(qpath)
+            params = quantize.dequantize(q)
+            info["active"] = True; info["profile"] = profile
+    if not quantized:
         params = checkpoint.load(ckpt, strict=False)
         if not params: params = checkpoint.load(ckpt)
-        info = {}
+        info = {"active": False, "profile": profile, "reason": "fp32_weights"}
     if "E" not in params:
         raise SystemExit(f"checkpoint 缺少 E 张量: {ckpt}")
     d = int(params["E"].shape[1])
@@ -47,6 +72,8 @@ def main():
     ap.add_argument("--config", default=None)
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--quantized", action="store_true")
+    ap.add_argument("--quant-profile", choices=("lossless", "balanced"),
+                    default="lossless", help="INT8 量化档：近无损(<0.1%)/均衡(<1%)")
     ap.add_argument("--host", default=None)
     ap.add_argument("--port", type=int, default=None)
     ap.add_argument("--vocab", default="vocab.json")
@@ -60,7 +87,7 @@ def main():
 
     m = observability.Metrics()
     log = observability.get_logger("simplcore.serve", cfg.log_level)
-    eng, qinfo = load_engine(cfg.ckpt, cfg.quantized)
+    eng, qinfo = load_engine(cfg.ckpt, cfg.quantized, a.quant_profile)
     vp = ROOT / a.vocab
     if vp.exists():
         v = json.loads(vp.read_text(encoding="utf-8"))
@@ -84,7 +111,10 @@ def main():
     api.install_signal_handlers(svc, httpd)
     log.info("serving", extra=dict(host=cfg.host, port=httpd.server_address[1],
                                    backend=backend, vocab=eng.V, dim=eng.d,
-                                   quantized=cfg.quantized, qinfo=qinfo))
+                                   quantized=qinfo.get("active", False),
+                                   quant_profile=qinfo.get("profile"),
+                                   quant_ratio=round(float(qinfo.get("compression_ratio", 0)), 3),
+                                   quant_err=qinfo.get("worst_rel_fro_err")))
     try: httpd.serve_forever(poll_interval=0.2)
     finally: httpd.server_close()
 

@@ -60,6 +60,31 @@ CLI 实跑 `scripts/serve.py`（端口 18080）另验 healthz/status/metrics/gen
 `scripts/production_train_bench.py`（gradcheck 1.6e-7 PASS、参数偏差 0%）
 保持可用，本轮**未执行训练**。
 
+**落地收口（同日追加，仍不训练）**：
+- `pyproject.toml`：把 `simplcore.production` 加入发布包清单，并把
+  `defaults.json` 列为包数据（配置单一真源随 wheel 发布）；此前 Dockerfile 的
+  COPY 源码路径能跑，但 `pip install` / wheel 路径会漏掉生产化层。
+- **真 bug 1 · SSE keep-alive 挂死**：`api.py` 用 `protocol_version="HTTP/1.1"`，
+  `/v1/stream` 无 Content-Length 又未声明连接结束，curl / 浏览器 / SDK 等
+  keep-alive 客户端在 `[DONE]` 后会无限等待 EOF（实测 curl 挂死 5 分钟以上）。
+  修复：显式 `Connection: close` + `close_connection=True`；门禁 HTTP smoke
+  新增 `http.client` keep-alive 客户端断言（有限时间收到 `[DONE]` 与 EOF）。
+  修复后实测 `curl -sN` 0.028s 正常退出、6 帧完整。
+- **真 bug 2 · 量化档与服务断链**：`--quantized` 原先直接把原始 ckpt 喂给
+  `load_quantized`，报「checkpoint 缺少 E 张量」，量化能力只停在门禁里。
+  修复：新增 `--quant-profile lossless|balanced`（默认近无损），量化产物由
+  ckpt 确定性派生为 `<ckpt>.int8-<profile>.npz`，首次启动自动生成；误差超档位
+  阈值（<0.1% / <1%）自动回退原权重，日志用 `active` 字段如实标注是否生效，
+  不再把 `qinfo` 全量 per_tensor 打进结构化日志。门禁第 2 项新增「服务入口
+  双档量化真实生效」断言。
+  实跑：lossless 压缩 1.774× / rel-Fro 2.101e-5，balanced 压缩 3.531× /
+  rel-Fro 5.741e-3，两档 `active=true`；量化启动的 generate 与非量化同 seed
+  输出一致（近无损档）。
+- 其它端点实跑：`/healthz` `/readyz` `/startupz` `/v1/status` `/metrics`
+  `/v1/generate` `/v1/stream` `/v1/batch` 全 200；`empty_prompt` /
+  `prompt_injection` 返回 400；`SIMPLCORE_API_KEYS` 鉴权下无 key 400、有 key 200；
+  Prometheus 文本含 uptime / guard / requests / tokens 指标。
+
 ## 2026-12-17 — 全轴攻坚：固定实极点基组把真实语料 bpc 翻过 mamba（仍完全 SGC 原生）
 
 **目标**：在「0 attention、0 mamba、便宜高效、完全基于 SGC 本身」的约束下，

@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-17 19:50:29",
+  "created": "2026-12-17 19:57:49",
   "scope": "工业可用工程缺口（本轮按用户要求不执行训练）",
   "gates": 15,
   "passed": 15,
@@ -14,7 +14,7 @@
       "item": "checkpoint 版本化/完整性/篡改检测",
       "gap": "checkpoint 与恢复",
       "status": "PASS",
-      "seconds": 0.443,
+      "seconds": 0.406,
       "tensors": 7,
       "n_params": 6096,
       "tamper_detected": true
@@ -23,26 +23,34 @@
       "item": "INT8 近无损(<0.1%)/均衡(<1%) 双档量化",
       "gap": "量化与压缩",
       "status": "PASS",
-      "seconds": 0.018,
+      "seconds": 0.068,
       "lossless_rel_fro_err": 2.101e-05,
       "lossless_logits_drift": 5.167e-05,
       "lossless_compression": 1.774,
       "balanced_rel_fro_err": 0.005741,
       "balanced_logits_drift": 0.009674,
-      "balanced_compression": 2.669
+      "balanced_compression": 2.669,
+      "serve_quant_profiles": [
+        "lossless",
+        "balanced"
+      ],
+      "serve_quant_active": [
+        true,
+        true
+      ]
     },
     {
       "item": "部署引擎 ↔ autograd 训练臂逐位对偶",
       "gap": "推理内核一致性",
       "status": "PASS",
-      "seconds": 0.006,
+      "seconds": 0.008,
       "max_abs_err": 1.3877787807814457e-17
     },
     {
       "item": "整段/流式对偶 + 状态与 L 无关",
       "gap": "O(1) 流式推理",
       "status": "PASS",
-      "seconds": 0.027,
+      "seconds": 0.023,
       "dual_max_err": 0.0,
       "state_bytes": 3076,
       "batch2_state_bytes": 6152,
@@ -52,7 +60,7 @@
       "item": "生成确定性 / 会话隔离",
       "gap": "推理正确性",
       "status": "PASS",
-      "seconds": 0.007,
+      "seconds": 0.005,
       "deterministic": true,
       "seed_sensitive": true,
       "isolated": true
@@ -61,7 +69,7 @@
       "item": "连续批处理与单请求逐位一致",
       "gap": "高并发服务",
       "status": "PASS",
-      "seconds": 0.001,
+      "seconds": 0.0,
       "batch": 4,
       "max_abs_err": 3.469446951953614e-17
     },
@@ -69,7 +77,7 @@
       "item": "输入/输出安全 + 鉴权 + 拒绝码",
       "gap": "安全与合规",
       "status": "PASS",
-      "seconds": 0.235,
+      "seconds": 0.224,
       "backend": "simplcore.safety.content_filter",
       "rejected": [
         "unauthorized",
@@ -105,7 +113,7 @@
       "item": "HTTP API / SSE / 指标端点 smoke",
       "gap": "服务化部署",
       "status": "PASS",
-      "seconds": 0.105,
+      "seconds": 0.152,
       "endpoints": [
         "/healthz",
         "/v1/status",
@@ -122,7 +130,7 @@
       "item": "CI/CD + 容器 + k8s + Makefile",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.052,
+      "seconds": 0.174,
       "files": 12,
       "k8s_kinds": [
         "Deployment",
@@ -143,7 +151,7 @@
       "item": "后端探测 / CPU 确定性回退",
       "gap": "加速后端",
       "status": "PASS",
-      "seconds": 0.423,
+      "seconds": 0.579,
       "backend": "cpu-numpy (numpy_ops fallback)",
       "probed": false,
       "fallback_deterministic": true,
@@ -153,7 +161,7 @@
       "item": "静态纯度 / 编译 / 注册表 / 无冲突标记",
       "gap": "代码质量",
       "status": "PASS",
-      "seconds": 32.352,
+      "seconds": 40.479,
       "compiled": 9,
       "forbidden": [],
       "registry_kinds": [
@@ -169,7 +177,7 @@
       "item": "评估基准骨架 / 文档",
       "gap": "生态与文档",
       "status": "PASS",
-      "seconds": 0.006,
+      "seconds": 0.003,
       "benchmarks": true,
       "docs": true
     },

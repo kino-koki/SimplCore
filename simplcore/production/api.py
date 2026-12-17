@@ -164,6 +164,10 @@ def make_handler(svc: Service):
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                     self.send_header("Cache-Control", "no-cache")
+                    # SSE 无 Content-Length：HTTP/1.1 keep-alive 客户端（curl/浏览器）
+                    # 必须显式收到连接结束，否则会无限等待响应体终止。
+                    self.send_header("Connection", "close")
+                    self.close_connection = True
                     self.send_header(svc.cfg.trace_header, tr)
                     self.end_headers()
                     try:
@@ -172,6 +176,8 @@ def make_handler(svc: Service):
                             self.wfile.flush()
                         self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
                     except (BrokenPipeError, ConnectionResetError): pass
+                    finally:
+                        self.close_connection = True
                 elif p == "/v1/batch":
                     prompts = body.get("prompts", [])
                     if not isinstance(prompts, list) or len(prompts) > 32:
