@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """结构化日志 / Prometheus 指标 / trace id（纯 stdlib）。"""
 from __future__ import annotations
-import json, logging, sys, threading, time, uuid
+import json, logging, logging.handlers, sys, threading, time, uuid
+from pathlib import Path
 from collections import defaultdict
 from typing import Any, Dict, Optional
 
@@ -21,11 +22,21 @@ class JsonFormatter(logging.Formatter):
 
 
 def get_logger(name: str = "simplcore.serve", level: str = "INFO",
-               stream=None) -> logging.Logger:
+               stream=None, log_file: str = "", max_bytes: int = 10_000_000,
+               backups: int = 5) -> logging.Logger:
+    """结构化日志：stderr + 可选轮转文件（两者同为 JSON 行）。"""
     lg = logging.getLogger(name)
     if not lg.handlers:
         h = logging.StreamHandler(stream or sys.stderr)
         h.setFormatter(JsonFormatter()); lg.addHandler(h)
+    if log_file and not any(isinstance(h, logging.handlers.RotatingFileHandler)
+                            for h in lg.handlers):
+        from logging.handlers import RotatingFileHandler
+        fp = Path(log_file)
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fh = RotatingFileHandler(fp, maxBytes=max_bytes, backupCount=backups,
+                                 encoding="utf-8")
+        fh.setFormatter(JsonFormatter()); lg.addHandler(fh)
     lg.setLevel(getattr(logging, level.upper(), logging.INFO))
     lg.propagate = False
     return lg

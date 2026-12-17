@@ -12,5 +12,11 @@
   "guard_level": "standard",
   "log_level": "INFO",
   "metrics_enabled": true,
-  "trace_header": "X-Request-Id"
+  "trace_header": "X-Request-Id",
+  "log_file": "",
+  "log_max_bytes": 10000000,
+  "log_backups": 5,
+  "session_max": 1024,
+  "session_ttl_s": 1800.0,
+  "allow_bootstrap": false
 }

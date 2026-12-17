@@ -1,3 +1,53 @@
+## 2026-12-17 — 真正工业级收口：发布产物 + 会话 + 可运维性，25/25 门禁（仍不训练）
+
+**基线**：`39ba2fb`（20/20）之上继续，把"能跑的服务"补成"能发布的产物 + 能运维的系统"。
+
+**发布产物（wheel 实测，非纸面配置）**：
+- 新增包内入口 `simplcore/production/cli.py` + console script `simplcore-serve`；
+  `scripts/serve.py` 改为薄包装。`pyproject.toml` 补 `simplcore.production.vocab.json`
+  与 `simplcore.safety.configs/*.txt|*.yaml` 为 package-data。
+- **修掉 3 个真实发布级缺陷**：
+  ① 安装产物缺词表 → 解码乱码（源码树 `ZqjBFp`、安装版 `&80\x0e\x126`）。
+     现词表随包发布 + 权重 manifest 自带 `itos`，解析顺序
+     显式 `--vocab` → manifest → 包内 → 源码树 → chr 兜底；
+     实测 wheel 安装版与源码树同 seed **tokens/text 逐位一致**。
+  ② `simplcore/safety/configs/sensitivity_list.txt` 未随包发布 → 安装版
+     `Sensitivity list not found, using built-in defaults`；现随包发布，
+     安装版日志 `Loaded sensitivity words: 881 words in 14 categories`。
+  ③ Dockerfile 复制源码树而非安装产物 → 现构建 wheel 后
+     `pip install --no-build-isolation --no-deps .`、删源码、`CMD simplcore-serve`；
+     compose 与 k8s 新增权重卷挂载（`SIMPLCORE_CKPT=/mnt/weights/final.npz`）。
+- 门禁 c22 实跑：`setup.py bdist_wheel` → `pip install --target` →
+  启 `bin/simplcore-serve` → healthz 200 / selftest true / generate 与源码树逐位一致。
+
+**会话治理（SGC 本色）**：`simplcore/production/session.py` 的 `SessionStore`
+让多轮对话复用 **O(1) 常驻状态**（不是缓存历史 token）：`session_steps` 递增而
+`state_bytes` 恒 3076；按 API key 隔离、非法 sid `invalid_session_id`、
+跨租户 `session_forbidden`、容量上限 + LRU + TTL 淘汰；
+`/v1/session/clear` 显式清理；响应新增 `session_id`/`session_steps` 遥测。
+实测状态步数 0→7→15、logits 随会话变化 0.0685。
+
+**可运维性与启动安全**：
+- `Service.__init__` 做一次真实前向自检，失败 `ready=False`（三探针 503）；
+- 结构化日志支持 `SIMPLCORE_LOG_FILE` + 轮转（`LOG_MAX_BYTES`/`LOG_BACKUPS`），
+  实测 4 个文件每行都是合法 JSON；
+- 生产模式**缺权重直接拒绝启动**（不跑随机权重），开发需显式
+  `SIMPLCORE_ALLOW_BOOTSTRAP=1`；
+- SIGTERM 优雅排空实测：8 个在途请求全 200、exit 0、`drained=true`（0.084 s）；
+- 边界错误码矩阵：413 / 400（bad_json、empty_prompt、prompt_injection、
+  prompt_too_long、unauthorized、invalid_session_id）/ 404 共 9 例全符合契约。
+
+**门禁 20 → 25/25 PASS（约 43 s）**：新增多轮会话、wheel 发布产物、
+日志轮转/缺权重拒绝启动、SIGTERM 排空、边界错误码矩阵；
+`deploy/ci/ci.yml` 的 core job 依赖补 `setuptools wheel`；
+`MANIFEST.sha256` 与 `docs/PRODUCTION_READINESS.{json,md}`、`README.md` §10、
+`docs/API.md` 全部同步到 25 项口径。
+
+**口径不变**：本轮仍**不训练**；`runs/production/final.npz` 为确定性未训练权重
+（manifest 标 `NOT trained`）；§9 诚实边界不撤销；范围外仍是端到端真训质量实证
+与 GPU/DCU 实机跑分。`ci_enabled_remote=false` / `probed=false` /
+`training_executed_this_round=false` 如实保留为授权、设备与本轮范围的登记项。
+
 ## 2026-12-17 — 继续收口：修 3 个真实工业缺陷 + 门禁扩到 20/20（仍不训练）
 
 **基线**：`6d98562`（SSE keep-alive EOF、双档量化 serving、更强断言）之上继续。

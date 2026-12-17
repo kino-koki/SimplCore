@@ -20,12 +20,13 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 | POST | `/v1/generate` | 一次性生成 |
 | POST | `/v1/stream` | SSE 逐 token（`data: {...}`，末尾 `data: [DONE]`；响应带 `Connection: close`，keep-alive 客户端也能正常收到 EOF） |
 | POST | `/v1/batch` | 最多 32 条 prompts 批量 |
+| POST | `/v1/session/clear` | 清理指定 `session_id` 的常驻状态 |
 
 请求体（`generate`/`stream`）：
 
 ```json
 {"prompt": "ROMEO:", "max_new_tokens": 32, "temperature": 1.0,
- "top_k": 0, "top_p": 1.0, "seed": 0}
+ "top_k": 0, "top_p": 1.0, "seed": 0, "session_id": "chat-1"}
 ```
 
 响应（`generate`）：
@@ -33,11 +34,19 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 ```json
 {"text": "...", "tokens": [12, 7], "prompt_tokens": 6,
  "generated_tokens": 32, "state_bytes": 3076,
- "backend": "cpu-numpy", "trace": "..."}
+ "backend": "cpu-numpy", "trace": "...",
+ "session_id": "chat-1", "session_steps": 12}
 ```
 
+**多轮会话**：带 `session_id`（`[A-Za-z0-9_\-:.]{1,128}`）时复用该会话的
+**O(1) 常驻状态**，不缓存历史 token；`session_steps` 是状态累计步数（遥测用），
+`state_bytes` 恒定。按 API key 隔离，容量上限 + LRU/TTL 淘汰，
+`/v1/session/clear` 显式清理。非法 sid → `invalid_session_id`，
+跨租户 → `session_forbidden`。
+
 **错误码**：400 `bad_json` / `bad_request` / `empty_prompt` / `prompt_too_long` /
-`prompt_injection` / `content_policy` / `unauthorized` / `bad_batch`；
+`prompt_injection` / `content_policy` / `unauthorized` / `bad_batch` /
+`invalid_session_id` / `session_forbidden`；
 413 `payload_too_large`；429 `rate_limited`；500 `internal_error`；503（排空中）。
 
 **权重完整性**：启动前校验 `ckpt` 的 SHA-256 / 张量指纹；量化产物
@@ -47,9 +56,12 @@ INT8 档：`--quantized --quant-profile lossless|balanced`（默认 `lossless`�
 压缩 2.669×），误差超阈值自动回退原权重；计算前反量化，不宣称 INT8 算子加速。
 
 **治理**：令牌桶限流、并发闸门、请求超时、`X-Request-Id` 追踪、
-结构化 JSON 日志、Prometheus 指标、SIGTERM 优雅排空、非 root 容器、
-`no-new-privileges`、只读根文件系统、HPA/PDB/探针。
+结构化 JSON 日志（可选 `SIMPLCORE_LOG_FILE` + 轮转）、Prometheus 指标、
+启动自检（失败不 ready）、SIGTERM 优雅排空（在途请求完成再看门狗退出）、
+非 root 容器、`no-new-privileges`、只读根文件系统、HPA/PDB/探针、
+权重由卷挂载（`SIMPLCORE_CKPT`）。
 
 **口径**：推理走 O(1) 常驻状态（与序列长度无关），无 KV cache、无注意力算子；
-`scripts/production_readiness_gate.py` 的 20 项门禁逐条验证上述端点与性质，
-含 16 路并发压力、429 限流、故障注入与 `MANIFEST.sha256` 交付清单。
+`scripts/production_readiness_gate.py` 的 25 项门禁逐条验证上述端点与性质，
+含 wheel 安装产物、会话治理、16 路并发、429 限流、SIGTERM 排空、
+日志轮转、故障注入与 `MANIFEST.sha256` 交付清单。

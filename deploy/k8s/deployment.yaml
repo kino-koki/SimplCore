@@ -14,6 +14,7 @@ spec:
           imagePullPolicy: IfNotPresent
           ports: [{name: http, containerPort: 8080}]
           env:
+            - {name: SIMPLCORE_CKPT, value: "/mnt/weights/final.npz"}
             - {name: SIMPLCORE_PORT, value: "8080"}
             - {name: SIMPLCORE_MAX_CONCURRENCY, value: "16"}
             - {name: SIMPLCORE_RATE_LIMIT_QPS, value: "20"}
@@ -33,6 +34,12 @@ spec:
           lifecycle:
             preStop: {exec: {command: ["python", "-c", "import time;time.sleep(5)"]}}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
-          volumeMounts: [{name: tmp, mountPath: /tmp}]
-      volumes: [{name: tmp, emptyDir: {}}]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: weights, mountPath: /mnt/weights, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        # 生产用 PVC / ConfigMap 挂载真实权重与 manifest；缺权重时服务拒绝启动
+        - name: weights
+          persistentVolumeClaim: {claimName: simplcore-weights}
       terminationGracePeriodSeconds: 45

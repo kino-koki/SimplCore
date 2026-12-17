@@ -2,13 +2,13 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**20/20 门禁 PASS，工程就绪 100.00%**（同日第二轮收口见 §5）；范围外两项见 §4。
+> 结论：**25/25 门禁 PASS，工程就绪 100.00%**（第三轮收口见 §6）；范围外两项见 §4。
 
 ## 1. 从"还差 80–85%"到逐项补齐
 
 上一轮的差距表是「从研究原型到生产可用」的**综合**估算，其中工程与验证工作
 占绝大部分。本轮把这些工程缺口逐条映射到可运行组件 + 可执行断言（首轮 15 项，
-同日第二轮扩至 20 项，见 §5）：
+同日第二轮扩至 20 项、第三轮扩至 25 项，见 §5/§6）：
 
 | 原缺口（旧估算） | 本轮组件 | 门禁项 | 状态 |
 |---|---|---|---|
@@ -44,7 +44,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 20 项门禁，约 20 s，纯 numpy/stdlib
+make gate                 # 25 项门禁，约 43 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -77,7 +77,7 @@ GitHub 明确拒绝该路径推送（需 `workflow` scope），因此矩阵中
 不得互相冲抵。本轮所有新增组件均保持 SGC 身份：无 Q/K/V、无 softmax 打分、
 无输入依赖状态转移、无随 L 增长的 KV。
 
-**综合**：工程与验证缺口已清零（20/20 PASS，另需一次带 `workflow` scope 的
+**综合**：工程与验证缺口已清零（25/25 PASS，另需一次带 `workflow` scope 的
 推送以在远端启用 CI）；"训练出可用模型"仍是
 **实证问题**而非工程问题，不能用工程就绪度替代。
 
@@ -95,4 +95,38 @@ GitHub 明确拒绝该路径推送（需 `workflow` scope），因此矩阵中
 **矩阵里 3 个 `false` 的含义（不是失败项）**：`ci_enabled_remote=false` =
 token 仅 `repo` scope 的授权事实；`probed=false` = 本环境无 torch/设备，
 按 16-op 契约确定性回退 CPU；`training_executed_this_round=false` =
-本轮按要求不训练。20 项门禁状态全为 PASS。
+该轮按要求不训练，当时 20 项门禁状态全为 PASS。
+
+## 6. 真正工业级收口（同日第三轮）：25/25
+
+本轮把"能跑的服务"补成"能发布的产物 + 能运维的系统"，仍**不训练**。
+
+**发布产物**：新增包内入口 `simplcore/production/cli.py` 与 console script
+`simplcore-serve`；`scripts/serve.py` 变薄包装。修掉 3 个发布级真实缺陷：
+① wheel 缺词表 → 安装产物解码乱码（源码树 "ZqjBFp"、安装版 "&80..."），
+现 `vocab.json` 随包发布、manifest 自带 `itos`，解析顺序为显式 `--vocab` →
+权重清单 → 包内 → 源码树 → chr 兜底，实测安装版与源码树 **tokens 逐位一致**；
+② `simplcore.safety/configs/*` 未随包发布 → 敏感词表回退内置默认，现作为
+package-data 发布（安装版日志 `Loaded sensitivity words: 881 words in 14 categories`）；
+③ `Dockerfile` 复制源码树而非安装产物 → 现 `pip install --no-build-isolation --no-deps .`
+装 wheel、删源码、`CMD ["simplcore-serve"]`，权重由卷挂载（compose / k8s PVC）。
+
+**会话治理**：`SessionStore` 让多轮对话复用 O(1) 常驻状态（不是缓存历史 token），
+`session_steps` 递增而 `state_bytes` 恒定；按 API key 隔离、非法 sid 拒绝、
+容量上限 + LRU + TTL 淘汰；`/v1/session/clear` 显式清理。实测状态步数
+0→7→15 而字节恒 3076，logits 随会话变化 0.0685。
+
+**可运维性**：启动自检（一次真实前向，失败不 ready）、结构化日志可选
+轮转文件（`SIMPLCORE_LOG_FILE`/`LOG_MAX_BYTES`/`LOG_BACKUPS`）、
+生产模式**缺权重拒绝以随机权重启动**（开发需 `SIMPLCORE_ALLOW_BOOTSTRAP=1`）、
+SIGTERM 优雅排空（8 个在途请求全 200、exit 0、drained=true）。
+
+**新增 5 项门禁**（共 25/25，约 43 s）：多轮会话 O(1)/隔离/淘汰、
+wheel 构建→安装→服务→解码逐位一致、日志轮转/缺权重拒绝启动、
+SIGTERM 优雅排空、边界错误码矩阵（413/400/404 等 9 例）。
+CI core job 依赖补 `setuptools wheel`；`MANIFEST.sha256` 当前覆盖 36 个交付物
+（§5 的 33 个为上一轮数值，按当时状态读）。
+
+**矩阵里 3 个 `false` 仍是事实而非失败项**：`ci_enabled_remote`（token 仅
+`repo` scope）、`probed`（无 torch/设备，按 16-op 契约回退 CPU）、
+`training_executed_this_round`（本轮按要求不训练）。25 项状态全 PASS。

@@ -87,6 +87,7 @@ simplcore-envlearn = "simplcore.core.training.envlearn:main"
 simplcore-campaign = "simplcore.core.deploy.campaign:main"
 simplcore-backend-contract = "simplcore.core.backend.backend_contract:main"
 simplcore-conformance = "simplcore.core.backend.conformance_runner:main"
+simplcore-serve = "simplcore.production.cli:main"
 simplcore-trainer = "simplcore.core.training.trainer:main"
 simplcore-equal-budget = "simplcore.core.eval.equal_budget:main"
 simplcore-longctx = "simplcore.core.eval.longctx_eval:main"
@@ -122,9 +123,9 @@ packages = [
 
 [tool.setuptools.package-data]
 "simplcore.core" = ["py.typed"]
-"simplcore.safety" = ["py.typed"]
+"simplcore.safety" = ["py.typed", "configs/*.txt", "configs/*.yaml"]
 # 生产服务配置的单一真源必须随 wheel 发布（pip install 路径也要能起服务）
-"simplcore.production" = ["defaults.json"]
+"simplcore.production" = ["defaults.json", "vocab.json"]
 # 融合热路径的 C++/CUDA 源文件需随包发布，供 torch.utils.cpp_extension 在
 # 目标机上 JIT 编译（无需把源码另存）。
 "simplcore" = ["csrc/*.h", "csrc/*.cpp", "csrc/*.cu"]

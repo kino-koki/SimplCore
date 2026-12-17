@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install minimal deps
-        run: python -m pip install -q numpy pyyaml pytest
+        run: python -m pip install -q numpy pyyaml pytest setuptools wheel
       - name: Byte-compile every Python file
         run: python -m compileall -q .
       - name: Naming policy guard (torch-free)

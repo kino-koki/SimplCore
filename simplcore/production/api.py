@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
-from . import observability, guard as guard_mod
+from . import observability, guard as guard_mod, session as session_mod
 
 VERSION = "1.0.0"
 
@@ -45,12 +45,23 @@ class CharTokenizer:
 
 class Service:
     def __init__(self, engine, tokenizer, cfg, guard, metrics, scheduler,
-                 logger=None, backend_info: str = "cpu-numpy"):
+                 logger=None, backend_info: str = "cpu-numpy", sessions=None):
         self.engine, self.tok, self.cfg = engine, tokenizer, cfg
         self.guard, self.m, self.sched = guard, metrics, scheduler
         self.log = logger or observability.get_logger("simplcore.serve")
         self.backend = backend_info
-        self.ready = True
+        self.sessions = sessions or session_mod.SessionStore(
+            engine, cfg.session_max, cfg.session_ttl_s)
+        # 启动自检：一次真实前向，有限值 + 状态字节契约；失败则不 ready
+        try:
+            import numpy as np
+            probe = np.zeros((1, 2), dtype=np.int64)
+            out = self.engine.forward(probe)
+            self.selftest = bool(np.isfinite(out).all()) and                 self.engine.state_bytes() > 0
+        except Exception as e:
+            self.log.error("selftest_failed", extra=dict(err=str(e)))
+            self.selftest = False
+        self.ready = self.selftest
         self.started = time.time()
         self._lock = threading.Lock()
 
@@ -62,6 +73,8 @@ class Service:
                         layers=self.engine.n_layers,
                         state_bytes=self.engine.state_bytes(),
                         uptime_s=round(time.time() - self.started, 2),
+                        selftest=self.selftest,
+                        sessions=self.sessions.stats(),
                         scheduler=self.sched.stats())
 
     def _generate_args(self, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -72,24 +85,32 @@ class Service:
                     top_p=float(body.get("top_p", 1.0)),
                     seed=int(body.get("seed", 0)))
 
-    def generate(self, body: Dict[str, Any], trace: str = "") -> Dict[str, Any]:
+    def generate(self, body: Dict[str, Any], trace: str = "",
+                 owner: str = "anon") -> Dict[str, Any]:
         prompt = self.guard.check_input(body.get("prompt", ""), trace)
         ids = self.tok.encode(prompt)
         kw = self._generate_args(body)
-        r = self.engine.generate(ids, **kw)
+        sid = body.get("session_id")
+        state = self.sessions.get(sid, owner) if sid is not None else None
+        r = self.engine.generate(ids, state=state, **kw)
         text = self.guard.check_output(self.tok.decode(r["tokens"]), trace)
         self.m.observe("generated_tokens_total", r["n_new"])
         return dict(text=text, tokens=r["tokens"], prompt_tokens=r["n_prompt"],
                     generated_tokens=r["n_new"], state_bytes=r["state_bytes"],
-                    backend=self.backend, trace=trace)
+                    backend=self.backend, trace=trace,
+                    session_id=sid if sid is not None else None,
+                    session_steps=(state["layers"][0]["t"] if state else None))
 
-    def stream(self, body: Dict[str, Any], trace: str = ""):
+    def stream(self, body: Dict[str, Any], trace: str = "",
+               owner: str = "anon"):
         """生成器：逐 token 产出 SSE data 帧（O(1) 状态，不缓存 KV）。"""
         prompt = self.guard.check_input(body.get("prompt", ""), trace)
         ids = self.tok.encode(prompt)
         kw = self._generate_args(body); kw.pop("seed")
         seed = int(body.get("seed", 0))
-        st = self.engine.init_state(1)
+        sid = body.get("session_id")
+        st = (self.sessions.get(sid, owner) if sid is not None
+              else self.engine.init_state(1))
         rng = __import__("numpy").random.default_rng(seed)
         lg = self.engine.prefill(ids, st)
         buf = []
@@ -148,6 +169,7 @@ def make_handler(svc: Service):
 
         def do_POST(self):
             p = urlparse(self.path).path; tr = self._trace()
+            owner = self.headers.get("X-API-Key") or "anon"
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if n > 1 << 20: return self._err(413, "payload_too_large", trace=tr)
@@ -157,7 +179,7 @@ def make_handler(svc: Service):
             try:
                 svc.guard.authenticate(self.headers.get("X-API-Key"))
                 if p == "/v1/generate":
-                    f = svc.sched.submit(lambda: svc.generate(body, tr), "generate")
+                    f = svc.sched.submit(lambda: svc.generate(body, tr, owner), "generate")
                     self._send(200, f.result(timeout=svc.cfg.request_timeout_s),
                                extra={svc.cfg.trace_header: tr})
                 elif p == "/v1/stream":
@@ -171,7 +193,7 @@ def make_handler(svc: Service):
                     self.send_header(svc.cfg.trace_header, tr)
                     self.end_headers()
                     try:
-                        for ev in svc.stream(body, tr):
+                        for ev in svc.stream(body, tr, owner):
                             self.wfile.write(f"data: {json.dumps(ev, ensure_ascii=False)}\n\n".encode())
                             self.wfile.flush()
                         self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
@@ -183,12 +205,21 @@ def make_handler(svc: Service):
                     if not isinstance(prompts, list) or len(prompts) > 32:
                         return self._err(400, "bad_batch", trace=tr)
                     f = svc.sched.submit(
-                        lambda: [svc.generate(dict(prompt=q), tr) for q in prompts],
+                        lambda: [svc.generate(dict(prompt=q), tr, owner)
+                                 for q in prompts],
                         "batch")
                     self._send(200, dict(results=f.result(
                         timeout=svc.cfg.request_timeout_s)),
                         extra={svc.cfg.trace_header: tr})
+                elif p == "/v1/session/clear":
+                    sid = body.get("session_id")
+                    ok = svc.sessions.clear(sid, owner)
+                    self._send(200, dict(cleared=ok, session_id=sid,
+                                         sessions=svc.sessions.stats()),
+                               extra={svc.cfg.trace_header: tr})
                 else: self._err(404, "not_found", p, tr)
+            except session_mod.SessionError as e:
+                self._err(400, e.code, e.detail, tr)
             except guard_mod.GuardRejection as e:
                 self._err(400, e.code, e.detail, tr)
             except Exception as e:

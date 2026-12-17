@@ -436,31 +436,36 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 20 项生产就绪门禁（不训练、无 torch，约 20 s）
-python3 scripts/serve.py --config simplcore/production/defaults.json
-python3 scripts/serve.py --config simplcore/production/defaults.json \
-  --quantized --quant-profile lossless   # 或 balanced（压缩更大、误差 <1%）
-docker compose up -d --build          # 或 kubectl apply -f deploy/k8s/
+make gate                              # 25 项生产就绪门禁（不训练、无 torch，约 43 s）
+python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
+python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
+docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
+kubectl apply -f deploy/k8s/          # Deployment/Service/HPA/PDB/探针
 curl -s localhost:8080/healthz
+pip install . && simplcore-serve --ckpt /path/to/weights.npz
 ```
 
-`simplcore/production/` 是**与 arch 同算子的纯 numpy 部署实现**：版本化
-checkpoint（SHA-256 清单 + 原子写 + 篡改检测）、INT8 双档量化、
-O(1) 常驻状态流式引擎、连续批处理、限流/超时/优雅排空、结构化日志、
-Prometheus 指标、输入输出安全、stdlib HTTP/SSE API（keep-alive 客户端也能
-在 `[DONE]` 后正常收到 EOF，不会挂住连接）。量化产物由 checkpoint 确定性派生，
+`simplcore/production/` 是**与 arch 同算子的纯 numpy 部署实现**（wheel 发布包内）：
+版本化 checkpoint（SHA-256 清单 + 原子写 + 篡改检测 + 自带 itos 词表）、
+INT8 双档量化、O(1) 常驻状态流式引擎、**多轮会话状态仓库**（状态与轮数无关、
+按租户隔离、LRU + TTL 淘汰）、连续批处理、限流/超时/优雅排空、
+结构化 JSON 日志（可选轮转文件）、Prometheus 指标、输入输出安全、
+stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真源
++ `SIMPLCORE_*` 环境变量覆盖；缺权重时**拒绝以随机权重启动**（开发需显式
+`SIMPLCORE_ALLOW_BOOTSTRAP=1`）。量化产物由 checkpoint 确定性派生，
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
-**不宣称 INT8 算子加速**。配置由
-`simplcore/production/defaults.json` 单一真源 + `SIMPLCORE_*` 环境变量覆盖。
+**不宣称 INT8 算子加速**。
+
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **25/25 PASS** 全为可执行断言：
+部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
+0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
+解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
+8 请求全完成、退出码 0；篡改 ckpt / INT8 产物拒绝启动；日志轮转全 JSON 行；
+`MANIFEST.sha256` 逐文件校验；边界错误码矩阵（413/400/404）；
+CI core job 本地等价核验。详见 `docs/PRODUCTION_READINESS.md` 与 `docs/API.md`。
+
 CI 工作流已作为可安装资产交付在 `deploy/ci/ci.yml`：`make install-ci` 后推送即启用
 （向 `.github/workflows/` 推送需 token 带 `workflow` scope，当前 token 仅 `repo` scope）。
-
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **20/20 PASS** 全部为可执行断言：
-部署引擎 ↔ autograd 训练臂对偶误差 < 1e-10；近无损量化 logits 漂移 0.005%、
-均衡档 0.967%；三臂公平闸门参数偏差 0%；keep-alive SSE 正常终止；
-双档量化在真实服务进程中生效；16 路并发无串扰、突发触发 429；
-篡改 ckpt / INT8 产物**拒绝启动**；`MANIFEST.sha256` 33 个交付物逐文件校验；
-CI core job 命令本地等价核验。详见 `docs/PRODUCTION_READINESS.md` 与 `docs/API.md`。
 
 **边界**：本层补齐的是**工业可用的工程缺口**，不含端到端真训质量实证，
 也不含 GPU/DCU 内核实机跑分（本环境无设备）。`runs/production/final.npz`

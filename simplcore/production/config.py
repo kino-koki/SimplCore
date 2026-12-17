@@ -25,6 +25,12 @@ class ServeConfig:
     log_level: str = "INFO"
     metrics_enabled: bool = True
     trace_header: str = "X-Request-Id"
+    log_file: str = ""
+    log_max_bytes: int = 10_000_000
+    log_backups: int = 5
+    session_max: int = 1024
+    session_ttl_s: float = 1800.0
+    allow_bootstrap: bool = False  # 生产默认：缺权重直接拒绝启动，绝不跑随机权重
 
     def validate(self) -> None:
         assert 1 <= self.port <= 65535
@@ -33,6 +39,8 @@ class ServeConfig:
         assert 1 <= self.max_new_tokens <= 8192
         assert self.guard_level in ("strict", "standard", "relaxed")
         assert self.log_level in ("DEBUG", "INFO", "WARNING", "ERROR")
+        assert self.log_max_bytes >= 1024 and 0 <= self.log_backups <= 20
+        assert self.session_max >= 1 and self.session_ttl_s > 0
 
     @classmethod
     def load(cls, path: Optional[str] = None, env_prefix: str = "SIMPLCORE_") -> "ServeConfig":
