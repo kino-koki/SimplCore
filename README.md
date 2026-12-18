@@ -436,7 +436,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 36 项生产就绪门禁（不训练、无 torch，约 55 s）
+make gate                              # 39 项生产就绪门禁（不训练、无 torch，约 55 s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -456,7 +456,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **36/36 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **39/39 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -464,7 +464,9 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 `MANIFEST.sha256` 逐文件校验；边界错误码矩阵（413/400/404）；
 `-O` 下配置校验、慢速连接超时/线程背压、trace 净化/5xx 遮罩、
 SSE 治理、CORS 白名单、部署硬化/SBOM/告警、CI core job 本地等价核验，
-以及共同 lr 网格「不挑档」留痕、v2 负例不藏、v3 跨档全赢三项校验。
+以及共同 lr 网格「不挑档」留痕、v2 负例不藏、v3 跨档全赢、
+1B/15h 算力预算复算、哈希硬路由梯度/纯度/参数账、
+效率计划 6·N 硬边界七项校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`。
 
 另有 tiny 级端到端梯度真训实证（三臂串联 sgc→mamba→transformer、同参数
@@ -484,10 +486,32 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 36 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
+**这 39 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
+
+**两条 SGC 原生独特能力（算力侧可证，能力侧如实登记未验证）**：
+`sgc_hash_route=E` 用冻结 LSH 位码 → 确定性桶号 → 每 token 只用 1/E 输入
+通道组，无 softmax / 无成对打分 / 无可微路由权重 / 参数张量形状与总数不变，
+ρ/θ 仍为常数（LTI）；门禁第 38 项以 finite-diff 梯度、纯度标识符与
+`param_ledger` 逐位不变锁死。`docs/TRAIN_EFFICIENCY_PLAN.md` 复算 0.5B/10h
+的 `6·N` 算术下界：即使 MFU=100% 仍缺 1.55×，长程 FFT/IIR 项只占 0.93%，
+稠密路线物理不可能；硬路由 E=4 可达 100% 覆盖。**硬路由的 LM 能力保持/超越
+尚未验证**——tiny 三臂真训台是稠密口径，两张表不得冲抵、不得据此宣称能力。
+
+**1B / 15h 真训的可行性（预注册计划）**：`scripts/plan_train_budget.py` 纯
+stdlib 复算 `analytic_params` / `train_flops_per_token`，结论写进
+`docs/TRAIN_BUDGET_PLAN.md` 与 `docs/PRETRAIN_TO_ALIGNMENT_PLAN.md`：
+825.7M 参数按 20× 口径需 **16.51B token**，单片 BW1000 / 15h 只能喂
+**2.254B（13.7%，欠训 7.32×）**；**8 卡 × 15h** 可达 18.04B（109%）
+或单片 110 卡时。上一轮「20h 单片 0.5B 绰绰有余」按同口径纠正：
+280M 达标（164%），0.5B 欠训约 1.99×。真机计划分两阶段——预训练
+（`--time-budget-min 900` + `--resume` 软停续训、口径用 `--override` 显式切
+`sgc` 主名）与 SFT 对齐（仓库已有 `train_sft` / `ChatTemplate` / 对话评测
+套件，用来修「答非所问」，不是改架构）。**本轮没有执行训练**：本地无
+GPU/torch，预算里的 480 TFLOPS 与 MFU=0.4 是假设值，真机需先 `--dry-run`
+实测吞吐回填；§9 不撤销。
 
 CI 工作流已作为可安装资产交付在 `deploy/ci/ci.yml`：`make install-ci` 后推送即启用
 （向 `.github/workflows/` 推送需 token 带 `workflow` scope，当前 token 仅 `repo` scope）。

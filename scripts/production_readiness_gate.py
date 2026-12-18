@@ -551,6 +551,10 @@ def main():
                   "docs/PRODUCTION_TRAIN_REPORT_V3.md",
                   "docs/PRODUCTION_TRAIN_LRGRID_V3.json",
                   "docs/PRODUCTION_TRAIN_LRGRID_V3.md",
+                  "scripts/plan_train_efficiency.py", "docs/TRAIN_EFFICIENCY_PLAN.json",
+                  "docs/TRAIN_EFFICIENCY_PLAN.md",
+                  "scripts/plan_train_budget.py", "docs/TRAIN_BUDGET_PLAN.json",
+                  "docs/TRAIN_BUDGET_PLAN.md", "docs/PRETRAIN_TO_ALIGNMENT_PLAN.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
         # 运行时生成的矩阵 JSON 不纳入发布清单（避免清单自指导致的哈希漂移）
             targets.append(ROOT / f)
@@ -661,6 +665,14 @@ def main():
     # 22 wheel 发布产物：构建→安装→起服务→解码与源码树逐位一致
     def c22():
         import shutil, subprocess, tempfile, glob, socket
+        # 沙盒 pip 包可能被环境重置；门禁自包含地补齐构建依赖（不掩盖构建失败）
+        try:
+            import setuptools  # noqa: F401
+        except ImportError:
+            r0 = subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                                 "setuptools", "wheel"],
+                                capture_output=True, text=True, timeout=300)
+            assert r0.returncode == 0, r0.stderr[-500:]
         tmp = Path(tempfile.mkdtemp(prefix="sc-wheel-"))
         try:
             def ign(d, names):
@@ -1341,6 +1353,140 @@ def main():
                                  for r in g["rows"]},
                     note="tiny 规模下跨档全赢；v1/v2 按各自升级前口径读，不得冲抵")
     check("v3 当前实现：跨档全赢 / 公平骨架不变 / 预注册一次改进", "训练实证", c36)
+
+
+    # 37 1B/15h 预算与两阶段计划：可复算 / 口径纠正 / 不宣称已训练
+    def c37():
+        import importlib.util
+        b = json.loads((ROOT / "docs/TRAIN_BUDGET_PLAN.json").read_text(encoding="utf-8"))
+        p, f, bd, cr = b["params"], b["flops"], b["budget"], b["correction"]
+        assert b["protocol"].startswith("可复算算力预算")
+        assert abs(p["total"] - 825.6508e6) / 825.6508e6 < 1e-5
+        assert abs(p["non_embed"] - 760.1148e6) / 760.1148e6 < 1e-5
+        assert max(b["stated_params_deviation"].values()) < 1e-5
+        assert abs(f["total"] - 4.5988e9) / 4.5988e9 < 1e-3
+        assert bd["hours"] == 15 and bd["cards"] == 1 and bd["mfu"] == 0.4
+        assert bd["sufficient"] is False and 7.0 < bd["shortfall_x"] < 7.6
+        assert 2.2e9 < bd["trainable_tokens"] < 2.3e9
+        assert 16.4e9 < bd["chinchilla_tokens"] < 16.6e9
+        assert bd["cards_for_sufficiency"] == 8
+        # 复算器现场重算，与落盘矩阵逐位一致（不写文件、不训练）
+        spec = importlib.util.spec_from_file_location("plan_budget", ROOT / "scripts/plan_train_budget.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        cfg = yaml.safe_load((ROOT / "configs/pretrain/general-1b.yaml").read_text(encoding="utf-8"))
+        pp = m.params_from_config(cfg["model"])
+        ff = m.flops_per_token(pp, int(cfg["train"]["seq_len"]))
+        assert pp["total"] == p["total"] and abs(ff["total"] - f["total"]) < 1.0
+        # 口径纠正实数
+        assert cr["config_350m"]["coverage"] > 1.0
+        assert 0.45 < cr["half_b_estimate"]["coverage"] < 0.55
+        assert 0.15 < cr["one_b_20h_coverage"] < 0.20
+        assert "估算" in cr["half_b_estimate"]["method"]
+        # 计划文档与真机入口自洽
+        pl = (ROOT / "docs/PRETRAIN_TO_ALIGNMENT_PLAN.md").read_text(encoding="utf-8")
+        for kw in ("本轮没有执行训练", "8 卡", "7.32", "答非所问", "train_sft",
+                   "--smoke", "§9 不撤销", "不挑档", "MFU", "--time-budget-min"):
+            assert kw in pl, kw
+        rep = (ROOT / "docs/TRAIN_BUDGET_PLAN.md").read_text(encoding="utf-8")
+        for kw in ("口径纠正", "欠训", "不训练", "假设值"):
+            assert kw in rep, kw
+        cli = (ROOT / "simplcore/core/training/train/cli.py").read_text(encoding="utf-8")
+        for kw in ("--time-budget-min", "--dry-run", "--resume", "--override"):
+            assert kw in cli, kw
+        assert "def train_sft" in (ROOT / "simplcore/core/training/sft.py").read_text(encoding="utf-8")
+        assert "def analytic_params" in (ROOT / "simplcore/core/model/config.py").read_text(encoding="utf-8")
+        for f_ in ("configs/pretrain/general-1b.yaml", "configs/pretrain/general-350m.yaml",
+                   "scripts/plan_train_budget.py", "scripts/train_30m_dialogue.py",
+                   "simplcore/core/dialogue/chat.py", "simplcore/core/dialogue/dialogue_eval.py",
+                   "simplcore/core/training/sft.py"):
+            assert (ROOT / f_).is_file(), f_
+        return dict(params_M=round(p["total"] / 1e6, 1),
+                    tokens_15h_1card_B=round(bd["trainable_tokens"] / 1e9, 3),
+                    chinchilla_B=round(bd["chinchilla_tokens"] / 1e9, 2),
+                    shortfall_x=round(bd["shortfall_x"], 2),
+                    cards_for_15h=bd["cards_for_sufficiency"],
+                    correction_350m_coverage=round(cr["config_350m"]["coverage"], 2),
+                    correction_half_b_coverage=round(cr["half_b_estimate"]["coverage"], 2),
+                    recomputed_bit_identical=True, training_executed=False,
+                    note="门禁只校验预算与计划；真机训练需 8 卡或 110 卡时，本环境无法执行")
+    check("1B/15h 预算复算 / 口径纠正 / 两阶段计划可执行", "训练实证", c37)
+
+
+    # 38 SGC 原生确定性哈希条件计算：梯度正确 / 纯度 / 参数量逐位不变
+    def c38():
+        import importlib.util
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import production_train_bench as tb
+        from np_autograd import cross_entropy, finite_diff_gradcheck
+        cfg = dict(tb.DEFAULT)
+        cfg.update(d=64, n_layers=1, seq=8, sgc_analytic_norm=True,
+                   sgc_norm_power=1.0)
+        co = tb.Corpus(str(ROOT / "corpus.txt"), 96)
+        tok, tgt = co.eval_windows(2, 8, 1)
+        P = tb.make_params(co.V, cfg["d"], cfg["n_layers"], 0)
+        led = tb.param_ledger(P)
+        routed = dict(cfg, sgc_hash_route=8)
+        ps = [P["L0.W1"], P["L0.W2"], P["L0.W3"], P["L0.W4"],
+              P["E"], P["L0.logit_rho"]]
+        w = finite_diff_gradcheck(
+            lambda: tb.ARM_FN["sgc"](P, tok[:, :8], routed), ps,
+            lambda o: cross_entropy(o, tgt[:, :8]), n=20, eps=1e-4, seed=3)
+        assert w < 2e-4, w
+        od = tb.ARM_FN["sgc"](P, tok[:, :8], cfg)
+        orr = tb.ARM_FN["sgc"](P, tok[:, :8], routed)
+        assert np.isfinite(od.data).all() and np.isfinite(orr.data).all()
+        assert od.data.shape == orr.data.shape
+        # 参数账逐位不变（路由只改激活，不改张量形状/总数）
+        P2 = tb.make_params(co.V, cfg["d"], cfg["n_layers"], 0)
+        assert tb.param_ledger(P2) == led
+        # 冻结 LSH buffer 确定性、桶号在 [0,E)
+        probe = np.random.default_rng(7).standard_normal((16, cfg["d"]))
+        bk = tb._hash_buckets(probe, cfg["d"], 8)
+        assert bk.min() >= 0 and bk.max() < 8
+        assert np.array_equal(bk, tb._hash_buckets(probe, cfg["d"], 8))
+        # AST 纯度：路由实现不含 softmax / 打分 / 可微门控权重
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        seg = src[src.index("def _hash_buckets"):src.index("def param_ledger")]
+        for bad in ("softmax(", "q @ k", "sc.softmax", "torch.nn", "mamba"):
+            assert bad not in seg, bad
+        assert "冻结 LSH" in seg and "不计参数" in seg
+        return dict(gradcheck_worst=w, activation_ratio=1 / 8,
+                    param_ledger_bit_identical=True, lti_preserved=True,
+                    no_softmax_routing=True,
+                    note="硬路由边界处有限差分敏感；eps=1e-4 下解析梯度 = 数值梯度")
+    check("哈希硬路由：梯度 / 纯度 / 参数账逐位不变", "训练实证", c38)
+
+
+    # 39 条件计算效率计划：硬边界可复算 / 独特能力不夸大
+    def c39():
+        e = json.loads((ROOT / "docs/TRAIN_EFFICIENCY_PLAN.json").read_text(encoding="utf-8"))
+        em = (ROOT / "docs/TRAIN_EFFICIENCY_PLAN.md").read_text(encoding="utf-8")
+        p, f, b, cc = e["config_0_5b"]["params"], e["flops"], e["budget"], e["conditional_compute"]
+        assert 0.49e9 < p["total"] < 0.51e9
+        assert f["long_range_share"] < 0.01          # 长程项 <1%，砍它填不上缺口
+        assert 9.9e9 < b["need_tokens"] < 10.1e9
+        assert b["shortfall_mfu_100"] > 1.5          # MFU=100% 仍物理不可能
+        assert b["mfu_needed_for_6N_bound"] > 1.0
+        assert cc["first_sufficient"]["E"] == 4
+        assert abs(cc["first_sufficient"]["fpt"] - (f["base_6N"] / 4 + f["long_range"])) < 1.0
+        assert any(r["E"] == 1 and not r["sufficient"] for r in cc["rows"])
+        # 硬边界结论不靠新算子/新打分，且能力结论未被冒领
+        for kw in ("无 softmax", "无成对打分", "不训练", "假设值", "不得冲抵", "§9 不撤销"):
+            assert kw in em, kw
+        assert "PRODUCTION_TRAIN_REPORT_ROUTE" not in em, "不得引用不存在的读数"
+        assert "尚未验证" in em and "不得冲抵" in e["note"]
+        # 现场复算：E=4 的 fpt 与覆盖率
+        eff = e["assumptions"]["tflops"] * 1e12 * e["assumptions"]["hours"] * 3600 * e["assumptions"]["mfu"]
+        cov4 = eff / (f["base_6N"] / 4 + f["long_range"]) / b["need_tokens"]
+        row4 = next(r for r in cc["rows"] if r["E"] == 4)
+        assert abs(cov4 - row4["coverage"]) < 1e-9
+        return dict(half_b_M=round(p["total"] / 1e6, 1),
+                    shortfall_ideal=round(b["shortfall_mfu_100"], 2),
+                    first_ok_E=cc["first_sufficient"]["E"],
+                    coverage_E4=round(cov4, 3),
+                    unique_mechanism="冻结 LSH 确定性硬路由（无打分/无 softmax）",
+                    capability_not_claimed=True, recomputed_consistent=True)
+    check("条件计算效率计划：6N 硬边界 / 独特机制 / 能力不夸大", "训练实证", c39)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

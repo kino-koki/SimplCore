@@ -1,0 +1,141 @@
+{
+  "protocol": "0.5B/10h/单卡 训练效率与 6·N 硬边界（可复算、不训练）",
+  "created": "2026-12-18 19:38:02",
+  "hardware": "BW1000 (64GB HBM2e, fp16 峰值 480 TFLOPS — 假设)",
+  "assumptions": {
+    "tflops": 480.0,
+    "mfu": 0.4,
+    "hours": 10.0,
+    "chinchilla_ratio": 20.0,
+    "seq_len": 4096,
+    "note": "MFU/峰值为假设；真机须 --dry-run 实测吞吐回填"
+  },
+  "config_0_5b": {
+    "model": {
+      "dim": 1824,
+      "num_layers": 11,
+      "vocab_size": 32000,
+      "num_bases": 128,
+      "local_kernel": 4,
+      "ffn_ratio": 3.0,
+      "mixer": "sgc-h",
+      "sgc_h_code_dim": 16,
+      "sgc_h_tag_dim": 16
+    },
+    "params": {
+      "total": 500887031,
+      "non_embed": 442519031,
+      "embed": 58368000,
+      "per_layer": 40228837,
+      "dim": 1824,
+      "layers": 11,
+      "vocab": 32000,
+      "bases": 128,
+      "kernel": 4,
+      "hidden": 5472,
+      "mixer": "sgc-h"
+    }
+  },
+  "flops": {
+    "base_6N": 2655114186.0,
+    "long_range": 24919488.0,
+    "total": 2680033674.0,
+    "long_range_share": 0.009298199586726535
+  },
+  "budget": {
+    "need_tokens": 10017740620.0,
+    "flops_dense": 2.684788219899764e+19,
+    "flops_6N_lower_bound": 2.6598245231830434e+19,
+    "supply_mfu_100": 1.728e+19,
+    "supply_at_mfu": 6.912e+18,
+    "shortfall_mfu_100": 1.5536968865160672,
+    "shortfall_at_mfu": 3.8842422162901675,
+    "mfu_needed_for_6N_bound": 1.539250302767965,
+    "cards_needed_dense": 4
+  },
+  "conditional_compute": {
+    "mechanism": "冻结 LSH 位码 → 确定性桶号 → 每 token 只用 1/E 输入通道组；无 softmax / 无成对打分 / 无可微路由 / 参数量不变（SGC 原生硬路由）",
+    "formula": "fpt(r) = r·6·N_non_embed + long_range",
+    "rows": [
+      {
+        "E": 1,
+        "r": 1.0,
+        "fpt": 2680033674.0,
+        "coverage": 0.257450474073447,
+        "sufficient": false,
+        "mfu_needed": 1.5536968865160672,
+        "cards_needed": 4
+      },
+      {
+        "E": 2,
+        "r": 0.5,
+        "fpt": 1352476581.0,
+        "coverage": 0.5101574027950595,
+        "sufficient": false,
+        "mfu_needed": 0.7840717351320845,
+        "cards_needed": 2
+      },
+      {
+        "E": 4,
+        "r": 0.25,
+        "fpt": 688698034.5,
+        "coverage": 1.001855538044376,
+        "sufficient": true,
+        "mfu_needed": 0.39925915944009327,
+        "cards_needed": 1
+      },
+      {
+        "E": 5,
+        "r": 0.2,
+        "fpt": 555942325.2,
+        "coverage": 1.2410926612861923,
+        "sufficient": true,
+        "mfu_needed": 0.3222966443016951,
+        "cards_needed": 1
+      },
+      {
+        "E": 8,
+        "r": 0.125,
+        "fpt": 356808761.25,
+        "coverage": 1.933741586072396,
+        "sufficient": true,
+        "mfu_needed": 0.20685287159409763,
+        "cards_needed": 1
+      },
+      {
+        "E": 10,
+        "r": 0.1,
+        "fpt": 290430906.6,
+        "coverage": 2.3756973663081276,
+        "sufficient": true,
+        "mfu_needed": 0.16837161402489853,
+        "cards_needed": 1
+      },
+      {
+        "E": 16,
+        "r": 0.0625,
+        "fpt": 190864124.625,
+        "coverage": 3.6150111565477854,
+        "sufficient": true,
+        "mfu_needed": 0.1106497276710998,
+        "cards_needed": 1
+      }
+    ],
+    "first_sufficient": {
+      "E": 4,
+      "r": 0.25,
+      "fpt": 688698034.5,
+      "coverage": 1.001855538044376,
+      "sufficient": true,
+      "mfu_needed": 0.39925915944009327,
+      "cards_needed": 1
+    }
+  },
+  "formula_source": [
+    "scripts/plan_train_budget.py::params_from_config",
+    "scripts/plan_train_budget.py::flops_per_token",
+    "simplcore/core/model/config.py::analytic_params",
+    "simplcore/core/eval/scaling.py::train_flops_per_token"
+  ],
+  "note": "本表只算算力与达成条件；条件计算的能力保持/超越尚未验证，tiny 三臂真训台为稠密口径、不得冲抵"
+}

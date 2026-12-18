@@ -46,7 +46,8 @@ HPA 2→10 副本，扩容稳定窗 60s、缩容 300s，PDB `minAvailable: 1`。
 CI 工作流远端启用需带 `workflow` scope 的 token（`make install-ci`）。
 
 ## 明确未覆盖（不得据此宣称生产整体就绪）
-端到端真训与标准 benchmark（tiny 级三臂真训已由
+端到端真训与标准 benchmark（1B/15h 的算力预算与两阶段计划已可复算、0.5B/10h 的 6·N 硬边界与哈希硬路由梯度已可复算、
+但未执行，见 `docs/PRETRAIN_TO_ALIGNMENT_PLAN.md`；tiny 级三臂真训已由
 `docs/PRODUCTION_TRAIN_REPORT_V3.md` 与三套共同 lr 网格
 （`PRODUCTION_TRAIN_LRGRID*.md`，v1/v2 按各自升级前口径读）单独登记，规模化与标准 benchmark 仍缺）、GPU/DCU 内核实机跑分、多实例分布式状态同步、
 跨可用区容灾演练、真实负载压测与容量模型、联网依赖漏洞扫描、

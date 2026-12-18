@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from np_autograd import Tensor, cross_entropy, finite_diff_gradcheck
+from np_autograd import Tensor, concat, cross_entropy, finite_diff_gradcheck
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMS = ("sgc", "mamba", "transformer")           # 串联顺序，不得改
@@ -36,7 +36,8 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                lr=3e-3, warmup=10, b1=0.9, b2=0.999, eps=1e-8,
                seeds=(0, 1, 2), n_eval=24, eval_len=64,
                ckpt_every=0, grad_clip=1.0, log_every=10,
-               residual=False, sgc_analytic_norm=False, sgc_norm_power=0.5)
+               residual=False, sgc_analytic_norm=False, sgc_norm_power=0.5,
+               sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
 # --------------------------------------------------------------------------
@@ -73,18 +74,86 @@ class Corpus:
 # --------------------------------------------------------------------------
 # 参数：三臂同形状、同 seed 初始化
 # --------------------------------------------------------------------------
-def make_params(V, d, n_layers, seed):
+def make_params(V, d, n_layers, seed, ffn_ratio=0.0):
+    """三臂同形状、同 seed 初始化。``ffn_ratio>0`` 时给**三臂**都加
+    同形状 FFN（公平契约：参数账逐位一致）；只有 sgc 臂可对该 FFN 做硬路由。"""
     rng = np.random.default_rng(seed + 7000)
     sc = 1.0 / math.sqrt(d)
     P = {"E": Tensor.param(rng.standard_normal((V, d)) * 0.05, "E")}
+    H = int(d * ffn_ratio) if ffn_ratio else 0
     for l in range(n_layers):
         for i in range(1, 5):
             P[f"L{l}.W{i}"] = Tensor.param(rng.standard_normal((d, d)) * sc,
                                            f"L{l}.W{i}")
+        if H:
+            P[f"L{l}.FF1"] = Tensor.param(rng.standard_normal((d, H)) * sc,
+                                          f"L{l}.FF1")
+            P[f"L{l}.FF2"] = Tensor.param(rng.standard_normal((H, d)) * sc,
+                                          f"L{l}.FF2")
         # sgc 专属：M 个阻尼振荡基的 ρ/θ（常数，不随 t 变 ⇒ LTI）
         P[f"L{l}.logit_rho"] = Tensor.param(np.full(8, 2.2), f"L{l}.logit_rho")
         P[f"L{l}.theta"] = Tensor.param(np.linspace(0.05, 1.2, 8), f"L{l}.theta")
     return P
+
+
+# --------------------------------------------------------------------------
+# SGC 原生确定性哈希条件计算（冻结 LSH 硬路由，非 softmax MoE）
+# --------------------------------------------------------------------------
+def _hash_buckets(xt_np, d, E):
+    """冻结 LSH 位码 → 确定性桶号。R 是 buffer（不计参数、不训练、不打分）。"""
+    rng = np.random.default_rng(20261218)
+    R = rng.standard_normal((d, 16))
+    bits = (xt_np @ R) > 0
+    code = bits @ (1 << np.arange(16))
+    return code % E
+
+
+def _grouped_matmul(x, W, buckets, E):
+    """每 token 只用 W 的 1/E 输入通道组；输出形状与 x@W 逐位相同。
+
+    无 softmax / 无成对打分 / 无可微路由权重：桶号由冻结 LSH 给出，
+    路由是硬选择（经典数据结构），不是 attention 或 MoE 门控。
+    参数张量形状与总数不变，只是每 token 的激活 FLOPs 降为 1/E。
+    """
+    d = W.shape[0]
+    g = d // E
+    order = np.argsort(buckets, kind="stable")
+    bs = buckets[order]
+    pieces = []
+    for e in range(E):
+        idx = order[bs == e]
+        if len(idx):
+            pieces.append(x[idx, e * g:(e + 1) * g] @ W[e * g:(e + 1) * g, :])
+    assert pieces
+    big = concat(pieces, axis=0) if len(pieces) > 1 else pieces[0]
+    inv = np.empty(len(buckets), dtype=np.int64)
+    inv[order] = np.arange(len(buckets))
+    return big[inv]
+
+
+def _ffn(x, FF1, FF2, buckets=None, E=0):
+    """FFN 块；E>0 时按冻结 LSH 硬路由只用 1/E 隐藏通道（SGC 原生条件计算）。
+
+    稠密口径 ``buckets=None`` 时三臂逐位同一实现；路由口径只有 sgc 臂开启。
+    输出形状恒为 (B,d)，无 softmax / 无打分 / 无可微路由权重。
+    """
+    if not E:
+        return (x @ FF1).relu() @ FF2
+    H = FF1.shape[1]
+    g = H // E
+    order = np.argsort(buckets, kind="stable")
+    bs = buckets[order]
+    pieces = []
+    for e in range(E):
+        idx = order[bs == e]
+        if len(idx):
+            h = (x[idx] @ FF1[:, e * g:(e + 1) * g]).relu()
+            pieces.append(h @ FF2[e * g:(e + 1) * g, :])
+    assert pieces
+    big = concat(pieces, axis=0) if len(pieces) > 1 else pieces[0]
+    inv = np.empty(len(buckets), dtype=np.int64)
+    inv[order] = np.arange(len(buckets))
+    return big[inv]
 
 
 def param_ledger(P):
@@ -173,8 +242,8 @@ def arm_sgc(P, tok, cfg):
         if cfg.get("sgc_analytic_norm"):
             # 二阶 IIR 对常数注入的稳态增益为 1/(1-a-b)；p=0.5 是 sqrt 折中(v2)，
             # p=1.0 是完整归一形式(v3 预注册改进)。p 为架构常数，不改 lr / 参数量 / LTI。
-            p = float(cfg.get("sgc_norm_power", 0.5))
-            gain = ((Tensor(np.ones((M, 1))) - a - b).log() * p).exp().reshape(1, M, 1)
+            pw = float(cfg.get("sgc_norm_power", 0.5))
+            gain = ((Tensor(np.ones((M, 1))) - a - b).log() * pw).exp().reshape(1, M, 1)
         rho_bank = np.array(POLE_BANK)[:, None]
         w_bank = (np.arange(len(POLE_BANK), dtype=np.float64) + 1.0) ** -0.5
         w_bank /= w_bank.sum()
@@ -183,9 +252,18 @@ def arm_sgc(P, tok, cfg):
         y1 = Tensor(np.zeros((B, M, d))); y2 = Tensor(np.zeros((B, M, d)))
         pb = Tensor(np.zeros((B, len(POLE_BANK), d)))
         outs, xbuf = [], [None] * K
+        E = int(cfg.get("sgc_hash_route", 0) or 0)
+        FE = float(cfg.get("ffn_ratio", 0) or 0)
+        ER = int(cfg.get("sgc_ffn_route", 0) or 0)
         for t in range(L):
             xt = h[:, t, :]                                 # (B,d)
-            u = (xt @ W2) * (xt @ W1).sigmoid()            # 内容门控注入
+            bk = _hash_buckets(xt.data, d, E) if E else None
+            bkr = _hash_buckets(xt.data, d, ER) if ER else None
+            if E:
+                u = (_grouped_matmul(xt, W2, bk, E)
+                     * _grouped_matmul(xt, W1, bk, E).sigmoid())
+            else:
+                u = (xt @ W2) * (xt @ W1).sigmoid()        # 内容门控注入
             u3 = u.reshape(B, 1, d)
             uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
             yn = a * y1 + b * y2 + uinj
@@ -200,7 +278,13 @@ def arm_sgc(P, tok, cfg):
                      if xbuf[k] is not None)
             wsum = sum(float(w_loc[k]) for k in range(K) if xbuf[k] is not None)
             hl = hl / wsum
-            ht = (hs + hp) @ W3 + hl @ W4
+            if E:
+                ht = (_grouped_matmul(hs + hp, W3, bk, E)
+                      + _grouped_matmul(hl, W4, bk, E))
+            else:
+                ht = (hs + hp) @ W3 + hl @ W4
+            if FE:
+                ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"], bkr, ER)
             outs.append(ht)
         out = _stack(outs, axis=1)
         h = h + out if cfg.get("residual") else out
@@ -211,6 +295,7 @@ def arm_mamba(P, tok, cfg):
     """选择性门控对角 SSM：α_t 输入依赖 ⇒ LTV（Mamba 家族判据）。"""
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
+    FE = float(cfg.get("ffn_ratio", 0) or 0)
     h = P["E"][tok]
     for l in range(nl):
         p = f"L{l}."
@@ -223,6 +308,8 @@ def arm_mamba(P, tok, cfg):
             v = xt @ W2
             s = alpha * s + (1 - alpha) * v
             ht = (s @ W3) * (xt @ W4).sigmoid()           # SSM 读出 + 门
+            if FE:
+                ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"])
             outs.append(ht)
         out = _stack(outs, axis=1)
         h = h + out if cfg.get("residual") else out
@@ -233,6 +320,7 @@ def arm_transformer(P, tok, cfg):
     """RoPE + causal softmax attention（参考臂，唯一允许成对打分）。"""
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
+    FE = float(cfg.get("ffn_ratio", 0) or 0)
     cos, sin = rope_tables(L, d)
     mask = np.triu(np.full((L, L), -1e9), k=1)
     h = P["E"][tok]
@@ -243,6 +331,8 @@ def arm_transformer(P, tok, cfg):
         sc = (q @ k.transpose(0, 2, 1)) / math.sqrt(d) + Tensor(mask)
         attn = sc.softmax(axis=-1) @ v
         out = attn @ W4
+        if FE:
+            out = out + _ffn(out, P[p + "FF1"], P[p + "FF2"])
         h = h + out if cfg.get("residual") else out
     return h @ P["E"].T
 
@@ -280,7 +370,8 @@ def eval_bpc(P, arm, corpus, cfg, n=None, seed=12345):
 
 
 def train_arm(arm, corpus, cfg, seed, ckpt_dir=None, logger=None, resume=None):
-    P = make_params(corpus.V, cfg["d"], cfg["n_layers"], seed)
+    P = make_params(corpus.V, cfg["d"], cfg["n_layers"], seed,
+                    float(cfg.get("ffn_ratio", 0) or 0))
     if resume:
         z = np.load(resume)
         for k, v in P.items():

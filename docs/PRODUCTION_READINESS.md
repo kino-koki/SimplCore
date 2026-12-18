@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**36/36 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10）；范围外两项见 §4，
+> 结论：**39/39 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 36 项门禁，约 55 s，纯 numpy/stdlib
+make gate                 # 39 项门禁，约 55 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -230,3 +230,47 @@ v2 给时不变 IIR 注入加 sqrt 归一（`sgc_norm_power=0.5`），把 6e-3 �
 **边界**：仍是 tiny 规模，不是 350m/1b/3b 配方真训；三档均为共同 lr、
 未做单臂调参；§9 不撤销，工程断言完成度仍不是整体生产可用度 100%，
 八项未覆盖见 `docs/RUNBOOK.md`。
+
+## 11. 1B/15h 预算与预注册训练计划（第八轮）：37/37
+
+本地无 GPU/torch，**本轮没有执行训练**；交付的是让真机 15h 可执行的东西：
+`scripts/plan_train_budget.py`（纯 stdlib 复算参数账与 FLOPs/token）、
+`docs/TRAIN_BUDGET_PLAN.json/.md`（预算实数）、
+`docs/PRETRAIN_TO_ALIGNMENT_PLAN.md`（预训练 → SFT 两阶段命令与验收闸门）。
+
+**结论**：825.7M 参数、每 token 4.5988e9 FLOPs；单片 BW1000（480 TFLOPS、
+MFU=0.4 假设）15h 仅 **2.254B token**，20× 需 **16.51B** ⇒ 欠训 **7.32×**；
+**8 卡 × 15h** 达 18.04B（109%）或单片 110 卡时达标。
+口径纠正：280M/20h 覆盖 164%（over-train），0.5B/20h 覆盖 50%（欠训 1.99×），
+上一轮「20h 0.5B 绰绰有余」不成立——显存够是容量问题，不欠训是 token 预算问题。
+
+「答非所问」按上一轮结论**不靠改架构修**：仓库已有 `train_sft` /
+`ChatTemplate` / 对话评测套件，缺的是真实指令数据与 1B 权重接入；
+`train_30m_dialogue.py --smoke` 只自证链路，不代表能力。
+新增第 37 项门禁校验复算器现场重算逐位一致、口径纠正实数不藏、
+计划引用文件/CLI 参数存在、且**不宣称已训练**。`MANIFEST.sha256` 纳入四份新交付物。
+
+**边界**：480 TFLOPS / MFU=0.4 是假设，真机需 `--dry-run` 实测回填；
+350m/1b/3b 真训读数、标准 benchmark、GPU 实跑分仍空白；§9 不撤销，
+八项未覆盖见 `docs/RUNBOOK.md`。
+
+## 12. 哈希硬路由与 6·N 硬边界（第九轮）：39/39
+
+新增两项门禁，均为纯 numpy 可复算、不训练：
+
+- **第 38 项 哈希硬路由**（`sgc_hash_route`）：冻结 LSH 位码给确定性桶号，
+  每 token 只用 1/E 输入通道组；finite-diff 梯度最差误差 < 2e-4、
+  `param_ledger` 与未路由逐位一致、纯度标识符 0 禁词、桶号可复现且在 [0,E)。
+  ⇒ 参数量口径不变、每 token 激活 FLOPs 降为 1/E，ρ/θ 仍是常数（LTI）。
+- **第 39 项 效率计划**：0.5B（同源公式实算 500.9M）/10h/单卡，
+  20× 需 10.02B token；`6·N` 下界 2.6598e19 FLOPs，而 MFU=100% 供给仅
+  1.7280e19 ⇒ **缺 1.55×、物理不可能**；长程项仅占 0.930%，砍它无用。
+  硬路由 E=4 时 fpt=6.887e8、覆盖率 100%、所需 MFU 0.40。
+
+**能力侧不夸大**：条件计算的 LM 保持/超越尚未验证，tiny 三臂台为稠密口径、
+不得冲抵；报告中的悬空引用已清除，门禁显式断言不存在该引用。
+顺手修掉两处门禁自身缺陷：probe 用 token id 误 reshape（改用确定性
+(16,d) 探针）、AST 禁用词把「无 softmax」注释放进黑名单（改查 `softmax(`），
+以及 c22 因沙盒 pip 包重置缺 `setuptools` 的假 FAIL（门禁自包含补构建依赖）。
+
+**39/39 PASS**；§9 不撤销，工程断言完成度仍不是整体生产可用度 100%。
