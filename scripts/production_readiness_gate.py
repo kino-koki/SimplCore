@@ -555,6 +555,10 @@ def main():
                   "docs/TRAIN_EFFICIENCY_PLAN.md",
                   "scripts/plan_train_budget.py", "docs/TRAIN_BUDGET_PLAN.json",
                   "docs/TRAIN_BUDGET_PLAN.md", "docs/PRETRAIN_TO_ALIGNMENT_PLAN.md",
+                  "configs/pretrain/general-200m.yaml",
+                  "scripts/run_icml_experiment.py",
+                  "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
+                  "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
         # 运行时生成的矩阵 JSON 不纳入发布清单（避免清单自指导致的哈希漂移）
             targets.append(ROOT / f)
@@ -1487,6 +1491,80 @@ def main():
                     unique_mechanism="冻结 LSH 确定性硬路由（无打分/无 softmax）",
                     capability_not_claimed=True, recomputed_consistent=True)
     check("条件计算效率计划：6N 硬边界 / 独特机制 / 能力不夸大", "训练实证", c39)
+
+
+    # 40 200M/10h 预注册协议：可一键执行 / 不伪造训练结果
+    def c40():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("icml_runner", ROOT / "scripts/run_icml_experiment.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        checks, (cfg, p, f, b, ss) = m.static_check(verbose=False)
+        assert len(checks) == 21 and all(c["ok"] for c in checks)
+        d = json.loads((ROOT / "docs/ICML_PROTOCOL.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/ICML_PROTOCOL.md").read_text(encoding="utf-8")
+        assert d["params"]["total"] == p["total"] and d["flops"]["total"] == f["total"]
+        assert abs(d["budget"]["trainable_tokens"] - b["trainable_tokens"]) < 1.0
+        assert d["budget"]["sufficient"] and 1.7 < d["budget"]["coverage"] < 1.9
+        assert [s["arm"] for s in d["stages"]] == ["sgc", "transformer", "mamba2"]
+        assert all(g["status"] == "NOT_EXECUTED" for g in d["gates"]) and len(d["gates"]) == 6
+        assert d["honesty"]["training_executed"] is False
+        assert d["honesty"]["section9_not_revoked"] and d["honesty"]["tables_not_offset"]
+        for kw in ("本轮没有执行训练", "假设值", "不得冲抵", "§9 不撤销", "--param-align"):
+            assert kw in md, kw
+        fm = (ROOT / "docs/ICML_FINDINGS.md").read_text(encoding="utf-8")
+        assert "NOT_EXECUTED" in fm and "未执行任何训练" in fm
+        bm = (ROOT / "benchmarks/README.md").read_text(encoding="utf-8")
+        for kw in ("weights", "budget", "tokenizer", "decode", "arms", "各自成立、不得冲抵"):
+            assert kw in bm, kw
+        assert (ROOT / "configs/pretrain/general-200m.yaml").is_file()
+        return dict(params_M=round(p["total"] / 1e6, 2),
+                    tokens_10h_B=round(b["trainable_tokens"] / 1e9, 3),
+                    coverage=round(b["coverage"], 3), steps=round(b["steps_at_budget"]),
+                    static_checks=f"{len(checks)}/{len(checks)}",
+                    stages_strictly_serial=True, gates_not_executed=True,
+                    training_executed=False,
+                    note="编排器 --execute 需真机 torch/GPU；本环境只做静态自证")
+    check("200M/10h 协议：可一键执行 / 不伪造训练结果", "训练实证", c40)
+
+    # 41 O(1) 会话状态跨实例迁移：无损 / 恒定大小 / 篡改拒绝
+    def c41():
+        from simplcore.production import migrate as M
+        e2 = engmod.InferenceEngine(params, params["E"].shape[1], 1)
+        st = e2.init_state(1)
+        for t in range(8): e2.step([3 + t % 5], st)
+        blob = M.export_state(st)
+        restored = M.import_state(blob)
+        v = M.verify_roundtrip(e2, st)
+        assert v["roundtrip_bit_identical"] and v["bytes"] == len(blob)
+        # 继续解码逐位一致（原地 vs 恢复态 vs 跨实例）
+        e3 = engmod.InferenceEngine(params, params["E"].shape[1], 1)
+        a = e2.step([7], st)
+        b1 = e2.step([7], restored)
+        b2 = e3.step([7], M.import_state(blob))
+        assert np.array_equal(a, b1) and np.array_equal(a, b2)
+        # 大小与轮数/累计 token 无关
+        s0 = e3.init_state(1); z0 = M.export_state(s0)
+        for t in range(40): e3.step([t % 7], s0)
+        z40 = M.export_state(s0)
+        assert len(z0) == len(z40) == len(blob)
+        # 篡改/截断/坏 magic 全拒绝，且 sha_mismatch 可被单独触发
+        codes = set()
+        for bad in (blob[:-1], blob[:M._HDR.size + 32] + bytes([blob[M._HDR.size + 32] ^ 1])
+                    + blob[M._HDR.size + 33:], b"X" * 8 + blob[8:], blob[:M._HDR.size]):
+            try: M.import_state(bad)
+            except M.MigrationError as ex: codes.add(ex.code)
+        for c in ("truncated_payload", "sha_mismatch", "bad_magic_or_version", "truncated_header"):
+            assert c in codes, (c, codes)
+        src = (ROOT / "simplcore/production/migrate.py").read_text(encoding="utf-8")
+        assert "pickle=False" in src or "allow_pickle=False" in src
+        assert "import pickle" not in src
+        return dict(blob_bytes=len(blob), roundtrip_bit_identical=True,
+                    continued_decode_bit_identical=True,
+                    cross_instance_bit_identical=True,
+                    bytes_independent_of_turns=True,
+                    rejected=sorted(codes), no_pickle=True,
+                    note="Attention 的 KV cache 随 L 增长；SGC 状态恒定，可直接迁移")
+    check("O(1) 会话状态跨实例迁移：无损 / 恒定 / 篡改拒绝", "工程基础设施", c41)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

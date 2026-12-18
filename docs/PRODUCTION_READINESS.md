@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**39/39 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12）；范围外两项见 §4，
+> 结论：**41/41 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 39 项门禁，约 55 s，纯 numpy/stdlib
+make gate                 # 41 项门禁，约 55 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -274,3 +274,30 @@ MFU=0.4 假设）15h 仅 **2.254B token**，20× 需 **16.51B** ⇒ 欠训 **7.3
 以及 c22 因沙盒 pip 包重置缺 `setuptools` 的假 FAIL（门禁自包含补构建依赖）。
 
 **39/39 PASS**；§9 不撤销，工程断言完成度仍不是整体生产可用度 100%。
+
+## 13. 200M/10h 一键协议与 O(1) 状态迁移（第十轮）：41/41
+
+**本轮没有执行训练**（本地无 GPU/torch），把「真跑出数字」的全部前置做全：
+
+- `configs/pretrain/general-200m.yaml`（唯一主名 sgc）+
+  `scripts/run_icml_experiment.py`（`--plan/--check/--execute/--report`）。
+  同源公式实算 **199.53M 参数 / 160.62M 非嵌入 / 9.7394e8 FLOPs per token**，
+  10h 单卡可喂 **7.097B token**，20× 需 **3.991B** ⇒ **177.8% 覆盖、不欠训**，
+  预算步数 6768（配方 max_steps 6800）。
+- 三阶段严格串联 `sgc → transformer → mamba2`；`--execute` 逐条
+  subprocess、任一非 0 立即停止并登记，不跳阶段、不挑档。
+  同语料 / 同 token 预算 / 同 seeds / `--param-align`。
+- 六项预注册闸门（G1–G6，全 `NOT_EXECUTED`）、七项标准 benchmark 清单与
+  `benchmarks/README.md` 的结果 JSON 必填字段（`weights/budget/tokenizer/
+  decode/arms`）；`docs/ICML_FINDINGS.md` 如实写 NOT_EXECUTED，不伪造读数。
+- 新增第 40 项门禁：现场复算与协议矩阵逐位一致、静态自证 21/21、
+  三阶段顺序、闸门未执行、结论不含训练宣称。
+- 新增第 41 项门禁 + `simplcore/production/migrate.py`：**O(1) 会话状态跨实例
+  迁移**，导出 blob 8,178 B 且与轮数无关（8→40 步实测恒定），SHA-256 自校验、
+  无 pickle、dtype 白名单、键名白名单；导出→导入→继续解码与跨实例新引擎
+  逐位一致；篡改 / 截断 / 坏 magic / 短头部四类拒绝码全触发。
+  这是 Attention 的随 L 增长 KV cache 做不到的固定状态迁移能力。
+
+**41/41 PASS**；`MANIFEST.sha256` 纳入 200M 配方、编排器、协议/结论文档与
+迁移模块。§9 不撤销；工程断言完成度仍不是整体生产可用度 100%，
+真机训练质量实证与 GPU 实跑分仍在范围外（`docs/RUNBOOK.md`）。

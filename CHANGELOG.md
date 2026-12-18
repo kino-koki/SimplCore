@@ -1,3 +1,38 @@
+## 2026-12-18 — 200M/10h「真跑出数字」全套前置 + 全工业级独特能力（41/41 门禁）
+
+**本轮没有执行训练**（本地 2 vCPU / 无 GPU / 无 torch），把「在 BW1000 单卡
+10h 内真跑出 200M 不欠训三臂对照数字」所需的**一切前置**做全、做成一键：
+
+- `configs/pretrain/general-200m.yaml`（唯一主名 `sgc`，d=1216 / 9 层 /
+  M=77 / V=32000 / seq 4096）；同源公式实算 **199.53M 总参数、
+  160.62M 非嵌入、9.7394e8 FLOPs/token**；10h 单卡可喂 **7.097B**，
+  20× 需 **3.991B** ⇒ **177.8% 覆盖、不欠训**，6768 步。
+- `scripts/run_icml_experiment.py` 四模式编排器（`--plan/--check/--execute/
+  --report`）：严格串联 `sgc → transformer → mamba2`，`--execute` 任一阶段
+  非 0 立即停止并登记、不跳阶段；同语料 / 同 token 预算 / 同 seeds /
+  `--param-align`；`--check` 本地 21/21 静态自证（CLI 参数、引用文件、
+  预算复算、步数自洽、串联顺序、无 torch 依赖）。
+- `docs/ICML_PROTOCOL.json/.md` 六项预注册闸门（全 `NOT_EXECUTED`）、
+  七项标准 benchmark 清单、独特能力线；`docs/ICML_FINDINGS.md` 如实写
+  NOT_EXECUTED，**不伪造任何质量数字**；`benchmarks/README.md` 补齐结果
+  JSON 必填字段 `weights/budget/tokenizer/decode/arms` 与接入顺序。
+- `simplcore/production/migrate.py`：O(1) 会话状态跨实例迁移——导出
+  blob 8,178 B 且与轮数无关（8→40 步恒定），SHA-256 头部自校验、
+  不用 pickle（`allow_pickle=False`）、键名/dtype 白名单、形状与有限性校验；
+  导出→导入→继续解码与跨实例新引擎**逐位一致**，篡改/截断/坏 magic/
+  短头部四类拒绝码全触发。Attention 的 KV cache 随 L 增长，这是 SGC 独有能力。
+
+门禁新增第 40 项（协议现场复算逐位一致 / 21/21 静态 / 闸门未执行 /
+结论不含训练宣称）与第 41 项（迁移无损 / 恒定 / 篡改拒绝 / 无 pickle），
+**39 → 41/41 PASS**；`MANIFEST.sha256` 纳入 200M 配方、编排器、协议/结论
+文档与迁移模块；README/API/READINESS/RUNBOOK 口径同步。
+
+**边界**：480 TFLOPS 与 MFU=0.4 是假设值，真机须 `--dry-run` 实测吞吐回填
+`--mfu` 再定步数；`--execute` 只在具备 torch/GPU/DCU 的真机有效；
+350m/1b/3b 真训读数、标准 benchmark 分数、GPU 实跑分仍空白；
+tiny 真训台、机制对照台、条件计算算力台、200M 协议各自成立、不得冲抵；
+§9 诚实边界不撤销，工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-18 — SGC 原生哈希硬路由 + 6·N 硬边界复算（39/39 门禁）
 
 承接 1B/15h 预算复算，把「单卡 10h 能不能做更大的模型」变成两条

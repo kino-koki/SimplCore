@@ -1,0 +1,32 @@
+# 200M 通用预训练配方：10h 单卡（BW1000 / 480 TFLOPS fp16 / MFU=0.4 假设）
+# 可复算预算见 docs/TRAIN_BUDGET_PLAN.md 与 docs/ICML_PROTOCOL.md。
+# 唯一主名 sgc（纯谱卷积主干）；长上下文哈希旋钮作为消融用 --override 开启，
+# 不占后缀名。参数账由 analytic_params 实算，不在此文件手写规模数字。
+model:
+  vocab_size: 32000
+  dim: 1216
+  num_layers: 9
+  num_bases: 77
+  decay_max: 16384
+  local_kernel: 4
+  num_heads: 16
+  ffn_ratio: 3.0
+  mixer: sgc
+  sgc_init_mode: linear
+  sgc_kernel_norm: analytic_l2
+train:
+  seq_len: 4096
+  micro_batch: 2
+  global_batch_tokens: 1048576
+  lr: 4.0e-4
+  lr_min: 4.0e-5
+  warmup: 500
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  dtype: bf16
+  optimizer: adafactor
+  max_steps: 6800
+  eval_every: 250
+  save_every: 500
+data:
+  data_dir: data/processed/zh

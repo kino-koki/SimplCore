@@ -1,0 +1,238 @@
+{
+  "protocol": "200M / 10h 单卡预注册实验协议（本轮不训练、无 torch/GPU）",
+  "created": "2026-12-18 19:50:38",
+  "config": "configs/pretrain/general-200m.yaml",
+  "hardware": "BW1000 fp16 480 TFLOPS（假设）",
+  "assumptions": {
+    "hours": 10.0,
+    "tflops": 480.0,
+    "mfu": 0.4,
+    "chinchilla_ratio": 20.0,
+    "seeds": [
+      1234,
+      1235,
+      1236
+    ],
+    "note": "MFU/峰值为假设；真机须 --dry-run 实测吞吐回填"
+  },
+  "params": {
+    "total": 199528755,
+    "non_embed": 160616755,
+    "embed": 38912000,
+    "per_layer": 17846171,
+    "dim": 1216,
+    "layers": 9,
+    "vocab": 32000,
+    "bases": 77,
+    "kernel": 4,
+    "hidden": 3648,
+    "mixer": "sgc"
+  },
+  "flops": {
+    "long_range_per_layer": 379392.0,
+    "base": 963700530.0,
+    "mixer": 10243584.0,
+    "total": 973944114.0,
+    "seq_len": 4096,
+    "inference_flops_per_token": 325446950.0
+  },
+  "budget": {
+    "hours": 10.0,
+    "tflops": 480.0,
+    "mfu": 0.4,
+    "cards": 1,
+    "effective_flops_per_s": 192000000000000.0,
+    "budget_flops": 6.912e+18,
+    "trainable_tokens": 7096916445.864984,
+    "chinchilla_tokens": 3990575100.0,
+    "chinchilla_ratio": 20.0,
+    "coverage": 1.7784194678769443,
+    "shortfall_x": 0.5622970385011518,
+    "sufficient": true,
+    "card_hours_for_sufficiency": 5.622970385011519,
+    "cards_for_sufficiency": 1,
+    "steps_at_budget": 6768.1469401025615,
+    "global_batch_tokens": 1048576
+  },
+  "stages": [
+    {
+      "stage": "A",
+      "arm": "sgc",
+      "role": "主预训练（ckpt / 收敛证据）",
+      "cmd": "python -m simplcore.core.train --config configs/pretrain/general-200m.yaml --data-dir data/processed/zh --seq-len 4096 --global-batch-tokens 1048576 --micro-batch 2 --lr 0.0004 --warmup 500 --max-steps 6768 --time-budget-min 600 --save-every 500 --eval-every 250 --out-dir runs/icml/sgc"
+    },
+    {
+      "stage": "B",
+      "arm": "transformer",
+      "role": "等预算配对对照（内部同时跑 sc 臂）",
+      "cmd": "python -m simplcore.core.eval.equal_budget --preset small --baseline transformer --mode equal_token --tokens 7096916445 --corpus data/processed/zh --param-align --seeds 1234 1235 1236 --out runs/icml/transformer.json"
+    },
+    {
+      "stage": "C",
+      "arm": "mamba2",
+      "role": "等预算配对对照（内部同时跑 sc 臂）",
+      "cmd": "python -m simplcore.core.eval.equal_budget --preset small --baseline mamba2 --mode equal_token --tokens 7096916445 --corpus data/processed/zh --param-align --seeds 1234 1235 1236 --out runs/icml/mamba2.json"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G1",
+      "criterion": "参数账与 model.num_params() 逐位一致；与 200M 配方登记值核对",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G2",
+      "criterion": "三臂 train/val loss 真降、无炸训；写 ckpt 可 --resume 续训",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G3",
+      "criterion": "实测吞吐回填 --mfu 后，复算器 coverage ≥ 100%（20× 口径）",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G4",
+      "criterion": "等预算配对 CI 与 Parity Gate 全 Arms 如实列出，不挑档/不冲抵",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G5",
+      "criterion": "标准 benchmark 结果标注权重来源、训练预算、tokenizer、解码参数、seed",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G6",
+      "criterion": "§9 不撤销；tiny 真训、机制对照、条件计算算力台各自成立",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "benchmarks": [
+    "WikiText-103 ppl",
+    "LAMBADA",
+    "MMLU",
+    "HumanEval",
+    "MT-Bench",
+    "FLORES",
+    "XTREME"
+  ],
+  "unique_capabilities": [
+    "O(1) 常驻状态（与 L 无关）；会话状态可跨实例无损迁移（simplcore/production/migrate.py）",
+    "训练走 FFT（O(L log L)）、推理走二阶 IIR（O(1)/token）",
+    "冻结 LSH 确定性硬路由（sgc_hash_route=E），无 softmax / 无成对打分",
+    "解析稳态增益归一与 6·N 硬边界可复算（docs/TRAIN_EFFICIENCY_PLAN.md）"
+  ],
+  "static_checks": [
+    {
+      "item": "配方 YAML 合法且为 200M 量级",
+      "ok": true,
+      "detail": "total=199.53M"
+    },
+    {
+      "item": "10h 单卡 20× 不欠训",
+      "ok": true,
+      "detail": "coverage=177.8%"
+    },
+    {
+      "item": "步数与配方 max_steps 自洽",
+      "ok": true,
+      "detail": "budget=6768 cfg=6800"
+    },
+    {
+      "item": "A/sgc 命令参数被 CLI 接受",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "A/sgc 引用 CLI 存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "B/transformer 命令参数被 CLI 接受",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "B/transformer 引用 CLI 存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "C/mamba2 命令参数被 CLI 接受",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "C/mamba2 引用 CLI 存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 configs/pretrain/general-200m.yaml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 scripts/plan_train_budget.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 scripts/train_30m_dialogue.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 simplcore/core/training/sft.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 benchmarks/README.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 docs/TRAIN_BUDGET_PLAN.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 docs/PRETRAIN_TO_ALIGNMENT_PLAN.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 docs/TRAIN_EFFICIENCY_PLAN.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "引用文件 docs/PRODUCTION_TRAIN_REPORT_V3.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "严格串联顺序",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "三臂同 seeds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "item": "编排器自身无 torch 依赖",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "honesty": {
+    "training_executed": false,
+    "execution_log": "docs/ICML_EXECUTION.json",
+    "no_trained_weights_claimed": true,
+    "section9_not_revoked": true,
+    "tables_not_offset": true
+  }
+}
