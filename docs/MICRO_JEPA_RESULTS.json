@@ -1,0 +1,191 @@
+{
+  "protocol": "微 JEPA 机制对照（合成可判定台，3 seeds；不训练、无 torch/GPU）",
+  "created": "2026-12-18 20:54:42",
+  "sources": [
+    {
+      "repo": "vanwayplus/open_solved_jepa",
+      "mechanism": "Zero-Template Centered Tangent Alignment（Δz 对齐、语料中心化、双线性切头、4-slot actor）",
+      "note": "非官方独立复现与压力测试；MIT；本台只吸收公开机制描述"
+    },
+    {
+      "repo": "teee000/Roll-JEPA",
+      "mechanism": "Temporal Factorization（多步短转移、终点约束、训练/部署解耦、无防坍缩损失）",
+      "note": "天津大学团队开源策略；本台只吸收公开机制描述"
+    }
+  ],
+  "derived_from_public_descriptions_only": true,
+  "tables": {
+    "A": {
+      "name": "台 A 中心化切空间对齐（合成可判定台）",
+      "rows": [
+        {
+          "seed": 11,
+          "static_energy_share": 0.9089535703494815,
+          "static_align_cos": 0.8187128613153389,
+          "tangent_flip_cos": -0.9956849756117159,
+          "strict_linear_err": 2.7318452618149036e-17,
+          "map_err": 0.0,
+          "task_angle_rad": 1.5379357402742575,
+          "speed_ratio": 1.415074736339069,
+          "four_slot_deterministic": true,
+          "align_loss": {
+            "linear_cka": 0.0,
+            "cosine": 0.3289989111831535,
+            "norm": 0.9660199917023543,
+            "pairwise_delta": 4.372017649752618,
+            "total": 7.009038730271819
+          }
+        },
+        {
+          "seed": 23,
+          "static_energy_share": 0.9089535703494809,
+          "static_align_cos": 0.8187128613153389,
+          "tangent_flip_cos": -0.993461386506089,
+          "strict_linear_err": 4.8074067159589095e-17,
+          "map_err": 0.0,
+          "task_angle_rad": 1.9881143064529496,
+          "speed_ratio": 1.4911439748058068,
+          "four_slot_deterministic": true,
+          "align_loss": {
+            "linear_cka": 0.0,
+            "cosine": 0.30606241218191993,
+            "norm": 0.9609278440384125,
+            "pairwise_delta": 4.110294855066416,
+            "total": 6.765160286922908
+          }
+        },
+        {
+          "seed": 37,
+          "static_energy_share": 0.9089535703494813,
+          "static_align_cos": 0.8187128613153388,
+          "tangent_flip_cos": -0.9953601634546435,
+          "strict_linear_err": 3.434577253370758e-17,
+          "map_err": 0.0,
+          "task_angle_rad": 1.4398794918016629,
+          "speed_ratio": 1.187801530109677,
+          "four_slot_deterministic": true,
+          "align_loss": {
+            "linear_cka": 0.0,
+            "cosine": -0.07232814606520006,
+            "norm": 0.9590788450078636,
+            "pairwise_delta": 3.747820951944884,
+            "total": 6.779227943017948
+          }
+        }
+      ],
+      "paired_ci95": [
+        -1.8143978369270546,
+        -1.812174247821428
+      ],
+      "pass_static_collapse": true,
+      "pass_tangent_flip": true,
+      "pass_strict_linear": true,
+      "pass_angle_task": true,
+      "pass_length_speed": true,
+      "pass_four_slot": true,
+      "pass_loss_finite": true,
+      "note": "语料中心化 / 严格线性 / 翻转 / Angle-Length / 4-slot 零搜索；不是 46.7% 或 75.0% 的复现"
+    },
+    "B": {
+      "name": "台 B 时间分解潜空间预测（合成可判定台）",
+      "rows": [
+        {
+          "seed": 11,
+          "err_factorized": 0.0,
+          "err_single_step": 798.5227547356935,
+          "training_loss": {
+            "act_t": 0.0,
+            "act_h": 0.0,
+            "latent_mse": 0.0,
+            "total": 0.0
+          },
+          "deploy_bit_identical": true,
+          "payload_keys": [
+            "W"
+          ],
+          "endpoint_only": true
+        },
+        {
+          "seed": 23,
+          "err_factorized": 0.0,
+          "err_single_step": 1307.1243189404709,
+          "training_loss": {
+            "act_t": 0.0,
+            "act_h": 0.0,
+            "latent_mse": 0.0,
+            "total": 0.0
+          },
+          "deploy_bit_identical": true,
+          "payload_keys": [
+            "W"
+          ],
+          "endpoint_only": true
+        },
+        {
+          "seed": 37,
+          "err_factorized": 0.0,
+          "err_single_step": 1924.9165223684954,
+          "training_loss": {
+            "act_t": 0.0,
+            "act_h": 0.0,
+            "latent_mse": 0.0,
+            "total": 0.0
+          },
+          "deploy_bit_identical": true,
+          "payload_keys": [
+            "W"
+          ],
+          "endpoint_only": true
+        }
+      ],
+      "pass_endpoint_constraint": true,
+      "pass_factorization_beats_single": true,
+      "pass_loss_finite": true,
+      "pass_deploy_strip": true,
+      "pass_no_collapse_ops": true,
+      "purity_bad": [],
+      "note": "真值由同一时不变 IIR 转移生成，验证的是分解对偶/终点约束/部署剥离，不是预测质量对比；不是 96.70% 或 95.40% 的复现"
+    },
+    "C": {
+      "name": "台 C O(1) 常驻状态补 memoryless 瓶颈（机制自证）",
+      "rows": [
+        {
+          "seed": 11,
+          "memoryless_aliasing": true,
+          "state_disambiguates": true,
+          "context_fixed_dim": 1,
+          "migrate_context_preserved": true,
+          "delta_norm": 0.16637826157968102
+        },
+        {
+          "seed": 23,
+          "memoryless_aliasing": true,
+          "state_disambiguates": true,
+          "context_fixed_dim": 1,
+          "migrate_context_preserved": true,
+          "delta_norm": 0.32583235362283364
+        },
+        {
+          "seed": 37,
+          "memoryless_aliasing": true,
+          "state_disambiguates": true,
+          "context_fixed_dim": 1,
+          "migrate_context_preserved": true,
+          "delta_norm": 0.23468613821477477
+        }
+      ],
+      "pass_memoryless_aliases": true,
+      "pass_state_disambiguates": true,
+      "pass_fixed_dim": true,
+      "pass_migrate": true,
+      "note": "只证明 SGC 的固定状态提供了「任务历史状态」这一结构条件；不等于 open_solved_jepa 自报 LIBERO-10 23.3% 被修复"
+    }
+  },
+  "honesty": {
+    "third_party_numbers_not_reproduced": true,
+    "no_libero_or_mujoco_runs": true,
+    "section9_not_revoked": true,
+    "tables_not_offset": true,
+    "default_service_path_unchanged": true
+  }
+}

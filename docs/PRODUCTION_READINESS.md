@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**41/41 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13）；范围外两项见 §4，
+> 结论：**44/44 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 41 项门禁，约 55 s，纯 numpy/stdlib
+make gate                 # 44 项门禁，约 55 s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -301,3 +301,33 @@ MFU=0.4 假设）15h 仅 **2.254B token**，20× 需 **16.51B** ⇒ 欠训 **7.3
 **41/41 PASS**；`MANIFEST.sha256` 纳入 200M 配方、编排器、协议/结论文档与
 迁移模块。§9 不撤销；工程断言完成度仍不是整体生产可用度 100%，
 真机训练质量实证与 GPU 实跑分仍在范围外（`docs/RUNBOOK.md`）。
+
+## 14. JEPA 理念的 SGC 化融入（第十一轮）：44/44
+
+**融的是理念，不是代码。** 完整映射与护栏见 `docs/JEPA_IDEA_INTEGRATION.md`：
+只取 Roll-JEPA 的「时间分解 / 终点约束 / 训练期 predictor·部署期剥离 /
+无防坍缩算子」与 open_solved_jepa 的「Δz 切空间对齐 / 零模板语料中心化 /
+4-slot 零搜索 / 失败清单当预注册审计」，用 SGC 的时不变 IIR（常数 ρ/θ ⇒
+LTI）、O(1) 常驻状态、确定性逐通道缩放重新表述。
+
+- `simplcore/production/rollout.py`：单步短转移即 SGC 的 IIR 递推；
+  部署剥离是**精确对偶**（完整模型部署分支与 `deploy_action` 逐位一致）；
+  `L = L_act(t) + L_act(t+h) + MSE(ẑ_{t+h}, z_{t+h})`；无 EMA / stop-
+  gradient / SIGReg / VICReg（AST 标识符校验）。
+- `simplcore/production/tangent_align.py`：`e_c = e − ē` 剥离静态名词；
+  `m̂ = M(z_t)·e_c` 固定状态严格线性；Linear CKA + Cosine + Norm +
+  Pairwise Delta 分项；`G([z, m̂, z⊙m̂, A(a_prev)])` 零搜索 4-slot。
+  `memory_context` 复用 `init_state` 的 O(1) 状态，补来源项目自报的
+  「无任务历史状态」结构缺口，且可经 `migrate.py` 跨实例搬运。
+- `scripts/micro_jepa_bench.py` 三台合成可判定对照（3 seeds）：
+  台 A 静态塌陷 ✅ / 切空间翻转 ✅ / 严格线性 ✅（误差 ~1e-17）/
+  Angle=Task / Length=Speed / 4-slot 零搜索；配对 CI95 [−1.814, −1.812]。
+  台 B 终点约束 ✅ / 分解优于单步近似 ✅ / 部署载荷只含 W ✅ /
+  常数 ρ/θ 与输入无关 ✅。台 C O(1) 状态消歧 ✅ / 固定维 ✅ /
+  迁移后上下文不变 ✅。
+
+新增第 42/43/44 项门禁：纯度标识符、缺省服务路径不导入、三台可复跑、
+来源数字仅作背景且不得横向排名或冲抵、理念文档口径完整。
+
+**44/44 PASS**；`MANIFEST.sha256` 纳入两个 opt-in 模块、微台脚本/报告与
+理念映射文档。§9 不撤销；工程断言完成度仍不是整体生产可用度 100%。

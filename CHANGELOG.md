@@ -1,3 +1,40 @@
+## 2026-12-18 — JEPA 理念的 SGC 化融入（不是代码合入）：44/44 门禁
+
+**融的是四条公开理念，用 SGC 自己的算子重新表述**——未复制
+`teee000/Roll-JEPA` / `vanwayplus/open_solved_jepa` 的任何源码、权重、
+数据、配置或依赖；未引入 ResNet-18 / SigLIP / SADL / INTACT / LIBERO /
+MuJoCo / robosuite / PyTorch+CUDA 依赖链；未动主名 `sgc`、registry 三表、
+`_build_sgc`、配置默认值与缺省服务路径。
+
+- `docs/JEPA_IDEA_INTEGRATION.md`：理念→契合点→落地形状→口径护栏的
+  完整映射。四条契合点均为结构性可判别：时间分解 ↔ IIR 单步短转移
+  （常数 ρ/θ ⇒ LTI，部署剥离是精确对偶）；Δz 对齐 ↔ 哈希定容表存
+  「状态位移」的新用法（不改变 state_dict 键）；O(1) 常驻状态 ↔
+  来源项目自报的 memoryless 瓶颈；失败清单 ↔ 预注册 kill criteria 审计。
+- `simplcore/production/rollout.py`：多步短转移 + 终点 MSE + 两端动作监督 +
+  训练/部署解耦；`deploy_action` 只吃当前观测 / 末端位姿 / 任务 ID，
+  完整模型部署分支逐位一致；无 EMA / stop-gradient / SIGReg / VICReg。
+- `simplcore/production/tangent_align.py`：语料中心化、固定状态严格线性
+  切空间头（`M(z_t)·e_c`）、CKA/Cos/Norm/PairwiseDelta 分项、4-slot 零搜索；
+  `memory_context` 把 O(1) 状态拍平成固定维历史向量（可跨实例迁移）。
+- `scripts/micro_jepa_bench.py` + `docs/MICRO_JEPA_REPORT.md`：三台合成
+  可判定对照（3 seeds），验证机制性质与对偶，不是 LIBERO/MuJoCo 复现。
+  台 A 严格线性误差 ~1e-17、翻转 cos ≈ −0.995、配对 CI95 [−1.814, −1.812]；
+  台 B 终点约束 / 分解优于单步 / 部署载荷只含 W；台 C O(1) 状态消歧且
+  迁移后上下文不变。
+
+新增第 42/43/44 项门禁（纯度标识符、缺省服务路径不导入、三台可复跑、
+来源数字仅作背景、不得横向排名或冲抵、理念文档口径完整），
+**41 → 44/44 PASS**；`MANIFEST.sha256` 纳入全部新交付物；
+README / API / READINESS §14 / RUNBOOK 口径同步。
+
+**护栏**：96.70% / 46.7% / 75.0% / 4.49× / 23.3% / 1.62 ms 等来源数字
+仅作背景，两项目设定不同（任务 ID vs 开放语言、50 vs 20 示范、单 seed 8）；
+微缩台不产出成功率 / 反转率 / 延迟读数；台 C 只证明「任务历史状态」这一
+结构条件存在，不等于 LIBERO-10 23.3% 被修复；本仓 tiny 真训台、机制对照台、
+条件计算算力台、200M/10h 协议与本台各自成立、不得冲抵；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-18 — 200M/10h「真跑出数字」全套前置 + 全工业级独特能力（41/41 门禁）
 
 **本轮没有执行训练**（本地 2 vCPU / 无 GPU / 无 torch），把「在 BW1000 单卡

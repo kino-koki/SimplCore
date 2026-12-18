@@ -436,7 +436,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 41 项生产就绪门禁（不训练、无 torch，约 55 s）
+make gate                              # 44 项生产就绪门禁（不训练、无 torch，约 55 s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -456,7 +456,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **41/41 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **44/44 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -467,7 +467,8 @@ SSE 治理、CORS 白名单、部署硬化/SBOM/告警、CI core job 本地等�
 以及共同 lr 网格「不挑档」留痕、v2 负例不藏、v3 跨档全赢、
 1B/15h 算力预算复算、哈希硬路由梯度/纯度/参数账、
 效率计划 6·N 硬边界、200M/10h 协议自洽、
-O(1) 会话状态跨实例迁移九项校验。
+O(1) 会话状态跨实例迁移、
+JEPA 理念融入的性质自证十二项校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`。
 
 另有 tiny 级端到端梯度真训实证（三臂串联 sgc→mamba→transformer、同参数
@@ -487,7 +488,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 41 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
+**这 44 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -516,6 +517,19 @@ benchmark 清单在 `docs/ICML_PROTOCOL.md`，`docs/ICML_FINDINGS.md` 目前如�
 8,178 B 且与对话轮数无关，SHA-256 自校验、不用 pickle、dtype 白名单，
 导出→导入→继续解码与跨实例新引擎**逐位一致**，篡改/截断/坏 magic 全拒绝。
 Attention 的 KV cache 随 L 增长，这是 SGC 独有的固定状态迁移能力。
+
+**JEPA 理念的 SGC 化融入（不是代码合入，见 `docs/JEPA_IDEA_INTEGRATION.md`）**：
+只取 `Roll-JEPA` 的时间分解 / 终点约束 / 训练期 predictor·部署期剥离，
+与 `open_solved_jepa` 的 Δz 切空间对齐 / 语料中心化 / 失败审计四条**公开理念**，
+用 SGC 自己的时不变 IIR 与 O(1) 常驻状态重新表述为 opt-in 性质：
+`simplcore/production/rollout.py`（部署剥离是精确对偶）、
+`simplcore/production/tangent_align.py`（固定状态严格线性、无成对打分）。
+`scripts/micro_jepa_bench.py` 三台合成可判定对照（3 seeds）验证
+严格线性误差 <1e-16、反义翻转 cos ≈ −0.995、终点约束与部署逐位一致、
+O(1) 状态消歧且迁移后不变。**没复制第三方代码/权重/数据**，没动主名、
+registry 三表、配置默认值与缺省服务路径；不引入 ResNet/SigLIP/LIBERO/
+MuJoCo/PyTorch 依赖，不用 attention 当 predictor。来源项目自报的
+LIBERO 成功率与延迟仅作背景，与本仓各台**不得冲抵**，§9 不撤销。
 
 **1B / 15h 真训的可行性（预注册计划）**：`scripts/plan_train_budget.py` 纯
 stdlib 复算 `analytic_params` / `train_flops_per_token`，结论写进

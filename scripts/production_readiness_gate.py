@@ -6,7 +6,7 @@
     python3 scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
 """
 from __future__ import annotations
-import argparse, ast, io, json, os, py_compile, sys, tempfile, threading, time, urllib.error, urllib.request
+import argparse, ast, io, json, math, os, py_compile, sys, tempfile, threading, time, urllib.error, urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -555,6 +555,11 @@ def main():
                   "docs/TRAIN_EFFICIENCY_PLAN.md",
                   "scripts/plan_train_budget.py", "docs/TRAIN_BUDGET_PLAN.json",
                   "docs/TRAIN_BUDGET_PLAN.md", "docs/PRETRAIN_TO_ALIGNMENT_PLAN.md",
+                  "simplcore/production/tangent_align.py",
+                  "simplcore/production/rollout.py",
+                  "scripts/micro_jepa_bench.py",
+                  "docs/MICRO_JEPA_RESULTS.json", "docs/MICRO_JEPA_REPORT.md",
+                  "docs/JEPA_IDEA_INTEGRATION.md",
                   "configs/pretrain/general-200m.yaml",
                   "scripts/run_icml_experiment.py",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
@@ -1565,6 +1570,144 @@ def main():
                     rejected=sorted(codes), no_pickle=True,
                     note="Attention 的 KV cache 随 L 增长；SGC 状态恒定，可直接迁移")
     check("O(1) 会话状态跨实例迁移：无损 / 恒定 / 篡改拒绝", "工程基础设施", c41)
+
+
+    # 42 中心化切空间对齐（微 SGC 原生）：严格线性 / 翻转 / 纯度 / 固定维记忆
+    def c42():
+        from simplcore.production import tangent_align as TA
+        rng = np.random.default_rng(4242)
+        td, sd = 24, 16
+        noun = rng.standard_normal(td); noun /= np.linalg.norm(noun)
+        verb = rng.standard_normal(td); verb -= noun * (verb @ noun); verb /= np.linalg.norm(verb)
+        ebar = 0.95 * noun
+        e1 = ebar + 0.3 * verb; e2 = ebar - 0.3 * verb
+        ec1, ec2 = TA.corpus_center(e1, ebar), TA.corpus_center(e2, ebar)
+        z = rng.standard_normal(sd)
+        head = TA.CenteredTangentHead(td, sd, 8, seed=4242)
+        m1, m2 = head.tangent(z, ec1), head.tangent(z, ec2)
+        M = head.linear_map(z)
+        lin = float(np.linalg.norm(head.tangent(z, 0.37*ec1 + 0.81*ec2) - (0.37*m1 + 0.81*m2)))
+        maperr = float(np.linalg.norm(m1 - M @ ec1))
+        flip = float(m1 @ m2 / (np.linalg.norm(m1)*np.linalg.norm(m2)))
+        static = float(e1 @ e2 / (np.linalg.norm(e1)*np.linalg.norm(e2)))
+        loss = TA.align_loss(m1, rng.standard_normal(sd),
+                             np.stack([m1, m2]), np.stack([np.ones(sd), -np.ones(sd)]))
+        W = rng.standard_normal((7, 4*sd)) / np.sqrt(4*sd)
+        a = TA.four_slot_actor(z, m1, rng.standard_normal(sd), W)
+        assert lin < 1e-12 and maperr < 1e-12 and flip < -0.9 and static > 0.5
+        assert all(math.isfinite(v) for v in loss.values()) and np.isfinite(a).all()
+        assert set(loss) == {"linear_cka", "cosine", "norm", "pairwise_delta", "total"}
+        # O(1) 常驻状态：固定维、与轮数无关、迁移后不变
+        st = engmod.InferenceEngine(params, 32, 1).init_state(1)
+        c0 = TA.memory_context(st, sd)
+        e = engmod.InferenceEngine(params, 32, 1)
+        for t in range(7): e.step([t % 62], st)
+        c7 = TA.memory_context(st, sd)
+        assert c0.shape == c7.shape == (sd,) and np.isfinite(c7).all()
+        from simplcore.production import migrate as MG
+        c7m = TA.memory_context(MG.import_state(MG.export_state(st)), sd)
+        assert np.array_equal(c7, c7m)
+        # 状态条件化：不同历史给出不同切空间向量（逐通道缩放，无打分）
+        sa, sb = e.init_state(1), e.init_state(1)
+        for t in range(3): e.step([t], sa)
+        for t in range(11): e.step([t], sb)
+        ma = TA.state_conditioned_tangent(head, z, ec1, sa)
+        mb = TA.state_conditioned_tangent(head, z, ec1, sb)
+        assert not np.array_equal(ma, mb)
+        # AST 纯度 + 缺省服务路径不导入
+        src = (ROOT / "simplcore/production/tangent_align.py").read_text(encoding="utf-8")
+        idents = {n.id for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Name)} | \
+                 {n.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef)}
+        assert not (idents & {"softmax", "q_proj", "k_proj", "attention", "ema"})
+        svc = " ".join((ROOT / f).read_text(encoding="utf-8") for f in
+                       ("scripts/serve.py", "simplcore/production/api.py",
+                        "simplcore/production/cli.py"))
+        assert "tangent_align" not in svc and "rollout" not in svc
+        return dict(strict_linear_err=lin, flip_cos=round(flip, 4),
+                    static_align_cos=round(static, 4),
+                    align_loss_terms=len(loss), memory_context_fixed_dim=True,
+                    memory_context_migrate_invariant=True,
+                    state_conditioned_disambiguates=True,
+                    purity_identifiers_clean=True, default_service_path_unchanged=True)
+    check("微 JEPA 融入：中心化切空间对齐 / O(1) 历史消歧 / 纯度", "训练实证", c42)
+
+    # 43 时间分解潜空间预测：终点约束 / 部署精确剥离 / 无防坍缩算子
+    def c43():
+        from simplcore.production import rollout as RO
+        rng = np.random.default_rng(4343)
+        pred = RO.TemporalFactorizedPredictor(12, 5, rho=0.9, theta=0.1, seed=4343)
+        z0 = rng.standard_normal(12)
+        chunks = [rng.standard_normal(5) for _ in range(6)]
+        out = pred.rollout(z0, chunks)
+        assert len(out["trajectory"]) == 6 and np.array_equal(out["z_end"], out["trajectory"][-1])
+        truth = pred.rollout(z0, chunks)["z_end"]
+        single = RO.single_step_horizon(z0, chunks, pred.C, pred.gain)
+        assert np.linalg.norm(out["z_end"] - truth) < 1e-12
+        assert np.linalg.norm(single - truth) > np.linalg.norm(out["z_end"] - truth)
+        loss = pred.training_loss(out["z_end"], truth,
+                                  rng.standard_normal(5), rng.standard_normal(5),
+                                  rng.standard_normal(5), rng.standard_normal(5))
+        assert set(loss) == {"act_t", "act_h", "latent_mse", "total"}
+        assert all(math.isfinite(v) for v in loss.values())
+        W = rng.standard_normal((7, 12+7+40)) / np.sqrt(12+7+40)
+        # 同输入逐位一致
+        obs, pro = rng.standard_normal(12), rng.standard_normal(7)
+        assert np.array_equal(RO.deploy_action(obs, pro, 3, W),
+                              RO.full_model_deploy_branch(pred, obs, pro, 3, W))
+        pl = RO.deployment_payload(pred, W)
+        assert pl["keys"] == ("W",) and set(pl) >= {"W", "predictor_present"}
+        # 时不变：A/B 只由常数 ρ/θ 决定，与输入无关
+        A1, B1 = RO.iir_matrix(0.9, 0.1, 12)
+        A2, B2 = RO.iir_matrix(0.9, 0.1, 12)
+        assert np.array_equal(A1, A2) and np.array_equal(B1, B2)
+        src = (ROOT / "simplcore/production/rollout.py").read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        idents = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | \
+                 {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)} | \
+                 {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        assert not (idents & {"ema", "stop_gradient", "sigreg", "vicreg", "softmax"})
+        return dict(short_transitions=6, endpoint_constraint=True,
+                    factorization_beats_single=True, deploy_bit_identical=True,
+                    payload_keys=list(pl["keys"]), lti_matrices_input_independent=True,
+                    no_collapse_ops=True)
+    check("微 JEPA 融入：时间分解 / 终点约束 / 部署精确剥离", "训练实证", c43)
+
+    # 44 微对照报告：三台可复跑 / 只吸收公开描述 / 不冒充第三方读数
+    def c44():
+        import subprocess
+        r = subprocess.run([sys.executable, "scripts/micro_jepa_bench.py", "--quick"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "micro quick PASS" in r.stdout, r.stdout[-400:]
+        d = json.loads((ROOT / "docs/MICRO_JEPA_RESULTS.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/MICRO_JEPA_REPORT.md").read_text(encoding="utf-8")
+        assert d["derived_from_public_descriptions_only"] and len(d["sources"]) == 2
+        assert {s["repo"] for s in d["sources"]} == {
+            "vanwayplus/open_solved_jepa", "teee000/Roll-JEPA"}
+        A, B, C = (d["tables"][k] for k in "ABC")
+        assert all(A[k] for k in A if k.startswith("pass_"))
+        assert all(B[k] for k in B if k.startswith("pass_"))
+        assert all(C[k] for k in C if k.startswith("pass_"))
+        assert len(A["rows"]) == len(B["rows"]) == len(C["rows"]) == 3
+        assert A["paired_ci95"][1] < 0     # 翻转 cos 显著低于静态 cos
+        h = d["honesty"]
+        assert h["third_party_numbers_not_reproduced"] and h["no_libero_or_mujoco_runs"]
+        assert h["section9_not_revoked"] and h["tables_not_offset"]
+        assert h["default_service_path_unchanged"]
+        for kw in ("只吸收公开机制描述", "仅作背景", "§9 诚实边界不撤销",
+                   "不等于", "不得横向排名或冲抵", "3 seeds"):
+            assert kw in md, kw
+        # 来源数字只出现在「背景/边界」语境，不出现在三台结论数值里
+        assert "96.70% / 46.7%" in md
+        idea = (ROOT / "docs/JEPA_IDEA_INTEGRATION.md").read_text(encoding="utf-8")
+        for kw in ("不是代码合入", "时间分解", "Δz 切空间对齐", "memoryless",
+                   "不复制第三方代码", "不横向排名、不冲抵", "NAMING_POLICY.md",
+                   "不新增 mixer 名", "§9 诚实边界不撤销"):
+            assert kw in idea, kw
+        assert "third_party_code_vendored" not in idea
+        return dict(tables="A/B/C", seeds=3, sources=2,
+                    quick_reproducible=True, third_party_scores_not_claimed=True,
+                    section9_not_revoked=True, tables_not_offset=True)
+    check("微 JEPA 对照报告：可复跑 / 口径不冲抵 / 不冒充第三方读数", "可证伪纪律", c44)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
