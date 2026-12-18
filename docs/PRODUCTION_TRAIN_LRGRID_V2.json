@@ -1,0 +1,131 @@
+{
+  "protocol": "共同 lr 网格（三臂同 lr / 同 seed / 同数据 / 同优化器 / 串联）",
+  "lrs": [
+    0.001,
+    0.003,
+    0.006
+  ],
+  "rows": [
+    {
+      "lr": 0.001,
+      "steps": 200,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "non_embed": 32800,
+      "corpus": "5b845410a64ff553",
+      "mean_bpc": {
+        "sgc": 4.430157207900349,
+        "mamba": 4.740096656264607,
+        "transformer": 4.925464718824831
+      },
+      "sgc_vs_mamba": {
+        "diff": -0.30993944836425885,
+        "ci": [
+          -0.3260016775022959,
+          -0.29366566388041276
+        ],
+        "sgc_better_windows": 144,
+        "n_windows": 144,
+        "verdict": "sgc_better"
+      },
+      "sgc_vs_transformer": {
+        "diff": -0.49530751092448216,
+        "ci": [
+          -0.5290959461541653,
+          -0.4613589276443598
+        ],
+        "sgc_better_windows": 144,
+        "n_windows": 144,
+        "verdict": "sgc_better"
+      }
+    },
+    {
+      "lr": 0.003,
+      "steps": 200,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "non_embed": 32800,
+      "corpus": "5b845410a64ff553",
+      "mean_bpc": {
+        "sgc": 4.100011286986745,
+        "mamba": 4.320836000914287,
+        "transformer": 4.878346502984269
+      },
+      "sgc_vs_mamba": {
+        "diff": -0.2208247139275415,
+        "ci": [
+          -0.24538244184155045,
+          -0.19669819396386243
+        ],
+        "sgc_better_windows": 134,
+        "n_windows": 144,
+        "verdict": "sgc_better"
+      },
+      "sgc_vs_transformer": {
+        "diff": -0.7783352159975228,
+        "ci": [
+          -0.8146876919068691,
+          -0.7412080746249989
+        ],
+        "sgc_better_windows": 144,
+        "n_windows": 144,
+        "verdict": "sgc_better"
+      }
+    },
+    {
+      "lr": 0.006,
+      "steps": 200,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "non_embed": 32800,
+      "corpus": "5b845410a64ff553",
+      "mean_bpc": {
+        "sgc": 3.8329994752760115,
+        "mamba": 3.8093335118002236,
+        "transformer": 4.810354313660992
+      },
+      "sgc_vs_mamba": {
+        "diff": 0.023665963475786842,
+        "ci": [
+          0.0021692421508169493,
+          0.04459193016173555
+        ],
+        "sgc_better_windows": 59,
+        "n_windows": 144,
+        "verdict": "mamba_or_ref_better"
+      },
+      "sgc_vs_transformer": {
+        "diff": -0.9773548383849808,
+        "ci": [
+          -1.012197785774351,
+          -0.9413332008484658
+        ],
+        "sgc_better_windows": 144,
+        "n_windows": 144,
+        "verdict": "sgc_better"
+      }
+    }
+  ],
+  "consistent_vs_mamba": false,
+  "consistent_vs_transformer": true,
+  "verdicts_vs_mamba": [
+    "sgc_better",
+    "sgc_better",
+    "mamba_or_ref_better"
+  ],
+  "verdicts_vs_transformer": [
+    "sgc_better",
+    "sgc_better",
+    "sgc_better"
+  ],
+  "note": "全部档位如实列出，不得挑档报；不与主表或机制对照台冲抵"
+}

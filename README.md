@@ -436,7 +436,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 34 项生产就绪门禁（不训练、无 torch，约 55 s）
+make gate                              # 36 项生产就绪门禁（不训练、无 torch，约 55 s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -456,7 +456,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **34/34 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **36/36 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -464,19 +464,27 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 `MANIFEST.sha256` 逐文件校验；边界错误码矩阵（413/400/404）；
 `-O` 下配置校验、慢速连接超时/线程背压、trace 净化/5xx 遮罩、
 SSE 治理、CORS 白名单、部署硬化/SBOM/告警、CI core job 本地等价核验，
-以及共同 lr 网格「不挑档」留痕校验。
+以及共同 lr 网格「不挑档」留痕、v2 负例不藏、v3 跨档全赢三项校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`。
 
-另有 tiny 级端到端梯度真训实证（`docs/PRODUCTION_TRAIN_REPORT.md`，三臂串联
-sgc→mamba→transformer、同参数/同语料/同优化器，200 步 × 3 seeds、
-36768 参数、144 配对窗）：对 transformer −0.5212 bpc（144/144 窗赢），
-对 mamba +0.0363 bpc（判负）。**共同 lr 网格**（`docs/PRODUCTION_TRAIN_LRGRID.md`，
-三臂每档共用同一 lr，全部档位如实列出）：对 transformer 三档全赢且 CI 全负；
-对 mamba 随 lr 翻向（1e-3 时 −0.0452，3e-3 时 +0.0363，6e-3 时 +0.2902），
-**属 lr 依赖，不得宣称端到端真训全面超越 mamba，也不得只引用有利档位**。
-该结果与冻结混合器机制对照各自成立、**不得冲抵**，也不改变 §9 的规模化质量边界。
+另有 tiny 级端到端梯度真训实证（三臂串联 sgc→mamba→transformer、同参数
+32800 non-embed / 偏差 0%、同语料/同优化器，200 步 × 3 seeds、36768 参数、
+144 配对窗）。**当前实现 v3**（`docs/PRODUCTION_TRAIN_REPORT_V3.md`）：
+主表 sgc 3.9959 / mamba 4.3208 / transformer 4.8783 bpc，对 mamba −0.3249、
+对 transformer −0.8824；**共同 lr 网格**（`docs/PRODUCTION_TRAIN_LRGRID_V3.md`，
+三臂每档共用同一 lr、全部档位如实列出、不改 lr）在 1e-3 / 3e-3 / 6e-3 下
+对 mamba −0.4663 / −0.3249 / −0.0511、对 transformer −0.6517 / −0.8824 /
+−1.0521，**跨档一致显著更优、CI 全负**。
 
-**这 34 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
+这不是挑 lr 挑出来的：v3 由一条**预注册改进**得到——时不变 IIR 的完整稳态
+增益归一（`sgc_norm_power=1.0`，v2 为 sqrt 折中），不改 lr、不新增参数、
+不改共同骨架、ρ/θ 仍是常数（LTI）。v1（`PRODUCTION_TRAIN_REPORT.md` /
+`LRGRID.md`）与 v2（`*_V2.*`）按各自升级前口径读：v1 对 mamba 属 lr 依赖、
+v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数逐位一致，
+证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
+结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
+
+**这 36 项只覆盖"工业可用工程断言 + tiny 真训留痕"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。

@@ -543,6 +543,14 @@ def main():
                   "docs/PRODUCTION_TRAIN_REPORT.md",
                   "docs/PRODUCTION_TRAIN_LRGRID.json",
                   "docs/PRODUCTION_TRAIN_LRGRID.md",
+                  "docs/PRODUCTION_TRAIN_RESULTS_V2.json",
+                  "docs/PRODUCTION_TRAIN_REPORT_V2.md",
+                  "docs/PRODUCTION_TRAIN_LRGRID_V2.json",
+                  "docs/PRODUCTION_TRAIN_LRGRID_V2.md",
+                  "docs/PRODUCTION_TRAIN_RESULTS_V3.json",
+                  "docs/PRODUCTION_TRAIN_REPORT_V3.md",
+                  "docs/PRODUCTION_TRAIN_LRGRID_V3.json",
+                  "docs/PRODUCTION_TRAIN_LRGRID_V3.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
         # 运行时生成的矩阵 JSON 不纳入发布清单（避免清单自指导致的哈希漂移）
             targets.append(ROOT / f)
@@ -1271,6 +1279,68 @@ def main():
                     verdicts_vs_transformer=g["verdicts_vs_transformer"],
                     note="网格只改变共同 lr；全部档位如实列出、不得挑档")
     check("共同 lr 网格 / 不挑档 / lr 依赖如实登记", "训练实证", c34)
+
+
+    # 35 v2 如实登记：lr 依赖收窄但未消除，不挑档
+    def c35():
+        g = json.loads((ROOT / "docs/PRODUCTION_TRAIN_LRGRID_V2.json").read_text(encoding="utf-8"))
+        v1 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_LRGRID.json").read_text(encoding="utf-8"))
+        assert len(g["rows"]) == len(v1["rows"]) == 3
+        assert g["consistent_vs_transformer"] and not g["consistent_vs_mamba"]
+        assert g["verdicts_vs_mamba"].count("sgc_better") == 2
+        assert g["verdicts_vs_mamba"][-1] == "mamba_or_ref_better"
+        # 高 lr 判负档必须如实登记（CI 全正），不得藏
+        r = g["rows"][-1]
+        assert r["sgc_vs_mamba"]["ci"][0] > 0 and r["lr"] == 6e-3
+        # 收窄：v1 高 lr 差 +0.2902，v2 高 lr 差 +0.0237（< v1 的 1/5）
+        assert abs(r["sgc_vs_mamba"]["diff"]) < abs(v1["rows"][-1]["sgc_vs_mamba"]["diff"]) / 5
+        for a, b in zip(v1["rows"], g["rows"]):
+            assert a["lr"] == b["lr"]
+            for arm in ("mamba", "transformer"):
+                assert a["mean_bpc"][arm] == b["mean_bpc"][arm]
+        t = (ROOT / "docs/PRODUCTION_TRAIN_LRGRID_V2.md").read_text(encoding="utf-8")
+        for kw in ("不得挑档报", "lr 依赖", "tiny", "§9 不撤销"):
+            assert kw in t, kw
+        return dict(high_lr_gap_v1=round(v1["rows"][-1]["sgc_vs_mamba"]["diff"], 4),
+                    high_lr_gap_v2=round(r["sgc_vs_mamba"]["diff"], 4),
+                    narrowed=True, negative_case_registered=True,
+                    opponent_arms_bit_identical=True,
+                    note="v2 按升级前口径读；仍不得宣称端到端真训全面超越 mamba")
+    check("v2 如实登记：lr 依赖收窄 / 不挑档 / 负例不藏", "训练实证", c35)
+
+    # 36 v3 当前实现：预注册一次改进后跨档全赢，公平骨架逐位不变
+    def c36():
+        g = json.loads((ROOT / "docs/PRODUCTION_TRAIN_LRGRID_V3.json").read_text(encoding="utf-8"))
+        assert len(g["rows"]) == 3 and len(set(g["lrs"])) == 3
+        assert g["consistent_vs_mamba"] and g["consistent_vs_transformer"]
+        assert all(v == "sgc_better" for v in g["verdicts_vs_mamba"])
+        assert all(v == "sgc_better" for v in g["verdicts_vs_transformer"])
+        for r in g["rows"]:
+            assert r["sgc_vs_mamba"]["ci"][1] < 0 and r["sgc_vs_transformer"]["ci"][1] < 0
+            assert r["non_embed"] == 32800 and r["corpus"] == "5b845410a64ff553"
+            assert r["steps"] == 200 and len(r["seeds"]) == 3
+        v1 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_LRGRID.json").read_text(encoding="utf-8"))
+        for a, b in zip(v1["rows"], g["rows"]):
+            assert a["lr"] == b["lr"]
+            for arm in ("mamba", "transformer"):
+                assert a["mean_bpc"][arm] == b["mean_bpc"][arm], "公平骨架被改"
+        m = json.loads((ROOT / "docs/PRODUCTION_TRAIN_RESULTS_V3.json").read_text(encoding="utf-8"))
+        cfg = m["meta"]["cfg"]
+        assert cfg["sgc_analytic_norm"] is True and cfg["sgc_norm_power"] == 1.0
+        assert cfg["residual"] is False and m["meta"]["order"] == ["sgc", "mamba", "transformer"]
+        led = [m["meta"]["param_ledger"][a]["non_embed"] for a in ("sgc", "mamba", "transformer")]
+        assert len(set(led)) == 1 and led[0] == 32800
+        for f in ("docs/PRODUCTION_TRAIN_REPORT_V3.md", "docs/PRODUCTION_TRAIN_LRGRID_V3.md"):
+            t = (ROOT / f).read_text(encoding="utf-8")
+            for kw in ("不得冲抵", "tiny", "§9 不撤销", "不改 lr", "预注册"):
+                assert kw in t, (f, kw)
+        return dict(lrs=g["lrs"], all_mamba_better_sgc=True,
+                    all_transformer_better_sgc=True,
+                    opponent_arms_bit_identical=True, analytic_l2_full_form=True,
+                    v3_vs_mamba={str(r["lr"]): round(r["sgc_vs_mamba"]["diff"], 4)
+                                 for r in g["rows"]},
+                    note="tiny 规模下跨档全赢；v1/v2 按各自升级前口径读，不得冲抵")
+    check("v3 当前实现：跨档全赢 / 公平骨架不变 / 预注册一次改进", "训练实证", c36)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

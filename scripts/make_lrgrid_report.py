@@ -18,6 +18,7 @@ def main():
     ap.add_argument("--inputs", nargs="+", required=True)
     ap.add_argument("--out", default="docs/PRODUCTION_TRAIN_LRGRID.json")
     ap.add_argument("--md", default="docs/PRODUCTION_TRAIN_LRGRID.md")
+    ap.add_argument("--extra", default=None, help="可选追加段落（Markdown 文件）")
     a = ap.parse_args()
     rows = []
     for f in a.inputs:
@@ -78,6 +79,10 @@ def main():
               "- 网格是**共同 lr**（不是给任何单臂单独调参）；lr 之外的所有变量与"
               "`docs/PRODUCTION_TRAIN_REPORT.md` 主表逐位相同。",
               "- 与冻结混合器机制对照台、联想召回台各自成立，不得互相冲抵；§9 不撤销。", ""]
+    if a.extra:
+        ep = Path(a.extra)
+        lines += ["", (ROOT / ep if not ep.is_absolute() else ep).read_text(
+            encoding="utf-8").strip(), ""]
     (ROOT / a.md).write_text("\n".join(lines), encoding="utf-8")
     print("written", a.out, a.md)
     print("verdicts mamba", vm, "transformer", vt)

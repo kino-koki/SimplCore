@@ -47,8 +47,8 @@ CI 工作流远端启用需带 `workflow` scope 的 token（`make install-ci`）
 
 ## 明确未覆盖（不得据此宣称生产整体就绪）
 端到端真训与标准 benchmark（tiny 级三臂真训已由
-`docs/PRODUCTION_TRAIN_REPORT.md` 与共同 lr 网格
-`docs/PRODUCTION_TRAIN_LRGRID.md` 单独登记，规模化与标准 benchmark 仍缺）、GPU/DCU 内核实机跑分、多实例分布式状态同步、
+`docs/PRODUCTION_TRAIN_REPORT_V3.md` 与三套共同 lr 网格
+（`PRODUCTION_TRAIN_LRGRID*.md`，v1/v2 按各自升级前口径读）单独登记，规模化与标准 benchmark 仍缺）、GPU/DCU 内核实机跑分、多实例分布式状态同步、
 跨可用区容灾演练、真实负载压测与容量模型、联网依赖漏洞扫描、
 蓝绿/金丝雀发布流水线、审计日志长期归档与合规报表。
 

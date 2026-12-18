@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--results", default="docs/PRODUCTION_TRAIN_RESULTS.json")
     ap.add_argument("--out", default="docs/PRODUCTION_TRAIN_REPORT.md")
     ap.add_argument("--ckpt-dir", default=None)
+    ap.add_argument("--extra", default=None, help="可选追加段落（Markdown 文件）")
     a = ap.parse_args()
     d = json.loads((ROOT / a.results).read_text(encoding="utf-8"))
     m, cfg, ev = d["meta"], d["meta"]["cfg"], d["eval"]
@@ -101,18 +102,36 @@ def main():
       f"{m['train_chars']} 字符语料、{cfg['steps']} 步 × {len(cfg['seeds'])} seeds。"
       "这是本环境（2 vCPU / 无 GPU / 纯 numpy 逐 token 循环）能真正跑完的规模，"
       "不是 350m/1b/3b 配方真训。")
+    v2 = bool(cfg.get("sgc_analytic_norm"))
+    v3 = bool(cfg.get("sgc_analytic_norm")) and float(cfg.get("sgc_norm_power", 0.5)) == 1.0
+    gname = ("docs/PRODUCTION_TRAIN_LRGRID_V3.md" if v3 else
+             "docs/PRODUCTION_TRAIN_LRGRID_V2.md" if v2 else
+             "docs/PRODUCTION_TRAIN_LRGRID.md")
     A(f"2. **主表为单一共同 lr={cfg['lr']}**：lr 是已知敏感变量；"
-      "lr 网格已另做（见第 4 条与 `docs/PRODUCTION_TRAIN_LRGRID.md`），"
+      f"lr 网格已另做（见第 4 条与 `{gname}`），"
       "主表单独不得据此宣称「全面超越 mamba/transformer」。")
     A("3. 与 `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`（冻结混合器 + ridge）和"
       "`docs/MQAR_REPORT.md`（联想召回台）**各自成立、不得冲抵**；"
       "本表只回答「同参数/同数据/同优化器下端到端梯度训练能不能收敛、相对谁更优」。")
-    A("4. **共同 lr 网格**（`docs/PRODUCTION_TRAIN_LRGRID.md`）三档全部如实列出："
-      "对 transformer 跨档一致显著更优；对 mamba 结论随共同 lr 翻转（lr 依赖），"
-      "不得挑档报、不得宣称全面超越 mamba。")
+    if v3:
+        A(f"4. **共同 lr 网格（v3，当前实现）**（`{gname}`）三档全部如实列出、"
+          "**不改 lr**：对 transformer 与 mamba 均跨档一致显著更优（CI 全负）；"
+          "不得挑档报，也不得把本结论外推到 tiny 规模之外。")
+    elif v2:
+        A(f"4. **共同 lr 网格（v2）**（`{gname}`）三档全部如实列出、**不改 lr**："
+          "对 transformer 跨档一致显著更优；对 mamba 仅 6e-3 一档判负"
+          "（lr 依赖收窄但未消除），不得挑档报、不得宣称全面超越 mamba。")
+    else:
+        A(f"4. **共同 lr 网格**（`{gname}`）三档全部如实列出："
+          "对 transformer 跨档一致显著更优；对 mamba 结论随共同 lr 翻转（lr 依赖），"
+          "不得挑档报、不得宣称全面超越 mamba。")
     A("5. §9 诚实边界**不撤销**：仍无 FLORES/XTREME/MMLU、无 >64k 真训预算档、"
       "无 GPU/DCU 实机跑分；固定状态饱和与 1M token SNR<1 的结构性结论不变。")
     A("")
+    if a.extra:
+        ep = Path(a.extra)
+        lines += ["", (ROOT / ep if not ep.is_absolute() else ep).read_text(
+            encoding="utf-8").strip(), ""]
     out = ROOT / a.out; out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("written", out)

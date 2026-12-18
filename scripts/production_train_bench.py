@@ -35,7 +35,8 @@ POLE_BANK = (0.0, 0.5, 0.9, 0.99)                # SGC 固定实极点基组（�
 DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                lr=3e-3, warmup=10, b1=0.9, b2=0.999, eps=1e-8,
                seeds=(0, 1, 2), n_eval=24, eval_len=64,
-               ckpt_every=0, grad_clip=1.0, log_every=10)
+               ckpt_every=0, grad_clip=1.0, log_every=10,
+               residual=False, sgc_analytic_norm=False, sgc_norm_power=0.5)
 
 
 # --------------------------------------------------------------------------
@@ -166,6 +167,14 @@ def arm_sgc(P, tok, cfg):
         a = Tensor((2 * np.cos(theta))[:, None]) * rho     # (M,1) Tensor
         b = Tensor(-np.ones((M, 1))) * rho * rho
         coef = np.ones((M, 1), dtype=np.float64) / math.sqrt(M)
+        # 解析稳态增益归一化（analytic_l2 口径）：把注入幅度按 |1-ρe^{iθ}| 归一，
+        # 消除 ρ→1 时 IIR 稳态幅度爆炸，且 ρ/θ 仍是常数 ⇒ 不破坏 LTI，不新增参数。
+        gain = None
+        if cfg.get("sgc_analytic_norm"):
+            # 二阶 IIR 对常数注入的稳态增益为 1/(1-a-b)；p=0.5 是 sqrt 折中(v2)，
+            # p=1.0 是完整归一形式(v3 预注册改进)。p 为架构常数，不改 lr / 参数量 / LTI。
+            p = float(cfg.get("sgc_norm_power", 0.5))
+            gain = ((Tensor(np.ones((M, 1))) - a - b).log() * p).exp().reshape(1, M, 1)
         rho_bank = np.array(POLE_BANK)[:, None]
         w_bank = (np.arange(len(POLE_BANK), dtype=np.float64) + 1.0) ** -0.5
         w_bank /= w_bank.sum()
@@ -178,7 +187,8 @@ def arm_sgc(P, tok, cfg):
             xt = h[:, t, :]                                 # (B,d)
             u = (xt @ W2) * (xt @ W1).sigmoid()            # 内容门控注入
             u3 = u.reshape(B, 1, d)
-            yn = a * y1 + b * y2 + u3
+            uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
+            yn = a * y1 + b * y2 + uinj
             y1, y2 = yn, y1
             hs = (Tensor(coef[None]) * y1).sum(axis=1)      # (B,d)
             npb = (Tensor(rho_bank[None]) * pb
@@ -192,7 +202,8 @@ def arm_sgc(P, tok, cfg):
             hl = hl / wsum
             ht = (hs + hp) @ W3 + hl @ W4
             outs.append(ht)
-        h = _stack(outs, axis=1)
+        out = _stack(outs, axis=1)
+        h = h + out if cfg.get("residual") else out
     return h @ P["E"].T
 
 
@@ -213,7 +224,8 @@ def arm_mamba(P, tok, cfg):
             s = alpha * s + (1 - alpha) * v
             ht = (s @ W3) * (xt @ W4).sigmoid()           # SSM 读出 + 门
             outs.append(ht)
-        h = _stack(outs, axis=1)
+        out = _stack(outs, axis=1)
+        h = h + out if cfg.get("residual") else out
     return h @ P["E"].T
 
 
@@ -230,7 +242,8 @@ def arm_transformer(P, tok, cfg):
         q, k, v = (rope_apply(h @ W, cos, sin) for W in (W1, W2, W3))
         sc = (q @ k.transpose(0, 2, 1)) / math.sqrt(d) + Tensor(mask)
         attn = sc.softmax(axis=-1) @ v
-        h = attn @ W4
+        out = attn @ W4
+        h = h + out if cfg.get("residual") else out
     return h @ P["E"].T
 
 
