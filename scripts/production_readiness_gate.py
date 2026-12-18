@@ -1701,7 +1701,7 @@ def main():
         idea = (ROOT / "docs/JEPA_IDEA_INTEGRATION.md").read_text(encoding="utf-8")
         for kw in ("不是代码合入", "时间分解", "Δz 切空间对齐", "memoryless",
                    "不复制第三方代码", "不横向排名、不冲抵", "NAMING_POLICY.md",
-                   "不新增 mixer 名", "§9 诚实边界不撤销"):
+                   "没有新增 mixer 名", "§9 诚实边界不撤销"):
             assert kw in idea, kw
         assert "third_party_code_vendored" not in idea
         return dict(tables="A/B/C", seeds=3, sources=2,
