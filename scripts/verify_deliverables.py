@@ -8,7 +8,7 @@
     python3 scripts/verify_deliverables.py --quick   # 跳过 bundle/snapshot
 """
 from __future__ import annotations
-import argparse, gzip, hashlib, json, subprocess, tarfile, tempfile, time
+import argparse, gzip, hashlib, json, subprocess, sys, tarfile, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,7 +120,9 @@ def main():
         with tarfile.open(s, "r:gz") as t:
             members = [m for m in t.getmembers() if m.isfile()]
         n_tracked = len(tracked)
-        assert abs(len(members) - n_tracked) <= 2, (len(members), n_tracked)
+        # 快照必须恰好是 git 跟踪文件集合：含 __pycache__ / 本地忽略产物
+        # 会让「文件快照」与提交树脱节（曾实测 2497 vs 1660）
+        assert len(members) == n_tracked, (len(members), n_tracked)
         out["checks"]["snapshot"] = dict(gzip_ok=True, tar_ok=True,
                                          members=len(members), tracked=n_tracked)
 
