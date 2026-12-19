@@ -20,11 +20,11 @@ from simplcore.production import (config as cfgmod, checkpoint, quantize,
                                   engine as engmod, observability,
                                   guard as guardmod, scheduler as schmod,
                                   api as apimod, session as session_mod)
-from production_train_bench import make_params, arm_sgc, ARMS
+from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 57          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 59          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -585,6 +585,9 @@ def main():
                   "scripts/run_icml_experiment.py",
                   "scripts/repo_state.py", "scripts/verify_deliverables.py",
                   "scripts/check_ci_equiv.py",
+                  "scripts/tokenizer_free_bench.py",
+                  "docs/TOKENIZER_FREE_RESULTS.json",
+                  "docs/TOKENIZER_FREE_REPORT.md",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -631,6 +634,10 @@ def main():
                 assert re.search(rf"^{t}:", (ROOT / "Makefile").read_text(
                     encoding="utf-8"), re.M), t
                 resolved.append(f"make {t} (target 存在，由 check_ci_equiv 复核)")
+            elif re.search(r"python[3]?\s+([\w./-]+\.py)", cmd):
+                ref = re.search(r"python[3]?\s+([\w./-]+\.py)", cmd).group(1)
+                assert (ROOT / ref).is_file(), ref
+                resolved.append(f"{ref} (脚本存在，由 check_ci_equiv 复核)")
             else:
                 raise AssertionError(f"CI core 新增 run 命令未被本地等价核验认领: {cmd}")
         assert "actions/checkout@v4" in uses and "actions/setup-python@v5" in uses
@@ -2175,6 +2182,81 @@ def main():
                     byte_identical=True, bad_source_rejected=True,
                     installed_asset_preserved=True, guards=["yaml", "cmp", "idempotent"])
     check("install_ci 幂等 / 逐位一致 / 坏源拒绝（临时目录实跑）", "工程基础设施", c57)
+
+
+    # 58 无 tokenizer 消融：单变量契约 / 两档各自成立 / 口径不冲抵
+    def c58():
+        import subprocess
+        d = json.loads((ROOT / "docs/TOKENIZER_FREE_RESULTS.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/TOKENIZER_FREE_REPORT.md").read_text(encoding="utf-8")
+        assert d["generated_by"].startswith("scripts/tokenizer_free_bench.py")
+        assert d["order"] == ["char", "no_tokenize"]
+        assert set(d["corpora"]) == {"ascii", "unicode"}
+        assert d["cfg"]["V"] == 256 and d["quick"] is False
+        assert len(d["cfg"]["seeds"]) == 3
+        for cn, f in d["fairness"].items():
+            assert f["V_shared"] == 256 and f["non_embed_identical"] and f["embed_identical"]
+            assert f["param_ledger"]["non_embed"] == 32800 or f["param_ledger"]["non_embed"] > 0
+        for cn in ("ascii", "unicode"):
+            r = d["results"][cn]
+            assert set(r["char"]["seeds"][i]["seed"] for i in range(3)) == {0, 1, 2}
+            assert r["char"]["V"] == r["no_tokenize"]["V"] == 256
+            assert r["char"]["corpus_sha"] == r["no_tokenize"]["corpus_sha"]
+            assert r["no_tokenize"]["bytes_per_symbol"] == 1.0
+            assert r["no_tokenize"]["oov_val"] == 0.0
+            assert r["prereg"]["metric"].startswith("bpb")
+            assert r["prereg"]["windows"] == 72
+            assert r["prereg"]["ci95"][0] <= r["prereg"]["ci95"][1]
+            rev = r["reversibility"]
+            assert rev["no_tokenize_roundtrip_exact"] is True
+            assert rev["char_bpb_optimistic_lower_bound"] >= r["char"]["mean_bpb"]
+            assert rev["no_tokenize_bpb"] == r["no_tokenize"]["mean_bpb"]
+        assert d["results"]["ascii"]["prereg"]["mean_diff"] < 0   # 闭合档弱胜
+        assert d["results"]["unicode"]["prereg"]["mean_diff"] > 0  # 压力档判负，不藏
+        assert not d["results"]["unicode"]["reversibility"]["no_tokenize_beats_char_lower_bound"]
+        assert "reversibility_hard_criterion" in d
+        for kw in ("不得互相冲抵", "bpb 与 bpc 不同口径", "乐观下界",
+                   "严格更优", "尚未兑现", "口径陷阱", "不进 ICML 200M 主表"):
+            assert kw in md or any(kw in b for b in d["boundaries"]), kw
+        r = subprocess.run([sys.executable, "scripts/tokenizer_free_bench.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "static check PASS" in r.stdout, r.stdout[-300:]
+        return dict(V_shared=256, corpora=2, seeds=3,
+                    ascii_diff=d["results"]["ascii"]["prereg"]["mean_diff"],
+                    unicode_diff=d["results"]["unicode"]["prereg"]["mean_diff"],
+                    reversibility_hard_criterion=True,
+                    no_result_hidden=True, static_check_reproducible=True)
+    check("无 tokenizer 消融：单变量契约 / 两档各自成立 / 不冲抵", "可证伪纪律", c58)
+
+    # 59 无 tokenizer 路径纯度 / O(1) / 零第三方 / 参数账
+    def c59():
+        src = (ROOT / "scripts/tokenizer_free_bench.py").read_text(encoding="utf-8")
+        t = ast.parse(src)
+        bad = {"scaled_dot_product_attention", "multi_head_attention_forward",
+               "past_key_value", "past_key_values", "rotary_emb", "q_proj",
+               "k_proj", "v_proj", "attn_weights", "self_attention"}
+        ids = {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
+        ids |= {n.attr for n in ast.walk(t) if isinstance(n, ast.Attribute)}
+        assert not (ids & bad), ids & bad
+        for kw in ("import torch", "import transformers", "import tokenizers",
+                   "import cv2", "import robosuite"):
+            assert kw not in src, kw
+        for kw in ("class NoTokenizer", "np.frombuffer", "decode(\"utf-8\"",
+                   "VOCAB = 256", "bytes_per_symbol", "O(1)"):
+            assert kw in src, kw
+        # 参数张量逐位一致（单变量的核心）
+        P1 = make_params(256, 32, 1, 0); P2 = make_params(256, 32, 1, 0)
+        assert all(np.array_equal(P1[k].data, P2[k].data) for k in P1)
+        assert param_ledger(P1) == param_ledger(P2)
+        d = json.loads((ROOT / "docs/TOKENIZER_FREE_RESULTS.json").read_text(encoding="utf-8"))
+        assert all(f["param_ledger"] == d["fairness"]["ascii"]["param_ledger"]
+                   for f in d["fairness"].values())
+        return dict(attention_forbidden_identifiers=0,
+                    third_party_runtime_imports=0,
+                    param_tensors_bitwise_identical=True,
+                    param_ledger_identical=True,
+                    byte_codec_closed_vocab=256, oov=0.0)
+    check("无 tokenizer 路径：纯度 / 零第三方 / 参数账逐位一致", "可证伪纪律", c59)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

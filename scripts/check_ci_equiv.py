@@ -67,6 +67,8 @@ def build() -> dict:
                for c in jobs["package"]["claims"])
     assert not any(c["kind"] == "inline" for c in jobs["package"]["claims"]), \
         "package job 仍有不可维护的 python -c 单行"
+    assert any(c["kind"] == "script" and "tokenizer_free_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖无 tokenizer 消融 quick"
     inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
     for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
         assert kw in inst, f"install_ci.sh 缺守卫: {kw}"

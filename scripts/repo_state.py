@@ -21,6 +21,8 @@ KEY_FILES = (
     "docs/MICRO_JEPA_REPORT.md", "docs/JEPA_IDEA_INTEGRATION.md",
     "docs/JEPA_SGC_PROPOSITIONS.md",
     "scripts/production_readiness_gate.py", "scripts/check_ci_equiv.py",
+    "scripts/tokenizer_free_bench.py",
+    "docs/TOKENIZER_FREE_RESULTS.json", "docs/TOKENIZER_FREE_REPORT.md",
     "scripts/micro_jepa_bench.py",
     "scripts/run_icml_experiment.py",
     "simplcore/production/rollout.py", "simplcore/production/tangent_align.py",

@@ -197,7 +197,32 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
 新训练推荐配方：`sgc_init_mode=linear`（cond≈1.04、秩满）+
 `sgc_kernel_norm=analytic_l2`（消除注入幅度随长度漂移）+ `num_bases=32`。
 
-## 6. 内容寻址召回：X-mqar 协议（sgc-h）
+## 5.1 「删除 tokenize」是否更强：单变量消融（2026-12-19）
+
+问的是：把拟合字符词表 + OOV 折叠这层 codec 摘掉，让模型直接读 UTF-8 字节，
+会不会更强？`scripts/tokenizer_free_bench.py` 做了**严格单变量**判定：两臂
+`V=256`、`make_params` 逐位一致（嵌入/非嵌入/输出头形状与初值全同），同文本、
+同 90/10 切分、同 seeds/steps/优化器，唯一差别是 token id 序列（拟合词表折叠
+vs 字节值恒等）；评估统一 **bits per byte**，配对窗按 val 相对位置分位数取。
+
+| 档 | char bpb | 无 tokenize bpb | 差 (no−char) | CI95 | 判定 |
+|---|---|---|---|---|---|
+| 闭合 ASCII | 4.6538 | 4.6377 | −0.0161 | [−0.0291,−0.0038] | 弱胜（31/72 窗） |
+| Unicode 压力 | 3.4380 | 4.8766 | +1.4386 | [+1.3342,+1.5506] | 判负（0/72 窗） |
+
+**口径陷阱**：char 臂评估的是「OOV 折叠后」文本，熵更低，bpb 虚低；加回区分
+22 个不同 OOV 码点的乐观信息损失下界（3.5778）后，无 tokenizer 臂仍高 1.30 bpb
+⇒ 压力档判负不是口径错觉，是小模型/短训练下字节流更难学（L 长 1.363×、
+固定状态饱和更早）。两档各自成立、不得冲抵或只引用有利档。
+
+**硬判据上删除 tokenize 严格更优**：256 闭合词表、零拟合、零 OOV、任意 Unicode
+严格 UTF-8 往返；拟合字符词表在压力档不可逆、丢失码点区分度。而且 SGC 的
+O(1) 状态与 FFT 训练使它比 attention（O(L²)、必须靠 tokenizer 压缩 L）更能承受
+字节流变长——这是「有可能更强」的结构性理由，**但本台规模下尚未兑现为质量胜利**，
+需等算力 200M 真机同预算对照与 SGC 原生活跃字节掩码等后续优化。
+详见 `docs/TOKENIZER_FREE_REPORT.md`；本台不进 ICML 200M 主表、不与 V1/V2/V3 冲抵。
+
+6. 内容寻址召回：X-mqar 协议（sgc-h）
 
 SGC 的三条通路是时不变卷积，结构上没有成对打分，所以"按内容取址"（给定 q
 取出历史上对应 k 的 v）必须另加一条通路。``mixer="sgc-h"`` 用**哈希寻址定容表**
@@ -436,7 +461,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 57 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 59 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -456,7 +481,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **57/57 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **59/59 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -471,7 +496,7 @@ O(1) 会话状态跨实例迁移、
 JEPA 理念融入的性质自证、四条可证命题、
 消融矩阵、报告幂等、自描述矩阵/口径一致性，以及错误响应连接治理与
 原 flaky 路径稳定性回归，仓库实态自证与交付物一键核验、CI 交付链路覆盖、冲突扫描单一真源，
-以及 CI 命令全认领与 install_ci 幂等实跑等校验。
+以及 CI 命令全认领与 install_ci 幂等实跑、无 tokenizer 单变量消融等校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`、
 `docs/REPO_STATE.md`（`python3 scripts/repo_state.py` 运行时生成的机器实态，
 含关键产物 SHA-256；旧 GitHub 页面快照按当时状态读，运行时产物不入库）。
@@ -493,7 +518,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 57 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 59 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。

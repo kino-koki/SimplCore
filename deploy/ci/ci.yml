@@ -22,6 +22,8 @@ jobs:
         run: python simplcore/core/tests/test_smm_self_evolution.py
       - name: Production readiness gate (torch-free)
         run: python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
+      - name: Tokenizer-free ablation (quick, single-variable contract)
+        run: python scripts/tokenizer_free_bench.py --quick --out /tmp/tf_quick.json --report /tmp/tf_quick.md
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)
