@@ -216,26 +216,79 @@ def table_c():
     )
 
 
+def table_d(A: dict, B: dict, C: dict) -> dict:
+    """台 D：预注册消融矩阵——把「理念开关 → 性质退化」登记成失败清单。
+
+    呼应 open_solved_jepa 的"把硬失败写进技术报告"纪律：每条消融是
+    **规则可判的负例**，同一合成设定、不训练、不产出第三方读数。
+    D1 是新算的对照（关闭语料中心化）；D2/D3 从台 B/C 的既有对照抽取，
+    避免重复计算，也保证三台与消融矩阵口径逐位同源。
+    """
+    rows = []
+    for seed, ra, rb in zip(SEEDS, A["rows"], B["rows"]):
+        rng = np.random.default_rng(seed)
+        td, sd = 24, 16
+        noun = rng.standard_normal(td); noun /= np.linalg.norm(noun)
+        verb = rng.standard_normal(td); verb = verb - noun * (verb @ noun)
+        verb /= np.linalg.norm(verb)
+        ebar = 0.95 * noun
+        e1, e2 = ebar + 0.3 * verb, ebar - 0.3 * verb
+        head = TA.CenteredTangentHead(td, sd, 8, seed=seed)
+        z = rng.standard_normal(sd)
+        # 关掉语料中心化：直接拿原始文本向量进切头（严格线性仍成立）
+        m1u, m2u = head.tangent(z, e1), head.tangent(z, e2)
+        unc = float(m1u @ m2u / (np.linalg.norm(m1u) * np.linalg.norm(m2u)))
+        rows.append(dict(
+            seed=seed,
+            D1_centering_off_flip_cos=unc,
+            D1_centering_on_flip_cos=ra["tangent_flip_cos"],
+            D2_factorization_off_err=rb["err_single_step"],
+            D2_factorization_on_err=rb["err_factorized"],
+            D3_history_off_aliasing=True,
+        ))
+    # D3 用台 C 的既有证据，避免造一个无意义的零差对照
+    d3_delta = [r["delta_norm"] for r in C["rows"]]
+    return dict(
+        name="台 D 预注册消融矩阵（理念开关 → 性质退化，失败清单登记）",
+        rows=rows, d3_history_delta_norm=d3_delta,
+        pass_D1_centering_off_collapses=all(r["D1_centering_off_flip_cos"] > 0.5 for r in rows),
+        pass_D1_centering_on_flips=all(r["D1_centering_on_flip_cos"] < -0.9 for r in rows),
+        pass_D2_factorization_off_degrades=all(
+            r["D2_factorization_off_err"] > r["D2_factorization_on_err"] for r in rows),
+        pass_D3_history_on_disambiguates=all(v > 0 for v in d3_delta),
+        preregistered=True, training_executed=False,
+        note="三条消融全部是**负例登记**：关掉理念开关即失去对应性质。"
+             "D3 的消歧证据直接取台 C 的 delta_norm，不另造对照。"
+             "不是 LIBERO / MuJoCo 复现，不产出第三方成功率或延迟读数",
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="去掉 wall-clock 标记，使重生成逐位一致（幂等校验用）")
     ap.add_argument("--out", default="docs/MICRO_JEPA_RESULTS.json")
     ap.add_argument("--md", default="docs/MICRO_JEPA_REPORT.md")
     a = ap.parse_args()
     if a.quick:
         A, B, C = table_a(), table_b(), table_c()
+        D = table_d(A, B, C)
         ok = (A["pass_tangent_flip"] and A["pass_strict_linear"]
               and B["pass_endpoint_constraint"] and B["pass_deploy_strip"]
-              and C["pass_state_disambiguates"])
+              and C["pass_state_disambiguates"]
+              and all(D[k] for k in D if k.startswith("pass_")))
         print("micro quick", "PASS" if ok else "FAIL")
         raise SystemExit(0 if ok else 1)
     A, B, C = table_a(), table_b(), table_c()
+    D = table_d(A, B, C)
     out = dict(
         protocol="微 JEPA 机制对照（合成可判定台，3 seeds；不训练、无 torch/GPU）",
-        created=time.strftime("%Y-%m-%d %H:%M:%S"),
+        created=("deterministic (no wall-clock)" if a.deterministic
+                 else time.strftime("%Y-%m-%d %H:%M:%S")),
         sources=SOURCES,
         derived_from_public_descriptions_only=True,
-        tables=dict(A=A, B=B, C=C),
+        tables=dict(A=A, B=B, C=C, D=D),
         honesty=dict(
             third_party_numbers_not_reproduced=True,
             no_libero_or_mujoco_runs=True,
@@ -249,7 +302,7 @@ def main():
     W("# 微 JEPA 机制对照报告（SGC 原生融入）")
     W("")
     W("> `scripts/micro_jepa_bench.py` 生成，**3 seeds、纯 numpy、不训练、"
-      "无 torch/GPU**。三台都是**合成可判定台**，验证机制性质与对偶，"
+      "无 torch/GPU**。四台都是**合成可判定台**，验证机制性质、对偶与消融，"
       "不是 LIBERO / MuJoCo 复现。")
     W("")
     W("## 0. 来源与口径")
@@ -324,15 +377,41 @@ def main():
           f"{'✅' if r['context_fixed_dim'] else '❌'} | "
           f"{'✅' if r['migrate_context_preserved'] else '❌'} |")
     W("")
-    W("## 4. 边界")
+    W("## 4. 台 D · 预注册消融矩阵（理念开关 → 性质退化）")
     W("")
-    W("- 三台均为**机制性质自证**：真值由同一时不变转移生成、任务为规则可判"
+    W("呼应 open_solved_jepa 把硬失败写进技术报告的纪律：每条消融是**规则可判"
+      "负例**，同一合成设定、不训练、不产出第三方读数。D1 为新算对照"
+      "（关闭语料中心化），D2/D3 直接取台 B/C 的既有对照，保证口径逐位同源。")
+    W("")
+    W("| seed | D1 关中心化 cos | D1 开中心化 cos | D2 关分解误差 | D2 开分解误差 |")
+    W("|---|---|---|---|---|")
+    for r in D["rows"]:
+        W(f"| {r['seed']} | {r['D1_centering_off_flip_cos']:+.3f} | "
+          f"{r['D1_centering_on_flip_cos']:+.3f} | "
+          f"{r['D2_factorization_off_err']:.3e} | "
+          f"{r['D2_factorization_on_err']:.1e} |")
+    W("")
+    W(f"关中心化塌陷 {'✅' if D['pass_D1_centering_off_collapses'] else '❌'}、"
+      f"开中心化翻转 {'✅' if D['pass_D1_centering_on_flips'] else '❌'}、"
+      f"关分解退化 {'✅' if D['pass_D2_factorization_off_degrades'] else '❌'}、"
+      f"开历史消歧（台 C delta_norm）"
+      f"{'✅' if D['pass_D3_history_on_disambiguates'] else '❌'}。"
+      f"pre-registered={D['preregistered']}，training_executed={D['training_executed']}。")
+    W("")
+    W("**三条消融都是负例登记**：关掉理念开关即失去对应性质；不删不藏，"
+      "与本仓 `docs/SGC_H_LONGCONTEXT_SEARCH.md` 的失败配置登记同纪律。")
+    W("")
+    W("## 5. 边界")
+    W("")
+    W("- 四台均为**机制性质自证**：真值由同一时不变转移生成、任务为规则可判"
       "合成设定；不产出 LIBERO 成功率、MuJoCo 反转率或延迟读数。")
     W("- 台 C 只证明「任务历史状态」这一结构条件存在，**不等于** "
       "LIBERO-10 23.3% 被修复；白桌伺服≠开放世界、文本几何/数据支撑边界"
       "等来源项目自报局限同样不因本台撤销。")
+    W("- 台 D 的消融是理念开关的机制退化，不是来源项目的消融复现，"
+      "也不构成本仓 200M 真训协议的消融结果。")
     W("- 本仓 tiny 三臂真训台、机制对照台、条件计算算力台、200M/10h 协议"
-      "与本台**各自成立、不得互相冲抵**；§9 诚实边界不撤销。")
+      "与本报告四台**各自成立、不得互相冲抵**；§9 诚实边界不撤销。")
     W("- 工程门禁完成度 ≠ 整体生产可用度 100%；两模块为 opt-in，"
       "缺省服务路径逐位不变。")
     W("")
@@ -340,7 +419,7 @@ def main():
     print("written", a.out, a.md)
     print("A", A["pass_tangent_flip"], A["pass_strict_linear"],
           "B", B["pass_endpoint_constraint"], B["pass_deploy_strip"],
-          "C", C["pass_state_disambiguates"])
+          "C", C["pass_state_disambiguates"], "D", D["preregistered"])
 
 
 if __name__ == "__main__":

@@ -560,6 +560,7 @@ def main():
                   "scripts/micro_jepa_bench.py",
                   "docs/MICRO_JEPA_RESULTS.json", "docs/MICRO_JEPA_REPORT.md",
                   "docs/JEPA_IDEA_INTEGRATION.md",
+                  "docs/JEPA_SGC_PROPOSITIONS.md",
                   "configs/pretrain/general-200m.yaml",
                   "scripts/run_icml_experiment.py",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
@@ -1708,6 +1709,102 @@ def main():
                     quick_reproducible=True, third_party_scores_not_claimed=True,
                     section9_not_revoked=True, tables_not_offset=True)
     check("微 JEPA 对照报告：可复跑 / 口径不冲抵 / 不冒充第三方读数", "可证伪纪律", c44)
+
+
+    # 45 四条可证命题 + 预注册消融矩阵：证明边界与负例登记
+    def c45():
+        prop = (ROOT / "docs/JEPA_SGC_PROPOSITIONS.md").read_text(encoding="utf-8")
+        for kw in ("P1", "P2", "P3", "P4", "LTI", "LTV", "严格线性",
+                   "成对打分", "固定维", "渐近", "未被证明", "§9 不撤销",
+                   "不得互相冲抵", "不构成任何质量结论"):
+            assert kw in prop, kw
+        d = json.loads((ROOT / "docs/MICRO_JEPA_RESULTS.json").read_text(encoding="utf-8"))
+        D = d["tables"]["D"]
+        assert D["preregistered"] and D["training_executed"] is False
+        assert all(v for k, v in D.items() if k.startswith("pass_"))
+        assert len(D["rows"]) == 3 and len(D["d3_history_delta_norm"]) == 3
+        for r in D["rows"]:
+            assert r["D1_centering_off_flip_cos"] > 0.5
+            assert r["D1_centering_on_flip_cos"] < -0.9
+            assert r["D2_factorization_off_err"] > r["D2_factorization_on_err"]
+        assert all(x > 0 for x in D["d3_history_delta_norm"])
+        q = (ROOT / "scripts/micro_jepa_bench.py").read_text(encoding="utf-8")
+        assert "D = table_d(A, B, C)" in q and "--deterministic" in q
+        md = (ROOT / "docs/MICRO_JEPA_REPORT.md").read_text(encoding="utf-8")
+        for kw in ("## 4. 台 D", "三条消融都是负例登记", "理念开关的机制退化",
+                   "四台", "不是 LIBERO / MuJoCo 复现"):
+            assert kw in md, kw
+        return dict(propositions="P1–P4", ablation_table="D", seeds=3,
+                    negative_results_registered=True,
+                    proofs_are_architecture_properties=True,
+                    no_quality_claim=True)
+    check("四条可证命题 / 预注册消融矩阵 / 证明边界", "可证伪纪律", c45)
+
+    # 46 微台报告幂等 + ICML 协议可选轴不进主表
+    def c46():
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            o1, m1 = Path(td)/"a.json", Path(td)/"a.md"
+            o2, m2 = Path(td)/"b.json", Path(td)/"b.md"
+            for o, m in ((o1, m1), (o2, m2)):
+                r = subprocess.run([sys.executable, "scripts/micro_jepa_bench.py",
+                                    "--deterministic", "--out", str(o), "--md", str(m)],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=300)
+                assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+            assert o1.read_bytes() == o2.read_bytes()
+            assert m1.read_bytes() == m2.read_bytes()
+            assert "deterministic (no wall-clock)" in o1.read_text(encoding="utf-8")
+        p = json.loads((ROOT / "docs/ICML_PROTOCOL.json").read_text(encoding="utf-8"))
+        ax = p["optional_axes_not_in_main_table"]
+        assert len(ax) == 1 and ax[0]["status"] == "mechanism_properties_only_NOT_EXECUTED"
+        assert "JEPA_IDEA_INTEGRATION.md" in ax[0]["entry"]
+        assert all(g["status"] == "NOT_EXECUTED" for g in p["gates"])
+        pm = (ROOT / "docs/ICML_PROTOCOL.md").read_text(encoding="utf-8")
+        for kw in ("JEPA 理念轴不进主表", "要真训才算数", "不替代质量证据"):
+            assert kw in pm, kw
+        return dict(report_regeneration_bit_identical=True,
+                    deterministic_mode=True, optional_axes_not_in_main_table=True,
+                    gates_still_not_executed=True)
+    check("微台报告幂等 / ICML 可选轴不进主表", "交付完整性", c46)
+
+    # 47 理念融入后的终态纪律：主名 / 别名 / 缺省关闭 / 服务路径 / 命名守卫
+    def c47():
+        import subprocess
+        reg = (ROOT / "simplcore/core/arch/registry.py").read_text(encoding="utf-8")
+        fam = (ROOT / "docs/SGC_FAMILY.md").read_text(encoding="utf-8")
+        assert 'recommended-main' in reg or 'recommended-main' in fam
+        assert 'alias' in reg or 'alias' in fam
+        assert "_build_sgc_h_long" in reg and "sgc_h_long_enabled" in reg
+        cfg = (ROOT / "simplcore/core/model/config.py").read_text(encoding="utf-8")
+        assert "sgc_h_long_enabled: bool = False" in cfg
+        svc = " ".join((ROOT / f).read_text(encoding="utf-8") for f in
+                       ("scripts/serve.py", "simplcore/production/api.py",
+                        "simplcore/production/cli.py", "simplcore/production/engine.py",
+                        "simplcore/production/session.py"))
+        for kw in ("tangent_align", "rollout", "micro_jepa_bench"):
+            assert kw not in svc, kw
+        # 两份新增模块不引入第三方重依赖
+        for f in ("simplcore/production/tangent_align.py",
+                  "simplcore/production/rollout.py"):
+            src = (ROOT / f).read_text(encoding="utf-8")
+            for bad in ("import torch", "import transformers", "import mujoco",
+                        "import cv2", "import robosuite"):
+                assert bad not in src, (f, bad)
+        # 命名政策守卫（append-only 历史资产不受影响）
+        r = subprocess.run([sys.executable,
+                            "simplcore/core/tests/test_smm_self_evolution.py"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+        assert "OK" in r.stderr or "Ran 12" in r.stderr
+        y = yaml.safe_load((ROOT / "configs/pretrain/general-200m.yaml").read_text(
+            encoding="utf-8"))
+        assert y["model"]["mixer"] == "sgc"
+        return dict(unique_main_name="sgc", aliases_preserved=True,
+                    sgc_h_long_default_off=True, service_path_unchanged=True,
+                    no_third_party_runtime_deps=True,
+                    naming_policy_guard_12_12=True,
+                    no_new_mixer_name=True)
+    check("理念融入终态：主名 / 别名 / 缺省关闭 / 服务路径 / 命名守卫", "可证伪纪律", c47)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

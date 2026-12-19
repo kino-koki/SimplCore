@@ -146,6 +146,12 @@ def write_plan():
                      cmd=" ".join(shlex.quote(x) for x in s["cmd"])) for s in ss],
         gates=[dict(id=g, criterion=c, status="NOT_EXECUTED") for g, c in GATES],
         benchmarks=list(BENCHMARKS),
+        optional_axes_not_in_main_table=[
+            dict(axis="潜空间预测未来表征作为自监督预训练目标（JEPA 理念）",
+                 entry="docs/JEPA_IDEA_INTEGRATION.md §5 / docs/JEPA_SGC_PROPOSITIONS.md",
+                 status="mechanism_properties_only_NOT_EXECUTED",
+                 note="要真训才算数；不进主表结论、不替代 §1 的质量证据"),
+        ],
         unique_capabilities=[
             "O(1) 常驻状态（与 L 无关）；会话状态可跨实例无损迁移（simplcore/production/migrate.py）",
             "训练走 FFT（O(L log L)）、推理走二阶 IIR（O(1)/token）",
@@ -222,6 +228,10 @@ def write_plan():
       "都会改变覆盖结论，真机必须回填实测吞吐。")
     A("- 350m/1b/3b 真训读数、标准 benchmark、GPU 实跑分仍空白；"
       "§9 不撤销；tiny 真训、机制对照、条件计算算力台各自成立、不得互相冲抵。")
+    A("- **JEPA 理念轴不进主表**：`docs/JEPA_IDEA_INTEGRATION.md` §5 的"
+      "「潜空间预测未来表征作为自监督预训练目标」是可选后续轴，"
+      "目前只有机制性质自证（台 A–D / 四条可证命题），"
+      "**要真训才算数**；不写进任何主表结论、不替代质量证据、不与本表冲抵。")
     A("- 工程断言（门禁）完成度 ≠ 整体生产可用度 100%。")
     A("")
     PROTOCOL_MD.write_text("\n".join(L), encoding="utf-8")

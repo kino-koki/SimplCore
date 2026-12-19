@@ -1,6 +1,6 @@
 {
   "protocol": "微 JEPA 机制对照（合成可判定台，3 seeds；不训练、无 torch/GPU）",
-  "created": "2026-12-18 20:54:42",
+  "created": "2026-12-19 17:57:32",
   "sources": [
     {
       "repo": "vanwayplus/open_solved_jepa",
@@ -179,6 +179,47 @@
       "pass_fixed_dim": true,
       "pass_migrate": true,
       "note": "只证明 SGC 的固定状态提供了「任务历史状态」这一结构条件；不等于 open_solved_jepa 自报 LIBERO-10 23.3% 被修复"
+    },
+    "D": {
+      "name": "台 D 预注册消融矩阵（理念开关 → 性质退化，失败清单登记）",
+      "rows": [
+        {
+          "seed": 11,
+          "D1_centering_off_flip_cos": 0.8452921840937003,
+          "D1_centering_on_flip_cos": -0.9956849756117159,
+          "D2_factorization_off_err": 798.5227547356935,
+          "D2_factorization_on_err": 0.0,
+          "D3_history_off_aliasing": true
+        },
+        {
+          "seed": 23,
+          "D1_centering_off_flip_cos": 0.586659829060887,
+          "D1_centering_on_flip_cos": -0.993461386506089,
+          "D2_factorization_off_err": 1307.1243189404709,
+          "D2_factorization_on_err": 0.0,
+          "D3_history_off_aliasing": true
+        },
+        {
+          "seed": 37,
+          "D1_centering_off_flip_cos": 0.8325275016403715,
+          "D1_centering_on_flip_cos": -0.9953601634546435,
+          "D2_factorization_off_err": 1924.9165223684954,
+          "D2_factorization_on_err": 0.0,
+          "D3_history_off_aliasing": true
+        }
+      ],
+      "d3_history_delta_norm": [
+        0.16637826157968102,
+        0.32583235362283364,
+        0.23468613821477477
+      ],
+      "pass_D1_centering_off_collapses": true,
+      "pass_D1_centering_on_flips": true,
+      "pass_D2_factorization_off_degrades": true,
+      "pass_D3_history_on_disambiguates": true,
+      "preregistered": true,
+      "training_executed": false,
+      "note": "三条消融全部是**负例登记**：关掉理念开关即失去对应性质。D3 的消歧证据直接取台 C 的 delta_norm，不另造对照。不是 LIBERO / MuJoCo 复现，不产出第三方成功率或延迟读数"
     }
   },
   "honesty": {

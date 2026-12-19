@@ -1,6 +1,6 @@
 {
   "protocol": "200M / 10h 单卡预注册实验协议（本轮不训练、无 torch/GPU）",
-  "created": "2026-12-18 19:50:38",
+  "created": "2026-12-19 17:58:14",
   "config": "configs/pretrain/general-200m.yaml",
   "hardware": "BW1000 fp16 480 TFLOPS（假设）",
   "assumptions": {
@@ -114,6 +114,14 @@
     "MT-Bench",
     "FLORES",
     "XTREME"
+  ],
+  "optional_axes_not_in_main_table": [
+    {
+      "axis": "潜空间预测未来表征作为自监督预训练目标（JEPA 理念）",
+      "entry": "docs/JEPA_IDEA_INTEGRATION.md §5 / docs/JEPA_SGC_PROPOSITIONS.md",
+      "status": "mechanism_properties_only_NOT_EXECUTED",
+      "note": "要真训才算数；不进主表结论、不替代 §1 的质量证据"
+    }
   ],
   "unique_capabilities": [
     "O(1) 常驻状态（与 L 无关）；会话状态可跨实例无损迁移（simplcore/production/migrate.py）",

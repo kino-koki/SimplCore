@@ -3,7 +3,9 @@
 > 本文件回答的是**「哪些理念与 SimplCore 相符合、为什么值得融、融成什么形状」**，
 > 不是第三方代码的合并记录。仓库未复制 `Roll-JEPA` / `open_solved_jepa`
 > 的任何源码、权重、数据、配置或依赖；只把公开描述中的**可迁移方法论**，
-> 用 SGC 自己的算子重新表述为 opt-in 的可判定性质。
+> 用 SGC 自己的算子重新表述为 opt-in 的可判定性质；
+可严格判别的部分抽成 `docs/JEPA_SGC_PROPOSITIONS.md` 的 P1–P4 命题，
+负例登记见 `docs/MICRO_JEPA_REPORT.md` 台 D。
 
 ## 0. 两个来源，只取理念
 

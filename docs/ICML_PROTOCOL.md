@@ -66,4 +66,5 @@ python -m simplcore.core.eval.equal_budget --preset small --baseline mamba2 --mo
 - **本轮不训练**；`--execute` 只在具备 torch/GPU/DCU 的真机有效，本地 `--check` 只做静态自证。
 - MFU=0.4 / 480 TFLOPS 是假设；多卡效率、hipFFT 适配、激活重计算都会改变覆盖结论，真机必须回填实测吞吐。
 - 350m/1b/3b 真训读数、标准 benchmark、GPU 实跑分仍空白；§9 不撤销；tiny 真训、机制对照、条件计算算力台各自成立、不得互相冲抵。
+- **JEPA 理念轴不进主表**：`docs/JEPA_IDEA_INTEGRATION.md` §5 的「潜空间预测未来表征作为自监督预训练目标」是可选后续轴，目前只有机制性质自证（台 A–D / 四条可证命题），**要真训才算数**；不写进任何主表结论、不替代质量证据、不与本表冲抵。
 - 工程断言（门禁）完成度 ≠ 整体生产可用度 100%。
