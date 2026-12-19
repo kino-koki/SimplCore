@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""交付物一键核验：发布清单双向、bundle 可克隆且与 HEAD 逐位一致、快照完整。
+
+    python3 scripts/verify_deliverables.py \
+        --bundle /data/workspace/SimplCore-main.bundle \
+        --snapshot /data/workspace/SimplCore-main-2026-12-16.tar.gz
+    python3 scripts/verify_deliverables.py --quick   # 跳过 bundle/snapshot
+"""
+from __future__ import annotations
+import argparse, gzip, hashlib, json, subprocess, tarfile, tempfile, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# 运行时生成的自证矩阵（REPO_STATE / DELIVERABLES_CHECK / PRODUCTION_READINESS.json）
+# 含 wall-clock 或自身哈希，不进发布清单，避免自指漂移；由 repo_state.KEY_FILES 校验存在。
+REQUIRED_IN_MANIFEST = (
+    "docs/PRODUCTION_READINESS.md",
+    "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
+    "docs/JEPA_IDEA_INTEGRATION.md", "docs/JEPA_SGC_PROPOSITIONS.md",
+    "docs/MICRO_JEPA_RESULTS.json", "docs/MICRO_JEPA_REPORT.md",
+    "scripts/repo_state.py", "scripts/verify_deliverables.py",
+    "scripts/micro_jepa_bench.py", "scripts/run_icml_experiment.py",
+    "scripts/production_readiness_gate.py",
+    "simplcore/production/rollout.py", "simplcore/production/tangent_align.py",
+)
+
+
+def sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def git(*args: str, cwd: Path = ROOT) -> str:
+    return subprocess.run(["git", "-C", str(cwd), *args],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", default="")
+    ap.add_argument("--snapshot", default="")
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--out", default="docs/DELIVERABLES_CHECK.json")
+    a = ap.parse_args()
+    t0 = time.perf_counter()
+    out = dict(generated_by="scripts/verify_deliverables.py",
+               created=time.strftime("%Y-%m-%d %H:%M:%S"),
+               head=git("rev-parse", "HEAD"), checks={})
+
+    # 1 发布清单双向核验
+    lines = [l.split("  ", 1) for l in
+             (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
+    dup = sorted({rel for _, rel in lines
+                  if sum(1 for _, r2 in lines if r2 == rel) > 1})
+    assert not dup, ("duplicate manifest entries", dup)
+    entries = {rel: h for h, rel in lines}
+    mismatch = [rel for rel, h in entries.items() if sha(ROOT / rel) != h]
+    tracked = set(git("ls-files").splitlines())
+    untracked = [rel for rel in entries if rel not in tracked]
+    illegal = [rel for rel in entries
+               if rel.startswith(".git/") or rel.startswith("runs/") or "/../" in rel]
+    missing = [f for f in REQUIRED_IN_MANIFEST if f not in entries]
+    # untracked 如实登记（新脚本尚未提交时会出现），只硬断言哈希一致、
+    # 必需产物齐全、清单不指向临时/版本库内部路径。
+    assert not mismatch and not illegal and not missing, (mismatch, illegal, missing)
+    out["checks"]["manifest"] = dict(entries=len(entries), duplicates=0,
+                                     hash_mismatches=0,
+                                     untracked_entries=untracked,
+                                     illegal_paths=illegal,
+                                     required_present=len(REQUIRED_IN_MANIFEST))
+
+    # 2 实态自证与矩阵一致
+    st = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
+    mx = json.loads((ROOT / "docs/PRODUCTION_READINESS.json").read_text(encoding="utf-8"))
+    assert st["git"]["head"] == out["head"] == git("rev-parse", "HEAD")
+    # 只断言字段自洽，不要求门禁全绿：核验器在门禁进程内被调用时，
+    # 当轮矩阵尚未收尾；要求全绿会形成顺序自锁，失败信息应如实登记
+    assert st["gate_matrix"]["gates"] == mx["gates"]
+    assert mx["gates"] == mx["passed"] + mx["failed"]
+    assert st["git"]["conflict_marker_files"] == 0
+    out["checks"]["repo_state"] = dict(head_match=True,
+                                       gates=st["gate_matrix"]["gates"],
+                                       matrix_self_consistent=True,
+                                       conflict_markers=0)
+
+    if not a.quick:
+        # 3 bundle 可克隆且 tree 与 HEAD 逐位一致
+        b = Path(a.bundle) if a.bundle else (ROOT.parent / "SimplCore-main.bundle")
+        assert b.is_file(), b
+        subprocess.run(["git", "bundle", "verify", str(b)], capture_output=True,
+                       text=True, check=True)
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "-c", "pack.threads=1", "clone", "-q",
+                            "--no-checkout", str(b), td], check=True,
+                           capture_output=True, text=True)
+            assert git("rev-parse", "HEAD^{tree}", cwd=Path(td)) == git("rev-parse", "HEAD^{tree}")
+            n_files = len(git("ls-tree", "-r", "--name-only", "HEAD", cwd=Path(td)).splitlines())
+        out["checks"]["bundle"] = dict(verify=True, tree_identical=True, files=n_files)
+
+        # 4 文件快照 gzip / tar 完整，成员数与 HEAD 跟踪数一致
+        s = Path(a.snapshot) if a.snapshot else (
+            ROOT.parent / "SimplCore-main-2026-12-16.tar.gz")
+        assert s.is_file(), s
+        with gzip.open(s, "rb") as g: g.read(1)
+        with tarfile.open(s, "r:gz") as t:
+            members = [m for m in t.getmembers() if m.isfile()]
+        n_tracked = len(tracked)
+        assert abs(len(members) - n_tracked) <= 2, (len(members), n_tracked)
+        out["checks"]["snapshot"] = dict(gzip_ok=True, tar_ok=True,
+                                         members=len(members), tracked=n_tracked)
+
+    out["elapsed_s"] = round(time.perf_counter() - t0, 2)
+    out["status"] = "PASS"
+    (ROOT / a.out).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("deliverables check PASS", out["checks"], f"{out['elapsed_s']}s")
+
+
+if __name__ == "__main__":
+    main()

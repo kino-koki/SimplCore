@@ -110,3 +110,9 @@ simplcore/csrc/*.so
 
 # 由 scripts/prepare_paper_corpus.sh 从 paper/artifacts 生成，不重复入库
 data/raw_paper/
+
+# ── 运行时实态自证（含 wall-clock / 当轮 HEAD，由 scripts/ 生成，不入库）──
+# 入库会让「实态快照里的 HEAD」永远落后一次提交，形成自指循环。
+docs/REPO_STATE.json
+docs/REPO_STATE.md
+docs/DELIVERABLES_CHECK.json

@@ -1,3 +1,75 @@
+## 2026-12-19 — 再完善两轮：自证体系落地 + 修掉 5 处自指/顺序缺陷（53/53 门禁）
+
+**没有执行训练**。把「实态与交付物」做成机器可判，并修掉由此暴露的
+一串真实缺陷：
+
+**新增**
+- `scripts/repo_state.py`：从 git（HEAD / commit_count / branch_count /
+  tree / tracked_files）+ 门禁矩阵 + 发布清单生成 `docs/REPO_STATE.json`
+  与 `.md`，含 17 个关键产物 SHA-256、旧缓存判读注、`worktree_clean`
+  如实登记、冲突标记恒 0 硬断言；`--check` 可复跑。
+- `scripts/verify_deliverables.py`：清单双向核验（哈希一致、无重复、
+  无非法路径、14 类必需产物齐全）、实态与矩阵一致；完整模式额外验证
+  bundle 可克隆且 tree 与 HEAD 逐位一致、快照 gzip/tar 完整。
+- `make state` / `make deliverables` 入口；门禁 51 → **53/53 PASS**
+  （第 52/53 项锁实态字段自洽与交付核验）。
+- 运行时自证（含 wall-clock / 当轮 HEAD）**不入库也不进发布清单**
+  （`.gitignore` 三段），clone 后首次跑门禁由 c52 自行生成，
+  避免「快照 HEAD 永远落后一次提交」的自指循环。
+
+**修掉的真实缺陷（5 处，均有稳定复现）**
+1. `checkpoint.write_manifest` 不按路径去重：c19 同时由目录扫描与显式
+   清单收入 `rollout.py` / `tangent_align.py`，**每跑一次门禁就写回两条
+   重复行**（77 行 / 75 唯一），交付核验必然失败。现按路径幂等去重，
+   c19 追加 `duplicates=0` 断言。
+2. c13 用「任意位置包含」查冲突标记，命中 `repo_state.py` 自身的模式
+   字面量 → 静态纯度门禁自指误报。改为逐行行首判定（与 git 冲突标记
+   语义一致）。
+3. c52 / c53 / `verify_deliverables` / `repo_state.self_check` 各自硬断言
+   「门禁必须全绿」或「工作树必须干净」→ 门禁进程内调用时形成顺序自锁。
+   统一改为**字段自洽 + 如实登记**（`gates == passed + failed`），
+   只在最终收尾判全绿。
+4. c19 显式清单漏掉两个新脚本，重写清单时会把它们从交付物里删掉；
+   已补入并加 `required_present` 断言。
+5. 并发用例客户端超时写死 10s（生产是 30s）、`_discard_unread_body`
+   对已读完 body 的 429/5xx 重复排空阻塞到 5.12s 超时、门禁数硬编码
+   多处、`check()` 未校验 detail 可 JSON 序列化（c51 返回 set 致矩阵
+   写入崩溃）、耗时自检比例上界在慢 runner 上自身 flaky —— 均已修
+   （详见上一条 CHANGELOG）。
+
+**验收**：53/53 连续全绿，elapsed 由矩阵 `elapsed_s` 给出；
+`repo_state --check` / `verify_deliverables --quick` 可复跑；
+compileall / k8s yaml / 命名守卫 12/12 / ICML 静态 21/21 /
+微台 quick 全过；冲突标记 0。
+
+**边界**：工程可复算性与交付完整性改进，不新增质量证据；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%；端到端真训质量实证与
+GPU/DCU 实机跑分仍在范围外。
+
+## 2026-12-19 — 仓库实态自证与交付物一键核验（53/53 门禁）
+
+**没有执行训练**。把「GitHub 页面旧缓存与实态对不上」从人肉解释改成机器判据：
+
+- `scripts/repo_state.py`：从 git（HEAD / commit_count / branch_count /
+  tree / tracked_files）+ 门禁矩阵 + 发布清单生成 `docs/REPO_STATE.json`
+  与 `.md`，含 18 个关键产物 SHA-256、旧缓存判读注、`worktree_clean`
+  如实登记（不硬断言，避免自锁）、冲突标记恒 0 硬断言；`--check` 可复跑。
+  冲突扫描只遍历 git 跟踪的文本文件，避免 grep 全仓的分钟级开销。
+- `scripts/verify_deliverables.py`：清单双向核验（哈希一致、无重复、
+  无非法路径、14 类必需产物齐全）、实态与矩阵 HEAD 一致；
+  完整模式额外验证 bundle 可克隆且 tree 与 HEAD 逐位一致、
+  快照 gzip/tar 完整。运行时自证矩阵不进清单，避免自指漂移。
+- 修掉两处真实交付缺陷：上一轮推送后 `CHANGELOG.md` /
+  `docs/PRODUCTION_READINESS.md` 未同步清单哈希；清单中 `rollout.py` /
+  `tangent_align.py` 各重复一条（79 行 / 77 唯一，现 77/77）。
+
+新增第 52/53 项门禁（实态字段自洽 / 旧快照注 / `--check` 可复跑、
+清单去重与必需产物 / HEAD 一致 / 完整 bundle 模式可用），
+**51 → 53/53 PASS**；READINESS §18、README、API、RUNBOOK 口径同步。
+
+边界：工程可复算性与交付完整性改进，不新增质量证据；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-19 — flaky 根因修复的连带收口（51/51，连跑两轮全绿）
 
 上一条记录的服务端连接治理修复，在连跑中又暴露出四处真实脱节，

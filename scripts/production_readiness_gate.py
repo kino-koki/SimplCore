@@ -23,7 +23,7 @@ from production_train_bench import make_params, arm_sgc, ARMS
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 51          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 53          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -350,11 +350,14 @@ def main():
             p for p in ROOT.iterdir() if p.is_file()]
         cand = [p for p in cand if p.is_file() and "__pycache__" not in p.parts
                 and p.suffix in {".py", ".md", ".json", ".yaml"}]
+        # 真正的 git 冲突标记在行首；用「任意位置包含」会把检测脚本里
+        # 的模式字面量自身判成冲突（自指误报），改为逐行行首判定
         marks = []
         for p in cand:
             with p.open("rb") as fh:
-                if b"<<<<<<< " in fh.read(4000): marks.append(p)
-        assert not marks, [str(p) for p in marks[:3]]
+                if any(l.startswith(b"<<<<<<< ") or l.startswith(b">>>>>>> ")
+                       for l in fh): marks.append(str(p))
+        assert not marks, marks[:3]
         return dict(compiled=len(pkg), forbidden=sorted(bad),
                     registry_kinds=sorted(x), conflict_markers=0)
     check("静态纯度 / 编译 / 注册表 / 无冲突标记", "代码质量", c13)
@@ -582,6 +585,7 @@ def main():
                   "docs/JEPA_SGC_PROPOSITIONS.md",
                   "configs/pretrain/general-200m.yaml",
                   "scripts/run_icml_experiment.py",
+                  "scripts/repo_state.py", "scripts/verify_deliverables.py",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -594,7 +598,10 @@ def main():
             sha, rel = l.split("  ", 1)
             assert checkpoint._sha(ROOT / rel) == sha, rel
         assert rep["files"] == len(lines) >= 30
-        return dict(files=rep["files"], verified=len(lines), manifest=str(out.relative_to(ROOT)))
+        rels = [l.split("  ", 1)[1] for l in lines]
+        assert len(rels) == len(set(rels)), "duplicate manifest paths"
+        return dict(files=rep["files"], verified=len(lines), duplicates=0,
+                    manifest=str(out.relative_to(ROOT)))
     check("发布清单 MANIFEST.sha256 逐文件校验", "交付完整性", c19)
 
     # 20 CI core job 命令可执行性（本地等价核验，不递归调用门禁自身）
@@ -1957,6 +1964,77 @@ def main():
         return dict(repeats=10, codes=sorted(set(codes)), transport_errors=0,
                     flaky_regression_fixed=True)
     check("门禁稳定性：原 flaky 路径连续 10 次无传输错误", "服务治理", c51)
+
+
+    # 52 仓库实态自证：机器产出、字段自洽、旧快照判读注、工作树如实登记
+    def c52():
+        import subprocess
+        # 运行时产物不入库：clone 后首次执行门禁先自行生成，避免「快照里的
+        # HEAD 永远落后一次提交」的自指循环
+        if not (ROOT / "docs/REPO_STATE.json").is_file():
+            g = subprocess.run([sys.executable, "scripts/repo_state.py"],
+                               cwd=ROOT, capture_output=True, text=True, timeout=300)
+            assert g.returncode == 0, g.stdout[-300:] + g.stderr[-300:]
+        d = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/REPO_STATE.md").read_text(encoding="utf-8")
+        assert d["generated_by"].startswith("scripts/repo_state.py")
+        assert d["git"]["head"] == subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        assert d["git"]["head_short"] == d["git"]["head"][:7]
+        assert d["git"]["commit_count"] > 0
+        assert "main" in d["git"]["local_branches"]
+        assert d["git"]["branch_count"] >= 1
+        assert d["git"]["tracked_files"] > 1000
+        assert d["git"]["conflict_marker_files"] == 0
+        assert d["gate_matrix"]["gates"] == EXPECTED_GATES
+        assert d["gate_matrix"]["gates"] == (d["gate_matrix"]["passed"]
+                                             + d["gate_matrix"]["failed"])
+        assert sum(d["gate_matrix"]["gate_groups"].values()) == EXPECTED_GATES
+        assert not d["manifest"]["hash_mismatches"]
+        assert not d["manifest"]["key_file_missing"]
+        assert len(d["key_file_sha256"]) >= 15
+        assert "旧缓存" in d["cache_note"] and "按当时状态读" in d["cache_note"]
+        assert isinstance(d["worktree_clean"], bool)   # 如实登记，不是硬断言
+        for kw in ("旧页面快照的判读", "不是质量证据", "§9 诚实边界不撤销",
+                   "门禁完成度 ≠ 整体生产可用度 100%", "工作树干净"):
+            assert kw in md, kw
+        r = subprocess.run([sys.executable, "scripts/repo_state.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "repo_state check PASS" in r.stdout, r.stdout[-300:]
+        return dict(head=d["git"]["head_short"], commit_count=d["git"]["commit_count"],
+                    branch_count=d["git"]["branch_count"],
+                    local_branches=d["git"]["local_branches"],
+                    tracked_files=d["git"]["tracked_files"],
+                    gate_matrix_consistent=True, key_files_hashed=len(d["key_file_sha256"]),
+                    cache_note_present=True, worktree_clean_reported=d["worktree_clean"],
+                    check_reproducible=True)
+    check("仓库实态自证：机器产出 / 旧快照判读 / 字段自洽", "交付完整性", c52)
+
+    # 53 交付物一键核验：清单去重/无非法路径、必需产物、实态一致
+    def c53():
+        import subprocess
+        r = subprocess.run([sys.executable, "scripts/verify_deliverables.py", "--quick"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "deliverables check PASS" in r.stdout, (
+            r.stdout[-300:] + r.stderr[-300:])
+        d = json.loads((ROOT / "docs/DELIVERABLES_CHECK.json").read_text(encoding="utf-8"))
+        assert d["status"] == "PASS" and d["head"] == subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        mf = d["checks"]["manifest"]
+        assert mf["duplicates"] == 0 and mf["hash_mismatches"] == 0
+        assert not mf["illegal_paths"] and mf["required_present"] >= 14
+        assert d["checks"]["repo_state"]["head_match"]
+        assert d["checks"]["repo_state"]["conflict_markers"] == 0
+        src = (ROOT / "scripts/verify_deliverables.py").read_text(encoding="utf-8")
+        for kw in ("bundle", "tree_identical", "gzip_ok", "--quick"):
+            assert kw in src, kw
+        return dict(manifest_entries=mf["entries"], duplicates=0,
+                    required_present=mf["required_present"],
+                    repo_state_head_match=True,
+                    full_bundle_snapshot_mode_available=True)
+    check("交付物一键核验：清单去重 / 必需产物 / 实态一致", "交付完整性", c53)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

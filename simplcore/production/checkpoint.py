@@ -81,8 +81,15 @@ def load(path: str | Path, strict: bool = True) -> Dict[str, np.ndarray]:
 
 def write_manifest(entries: Iterable[Path], out: str | Path, root: Path) -> Dict[str, Any]:
     """发布清单：交付物逐文件 SHA-256（与 atlas/MANIFEST.sha256 同口径）。"""
-    rows = [dict(path=str(p.relative_to(root)), sha256=_sha(p), bytes=p.stat().st_size)
-            for p in sorted(entries) if p.is_file()]
+    # 同一路径可能因「目录扫描 + 显式清单」重复出现；按路径去重保证
+    # 清单幂等（否则每次跑门禁都会写回重复行，且后续交付核验必然失败）
+    seen: Dict[str, Path] = {}
+    for p in entries:
+        if p.is_file():
+            rel = str(p.relative_to(root))
+            seen.setdefault(rel, p)
+    rows = [dict(path=rel, sha256=_sha(p), bytes=p.stat().st_size)
+            for rel, p in sorted(seen.items())]
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{r['sha256']}  {r['path']}" for r in rows]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
