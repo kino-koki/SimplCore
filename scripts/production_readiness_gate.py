@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 55          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 57          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -584,6 +584,7 @@ def main():
                   "configs/pretrain/general-200m.yaml",
                   "scripts/run_icml_experiment.py",
                   "scripts/repo_state.py", "scripts/verify_deliverables.py",
+                  "scripts/check_ci_equiv.py",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -604,7 +605,8 @@ def main():
 
     # 20 CI core job 命令可执行性（本地等价核验，不递归调用门禁自身）
     def c20():
-        import compileall
+        import compileall, re, subprocess
+        from check_ci_equiv import build as ci_build
         ci = yaml.safe_load((ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8"))
         core = ci["jobs"]["core"]["steps"]
         runs = [s["run"] for s in core if isinstance(s, dict) and "run" in s]
@@ -624,11 +626,29 @@ def main():
                 resolved.append("readiness_gate (本进程即执行实例，不递归)")
             elif "pip install" in cmd:
                 resolved.append("deps: numpy/pyyaml/pytest 均为环境既有")
+            elif "make state" in cmd or "make deliverables" in cmd:
+                t = cmd.strip().split()[1]
+                assert re.search(rf"^{t}:", (ROOT / "Makefile").read_text(
+                    encoding="utf-8"), re.M), t
+                resolved.append(f"make {t} (target 存在，由 check_ci_equiv 复核)")
+            else:
+                raise AssertionError(f"CI core 新增 run 命令未被本地等价核验认领: {cmd}")
         assert "actions/checkout@v4" in uses and "actions/setup-python@v5" in uses
-        assert len(runs) >= 3
+        assert len(runs) == len(executed) + len(resolved)
+        equiv = ci_build()
+        assert equiv["all_run_commands_claimed"] and equiv["install_ci_guarded"]
+        assert {k: v["run_steps"] for k, v in equiv["jobs"].items()} == {
+            k: sum(1 for x in ci["jobs"][k]["steps"]
+                   if isinstance(x, dict) and "run" in x) for k in equiv["jobs"]}
+        tracked = set(subprocess.run(["git", "-C", str(ROOT), "ls-files"],
+                                     capture_output=True, text=True,
+                                     check=True).stdout.splitlines())
         return dict(core_run_steps=len(runs), executed=executed, resolved=resolved,
-                    ci_enabled_remote=(ROOT / ".github/workflows/ci.yml").exists(),
-                    note="远端启用需 token 带 workflow scope（授权项，非代码缺口）")
+                    ci_equiv_jobs={k: v["run_steps"] for k, v in equiv["jobs"].items()},
+                    all_run_commands_claimed=True,
+                    ci_enabled_remote=".github/workflows/ci.yml" in tracked,
+                    note="远端启用需 token 带 workflow scope（授权项，非代码缺口）；"
+                         "本地安装产物不入库，故按 git ls-files 判定而非 exists()")
     check("CI core job 本地等价核验", "工程基础设施", c20)
 
 
@@ -2084,12 +2104,77 @@ def main():
         for kw in ("state:", "deliverables:", "repo_state.py --check",
                    "verify_deliverables.py --quick"):
             assert kw in mk, kw
-        assert EXPECTED_GATES == 55
+        assert EXPECTED_GATES >= 55   # 单调不回退；精确值由收尾 len(RESULTS) 断言
         return dict(shared_scanner="scripts/repo_state.py:conflict_markers",
                     duplicate_full_repo_grep_removed=True,
                     make_targets=["state", "deliverables"],
                     expected_gates=EXPECTED_GATES)
     check("冲突扫描单一真源 / Makefile 入口 / 门禁规模自洽", "可证伪纪律", c55)
+
+
+    # 56 CI 静态等价核验可复跑 + 三 job 全覆盖 + 无静默忽略
+    def c56():
+        import subprocess
+        d = json.loads((ROOT / "docs/CI_EQUIV.json").read_text(encoding="utf-8")) \
+            if (ROOT / "docs/CI_EQUIV.json").is_file() else None
+        if d is None or not d.get("all_run_commands_claimed"):
+            g = subprocess.run([sys.executable, "scripts/check_ci_equiv.py"],
+                               cwd=ROOT, capture_output=True, text=True, timeout=120)
+            assert g.returncode == 0, g.stdout[-300:] + g.stderr[-300:]
+            d = json.loads((ROOT / "docs/CI_EQUIV.json").read_text(encoding="utf-8"))
+        assert d["generated_by"].startswith("scripts/check_ci_equiv.py")
+        assert d["source"] == "deploy/ci/ci.yml"
+        assert set(d["jobs"]) >= {"core", "package", "full"}
+        assert d["all_run_commands_claimed"] and d["install_ci_guarded"]
+        for k, v in d["jobs"].items():
+            assert not v["unclaimed"], (k, v["unclaimed"])
+            assert v["run_steps"] == len(v["claims"])
+        assert all(c["kind"] != "inline" for c in d["jobs"]["package"]["claims"])
+        assert {c["ref"] for c in d["jobs"]["core"]["claims"]
+                if c["kind"] == "make"} >= {"state", "deliverables"}
+        assert {"state", "deliverables"} <= set(d["make_targets"])
+        r = subprocess.run([sys.executable, "scripts/check_ci_equiv.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0 and "ci_equiv check PASS" in r.stdout
+        return dict(jobs={k: v["run_steps"] for k, v in d["jobs"].items()},
+                    unclaimed=0, inline_in_package=0,
+                    make_targets_covered=["state", "deliverables"],
+                    check_reproducible=True)
+    check("CI 静态等价核验：三 job 全覆盖 / 无静默忽略", "工程基础设施", c56)
+
+    # 57 install_ci.sh 真实幂等 + 逐位一致 + 坏源拒绝（临时目录实跑）
+    def c57():
+        import subprocess, tempfile, shutil
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            (t / "scripts").mkdir(); (t / "deploy/ci").mkdir(parents=True)
+            shutil.copy(ROOT / "scripts/install_ci.sh", t / "scripts/install_ci.sh")
+            shutil.copy(ROOT / "deploy/ci/ci.yml", t / "deploy/ci/ci.yml")
+            outs = []
+            for _ in range(2):
+                r = subprocess.run(["bash", str(t / "scripts/install_ci.sh")],
+                                   cwd=t, capture_output=True, text=True, timeout=120)
+                assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+                assert (t / ".github/workflows/ci.yml").read_bytes() == (
+                    t / "deploy/ci/ci.yml").read_bytes()
+                outs.append("already installed" if "already installed" in r.stdout
+                            else "installed")
+            assert outs == ["installed", "already installed"], outs
+            # 坏 YAML 源必须被拒绝，且不得覆盖已安装的好资产
+            good = (t / ".github/workflows/ci.yml").read_bytes()
+            (t / "deploy/ci/ci.yml").write_text("::: not yaml: [\n", encoding="utf-8")
+            r2 = subprocess.run(["bash", str(t / "scripts/install_ci.sh")],
+                                cwd=t, capture_output=True, text=True, timeout=120)
+            assert r2.returncode != 0, "坏 YAML 源竟被接受"
+            assert (t / ".github/workflows/ci.yml").read_bytes() == good
+        src = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
+        for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s",
+                   "workflow", "already installed and identical"):
+            assert kw in src, kw
+        return dict(first_install=True, second_noop=True,
+                    byte_identical=True, bad_source_rejected=True,
+                    installed_asset_preserved=True, guards=["yaml", "cmp", "idempotent"])
+    check("install_ci 幂等 / 逐位一致 / 坏源拒绝（临时目录实跑）", "工程基础设施", c57)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

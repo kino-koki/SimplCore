@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""CI 资产静态等价核验：把 deploy/ci/ci.yml 的每条 run 命令映射到本地实体。
+
+不递归执行门禁自身、不依赖 torch/GPU。目的是让「CI 加了一步、本地核验
+没跟上」立刻暴露，而不是静默忽略：
+  - 每条 run 必须被一个 handler 认领（unclaimed 视为失败）
+  - `make X` 必须在 Makefile 里有同名 target
+  - `python scripts/x.py` / `python -m ...` 的脚本路径必须存在
+  - core / package / full 三个 job 的依赖顺序与触发条件可判
+
+    python3 scripts/check_ci_equiv.py             # 输出 docs/CI_EQUIV.json
+    python3 scripts/check_ci_equiv.py --check     # 只校验，不写文件
+"""
+from __future__ import annotations
+import argparse, json, re, sys, time
+from pathlib import Path
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def build() -> dict:
+    ci = yaml.safe_load((ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8"))
+    mk = (ROOT / "Makefile").read_text(encoding="utf-8")
+    targets = set(re.findall(r"^([A-Za-z][\w-]*):", mk, re.M))
+    jobs = {}
+    for name, job in ci["jobs"].items():
+        steps = job.get("steps", [])
+        runs = [s["run"] for s in steps if isinstance(s, dict) and "run" in s]
+        uses = [s["uses"] for s in steps if isinstance(s, dict) and "uses" in s]
+        claims, unclaimed = [], []
+        for cmd in runs:
+            kind, ref = None, ""
+            if cmd.strip().startswith("make "):
+                t = cmd.strip().split()[1]
+                kind, ref = "make", t
+                assert t in targets, f"CI job {name}: Makefile 缺 target {t}"
+            elif re.search(r"python[3]?\s+([\w./-]+\.py)", cmd):
+                ref = re.search(r"python[3]?\s+([\w./-]+\.py)", cmd).group(1)
+                kind = "script"
+                assert (ROOT / ref).is_file(), f"CI job {name}: 缺脚本 {ref}"
+            elif "pip install" in cmd:
+                kind, ref = "deps", "pip"
+            elif "python -m " in cmd or "python3 -m " in cmd:
+                kind, ref = "module", cmd.strip().split("-m ", 1)[1].split()[0]
+            elif "python -c" in cmd or "python3 -c" in cmd:
+                kind, ref = "inline", cmd.strip()[:80]
+            elif cmd.strip().startswith("#") or not cmd.strip():
+                kind, ref = "comment", ""
+            if kind is None:
+                unclaimed.append(cmd.strip()[:120])
+            else:
+                claims.append(dict(kind=kind, ref=ref))
+        assert not unclaimed, f"CI job {name} 有未认领 run 命令: {unclaimed}"
+        jobs[name] = dict(run_steps=len(runs), uses=uses, claims=claims,
+                          unclaimed=unclaimed, needs=job.get("needs"),
+                          trigger_if=job.get("if"),
+                          timeout_minutes=job.get("timeout-minutes"))
+    assert set(jobs) >= {"core", "package", "full"}
+    assert jobs["package"]["needs"] == "core"
+    assert jobs["full"]["needs"] == "core"
+    assert jobs["full"]["trigger_if"] == "github.event_name == 'workflow_dispatch'"
+    assert any(c["ref"] == "state" for c in jobs["core"]["claims"])
+    assert any(c["ref"] == "deliverables" for c in jobs["core"]["claims"])
+    assert any(c["kind"] == "script" and "verify_deliverables" in c["ref"]
+               for c in jobs["package"]["claims"])
+    assert not any(c["kind"] == "inline" for c in jobs["package"]["claims"]), \
+        "package job 仍有不可维护的 python -c 单行"
+    inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
+    for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
+        assert kw in inst, f"install_ci.sh 缺守卫: {kw}"
+    return dict(generated_by="scripts/check_ci_equiv.py",
+                created=time.strftime("%Y-%m-%d %H:%M:%S"),
+                source="deploy/ci/ci.yml", make_targets=sorted(targets),
+                jobs=jobs,
+                all_run_commands_claimed=True,
+                install_ci_guarded=True,
+                note="静态等价核验：不递归执行门禁自身，不依赖 torch/GPU；"
+                     "真机 full job 仍仅 workflow_dispatch 触发")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--out", default="docs/CI_EQUIV.json")
+    a = ap.parse_args()
+    d = build()
+    if a.check:
+        print("ci_equiv check PASS", {k: v["run_steps"] for k, v in d["jobs"].items()})
+        return
+    (ROOT / a.out).write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("written", a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

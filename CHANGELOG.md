@@ -1,3 +1,30 @@
+## 2026-12-19 — CI 等价核验收口与 install_ci 硬化（57/57 门禁）
+
+**没有执行训练**。修掉一处「CI 已接、本地核验仍静默忽略」的真实脱节：
+上轮给 core job 加了 `make state` / `make deliverables`，而门禁 c20
+只按字符串匹配四类旧命令、末尾是 `len(runs) >= 3` 弱断言，两个新步骤
+直接落空且不被发现。
+
+- 新增 `scripts/check_ci_equiv.py`：把 `deploy/ci/ci.yml` 三 job 的每条
+  `run` 命令映射到本地实体（make target / 脚本 / module / deps / inline），
+  **未认领即失败**；断言 core 覆盖 state+deliverables、package 无 inline
+  单行、依赖顺序与 full 触发条件；生成 `docs/CI_EQUIV.json`
+  （运行时产物，不入库），`--check` 可复跑，`make ci-equiv` 入口。
+- c20 改为每条 run 必须被认领（否则 AssertionError），调用共享
+  `ci_build()` 复核三 job；`ci_enabled_remote` 由 `exists()` 改为
+  `git ls-files` 判定，避免把本地安装产物误报成远端已启用。
+- `scripts/install_ci.sh` 硬化：源 YAML 合法性、`cmp -s` 拷贝逐位一致、
+  幂等 no-op、workflow scope 提示；门禁第 57 项在临时目录真实跑两次 +
+  注入坏 YAML 源，断言第二次 no-op、坏源拒绝、已装资产不被覆盖。
+- `.gitignore` 增 `docs/CI_EQUIV.json` 与 `.github/workflows/ci.yml`。
+
+新增第 56/57 项门禁，**55 → 57/57 PASS**（core 6 / package 3 / full 4
+条 run 命令全部认领，unclaimed=0）；README / API / READINESS §20 /
+RUNBOOK 口径同步。
+
+边界：CI 工程可复算性改进，不新增质量证据；远端 Actions 启用仍差
+`workflow` scope 授权项；§9 不撤销，工程断言 100% ≠ 整体生产可用度 100%。
+
 ## 2026-12-19 — CI 交付链路收口与冲突扫描单一真源（55/55 门禁）
 
 **没有执行训练**。发现并补掉两处「本地已验证、CI 仍空白」的脱节：

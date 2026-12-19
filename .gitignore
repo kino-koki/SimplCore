@@ -116,3 +116,5 @@ data/raw_paper/
 docs/REPO_STATE.json
 docs/REPO_STATE.md
 docs/DELIVERABLES_CHECK.json
+docs/CI_EQUIV.json
+.github/workflows/ci.yml

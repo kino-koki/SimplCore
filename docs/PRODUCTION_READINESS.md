@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**55/55 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16、第十四轮见 §17、第十五轮见 §18、第十六轮见 §19；历史章节的门禁数按当时状态读）；范围外两项见 §4，
+> 结论：**57/57 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16、第十四轮见 §17、第十五轮见 §18、第十六轮见 §19、第十七轮见 §20；历史章节的门禁数按当时状态读）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 55 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
+make gate                 # 57 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -470,3 +470,34 @@ README / 本文件写死了一个 55 秒的耗时估计（32 项时代旧数字�
 
 **边界**：CI 覆盖与工程可复算性改进，不新增质量证据；本轮**没有执行训练**；
 §9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。
+
+## 20. CI 等价核验收口与安装脚本硬化（第十七轮）：57/57
+
+上一轮给 CI 接了 `make state` / `make deliverables`，但**门禁 c20
+「CI core job 本地等价核验」根本不认识这两步**：它只按字符串匹配四类旧命令，
+新步骤落入无任何分支的静默忽略，`len(runs) >= 3` 的弱断言照样通过。
+同类问题还有 `install_ci.sh` 只是裸 `cp`，不校验源 YAML、不校验拷贝结果、
+不幂等。本轮一并收口：
+
+- `scripts/check_ci_equiv.py`：把 `deploy/ci/ci.yml` **三个 job 的每条
+  `run` 命令**映射到本地实体（`make` target / 脚本路径 / module / deps /
+  inline），**未认领即失败**；断言 core 覆盖 state+deliverables、
+  package 无 inline 单行、package/full 依赖 core、full 仅 workflow_dispatch。
+  输出 `docs/CI_EQUIV.json`（运行时产物，不入库），`--check` 可复跑；
+  `make ci-equiv` 入口。
+- c20 改为每个 run 命令必须被认领（新增 make 分支，否则抛 AssertionError），
+  调用共享 `ci_build()` 复核三 job，并把 `ci_enabled_remote` 从
+  `exists()` 改为 **`git ls-files` 判定**（本地安装产物不入库，
+  `exists()` 会把「本地装了」误报成「远端已启用」）。
+- `scripts/install_ci.sh` 硬化：先 `yaml.safe_load` 验证源资产合法、
+  拷贝后 `cmp -s` 逐位断言、已存在且一致则 no-op、明确提示 workflow scope。
+  门禁第 57 项在临时目录**真实跑两次**并注入坏 YAML 源，断言第二次
+  no-op、坏源拒绝且已装好资产不被覆盖。
+
+新增第 56/57 项门禁（三 job 全覆盖 / 无静默忽略 / `--check` 可复跑、
+install_ci 幂等与一致性实跑），**55 → 57/57 PASS**；
+`MANIFEST.sha256` 纳入 `check_ci_equiv.py` 与硬化后的 `install_ci.sh`。
+
+**边界**：CI 工程可复算性改进，不新增质量证据；本轮**没有执行训练**；
+远端启用 Actions 仍差 `workflow` scope 授权项；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。

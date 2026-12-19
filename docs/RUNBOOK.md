@@ -49,7 +49,7 @@ CI 工作流远端启用需带 `workflow` scope 的 token（`make install-ci`）
 端到端真训与标准 benchmark（1B/15h 的算力预算与两阶段计划已可复算、0.5B/10h 的 6·N 硬边界与哈希硬路由梯度已可复算、
 200M/10h 三臂串联协议与 O(1) 状态迁移已可一键执行/复算（真机待跑）、
 JEPA 理念的 SGC 化可选模块、四台微缩对照（含预注册消融矩阵）与四条可证命题已可复跑（不进缺省服务路径）、53 项门禁矩阵自描述（耗时机器产出、三类分组覆盖、写后自检）、
-`scripts/repo_state.py` 实态自证与 `scripts/verify_deliverables.py` 交付物核验（CI core/package job 均已接入）、
+`scripts/repo_state.py` 实态自证与 `scripts/verify_deliverables.py` 交付物核验（CI core/package job 均已接入，且 `check_ci_equiv.py` 保证每条 CI 命令被本地核验认领）、
 但未执行，见 `docs/PRETRAIN_TO_ALIGNMENT_PLAN.md`；tiny 级三臂真训已由
 `docs/PRODUCTION_TRAIN_REPORT_V3.md` 与三套共同 lr 网格
 （`PRODUCTION_TRAIN_LRGRID*.md`，v1/v2 按各自升级前口径读）单独登记，规模化与标准 benchmark 仍缺）、GPU/DCU 内核实机跑分、多实例分布式状态同步、

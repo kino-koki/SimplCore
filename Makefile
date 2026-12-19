@@ -1,4 +1,4 @@
-.PHONY: check gate state deliverables serve docker k8s-validate install-ci wheel sbom clean
+.PHONY: check gate state deliverables ci-equiv serve docker k8s-validate install-ci wheel sbom clean
 check:
 	python -m compileall -q .
 	python simplcore/core/tests/test_smm_self_evolution.py
@@ -9,6 +9,9 @@ state:
 	python scripts/repo_state.py --check
 deliverables:
 	python scripts/verify_deliverables.py --quick
+ci-equiv:
+	python scripts/check_ci_equiv.py
+	python scripts/check_ci_equiv.py --check
 serve:
 	python scripts/serve.py --config simplcore/production/defaults.json
 k8s-validate:

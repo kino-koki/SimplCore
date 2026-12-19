@@ -21,6 +21,7 @@ REQUIRED_IN_MANIFEST = (
     "docs/JEPA_IDEA_INTEGRATION.md", "docs/JEPA_SGC_PROPOSITIONS.md",
     "docs/MICRO_JEPA_RESULTS.json", "docs/MICRO_JEPA_REPORT.md",
     "scripts/repo_state.py", "scripts/verify_deliverables.py",
+    "scripts/check_ci_equiv.py",
     "scripts/micro_jepa_bench.py", "scripts/run_icml_experiment.py",
     "scripts/production_readiness_gate.py",
     "simplcore/production/rollout.py", "simplcore/production/tangent_align.py",
