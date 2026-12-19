@@ -160,7 +160,7 @@ def co_char_ids(txt, codec):
     return codec.encode(txt)
 
 
-def run(cfg, out_path, quick=False):
+def run(cfg, out_path, quick=False, byte_budget=False):
     t0 = time.time()
     c = corpora()
     results, curves = {}, {}
@@ -172,10 +172,18 @@ def run(cfg, out_path, quick=False):
         results[cname] = {}
         for cname_codec in ORDER:
             co = CodecCorpus(tr, va, codecs[cname_codec])
+            ccfg = cfg
+            if byte_budget:
+                # 等文本字节预算：char 臂符号 >1 字节，缩短其 seq 使
+                # 每窗口覆盖的**原始字节数**与 byte 臂一致（FLOP 随之不同，
+                # 与 equal_symbol 口径各自成立、不得冲抵）
+                ccfg = dict(cfg)
+                ccfg["seq"] = max(8, round(cfg["seq"] / co.bytes_per_symbol))
+                ccfg["eval_len"] = max(8, round(cfg["eval_len"] / co.bytes_per_symbol))
             seeds = []
             for seed in cfg["seeds"]:
-                P, curve = train_arm("sgc", co, cfg, seed)
-                bpb, per_win = co.bpb(P, cfg)
+                P, curve = train_arm("sgc", co, ccfg, seed)
+                bpb, per_win = co.bpb(P, ccfg)
                 seeds.append(dict(seed=seed, bpb=bpb,
                                   bpb_windows=per_win.tolist(),
                                   final_train_bpc=curve[-1]["bpc"]))
@@ -183,6 +191,8 @@ def run(cfg, out_path, quick=False):
             results[cname][cname_codec] = dict(
                 codec=cname_codec, V=co.V, bytes_per_symbol=co.bytes_per_symbol,
                 val_symbols=len(co.val), val_bytes=len(va.encode("utf-8")),
+                seq=ccfg["seq"], eval_len=ccfg["eval_len"],
+                budget_bytes_per_window=(ccfg["seq"] * co.bytes_per_symbol),
                 oov_val=co.oov_val, fitted_symbols=codecs[cname_codec].fitted,
                 corpus_sha=co.sha, seeds=seeds,
                 mean_bpb=float(np.mean([s["bpb"] for s in seeds])))
@@ -231,6 +241,10 @@ def run(cfg, out_path, quick=False):
         generated_by="scripts/tokenizer_free_bench.py",
         created=time.strftime("%Y-%m-%d %H:%M:%S"),
         protocol="单变量消融：两臂 V=256、同参数张量/同文本/同优化器/同 seeds；唯一差别是是否存在拟合词表与 OOV 折叠",
+        budget_mode=("equal_byte" if byte_budget else "equal_symbol"),
+        budget_note=("两臂每窗口覆盖相同原始字节数（char 臂 seq 更短、FLOP 更少）"
+                     if byte_budget else
+                     "两臂同 seq / 同 eval_len（等 FLOP；char 臂覆盖更多原始字节）"),
         order=list(ORDER), corpora=list(CORPORA), codecs=list(CODECS),
         cfg=dict(cfg, seeds=list(cfg["seeds"])), quick=quick,
         fairness=fair, results=results,
@@ -241,6 +255,7 @@ def run(cfg, out_path, quick=False):
             "两档各自成立、不得互相冲抵或只引用有利档",
             "unicode 是压力档（固定小词表拟合 train 后 val 大量新码点），不宣称所有 tokenizer 都这么差",
             "本台规模小于 V3 端到端真训，不进 ICML 200M 主表，不与 V1/V2/V3 冲抵",
+            "equal_symbol 与 equal_byte 是两种预算口径，各自成立、不得冲抵",
             "bpb 与 bpc 不同口径，不得混报；char 臂 bpb 评估的是 OOV 折叠后文本，"
             "存在虚低偏差，已量化乐观信息损失下界",
             "可逆性是硬判据（闭合 256 字节词表 / 零 OOV / 严格往返），"
@@ -254,10 +269,12 @@ def run(cfg, out_path, quick=False):
 def report(out, path):
     L = []
     W = L.append
-    W("# 「删除 tokenize」单变量消融报告")
+    mode = out["budget_mode"]
+    W(f"# 「删除 tokenize」单变量消融报告（{mode} 口径）")
     W("")
     W("> 由 `scripts/tokenizer_free_bench.py` 生成。唯一变量：**是否存在拟合字符词表 + OOV 折叠**。")
     W("> 两臂 `V=256`、`make_params` 逐位一致，同文本/同切分/同 seeds/同优化器；评估统一 **bits per byte (bpb)**。")
+    W(f"> 预算口径：**{mode}** — {out['budget_note']}。")
     W("")
     W("## 预注册判据结果（不挑档）")
     W("")
@@ -308,7 +325,8 @@ def report(out, path):
     W("|---|---|")
     W(f"| 两臂 V | {out['cfg']['V']}（嵌入/非嵌入/输出头形状与初值逐位一致） |")
     W(f"| 非嵌入参数偏差 | 0% |")
-    W(f"| 优化器/预算 | Adam lr={out['cfg']['lr']} / steps={out['cfg']['steps']} / seq={out['cfg']['seq']} / seeds={out['cfg']['seeds']} |")
+    W(f"| 优化器/预算 | Adam lr={out['cfg']['lr']} / steps={out['cfg']['steps']} / seq(基准)={out['cfg']['seq']} / seeds={out['cfg']['seeds']} |")
+    W(f"| 预算口径 | {mode}：{out['budget_note']} |")
     W("| 评估 | bits per UTF-8 byte；相对位置分位数配对窗（非逐字节对齐） |")
     W("| 架构 | sgc 臂 v3 稳态增益归一；LTI / O(1) 状态 / 无 attention 算子 |")
     W("")
@@ -357,6 +375,9 @@ def check():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--byte-budget", action="store_true")
+    ap.add_argument("--converged", action="store_true",
+                    help="更长训练/更宽隐层的抗欠训复核（同一口径）")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default="docs/TOKENIZER_FREE_RESULTS.json")
     ap.add_argument("--report", default="docs/TOKENIZER_FREE_REPORT.md")
@@ -370,9 +391,11 @@ def main():
                     sgc_analytic_norm=True, sgc_norm_power=1.0))
     if a.quick:
         cfg.update(dict(steps=20, seeds=(0,)))
+    elif a.converged:
+        cfg.update(dict(steps=250, d=48, seeds=(0, 1, 2)))
     else:
         cfg.update(dict(steps=120, seeds=(0, 1, 2)))
-    out = run(cfg, a.out, quick=a.quick)
+    out = run(cfg, a.out, quick=a.quick, byte_budget=a.byte_budget)
     report(out, a.report)
     for cname in CORPORA:
         p = out["results"][cname]["prereg"]

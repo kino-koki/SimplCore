@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 59          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 61          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -588,6 +588,14 @@ def main():
                   "scripts/tokenizer_free_bench.py",
                   "docs/TOKENIZER_FREE_RESULTS.json",
                   "docs/TOKENIZER_FREE_REPORT.md",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET_REPORT.md",
+                  "docs/TOKENIZER_FREE_CONVERGED.json",
+                  "docs/TOKENIZER_FREE_CONVERGED_REPORT.md",
+                  "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+                  "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_REPORT.md",
+                  "scripts/tokenizer_promotion_gate.py",
+                  "docs/TOKENIZER_PROMOTION.json", "docs/TOKENIZER_PROMOTION.md",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -2257,6 +2265,80 @@ def main():
                     param_ledger_identical=True,
                     byte_codec_closed_vocab=256, oov=0.0)
     check("无 tokenizer 路径：纯度 / 零第三方 / 参数账逐位一致", "可证伪纪律", c59)
+
+
+    # 60 转正判据：机器判定 / 2×2 覆盖 / 不挑档 / 可复跑
+    def c60():
+        import subprocess
+        d = json.loads((ROOT / "docs/TOKENIZER_PROMOTION.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/TOKENIZER_PROMOTION.md").read_text(encoding="utf-8")
+        assert d["generated_by"].startswith("scripts/tokenizer_promotion_gate.py")
+        assert d["question"] == "删除 tokenize 是否真的优于带 tokenize 的 SimplCore"
+        assert set(d["gates"]) == {"G1", "G2", "G3", "G4", "G5"}
+        assert len(d["artifacts"]) == 4 and set(d["corpora"]) == {"ascii", "unicode"}
+        assert set(d["artifact_modes"].values()) == {"equal_symbol", "equal_byte"}
+        assert d["preregistered_before_results"] is True
+        assert len(d["rows"]) == 4 * 2 * 5
+        assert (d["verdict"] == "DENIED") == bool(d["failures"])
+        assert d["default_codec_kind"] == ("byte" if d["verdict"] == "GRANTED" else "char")
+        assert d["promotion_action"] and d["legacy_artifact_note"]
+        for g, s in d["gate_summary"].items():
+            n, tot = s.split("/")
+            assert tot == "8" and 0 <= int(n) <= 8, (g, s)
+        # 两档都出现在失败项里才叫「不挑档」：DENIED 时 unicode 必失败
+        if d["verdict"] == "DENIED":
+            assert any(f["corpus"] == "unicode" for f in d["failures"]), \
+                "Unicode 压力档判负被隐藏"
+        # 报告只需登记「失败项/转正动作/不挑档」等口径；verdict 的两种取值
+        # 由 JSON 字段判定，不要求报告正文出现 GRANTED 字面量
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        for kw in ("不挑档", "不得冲抵", "失败项", "转正动作"):
+            assert kw in md or kw in json.dumps(d, ensure_ascii=False), kw
+        r = subprocess.run([sys.executable, "scripts/tokenizer_promotion_gate.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "promotion_gate check PASS" in r.stdout, r.stdout[-400:]
+        return dict(verdict=d["verdict"], artifacts=len(d["artifacts"]),
+                    gates=len(d["gates"]), cases=len(d["rows"]),
+                    failures=len(d["failures"]),
+                    gate_summary=d["gate_summary"],
+                    default_codec_kind=d["default_codec_kind"],
+                    check_reproducible=True)
+    check("无 tokenizer 转正判据：预注册 / 2×2 覆盖 / 不挑档", "可证伪纪律", c60)
+
+    # 61 默认接线与判据不可放宽（按 verdict 动态核对，不 import torch）
+    def c61():
+        p = json.loads((ROOT / "docs/TOKENIZER_PROMOTION.json").read_text(encoding="utf-8"))
+        expect = p["default_codec_kind"]
+        src = (ROOT / "simplcore/core/model/config.py").read_text(encoding="utf-8")
+        t = ast.parse(src)
+        found = []
+        for n in ast.walk(t):
+            if (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+                    and n.target.id == "codec_kind"
+                    and isinstance(n.value, ast.Constant)):
+                found.append(n.value.value)
+        assert found == [expect], (found, expect)
+        # byte codec 仍是一等可选接口，DENIED 不等于删除可选轴
+        tk = (ROOT / "simplcore/core/model/tokenization.py").read_text(encoding="utf-8")
+        for kw in ("class ByteTokenizer", "BUCKET = 256", 'if kind == "byte"'):
+            assert kw in tk, kw
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from importlib import import_module
+        tb = import_module("tokenizer_free_bench")
+        bc = tb.NoTokenizer()
+        txt = "A中，【x】🜂✨"
+        assert bc.decode(bc.encode(txt)) == txt
+        assert bc.oov_rate(txt) == 0.0 and bc.fitted == 256
+        # 判据定义不可事后放宽：五条硬比较必须保留
+        gs = (ROOT / "scripts/tokenizer_promotion_gate.py").read_text(encoding="utf-8")
+        for kw in ('pr["ci95"][1] < 0', 'pr["wins"] / pr["windows"] > 0.5',
+                   'rev["no_tokenize_beats_char_lower_bound"]',
+                   'all(x["diff"] < 0 for x in sd)', 'verdict = "GRANTED" if not failures'):
+            assert kw in gs, kw
+        return dict(codec_kind_default=expect, byte_codec_optin_present=True,
+                    byte_roundtrip_exact=True, oov=0.0, closed_vocab=256,
+                    gate_definitions_unrelaxed=True)
+    check("默认接线与判据不可放宽：codec_kind / byte opt-in / 硬比较", "可证伪纪律", c61)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

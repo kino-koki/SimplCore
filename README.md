@@ -222,6 +222,17 @@ O(1) 状态与 FFT 训练使它比 attention（O(L²)、必须靠 tokenizer 压�
 需等算力 200M 真机同预算对照与 SGC 原生活跃字节掩码等后续优化。
 详见 `docs/TOKENIZER_FREE_REPORT.md`；本台不进 ICML 200M 主表、不与 V1/V2/V3 冲抵。
 
+**转正验证（2026-12-19）**：`scripts/tokenizer_promotion_gate.py` 把「真的优于」
+预注册为五条硬判据（CI 上界<0 / 多数配对窗赢 / 口径修正后仍赢 / 逐 seed 全赢 /
+结构契约），在 **2 预算口径 × 2 训练预算 × 2 语料档 = 8 组**逐条判定。
+结论 **`DENIED`**：G5 8/8（256 闭合、零 OOV、UTF-8 严格往返、参数账逐位一致、
+纯度）全过；但 G4 0/8、G1/G2/G3 各 2/8。闭合档短训练的"弱胜"只由 1/3 seed
+驱动，抗欠训后变成 +0.0027（CI 跨零、统计不可分）⇒ 是欠拟合假象；
+Unicode 压力档四份全判负（+1.4386/+1.4378/+0.7279/+0.5628 bpb），差距随
+训练缩小但方向不变。**故默认 `codec_kind` 仍是 `char`，不转正**；
+`ByteTokenizer`（`make_codec("byte")`）作为一等可选 codec 保留，等 200M 真机
+同预算对照后重跑本判据自动判定。详见 `docs/TOKENIZER_PROMOTION.md`。
+
 6. 内容寻址召回：X-mqar 协议（sgc-h）
 
 SGC 的三条通路是时不变卷积，结构上没有成对打分，所以"按内容取址"（给定 q
@@ -461,7 +472,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 59 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 61 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -481,7 +492,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **59/59 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **61/61 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -496,7 +507,7 @@ O(1) 会话状态跨实例迁移、
 JEPA 理念融入的性质自证、四条可证命题、
 消融矩阵、报告幂等、自描述矩阵/口径一致性，以及错误响应连接治理与
 原 flaky 路径稳定性回归，仓库实态自证与交付物一键核验、CI 交付链路覆盖、冲突扫描单一真源，
-以及 CI 命令全认领与 install_ci 幂等实跑、无 tokenizer 单变量消融等校验。
+以及 CI 命令全认领与 install_ci 幂等实跑、无 tokenizer 单变量消融与转正预注册判据等校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`、
 `docs/REPO_STATE.md`（`python3 scripts/repo_state.py` 运行时生成的机器实态，
 含关键产物 SHA-256；旧 GitHub 页面快照按当时状态读，运行时产物不入库）。
@@ -518,7 +529,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 59 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 61 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
