@@ -149,6 +149,12 @@ def make_handler(svc: Service):
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store" if code >= 400 else "no-cache")
+            # 错误响应一律关闭连接：请求体可能尚未读完（如 413 早退），
+            # keep-alive 下残留字节会被解析成下一个请求（请求走私/管道错乱），
+            # 也会让仍在发送的客户端收到 RST → Broken pipe。
+            if code >= 400:
+                self.send_header("Connection", "close")
+                self.close_connection = True
             origins = [o.strip() for o in svc.cfg.cors_origins.split(",") if o.strip()]
             origin = self.headers.get("Origin")
             if origin and origin in origins:
@@ -158,14 +164,47 @@ def make_handler(svc: Service):
             self.end_headers()
             try: self.wfile.write(data)
             except (BrokenPipeError, ConnectionResetError): pass
+            # keep-alive 复用同一 Handler 处理下一个请求，消费标志必须按请求重置
+            if code < 400:
+                self._body_consumed = False
 
         def _trace(self) -> str:
             v = self.headers.get(svc.cfg.trace_header)
             # 外部可控头不得原样回显进响应头/结构化日志（防头注入与日志污染）
             return v if v and TRACE_RE.fullmatch(v) else observability.new_trace_id()
 
+        def _discard_unread_body(self, cap: int = 1 << 22) -> int:
+            """早退前排空已声明但尚未读取的请求体（有界，防慢速大 body 占线程）。
+
+            返回丢弃字节数。只读 Content-Length 声明的量，不读 chunked
+            流；上限 cap 之后直接由 `_send` 的 Connection: close 兜底。
+            """
+            if self.command not in ("POST", "PUT", "PATCH", "OPTIONS"):
+                return 0
+            # 已读完 body 后才发生的错误（429 / 5xx / guard 拒绝）不得再排空：
+            # 重复按 Content-Length 读会阻塞到 socket 超时（曾稳定复现 5.12s）。
+            if getattr(self, "_body_consumed", False):
+                return 0
+            try:
+                n = int(self.headers.get("Content-Length", "0") or 0)
+            except (TypeError, ValueError):
+                return 0
+            left, dropped = min(max(n, 0), cap), 0
+            while left > 0:
+                try:
+                    chunk = self.rfile.read(min(65536, left))
+                except (OSError, ValueError):
+                    break
+                if not chunk: break
+                left -= len(chunk); dropped += len(chunk)
+            return dropped
+
         def _err(self, code: int, err: str, detail: str = "", trace: str = ""):
             svc.m.inc("errors_total", code=str(code), err=err)
+            discarded = self._discard_unread_body()
+            if discarded:
+                svc.log.info("unread_body_discarded",
+                             extra=dict(bytes=discarded, code=str(code)))
             # 5xx 不向客户端回显内部异常文本/路径；详情只进结构化日志
             if code >= 500:
                 if detail: svc.log.error("request_failed", extra=dict(trace=trace, err=detail[:400]))
@@ -216,6 +255,7 @@ def make_handler(svc: Service):
                 n = int(self.headers.get("Content-Length", "0"))
                 if n > 1 << 20: return self._err(413, "payload_too_large", trace=tr)
                 body = json.loads(self.rfile.read(n) or b"{}")
+                self._body_consumed = True
             except Exception as e:
                 return self._err(400, "bad_json", str(e), tr)
             try:

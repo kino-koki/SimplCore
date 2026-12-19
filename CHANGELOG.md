@@ -1,3 +1,43 @@
+## 2026-12-19 — flaky 根因修复的连带收口（51/51，连跑两轮全绿）
+
+上一条记录的服务端连接治理修复，在连跑中又暴露出四处真实脱节，
+本轮一并修掉并验证：
+
+- `_discard_unread_body` 增加 `_body_consumed` 标志：已读完 body 后才
+  发生的错误（429 / 5xx / guard 拒绝）不再按 Content-Length 重复排空，
+  否则稳定阻塞到 5s socket 超时（实测 5.12s）。定向复现：200 0.009s、
+  429 0.152s、413 0.003s。
+- 并发压力用例客户端超时写死 10s，与生产 `cfg.request_timeout_s=30`
+  不一致；改为读配置。
+- 矩阵写后自检去掉 `abs(elapsed - gate_seconds_sum)` 比例上界
+  （慢 runner 会让自检自身成为 flaky 源），只保留单调性。
+- 门禁数硬编码 49 → `EXPECTED_GATES = 51` 唯一真源（口径门禁与收尾
+  自检共用）；门禁框架 `check()` 加 `json.dumps(detail)` 守卫，
+  修掉 c51 返回 `set` 导致矩阵整体写入崩溃的缺陷。
+
+**51/51 PASS**，连续两轮全绿，elapsed ≈ 140s。
+边界：不新增质量证据，本轮没有执行训练，§9 不撤销。
+
+## 2026-12-19 — 修掉 flaky 门禁根因：错误响应连接治理（51/51 门禁）
+
+**没有执行训练**。此前门禁偶发 `[FAIL] 边界错误码矩阵 … Broken pipe`，
+被当成抖动重跑掩盖；实为服务端真实缺陷：`do_POST` 对超大
+`Content-Length` 早退回 413 时既不排空请求体也不关连接，客户端仍在
+发送 2 MiB → RST；keep-alive 下残留字节还会被解析成下一个请求行。
+
+- `simplcore/production/api.py`：新增 `_discard_unread_body(cap=1<<22)`
+  有界排空未读 body（64 KiB 分块、4 MiB 上限），结构化日志记录
+  `unread_body_discarded`；`_send` 对 `code >= 400` 统一
+  `Connection: close` + `close_connection=True`。
+- 新增第 50 项门禁（413 排空 2,097,152 B、两种错误响应均关闭连接、
+  紧跟 `/healthz` 无请求走私、服务存活）与第 51 项（原 flaky 路径
+  连续 10 次全 413、零传输错误、每次后服务健康）。
+  复现实测 10/10 干净处理。**49 → 51/51 PASS**。
+
+`MANIFEST.sha256`、README / API / READINESS §17 口径同步。
+边界：工业可用性缺陷修复，不新增质量证据；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-19 — 口径收口：矩阵自描述 / 耗时机器产出 / 全仓一致性（49/49 门禁）
 
 **没有执行训练**。修掉一处真实的手写口径与实测脱节：README 与

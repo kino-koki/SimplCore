@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**49/49 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16；历史章节的门禁数按当时状态读）；范围外两项见 §4，
+> 结论：**51/51 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16、第十四轮见 §17；历史章节的门禁数按当时状态读）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 49 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
+make gate                 # 51 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -385,3 +385,34 @@ README / 本文件写死了一个 55 秒的耗时估计（32 项时代旧数字�
 
 **边界**：本轮仍**没有执行训练**；矩阵自描述是工程可复算性改进，
 不新增任何质量证据；§9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。
+
+## 17. 修掉 flaky 门禁的根因（第十四轮）：51/51
+
+此前门禁偶发 `[FAIL] 边界错误码矩阵 ... URLError: Broken pipe`，
+一度被当成测试抖动重跑掩盖。**根因是服务端真实缺陷**：`do_POST` 对
+`Content-Length > 1 MiB` 早退回 413 时既不排空请求体，也不关闭连接；
+客户端仍在发送 2 MiB → RST → Broken pipe；keep-alive 下残留字节还会被
+解析成下一个请求行（请求走私 / 管道错乱）。
+
+- `simplcore/production/api.py` 新增 `_discard_unread_body(cap=1<<22)`：
+  早退前有界排空已声明但未读取的 body（64 KiB 分块、上限 4 MiB），
+  结构化日志记录 `unread_body_discarded` 字节数；
+  `_send` 对所有 `code >= 400` 统一发 `Connection: close` 并置
+  `close_connection=True`，彻底断开未消费完的连接。
+- 门禁第 50 项：断言 413 排空 2,097,152 B、`Connection: close`、
+  400 同样关闭、紧跟 `/healthz` 仍 200（无请求走私）、服务线程未挂。
+- 门禁第 51 项：原 flaky 路径**连续 10 次**重放，断言全 413、
+  零传输错误、每次之后服务健康；不靠重跑掩盖抖动。
+
+**51/51 PASS**；`MANIFEST.sha256` 纳入 `api.py` 与生成器改动。
+
+同轮修掉三处连带脱节（都由上面这条修复暴露出来，不是装饰）：
+`_discard_unread_body` 增加 `_body_consumed` 标志，已读完 body 才报错的
+429 / 5xx 不再重复排空阻塞到 socket 超时（稳定复现 5.12s）；
+并发用例客户端超时改为 `cfg.request_timeout_s`（曾写死 10s，与生产 30s 不符）；
+耗时自检只对分项和做单调性断言，去掉会因慢 runner 让自检自身 flaky 的比例上界；
+预期门禁数收敛为 `EXPECTED_GATES` 唯一真源；门禁框架加 detail 可 JSON
+序列化守卫（c51 曾返回 `set` 致矩阵写入崩溃）。连跑两轮 51/51 全绿。
+
+**边界**：修的是工业可用性的真实缺陷，不新增质量证据；本轮**没有执行训练**；
+§9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。

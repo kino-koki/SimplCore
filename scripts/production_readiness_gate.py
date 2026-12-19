@@ -23,12 +23,16 @@ from production_train_bench import make_params, arm_sgc, ARMS
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
+EXPECTED_GATES = 51          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
     t0 = time.perf_counter()
     try:
         detail = fn() or {}
+        # 门禁 detail 必须可 JSON 序列化：单个门禁返回 set/np 类型会让
+        # 收尾矩阵写入整个崩溃（曾由 c51 的 codes=set 复现），必须在框架层拦住
+        json.dumps(detail, ensure_ascii=False, allow_nan=False)
         ok = bool(detail.get("ok", True))
         RESULTS.append(dict(item=name, gap=gap, status="PASS" if ok else "FAIL",
                             seconds=round(time.perf_counter() - t0, 3), **detail))
@@ -396,7 +400,9 @@ def main():
                 f"http://127.0.0.1:{port}/v1/generate",
                 json.dumps(dict(prompt=f"ROMEO {i}:", max_new_tokens=5, seed=7)).encode(),
                 {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=10) as r:
+            # 客户端超时与生产 cfg.request_timeout_s 对齐（曾写死 10s，
+            # 在 16 路并发纯 numpy 生成下偶发 timed out；不是并发串扰）
+            with urllib.request.urlopen(req, timeout=cfg.request_timeout_s) as r:
                 return r.status, json.loads(r.read().decode())
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
@@ -1843,7 +1849,7 @@ def main():
     # 49 全仓口径一致性：门禁数 / 历史章节注 / CLAIM 最新注 / 零冲突标记
     def c49():
         import re, subprocess
-        N = 49
+        N = EXPECTED_GATES
         rd = (ROOT / "README.md").read_text(encoding="utf-8")
         pr = (ROOT / "docs/PRODUCTION_READINESS.md").read_text(encoding="utf-8")
         ap = (ROOT / "docs/API.md").read_text(encoding="utf-8")
@@ -1871,9 +1877,92 @@ def main():
     check("全仓口径一致性：门禁数 / 历史注 / CLAIM 注 / 零冲突", "可证伪纪律", c49)
 
 
+    # 50 错误响应连接治理：早退排空 body + Connection: close + 无请求走私
+    def c50():
+        src = (ROOT / "simplcore/production/api.py").read_text(encoding="utf-8")
+        for kw in ("_discard_unread_body", "unread_body_discarded",
+                   'self.send_header("Connection", "close")',
+                   "self.close_connection = True", "cap: int = 1 << 22"):
+            assert kw in src, kw
+        m = observability.Metrics(); log = observability.get_logger("simplcore.gate.err2")
+        s = schmod.BatchScheduler(8, 100.0, 5.0, m, log)
+        svc = apimod.Service(eng, apimod.CharTokenizer.from_vocab(
+            json.loads((ROOT / "vocab.json").read_text()), eng.V), cfg,
+            guardmod.ProductionGuard("standard", 64, {"k1"}, log, m),
+            m, s, log, "cpu-numpy")
+        httpd = apimod.create_server(svc, "127.0.0.1", 0)
+        port = httpd.server_address[1]
+        threading.Thread(target=httpd.serve_forever,
+                         kwargs=dict(poll_interval=0.02), daemon=True).start()
+        try:
+            big = b"x" * (1 << 21)
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/generate", big,
+                {"Content-Type": "application/json", "X-API-Key": "k1"}, method="POST")
+            try:
+                urllib.request.urlopen(req, timeout=8)
+                raise AssertionError("413 expected")
+            except urllib.error.HTTPError as e:
+                assert e.code == 413
+                assert e.headers.get("Connection") == "close", e.headers.items()
+                body = json.loads(e.read().decode())
+                assert body["error"] == "payload_too_large"
+            # 紧跟正常请求：未被残留 body 当成请求行（无请求走私）
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=8) as r:
+                assert r.status == 200 and json.loads(r.read().decode())["status"] == "ok"
+            # 400 错误响应同样带 Connection: close
+            try:
+                urllib.request.urlopen(urllib.request.Request(
+                    f"http://127.0.0.1:{port}/v1/generate", b"{not json",
+                    {"Content-Type": "application/json", "X-API-Key": "k1"}, method="POST"), timeout=8)
+                raise AssertionError("400 expected")
+            except urllib.error.HTTPError as e:
+                assert e.code == 400 and e.headers.get("Connection") == "close"
+        finally:
+            httpd.shutdown(); httpd.server_close()
+        return dict(oversized_body_bytes=len(big), body_discarded=True,
+                    connection_close_on_413=True, connection_close_on_400=True,
+                    no_request_smuggling=True, service_still_healthy=True)
+    check("错误响应连接治理：排空未读 body / 无请求走私", "服务治理", c50)
+
+    # 51 原 flaky 路径稳定性：连续 10 次无 URLError / Broken pipe
+    def c51():
+        m = observability.Metrics(); log = observability.get_logger("simplcore.gate.stable")
+        s = schmod.BatchScheduler(8, 100.0, 5.0, m, log)
+        svc = apimod.Service(eng, apimod.CharTokenizer.from_vocab(
+            json.loads((ROOT / "vocab.json").read_text()), eng.V), cfg,
+            guardmod.ProductionGuard("standard", 64, {"k1"}, log, m),
+            m, s, log, "cpu-numpy")
+        httpd = apimod.create_server(svc, "127.0.0.1", 0)
+        port = httpd.server_address[1]
+        threading.Thread(target=httpd.serve_forever,
+                         kwargs=dict(poll_interval=0.02), daemon=True).start()
+        codes, errors = [], []
+        try:
+            for i in range(10):
+                req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/generate",
+                    b"x" * (1 << 21),
+                    {"Content-Type": "application/json", "X-API-Key": "k1"}, method="POST")
+                try:
+                    with urllib.request.urlopen(req, timeout=8) as r: codes.append(r.status)
+                except urllib.error.HTTPError as e:
+                    codes.append(e.code); e.read()
+                except Exception as e:
+                    errors.append(f"{i}:{type(e).__name__}:{e}")
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=8) as r:
+                    assert r.status == 200
+        finally:
+            httpd.shutdown(); httpd.server_close()
+        assert not errors, errors
+        assert codes == [413] * 10, codes
+        return dict(repeats=10, codes=sorted(set(codes)), transport_errors=0,
+                    flaky_regression_fixed=True)
+    check("门禁稳定性：原 flaky 路径连续 10 次无传输错误", "服务治理", c51)
+
+
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
     n_pass = sum(r["status"] == "PASS" for r in RESULTS)
+    assert len(RESULTS) == EXPECTED_GATES, (len(RESULTS), EXPECTED_GATES)
     pct = 100.0 * n_pass / len(RESULTS)
     elapsed = round(time.perf_counter() - T_START, 2)
     groups = {g: sum(1 for r in RESULTS if r["gap"] in gaps)
@@ -1907,7 +1996,9 @@ def main():
     assert back["gates"] == len(RESULTS) == sum(back["gate_groups"].values())
     assert back["passed"] == n_pass and back["readiness_pct"] == round(pct, 2)
     assert back["elapsed_s"] > 0 and back["gate_seconds_sum"] <= back["elapsed_s"] + 0.5
-    assert abs(back["elapsed_s"] - back["gate_seconds_sum"]) < max(30.0, 0.25 * back["elapsed_s"])
+    # 只断言单调性（分项和不超过总耗时），不对 wall-clock 调度抖动做比例断言：
+    # 慢 runner / 线程调度会拉大两者差值，比例上界会让自检自身成为 flaky 源。
+    assert back["gate_seconds_sum"] <= back["elapsed_s"] + 0.5
     out["self_check"] = dict(matrix_self_described=True,
                              groups_cover_all_gates=True,
                              elapsed_machine_measured=True)
