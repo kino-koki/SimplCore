@@ -22,6 +22,10 @@ jobs:
         run: python simplcore/core/tests/test_smm_self_evolution.py
       - name: Production readiness gate (torch-free)
         run: python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
+      - name: Repository state self-check
+        run: make state
+      - name: Deliverables verification (manifest + repo state)
+        run: make deliverables
       - name: Upload readiness matrix
         uses: actions/upload-artifact@v4
         with: {name: production-readiness, path: docs/PRODUCTION_READINESS.json}
@@ -39,8 +43,8 @@ jobs:
           python setup.py -q bdist_wheel --dist-dir dist
       - name: Generate SBOM
         run: python scripts/make_sbom.py --wheel "$(ls dist/*.whl)" --out docs/SBOM.json
-      - name: Verify publish manifest
-        run: python -c "import sys;sys.path.insert(0,'.');from pathlib import Path;from simplcore.production import checkpoint as c;R=Path('.');[(_ if c._sha(R/l.split('  ',1)[1])==l.split('  ',1)[0] else (_ for _ in ()).throw(AssertionError(l))) for l in (R/'MANIFEST.sha256').read_text().splitlines() if l.strip()]"
+      - name: Verify publish manifest (bidirectional + required artifacts)
+        run: python scripts/verify_deliverables.py --quick
       - uses: actions/upload-artifact@v4
         with: {name: simplcore-dist, path: "dist/*.whl"}
       - uses: actions/upload-artifact@v4

@@ -1,3 +1,31 @@
+## 2026-12-19 — CI 交付链路收口与冲突扫描单一真源（55/55 门禁）
+
+**没有执行训练**。发现并补掉两处「本地已验证、CI 仍空白」的脱节：
+
+- `deploy/ci/ci.yml` 完全没引用上两轮新增的 `make state` /
+  `make deliverables`；core job 现增两步，package job 的清单校验由
+  不可维护的 `python -c` 单行（生成器表达式 throw）换成
+  `scripts/verify_deliverables.py --quick`（双向核验 + 必需产物 + 实态一致）。
+- 冲突扫描有三份实现：门禁 c13 全仓 `rglob`（约 16s）、c49 全仓
+  `grep -rIl`（约 52s）、`repo_state.conflict_markers()`（跟踪文本文件
+  行首判定、读前 4 KiB，约 4.5s），判据不完全一致。现由门禁统一
+  import 共享实现，c13/c49 返回值登记 `shared_scanner`。
+
+新增第 54/55 项门禁（CI 三 job 步骤覆盖、full 仅 workflow_dispatch、
+旧单行校验删除、共享扫描器两处复用、Makefile state/deliverables 入口、
+`EXPECTED_GATES=55` 自洽），**53 → 55/55 PASS**；
+README / API / READINESS §19 / RUNBOOK 口径同步。
+
+同轮修掉一处**规模升级轮必失败**的顺序锁：实态快照是上一轮生成物，
+门禁从 53 扩到 55 时 HEAD 未变、HEAD 漂移自愈不触发，c52/c53 硬断言
+`gates == EXPECTED_GATES` 与「快照 gates == 当前矩阵 gates」必然失败。
+现改为各自字段自洽（`gates == passed + failed`、分组和 == gates），
+并把 `snapshot_matrix_gates` / `current_matrix_gates` /
+`snapshot_generation_lag` 如实登记，不再硬等两代一致。
+
+边界：CI 覆盖与工程可复算性改进，不新增质量证据；§9 不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-19 — 交付物核验的最后一轮收口（53/53，完整 bundle/快照核验 PASS）
 
 **没有执行训练**。前两轮把自证体系落地后，用**完整模式**（指定

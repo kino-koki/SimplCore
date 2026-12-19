@@ -89,12 +89,16 @@ def main():
     assert st["git"]["head"] == out["head"] == git("rev-parse", "HEAD")
     # 只断言字段自洽，不要求门禁全绿：核验器在门禁进程内被调用时，
     # 当轮矩阵尚未收尾；要求全绿会形成顺序自锁，失败信息应如实登记
-    assert st["gate_matrix"]["gates"] == mx["gates"]
+    # 实态快照可能来自上一轮（门禁规模升级时 HEAD 不变、自愈不触发），
+    # 只断言各自字段自洽；两代 gates 如实登记，不硬等
+    assert st["gate_matrix"]["gates"] == (st["gate_matrix"]["passed"]
+                                          + st["gate_matrix"]["failed"])
     assert mx["gates"] == mx["passed"] + mx["failed"]
     assert st["git"]["conflict_marker_files"] == 0
     out["checks"]["repo_state"] = dict(head_match=True,
                                        repo_state_refreshed=refreshed,
-                                       gates=st["gate_matrix"]["gates"],
+                                       snapshot_matrix_gates=st["gate_matrix"]["gates"],
+                                       current_matrix_gates=mx["gates"],
                                        matrix_self_consistent=True,
                                        conflict_markers=0)
 

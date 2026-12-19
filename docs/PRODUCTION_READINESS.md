@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**53/53 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16、第十四轮见 §17、第十五轮见 §18；历史章节的门禁数按当时状态读）；范围外两项见 §4，
+> 结论：**55/55 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16、第十四轮见 §17、第十五轮见 §18、第十六轮见 §19；历史章节的门禁数按当时状态读）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 53 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
+make gate                 # 55 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -444,4 +444,29 @@ README / 本文件写死了一个 55 秒的耗时估计（32 项时代旧数字�
 **53/53 PASS**；`MANIFEST.sha256` 纳入两个新脚本与核验文档。
 
 **边界**：工程可复算性与交付完整性改进，不新增质量证据；本轮**没有执行训练**；
+§9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。
+
+## 19. CI 交付链路收口与扫描器单一真源（第十六轮）：55/55
+
+上两轮新增了 `make state` / `make deliverables` 与两个自证脚本，但
+**`deploy/ci/ci.yml` 完全没引用它们**——本地已验证的交付链路在 CI 上
+仍是空白；`package` job 的清单校验还是一段不可维护的 `python -c` 单行
+（用生成器表达式 throw 断言）。本轮补齐：
+
+- core job 增 `Repository state self-check`（`make state`）与
+  `Deliverables verification`（`make deliverables`）；package job 的
+  `Verify publish manifest` 换成 `scripts/verify_deliverables.py --quick`
+  （双向核验 + 必需产物 + 实态一致）。
+- **冲突扫描单一真源**：c13 / c49 各自实现一份全仓 `rglob` / `grep -rIl`，
+  实测单次 16s / 52s，且与 `repo_state.conflict_markers()` 判据不完全一致。
+  现统一 import 共享实现（只扫 git 跟踪文本文件的行首标记、读前 4 KiB，
+  实测 4.5s），门禁 c13 / c49 返回值如实登记 `shared_scanner`。
+- 新增第 54/55 项门禁：CI 三个 job 的步骤覆盖（含 `full` 仅 workflow_dispatch）、
+  旧单行校验已删除、共享扫描器被两处复用、Makefile 两个入口齐全、
+  `EXPECTED_GATES=55` 规模自洽。
+
+**55/55 PASS**；门禁实测耗时由矩阵 `elapsed_s` 给出（共享扫描后明显下降）。
+`MANIFEST.sha256` 纳入 `deploy/ci/ci.yml` 与生成器改动。
+
+**边界**：CI 覆盖与工程可复算性改进，不新增质量证据；本轮**没有执行训练**；
 §9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。
