@@ -2,7 +2,7 @@
 
 > 口径：本轮**不训练**，只补齐工业可用的工程缺口。
 > 机器可读矩阵：`docs/PRODUCTION_READINESS.json`（`scripts/production_readiness_gate.py` 生成）。
-> 结论：**47/47 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15；历史章节的门禁数按当时状态读）；范围外两项见 §4，
+> 结论：**49/49 门禁 PASS，工程断言就绪 100.00%**（第四轮见 §7、第五轮见 §8、第六轮见 §9、第七轮见 §10、第八轮见 §11、第九轮见 §12、第十轮见 §13、第十一轮见 §14、第十二轮见 §15、第十三轮见 §16；历史章节的门禁数按当时状态读）；范围外两项见 §4，
 > 八项未覆盖工业项见 `docs/RUNBOOK.md`。**这不是整体生产可用度 100%。**
 
 ## 1. 从"还差 80–85%"到逐项补齐
@@ -45,7 +45,7 @@
 ## 3. 如何用
 
 ```bash
-make gate                 # 47 项门禁，约 55 s，纯 numpy/stdlib
+make gate                 # 49 项门禁，耗时见矩阵 elapsed_s，纯 numpy/stdlib
 make k8s-validate          # 校验全部部署 YAML
 python3 scripts/serve.py --config simplcore/production/defaults.json
 docker compose up -d --build
@@ -359,3 +359,29 @@ LTI）、O(1) 常驻状态、确定性逐通道缩放重新表述。
 
 **47/47 PASS**；`MANIFEST.sha256` 纳入命题文档与生成器改动。
 §9 不撤销；工程断言完成度仍不是整体生产可用度 100%；本轮**没有执行训练**。
+
+## 16. 口径收口：矩阵自描述 / 耗时机器产出 / 全仓一致性（第十三轮）：49/49
+
+上一轮把性质自证补成命题与消融矩阵后，仍剩一处**手写口径与实测脱节**：
+README / 本文件写死了一个 55 秒的耗时估计（32 项时代旧数字），
+而 47 项门禁实测约 123 秒；此后耗时完全由矩阵 `elapsed_s` 给出。
+本轮把这类估计改成**机器产出**，并加锁防再次脱节：
+
+- `scripts/production_readiness_gate.py` 收尾新增 `GROUPS` 三类分组
+  （工业可用工程断言 / tiny 真训留痕 / 理念性质自证），矩阵输出
+  `elapsed_s`、`elapsed_human`、`gate_groups`、`gate_seconds_sum`；
+  `scope` 精确为三类之和。**写后自检**复核
+  `gates == sum(gate_groups) == len(RESULTS)`、passed / readiness_pct 一致、
+  `gate_seconds_sum` 与 `elapsed_s` 自洽，并写入 `self_check`。
+  断言分组不重不漏（`ungrouped` 必须为空），不是手写分类表。
+- README / 本文件不再写死耗时，统一引用矩阵的 `elapsed_s`；
+  边界段明确 49 项覆盖三类而非两类；API / RUNBOOK / CHANGELOG 口径同步。
+- `CLAIM_STATUS.md` 顶部追加最新口径注（唯一主名收口、JEPA 理念融入、
+  门禁三类覆盖），append-only，不改历史台账数值。
+
+新增第 48/49 项门禁：矩阵自描述字段与三类 scope、文档不写死耗时估计、
+三处门禁数一致、历史章节按当时状态读的注存在、CLAIM_STATUS 最新注、
+零冲突标记。**49/49 PASS**；`MANIFEST.sha256` 纳入生成器改动。
+
+**边界**：本轮仍**没有执行训练**；矩阵自描述是工程可复算性改进，
+不新增任何质量证据；§9 不撤销，工程断言 100% 仍不是整体生产可用度 100%。

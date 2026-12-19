@@ -55,7 +55,20 @@ def prepare_weights():
     return P, out, man
 
 
+GROUPS = {
+    "工业可用工程断言": ("checkpoint 与恢复", "推理内核一致性", "O(1) 流式推理",
+                 "推理正确性", "量化与压缩", "服务化部署", "工程基础设施",
+                 "服务治理", "高并发服务", "安全与可靠性", "安全与合规",
+                 "监控/日志/追踪", "加速后端", "代码质量", "生态与文档",
+                 "会话治理", "发布产物", "可运维性与启动安全", "启动安全",
+                 "可用性与抗攻击面", "交付完整性"),
+    "tiny 真训留痕": ("训练实证",),
+    "理念性质自证": ("可证伪纪律",),
+}
+
+
 def main():
+    T_START = time.perf_counter()
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/PRODUCTION_READINESS.json")
     ap.add_argument("--md", default="docs/PRODUCTION_READINESS.md")
@@ -1807,14 +1820,75 @@ def main():
     check("理念融入终态：主名 / 别名 / 缺省关闭 / 服务路径 / 命名守卫", "可证伪纪律", c47)
 
 
+    # 48 矩阵自描述 / 耗时机器产出 / 文档不再手写估计
+    def c48():
+        gen = (ROOT / "scripts/production_readiness_gate.py").read_text(encoding="utf-8")
+        for kw in ("GROUPS = {", "elapsed_s", "elapsed_human", "gate_groups",
+                   "gate_seconds_sum", "self_check", "matrix_self_described",
+                   "elapsed_machine_measured", "groups_cover_all_gates"):
+            assert kw in gen, kw
+        assert "scope=\"工业可用工程断言 + tiny 真训留痕 + 理念性质自证" in gen
+        for f in ("README.md", "docs/PRODUCTION_READINESS.md"):
+            t = (ROOT / f).read_text(encoding="utf-8")
+            assert "约 55 s" not in t, f
+            assert "elapsed_s" in t, f
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        assert "理念性质自证" in rd
+        return dict(elapsed_machine_measured=True, gate_groups_defined=3,
+                    self_check_after_write=True,
+                    no_hardcoded_duration_estimate=True,
+                    scope_three_axes=True)
+    check("矩阵自描述 / 耗时机器产出 / 文档不手写估计", "可证伪纪律", c48)
+
+    # 49 全仓口径一致性：门禁数 / 历史章节注 / CLAIM 最新注 / 零冲突标记
+    def c49():
+        import re, subprocess
+        N = 49
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        pr = (ROOT / "docs/PRODUCTION_READINESS.md").read_text(encoding="utf-8")
+        ap = (ROOT / "docs/API.md").read_text(encoding="utf-8")
+        assert f"**{N}/{N} PASS**" in rd and f"**{N}/{N} 门禁 PASS" in pr
+        assert f"{N} 项生产就绪门禁" in rd and f"{N} 项门禁" in pr
+        assert f"{N} 项门禁" in ap
+        assert "历史章节的门禁数按当时状态读" in pr
+        assert "历史章节里的 41/41、44/44 门禁数按当时状态读" in (
+            ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        assert f"**这 {N} 项只覆盖" in rd
+        for kw in ("工业可用工程断言", "tiny 真训留痕", "理念性质自证"):
+            assert kw in rd.split(f"**这 {N} 项只覆盖")[1][:200], kw
+        cl = (ROOT / "CLAIM_STATUS.md").read_text(encoding="utf-8")
+        for kw in ("唯一主名", "JEPA 理念", "名字收口"):
+            assert kw in cl, kw
+        # 零冲突标记（与推送前同一纪律）
+        r = subprocess.run(["grep", "-rIl", "-E", "^(<<<<<<< |>>>>>>> )",
+                            "--exclude-dir=.git", "--exclude-dir=runs", "."],
+                           cwd=ROOT, capture_output=True, text=True)
+        assert r.stdout.strip() == "", r.stdout[:300]
+        return dict(gate_count_consistent_across_docs=N,
+                    history_sections_annotated=True,
+                    claim_status_latest_note=True,
+                    conflict_markers=0)
+    check("全仓口径一致性：门禁数 / 历史注 / CLAIM 注 / 零冲突", "可证伪纪律", c49)
+
+
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
     n_pass = sum(r["status"] == "PASS" for r in RESULTS)
     pct = 100.0 * n_pass / len(RESULTS)
+    elapsed = round(time.perf_counter() - T_START, 2)
+    groups = {g: sum(1 for r in RESULTS if r["gap"] in gaps)
+              for g, gaps in GROUPS.items()}
+    ungrouped = sorted({r["gap"] for r in RESULTS}
+                       - {x for gaps in GROUPS.values() for x in gaps})
+    assert not ungrouped and sum(groups.values()) == len(RESULTS), ungrouped
     out = dict(created=time.strftime("%Y-%m-%d %H:%M:%S"),
-               scope="工业可用工程缺口（本轮按用户要求不执行训练）",
+               scope="工业可用工程断言 + tiny 真训留痕 + 理念性质自证"
+                     "（本轮按用户要求不执行训练）",
                gates=len(RESULTS), passed=n_pass, failed=len(RESULTS) - n_pass,
                readiness_pct=round(pct, 2),
+               elapsed_s=elapsed, elapsed_human=f"约 {round(elapsed/60,1)} 分钟",
+               gate_groups=groups,
+               gate_seconds_sum=round(sum(r["seconds"] for r in RESULTS), 2),
                outside_scope=["端到端真训质量实证（需算力与时间）",
                               "GPU/DCU 内核实机跑分（本环境无设备）"],
                results=RESULTS)
@@ -1827,6 +1901,16 @@ def main():
             sha, rel = line.split("  ", 1)
             assert checkpoint._sha(ROOT / rel) == sha, f"发布清单失配: {rel}"
         out["manifest_post_write_verified"] = True
+    op.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 写后自检：自描述字段必须与实际结果自洽（不是手写估计）
+    back = json.loads(op.read_text(encoding="utf-8"))
+    assert back["gates"] == len(RESULTS) == sum(back["gate_groups"].values())
+    assert back["passed"] == n_pass and back["readiness_pct"] == round(pct, 2)
+    assert back["elapsed_s"] > 0 and back["gate_seconds_sum"] <= back["elapsed_s"] + 0.5
+    assert abs(back["elapsed_s"] - back["gate_seconds_sum"]) < max(30.0, 0.25 * back["elapsed_s"])
+    out["self_check"] = dict(matrix_self_described=True,
+                             groups_cover_all_gates=True,
+                             elapsed_machine_measured=True)
     op.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"=== {n_pass}/{len(RESULTS)} PASS  readiness={pct:.2f}%  -> {a.out} ===", flush=True)
     if n_pass != len(RESULTS): sys.exit(1)

@@ -1,3 +1,31 @@
+## 2026-12-19 — 口径收口：矩阵自描述 / 耗时机器产出 / 全仓一致性（49/49 门禁）
+
+**没有执行训练**。修掉一处真实的手写口径与实测脱节：README 与
+`docs/PRODUCTION_READINESS.md` 写「约 55 s」（32 项时代旧数字），
+而 47 项门禁实测约 123 s。本轮把估计改成机器产出并加锁：
+
+- `scripts/production_readiness_gate.py` 新增 `GROUPS` 三类分组，
+  矩阵输出 `elapsed_s` / `elapsed_human` / `gate_groups` /
+  `gate_seconds_sum`，`scope` 精确为三类之和；写后自检复核分组不重不漏、
+  `gates == sum(gate_groups) == len(RESULTS)`、passed / readiness_pct
+  与耗时自洽，写入 `self_check`。三者均为运行时实算，不是手写分类表。
+- 文档不再写死耗时，统一引用 `docs/PRODUCTION_READINESS.json` 的
+  `elapsed_s`（约 2 分钟）；边界段明确 49 项覆盖
+  「工业可用工程断言 + tiny 真训留痕 + 理念性质自证」三类。
+- `CLAIM_STATUS.md` 顶部 append-only 追加最新口径注：唯一主名 `sgc`、
+  兼容别名、JEPA 理念融入（不是代码）、P1–P4 命题与台 D 负例、
+  49/49 门禁三类覆盖；历史台账数值一字未改。
+
+新增第 48/49 项门禁（矩阵自描述字段与三类 scope、文档不写死耗时、
+README / READINESS / API 三处门禁数一致、历史章节按当时状态读的注、
+CLAIM_STATUS 最新注、零冲突标记），**47 → 49/49 PASS**；
+`MANIFEST.sha256` 纳入生成器改动；READINESS §16 / RUNBOOK 口径同步。
+
+**边界**：矩阵自描述是工程可复算性改进，不新增任何质量证据；
+微缩四台不是 LIBERO/MuJoCo 复现；来源项目数字仅作背景；
+本仓各台与 200M 协议各自成立、不得冲抵；§9 诚实边界不撤销，
+工程断言 100% 仍不是整体生产可用度 100%。
+
 ## 2026-12-18 — JEPA 理念完善：四条可证命题 / 消融矩阵 / 幂等与终态纪律（47/47 门禁）
 
 延续「融理念不融代码」，本轮**没有执行训练**，把性质自证补成
