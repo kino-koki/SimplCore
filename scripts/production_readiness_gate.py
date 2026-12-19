@@ -1971,6 +1971,13 @@ def main():
         import subprocess
         # 运行时产物不入库：clone 后首次执行门禁先自行生成，避免「快照里的
         # HEAD 永远落后一次提交」的自指循环
+        if (ROOT / "docs/REPO_STATE.json").is_file():
+            cur = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
+            if cur["git"]["head"] != subprocess.run(
+                    ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                    capture_output=True, text=True, check=True).stdout.strip():
+                # 提交后 HEAD 前进，运行时实态过期：自愈刷新后再校验
+                (ROOT / "docs/REPO_STATE.json").unlink()
         if not (ROOT / "docs/REPO_STATE.json").is_file():
             g = subprocess.run([sys.executable, "scripts/repo_state.py"],
                                cwd=ROOT, capture_output=True, text=True, timeout=300)

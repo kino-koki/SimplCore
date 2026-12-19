@@ -37,6 +37,10 @@
    写入崩溃）、耗时自检比例上界在慢 runner 上自身 flaky —— 均已修
    （详见上一条 CHANGELOG）。
 
+**补充**：提交后 HEAD 前进会让运行时实态过期；
+`repo_state --check` / `verify_deliverables` / 门禁 c52 均在检测到
+`head` 不一致时**自愈刷新一次**并把动作如实登记，不硬失败。
+
 **验收**：53/53 连续全绿，elapsed 由矩阵 `elapsed_s` 给出；
 `repo_state --check` / `verify_deliverables --quick` 可复跑；
 compileall / k8s yaml / 命名守卫 12/12 / ICML 静态 21/21 /

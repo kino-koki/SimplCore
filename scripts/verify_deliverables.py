@@ -76,6 +76,15 @@ def main():
 
     # 2 实态自证与矩阵一致
     st = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
+    refreshed = False
+    if st["git"]["head"] != out["head"]:
+        # 运行时产物不入库：提交后 HEAD 前进会让上一轮实态过期。
+        # 先自愈刷新一次，再校验，并把刷新动作如实登记。
+        r = subprocess.run([sys.executable, "scripts/repo_state.py"],
+                           cwd=ROOT, capture_output=True, text=True, check=True)
+        assert "written" in r.stdout, r.stdout
+        st = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
+        refreshed = True
     mx = json.loads((ROOT / "docs/PRODUCTION_READINESS.json").read_text(encoding="utf-8"))
     assert st["git"]["head"] == out["head"] == git("rev-parse", "HEAD")
     # 只断言字段自洽，不要求门禁全绿：核验器在门禁进程内被调用时，
@@ -84,6 +93,7 @@ def main():
     assert mx["gates"] == mx["passed"] + mx["failed"]
     assert st["git"]["conflict_marker_files"] == 0
     out["checks"]["repo_state"] = dict(head_match=True,
+                                       repo_state_refreshed=refreshed,
                                        gates=st["gate_matrix"]["gates"],
                                        matrix_self_consistent=True,
                                        conflict_markers=0)
