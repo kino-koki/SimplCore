@@ -233,6 +233,33 @@ Unicode 压力档四份全判负（+1.4386/+1.4378/+0.7279/+0.5628 bpb），差�
 `ByteTokenizer`（`make_codec("byte")`）作为一等可选 codec 保留，等 200M 真机
 同预算对照后重跑本判据自动判定。详见 `docs/TOKENIZER_PROMOTION.md`。
 
+**转正判据 V2 判定（预注册档 C）**：`docs/TOKENIZER_PROMOTION_PREREG_V2.md`
+把「任何算力都赢」的不可证伪死锁改为预注册预算序列 A(120/d32) →
+B(250/d48) → C(500/d64/seq96，判定档)，仅档 C 的 4 组参与判定、五条硬判据
+不放宽，加学习曲线单调约束反挑档。结果 **`DENIED`**：G5 4/4 全过，
+G1/G2/G4 均 0/4、G3 2/4；unicode 差单调缩小 **1.3573 → 0.4233 → 0.0385**。
+档 C 最好档（equal_byte unicode）**+0.0146、CI [−0.0011,+0.0297]、37/96 赢**，
+已是**统计不可分、几乎追平**，但按预注册不能把「不可分」当「优于」。
+故默认 `codec_kind` 仍是 `char`、不转正；`ByteTokenizer` 保留为一等可选轴。
+详见 `docs/TOKENIZER_PROMOTION_V2.md` 与 `docs/TOKENIZER_FREE_SEARCH.md`。
+
+**严重问题修复与实测（2026-12-20）**：你指出的「架构实测语言模型根本学不到
+任何内容」——**复现且修好了**。`scripts/lm_learnability_bench.py` 用同语料、
+同参数账、同优化器把「学到内容」拆成可实测硬判据：修复前 `learns_content=False`
+（贪心塌成 `'ha teh at hea nto urte…'`、最长重复 351/400；采样看着像英文但
+落到语料真实 3-gram 的命中率仅 0.1281、判据 FAIL）。根因是 `h = out` 让 mixer
+输出完全替换输入、token identity 丢失，且整条路径近似线性（logits std≈0.019）。
+
+`arch_v4=True` 修复：pre-RMSNorm（无参）→ mixer → 残差 → 逐位置 GLU FFN
+（**复用 W1..W3，零新增参数**）→ final RMSNorm；三臂同等地套用，参数账
+逐位不变、`arch_v4=False` 时逐位回到原行为。实测 `learns_content=True`：
+val bpc 4.0000→**3.3938**，教师强制 top-1 0.2539→**0.3394**，采样 3-gram
+命中 0.1281→**0.2739**，unigram TV 0.1319，logits std 0.279。采样样本已出现
+戏剧人名前缀、换行、标点、词边界与空格分布。详见 `docs/LM_LEARNABILITY_REPORT.md`。
+
+**贪心重复如实登记**：修复后贪心仍锁死在高频模式（最长重复 385/400），这是
+**解码策略**问题不是模型能力；生产服务默认 `temperature=1.0` 采样，本来不用贪心。
+
 6. 内容寻址召回：X-mqar 协议（sgc-h）
 
 SGC 的三条通路是时不变卷积，结构上没有成对打分，所以"按内容取址"（给定 q
@@ -472,7 +499,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 61 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 66 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -492,7 +519,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **61/61 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **66/66 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -507,7 +534,7 @@ O(1) 会话状态跨实例迁移、
 JEPA 理念融入的性质自证、四条可证命题、
 消融矩阵、报告幂等、自描述矩阵/口径一致性，以及错误响应连接治理与
 原 flaky 路径稳定性回归，仓库实态自证与交付物一键核验、CI 交付链路覆盖、冲突扫描单一真源，
-以及 CI 命令全认领与 install_ci 幂等实跑、无 tokenizer 单变量消融与转正预注册判据等校验。
+以及 CI 命令全认领与 install_ci 幂等实跑、无 tokenizer 单变量消融与转正预注册判据、语言模型学内容诊断台、转正判据 V2 等校验。
 详见 `docs/PRODUCTION_READINESS.md`、`docs/API.md`、`docs/RUNBOOK.md`、
 `docs/REPO_STATE.md`（`python3 scripts/repo_state.py` 运行时生成的机器实态，
 含关键产物 SHA-256；旧 GitHub 页面快照按当时状态读，运行时产物不入库）。
@@ -529,7 +556,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 61 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 66 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -645,3 +672,11 @@ HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
 构建入口 `BACKEND=cpu|cuda|hip bash scripts/build_backend.sh`。
 
 说明与验收清单见 `docs/BACKEND_PORTABILITY.md`；单卡专项脚本已删除。
+
+**arch_v4 端到端三臂真训复核（2026-12-20）**：把修复后的结构**同等地**套到
+三臂再跑 200 步 × 3 seeds × 144 配对窗（参数账与 V3 逐位相同、零新增参数），
+结果 sgc 3.3877 / mamba 3.2049 / transformer 3.8783：
+**对 transformer −0.4907（144/144 赢）**，但**对 mamba +0.1828（0/144，判负）**。
+三臂都变强而 mamba 受益最大，使 V3 口径下 −0.3249 的 mamba 轴在 V4 口径反转。
+**两张表各自成立、不得互相冲抵或只引用有利档**；不因此撤销 V1/V2/V3 与
+§1.1 机制对照台读数。详见 `docs/PRODUCTION_TRAIN_REPORT_V4.md`。

@@ -1,3 +1,51 @@
+## 2026-12-20 — 学内容修复实测、转正判据 V2、arch_v4 回归（65/65 门禁）
+
+**严重问题实测复现并修复**。用户指出「架构实测语言模型根本学不到任何内容」：
+`scripts/lm_learnability_bench.py` 用同语料/同参数账/同优化器/200 步把
+「学到内容」拆成可实测硬判据，修复前 `learns_content=False`——贪心塌成
+`'ha teh at hea nto urte…'`（最长重复 351/400、distinct-3 0.108），采样
+看着像英文但落到语料真实 3-gram 的命中率仅 0.1281（判据 FAIL）。
+根因：`h = out` 完全替换输入、token identity 丢失，整条路径近似线性
+（logits std≈0.019）。
+
+**修复 `arch_v4=True`**（三臂同等套用、零新增参数）：pre-RMSNorm（无参）
+→ mixer → 残差 → 逐位置 GLU FFN（复用 W1..W3）→ final RMSNorm。
+实测 `learns_content=True`：val bpc 4.0000→**3.3938**、教师强制 top-1
+0.2539→**0.3394**、采样 3-gram 命中 0.1281→**0.2739**、unigram TV 0.1319、
+logits std 0.279；采样样本出现戏剧人名前缀、换行、标点与词边界。
+`arch_v4=False` 逐位回到原行为，V1/V2/V3 读数不受影响；有限差分 gradcheck
+1.646e-07 仍 PASS。贪心最长重复 385 如实登记为解码策略问题（服务默认采样），
+不拿采样结论冲抵。
+
+**转正判据 V2**（`docs/TOKENIZER_PROMOTION_PREREG_V2.md`，档 C 产物生成前
+固定、append-only）：把「任何算力都赢」的不可证伪死锁改为预注册预算序列
+A(120/d32) → B(250/d48) → C(500/d64/seq96，判定档)；仅档 C 的 2 预算口径
+× 2 语料档 = 4 组参与判定，五条硬判据不放宽，加学习曲线单调约束反挑档，
+档 A/B 判负全部如实登记。`arch_v5`（无参字节相位调制）unicode +1.4580
+vs v4 +1.3922、无增益，判否不采用，登记于 `TOKENIZER_FREE_SEARCH.md`。
+
+`tokenizer_free_bench.py` 增 `--parallel`（12 个独立任务 3 worker 并行，
+rng 独立、结果确定性）、`--budget-c`、`--v5`、`--legacy-arch`；修掉一处
+`else` 把 quick/converged 预算覆盖回 120 步的 bug。
+
+**判定 `DENIED`**（档 C 4 组：G5 4/4，G1/G2/G4 均 0/4、G3 2/4，
+14 条失败项如实登记）：学习曲线单调缩小成立（unicode 差
+A 1.3573 → B 0.4233 → C 0.0385），档 C equal_byte unicode **+0.0146**
+（CI [−0.0011,+0.0297]、37/96 赢，**统计不可分、几乎追平**）、
+equal_symbol unicode +0.0624（仍判负）、两口径 ascii 均 +0.0090。
+差距从 ~1.44 缩到 ~0.015~0.062 但方向从未反超 ⇒ 默认 `codec_kind`
+仍是 `char`、不转正；`ByteTokenizer` 保留为一等可选轴。
+
+新增第 62/63/64/65/66 项门禁（学内容修复前后 / arch_v4 不破坏证据链 /
+转正判据 V2 预注册与档 C 判定 / v4 公平回归 / v4 端到端三臂真训复核），
+**61 → 66/66 PASS**；
+CI core 增学内容诊断、V2 只读复跑；清单、实态、交付核验、README §5.1、
+READINESS §23、API、RUNBOOK 口径同步。
+
+边界：tiny 单变量消融、机制诊断与预注册判据，不新增规模化质量证据；
+不进 ICML 200M 主表，各台不得互相冲抵；§9 不撤销，工程断言 100%
+≠ 整体生产可用度 100%。
+
 ## 2026-12-19 — 无 tokenizer 路径转正验证：DENIED，默认不转正（61/61 门禁）
 
 **本轮没有执行规模化训练**；做的是把「真的优于带 tokenize 的 SimplCore」
@@ -7173,3 +7221,15 @@ CPU-only 沙盒里给量尺。所有能力默认关闭，关闭时 forward 与�
 - docs/OMNI.md：全模态使用手册（命令/loss口径/数据格式/统一底座/纯度命名坑/诚实边界）。
 - scripts/demo_omni.py：合成数据→训练几步→推理→纯度自检，无需 GPU/真实音视频；无 torch 时降级为仅纯度自检。
 - 无新增模型算子；纯度不变。
+
+### 追加：arch_v4 端到端三臂真训复核（如实登记新判负）
+
+`docs/PRODUCTION_TRAIN_REPORT_V4.md`：三臂同等套用 arch_v4（参数账与 V3
+逐位相同、零新增参数），200 步 × 3 seeds × 144 配对窗。
+V4 主表 sgc 3.3877 / mamba 3.2049 / transformer 3.8783；
+**sgc−mamba +0.1828（CI [+0.1727,+0.1928]、0/144 赢、判负）**，
+sgc−transformer −0.4907（144/144 赢）。
+三臂都变强但 mamba 受益最大（−1.116 vs sgc −0.608），使 V3 口径的
+−0.3249 在 V4 口径下反转。**两表各自成立、不得冲抵**，不宣称端到端
+真训全面超越 Mamba；attention 轴仍稳赢。第 66 项门禁锁死公平账、
+144 窗 CI、口径方向相反与报告如实登记。

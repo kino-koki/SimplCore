@@ -160,34 +160,65 @@ def co_char_ids(txt, codec):
     return codec.encode(txt)
 
 
-def run(cfg, out_path, quick=False, byte_budget=False):
+def _train_one(task):
+    """单 (语料档, codec, seed) 训练任务；独立 rng，与执行顺序无关。"""
+    cname, cdc, seed, tr, va, ccfg, codec_obj = task
+    co = CodecCorpus(tr, va, codec_obj)
+    P, curve = train_arm("sgc", co, ccfg, seed)
+    bpb, per_win = co.bpb(P, ccfg)
+    return dict(key=(cname, cdc, seed),
+                seed=seed, bpb=float(bpb), bpb_windows=per_win.tolist(),
+                final_train_bpc=curve[-1]["bpc"], curve_last=curve[-1],
+                V=co.V, bytes_per_symbol=co.bytes_per_symbol,
+                val_symbols=len(co.val), val_bytes=len(va.encode("utf-8")),
+                seq=ccfg["seq"], eval_len=ccfg["eval_len"],
+                budget_bytes_per_window=ccfg["seq"] * co.bytes_per_symbol,
+                oov_val=co.oov_val, fitted_symbols=codec_obj.fitted,
+                corpus_sha=co.sha)
+
+
+def run(cfg, out_path, quick=False, byte_budget=False, parallel=False):
     t0 = time.time()
     c = corpora()
     results, curves = {}, {}
     fair = {}
+    # 先构造全部 (档, codec, seed) 任务：彼此 rng 独立，支持并行加速而不改口径
+    corpus_map, codec_map, tasks, ccfg_map = {}, {}, [], {}
     for cname in CORPORA:
         tr, va = c[cname]
-        # 拟合只在 train 上做一次；两 codec 共享同一 codec 对象语义
-        codecs = {"char": CharCodec(tr), "no_tokenize": NoTokenizer()}
-        results[cname] = {}
-        for cname_codec in ORDER:
-            co = CodecCorpus(tr, va, codecs[cname_codec])
+        corpus_map[cname] = (tr, va)
+        codec_map[cname] = {"char": CharCodec(tr), "no_tokenize": NoTokenizer()}
+        for cdc in ORDER:
+            co = CodecCorpus(tr, va, codec_map[cname][cdc])
             ccfg = cfg
             if byte_budget:
-                # 等文本字节预算：char 臂符号 >1 字节，缩短其 seq 使
-                # 每窗口覆盖的**原始字节数**与 byte 臂一致（FLOP 随之不同，
-                # 与 equal_symbol 口径各自成立、不得冲抵）
                 ccfg = dict(cfg)
                 ccfg["seq"] = max(8, round(cfg["seq"] / co.bytes_per_symbol))
                 ccfg["eval_len"] = max(8, round(cfg["eval_len"] / co.bytes_per_symbol))
+            ccfg_map[(cname, cdc)] = ccfg
+            for seed in cfg["seeds"]:
+                tasks.append((cname, cdc, seed, tr, va, ccfg, codec_map[cname][cdc]))
+    if parallel:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=3) as ex:
+            outs = list(ex.map(_train_one, tasks))
+    else:
+        outs = [_train_one(t) for t in tasks]
+    by_key = {o["key"]: o for o in outs}
+    for cname in CORPORA:
+        tr, va = corpus_map[cname]
+        codecs = codec_map[cname]
+        results[cname] = {}
+        for cname_codec in ORDER:
+            ccfg = ccfg_map[(cname, cname_codec)]
+            co = CodecCorpus(tr, va, codecs[cname_codec])
             seeds = []
             for seed in cfg["seeds"]:
-                P, curve = train_arm("sgc", co, ccfg, seed)
-                bpb, per_win = co.bpb(P, ccfg)
-                seeds.append(dict(seed=seed, bpb=bpb,
-                                  bpb_windows=per_win.tolist(),
-                                  final_train_bpc=curve[-1]["bpc"]))
-                curves.setdefault(f"{cname}/{cname_codec}/{seed}", curve[-1])
+                o = by_key[(cname, cname_codec, seed)]
+                seeds.append(dict(seed=seed, bpb=o["bpb"],
+                                  bpb_windows=o["bpb_windows"],
+                                  final_train_bpc=o["final_train_bpc"]))
+                curves[f"{cname}/{cname_codec}/{seed}"] = o["curve_last"]
             results[cname][cname_codec] = dict(
                 codec=cname_codec, V=co.V, bytes_per_symbol=co.bytes_per_symbol,
                 val_symbols=len(co.val), val_bytes=len(va.encode("utf-8")),
@@ -247,6 +278,8 @@ def run(cfg, out_path, quick=False, byte_budget=False):
                      "两臂同 seq / 同 eval_len（等 FLOP；char 臂覆盖更多原始字节）"),
         order=list(ORDER), corpora=list(CORPORA), codecs=list(CODECS),
         cfg=dict(cfg, seeds=list(cfg["seeds"])), quick=quick,
+        arch_v4=bool(cfg.get("arch_v4", False)),
+        arch_v5=bool(cfg.get("arch_v5", False)), parallel=parallel,
         fairness=fair, results=results,
         reversibility_hard_criterion="无 tokenizer：256 闭合词表、零 OOV、UTF-8 严格往返；"
                                     "拟合字符词表：OOV 折叠不可逆（压力档丢失码点区分度）",
@@ -378,6 +411,14 @@ def main():
     ap.add_argument("--byte-budget", action="store_true")
     ap.add_argument("--converged", action="store_true",
                     help="更长训练/更宽隐层的抗欠训复核（同一口径）")
+    ap.add_argument("--parallel", action="store_true",
+                    help="并行执行 12 个独立训练任务（不改口径/预算/seed，结果确定性）")
+    ap.add_argument("--budget-c", action="store_true",
+                    help="预注册第三档训练预算（500 步 / d64 / seq96）")
+    ap.add_argument("--v5", action="store_true",
+                    help="启用 arch_v5 无参字节相位调制（SGC 原生内容门扩展）")
+    ap.add_argument("--legacy-arch", action="store_true",
+                    help="用修复前的 arch_v4=False 复现历史结论（仅作证据链对照）")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default="docs/TOKENIZER_FREE_RESULTS.json")
     ap.add_argument("--report", default="docs/TOKENIZER_FREE_REPORT.md")
@@ -388,14 +429,20 @@ def main():
     cfg.update(dict(V=VOCAB, d=32, n_layers=1, seq=64, batch=8,
                     lr=3e-3, warmup=10, b1=0.9, b2=0.999, eps=1e-8,
                     n_eval=24, eval_len=64, grad_clip=1.0, log_every=10000,
-                    sgc_analytic_norm=True, sgc_norm_power=1.0))
+                    sgc_analytic_norm=True, sgc_norm_power=1.0,
+                    arch_v4=not a.legacy_arch, arch_v5=a.v5))
     if a.quick:
         cfg.update(dict(steps=20, seeds=(0,)))
     elif a.converged:
         cfg.update(dict(steps=250, d=48, seeds=(0, 1, 2)))
-    else:
+    if getattr(a, "budget_c", False):
+        # 预注册的第三档训练预算（见 TOKENIZER_PROMOTION_PREREG_V2.md）
+        cfg.update(dict(steps=500, d=64, seq=96, eval_len=96,
+                        warmup=30, seeds=(0, 1, 2), n_eval=32))
+    elif not a.quick and not a.converged:
         cfg.update(dict(steps=120, seeds=(0, 1, 2)))
-    out = run(cfg, a.out, quick=a.quick, byte_budget=a.byte_budget)
+    out = run(cfg, a.out, quick=a.quick, byte_budget=a.byte_budget,
+              parallel=a.parallel)
     report(out, a.report)
     for cname in CORPORA:
         p = out["results"][cname]["prereg"]

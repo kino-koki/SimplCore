@@ -71,6 +71,10 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖无 tokenizer 消融 quick"
     assert any(c["kind"] == "script" and "tokenizer_promotion_gate" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖转正判据只读复跑"
+    assert any(c["kind"] == "script" and "lm_learnability_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖学内容诊断"
+    assert any(c["kind"] == "script" and "tokenizer_promotion_v2" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖转正判据 V2"
     inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
     for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
         assert kw in inst, f"install_ci.sh 缺守卫: {kw}"

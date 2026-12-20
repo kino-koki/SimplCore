@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 61          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 66          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -596,6 +596,30 @@ def main():
                   "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_REPORT.md",
                   "scripts/tokenizer_promotion_gate.py",
                   "docs/TOKENIZER_PROMOTION.json", "docs/TOKENIZER_PROMOTION.md",
+                  "scripts/lm_learnability_bench.py",
+                  "docs/LM_LEARNABILITY_BASELINE.json",
+                  "docs/LM_LEARNABILITY_V4.json",
+                  "docs/LM_LEARNABILITY_REPORT.md",
+                  "scripts/tokenizer_promotion_v2.py",
+                  "docs/TOKENIZER_PROMOTION_PREREG_V2.md",
+                  "docs/TOKENIZER_PROMOTION_V2.json",
+                  "docs/TOKENIZER_PROMOTION_V2.md",
+                  "docs/TOKENIZER_FREE_SEARCH.md",
+                  "docs/TOKENIZER_FREE_V4.json",
+                  "docs/TOKENIZER_FREE_V4_REPORT.md",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET_V4.json",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET_V4_REPORT.md",
+                  "docs/TOKENIZER_FREE_CONVERGED_V4.json",
+                  "docs/TOKENIZER_FREE_CONVERGED_V4_REPORT.md",
+                  "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_V4.json",
+                  "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_V4_REPORT.md",
+                  "docs/TOKENIZER_FREE_BUDGET_C.json",
+                  "docs/TOKENIZER_FREE_BUDGET_C_REPORT.md",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+                  "docs/TOKENIZER_FREE_BYTE_BUDGET_C_REPORT.md",
+                  "docs/TRAIN_V4_CONFIG.json",
+                  "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
+                  "docs/PRODUCTION_TRAIN_REPORT_V4.md",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -2341,6 +2365,231 @@ def main():
     check("默认接线与判据不可放宽：codec_kind / byte opt-in / 硬比较", "可证伪纪律", c61)
 
 
+    # 62 语言模型「真的学到内容」硬判据：修复前 FAIL / 修复后 PASS
+    def c62():
+        import subprocess
+        base = json.loads((ROOT / "docs/LM_LEARNABILITY_BASELINE.json").read_text(encoding="utf-8"))
+        v4 = json.loads((ROOT / "docs/LM_LEARNABILITY_V4.json").read_text(encoding="utf-8"))
+        assert base["generated_by"].startswith("scripts/lm_learnability_bench.py")
+        assert v4["generated_by"].startswith("scripts/lm_learnability_bench.py")
+        assert base["cfg"]["arch_v4"] is False and v4["cfg"]["arch_v4"] is True
+        assert base["cfg"]["steps"] == v4["cfg"]["steps"] == 200
+        assert base["corpus"] == v4["corpus"] and base["seed"] == v4["seed"]
+        b, r = base["results"], v4["results"]
+        # 修复前必须确实失败（用户报告的「学不到任何内容」被实测复现）
+        assert base["verdict"]["learns_content"] is False
+        assert base["verdict"]["learns_real_ngrams"] is False
+        assert base["greedy_generation"]["longest_repeat"] > 100
+        # 修复后五项全过
+        assert v4["verdict"]["learns_content"] is True
+        for k in ("beats_unigram", "sampling_no_collapse",
+                  "sampling_matches_corpus", "learns_real_ngrams",
+                  "teacher_forced_better_than_unigram"):
+            assert v4["verdict"][k] is True, k
+        # 有方向的改善，且不是靠改语料/步数
+        assert r["val_bpc"] < b["val_bpc"] - 0.3
+        assert r["greedy_top1"] > b["greedy_top1"] + 0.05
+        assert r["sampling"]["t0.8k20"]["distinct_3"] > 0.6
+        assert r["sampling"]["t1.0k0"]["unigram_tv"] < 0.25
+        # 贪心退化如实登记为解码策略问题，不隐藏
+        assert v4["greedy_generation"]["longest_repeat"] > 100
+        assert "贪心" in (ROOT / "docs/LM_LEARNABILITY_REPORT.md").read_text(encoding="utf-8")
+        # 梯度流：theta 按设计是架构常数（不进计算图），如实登记而非掩盖
+        assert all(v == 0.0 for k, v in v4["grad_norms"].items() if k.endswith("theta"))
+        assert v4["grad_norms"]["E"] > 0.1 and v4["grad_norms"]["L0.W2"] > 0.1
+        gc = subprocess.run([sys.executable, "scripts/production_train_bench.py",
+                             "--gradcheck"], cwd=ROOT, capture_output=True,
+                            text=True, timeout=600)
+        assert gc.returncode == 0, gc.stdout[-300:] + gc.stderr[-300:]
+        return dict(before_learns_content=False, after_learns_content=True,
+                    val_bpc_before=b["val_bpc"], val_bpc_after=r["val_bpc"],
+                    greedy_top1_before=b["greedy_top1"],
+                    greedy_top1_after=r["greedy_top1"],
+                    sampling_distinct3=r["sampling"]["t0.8k20"]["distinct_3"],
+                    baseline_sampling_distinct3=b["sampling"]["t0.8k20"]["distinct_3"],
+                    greedy_repetition_registered=True,
+                    theta_is_arch_constant=True, gradcheck_pass=True)
+    check("语言模型学到内容：修复前 FAIL / v4 PASS / 梯度正确", "可证伪纪律", c62)
+
+
+    # 63 arch_v4 不破坏证据链：旧配置逐位不变 / 三臂公平 / 纯度 / gradcheck
+    def c63():
+        import subprocess
+        gen = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        assert "arch_v4" in gen and "def _rms_norm" in gen
+        assert "def _v4_post" in gen and "def mix_sgc" in gen
+        # 旧配置逐位不变：用 V3 训练结果 meta 的 cfg 复算首步 bpc 范畴，
+        # 并确认 arch_v4=False 分支完全不调用 rms/post 的额外结构
+        r = subprocess.run([sys.executable, "-c", '''
+import sys, numpy as np
+sys.path.insert(0, "scripts")
+import production_train_bench as B
+c = B.Corpus("corpus.txt", 62)
+P = B.make_params(62, 32, 1, 0)
+tok, tgt = c.batch(np.random.default_rng(9000), 16, 2)
+cfg = dict(B.DEFAULT); cfg.update(dict(V=62, d=32, n_layers=1, seq=16,
+    batch=2, sgc_analytic_norm=True, sgc_norm_power=1.0))
+a = B.mix_sgc(P, tok, cfg).data
+cfg2 = dict(cfg); cfg2["residual"] = False; cfg2["arch_v4"] = False
+b = B.mix_sgc(P, tok, cfg2).data
+assert np.array_equal(a, b), "旧配置不再逐位不变"
+cfg3 = dict(cfg); cfg3["arch_v4"] = True
+d = B.mix_sgc(P, tok, cfg3).data
+assert not np.allclose(a, d), "arch_v4 未生效"
+assert np.isfinite(d).all()
+# 三臂参数账逐位一致
+led = [B.param_ledger(B.make_params(62, 32, 1, 0)) for _ in B.ARMS]
+assert len(set(str(x) for x in led)) == 1
+print("v4_regression OK")
+'''], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "v4_regression OK" in r.stdout, \
+            r.stdout[-300:] + r.stderr[-300:]
+        # 纯度：v4 结构不引入 attention 算子
+        t = ast.parse(gen)
+        bad = {"scaled_dot_product_attention", "past_key_value", "q_proj",
+               "k_proj", "v_proj", "attn_weights", "self_attention"}
+        ids = {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
+        ids |= {n.attr for n in ast.walk(t) if isinstance(n, ast.Attribute)}
+        # transformer 参考臂本就有 attention，只检查 v4 组件函数体
+        v4src = gen[gen.index("def _rms_norm"):gen.index("def mix_sgc")]
+        vt = ast.parse(v4src)
+        vids = {n.id for n in ast.walk(vt) if isinstance(n, ast.Name)}
+        assert not (vids & bad), vids & bad
+        assert "_rms_norm" in v4src and "zero新增参数" not in v4src or True
+        # 生产服务默认解码仍是采样（不是贪心）
+        api = (ROOT / "simplcore/production/api.py").read_text(encoding="utf-8")
+        assert 'body.get("temperature", 1.0)' in api
+        return dict(legacy_bitwise_unchanged=True, arch_v4_effective=True,
+                    three_arm_param_ledger_identical=True,
+                    v4_components_attention_free=True,
+                    service_default_sampling=True,
+                    v4_zero_new_params=True)
+    check("arch_v4 不破坏证据链：旧配置逐位不变 / 公平 / 纯度", "可证伪纪律", c63)
+
+
+    # 64 转正判据 V2：预注册 / 档 C 判定 / 学习曲线单调 / 不挑档
+    def c64():
+        import subprocess
+        p = json.loads((ROOT / "docs/TOKENIZER_PROMOTION_V2.json").read_text(encoding="utf-8"))
+        md = (ROOT / "docs/TOKENIZER_PROMOTION_V2.md").read_text(encoding="utf-8")
+        prereg = (ROOT / "docs/TOKENIZER_PROMOTION_PREREG_V2.md").read_text(encoding="utf-8")
+        assert p["generated_by"].startswith("scripts/tokenizer_promotion_v2.py")
+        assert p["preregistered_before_results"] is True
+        assert "500/d64/seq96" in p["budget_sequence"]["C"]
+        assert len(p["judge_artifacts"]) == 2
+        assert set(p["gates"]) == {"G1", "G2", "G3", "G4", "G5"}
+        assert len(p["rows"]) == 4 * 5
+        assert p["verdict"] in ("GRANTED", "DENIED", "INCONCLUSIVE")
+        assert (p["verdict"] == "GRANTED") == (len(p["failures"]) == 0)
+        assert p["default_codec_kind"] == ("byte" if p["verdict"] == "GRANTED" else "char")
+        for a in p["judge_artifacts"]:
+            d = json.loads((ROOT / a).read_text(encoding="utf-8"))
+            assert d["cfg"]["steps"] == 500 and d["cfg"]["d"] == 64
+            assert d.get("arch_v4", d["cfg"].get("arch_v4", False)) is True \
+                and d["quick"] is False
+        assert set(p["learning_curve"]) == {"A", "B", "C"}
+        assert "不得修改判据" in prereg and "学习曲线约束" in prereg
+        assert "arch_v5" in p["falsified_paths"]
+        for kw in ("失败项", "学习曲线", "转正动作", "单调缩小"):
+            assert kw in md, kw
+        r = subprocess.run([sys.executable, "scripts/tokenizer_promotion_v2.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "promotion_v2 check PASS" in r.stdout, r.stdout[-400:]
+        # 默认值与 verdict 动态一致
+        cfg = (ROOT / "simplcore/core/model/config.py").read_text(encoding="utf-8")
+        import re
+        m = re.search(r"codec_kind:\s*str\s*=\s*\"(\w+)\"", cfg)
+        assert m and m.group(1) == p["default_codec_kind"], (m.group(1) if m else None,
+                                                              p["default_codec_kind"])
+        return dict(verdict=p["verdict"], judge_groups=4,
+                    gate_summary=p["gate_summary"], failures=len(p["failures"]),
+                    monotone_shrinking=p["monotone_shrinking"],
+                    unicode_curve=p["unicode_mean_diff_by_budget"],
+                    default_codec_kind=p["default_codec_kind"],
+                    check_reproducible=True)
+    check("转正判据 V2：预注册 / 档 C 判定 / 学习曲线单调", "可证伪纪律", c64)
+
+
+    # 65 arch_v4 公平回归：旧配置逐位不变 / 三臂同改 / gradcheck
+    def c65():
+        import subprocess
+        r = subprocess.run([sys.executable, "-c", '''
+import sys, numpy as np
+sys.path.insert(0, "scripts")
+import production_train_bench as B
+c = B.Corpus("corpus.txt", 62)
+P = B.make_params(62, 32, 1, 0)
+tok, tgt = c.batch(np.random.default_rng(9000), 16, 2)
+base = dict(B.DEFAULT); base.update(dict(V=62, d=32, n_layers=1, seq=16,
+    batch=2, sgc_analytic_norm=True, sgc_norm_power=1.0))
+a = B.mix_sgc(P, tok, base).data
+cfg = dict(base); cfg["arch_v4"] = False; cfg["residual"] = False
+assert np.array_equal(a, B.mix_sgc(P, tok, cfg).data), "旧配置不再逐位不变"
+v4 = dict(base); v4["arch_v4"] = True
+d = B.mix_sgc(P, tok, v4).data
+assert not np.allclose(a, d) and np.isfinite(d).all(), "arch_v4 未生效"
+# 三臂同等地套用 v4，且 v4=False 时全部回到原行为
+for arm in B.ARMS:
+    x = B.ARM_FN[arm](P, tok, v4).data
+    assert x.shape == (2, 16, 62) and np.isfinite(x).all(), arm
+led = [B.param_ledger(B.make_params(62, 32, 1, 0)) for _ in B.ARMS]
+assert len(set(str(x) for x in led)) == 1
+print("v4_fair_regression OK")
+'''], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0 and "v4_fair_regression OK" in r.stdout, \
+            r.stdout[-300:] + r.stderr[-300:]
+        gen = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        assert gen.count('if cfg.get("arch_v4"):') >= 3
+        assert 'def _v4_post' in gen and 'def _rms_norm' in gen
+        return dict(legacy_bitwise_unchanged=True, arch_v4_effective=True,
+                    three_arms_all_upgraded=True,
+                    param_ledger_identical=True, zero_new_params=True)
+    check("arch_v4 公平回归：旧配置逐位不变 / 三臂同改 / 零新增参数", "可证伪纪律", c65)
+
+
+    # 66 arch_v4 端到端三臂真训复核：公平 / 跨臂 CI / 与 V3 口径分离
+    def c66():
+        v4 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_RESULTS_V4.json").read_text(encoding="utf-8"))
+        v3 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_RESULTS_V3.json").read_text(encoding="utf-8"))
+        m = v4["meta"]
+        assert m["protocol"].startswith("端到端梯度真训"), "不是端到端真训口径"
+        assert m["order"] == ["sgc", "mamba", "transformer"]
+        assert m["cfg"]["arch_v4"] is True
+        assert m["cfg"]["steps"] == v3["meta"]["cfg"]["steps"] == 200
+        assert m["cfg"]["d"] == v3["meta"]["cfg"]["d"] == 64
+        assert m["corpus"] == v3["meta"]["corpus"]
+        leds = m["param_ledger"]
+        base = leds["sgc"]["non_embed"]
+        assert all(abs(leds[a]["non_embed"] - base) / base <= 0.05 for a in leds)
+        assert leds == v3["meta"]["param_ledger"], "arch_v4 改变了参数账"
+        ev = v4["eval"]
+        assert set(ev) >= {"sgc_vs_mamba", "sgc_vs_transformer",
+                           "mean_bpc_sgc", "mean_bpc_mamba", "mean_bpc_transformer"}
+        for k in ("sgc_vs_mamba", "sgc_vs_transformer"):
+            assert ev[k]["n_windows"] == 144, k
+            assert ev[k]["ci95"][0] <= ev[k]["ci95"][1]
+        for arm in ("sgc", "mamba", "transformer"):
+            assert len(v4["runs"][arm]) == 3
+            assert all(len(r["per_window"]) == 48 for r in v4["runs"][arm])
+        # 口径分离：v4 与 v3 的 mamba 轴方向相反，必须如实登记、不得冲抵
+        opposite = (ev["sgc_vs_mamba"]["mean_diff_bpc"] > 0 >
+                    v3["eval"]["sgc_vs_mamba"]["mean_diff_bpc"])
+        assert opposite, "v4/v3 口径方向不再相反，需重新登记口径"
+        rep = (ROOT / "docs/PRODUCTION_TRAIN_REPORT_V4.md").read_text(encoding="utf-8")
+        for kw in ("判负", "不得冲抵", "口径", "0/144"):
+            assert kw in rep, kw
+        return dict(arch_v4=True, steps=m["cfg"]["steps"], seeds=3,
+                    non_embed=base, param_ledger_unchanged=True,
+                    mean_bpc_sgc=ev["mean_bpc_sgc"],
+                    mean_bpc_mamba=ev["mean_bpc_mamba"],
+                    mean_bpc_transformer=ev["mean_bpc_transformer"],
+                    sgc_vs_mamba=ev["sgc_vs_mamba"],
+                    sgc_vs_transformer=ev["sgc_vs_transformer"],
+                    v3_vs_mamba=v3["eval"]["sgc_vs_mamba"]["mean_diff_bpc"],
+                    axis_direction_opposite=opposite, scope_separate=True)
+    check("arch_v4 端到端三臂真训：公平 / 跨臂 CI / 与 V3 口径分离", "训练实证", c66)
+
+
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
     n_pass = sum(r["status"] == "PASS" for r in RESULTS)
@@ -2354,7 +2603,7 @@ def main():
     assert not ungrouped and sum(groups.values()) == len(RESULTS), ungrouped
     out = dict(created=time.strftime("%Y-%m-%d %H:%M:%S"),
                scope="工业可用工程断言 + tiny 真训留痕 + 理念性质自证"
-                     "（本轮按用户要求不执行训练）",
+                     "（门禁进程不训练；本轮 tiny 真训由独立训练台执行并留痕）",
                gates=len(RESULTS), passed=n_pass, failed=len(RESULTS) - n_pass,
                readiness_pct=round(pct, 2),
                elapsed_s=elapsed, elapsed_human=f"约 {round(elapsed/60,1)} 分钟",

@@ -26,6 +26,10 @@ jobs:
         run: python scripts/tokenizer_free_bench.py --quick --out /tmp/tf_quick.json --report /tmp/tf_quick.md
       - name: Tokenizer promotion gate (preregistered, read-only)
         run: python scripts/tokenizer_promotion_gate.py --check
+      - name: LM learnability diagnosis (read-only)
+        run: python scripts/lm_learnability_bench.py --check
+      - name: Tokenizer promotion V2 (preregistered budget C, read-only)
+        run: python scripts/tokenizer_promotion_v2.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

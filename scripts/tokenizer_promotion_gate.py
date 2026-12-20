@@ -38,12 +38,19 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = (
+ARTIFACTS_LEGACY = (
     "docs/TOKENIZER_FREE_RESULTS.json",
     "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
     "docs/TOKENIZER_FREE_CONVERGED.json",
     "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
 )
+ARTIFACTS_V4 = (
+    "docs/TOKENIZER_FREE_V4.json",
+    "docs/TOKENIZER_FREE_BYTE_BUDGET_V4.json",
+    "docs/TOKENIZER_FREE_CONVERGED_V4.json",
+    "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_V4.json",
+)
+ARTIFACTS = ARTIFACTS_LEGACY
 CORPORA = ("ascii", "unicode")
 GATES = ("G1", "G2", "G3", "G4", "G5")
 FORBIDDEN = {"scaled_dot_product_attention", "multi_head_attention_forward",
@@ -51,9 +58,9 @@ FORBIDDEN = {"scaled_dot_product_attention", "multi_head_attention_forward",
              "k_proj", "v_proj", "attn_weights", "self_attention"}
 
 
-def _load():
+def _load(artifacts=None):
     out = {}
-    for p in ARTIFACTS:
+    for p in (artifacts or ARTIFACTS):
         d = json.loads((ROOT / p).read_text(encoding="utf-8"))
         assert d["generated_by"].startswith("scripts/tokenizer_free_bench.py"), p
         assert set(d["corpora"]) == set(CORPORA), p
@@ -73,8 +80,9 @@ def _load():
     return out
 
 
-def evaluate():
-    data = _load()
+def evaluate(artifacts=None, arch_label="legacy"):
+    artifacts = artifacts or ARTIFACTS
+    data = _load(artifacts)
     rows, failures = [], []
 
     def rec(art, cn, gate, ok, detail):
@@ -136,8 +144,11 @@ def evaluate():
         generated_by="scripts/tokenizer_promotion_gate.py",
         created=time.strftime("%Y-%m-%d %H:%M:%S"),
         preregistered_before_results=True,
+        promotion_eligible=(arch_label == "v4"),
         question="删除 tokenize 是否真的优于带 tokenize 的 SimplCore",
-        artifacts=list(ARTIFACTS), corpora=list(CORPORA), gates=list(GATES),
+        artifacts=list(artifacts), arch_label=arch_label,
+        arch_v4=(arch_label == "v4"),
+        corpora=list(CORPORA), gates=list(GATES),
         gate_definitions={
             "G1": "mean_diff CI95 上界 < 0（bpb 更优）",
             "G2": "配对窗 wins/windows > 0.5",
@@ -156,7 +167,9 @@ def evaluate():
         promotion_action=("无：默认 codec_kind 保持 char，byte 作为已有 opt-in "
                           "codec 保留；等 200M 真机同预算对照再重跑本判据"
                           if verdict == "DENIED" else
-                          "把 SimplCoreConfig.codec_kind 默认改 byte 并配套训练/服务链路"),
+                          ("把 SimplCoreConfig.codec_kind 默认改 byte 并配套训练/服务链路"
+                           if arch_label == "v4" else
+                           "legacy 组仅作证据链对照，不具备转正资格")),
         boundaries=[
             "四份产物（2 预算口径 × 2 训练预算）与两档语料各自成立、不得冲抵或只引用有利档",
             "可逆性硬判据与 bpb 质量读数各自成立、不得冲抵",
@@ -183,7 +196,7 @@ def report(d, path):
     w("")
     w("| 产物 | 档 | G1 | G2 | G3 | G4 | G5 | 差 (no−char) | CI95 |")
     w("|---|---|---|---|---|---|---|---|---|")
-    for a in ARTIFACTS:
+    for a in (d["artifacts"] if isinstance(d.get("artifacts"), list) else ARTIFACTS):
         for cn in CORPORA:
             rs = {(r["gate"]): r["passed"] for r in d["rows"]
                   if r["artifact"] == a and r["corpus"] == cn}
@@ -221,8 +234,9 @@ def report(d, path):
     (ROOT / path).write_text("\n".join(W), encoding="utf-8")
 
 
-def check():
-    d = evaluate()
+def check(v4=False):
+    d = evaluate(ARTIFACTS_V4 if v4 else ARTIFACTS_LEGACY,
+                 "v4" if v4 else "legacy")
     assert set(d["gate_definitions"]) == set(GATES)
     assert len(d["rows"]) == len(ARTIFACTS) * len(CORPORA) * len(GATES)
     assert d["verdict"] in ("GRANTED", "DENIED")
@@ -242,17 +256,23 @@ def check():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--out", default="docs/TOKENIZER_PROMOTION.json")
-    ap.add_argument("--report", default="docs/TOKENIZER_PROMOTION.md")
+    ap.add_argument("--v4", action="store_true", help="判定 arch_v4 修复后的转正组")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--report", default="")
     a = ap.parse_args()
-    d = check() if a.check else evaluate()
+    out = a.out or ("docs/TOKENIZER_PROMOTION_V4.json" if a.v4
+                    else "docs/TOKENIZER_PROMOTION.json")
+    rep = a.report or ("docs/TOKENIZER_PROMOTION_V4.md" if a.v4
+                       else "docs/TOKENIZER_PROMOTION.md")
+    arts = ARTIFACTS_V4 if a.v4 else ARTIFACTS_LEGACY
+    d = check(a.v4) if a.check else evaluate(arts, "v4" if a.v4 else "legacy")
     if a.check:
         return
-    (ROOT / a.out).write_text(json.dumps(d, ensure_ascii=False, indent=2),
+    (ROOT / out).write_text(json.dumps(d, ensure_ascii=False, indent=2),
                               encoding="utf-8")
-    report(d, a.report)
+    report(d, rep)
     print(f"verdict={d['verdict']} gate_summary={d['gate_summary']} "
-          f"failures={len(d['failures'])} -> {a.out}")
+          f"failures={len(d['failures'])} -> {out}")
 
 
 if __name__ == "__main__":

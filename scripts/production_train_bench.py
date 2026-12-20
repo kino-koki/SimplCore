@@ -36,7 +36,8 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                lr=3e-3, warmup=10, b1=0.9, b2=0.999, eps=1e-8,
                seeds=(0, 1, 2), n_eval=24, eval_len=64,
                ckpt_every=0, grad_clip=1.0, log_every=10,
-               residual=False, sgc_analytic_norm=False, sgc_norm_power=0.5,
+               residual=False, arch_v4=False, arch_v5=False, sgc_analytic_norm=False,
+               sgc_norm_power=0.5,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -221,12 +222,52 @@ def rope_apply(x, cos, sin):
     return t
 
 
-def arm_sgc(P, tok, cfg):
+def _rms_norm(x, eps=1e-6):
+    """无参 RMSNorm（不进参数账、不改变三臂公平契约）。"""
+    ms = (x * x).mean(axis=-1)
+    scale = ((ms + eps).log() * -0.5).exp()
+    return x * scale.reshape(*scale.shape, 1)
+
+
+def _id_phase(ids, d, scale=0.25):
+    """由 token id 位模式派生的确定性相位向量（无参、时不变、纯函数）。
+
+    对 UTF-8 字节流：continuation byte 落 0x80-0xBF、leading byte 落
+    0xC0+，低 6 位与高 2 位天然携带「码点内位置」信息。把这一结构以
+    固定频率投影到 d 维，作为内容门的加性相位调制——仍是**时不变**的
+    （只依赖当前 token id，不依赖 t），不引入成对打分、不新增参数、
+    不改变卷积核，属于 SGC 内容门控家族的原生扩展。
+    """
+    k = np.arange(d, dtype=np.float64)[None, :]
+    z = np.mod(np.asarray(ids, dtype=np.float64)[:, None], 64.0)
+    return scale * np.sin(2 * np.pi * (z + k) / 64.0)
+
+
+def _v4_pre(h, cfg):
+    """pre-norm；arch_v4=False 时逐位不变。"""
+    return _rms_norm(h) if cfg.get("arch_v4") else h
+
+
+def _v4_post(h, P, p):
+    """残差后的逐位置 GLU FFN（复用 W1..W4，零新增参数）。
+
+    这是「学到内容」的关键：原架构 mixer 输出直接替换 h，token identity
+    丢失且整条路径近似线性，贪心生成必然塌成固定循环。加 pre-norm 残差
+    与逐位置非线性后，模型才有可用的逐 token 表征。
+    """
+    f = _rms_norm(h)
+    W1, W2, W3 = (P[p + f"W{i}"] for i in (1, 2, 3))
+    ff = ((f @ W2) * (f @ W1).sigmoid()) @ W3
+    return h + ff
+
+
+def mix_sgc(P, tok, cfg):
     """时不变 LTI：阻尼振荡基二阶 IIR + 内容门 + 固定实极点基组 + 局部卷积。"""
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
     h = P["E"][tok]                                       # (B,L,d)
     for l in range(nl):
+        xp = _v4_pre(h, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         # ρ 为可训练**常数**（不随 t 变 ⇒ LTI）；θ 固定，仍属阻尼振荡基族
@@ -256,7 +297,7 @@ def arm_sgc(P, tok, cfg):
         FE = float(cfg.get("ffn_ratio", 0) or 0)
         ER = int(cfg.get("sgc_ffn_route", 0) or 0)
         for t in range(L):
-            xt = h[:, t, :]                                 # (B,d)
+            xt = xp[:, t, :]                                # (B,d)
             bk = _hash_buckets(xt.data, d, E) if E else None
             bkr = _hash_buckets(xt.data, d, ER) if ER else None
             if E:
@@ -266,6 +307,9 @@ def arm_sgc(P, tok, cfg):
                 u = (xt @ W2) * (xt @ W1).sigmoid()        # 内容门控注入
             u3 = u.reshape(B, 1, d)
             uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
+            if cfg.get("arch_v5"):
+                uinj = uinj + Tensor(_id_phase(tok[:, t].data if hasattr(tok, "data")
+                                               else tok[:, t], d)).reshape(B, 1, d)
             yn = a * y1 + b * y2 + uinj
             y1, y2 = yn, y1
             hs = (Tensor(coef[None]) * y1).sum(axis=1)      # (B,d)
@@ -287,23 +331,26 @@ def arm_sgc(P, tok, cfg):
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"], bkr, ER)
             outs.append(ht)
         out = _stack(outs, axis=1)
-        h = h + out if cfg.get("residual") else out
-    return h @ P["E"].T
+        h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
+        if cfg.get("arch_v4"):
+            h = _v4_post(h, P, p)
+    return _rms_norm(h) if cfg.get("arch_v4") else h
 
 
-def arm_mamba(P, tok, cfg):
+def mix_mamba(P, tok, cfg):
     """选择性门控对角 SSM：α_t 输入依赖 ⇒ LTV（Mamba 家族判据）。"""
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
     FE = float(cfg.get("ffn_ratio", 0) or 0)
     h = P["E"][tok]
     for l in range(nl):
+        xp = _v4_pre(h, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         s = Tensor(np.zeros((B, d)))
         outs = []
         for t in range(L):
-            xt = h[:, t, :]
+            xt = xp[:, t, :]
             alpha = (xt @ W1).sigmoid()                    # 输入依赖极点
             v = xt @ W2
             s = alpha * s + (1 - alpha) * v
@@ -312,11 +359,13 @@ def arm_mamba(P, tok, cfg):
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"])
             outs.append(ht)
         out = _stack(outs, axis=1)
-        h = h + out if cfg.get("residual") else out
-    return h @ P["E"].T
+        h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
+        if cfg.get("arch_v4"):
+            h = _v4_post(h, P, p)
+    return _rms_norm(h) if cfg.get("arch_v4") else h
 
 
-def arm_transformer(P, tok, cfg):
+def mix_transformer(P, tok, cfg):
     """RoPE + causal softmax attention（参考臂，唯一允许成对打分）。"""
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
@@ -325,16 +374,19 @@ def arm_transformer(P, tok, cfg):
     mask = np.triu(np.full((L, L), -1e9), k=1)
     h = P["E"][tok]
     for l in range(nl):
+        xp = _v4_pre(h, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
-        q, k, v = (rope_apply(h @ W, cos, sin) for W in (W1, W2, W3))
+        q, k, v = (rope_apply(xp @ W, cos, sin) for W in (W1, W2, W3))
         sc = (q @ k.transpose(0, 2, 1)) / math.sqrt(d) + Tensor(mask)
         attn = sc.softmax(axis=-1) @ v
         out = attn @ W4
         if FE:
             out = out + _ffn(out, P[p + "FF1"], P[p + "FF2"])
-        h = h + out if cfg.get("residual") else out
-    return h @ P["E"].T
+        h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
+        if cfg.get("arch_v4"):
+            h = _v4_post(h, P, p)
+    return _rms_norm(h) if cfg.get("arch_v4") else h
 
 
 def _stack(ts, axis=1):
@@ -350,6 +402,18 @@ def _stack(ts, axis=1):
                     t.grad += out.grad[tuple(sl)]
         out._backward = bw
     return out
+
+
+def arm_sgc(P, tok, cfg):
+    return mix_sgc(P, tok, cfg) @ P["E"].T
+
+
+def arm_mamba(P, tok, cfg):
+    return mix_mamba(P, tok, cfg) @ P["E"].T
+
+
+def arm_transformer(P, tok, cfg):
+    return mix_transformer(P, tok, cfg) @ P["E"].T
 
 
 ARM_FN = {"sgc": arm_sgc, "mamba": arm_mamba, "transformer": arm_transformer}
