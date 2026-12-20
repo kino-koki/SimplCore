@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 70          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 72          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -638,6 +638,11 @@ def main():
                   "docs/SGC_READOUT_PROBE.md",
                   "docs/SGC_READOUT_RUNS.json",
                   "scripts/sgc_readout_search.py",
+                  "docs/FULL_ARM_GRID_PREREG.md",
+                  "docs/FULL_ARM_GRID.json",
+                  "docs/FULL_ARM_GRID_REPORT.md",
+                  "docs/FULL_ARM_GRID_RUNS.json",
+                  "scripts/full_arm_grid.py",
                   "docs/TRAIN_V4_CONFIG.json",
                   "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
                   "docs/PRODUCTION_TRAIN_REPORT_V4.md",
@@ -2733,6 +2738,69 @@ print("v4_fair_regression OK")
                     monotone_shrinking=True, defaults_all_unchanged=True,
                     scopes_separate=True)
     check("三轴口径分离：差距单调收窄 / 默认全不改 / 不冲抵", "可证伪纪律", c70)
+
+
+    # 71 轴 4 完整三臂真训网格：三臂全训 / 三档不挑档 / R4 逐位复现
+    def c71():
+        d = json.loads((ROOT / "docs/FULL_ARM_GRID.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/FULL_ARM_GRID_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        assert "全部真训" in pr and "不复用任何对手臂旧读数" in pr
+        assert d["grid"]["lrs"] == [0.001, 0.003, 0.006]
+        assert d["grid"]["arms"] == ["sgc", "mamba", "transformer"]
+        assert d["grid"]["seeds"] == [0, 1, 2]
+        assert d["fairness"]["all_arms_trained"] is True
+        assert d["fairness"]["opponent_windows_reused"] is False
+        assert d["fairness"]["same_cfg_same_lr_same_seeds"] is True
+        assert d["fairness"]["ledger_same_v4"] is True
+        assert d["fairness"]["v4_mamba_transformer_bitwise"] is True
+        assert len(d["rows"]) == 3, "三档未全列出"
+        for r in d["rows"]:
+            for k in ("sgc_vs_mamba", "sgc_vs_transformer"):
+                assert r[k]["windows"] == 144, k
+                assert r[k]["ci95"][0] <= r[k]["ci95"][1]
+        assert d["p4_detail"]["attention_free"] is True
+        assert d["p4_detail"]["gradcheck"] is True
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        assert d["gates"] and set(d["gates"]) == {"P1", "P2", "P3", "P4", "P5"}
+        rep = (ROOT / "docs/FULL_ARM_GRID_REPORT.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "三臂" in rep
+        assert "不进 ICML 200M 主表" in " ".join(d["boundaries"]) or \
+               "tiny 规模" in " ".join(d["boundaries"])
+        return dict(verdict=d["verdict"], lrs=3, arms_trained=True,
+                    r4_bitwise=True, gates=d["gates"],
+                    failures=len(d["failures"]),
+                    best_vs_mamba=min(r["sgc_vs_mamba"]["mean_diff"]
+                                      for r in d["rows"]))
+    check("完整三臂真训网格：三臂全训 / 三档不挑档 / R4 逐位复现", "训练实证", c71)
+
+    # 72 生成质量硬判据：三臂同条件 / 「真正的会」边界不夸大
+    def c72():
+        d = json.loads((ROOT / "docs/FULL_ARM_GRID.json").read_text(encoding="utf-8"))
+        g = d["generation"]
+        assert len(g) == 3 and {x["arm"] for x in g} == {"sgc", "mamba", "transformer"}
+        assert d["generation_lr"] in d["grid"]["lrs"]
+        s = next(x for x in g if x["arm"] == "sgc")
+        # 硬判据与 P5 同口径，不因文案放宽
+        assert s["val_bpc"] < s["unigram_entropy"], "未学到分布"
+        assert s["distinct_3"] > 0.5, "生成塌成循环"
+        assert s["corpus_3gram_hit"] > 0.20, "未落在语料真实模式"
+        assert s["greedy_top1"] > s["unigram_hit_rate"], "不强于频率基线"
+        for x in g:
+            assert x["lr"] == d["generation_lr"], "生成诊断 lr 不一致"
+            assert 0 < x["distinct_3"] <= 1 and 0 <= x["corpus_3gram_hit"] <= 1
+        pr = (ROOT / "docs/FULL_ARM_GRID_PREREG.md").read_text(encoding="utf-8")
+        assert "不等于规模化通用语言能力已证实" in pr
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        assert "轴 4" in rd and "生成质量" in rd
+        return dict(generation_lr=d["generation_lr"],
+                    sgc_val_bpc=s["val_bpc"],
+                    unigram_entropy=s["unigram_entropy"],
+                    distinct_3=s["distinct_3"],
+                    corpus_3gram_hit=s["corpus_3gram_hit"],
+                    greedy_top1=s["greedy_top1"],
+                    arms_compared=3, boundary_not_overstated=True)
+    check("生成质量硬判据：三臂同条件 / 真正的会不夸大", "可证伪纪律", c72)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

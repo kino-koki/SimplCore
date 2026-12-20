@@ -35,6 +35,7 @@ KEY_FILES = (
     "docs/SGC_INJECTION_SEARCH.json",
     "docs/SGC_V6_SEARCH.json",
     "docs/SGC_READOUT_SEARCH.json",
+    "docs/FULL_ARM_GRID.json",
     "docs/TOKENIZER_PROMOTION_V2.md",
     "docs/TOKENIZER_FREE_BYTE_BUDGET.json", "docs/TOKENIZER_FREE_CONVERGED.json",
     "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
