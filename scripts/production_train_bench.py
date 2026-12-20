@@ -39,6 +39,7 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                residual=False, arch_v4=False, arch_v5=False, sgc_analytic_norm=False,
                sgc_norm_power=0.5, sgc_gain_mode="steady", sgc_gain_power=None,
                sgc_inject_rms=False, sgc_read_rms=False, sgc_read_balance=False,
+               sgc_local_gate=False, sgc_gate_skip=False, sgc_out_rms=False,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -349,7 +350,7 @@ def mix_sgc(P, tok, cfg):
                    + Tensor(1.0 - rho_bank[None]) * u3)
             pb = npb
             hp = (Tensor(w_bank[None, :, None]) * pb).sum(axis=1)
-            xbuf = [xt] + xbuf[:-1]
+            xbuf = [(u if cfg.get("sgc_local_gate") else xt)] + xbuf[:-1]
             hl = sum(float(w_loc[k]) * xbuf[k] for k in range(K)
                      if xbuf[k] is not None)
             wsum = sum(float(w_loc[k]) for k in range(K) if xbuf[k] is not None)
@@ -359,12 +360,20 @@ def mix_sgc(P, tok, cfg):
                       + _grouped_matmul(hl, W4, bk, E))
             else:
                 ht = (hs + hp) @ W3 + hl @ W4
+            if cfg.get("sgc_gate_skip"):
+                # 内容门 u 经既有 W4 直连读出：零新参数、确定性、无打分
+                if E:
+                    ht = ht + _grouped_matmul(u, W4, bk, E)
+                else:
+                    ht = ht + u @ W4
             if cfg.get("sgc_read_rms"):
                 ht = _rms_norm(ht)
             if FE:
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"], bkr, ER)
             outs.append(ht)
         out = _stack(outs, axis=1)
+        if cfg.get("sgc_out_rms"):
+            out = _rms_norm(out)
         h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
         if cfg.get("arch_v4"):
             h = _v4_post(h, P, p)
@@ -393,6 +402,8 @@ def mix_mamba(P, tok, cfg):
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"])
             outs.append(ht)
         out = _stack(outs, axis=1)
+        if cfg.get("sgc_out_rms"):
+            out = _rms_norm(out)
         h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
         if cfg.get("arch_v4"):
             h = _v4_post(h, P, p)

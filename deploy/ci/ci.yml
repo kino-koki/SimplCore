@@ -34,6 +34,8 @@ jobs:
         run: python scripts/sgc_injection_search.py --check
       - name: SGC zero-param structure search (read-only)
         run: python scripts/sgc_v6_search.py --check
+      - name: SGC readout path prereg search (read-only)
+        run: python scripts/sgc_readout_search.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

@@ -499,7 +499,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 68 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 70 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -519,7 +519,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **68/68 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **70/70 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -556,7 +556,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 68 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 70 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -699,3 +699,17 @@ HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
 两张网格都是**零参数、无 attention、保持 LTI** 的 SGC 原生改编；
 差距方向仍未反超，不宣称端到端真训全面超越 Mamba；tiny 机制对照、
 不进 ICML 200M 主表，各台不得冲抵，§9 不撤销。
+
+**轴 3 读出侧信息通路（2026-12-20）**：`docs/SGC_READOUT_PREREG.md`
+在产物生成前固定判据，起点固定为前两轴最优（`gain=l2/1.0` +
+`read_balance=True`），改信息通路而非归一系数。三个零参数开关
+（`sgc_local_gate` / `sgc_gate_skip` / `sgc_out_rms`），8 配置 × 3 seeds
++ 稳健档。全量最优 `gate_skip=1` **+0.1003**（CI [+0.0909,+0.1098]、
+6/144 赢），比轴 2 再收窄约 22%，三轴以来最大单步改善；探针 1-seed 的
++0.0801 是乐观值、3-seed 回归 +0.1003，如实按全量登记。判定 `DENIED`，
+三开关默认全关、缺省逐位回到轴 2 最优基线。
+
+**三轴单调收窄**：V4 +0.1828 → 轴 1 +0.1358 → 轴 2 +0.1283 →
+轴 3 **+0.1003**，由第 70 项门禁锁死"差距单调、默认全不改、口径不冲抵"。
+CI 仍全正、胜窗个位数，**方向未反超**；零参数、无 attention、保持 LTI，
+tiny 机制对照、不进 ICML 200M 主表，§9 不撤销。

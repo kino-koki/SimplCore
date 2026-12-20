@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 68          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 70          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -631,6 +631,13 @@ def main():
                   "docs/SGC_V6_PROBE.md",
                   "docs/SGC_V6_RUNS.json",
                   "scripts/sgc_v6_search.py",
+                  "docs/SGC_READOUT_PREREG.md",
+                  "docs/SGC_READOUT_SEARCH.json",
+                  "docs/SGC_READOUT_SEARCH.md",
+                  "docs/SGC_READOUT_PROBE.json",
+                  "docs/SGC_READOUT_PROBE.md",
+                  "docs/SGC_READOUT_RUNS.json",
+                  "scripts/sgc_readout_search.py",
                   "docs/TRAIN_V4_CONFIG.json",
                   "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
                   "docs/PRODUCTION_TRAIN_REPORT_V4.md",
@@ -2667,6 +2674,65 @@ print("v4_fair_regression OK")
                     defaults_bitwise=True, gates=d["gates"],
                     failures=len(d["failures"]))
     check("零参数结构改编预注册搜索：8 档不挑档 / 缺省逐位不变", "可证伪纪律", c68)
+
+
+    # 69 读出侧信息通路预注册搜索：8 档不挑档 / 缺省逐位不变
+    def c69():
+        d = json.loads((ROOT / "docs/SGC_READOUT_SEARCH.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/SGC_READOUT_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        assert d["grid"]["configs"] == 8 and d["grid"]["seeds"] == [0, 1, 2]
+        assert d["grid"]["switches"] == ["local_gate", "gate_skip", "out_rms"]
+        assert "read_balance=True" in d["grid"]["fixed"]
+        assert d["fairness"]["only_sgc_trained"] is True
+        assert d["fairness"]["opponent_windows_reused_from"].endswith(
+            "PRODUCTION_TRAIN_RESULTS_V4.json")
+        main = [k for k in d["groups"] if k.endswith("lr0.003")]
+        assert len(main) == 8, main
+        assert len(d["gate_rows"]) == 8
+        assert d["n5_defaults_bitwise"] is True
+        assert d["n4_detail"]["attention_free"] is True
+        assert d["n4_detail"]["ledger_same_v3"] is True
+        assert d["default_switches_all_false"] is True
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        rep = (ROOT / "docs/SGC_READOUT_SEARCH.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "主档全表" in rep
+        assert "不进 ICML 200M 主表" in " ".join(d["boundaries"])
+        return dict(verdict=d["verdict"], configs=len(main),
+                    defaults_bitwise=True, gates=d["gates"],
+                    failures=len(d["failures"]),
+                    best=min(g["sgc_vs_mamba"]["mean_diff"]
+                             for k, g in d["groups"].items()
+                             if k.endswith("lr0.003")))
+    check("读出侧信息通路预注册搜索：8 档不挑档 / 缺省逐位不变", "可证伪纪律", c69)
+
+    # 70 三轴口径分离：轴 1/2/3 各自成立 / 默认全不改 / 差距单调收窄
+    def c70():
+        a = json.loads((ROOT / "docs/SGC_INJECTION_SEARCH.json").read_text(encoding="utf-8"))
+        b = json.loads((ROOT / "docs/SGC_V6_SEARCH.json").read_text(encoding="utf-8"))
+        c = json.loads((ROOT / "docs/SGC_READOUT_SEARCH.json").read_text(encoding="utf-8"))
+        def best(d):
+            return min(g["sgc_vs_mamba"]["mean_diff"]
+                       for k, g in d["groups"].items() if k.endswith("lr0.003"))
+        v4 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_RESULTS_V4.json").read_text(
+            encoding="utf-8"))
+        base = v4["eval"]["sgc_vs_mamba"]["mean_diff_bpc"]
+        seq = [base, best(a), best(b), best(c)]
+        assert all(x > 0 for x in seq), "三轴已反超，需重新登记口径"
+        assert all(seq[i+1] <= seq[i] + 1e-6 for i in range(3)), \
+            f"差距非单调收窄 {seq}"
+        for d in (a, b, c):
+            assert d["verdict"] in ("GRANTED", "DENIED")
+        assert a["default_sgc_gain_mode"] == "steady"
+        assert b["default_switches_all_false"] is True
+        assert c["default_switches_all_false"] is True
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        for kw in ("轴 1", "轴 2", "轴 3", "不得冲抵", "零参数"):
+            assert kw in rd, kw
+        return dict(v4=base, axis1=seq[1], axis2=seq[2], axis3=seq[3],
+                    monotone_shrinking=True, defaults_all_unchanged=True,
+                    scopes_separate=True)
+    check("三轴口径分离：差距单调收窄 / 默认全不改 / 不冲抵", "可证伪纪律", c70)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
