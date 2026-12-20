@@ -1,0 +1,121 @@
+{
+  "generated_by": "scripts/inner_lever_dual.py",
+  "created": "2026-12-20 20:27:54",
+  "verdict": "DUAL_PASS",
+  "cases": [
+    {
+      "lever": "baseline",
+      "cfg": {},
+      "forward_maxdiff": 1.9984014443252818e-15,
+      "grad_rel_diff": 3.9711166258081544e-15
+    },
+    {
+      "lever": "expand8",
+      "cfg": {
+        "sgc_pole_expand": 8
+      },
+      "forward_maxdiff": 2.220446049250313e-15,
+      "grad_rel_diff": 2.6269377889829907e-15
+    },
+    {
+      "lever": "slow",
+      "cfg": {
+        "sgc_pole_weight": "slow"
+      },
+      "forward_maxdiff": 1.7763568394002505e-15,
+      "grad_rel_diff": 1.562343085007823e-15
+    },
+    {
+      "lever": "expand8_slow",
+      "cfg": {
+        "sgc_pole_expand": 8,
+        "sgc_pole_weight": "slow"
+      },
+      "forward_maxdiff": 1.887379141862766e-15,
+      "grad_rel_diff": 1.449385978894514e-15
+    },
+    {
+      "lever": "pole_train",
+      "cfg": {
+        "sgc_pole_train": true
+      },
+      "forward_maxdiff": 1.9984014443252818e-15,
+      "grad_rel_diff": 3.483277756090875e-15
+    },
+    {
+      "lever": "theta_train",
+      "cfg": {
+        "sgc_theta_train": true
+      },
+      "forward_maxdiff": 1.9984014443252818e-15,
+      "grad_rel_diff": 4.617688728345095e-15
+    },
+    {
+      "lever": "qmeta",
+      "cfg": {
+        "sgc_state_query": true
+      },
+      "forward_maxdiff": 1.7763568394002505e-15,
+      "grad_rel_diff": 2.225335224854241e-15
+    },
+    {
+      "lever": "qmeta_expand8_slow",
+      "cfg": {
+        "sgc_state_query": true,
+        "sgc_pole_expand": 8,
+        "sgc_pole_weight": "slow"
+      },
+      "forward_maxdiff": 2.220446049250313e-15,
+      "grad_rel_diff": 1.143537891810647e-15
+    },
+    {
+      "lever": "fusion_all",
+      "cfg": {
+        "sgc_state_query": true,
+        "sgc_pole_expand": 8,
+        "sgc_pole_weight": "slow",
+        "sgc_pole_train": true,
+        "sgc_theta_train": true
+      },
+      "forward_maxdiff": 1.7763568394002505e-15,
+      "grad_rel_diff": 3.3944857849551186e-15
+    }
+  ],
+  "max_forward_diff": 2.220446049250313e-15,
+  "max_grad_reldiff": 4.617688728345095e-15,
+  "param_ledger_unchanged": true,
+  "param_ledger": {
+    "E": 3968,
+    "L0.W1": 4096,
+    "L0.W2": 4096,
+    "L0.W3": 4096,
+    "L0.W4": 4096,
+    "L0.logit_rho": 8,
+    "L0.theta": 8,
+    "L1.W1": 4096,
+    "L1.W2": 4096,
+    "L1.W3": 4096,
+    "L1.W4": 4096,
+    "L1.logit_rho": 8,
+    "L1.theta": 8
+  },
+  "attention_free": true,
+  "banned_hits": [],
+  "lti_state_transition": true,
+  "state_bytes_independent_of_L": true,
+  "state_bytes": {
+    "32": {
+      "sgc": 6144,
+      "mamba": 2048
+    },
+    "128": {
+      "sgc": 6144,
+      "mamba": 2048
+    },
+    "512": {
+      "sgc": 6144,
+      "mamba": 2048
+    }
+  },
+  "note": "9 档杠杆共用同一参数账；逐步 IIR 与解析核并行路径在数值与梯度上都是同一算子"
+}

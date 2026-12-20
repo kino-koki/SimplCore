@@ -12,11 +12,20 @@ from __future__ import annotations
 import numpy as np
 
 
+def _cast_like(g, ref):
+    """复数梯度回传实数 Tensor 时取实部（FFT/DFT 并行路径所需）。"""
+    if np.iscomplexobj(g) and not np.iscomplexobj(ref):
+        return np.asarray(g).real
+    return g
+
+
 class Tensor:
-    __slots__ = ("data", "grad", "req", "_backward", "_children", "name")
+    __slots__ = ("data", "grad", "req", "_backward", "_children", "name",
+                 "__weakref__")
 
     def __init__(self, data, req=False, _children=(), _backward=None, name=None):
-        self.data = np.asarray(data, dtype=np.float64)
+        self.data = np.asarray(data, dtype=(np.complex128 if np.iscomplexobj(data)
+                                            else np.float64))
         self.grad = np.zeros_like(self.data) if req else None
         self.req = bool(req)
         self._children = tuple(_children)
@@ -64,8 +73,8 @@ class Tensor:
         y = o.data if isinstance(o, Tensor) else np.asarray(o)
         sh = o.shape if isinstance(o, Tensor) else np.shape(y)
         return self._bin(o, self.data * y,
-                         lambda g: _reduce(g * y, self.shape),
-                         lambda g: _reduce(g * self.data, sh))
+                         lambda g: _reduce(g * np.conj(y), self.shape),
+                         lambda g: _reduce(g * np.conj(self.data), sh))
 
     def __rmul__(self, o): return self.__mul__(o)
 
@@ -81,13 +90,13 @@ class Tensor:
             def bw():
                 g = t.grad
                 if self.req:
-                    ga = g @ np.swapaxes(b, -1, -2)
+                    ga = g @ np.conj(np.swapaxes(b, -1, -2))
                     while ga.ndim > a.ndim: ga = ga.sum(axis=0)
-                    self.grad += _reduce(ga, a.shape)
+                    self.grad += _cast_like(_reduce(ga, a.shape), self.data)
                 if o.req:
-                    gb = np.swapaxes(a, -1, -2) @ g
+                    gb = np.conj(np.swapaxes(a, -1, -2)) @ g
                     while gb.ndim > b.ndim: gb = gb.sum(axis=0)
-                    o.grad += _reduce(gb, b.shape)
+                    o.grad += _cast_like(_reduce(gb, b.shape), o.data)
             t._backward = bw
         return t
 
@@ -95,14 +104,14 @@ class Tensor:
     def T(self):
         t = Tensor(self.data.T, req=self.req, _children=(self,))
         if self.req:
-            t._backward = lambda: setattr(self, 'grad', self.grad + t.grad.T)
+            t._backward = lambda: setattr(self, 'grad', self.grad + _cast_like(t.grad.T, self.data))
         return t
 
     # -- 激活 / 归约 ------------------------------------------------------
     def _un(self, out, der):
         t = Tensor(out, req=self.req, _children=(self,))
         if self.req:
-            t._backward = lambda: setattr(self, 'grad', self.grad + der(t.grad))
+            t._backward = lambda: setattr(self, 'grad', self.grad + _cast_like(der(t.grad), self.data))
         return t
 
     def sum(self, axis=None):
@@ -115,7 +124,7 @@ class Tensor:
                     sh = list(self.data.shape)
                     ax = axis if isinstance(axis, tuple) else (axis,)
                     for a in ax: sh[a % len(sh)] = 1
-                    self.grad += g.reshape(sh) * np.ones_like(self.data)
+                    self.grad += _cast_like(g.reshape(sh) * np.ones_like(self.data), self.data)
             t._backward = bw
         return t
 
@@ -135,6 +144,14 @@ class Tensor:
         y = 1.0 / (1.0 + np.exp(-np.clip(self.data, -30, 30)))
         return self._un(y, lambda g: g * y * (1 - y))
 
+    def cos(self):
+        y = np.cos(self.data)
+        return self._un(y, lambda g: -g * np.sin(self.data))
+
+    def sin(self):
+        y = np.sin(self.data)
+        return self._un(y, lambda g: g * np.cos(self.data))
+
     def tanh(self):
         y = np.tanh(self.data)
         return self._un(y, lambda g: g * (1 - y * y))
@@ -145,7 +162,7 @@ class Tensor:
     def reshape(self, *sh):
         t = Tensor(self.data.reshape(*sh), req=self.req, _children=(self,))
         if self.req:
-            t._backward = lambda: setattr(self, 'grad', self.grad + t.grad.reshape(self.data.shape))
+            t._backward = lambda: setattr(self, 'grad', self.grad + _cast_like(t.grad.reshape(self.data.shape), self.data))
         return t
 
     def transpose(self, *axes):
@@ -163,6 +180,35 @@ class Tensor:
             t._backward = bw
         return t
 
+    def fft(self, axis=-1):
+        """复数 FFT（未归一化）；伴随为 ifft·N，用于 SGC 并行训练路径。"""
+        N = self.data.shape[axis]
+        out = np.fft.fft(self.data, axis=axis)
+        t = Tensor(out, req=self.req, _children=(self,))
+        if self.req:
+            def bw():
+                g = np.fft.ifft(t.grad, axis=axis) * N
+                self.grad += _cast_like(g, self.data).real
+            t._backward = bw
+        return t
+
+    def ifft(self, axis=-1):
+        """复数 IFFT（numpy 归一化）；伴随为 fft/N。"""
+        N = self.data.shape[axis]
+        out = np.fft.ifft(self.data, axis=axis)
+        t = Tensor(out, req=self.req, _children=(self,))
+        if self.req:
+            def bw():
+                g = np.fft.fft(t.grad, axis=axis) / N
+                self.grad += _cast_like(g, self.data)
+            t._backward = bw
+        return t
+
+    def real(self):
+        """复数 Tensor 取实部（用于 FFT/DFT 并行路径，反向为单位实投影）。"""
+        return self._un(np.asarray(self.data).real,
+                        lambda g: np.asarray(g, dtype=self.data.dtype))
+
     def softmax(self, axis=-1):
         z = self.data - self.data.max(axis=axis, keepdims=True)
         e = np.exp(z); y = e / e.sum(axis=axis, keepdims=True)
@@ -170,7 +216,7 @@ class Tensor:
         if self.req:
             def bw():
                 g = t.grad
-                self.grad += y * (g - (g * y).sum(axis=axis, keepdims=True))
+                self.grad += _cast_like(y * (g - (g * y).sum(axis=axis, keepdims=True)), self.data)
             t._backward = bw
         return t
 
@@ -185,7 +231,15 @@ class Tensor:
         visit(self)
         self.grad = np.ones_like(self.data)
         for v in reversed(topo):
-            if v._backward is not None: v._backward()
+            if v._backward is None: continue
+            # tape 用完即焚：反向闭包常捕获大中间数组（FFT 频谱 / Toeplitz 核），
+            # 若保留到下一次 GC 会在长训练里逐步吃到 GB 级；执行后立即断链，
+            # 无需 gc.collect，且不改变任何数值结果。
+            bw, v._backward = v._backward, None
+            bw()
+        # 同时断开 _children：反向闭包里若保留了算子中间量，断链后引用计数
+        # 立即回收，避免依赖 GC 时机造成长训练内存阶梯式上涨。
+        for v in topo: v._children = ()
 
     def zero_grad(self):
         if self.req: self.grad = np.zeros_like(self.data)
@@ -210,7 +264,7 @@ def concat(ts, axis=-1):
                 if t.req:
                     sl = [slice(None)] * t.data.ndim
                     sl[axis] = slice(idx, idx + s)
-                    t.grad += out.grad[tuple(sl)]
+                    t.grad += _cast_like(out.grad[tuple(sl)], t.data)
                 idx += s
         out._backward = bw
     return out
@@ -243,7 +297,7 @@ def cross_entropy(logits, targets):
             g[np.arange(targets.shape[0])[:, None],
               np.arange(targets.shape[1])[None, :], targets] -= 1.0
             g /= targets.size
-            logits.grad += g * t.grad
+            logits.grad += _cast_like(g * t.grad, logits.data)
         t._backward = bw
     return t
 

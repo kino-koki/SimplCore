@@ -42,6 +42,14 @@ jobs:
         run: python scripts/sgc_convergence_search.py --check
       - name: Fair arbitration prereg (read-only)
         run: python scripts/fair_arbitration.py --check
+      - name: Fastpath arbitration prereg (read-only)
+        run: python scripts/fastpath_arbitration.py --check
+      - name: Fastpath dual check (read-only)
+        run: python scripts/fastpath_dual.py --check
+      - name: Two-axis LM/longctx prereg + contracts (read-only)
+        run: python scripts/longctx_lm_bench.py --check
+      - name: Inner-lever dual (read-only, writes dual json)
+        run: python scripts/inner_lever_dual.py
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

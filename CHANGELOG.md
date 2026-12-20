@@ -7366,3 +7366,94 @@ AST 纯度、gradcheck 全过。主架构与默认旋钮不改。
 +0.1242，预算轴 steps=400 三臂全训 +0.0974（6/144 赢）；
 Q1 FAIL、Q2~Q5 PASS。该轴是**偏袒口径**（只给 sgc 调优机会），
 结果已被轴 6 公平仲裁取代，不用于任何反超宣称。
+
+### 追加：并行实现补齐与同算力再仲裁（轴 7，第 77/78 项门禁）
+
+补齐宣称但缺失的 **FFT 训练路径**：`sgc_fft_train=True` 用 2L 点真 FFT
+频域乘（单 autograd 节点、Wirtinger 解析反向、h 由 ρ 可微递推）实现
+时不变 IIR 因果卷积；对称地给 mamba 补 `mamba_parallel_scan=True`
+（Hillis-Steele 对数深度 associative scan，LTV 不变）。两条路径与逐步实现
+前向/梯度双重对偶（< 1e-12、官方 gradcheck PASS）；`np_autograd` 增加
+复数 dtype 支持、`fft`/`ifft`/`real` 算子、Wirtinger 约定下的 conj 修正
+与复数梯度投影。
+
+**B6 实现机会对称、收益不对称（如实登记）**：20 步探测 SGC 的 FFT 路径
+**更慢**（9.02 s vs 5.48 s，大复数张量沿非连续轴）⇒ 不采用；
+mamba 并行 scan **更快**（1.47 s vs 2.21 s；200 步 8.38 s vs 22.44 s）
+⇒ 采用；transformer 已矩阵化。SGC 的 FFT 训练优势需 GPU/优化内核兑现，
+纯 numpy 下不成立，不把"补了 FFT 代码"当加速证据。
+
+`docs/FASTPATH_PREREG.md` 产物前固定判据；重新探测同算力步数
+sgc 200 / mamba 1799 / transformer 1978；三臂各 8 档筛选、独立 seeds
+3/4/5 全臂真训、两表全列出。R7 口径修正为**容差对偶**
+（mamba 并行 scan 改变浮点结合律，逐窗非逐位、bpc 逐位一致），
+不宣称逐位同源。新增 `scripts/fastpath_arbitration.py`、
+`docs/FASTPATH_BUDGET.json`。主架构与默认旋钮未改。
+
+### 追加：轴 7 实测判定与独立双重对偶留痕
+
+`docs/FASTPATH_ARBITRATION.json` 判定 **`DENIED`**（H1/H2 FAIL、H3/H4/H5 PASS）：
+同步数 200/200/200 档 sgc−mamba +0.0593（15/144）、sgc−tf −0.3454（144/144）；
+**同算力** 200/1799/1978 档 sgc 3.5926 / mamba 2.6857 / tf 2.9637，
+sgc−mamba **+0.9069**（CI [+0.8713,+0.9434]、0/144 赢）、
+sgc−tf **+0.6289**（0/144 赢）。给 mamba 对称补并行 scan 后同算力步数从
+634 增至 1799，差距由 +0.5539 扩大到 +0.9069 ⇒ 实现机会对称、收益不对称。
+H5 生成质量成立但同算力不占优（sgc hit3 0.2236 / top1 0.3147 vs
+mamba 0.4347 / 0.4612、tf 0.3367 / 0.4109）。
+
+`docs/FASTPATH_DUAL.json`（`DUAL_PASS`，`scripts/fastpath_dual.py` 生成）：
+三臂各 2 配置、同 cfg / 同 seed / 200 步**独立真训**与轴 6 缓存逐项比较，
+bpc 差全 0、逐窗最大差 8.881784197001252e-16（mamba 非逐位、
+bpc 逐位一致），另含 sgc FFT 与 mamba scan 前向/梯度双重对偶全 < 1e-12。
+R7 主判据改为这份独立实测（附 `r7_cache_dual` 只作附加），
+避免缓存副本自证循环；`r7_max_abs_diff` 不再恒为 0。
+主架构与默认旋钮未改，§9 不撤销，各台不得冲抵。
+
+### 追加：两轴攻坚（LM 真学 / 长上下文对 mamba）与档案混合杠杆
+
+按《SimplCore 超越工程档案》混合三条理念：§5.2 解析读出融合、§4 复现预算
+慢极点、§8.4 最小充分形态「冷存查询元数据」，与 SGC 原生内部杠杆
+（解析核 Toeplitz 并行、极点库扩谱、θ 解冻）合并成 9 档混合杠杆；
+`docs/LONGCTX_LM_PREREG.md` 在产物前固定 A1/A2/A3/B1/B2/O1 判据。
+
+新增 `scripts/longctx_lm_bench.py`：**前缀替换检验**——保持目标区与局部
+bigram 统计不变、把 t<L/2 前缀换成另一窗口前缀，比较目标区 NLL 的
+`model_context_delta` 与 `excess`（减 bigram 对照，配对 bootstrap），
+把「loss 降了但根本学不会」变成可证伪硬判据。新增 `scripts/inner_lever_dual.py`
+与 `docs/INNER_LEVER_DUAL.json`（9 档双路径前向/梯度对偶、AST 纯度、
+LTI、状态账、参数账逐位不变，DUAL_PASS）。
+
+**修掉一个卡住所有长训的真缺陷**：`np_autograd.Tensor.backward()` 原先保留
+`_backward` 闭包与 `_children` 链，解析核节点闭包捕获 FFT 频谱/Toeplitz 核
+大数组形成引用环，纯 numpy 训练每 20 步涨 500 MB、200 步必被 OOM kill。
+改为 tape 用完即焚（反向后立即断 `_backward`，结束断 `_children`）：
+修复前 100 步 2541 MB 且持续上涨，修复后 100 步 848 MB 趋稳、
+**200 步 23.6 s / 900 MB**；数值逐位不变。
+
+`docs/LONGCTX_LM_PROBE.json`（9 档全列出、不挑档）：baseline 3.5851 →
+最优 `expand8_slow` 3.5663，`qmeta` 反而 3.5857，全档仅 ~0.02 bpc 波动
+⇒ 独立复现档案 §7.4「tiny 台停止搜配置」。
+
+`docs/LONGCTX_LM_FORMAL.json`（三臂串联 sgc→mamba→transformer、3 seeds、
+同步数 200/200/200 与同算力 200/805/777 两表全列出、三长度逐窗配对）：
+**四判据 B1/B2/A3/O1 全 False**。同算力 sgc−mamba +0.6871/+0.7175/+0.6898
+（L=128/256/512，0/36 窗赢）；sgc−transformer +0.0196（平）→ −0.0574 →
+**−0.3763（L512、36/36 赢、CI [−0.4002,−0.3513]）**，sgc 自身 bpc
+3.5997→3.6327→3.6083 平坦而 transformer 恶化 0.40 ⇒ **渐近轴 O(1) 兑现**。
+上下文敏感度：sgc excess −0.0062/+0.0005/−0.0016（CI 全跨 0、
+model_delta 仅 0.0044~0.0073），同算力 mamba 0.018~0.034（seed0 CI 下界
++0.0049）、transformer 0.024~0.032 ⇒ **O(1) 常驻状态几乎不携带前缀信息**，
+「loss 降 ≠ 学会」被定位为状态信息通路缺失，不是优化假象。
+
+结论：两个最差的轴未被攻破，但被定位；O(1) 的净价值在「长度不衰减 vs
+attention」，不在「内容寻址赢 mamba」。下一轮按档案 §8.4 换区制：把哈希
+定容表的冷存查询元数据接进读出侧 + isoFLOP 两档规模，tiny 台不再搜旋钮。
+门禁 78 → 83；`docs/LONGCTX_LM_REPORT.md` 为完整报告。
+两表三长度各台不得冲抵，§9 不撤销，主架构与默认旋钮未改。
+
+### 追加：未采用方向留痕（BPE 词表）
+
+`scripts/bpe_corpus.py` / `scripts/e2e_bpe_train.py` 是「现学 BPE 词表 +
+端到端真训」方向的探路，用户判定「这个方向是错误的，仍然不会」，故标注
+`UNUSED_DIRECTION`：仅作未采用方向留痕、可运行自证，**不进主表、不用于
+任何超越宣称**；攻坚改走 SGC 内部杠杆（longctx_lm_bench.py）。

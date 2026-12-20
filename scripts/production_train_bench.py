@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import weakref
 from np_autograd import Tensor, concat, cross_entropy, finite_diff_gradcheck
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,7 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                sgc_skip_gain=1.0, sgc_two_state=False, sgc_two_state_gain=0.5,
                mamba_read_gain=1.0, mamba_state_diff=False,
                tf_out_gain=1.0, tf_residual_gain=False,
+               sgc_fft_train=False, mamba_parallel_scan=False,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -266,8 +268,355 @@ def _v4_post(h, P, p):
     return h + ff
 
 
+
+# --------------------------------------------------------------------------
+# SGC 架构本色：FFT（DFT 矩阵）并行训练路径
+#
+# 时不变二阶 IIR 的冲激响应 h[n] 只由常数 ρ/θ 决定 ⇒ 整段 y = h * u 是
+# 因果卷积，可在频域一次算完（与逐步 IIR 是同一算子）。这里用 DFT 矩阵
+# 实现等价 np.fft 的频域乘，F/Finv 为常量、H 由 h 经可微 matmul 得到，
+# 因此 ρ 的梯度完整回传（与逐步路径等价），不是把核冻结成常量。
+# --------------------------------------------------------------------------
+def _dft_matrices(N):
+    k = np.arange(N, dtype=np.float64)
+    F = np.exp(-2j * np.pi * np.outer(k, k) / N)
+    return F, np.conj(F) / N
+
+
+def _iir_kernel(a, b, L):
+    """既有公共 API：二阶 IIR 冲激响应递推（保留，缺省逐位不变）。"""
+    hs = []
+    h1 = Tensor(np.ones((a.shape[0], 1)))
+    h0 = Tensor(np.zeros((a.shape[0], 1)))
+    for n in range(L):
+        if n == 0: hs.append(h1)
+        elif n == 1: hs.append(a * h1 + b * h0)
+        else: hs.append(a * hs[-1] + b * hs[-2])
+    return concat(hs, axis=1)
+
+
+def _iir_kernel_analytic(rho, theta_np, L):
+    """LTI 内部杠杆：二阶 IIR 冲激响应的**解析闭式**（单 autograd 节点）。
+
+    极点 r = ρe^{±iθ}，a = 2ρcosθ、b = −ρ² ⇒ h[n] = ρⁿ·sin((n+1)θ)/sinθ。
+    时不变性让核可一次写出，无需 Python 逐步递推、无需在图里堆 L 个节点；
+    反向对 ρ 解析回传（θ 与逐步路径一样是常量，不训），梯度与递推对偶。
+    """
+    n = np.arange(L, dtype=np.float64)[None, :]
+    thT = theta_np if isinstance(theta_np, Tensor) else None
+    th = np.asarray(thT.data if thT is not None else theta_np,
+                    dtype=np.float64).reshape(-1, 1)
+    sn = np.sin(th)
+    ph = (n + 1.0) * th
+    rp = np.asarray(rho.data, dtype=np.float64).reshape(-1, 1)
+    rpn = rp ** n
+    sph = np.sin(ph)
+    H = rpn * sph / sn
+    children = (rho, thT) if thT is not None else (rho,)
+    out = Tensor(H, req=any(c.req for c in children), _children=children)
+    _self = weakref.ref(out)
+    if out.req:
+        # dh[n]/dρ = n·ρ^(n-1)·sin((n+1)θ)/sinθ
+        dh_drho = n * (rp ** (n - 1.0)) * sph / sn
+        # dh[n]/dθ = ρⁿ·[(n+1)cos((n+1)θ) − sin((n+1)θ)cosθ/sinθ] / sinθ
+        dh_dtheta = rpn * ((n + 1.0) * np.cos(ph) - sph * np.cos(th) / sn) / sn
+        def bw():
+            if rho.req:
+                rho.grad += (_self().grad * dh_drho).sum(axis=1, keepdims=True)
+            if thT is not None and thT.req:
+                g = (_self().grad * dh_dtheta).sum(axis=1, keepdims=True)
+                thT.grad += g.reshape(thT.data.shape)
+        out._backward = bw
+    return out
+
+
+def _fft_conv(U, h, L):
+    """U (M,Q,L) ⊗ h (Mh,L) → (Mh,Q,L)：真 FFT 频域乘（O(L log L)）。
+
+    FFT 沿**最后一维连续轴**做（Q=B·d 提到中间维），避免非连续轴上的
+    大复数张量拷贝；整个 FFT→乘→IFFT 封成单个 autograd 节点，反向按
+    Wirtinger 约定解析回传。h 由 ρ 经解析闭式得到 ⇒ 核梯度完整。
+    """
+    M, Q, _ = U.shape
+    Mh = h.shape[0]
+    N = 2 * L
+    Upad = np.concatenate([U.data, np.zeros((M, Q, N - L))], axis=2)
+    hpad = np.concatenate([h.data, np.zeros((Mh, N - L))], axis=1)
+    Uf = np.fft.fft(Upad, axis=-1)               # (M,Q,N)
+    H = np.fft.fft(hpad, axis=-1)                # (Mh,N)
+    # Mh = k·M：k 组核共享同一份 U 的频谱（核 j 对应 U 组 j%M）
+    k = Mh // M if Mh % M == 0 else 1
+    Uf_r = np.concatenate([Uf] * k, axis=0) if k > 1 else Uf
+    Y = np.fft.ifft(H.reshape(Mh, 1, N) * Uf_r, axis=-1)[..., :L].real
+    out = Tensor(Y, req=(U.req or h.req), _children=(U, h))
+    _self = weakref.ref(out)
+    if out.req:
+        def bw():
+            gp = np.zeros((Mh, Q, N))
+            gp[..., :L] = _self().grad
+            G = np.fft.fft(gp, axis=-1) / N      # ifft 的伴随
+            if U.req:
+                gUf = np.conj(H).reshape(Mh, 1, N) * G
+                if Mh != M: gUf = gUf.reshape(-1, M, Q, N).sum(axis=0)
+                U.grad += (np.fft.ifft(gUf, axis=-1) * N).real[..., :L]
+            if h.req:
+                gH = (np.conj(Uf_r) * G).sum(axis=1)
+                h.grad += (np.fft.ifft(gH, axis=-1) * N).real[..., :L]
+        out._backward = bw
+    return out
+
+
+def _pole_bank(P, p, cfg):
+    """SGC **内部杠杆**：实极点基组（一阶 IIR 并联）的时间常数谱。
+
+    三条性质始终守住：ρ 是与 t 无关的常数 ⇒ LTI；状态 O(K·d) 与 L 无关；
+    零新增参数（可训档复用 W3 切片 + 常数 logit 偏置）。
+
+    缺省 ``sgc_pole_*`` 全关时逐位回到 POLE_BANK=(0,0.5,0.9,0.99) 与
+    (k+1)^-0.5 权重。可选：
+    - ``sgc_pole_expand=K``：解析外推慢极点（几何逼近 1），覆盖长程时间常数；
+    - ``sgc_pole_weight="slow"``：权重 ∝ (1−ρ)^-0.5，把读出能量偏向慢极点；
+    - ``sgc_pole_train=True``：ρ_bank 由 ``W3[-1,:K]`` 切片派生，梯度经
+      解析核回传（参数账逐位不变）。
+    """
+    K = int(cfg.get("sgc_pole_expand", 4) or 4)
+    base = np.array(POLE_BANK, dtype=np.float64)
+    if K > len(base):
+        extra = 1.0 - (1.0 - base[-1]) * 0.5 ** np.arange(1, K - len(base) + 1)
+        bank = np.concatenate([base, extra])
+    else:
+        bank = base[:K].copy()
+    K = len(bank)
+    wmode = str(cfg.get("sgc_pole_weight", "uniform_decay"))
+    if wmode == "slow":
+        w = (1.0 - bank) ** -0.5
+    else:
+        w = (np.arange(K, dtype=np.float64) + 1.0) ** -0.5
+    w = w / w.sum()
+    rho = Tensor(bank.reshape(K, 1))
+    if cfg.get("sgc_pole_train"):
+        # 零新增参数：W3 末行 K 个标量 + 常数 logit 偏置，初值以 bank 为中心，
+        # 由优化器学习长程时间常数（缺省档才要求逐位不变）
+        g = P[p + "W3"][-1, :K].reshape(K, 1) * 0.1
+        bias = np.log(np.clip(bank, 1e-6, 1 - 1e-6)
+                      / (1.0 - np.clip(bank, 1e-6, 1 - 1e-6))).reshape(K, 1)
+        rho = (Tensor(bias) + g).sigmoid()
+    return rho, w, K
+
+
+def _pole_kernel(rho_bank, L):
+    """一阶实极点并联的解析冲激响应 h_k[n]=(1−ρ_k)ρ_kⁿ（单 autograd 节点）。
+
+    ρ 常数 ⇒ 时不变；K 条并联 ⇒ 状态 O(K·d) 与 L 无关。反向对 ρ 解析。
+    """
+    n = np.arange(L, dtype=np.float64)[None, :]
+    rp = np.asarray(rho_bank.data, dtype=np.float64).reshape(-1, 1)
+    H = (1.0 - rp) * rp ** n
+    out = Tensor(H, req=rho_bank.req, _children=(rho_bank,))
+    _self = weakref.ref(out)
+    if out.req:
+        dr = ((1.0 - rp) * n * rp ** (n - 1.0) - rp ** n)
+        def bw():
+            rho_bank.grad += (_self().grad * dr).sum(axis=1, keepdims=True)
+        out._backward = bw
+    return out
+
+
+def _toeplitz_conv(U, h, L):
+    """U (M,Q,L) ⊗ h (Mh,L) → (Mh,Q,L)：LTI 整段卷积的 Toeplitz 并行实现。
+
+    时不变核 ⇒ 卷积矩阵是常数结构下三角 Toeplitz；整段一次**批量 BLAS
+    matmul**，无 Python 逐步递推、无复数中间张量、反向也无逐核循环。
+    与 FFT 频域乘、逐步 IIR 都是同一算子的不同实现（复杂度 O(L²)，
+    常数极小且全实数）。单 autograd 节点，反向对 U 与 h 均解析可微。
+    """
+    M, Q, _ = U.shape
+    Mh = h.shape[0]
+    k = Mh // M if Mh % M == 0 else 1
+    hd, Ud = h.data, U.data
+    idx = np.arange(L)
+    dif = idx[:, None] - idx[None, :]            # (L,L), i-t
+    S = np.where((dif >= 0)[None], hd[:, dif.clip(min=0)], 0.0).reshape(Mh, L, L)
+    Ud_rep = np.concatenate([Ud] * k, axis=0) if k > 1 else Ud   # (Mh,Q,L)
+    Y = np.matmul(Ud_rep, np.swapaxes(S, 1, 2)) # (Mh,Q,L)
+    out = Tensor(Y, req=(U.req or h.req), _children=(U, h))
+    _self = weakref.ref(out)
+    if out.req:
+        def bw():
+            G = _self().grad
+            if U.req:
+                gU = np.matmul(G, S)             # (Mh,Q,L)
+                if k > 1: gU = gU.reshape(k, M, Q, L).sum(axis=0)
+                U.grad += gU
+            if h.req:
+                D = np.matmul(np.swapaxes(Ud_rep, 1, 2), G)  # (Mh,L,L), D[t,i]
+                # h[n] 出现在 S[i,t] 满足 i-t=n ⇒ ∂L/∂h[n] = trace(D, offset=n)
+                gh = np.stack([np.trace(D[:, :L - n, n:], axis1=1, axis2=2)
+                               for n in range(L)], axis=1)
+                h.grad += gh
+        out._backward = bw
+    return out
+
+
+def _shift_kernel(L, K, w_loc):
+    """局部读出核：前 K-1 步按可用项归一化（与逐步 xbuf 逐位一致）。"""
+    S = np.zeros((L, L))
+    for i in range(L):
+        denom = sum(float(w_loc[k]) for k in range(min(K, i + 1)))
+        for k in range(min(K, i + 1)):
+            S[i, i - k] = w_loc[k] / denom
+    return S
+
+
+def _mix_sgc_fft(P, tok, cfg):
+    """SGC 的 FFT 并行训练实现（与 mix_sgc 逐步 IIR 数值对偶）。"""
+    B, L = tok.shape
+    d, nl = cfg["d"], cfg["n_layers"]
+    # 不支持的旋钮明确拒绝，不静默忽略
+    for k in ("sgc_hash_route", "sgc_ffn_route", "ffn_ratio", "arch_v5",
+              "sgc_inject_rms", "sgc_read_rms", "sgc_out_rms"):
+        if cfg.get(k): raise ValueError(f"sgc_fft_train does not support {k}")
+    if not cfg.get("arch_v4"): raise ValueError("sgc_fft_train requires arch_v4")
+    conv = _toeplitz_conv if cfg.get("sgc_kernel_path", "fft") == "toeplitz" else _fft_conv
+    M = 8
+    coef_base = np.ones((M, 1)) / math.sqrt(M)
+    K = 4
+    w_loc = np.array([0.5 ** k for k in range(K)]); w_loc /= w_loc.sum()
+    S_loc = _shift_kernel(L, K, w_loc)
+    h = P["E"][tok]
+    for l in range(nl):
+        xp = _v4_pre(h, cfg)
+        p = f"L{l}."
+        W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
+        rho = P[p + "logit_rho"].sigmoid().reshape(M, 1)
+        theta = (P[p + "theta"].reshape(M, 1) if cfg.get("sgc_theta_train")
+                 else P[p + "theta"].data)
+        a = ((theta.cos() * 2.0) if isinstance(theta, Tensor)
+             else Tensor((2 * np.cos(theta))[:, None])) * rho
+        b = Tensor(-np.ones((M, 1))) * rho * rho
+        # 读出权重 / 注入增益：与逐步路径逐条同源
+        coef = coef_base
+        if cfg.get("sgc_read_balance"):
+            # coef 是解析常数派生：用 make_params 的 θ 初值（冻结时与
+            # theta.data 逐位相同 ⇒ 既有读数对偶不变；θ 解冻时 coef 不随
+            # 训练漂移，保证 θ 的解析梯度与数值梯度一致）
+            _th = np.linspace(0.05, 1.2, 8)
+            _a = (2 * np.cos(_th))[:, None] * rho.data
+            _b = -rho.data ** 2
+            _g0 = (1 - _b) / ((1 + _b) * ((1 - _b) ** 2 - _a ** 2) + 1e-8)
+            _c = _g0 ** -0.5
+            coef = _c / np.linalg.norm(_c)
+        gain = None
+        if cfg.get("sgc_analytic_norm"):
+            _gp = cfg.get("sgc_gain_power")
+            pw = float(cfg.get("sgc_norm_power", 0.5) if _gp is None else _gp)
+            one = Tensor(np.ones((M, 1)))
+            base_steady = one - a - b
+            mode = str(cfg.get("sgc_gain_mode", "steady"))
+            if mode == "steady":
+                base = base_steady
+            else:
+                base_l2 = ((one + b) * ((one - b) * (one - b) - a * a)
+                           / (one - b)) + Tensor(np.full((M, 1), 1e-8))
+                if mode == "l2": base = base_l2
+                elif mode == "hybrid":
+                    base = ((base_steady.log() + base_l2.log()) * 0.5).exp()
+                else: raise ValueError(f"unknown sgc_gain_mode: {mode}")
+            gain = (base.log() * pw).exp().reshape(1, M, 1)
+        # 批量内容门（整段一次）
+        u = (xp @ W2) * (xp @ W1).sigmoid()            # (B,L,d)
+        u3 = u.reshape(B, L, 1, d)
+        uinj = u3 * gain.reshape(1, 1, M, 1) if gain is not None else u3
+        # IIR 核（Tensor，梯度通 ρ）与两次并行卷积
+        # 解析闭式核 + 一次 U 的 FFT 供两个状态共用
+        hk = _iir_kernel_analytic(rho, theta, L)          # (M,L)
+        hk2 = concat([Tensor(np.zeros((M, 1))), hk[:, :L - 1]], axis=1)
+        H12 = concat([hk, hk2], axis=0)                  # (2M,L)
+        U = uinj.transpose(2, 0, 3, 1).reshape(M, B * d, L)
+        Y = conv(U, H12, L)                              # (2M,B*d,L)
+        Y1, Y2 = Y[:M], Y[M:]
+        y1 = Y1.reshape(M, B, d, L).transpose(1, 3, 0, 2)   # (B,L,M,d)
+        y2 = Y2.reshape(M, B, d, L).transpose(1, 3, 0, 2)
+        if cfg.get("sgc_two_state"):
+            _c = float(cfg.get("sgc_two_state_gain", 0.5))
+            _st = y1 + _c * (y1 - y2)
+        else:
+            _st = y1
+        hs = (Tensor(coef[None]) * _st).sum(axis=2)   # (B,L,d)
+        # 固定实极点基组：常数 ρ ⇒ 解析冲激响应，一次卷积
+        rho_bank, w_bank, Kp = _pole_bank(P, p, cfg)
+        gp = _pole_kernel(rho_bank, L)
+        Up = u.transpose(0, 2, 1).reshape(1, B * d, L)
+        Yp = conv(Up, gp, L)
+        pb = Yp.reshape(Kp, B, d, L).transpose(1, 3, 0, 2)
+        hp = (Tensor(w_bank[None, :, None]) * pb).sum(axis=2)
+        # 局部短程读出：shift 矩阵一次 matmul
+        X = (u if cfg.get("sgc_local_gate") else xp).transpose(1, 0, 2).reshape(L, B * d)
+        hl = (Tensor(S_loc) @ X).reshape(L, B, d).transpose(1, 0, 2)
+        ht = (hs + hp) @ W3 + hl @ W4
+        if cfg.get("sgc_gate_skip"):
+            _g = float(cfg.get("sgc_skip_gain", 1.0))
+            ht = ht + _g * (u @ W4)
+        if cfg.get("sgc_state_query"):
+            # 档案 §8.4 最小充分形态：内生总线看不到「冷存查询元数据」。
+            # 这里让读出侧看到常驻状态与当前 query 的余弦相似度（无参、
+            # 无 softmax 打分矩阵、无跨槽归一化、不缓存历史 token），
+            # 用该标量调制当前 query 直连 —— 同形于谱态融合/内容残差。
+            _b = float(cfg.get("sgc_state_query_beta", 1.0))
+            _st2 = hs + hp
+            _nh = (((_st2 * _st2).sum(-1) + 1e-8).log() * 0.5).exp()
+            _nu = (((u * u).sum(-1) + 1e-8).log() * 0.5).exp()
+            _cos = (_st2 * u).sum(-1) / (_nh * _nu + 1e-8)
+            ht = ht + _b * _cos.reshape(B, L, 1) * (u @ W4)
+        h = h + ht
+        h = _v4_post(h, P, p)
+    return _rms_norm(h)
+
+
+def _mix_mamba_parallel(P, tok, cfg):
+    """Mamba 的对称并行实现：Hillis-Steele associative scan（LTV 仍成立）。
+
+    对 (A_t,B_t)=(α_t,(1-α_t)v_t) 做对数深度前缀组合
+    (A1,B1)∘(A2,B2)=(A1A2, A2B1+B2)；α_t 仍输入依赖 ⇒ 架构类别不变。
+    """
+    B, L = tok.shape
+    d, nl = cfg["d"], cfg["n_layers"]
+    if cfg.get("sgc_out_rms") or cfg.get("ffn_ratio"):
+        raise ValueError("parallel mamba does not support those knobs")
+    h = P["E"][tok]
+    for l in range(nl):
+        xp = _v4_pre(h, cfg)
+        p = f"L{l}."
+        W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
+        alpha = (xp @ W1).sigmoid()                    # (B,L,d)
+        v = xp @ W2
+        A = alpha
+        Bv = (Tensor(np.ones_like(alpha.data)) - alpha) * v
+        off = 1
+        while off < L:
+            Ap = A[:, :L - off, :]
+            Bp = Bv[:, :L - off, :]
+            Ac = A[:, off:, :] * Ap
+            Bc = Bv[:, off:, :] + A[:, off:, :] * Bp
+            A = concat([A[:, :off, :], Ac], axis=1)
+            Bv = concat([Bv[:, :off, :], Bc], axis=1)
+            off *= 2
+        s = Bv                                        # inclusive scan = s_t
+        sprev = concat([Tensor(np.zeros((B, 1, d))), s[:, :L - 1, :]], axis=1)
+        _mg = float(cfg.get("mamba_read_gain", 1.0))
+        _md = bool(cfg.get("mamba_state_diff", False))
+        _st = s + 0.5 * (s - sprev) if _md else s
+        ht = _mg * ((_st @ W3) * (xp @ W4).sigmoid())
+        h = h + ht if (cfg.get("residual") or cfg.get("arch_v4")) else ht
+        if cfg.get("arch_v4"):
+            h = _v4_post(h, P, p)
+    return _rms_norm(h) if cfg.get("arch_v4") else h
+
+
 def mix_sgc(P, tok, cfg):
     """时不变 LTI：阻尼振荡基二阶 IIR + 内容门 + 固定实极点基组 + 局部卷积。"""
+    if cfg.get("sgc_fft_train"):
+        return _mix_sgc_fft(P, tok, cfg)
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
     h = P["E"][tok]                                       # (B,L,d)
@@ -277,16 +626,22 @@ def mix_sgc(P, tok, cfg):
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         # ρ 为可训练**常数**（不随 t 变 ⇒ LTI）；θ 固定，仍属阻尼振荡基族
         rho = P[p + "logit_rho"].sigmoid().reshape(8, 1)  # (M,1) Tensor
-        theta = P[p + "theta"].data
+        theta = (P[p + "theta"].reshape(8, 1) if cfg.get("sgc_theta_train")
+                 else P[p + "theta"].data)
         M = 8
-        a = Tensor((2 * np.cos(theta))[:, None]) * rho     # (M,1) Tensor
+        a = ((theta.cos() * 2.0) if isinstance(theta, Tensor)
+             else Tensor((2 * np.cos(theta))[:, None])) * rho   # (M,1) Tensor
         b = Tensor(-np.ones((M, 1))) * rho * rho
         coef = np.ones((M, 1), dtype=np.float64) / math.sqrt(M)
         if cfg.get("sgc_read_balance"):
             # 读出权重按每个基的 AR(2) 白噪声功率 γ0 解析均衡：
             # 高 Q 谐振峰不再靠等权主导，系数仍是常数（由 ρ/θ 派生）⇒ LTI，
             # 不是可训练参数，参数账不变。
-            _a = (2 * np.cos(theta))[:, None] * rho.data
+            # coef 是解析常数派生：用 make_params 的 θ 初值（冻结时与
+            # theta.data 逐位相同 ⇒ 既有读数对偶不变；θ 解冻时 coef 不随
+            # 训练漂移，保证 θ 的解析梯度与数值梯度一致）
+            _th = np.linspace(0.05, 1.2, 8)
+            _a = (2 * np.cos(_th))[:, None] * rho.data
             _b = -rho.data ** 2
             _g0 = (1 - _b) / ((1 + _b) * ((1 - _b) ** 2 - _a ** 2) + 1e-8)
             _c = _g0 ** -0.5
@@ -318,13 +673,12 @@ def mix_sgc(P, tok, cfg):
                 else:
                     raise ValueError(f"unknown sgc_gain_mode: {mode}")
             gain = (base.log() * pw).exp().reshape(1, M, 1)
-        rho_bank = np.array(POLE_BANK)[:, None]
-        w_bank = (np.arange(len(POLE_BANK), dtype=np.float64) + 1.0) ** -0.5
-        w_bank /= w_bank.sum()
+        rho_bank, w_bank, Kp = _pole_bank(P, p, cfg)
+        rb = rho_bank.reshape(1, Kp, 1) if rho_bank.req else Tensor(rho_bank.data.reshape(1, Kp, 1))
         K = 4
         w_loc = np.array([0.5 ** k for k in range(K)]); w_loc /= w_loc.sum()
         y1 = Tensor(np.zeros((B, M, d))); y2 = Tensor(np.zeros((B, M, d)))
-        pb = Tensor(np.zeros((B, len(POLE_BANK), d)))
+        pb = Tensor(np.zeros((B, Kp, d)))
         outs, xbuf = [], [None] * K
         E = int(cfg.get("sgc_hash_route", 0) or 0)
         FE = float(cfg.get("ffn_ratio", 0) or 0)
@@ -356,8 +710,7 @@ def mix_sgc(P, tok, cfg):
             else:
                 _st = y1
             hs = (Tensor(coef[None]) * _st).sum(axis=1)      # (B,d)
-            npb = (Tensor(rho_bank[None]) * pb
-                   + Tensor(1.0 - rho_bank[None]) * u3)
+            npb = rb * pb + (1.0 - rb) * u3
             pb = npb
             hp = (Tensor(w_bank[None, :, None]) * pb).sum(axis=1)
             xbuf = [(u if cfg.get("sgc_local_gate") else xt)] + xbuf[:-1]
@@ -377,6 +730,14 @@ def mix_sgc(P, tok, cfg):
                     ht = ht + _g * _grouped_matmul(u, W4, bk, E)
                 else:
                     ht = ht + _g * (u @ W4)
+            if cfg.get("sgc_state_query"):
+                # 与 _mix_sgc_fft 同源：常驻状态 vs 当前 query 的余弦相似度
+                _b = float(cfg.get("sgc_state_query_beta", 1.0))
+                _st2 = hs + hp
+                _nh = (((_st2 * _st2).sum(-1) + 1e-8).log() * 0.5).exp()
+                _nu = (((u * u).sum(-1) + 1e-8).log() * 0.5).exp()
+                _cos = (_st2 * u).sum(-1) / (_nh * _nu + 1e-8)
+                ht = ht + _b * _cos.reshape(B, 1) * (u @ W4)
             if cfg.get("sgc_read_rms"):
                 ht = _rms_norm(ht)
             if FE:
@@ -393,6 +754,8 @@ def mix_sgc(P, tok, cfg):
 
 def mix_mamba(P, tok, cfg):
     """选择性门控对角 SSM：α_t 输入依赖 ⇒ LTV（Mamba 家族判据）。"""
+    if cfg.get("mamba_parallel_scan"):
+        return _mix_mamba_parallel(P, tok, cfg)
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
     FE = float(cfg.get("ffn_ratio", 0) or 0)

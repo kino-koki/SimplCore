@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 76          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 83          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -654,6 +654,19 @@ def main():
                   "docs/FAIR_ARBITRATION_REPORT.md",
                   "docs/FAIR_ARBITRATION_RUNS.json",
                   "scripts/fair_arbitration.py",
+                  "docs/LONGCTX_LM_PREREG.md", "docs/LONGCTX_LM_PROBE.json",
+                  "docs/LONGCTX_LM_FORMAL.json", "docs/LONGCTX_LM_REPORT.md",
+                  "docs/INNER_LEVER_DUAL.json",
+                  "scripts/longctx_lm_bench.py", "scripts/inner_lever_dual.py",
+                  "scripts/bpe_corpus.py", "scripts/e2e_bpe_train.py",
+                  "docs/FASTPATH_PREREG.md",
+                  "docs/FASTPATH_BUDGET.json",
+                  "docs/FASTPATH_ARBITRATION.json",
+                  "docs/FASTPATH_ARBITRATION_REPORT.md",
+                  "docs/FASTPATH_RUNS.json",
+                  "scripts/fastpath_arbitration.py",
+                  "scripts/fastpath_dual.py",
+                  "docs/FASTPATH_DUAL.json",
                   "docs/TRAIN_V4_CONFIG.json",
                   "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
                   "docs/PRODUCTION_TRAIN_REPORT_V4.md",
@@ -2950,6 +2963,187 @@ print("v4_fair_regression OK")
                     independent_seeds=True, b5_clean=True)
     check("偏袒点闭环：B1~B5 逐条有修正与登记", "可证伪纪律", c76)
 
+
+    # 77 并行实现补齐：双重对偶 / 对称实现机会 / 同算力再仲裁 / 两表全列出
+    def c77():
+        d = json.loads((ROOT / "docs/FASTPATH_ARBITRATION.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/FASTPATH_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        for kw in ("B6", "H5", "sgc_fft_train", "mamba_parallel_scan",
+                   "R7", "容差对偶"):
+            assert kw in pr, kw
+        g = d["grid"]
+        assert g["arms"] == ["sgc", "mamba", "transformer"]
+        assert g["seed_screen"] == [0, 1, 2] and g["seed_final"] == [3, 4, 5]
+        assert g["steps_equal_compute"]["sgc"] == 200
+        assert g["steps_equal_compute"]["mamba"] > 1000
+        assert g["steps_equal_compute"]["transformer"] > 1000
+        assert len(d["screen"]) == 24 and len(d["winners"]) == 3
+        assert len(d["final"]) == 2 and set(d["final"]) == {"equal_steps", "equal_compute"}
+        f = d["fairness"]
+        assert f["implementation_chance_symmetric"] is True
+        assert f["sgc_fft_train_enabled"] is False and f["mamba_parallel_scan_enabled"] is True
+        assert f["r7_all_arms_dual"] is True and f["r7_max_abs_diff"] < 1e-12
+        assert f["r7_cache_dual"] is True and f["r7_independent_retrain"] is True
+        du = json.loads((ROOT / "docs/FASTPATH_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS" and len(du["cases"]) == 6
+        assert du["max_window_diff"] < 1e-12 and du["max_bpc_diff"] < 1e-12
+        fg = du["forward_grad_dual"]
+        for k in ("sgc_fft_forward_maxdiff", "sgc_fft_grad_reldiff",
+                  "mamba_scan_forward_maxdiff", "mamba_scan_grad_reldiff"):
+            assert fg[k] < 1e-12, k
+        assert f["gradcheck"] is True and f["attention_free_in_sgc_norm"] is True
+        for k, t in d["final"].items():
+            assert t["sgc_vs_mamba"]["windows"] == 144
+        assert set(d["gates"]) == {"H1", "H2", "H3", "H4", "H5"}
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        rep = (ROOT / "docs/FASTPATH_ARBITRATION_REPORT.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "筛选全表" in rep
+        ec = d["final"]["equal_compute"]["sgc_vs_mamba"]
+        return dict(verdict=d["verdict"], gates=d["gates"],
+                    failures=len(d["failures"]),
+                    steps_equal_compute=g["steps_equal_compute"],
+                    r7_max_abs_diff=f["r7_max_abs_diff"],
+                    equal_compute_vs_mamba=ec["mean_diff"],
+                    equal_compute_wins=ec["wins"])
+    check("并行实现补齐：双重对偶 / 对称实现机会 / 同算力再仲裁 / 两表全列出",
+          "可证伪纪律", c77)
+
+    # 78 实现缺口的诚实登记：FFT 更慢未采用 / mamba 更快采用 / 不夸大
+    def c78():
+        pr = (ROOT / "docs/FASTPATH_PREREG.md").read_text(encoding="utf-8")
+        d = json.loads((ROOT / "docs/FASTPATH_ARBITRATION.json").read_text(encoding="utf-8"))
+        assert "更慢" in pr and "更快" in pr and "收益不对称" in pr
+        assert "GPU" in pr or "优化内核" in pr
+        assert "不宣称逐位同源" in pr and "独立真训" in pr
+        assert (ROOT / "scripts/fastpath_dual.py").exists()
+        assert d["h4_detail"]["r7_independent_retrain"] is True
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("def _mix_sgc_fft", "def _fft_conv", "def _iir_kernel",
+                   "def _mix_mamba_parallel", "sgc_fft_train",
+                   "mamba_parallel_scan"):
+            assert kw in src, kw
+        assert "np.fft.fft" in src and "np.fft.ifft" in src, "未用真 FFT"
+        assert d["fairness"]["sgc_fft_train_enabled"] is False
+        assert d["fairness"]["mamba_parallel_scan_enabled"] is True
+        assert d["h4_detail"]["attention_free"] and d["h4_detail"]["gradcheck"]
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        for kw in ("轴 7", "FFT", "并行 scan", "收益不对称", "B6"):
+            assert kw in rd, kw
+        cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        assert "轴 7" in cl and "B6" in cl
+        return dict(gap_closed=True, fft_slower_not_adopted=True,
+                    mamba_scan_adopted=True, dual_verified=True,
+                    honesty_not_overstated=True)
+    check("实现缺口诚实登记：FFT 更慢未采用 / mamba 更快采用 / 不夸大",
+          "可证伪纪律", c78)
+
+
+    # 79~83：两轴攻坚（LM 真学 / 长上下文对 mamba）与档案混合杠杆
+    def c79():
+        pr = (ROOT / "docs/LONGCTX_LM_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("A1", "A2", "A3", "B1", "B2", "O1", "前缀替换",
+                   "bigram", "同算力", "不得冲抵", "预注册"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/LONGCTX_LM_PROBE.json").read_text(encoding="utf-8"))
+        assert len(d["levers"]) == 9 and len(d["results"]) == 9
+        assert set(d["results"]) == set(d["levers"])
+        for name, r in d["results"].items():
+            assert set(r["metrics"]) == {"L128", "L256", "L512"}, name
+            for L in (128, 256, 512):
+                m = r["metrics"][f"L{L}"]
+                assert m["n_long_range"] > 0 and m["n_local"] > 0
+                assert m["L"] == L
+        assert d["criteria"]["A1"] and d["criteria"]["A2"]
+        return dict(preregistered=True, levers=len(d["results"]),
+                    three_lengths_all_listed=True)
+    check("两轴攻坚预注册判据 + 9 档混合杠杆探路全列出", "可证伪纪律", c79)
+
+    def c80():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "lmlm", ROOT / "scripts/longctx_lm_bench.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        corpus = m.ptb.Corpus(ROOT / "corpus.txt", m.V)
+        bg = m.bigram_table(corpus)
+        P = m.ptb.make_params(m.V, m.D, m.NL, 0)
+        cfg = m.base_cfg()
+        cs = m.context_sensitivity(P, "sgc", corpus, cfg, 128, 12345, bg)
+        assert len(cs["per_window_excess"]) == m.N_EVAL
+        assert cs["L"] == 128 and len(cs["ci95"]) == 2
+        # 前缀替换只改变 t=half 处的 bigram prev（单位置边界效应）；
+        # 判据契约是 excess 精确扣除该效应，而非 bigram delta 恒 0
+        assert abs(cs["excess"] - (cs["model_context_delta"]
+                                   - cs["bigram_context_delta"])) < 1e-9
+        assert abs(cs["bigram_context_delta"]) < 0.1
+        assert "excess" in cs and "ci_lower_positive" in cs
+        src = (ROOT / "scripts/longctx_lm_bench.py").read_text(encoding="utf-8")
+        assert "np.roll(tok[:, :half], 1, axis=0)" in src
+        return dict(prefix_swap_exact=True, bigram_delta=cs["bigram_context_delta"],
+                    ci_seed=m.CI_SEED)
+    check("上下文敏感度硬判据：前缀替换 / bigram 对照 / 配对 CI", "可证伪纪律", c80)
+
+    def c81():
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("_iir_kernel_analytic", "_toeplitz_conv", "_pole_bank",
+                   "_pole_kernel", "sgc_state_query", "sgc_theta_train"):
+            assert kw in src, kw
+        d = json.loads((ROOT / "docs/INNER_LEVER_DUAL.json").read_text(encoding="utf-8"))
+        assert d["verdict"] == "DUAL_PASS"
+        assert d["max_forward_diff"] < 1e-12 and d["max_grad_reldiff"] < 1e-12
+        assert d["param_ledger_unchanged"] is True
+        assert d["attention_free"] is True and d["lti_state_transition"] is True
+        assert d["state_bytes_independent_of_L"] is True
+        return dict(dual_pass=True, cases=len(d["cases"]),
+                    max_forward_diff=d["max_forward_diff"])
+    check("内部杠杆契约：LTI / O(1) / 零新增参数 / 双路径对偶 / 纯度",
+          "可证伪纪律", c81)
+
+    def c82():
+        src = (ROOT / "scripts/np_autograd.py").read_text(encoding="utf-8")
+        assert "tape 用完即焚" in src and "for v in topo: v._children = ()" in src
+        # 回归：200 步连续训练峰值内存不再随步数线性上涨
+        import subprocess
+        r = subprocess.run([sys.executable, "-c", """
+import sys, resource;sys.path.insert(0,'scripts')
+import numpy as np, production_train_bench as B, np_autograd as A
+c=B.Corpus('corpus.txt',62);P=B.make_params(62,64,2,0)
+cfg=dict(B.DEFAULT,V=62,d=64,n_layers=2,seq=128,batch=8,steps=60,arch_v4=True,
+ sgc_analytic_norm=True,sgc_norm_power=1.0,sgc_gain_mode='l2',sgc_gain_power=1.0,
+ sgc_read_balance=True,sgc_gate_skip=True,sgc_skip_gain=2.0,sgc_fft_train=True,
+ sgc_kernel_path='toeplitz',log_every=10000)
+opt=B.Adam(P,cfg['lr'],cfg['b1'],cfg['b2'],cfg['eps'],cfg['warmup'],cfg['steps'])
+rng=np.random.default_rng(9000)
+for step in range(60):
+    for p in P.values(): p.zero_grad()
+    tok,tgt=c.batch(rng,128,8)
+    lo=B.ARM_FN['sgc'](P,tok,cfg);A.cross_entropy(lo,tgt).backward();opt.step(cfg['grad_clip'])
+print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
+"""], cwd=str(ROOT), capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr[-500:]
+        mb = int(r.stdout.strip().splitlines()[-1])
+        assert mb < 1200, mb
+        return dict(tape_reclaimed=True, peak_rss_mb=mb, cap_mb=1200)
+    check("tape 用完即焚：反向闭包断链 / 60 步峰值内存受控", "代码质量", c82)
+
+    def c83():
+        d = json.loads((ROOT / "docs/LONGCTX_LM_FORMAL.json").read_text(encoding="utf-8"))
+        assert d["lever"] in ("expand8_slow",)
+        assert d["steps_equal_compute"]["sgc"] == 200
+        assert d["steps_equal_compute"]["mamba"] > 200
+        assert set(d["tables"]) == {"equal_steps", "equal_compute"}
+        g = d["gates"]
+        assert set(g) == {"B1", "B2", "A3", "O1"}
+        for tag, t in d["tables"].items():
+            assert len(t["paired"]) == 6, tag   # 3 长度 × 2 对手
+            assert all(x["windows"] == 36 for x in t["paired"].values())
+            for arm in ("sgc", "mamba", "transformer"):
+                assert len(t["context_sensitivity"][arm]) == 3
+        assert len(d["boundaries"]) >= 6
+        return dict(verdict_gates=g, equal_compute_steps=d["steps_equal_compute"],
+                    two_tables_all_listed=True,
+                    honesty="gates 如实登记，不按结果修改判据")
+    check("两轴正式档：三臂串联 / 两表全列出 / 四判据如实登记", "训练实证", c83)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

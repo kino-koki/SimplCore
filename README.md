@@ -496,10 +496,22 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 真实语料 bpc 台上已翻过 mamba（−0.0336、648/648 窗赢），这**不等于**规模化真训
 质量超过门控 SSM，口径不互相冲抵。
 
+**两轴攻坚注记（2026-12-20）**：按《SimplCore 超越工程档案》混合了解析读出
+融合、复现预算慢极点、冷存查询元数据三类理念，新增可证伪的**前缀替换检验**
+（`docs/LONGCTX_LM_PREREG.md`）。正式三臂对照（`docs/LONGCTX_LM_FORMAL.json`）
+四判据 B1/B2/A3/O1 全 `False`：同算力 sgc−mamba +0.687~+0.718（0/36 赢），
+sgc 前缀敏感度 excess 近 0 且 CI 跨 0 ⇒ 「loss 降了但学不会」被定位为
+**O(1) 状态缺少按内容取址的元数据可见性**，不是优化假象。但**渐近轴兑现**：
+对 transformer 同算力从 L128 +0.0196（平）到 L512 −0.3763（36/36 赢），
+sgc 自身 bpc 随长度平坦 ⇒ O(1) 的净价值在「长度不衰减 vs attention」，
+不在「内容寻址赢 mamba」。tiny 台停止搜配置（9 档探路全列出，见报告）。
+本轮修掉 tape 反向闭包引用环导致的长训内存阶梯上涨（200 步 OOM →
+23.6 s / 900 MB）。以上不撤销本页任何既有边界。
+
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 76 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 83 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -519,7 +531,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **76/76 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **83/83 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -556,7 +568,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 76 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 83 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -788,3 +800,48 @@ gradcheck 全过。主架构与默认旋钮一律不改。
 +0.1242，预算轴 steps=400 三臂全训 +0.0974（6/144 赢）；Q1 FAIL、
 Q2~Q5 PASS。该轴只给 sgc 调优机会、属**偏袒口径**，结果不用于任何反超宣称，
 以轴 6 公平仲裁为准。
+
+**轴 7：并行实现补齐与同算力再仲裁（2026-12-20）**：补上仓库一直宣称、
+但 bench 里缺失的 **FFT 训练路径**——`sgc_fft_train=True` 把时不变 IIR 的
+因果卷积分装成 2L 点真 FFT 频域乘（单 autograd 节点、Wirtinger 解析反向、
+核 h 由 ρ 可微递推 ⇒ 梯度完整），并**对称地**给 mamba 补
+`mamba_parallel_scan=True`（Hillis-Steele 对数深度 associative scan，
+α_t 仍输入依赖 ⇒ LTV 不变）。两条路径与各自逐步实现**前向与梯度双重对偶**
+（< 1e-12、官方 gradcheck PASS）。
+
+**B6 实现机会对称、收益不对称，如实登记**：20 步探测下 SGC 的 **FFT**
+路径因 Q=B·d=512 的大复数张量沿非连续轴变换而**更慢**（9.02 s vs 逐步
+5.48 s），故不采用；mamba 的**并行 scan 更快**（1.47 s vs 2.21 s，
+200 步档 8.38 s vs 22.44 s），故采用；transformer 已矩阵化。
+即 SGC 的 FFT 训练优势需要 GPU/优化内核才能兑现，纯 numpy 下不成立。
+**不采用**慢路径、也不把"补了 FFT 代码"当成加速证据。
+
+据此重新探测（产物前固定）同算力步数 **sgc 200 / mamba 1799 /
+transformer 1978**，重跑三臂各 8 档筛选、独立 seeds 3/4/5 全臂真训、
+同步数与同算力两表全列出。R7 口径如实修正：mamba 并行 scan 改变浮点
+结合律，逐窗读数 ~1e-15 级**非逐位**（bpc 逐位一致），故判据为容差对偶
+max|Δ| < 1e-12 覆盖三臂 72 条，不宣称逐位同源。
+判定与全部读数见 `docs/FASTPATH_ARBITRATION_REPORT.md`。
+
+本轮**未改变主架构、未改默认旋钮**；`sgc_fft_train` 与
+`mamba_parallel_scan` 默认 False，缺省逐位回到轴 6 基线。
+
+**轴 7 实测判定：`DENIED`（如实登记）**：三臂各自最优档沿用轴 6（同一规则），
+独立 seeds 3/4/5 全臂真训、两表全列出：
+
+| 预算口径 | sgc | mamba | tf | sgc−mamba | sgc−tf |
+|---|---|---|---|---|---|
+| 同步数 200/200/200 | 3.5926 | 3.5333 | 3.9381 | +0.0593（15/144） | −0.3454 |
+| **同算力** 200/1799/1978 | 3.5926 | 2.6857 | 2.9637 | **+0.9069**（0/144） | **+0.6289**（0/144） |
+
+H1/H2 FAIL、H3/H4/H5 PASS。给 mamba 对称地补上并行 scan 后，它在同算力下
+能跑 1799 步（此前 634 步），差距从 +0.5539 扩大到 **+0.9069**——
+**实现机会对称、收益不对称**，不是偏袒修正能抹平的。
+生成质量 H5 成立但同算力不占优：sgc hit3 0.2236 / top1 0.3147，
+mamba 0.4347 / 0.4612、transformer 0.3367 / 0.4109。
+
+**独立双重对偶实测**（`docs/FASTPATH_DUAL.json`，`DUAL_PASS`）：三臂各 2 配置
+同 cfg/同 seed/200 步真训与轴 6 缓存逐项比较，bpc 差全为 0，
+逐窗最大差 **8.88e-16**（mamba 并行 scan 改变浮点结合律、非逐位），
+另含 sgc FFT 与 mamba scan 的前向/梯度双重对偶数值全 < 1e-12。
+R7 主判据用这份独立实测，不用缓存副本自证。主架构与默认旋钮未改。

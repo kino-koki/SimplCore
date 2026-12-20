@@ -63,6 +63,10 @@ def build() -> dict:
     assert jobs["full"]["trigger_if"] == "github.event_name == 'workflow_dispatch'"
     assert any(c["ref"] == "state" for c in jobs["core"]["claims"])
     assert any(c["ref"] == "deliverables" for c in jobs["core"]["claims"])
+    assert any(c["kind"] == "script" and "longctx_lm_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖两轴攻坚只读复跑"
+    assert any(c["kind"] == "script" and "inner_lever_dual" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖内部杠杆双对偶"
     assert any(c["kind"] == "script" and "verify_deliverables" in c["ref"]
                for c in jobs["package"]["claims"])
     assert not any(c["kind"] == "inline" for c in jobs["package"]["claims"]), \
@@ -87,6 +91,10 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖收敛轴网格只读复跑"
     assert any(c["kind"] == "script" and "fair_arbitration" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖公平仲裁只读复跑"
+    assert any(c["kind"] == "script" and "fastpath_arbitration" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖并行实现轴只读复跑"
+    assert any(c["kind"] == "script" and "fastpath_dual" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖双重对偶只读复跑"
     inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
     for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
         assert kw in inst, f"install_ci.sh 缺守卫: {kw}"
