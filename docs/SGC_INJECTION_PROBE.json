@@ -1,0 +1,239 @@
+{
+  "generated_by": "scripts/sgc_injection_search.py",
+  "created": "2026-12-20 12:27:59",
+  "preregistered_before_results": true,
+  "prereg_doc": "docs/SGC_INJECTION_PREREG.md",
+  "probe": true,
+  "grid": {
+    "modes": [
+      "steady",
+      "l2",
+      "hybrid"
+    ],
+    "powers": [
+      0.5,
+      1.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "lr_main": 0.003,
+    "lr_robust": [
+      0.001,
+      0.006
+    ]
+  },
+  "fairness": {
+    "opponent_windows_reused_from": "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
+    "only_sgc_trained": true,
+    "ledger_same_v3": true,
+    "non_embed": 32800
+  },
+  "groups": {
+    "steady/0.5/lr0.003": {
+      "mode": "steady",
+      "power": 0.5,
+      "lr": 0.003,
+      "mean_bpc": 3.514827549610069,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.29572244128158387,
+        "ci95": [
+          0.2757729227529803,
+          0.31582516096621466
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.4239663969156416,
+        "ci95": [
+          -0.4598640073611848,
+          -0.38754405430419203
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.514827549610069
+        }
+      ]
+    },
+    "steady/1.0/lr0.003": {
+      "mode": "steady",
+      "power": 1.0,
+      "lr": 0.003,
+      "mean_bpc": 3.393793433796476,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.1746883254679917,
+        "ci95": [
+          0.15742456194019724,
+          0.19225660390112997
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5450005127292338,
+        "ci95": [
+          -0.5792894663877192,
+          -0.5092254735738143
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.393793433796476
+        }
+      ]
+    },
+    "l2/0.5/lr0.003": {
+      "mode": "l2",
+      "power": 0.5,
+      "lr": 0.003,
+      "mean_bpc": 3.467842994761198,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.24873788643271275,
+        "ci95": [
+          0.22901677938910098,
+          0.26841164999113204
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.47095095176451274,
+        "ci95": [
+          -0.507587165174143,
+          -0.433730614411191
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.467842994761198
+        }
+      ]
+    },
+    "l2/1.0/lr0.003": {
+      "mode": "l2",
+      "power": 1.0,
+      "lr": 0.003,
+      "mean_bpc": 3.356519635822371,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.1374145274938863,
+        "ci95": [
+          0.12097649451735293,
+          0.15392961487034829
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5822743107033391,
+        "ci95": [
+          -0.617592055529196,
+          -0.5456201048389234
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.356519635822371
+        }
+      ]
+    },
+    "hybrid/0.5/lr0.003": {
+      "mode": "hybrid",
+      "power": 0.5,
+      "lr": 0.003,
+      "mean_bpc": 3.488678343156639,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.2695732348281544,
+        "ci95": [
+          0.2497955765639865,
+          0.28906513811784745
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.45011560336907114,
+        "ci95": [
+          -0.4864560901773041,
+          -0.412558943902335
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.488678343156639
+        }
+      ]
+    },
+    "hybrid/1.0/lr0.003": {
+      "mode": "hybrid",
+      "power": 1.0,
+      "lr": 0.003,
+      "mean_bpc": 3.3613562713946097,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.14225116306612448,
+        "ci95": [
+          0.12422998773557774,
+          0.16005333989438236
+        ],
+        "wins": 1,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.577437675131101,
+        "ci95": [
+          -0.6137603558776158,
+          -0.5407749644858117
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.3613562713946097
+        }
+      ]
+    }
+  },
+  "gate_rows": [],
+  "gates": {},
+  "m4_v4_bitwise_reproduction": true,
+  "m5_detail": {
+    "ledger_same_v3": true,
+    "v4_attention_free": true,
+    "gradcheck_pass": true,
+    "non_embed": 32800
+  },
+  "cache_file": "docs/SGC_INJECTION_RUNS.json",
+  "cached_runs": 6,
+  "failures": [],
+  "verdict": "INCOMPLETE",
+  "winner": null,
+  "default_sgc_gain_mode": "steady",
+  "elapsed_s": 319.07,
+  "boundaries": [
+    "判据在网格产物生成前已固定，不放宽、不挑档",
+    "6 个主档配置全部如实登记",
+    "tiny 机制对照，不进 ICML 200M 主表",
+    "与 V1/V2/V3/V4 真训表及各类对照台各自成立、不得冲抵",
+    "§9 诚实边界不撤销"
+  ]
+}

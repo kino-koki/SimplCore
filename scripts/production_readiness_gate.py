@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 66          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 68          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -617,9 +617,37 @@ def main():
                   "docs/TOKENIZER_FREE_BUDGET_C_REPORT.md",
                   "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
                   "docs/TOKENIZER_FREE_BYTE_BUDGET_C_REPORT.md",
+                  "docs/SGC_INJECTION_PREREG.md",
+                  "docs/SGC_INJECTION_SEARCH.json",
+                  "docs/SGC_INJECTION_SEARCH.md",
+                  "docs/SGC_INJECTION_PROBE.json",
+                  "docs/SGC_INJECTION_PROBE.md",
+                  "docs/SGC_INJECTION_RUNS.json",
+                  "scripts/sgc_injection_search.py",
+                  "docs/SGC_V6_PREREG.md",
+                  "docs/SGC_V6_SEARCH.json",
+                  "docs/SGC_V6_SEARCH.md",
+                  "docs/SGC_V6_PROBE.json",
+                  "docs/SGC_V6_PROBE.md",
+                  "docs/SGC_V6_RUNS.json",
+                  "scripts/sgc_v6_search.py",
                   "docs/TRAIN_V4_CONFIG.json",
                   "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
                   "docs/PRODUCTION_TRAIN_REPORT_V4.md",
+                  "docs/SGC_INJECTION_PREREG.md",
+                  "docs/SGC_INJECTION_SEARCH.json",
+                  "docs/SGC_INJECTION_SEARCH.md",
+                  "docs/SGC_INJECTION_PROBE.json",
+                  "docs/SGC_INJECTION_PROBE.md",
+                  "docs/SGC_INJECTION_RUNS.json",
+                  "scripts/sgc_injection_search.py",
+                  "docs/SGC_V6_PREREG.md",
+                  "docs/SGC_V6_SEARCH.json",
+                  "docs/SGC_V6_SEARCH.md",
+                  "docs/SGC_V6_PROBE.json",
+                  "docs/SGC_V6_PROBE.md",
+                  "docs/SGC_V6_RUNS.json",
+                  "scripts/sgc_v6_search.py",
                   "docs/ICML_PROTOCOL.json", "docs/ICML_PROTOCOL.md",
                   "docs/ICML_FINDINGS.md",
                   "docs/RUNBOOK.md", "docs/SBOM.json"):
@@ -2588,6 +2616,57 @@ print("v4_fair_regression OK")
                     v3_vs_mamba=v3["eval"]["sgc_vs_mamba"]["mean_diff_bpc"],
                     axis_direction_opposite=opposite, scope_separate=True)
     check("arch_v4 端到端三臂真训：公平 / 跨臂 CI / 与 V3 口径分离", "训练实证", c66)
+
+
+    # 67 注入归一预注册搜索：判据固定 / 不挑档 / 默认不改
+    def c67():
+        d = json.loads((ROOT / "docs/SGC_INJECTION_SEARCH.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/SGC_INJECTION_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        assert d["grid"]["modes"] == ["steady", "l2", "hybrid"]
+        assert d["grid"]["powers"] == [0.5, 1.0] and d["grid"]["seeds"] == [0, 1, 2]
+        assert d["fairness"]["only_sgc_trained"] is True
+        assert d["fairness"]["opponent_windows_reused_from"].endswith(
+            "PRODUCTION_TRAIN_RESULTS_V4.json")
+        main = [k for k in d["groups"] if k.endswith("lr0.003")]
+        assert len(main) == 6, main
+        assert len(d["gate_rows"]) == 6
+        assert d["m4_v4_bitwise_reproduction"] is True
+        assert d["m5_detail"]["ledger_same_v3"] is True
+        assert d["m5_detail"]["v4_attention_free"] is True
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        assert d["default_sgc_gain_mode"] == (
+            "steady" if d["verdict"] == "DENIED" else d["winner"]["mode"])
+        assert len(d["failures"]) > 0 if d["verdict"] == "DENIED" else True
+        assert "不进 ICML 200M 主表" in " ".join(d["boundaries"])
+        assert "不得冲抵" in " ".join(d["boundaries"])
+        rep = (ROOT / "docs/SGC_INJECTION_SEARCH.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "主档全表" in rep
+        return dict(verdict=d["verdict"], configs=len(main),
+                    bitwise_v4=True, defaults_unchanged=True,
+                    failures=len(d["failures"]))
+    check("注入归一预注册搜索：6 档不挑档 / V4 逐位复现 / 默认 steady", "可证伪纪律", c67)
+
+    # 68 零参数结构改编预注册搜索：8 档不挑档 / 缺省逐位不变
+    def c68():
+        d = json.loads((ROOT / "docs/SGC_V6_SEARCH.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/SGC_V6_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        assert d["grid"]["configs"] == 8 and d["grid"]["seeds"] == [0, 1, 2]
+        assert d["fairness"]["only_sgc_trained"] is True
+        main = [k for k in d["groups"] if k.endswith("lr0.003")]
+        assert len(main) == 8, main
+        assert d["n5_defaults_bitwise"] is True
+        assert d["n4_detail"]["attention_free"] is True
+        assert d["default_switches_all_false"] is True
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        assert len(d["gate_rows"]) == 8
+        rep = (ROOT / "docs/SGC_V6_SEARCH.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "主档全表" in rep
+        return dict(verdict=d["verdict"], configs=len(main),
+                    defaults_bitwise=True, gates=d["gates"],
+                    failures=len(d["failures"]))
+    check("零参数结构改编预注册搜索：8 档不挑档 / 缺省逐位不变", "可证伪纪律", c68)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)

@@ -499,7 +499,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 66 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 68 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -519,7 +519,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **66/66 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **68/68 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -556,7 +556,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 66 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 68 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -680,3 +680,22 @@ HIP（海光 DTK，含 BW1000 DCU）** 三类实现共享；设备源码
 三臂都变强而 mamba 受益最大，使 V3 口径下 −0.3249 的 mamba 轴在 V4 口径反转。
 **两张表各自成立、不得互相冲抵或只引用有利档**；不因此撤销 V1/V2/V3 与
 §1.1 机制对照台读数。详见 `docs/PRODUCTION_TRAIN_REPORT_V4.md`。
+
+**v4 mamba 轴零参数攻坚（2026-12-20，两张预注册网格）**：针对
+`sgc−mamba +0.1828（0/144 赢）`，在产物生成前固定判据、不放宽、不挑档，
+全部只训 sgc 臂、对手臂 144 窗逐位复用 V4 存档、参数账与 V3/V4 逐位相同。
+
+- 轴 1 `docs/SGC_INJECTION_PREREG.md`：注入归一从直流稳态扩到 AR(2) 白噪声
+  功率闭式（Yule-Walker，200k 步数值核对到 0.4% 内），3 模式 × 2 幂 ×
+  3 seeds + 稳健档。最优 `l2/1.0` 把差距收窄到 **+0.1358**
+  （CI [+0.1267,+0.1446]、1/144 赢），`steady/1.0` 逐位复现 V4。
+  判定 `DENIED`，默认 `sgc_gain_mode=steady` 不变。
+- 轴 2 `docs/SGC_V6_PREREG.md`：叠加三个零参数结构开关（注入 RMS /
+  读出 RMS / 按 γ0 解析均衡读出系数，仍是常数 ⇒ LTI），2×2×2 = 8 配置
+  × 3 seeds + 稳健档，全档如实登记：最优 `read_balance=1` **+0.1283**
+  （CI [+0.1195,+0.1367]、2/144 赢），`inject_rms=1` 全档恶化到
+  +0.2765~+0.7545，判定 `DENIED`；三开关默认全关、缺省逐位回到轴 1 基线。
+
+两张网格都是**零参数、无 attention、保持 LTI** 的 SGC 原生改编；
+差距方向仍未反超，不宣称端到端真训全面超越 Mamba；tiny 机制对照、
+不进 ICML 200M 主表，各台不得冲抵，§9 不撤销。

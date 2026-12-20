@@ -7233,3 +7233,32 @@ sgc−transformer −0.4907（144/144 赢）。
 −0.3249 在 V4 口径下反转。**两表各自成立、不得冲抵**，不宣称端到端
 真训全面超越 Mamba；attention 轴仍稳赢。第 66 项门禁锁死公平账、
 144 窗 CI、口径方向相反与报告如实登记。
+
+### 追加：v4 mamba 轴零参数攻坚（两张预注册网格，第 67/68 项门禁）
+
+针对 `PRODUCTION_TRAIN_REPORT_V4.md` 的 sgc−mamba **+0.1828、0/144 赢、判负**，
+两张网格在产物生成前固定判据、不放宽、不挑档；只训 sgc 臂，
+对手臂 144 配对窗逐位复用 V4，参数账与 V3/V4 逐位相同（32800）。
+
+- **轴 1** `docs/SGC_INJECTION_PREREG.md`：注入归一从直流稳态
+  `1−a−b` 扩到 AR(2) 白噪声功率闭式 `1/γ0`（Yule-Walker，200k 步数值核对
+  到 0.4% 内）+ 几何平均 hybrid，共 3 模式 × 2 幂 × 3 seeds + 稳健档。
+  `l2/1.0` 把差距收窄到 **+0.1358**（CI [+0.1267,+0.1446]、1/144 赢），
+  `steady/1.0` 逐位复现 V4（M4 PASS）。判定 **`DENIED`**（M1/M3 FAIL），
+  默认 `sgc_gain_mode=steady` 不变；`docs/SGC_INJECTION_SEARCH.md`。
+- **轴 2** `docs/SGC_V6_PREREG.md`：叠加三个零参数结构开关
+  （`sgc_inject_rms` / `sgc_read_rms` / `sgc_read_balance`，后者按 γ0^{-1/2}
+  解析均衡等权读出系数，仍是常数 ⇒ LTI），2×2×2 = 8 配置 × 3 seeds + 稳健档。
+  探针 `inject_rms` +0.7304 大幅恶化、`read_balance` 微改善 +0.1227；
+  全量 8 档最优 `read_balance=1` **+0.1283**（CI [+0.1195,+0.1367]、
+  2/144 赢），`inject_rms=1` 全档恶化到 +0.2765~+0.7545；
+  判定 **`DENIED`**（N1/N2/N3 FAIL），默认三开关全关、缺省逐位
+  回到轴 1 基线（N5 PASS），主架构不改，详见 `docs/SGC_V6_SEARCH.md`。
+- 新增 `scripts/sgc_injection_search.py` / `scripts/sgc_v6_search.py`，
+  带逐 seed 缓存、进程池降级串行、只读 `--check` 自证。
+- 门禁 **66 → 68/68 PASS**；新增 67/68 项锁预注册、6/8 档不挑档、
+  V4 逐位复现、零参数账、AST 纯度、gradcheck、默认不改。
+
+边界：差距从 +0.1828 收至约 +0.12~+0.14，**方向仍未反超**，
+不宣称端到端真训全面超越 Mamba；tiny 机制对照，不进 ICML 200M 主表，
+各台不得冲抵，§9 不撤销。

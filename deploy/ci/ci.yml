@@ -30,6 +30,10 @@ jobs:
         run: python scripts/lm_learnability_bench.py --check
       - name: Tokenizer promotion V2 (preregistered budget C, read-only)
         run: python scripts/tokenizer_promotion_v2.py --check
+      - name: SGC injection prereg search (read-only)
+        run: python scripts/sgc_injection_search.py --check
+      - name: SGC zero-param structure search (read-only)
+        run: python scripts/sgc_v6_search.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

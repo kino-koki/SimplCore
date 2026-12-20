@@ -37,7 +37,8 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                seeds=(0, 1, 2), n_eval=24, eval_len=64,
                ckpt_every=0, grad_clip=1.0, log_every=10,
                residual=False, arch_v4=False, arch_v5=False, sgc_analytic_norm=False,
-               sgc_norm_power=0.5,
+               sgc_norm_power=0.5, sgc_gain_mode="steady", sgc_gain_power=None,
+               sgc_inject_rms=False, sgc_read_rms=False, sgc_read_balance=False,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -277,14 +278,42 @@ def mix_sgc(P, tok, cfg):
         a = Tensor((2 * np.cos(theta))[:, None]) * rho     # (M,1) Tensor
         b = Tensor(-np.ones((M, 1))) * rho * rho
         coef = np.ones((M, 1), dtype=np.float64) / math.sqrt(M)
+        if cfg.get("sgc_read_balance"):
+            # 读出权重按每个基的 AR(2) 白噪声功率 γ0 解析均衡：
+            # 高 Q 谐振峰不再靠等权主导，系数仍是常数（由 ρ/θ 派生）⇒ LTI，
+            # 不是可训练参数，参数账不变。
+            _a = (2 * np.cos(theta))[:, None] * rho.data
+            _b = -rho.data ** 2
+            _g0 = (1 - _b) / ((1 + _b) * ((1 - _b) ** 2 - _a ** 2) + 1e-8)
+            _c = _g0 ** -0.5
+            coef = _c / np.linalg.norm(_c)
         # 解析稳态增益归一化（analytic_l2 口径）：把注入幅度按 |1-ρe^{iθ}| 归一，
         # 消除 ρ→1 时 IIR 稳态幅度爆炸，且 ρ/θ 仍是常数 ⇒ 不破坏 LTI，不新增参数。
         gain = None
         if cfg.get("sgc_analytic_norm"):
             # 二阶 IIR 对常数注入的稳态增益为 1/(1-a-b)；p=0.5 是 sqrt 折中(v2)，
             # p=1.0 是完整归一形式(v3 预注册改进)。p 为架构常数，不改 lr / 参数量 / LTI。
-            pw = float(cfg.get("sgc_norm_power", 0.5))
-            gain = ((Tensor(np.ones((M, 1))) - a - b).log() * pw).exp().reshape(1, M, 1)
+            _gp = cfg.get("sgc_gain_power")
+            pw = float(cfg.get("sgc_norm_power", 0.5) if _gp is None else _gp)
+            one = Tensor(np.ones((M, 1)))
+            base_steady = one - a - b                    # = |1-ρe^{iθ}|²，v3/v4 原样
+            mode = str(cfg.get("sgc_gain_mode", "steady"))
+            if mode == "steady":
+                base = base_steady
+            else:
+                # AR(2) 对白噪声注入的输出功率（Yule-Walker 闭式，已数值核对）：
+                #   γ0 = (1-b) / ((1+b)((1-b)² - a²))
+                # 抵消量 1/γ0 = (1+b)((1-b)²-a²)/(1-b)。a,b 仍是常数 ⇒ LTI；
+                # 用加性 eps 保梯度连续，不引入 clamp 断点。
+                base_l2 = ((one + b) * ((one - b) * (one - b) - a * a)
+                           / (one - b)) + Tensor(np.full((M, 1), 1e-8))
+                if mode == "l2":
+                    base = base_l2
+                elif mode == "hybrid":
+                    base = ((base_steady.log() + base_l2.log()) * 0.5).exp()
+                else:
+                    raise ValueError(f"unknown sgc_gain_mode: {mode}")
+            gain = (base.log() * pw).exp().reshape(1, M, 1)
         rho_bank = np.array(POLE_BANK)[:, None]
         w_bank = (np.arange(len(POLE_BANK), dtype=np.float64) + 1.0) ** -0.5
         w_bank /= w_bank.sum()
@@ -307,6 +336,9 @@ def mix_sgc(P, tok, cfg):
                 u = (xt @ W2) * (xt @ W1).sigmoid()        # 内容门控注入
             u3 = u.reshape(B, 1, d)
             uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
+            if cfg.get("sgc_inject_rms"):
+                # 无参 RMS 归一只缩放注入幅值，不改变核、不引入输入依赖状态转移
+                uinj = _rms_norm(uinj)
             if cfg.get("arch_v5"):
                 uinj = uinj + Tensor(_id_phase(tok[:, t].data if hasattr(tok, "data")
                                                else tok[:, t], d)).reshape(B, 1, d)
@@ -327,6 +359,8 @@ def mix_sgc(P, tok, cfg):
                       + _grouped_matmul(hl, W4, bk, E))
             else:
                 ht = (hs + hp) @ W3 + hl @ W4
+            if cfg.get("sgc_read_rms"):
+                ht = _rms_norm(ht)
             if FE:
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"], bkr, ER)
             outs.append(ht)
