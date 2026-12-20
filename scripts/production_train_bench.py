@@ -40,6 +40,9 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                sgc_norm_power=0.5, sgc_gain_mode="steady", sgc_gain_power=None,
                sgc_inject_rms=False, sgc_read_rms=False, sgc_read_balance=False,
                sgc_local_gate=False, sgc_gate_skip=False, sgc_out_rms=False,
+               sgc_skip_gain=1.0, sgc_two_state=False, sgc_two_state_gain=0.5,
+               mamba_read_gain=1.0, mamba_state_diff=False,
+               tf_out_gain=1.0, tf_residual_gain=False,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -345,7 +348,14 @@ def mix_sgc(P, tok, cfg):
                                                else tok[:, t], d)).reshape(B, 1, d)
             yn = a * y1 + b * y2 + uinj
             y1, y2 = yn, y1
-            hs = (Tensor(coef[None]) * y1).sum(axis=1)      # (B,d)
+            if cfg.get("sgc_two_state"):
+                # 解析两态组合：y1 + c(y1−y2)，c 为架构常数（非可训练）；
+                # 仍是状态的常数线性组合 ⇒ 时不变、零参数、无打分。
+                _c = float(cfg.get("sgc_two_state_gain", 0.5))
+                _st = y1 + _c * (y1 - y2)
+            else:
+                _st = y1
+            hs = (Tensor(coef[None]) * _st).sum(axis=1)      # (B,d)
             npb = (Tensor(rho_bank[None]) * pb
                    + Tensor(1.0 - rho_bank[None]) * u3)
             pb = npb
@@ -362,10 +372,11 @@ def mix_sgc(P, tok, cfg):
                 ht = (hs + hp) @ W3 + hl @ W4
             if cfg.get("sgc_gate_skip"):
                 # 内容门 u 经既有 W4 直连读出：零新参数、确定性、无打分
+                _g = float(cfg.get("sgc_skip_gain", 1.0))
                 if E:
-                    ht = ht + _grouped_matmul(u, W4, bk, E)
+                    ht = ht + _g * _grouped_matmul(u, W4, bk, E)
                 else:
-                    ht = ht + u @ W4
+                    ht = ht + _g * (u @ W4)
             if cfg.get("sgc_read_rms"):
                 ht = _rms_norm(ht)
             if FE:
@@ -391,19 +402,24 @@ def mix_mamba(P, tok, cfg):
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         s = Tensor(np.zeros((B, d)))
+        sprev = Tensor(np.zeros((B, d)))
         outs = []
+        _mg = float(cfg.get("mamba_read_gain", 1.0))
+        _md = bool(cfg.get("mamba_state_diff", False))
         for t in range(L):
             xt = xp[:, t, :]
             alpha = (xt @ W1).sigmoid()                    # 输入依赖极点
             v = xt @ W2
-            s = alpha * s + (1 - alpha) * v
-            ht = (s @ W3) * (xt @ W4).sigmoid()           # SSM 读出 + 门
+            s_new = alpha * s + (1 - alpha) * v
+            sprev = s
+            s = s_new
+            # 与 sgc_two_state 对称：状态的常数线性组合，仍是 LTV（α_t 输入依赖）
+            _st = s + 0.5 * (s - sprev) if _md else s
+            ht = _mg * ((_st @ W3) * (xt @ W4).sigmoid())  # SSM 读出 + 门
             if FE:
                 ht = ht + _ffn(ht, P[p + "FF1"], P[p + "FF2"])
             outs.append(ht)
         out = _stack(outs, axis=1)
-        if cfg.get("sgc_out_rms"):
-            out = _rms_norm(out)
         h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
         if cfg.get("arch_v4"):
             h = _v4_post(h, P, p)
@@ -425,10 +441,11 @@ def mix_transformer(P, tok, cfg):
         q, k, v = (rope_apply(xp @ W, cos, sin) for W in (W1, W2, W3))
         sc = (q @ k.transpose(0, 2, 1)) / math.sqrt(d) + Tensor(mask)
         attn = sc.softmax(axis=-1) @ v
-        out = attn @ W4
+        out = float(cfg.get("tf_out_gain", 1.0)) * (attn @ W4)
         if FE:
             out = out + _ffn(out, P[p + "FF1"], P[p + "FF2"])
-        h = h + out if (cfg.get("residual") or cfg.get("arch_v4")) else out
+        _rg = 0.5 if cfg.get("tf_residual_gain") else 1.0
+        h = h + _rg * out if (cfg.get("residual") or cfg.get("arch_v4")) else out
         if cfg.get("arch_v4"):
             h = _v4_post(h, P, p)
     return _rms_norm(h) if cfg.get("arch_v4") else h

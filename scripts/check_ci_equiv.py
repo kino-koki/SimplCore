@@ -83,6 +83,10 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖读出侧网格只读复跑"
     assert any(c["kind"] == "script" and "full_arm_grid" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖完整三臂网格只读复跑"
+    assert any(c["kind"] == "script" and "sgc_convergence_search" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖收敛轴网格只读复跑"
+    assert any(c["kind"] == "script" and "fair_arbitration" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖公平仲裁只读复跑"
     inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
     for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
         assert kw in inst, f"install_ci.sh 缺守卫: {kw}"

@@ -499,7 +499,7 @@ SGC，是因为 `sgc-h` 只是 SGC 的一个子类，不是另一套架构。**
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 72 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 76 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -519,7 +519,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **72/72 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **76/76 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -556,7 +556,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 72 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 76 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。
@@ -731,3 +731,58 @@ transformer 0.1332）、贪心 top-1 0.3193 > unigram 命中率 0.1492；
 三臂 distinct-3 均 > 0.9，生成不塌成循环。即「LM 建模真正的会」在**学习层面**
 实测成立，但**不等于反超 mamba，也不等于规模化通用语言能力已证实**。
 详见 `docs/FULL_ARM_GRID_REPORT.md`。
+
+**公平仲裁（2026-12-20，轴 6）**：用户要求「同参 规模等、真正的公平，
+不是偏袒 sgc」。核对后如实登记了五条对 sgc 有利的不对称，不辩解：
+**B1** 搜索预算不对等（只给 sgc 6~8 档调优机会、对手臂固定并复用旧存档 ⇒
+赢家诅咒 / 多重比较偏袒）；**B2** 活跃参数不对等（`logit_rho`/`theta` 是
+sgc 专属 32 个可训练标量，名义 non_embed=32800 三臂逐位相同但对手臂不使用）；
+**B3** 算力预算不对等（同 200 步下 sgc 每步约 71 s、mamba 22 s、
+transformer 8 s，等于给 sgc 数倍 wall-clock）；**B4** 数据依赖挑 winner 后
+再判定；**B5** 命名泄漏（`sgc_out_rms` 曾被 `mix_mamba` 读取）。
+
+对称化契约：**三臂各得完全对称的 8 档零参数旋钮网格**（幅度 4 档 × 状态/残差
+开关 2 档：`sgc_skip_gain`/`sgc_two_state`、`mamba_read_gain`/
+`mamba_state_diff`、`tf_out_gain`/`tf_residual_gain`），都是架构常数、不改各自
+架构类别；各自最优按**同一规则**（自身 held-out bpc 最小、不参照对手）选出；
+最终在**独立 seeds 3/4/5** 上全部真训、不复用任何存档读数；
+**同算力**步数由产物前探测固定（sgc 200 / mamba 634 / transformer 1757，
+同 wall-clock），且**同步数与同算力两张表全列出、不挑表**；
+B5 的旋钮读取已限定到对应臂，三臂缺省逐位回到轴 4 基线。
+
+判定与全部读数见 `docs/FAIR_ARBITRATION_REPORT.md`；即便最终判负也按
+预注册如实登记、不放宽判据。B2 的 32 个活跃标量差如实登记，**不宣称已消除**。
+tiny 规模，§9 不撤销，各台不得冲抵。
+
+**公平仲裁实测结果（`DENIED`，如实登记不藏）**：三臂各自最优档
+（sgc `g=2.0/toggle=0` 3.6049、mamba `g=0.5/toggle=0` 3.5185、
+transformer `g=0.5/toggle=1` 3.9043），独立 seeds 3/4/5 全臂真训：
+
+| 预算口径 | sgc | mamba | tf | sgc−mamba | sgc−tf |
+|---|---|---|---|---|---|
+| 同步数 200/200/200 | 3.5926 | 3.5333 | 3.9381 | **+0.0593**（15/144） | −0.3454（144/144） |
+| **同算力** 200/634/1757 | 3.5926 | 3.0387 | 3.0069 | **+0.5539**（0/144） | **+0.5857**（0/144） |
+
+判定 **`DENIED`**（F1/F2 FAIL、F3/F4/F5 PASS）。**这是真正公平口径下的判负**：
+此前各轴「sgc 赢」的读数主要来自 B3 算力不对等——同 200 步等于给 sgc
+约 3.2×（对 mamba）/8.8×（对 transformer）的 wall-clock。按同算力把对手臂
+步数补齐后，mamba 与 transformer 都大幅反超，sgc 在 tiny 口径下明显落后。
+**不引用同步数表来冲抵同算力表**，两表按预注册全列出。
+
+生成质量 F5 仍成立但同算力下不再是领先项：sgc `val 3.6002 / distinct-3
+0.8668 / 3-gram 命中 0.2236 / top-1 0.3147`，而 mamba 同算力 `3.0260 /
+0.8417 / 0.3417 / 0.4019`、transformer `3.0030 / 0.8342 / 0.3794 / 0.4019`。
+即"LM 学到内容"成立，但**同算力质量不占优**。
+
+公平账：名义 non_embed 32800 三臂逐位相同；活跃账 sgc 32800 /
+mamba 32768 / transformer 32768（B2 的 32 个专属标量差如实登记、
+不宣称已消除）；探测 wall_s 71.14 / 22.44 / 8.10；R6 逐位同源、AST 纯度、
+gradcheck 全过。主架构与默认旋钮一律不改。
+
+**轴 5 收口（偏袒口径，已被公平仲裁取代）**：本轮补齐此前被中断的
+`sgc_convergence_search.py` 确认与**预算轴**阶段，
+`docs/SGC_CONVERGENCE.json` 由 `INCOMPLETE` 收口为 **`DENIED`**：
+筛选 8 档最优 `g=2.0/ts=0` +0.0860（5/144 赢），确认两档 +0.0860 /
++0.1242，预算轴 steps=400 三臂全训 +0.0974（6/144 赢）；Q1 FAIL、
+Q2~Q5 PASS。该轴只给 sgc 调优机会、属**偏袒口径**，结果不用于任何反超宣称，
+以轴 6 公平仲裁为准。

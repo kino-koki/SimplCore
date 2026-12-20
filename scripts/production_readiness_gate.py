@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 72          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 76          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -643,6 +643,17 @@ def main():
                   "docs/FULL_ARM_GRID_REPORT.md",
                   "docs/FULL_ARM_GRID_RUNS.json",
                   "scripts/full_arm_grid.py",
+                  "docs/SGC_CONVERGENCE_PREREG.md",
+                  "docs/SGC_CONVERGENCE.json",
+                  "docs/SGC_CONVERGENCE_REPORT.md",
+                  "docs/SGC_CONVERGENCE_RUNS.json",
+                  "scripts/sgc_convergence_search.py",
+                  "docs/FAIRNESS_ARBITRATION_PREREG.md",
+                  "docs/FAIR_BUDGET.json",
+                  "docs/FAIR_ARBITRATION.json",
+                  "docs/FAIR_ARBITRATION_REPORT.md",
+                  "docs/FAIR_ARBITRATION_RUNS.json",
+                  "scripts/fair_arbitration.py",
                   "docs/TRAIN_V4_CONFIG.json",
                   "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
                   "docs/PRODUCTION_TRAIN_REPORT_V4.md",
@@ -2801,6 +2812,143 @@ print("v4_fair_regression OK")
                     greedy_top1=s["greedy_top1"],
                     arms_compared=3, boundary_not_overstated=True)
     check("生成质量硬判据：三臂同条件 / 真正的会不夸大", "可证伪纪律", c72)
+
+
+    # 73 轴 5 收敛/读出幅度：筛选 8 档 / 确认 2 档 / 预算轴 / R5 逐位同源
+    def c73():
+        d = json.loads((ROOT / "docs/SGC_CONVERGENCE.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/SGC_CONVERGENCE_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        assert d["grid"]["gains"] == [0.5, 1.0, 2.0, 4.0]
+        assert d["grid"]["two_state"] == [False, True]
+        assert d["grid"]["seeds"] == [0, 1, 2]
+        assert d["grid"]["lr_screen"] == 0.001 and d["grid"]["lr_confirm"] == [0.001, 0.003]
+        assert len(d["screen"]) == 8, "筛选 8 档未全列出"
+        assert len(d["confirm"]) == 4, "确认 2 候选 × 2 lr 未全列出"
+        assert d["budget"] and d["budget"]["steps"] == 400
+        f = d["fairness"]
+        assert f["opponent_full_train_same_lr_same_seeds"] is True
+        assert f["opponent_reused_from_v4_old"] is False
+        assert f["r5_baseline_bitwise"] is True and f["r5_opponent_bitwise"] is True
+        assert f["ledger_same_v4"] is True
+        assert d["q4_detail"]["attention_free"] is True
+        assert d["q4_detail"]["gradcheck"] is True
+        for x in list(d["screen"].values()) + list(d["confirm"].values()):
+            for k in ("sgc_vs_mamba", "sgc_vs_transformer"):
+                assert x[k]["windows"] == 144 and x[k]["ci95"][0] <= x[k]["ci95"][1]
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        assert set(d["gates"]) == {"Q1", "Q2", "Q3", "Q4", "Q5"}
+        rep = (ROOT / "docs/SGC_CONVERGENCE_REPORT.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "筛选全表" in rep and "预算轴" in rep
+        return dict(verdict=d["verdict"], screen=len(d["screen"]),
+                    confirm=len(d["confirm"]), budget_steps=400,
+                    gates=d["gates"], failures=len(d["failures"]),
+                    best_screen=min(x["sgc_vs_mamba"]["mean_diff"]
+                                    for x in d["screen"].values()),
+                    best_confirm=min(x["sgc_vs_mamba"]["mean_diff"]
+                                     for x in d["confirm"].values()),
+                    budget_vs_mamba=d["budget"]["sgc_vs_mamba"]["mean_diff"])
+    check("收敛/读出幅度预注册：筛选 8 档 / 确认 2 档 / 预算轴 / R5 逐位同源",
+          "可证伪纪律", c73)
+
+    # 74 跨轴口径统一：对手臂来源合法 / 序列如实 / 不复用 V4 旧读数
+    def c74():
+        ax4 = json.loads((ROOT / "docs/FULL_ARM_GRID.json").read_text(encoding="utf-8"))
+        ax5 = json.loads((ROOT / "docs/SGC_CONVERGENCE.json").read_text(encoding="utf-8"))
+        v4 = json.loads((ROOT / "docs/PRODUCTION_TRAIN_RESULTS_V4.json").read_text(
+            encoding="utf-8"))
+        assert ax4["fairness"]["all_arms_trained"] is True
+        assert ax4["fairness"]["opponent_windows_reused"] is False
+        assert ax5["fairness"]["opponent_source"].endswith("FULL_ARM_GRID_RUNS.json")
+        assert ax5["fairness"]["opponent_reused_from_v4_old"] is False
+        # 轴 4 的 lr=3e-3 档 sgc（基线）逐位复现 V4 的 sgc 之外，
+        # mamba/transformer 已由 R4 逐位复现 V4；口径链完整
+        assert ax4["fairness"]["v4_mamba_transformer_bitwise"] is True
+        # 差距序列如实登记，不藏不利档
+        seq = [v4["eval"]["sgc_vs_mamba"]["mean_diff_bpc"]]
+        seq += [r["sgc_vs_mamba"]["mean_diff"] for r in ax4["rows"]]
+        seq.append(ax5["budget"]["sgc_vs_mamba"]["mean_diff"])
+        assert len(seq) >= 5
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        for kw in ("轴 4", "轴 5", "预算轴", "口径错觉", "生成质量"):
+            assert kw in rd, kw
+        cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        assert "口径错觉" in cl and "P5" in cl
+        return dict(chain=("V4", "axis4-3lr", "axis5-budget"),
+                    opponent_source_legal=True,
+                    v4_old_reuse=False, sequence=len(seq),
+                    boundary_not_overstated=True)
+    check("跨轴口径统一：对手臂来源合法 / 序列如实 / 不复用 V4 旧读数",
+          "可证伪纪律", c74)
+
+
+    # 75 公平仲裁：三臂同搜索预算 / 同算力 / 独立 seeds / 两表全列出
+    def c75():
+        d = json.loads((ROOT / "docs/FAIR_ARBITRATION.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/FAIRNESS_ARBITRATION_PREREG.md").read_text(encoding="utf-8")
+        assert d["preregistered_before_results"] and "不得修改判据" in pr
+        for kw in ("B1", "B2", "B3", "B4", "B5", "F5"):
+            assert kw in pr, kw
+        g = d["grid"]
+        assert g["gains"] == [0.5, 1.0, 2.0, 4.0] and g["toggles"] == [False, True]
+        assert g["arms"] == ["sgc", "mamba", "transformer"]
+        assert g["seed_screen"] == [0, 1, 2] and g["seed_final"] == [3, 4, 5]
+        assert len(d["screen"]) == 24, "三臂各 8 档未全列出"
+        assert len(d["winners"]) == 3 and set(d["winners"]) == set(g["arms"])
+        assert len(d["final"]) == 2 and set(d["final"]) == {"equal_steps", "equal_compute"}
+        bud = g["steps_equal_compute"]
+        assert bud["sgc"] == 200 and bud["mamba"] > 200 and bud["transformer"] > 200
+        for k, t in d["final"].items():
+            assert t["sgc_vs_mamba"] and t["sgc_vs_mamba"]["windows"] == 144
+            assert t["sgc_vs_transformer"]["windows"] == 144
+        f = d["fairness"]
+        assert f["symmetric_grid"] and f["same_winner_rule"]
+        assert f["independent_final_seeds"] and f["r6_sgc_import_bitwise"]
+        assert f["active_ledger"]["nominal_non_embed"] == 32800
+        assert f["active_ledger"]["sgc_only_trainable_scalars"] == 32
+        assert f["gradcheck"] is True and f["attention_free_in_sgc_norm"] is True
+        assert d["verdict"] in ("GRANTED", "DENIED")
+        assert set(d["gates"]) == {"F1", "F2", "F3", "F4", "F5"}
+        rep = (ROOT / "docs/FAIR_ARBITRATION_REPORT.md").read_text(encoding="utf-8")
+        assert d["verdict"] in rep and "筛选全表" in rep and "公平账" in rep
+        ec = d["final"]["equal_compute"]["sgc_vs_mamba"]
+        return dict(verdict=d["verdict"], screen=24, tables=2,
+                    steps_equal_compute=bud, gates=d["gates"],
+                    failures=len(d["failures"]),
+                    equal_compute_vs_mamba=ec["mean_diff"],
+                    equal_compute_wins=ec["wins"])
+    check("公平仲裁：三臂同搜索预算 / 同算力 / 独立 seeds / 两表全列出",
+          "可证伪纪律", c75)
+
+    # 76 偏袒点闭环：B1~B5 逐条有对应修正与登记
+    def c76():
+        pr = (ROOT / "docs/FAIRNESS_ARBITRATION_PREREG.md").read_text(encoding="utf-8")
+        d = json.loads((ROOT / "docs/FAIR_ARBITRATION.json").read_text(encoding="utf-8"))
+        for kw in ("B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"):
+            assert kw in pr, kw
+        assert "赢家诅咒" in pr or "多重比较" in pr
+        assert "不辩解" in pr
+        f = d["fairness"]
+        assert f["symmetric_grid"] is True                    # B1
+        assert f["active_ledger"]["sgc_only_trainable_scalars"] == 32   # B2 登记
+        assert f["probed_wall_s"] and len(f["probed_wall_s"]) == 3       # B3
+        assert f["independent_final_seeds"] is True                      # B4
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        mb = src[src.index("def mix_mamba"):src.index("def mix_transformer")]
+        assert "sgc_out_rms" not in mb                                  # B5
+        for arm, (kg, kt) in {"sgc": ("sgc_skip_gain", "sgc_two_state"),
+                              "mamba": ("mamba_read_gain", "mamba_state_diff"),
+                              "transformer": ("tf_out_gain", "tf_residual_gain")}.items():
+            assert kg in src and kt in src, arm
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        for kw in ("公平仲裁", "偏袒", "同算力", "独立 seeds", "B2"):
+            assert kw in rd, kw
+        cl = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        assert "偏袒" in cl and "公平仲裁" in cl
+        return dict(biases_closed=["B1", "B2", "B3", "B4", "B5"],
+                    symmetric_grid=True, compute_probed=True,
+                    independent_seeds=True, b5_clean=True)
+    check("偏袒点闭环：B1~B5 逐条有修正与登记", "可证伪纪律", c76)
 
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
