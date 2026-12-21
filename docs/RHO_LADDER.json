@@ -1,0 +1,113 @@
+{
+  "generated_by": "scripts/rho_ladder_bench.py --merge",
+  "created": "2026-12-21 20:05:16",
+  "prereg": "docs/RHO_LADDER_PREREG.md",
+  "winner": "geometric_pole",
+  "gates": {
+    "R1": false,
+    "R2": false,
+    "R3": false,
+    "R4": true,
+    "R5": true,
+    "F": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "R1 ∧ R2 ∧ R3 ∧ F",
+  "mean_excess": {
+    "ladder": -0.0007078401144133039,
+    "baseline": -0.0015060718274285134,
+    "mamba": 0.020415440453390204
+  },
+  "paired_summary": {
+    "L128/ladder_vs_mamba": {
+      "mean_diff": 0.5880147644252669,
+      "ci95": [
+        0.5457747971972025,
+        0.630105018783952
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "L128/ladder_vs_transformer": {
+      "mean_diff": -0.11603789404094116,
+      "ci95": [
+        -0.15098090971440895,
+        -0.08349374003106255
+      ],
+      "wins": 33,
+      "windows": 36
+    },
+    "L128/ladder_minus_baseline": {
+      "mean_diff": 0.05678659003399489,
+      "ci95": [
+        0.04553131007000699,
+        0.06767357050104768
+      ],
+      "wins": 2,
+      "windows": 36
+    },
+    "L256/ladder_vs_mamba": {
+      "mean_diff": 0.6132425468652177,
+      "ci95": [
+        0.583061581309275,
+        0.6460802504328687
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "L256/ladder_vs_transformer": {
+      "mean_diff": -0.18032341701971177,
+      "ci95": [
+        -0.19948858279023268,
+        -0.16172903276010536
+      ],
+      "wins": 36,
+      "windows": 36
+    },
+    "L256/ladder_minus_baseline": {
+      "mean_diff": 0.05671008842574779,
+      "ci95": [
+        0.04817874004698821,
+        0.06563217955551955
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "L512/ladder_vs_mamba": {
+      "mean_diff": 0.5934208861639627,
+      "ci95": [
+        0.573051677106621,
+        0.6137490803072329
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "L512/ladder_vs_transformer": {
+      "mean_diff": -0.43631816248950306,
+      "ci95": [
+        -0.45934637142032175,
+        -0.41180661379939876
+      ],
+      "wins": 36,
+      "windows": 36
+    },
+    "L512/ladder_minus_baseline": {
+      "mean_diff": 0.059575312452175906,
+      "ci95": [
+        0.05272836352249612,
+        0.06650483541581394
+      ],
+      "wins": 0,
+      "windows": 36
+    }
+  },
+  "boundaries": [
+    "步数由产物前 20 步探测固定，不按结果挑档",
+    "四臂串联 + sgc 自身 baseline，参数账逐位一致",
+    "对手臂对称给最快实现（mamba_parallel_scan）",
+    "两表、三长度、各台各自成立、不得冲抵",
+    "ρ 阶梯是 sgc 专属初始化先验，不宣称消除该不对称",
+    "tiny 规模（62 字符词表 / 2 层 / 200 步），§9 不撤销"
+  ],
+  "note": "判据产物前固定，产出后不修改；equal_steps 表不得冲抵 equal_compute 表；ρ 阶梯的 sgc 专属初始化先验如实登记"
+}

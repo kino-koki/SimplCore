@@ -519,6 +519,24 @@ C1~C5 如实登记于 `docs/COLD_STORE_FORMAL.json`（见报告）。按档案 �
 tiny 台**停止搜配置**，后续需两档以上 isoFLOP 与真机算力。
 以上不撤销本页任何既有边界。
 
+**ρ 梯度缺陷修复与内部杠杆注记（2026-12-21）**：本轮抓到并修掉两个
+真实梯度缺陷——`np_autograd.Tensor.__truediv__` 丢弃 Tensor 分母梯度；
+`sgc_read_balance` 的读出权重 `coef` 由 `rho.data` 绕过 tape，使 ρ 的
+解析梯度与数值梯度**反号**（默认档 −7.31e-05 vs +5.16e-05）。
+修复后默认档 `finite_diff_gradcheck` worst **1.0 → 7.57e-08**，
+前向逐位差 5.55e-17 ⇒ 既有证据链不破。这直接解释了长期观察到的
+「loss 降了却学不到长程内容」：优化器拿到的 ρ 梯度方向是错的。
+
+随后按档案 §7.4 换区制：把已有 8 个时不变极点的 `logit_rho` 用
+**解析常数 logit 偏置**预置成 τ 几何阶梯（`sgc_rho_ladder`），
+零新增参数、LTI / O(1) / 双形式对偶 / 参数账逐位一致、缺省逐位不变。
+`scripts/rho_ladder_bench.py` 做六档预注册探路 + 四臂对称正式档，
+判据 R1~R5 / F 产物前固定于 `docs/RHO_LADDER_PREREG.md`，
+结果如实登记于 `docs/RHO_LADDER.json`，详见 `docs/RHO_LADDER_REPORT.md`。
+**梯度修好后 ρ 仍被优化器拉回 0.89~0.91、前缀替换 excess 仍跨 0**，
+独立复现档案 §7.4「tiny 优化区制」，tiny 台停止搜配置。
+本页 §9 所有诚实边界不撤销。
+
 **原生突破注记（2026-12-21）**：按档案 §7.4 停止条件，tiny 台不再搜旋钮，
 改**换区制**——把 §8.4 最小充分形态「冷存查询元数据 f2」真正接进原生 SGC：
 冻结 LSH 定容表（写键=前驱桶、写值=当前码、insert-if-absent）、
@@ -537,7 +555,7 @@ N4（长度轴）/O1（O(1) 兑现）/X1（跨规模一致）**产物前预注�
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 93 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 98 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -557,7 +575,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **93/93 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **98/98 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -594,7 +612,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 93 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 98 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。

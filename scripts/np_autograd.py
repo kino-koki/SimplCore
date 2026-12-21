@@ -79,8 +79,25 @@ class Tensor:
     def __rmul__(self, o): return self.__mul__(o)
 
     def __truediv__(self, o):
-        y = o.data if isinstance(o, Tensor) else np.asarray(o)
-        return self * (y ** -1)
+        # 分母是 Tensor 时必须进 tape：旧实现只取 .data 求倒数，把分母的
+        # 梯度整条丢弃（解析归一化 gain_mode="l2" 正踩在这条路径上）。
+        if not isinstance(o, Tensor):
+            return self * (np.asarray(o) ** -1)
+        b = o
+        t = Tensor(self.data / b.data, req=(self.req or b.req),
+                   _children=(self, b))
+        if t.req:
+            def bw():
+                g = t.grad
+                if self.req:
+                    self.grad += _reduce(g / b.data, self.shape)
+                if b.req:
+                    b.grad += _reduce(-g * self.data / (b.data ** 2), b.shape)
+            t._backward = bw
+        return t
+
+    def __rtruediv__(self, o):
+        return Tensor(np.asarray(o)) / self
 
     def __matmul__(self, o):
         assert isinstance(o, Tensor)

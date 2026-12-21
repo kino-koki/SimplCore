@@ -459,6 +459,60 @@ def _cold_meta_stream(xdata, cfg):
     return cold, f2
 
 
+def _rho_logit_bias(cfg):
+    """SGC **内部杠杆**：阻尼振荡基的 ρ 多速率阶梯（解析预置，零新增参数）。
+
+    缺省 ``sgc_rho_ladder`` 关闭 ⇒ 返回 None，逐位回到 ρ=sigmoid(2.2)=0.9002
+    的八个同速率基。开启时给出**常数 logit 偏置**，使八个基的时间常数
+    τ=1/(1−ρ) 按几何阶梯覆盖短程到长程；8 个 ``logit_rho`` 仍是可学标量、
+    参数账逐位一致，ρ 与 t 无关 ⇒ LTI / O(1) 状态 / 双形式对偶不破。
+
+    动机是可证伪诊断：τ≈10 时前缀（>64 步）的核幅度只剩 5.5e-3，
+    BPTT 又难以把 ρ 从 0.90 推到 0.99（长程梯度 ∝ n·ρ^(n−1) 消失），
+    于是「loss 降了但学不到长程内容」。阶梯不是新算子、不是搜索出来的
+    winner，而是把已有的时不变极点放到能承载长程信息的区制里。
+    """
+    kind = cfg.get("sgc_rho_ladder")
+    if not kind:
+        return None
+    M = 8
+    T = {"geometric": (2.0, 1024.0),
+         "logtime": (4.0, 2048.0),
+         "wide": (2.0, 4096.0),
+         "half": (2.0, 256.0)}
+    if kind not in T:
+        raise ValueError(f"unknown sgc_rho_ladder: {kind}")
+    lo, hi = T[kind]
+    taus = np.geomspace(lo, hi, M)
+    rho = np.clip(1.0 - 1.0 / taus, 1e-6, 1.0 - 1e-6)
+    return np.log(rho / (1.0 - rho)) - 2.2
+
+
+def _balanced_coef(rho, th_np):
+    """读出权重按每个基 AR(2) 白噪声功率 γ0 解析均衡（**进 tape**）。
+
+    旧实现用 ``rho.data`` 解出 np 数组再包成常数 Tensor：ρ 的解析梯度
+    漏掉「读出权重随 ρ 变化」这一项，默认档下足以把 ρ 梯度符号翻转
+    （有限差分与解析梯度反号），优化器据此把长程时间常数推向错误方向。
+    公式与旧实现逐位相同，只是全程 Tensor 运算 ⇒ 前向逐位不变、梯度完整；
+    θ 仍取冻结初值常数，不引入输入依赖状态转移、不新增参数。
+    """
+    M = 8
+    one = Tensor(np.ones((M, 1)))
+    a = Tensor((2 * np.cos(th_np))[:, None]) * rho
+    b = Tensor(-np.ones((M, 1))) * rho * rho
+    omb = one - b
+    den = (one + b) * (omb * omb - a * a) + Tensor(np.full((M, 1), 1e-8))
+    g0 = omb / den
+    c = (g0.log() * Tensor(-0.5)).exp()
+    norm = (((c * c).sum()).log() * Tensor(0.5)).exp()
+    return c / norm
+
+
+def _coef_tensor(coef):
+    return coef[None] if isinstance(coef, Tensor) else Tensor(coef[None])
+
+
 def _pole_bank(P, p, cfg):
     """SGC **内部杠杆**：实极点基组（一阶 IIR 并联）的时间常数谱。
 
@@ -584,7 +638,10 @@ def _mix_sgc_fft(P, tok, cfg):
             cold_vec, cold_f2 = _cold_meta_vectorized(xp.data, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
-        rho = P[p + "logit_rho"].sigmoid().reshape(M, 1)
+        _rb = _rho_logit_bias(cfg)
+        _rl = (P[p + "logit_rho"] + Tensor(_rb.reshape(M,))
+               if _rb is not None else P[p + "logit_rho"])
+        rho = _rl.sigmoid().reshape(M, 1)
         theta = (P[p + "theta"].reshape(M, 1) if cfg.get("sgc_theta_train")
                  else P[p + "theta"].data)
         a = ((theta.cos() * 2.0) if isinstance(theta, Tensor)
@@ -596,12 +653,7 @@ def _mix_sgc_fft(P, tok, cfg):
             # coef 是解析常数派生：用 make_params 的 θ 初值（冻结时与
             # theta.data 逐位相同 ⇒ 既有读数对偶不变；θ 解冻时 coef 不随
             # 训练漂移，保证 θ 的解析梯度与数值梯度一致）
-            _th = np.linspace(0.05, 1.2, 8)
-            _a = (2 * np.cos(_th))[:, None] * rho.data
-            _b = -rho.data ** 2
-            _g0 = (1 - _b) / ((1 + _b) * ((1 - _b) ** 2 - _a ** 2) + 1e-8)
-            _c = _g0 ** -0.5
-            coef = _c / np.linalg.norm(_c)
+            coef = _balanced_coef(rho, np.linspace(0.05, 1.2, 8))
         gain = None
         if cfg.get("sgc_analytic_norm"):
             _gp = cfg.get("sgc_gain_power")
@@ -647,7 +699,7 @@ def _mix_sgc_fft(P, tok, cfg):
             _st = y1 + _c * (y1 - y2)
         else:
             _st = y1
-        hs = (Tensor(coef[None]) * _st).sum(axis=2)   # (B,L,d)
+        hs = (_coef_tensor(coef) * _st).sum(axis=2)   # (B,L,d)
         # 固定实极点基组：常数 ρ ⇒ 解析冲激响应，一次卷积
         rho_bank, w_bank, Kp = _pole_bank(P, p, cfg)
         gp = _pole_kernel(rho_bank, L)
@@ -734,10 +786,13 @@ def mix_sgc(P, tok, cfg):
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         # ρ 为可训练**常数**（不随 t 变 ⇒ LTI）；θ 固定，仍属阻尼振荡基族
-        rho = P[p + "logit_rho"].sigmoid().reshape(8, 1)  # (M,1) Tensor
-        theta = (P[p + "theta"].reshape(8, 1) if cfg.get("sgc_theta_train")
-                 else P[p + "theta"].data)
         M = 8
+        _rb = _rho_logit_bias(cfg)
+        _rl = (P[p + "logit_rho"] + Tensor(_rb.reshape(M,))
+               if _rb is not None else P[p + "logit_rho"])
+        rho = _rl.sigmoid().reshape(M, 1)  # (M,1) Tensor
+        theta = (P[p + "theta"].reshape(M, 1) if cfg.get("sgc_theta_train")
+                 else P[p + "theta"].data)
         a = ((theta.cos() * 2.0) if isinstance(theta, Tensor)
              else Tensor((2 * np.cos(theta))[:, None])) * rho   # (M,1) Tensor
         b = Tensor(-np.ones((M, 1))) * rho * rho
@@ -749,12 +804,7 @@ def mix_sgc(P, tok, cfg):
             # coef 是解析常数派生：用 make_params 的 θ 初值（冻结时与
             # theta.data 逐位相同 ⇒ 既有读数对偶不变；θ 解冻时 coef 不随
             # 训练漂移，保证 θ 的解析梯度与数值梯度一致）
-            _th = np.linspace(0.05, 1.2, 8)
-            _a = (2 * np.cos(_th))[:, None] * rho.data
-            _b = -rho.data ** 2
-            _g0 = (1 - _b) / ((1 + _b) * ((1 - _b) ** 2 - _a ** 2) + 1e-8)
-            _c = _g0 ** -0.5
-            coef = _c / np.linalg.norm(_c)
+            coef = _balanced_coef(rho, np.linspace(0.05, 1.2, 8))
         # 解析稳态增益归一化（analytic_l2 口径）：把注入幅度按 |1-ρe^{iθ}| 归一，
         # 消除 ρ→1 时 IIR 稳态幅度爆炸，且 ρ/θ 仍是常数 ⇒ 不破坏 LTI，不新增参数。
         gain = None
@@ -826,7 +876,7 @@ def mix_sgc(P, tok, cfg):
                 _st = y1 + _c * (y1 - y2)
             else:
                 _st = y1
-            hs = (Tensor(coef[None]) * _st).sum(axis=1)      # (B,d)
+            hs = (_coef_tensor(coef) * _st).sum(axis=1)      # (B,d)
             npb = rb * pb + (1.0 - rb) * u3
             pb = npb
             hp = (Tensor(w_bank[None, :, None]) * pb).sum(axis=1)

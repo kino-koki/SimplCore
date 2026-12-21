@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 93          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 98          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -654,6 +654,9 @@ def main():
                   "docs/FAIR_ARBITRATION_REPORT.md",
                   "docs/FAIR_ARBITRATION_RUNS.json",
                   "scripts/fair_arbitration.py",
+                  "docs/RHO_LADDER_PREREG.md", "docs/RHO_LADDER.json",
+                  "docs/RHO_LADDER_DUAL.json", "docs/RHO_LADDER_PROBE.json",
+                  "docs/RHO_LADDER_FORMAL.json", "docs/RHO_LADDER_REPORT.md",
                   "docs/NATIVE_BREAKTHROUGH_PREREG.md",
                   "docs/NATIVE_BREAKTHROUGH.json",
                   "docs/NATIVE_BREAKTHROUGH_s64.json",
@@ -661,6 +664,7 @@ def main():
                   "docs/NATIVE_BREAKTHROUGH_REPORT.md",
                   "docs/NATIVE_COLD_DUAL.json",
                   "scripts/native_breakthrough_bench.py",
+    "scripts/rho_ladder_bench.py",
     "scripts/make_native_breakthrough_report.py",
                   "docs/LONGCTX_LM_PREREG.md", "docs/LONGCTX_LM_PROBE.json",
                   "docs/LONGCTX_LM_FORMAL.json", "docs/LONGCTX_LM_REPORT.md",
@@ -3346,6 +3350,135 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(ci_covered=True, manifest_covered=True,
                     three_jobs_intact=True)
     check("交付闭环：CI 覆盖 / 发布清单 / 报告齐全", "交付完整性", c93)
+
+    # 94~98：ρ 梯度缺陷修复 + ρ 多速率阶梯（原生内部杠杆）
+    def c94():
+        na = (ROOT / "scripts/np_autograd.py").read_text(encoding="utf-8")
+        for kw in ("_children=(self, b)", "__rtruediv__", "b.grad +="):
+            assert kw in na, kw
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("_balanced_coef", "_coef_tensor", "sgc_rho_ladder"):
+            assert kw in src, kw
+        assert "coef = _balanced_coef(rho," in src
+        assert "_coef_tensor(coef) * _st" in src
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import production_train_bench as tb, rho_ladder_bench as rl
+        from np_autograd import cross_entropy, finite_diff_gradcheck
+        co = tb.Corpus(str(ROOT / "corpus.txt"), 62)
+        tok, tgt = co.eval_windows(2, 8, 1)
+        cfg = rl.cfg_for(); cfg["n_layers"] = 1
+        P = tb.make_params(co.V, cfg["d"], 1, 0)
+        ps = [P["L0.W1"], P["L0.W2"], P["L0.W3"], P["L0.W4"],
+              P["E"], P["L0.logit_rho"]]
+        worst = {}
+        for tag, cc in (("fft", cfg),
+                        ("stream", dict(cfg, sgc_fft_train=False))):
+            w = finite_diff_gradcheck(
+                lambda: tb.ARM_FN["sgc"](P, tok[:, :8], cc), ps,
+                lambda o: cross_entropy(o, tgt[:, :8]), n=20, eps=1e-4, seed=3)
+            worst[tag] = w
+            assert w < 2e-4, (tag, w)
+        # 前向逐位不变：新 Tensor 版 coef 与旧 np 版公式
+        rho = P["L0.logit_rho"].sigmoid().reshape(8, 1)
+        cn = tb._balanced_coef(rho, np.linspace(0.05, 1.2, 8)).data
+        th = np.linspace(0.05, 1.2, 8)
+        a = (2 * np.cos(th))[:, None] * rho.data; b = -rho.data ** 2
+        g0 = (1 - b) / ((1 + b) * ((1 - b) ** 2 - a ** 2) + 1e-8)
+        c = g0 ** -0.5; co_old = c / np.linalg.norm(c)
+        dd = float(np.abs(cn - co_old).max())
+        assert dd < 1e-12, dd
+        return dict(divisor_gradient_restored=True, coef_in_tape=True,
+                    gradcheck_worst=worst, forward_max_diff=dd,
+                    diagnosis="修复前 1.0（ρ 解析/数值梯度反号）")
+    check("ρ 梯度缺陷修复：分母进 tape / coef 进 tape / 默认档 gradcheck",
+          "推理正确性", c94)
+
+    def c95():
+        d = json.loads((ROOT / "docs/RHO_LADDER_DUAL.json").read_text(encoding="utf-8"))
+        assert d["verdict"] == "DUAL_PASS" and d["default_unchanged"] == 0.0
+        assert len(d["cases"]) == 6 and d["zero_new_params"]
+        assert d["attention_free"] and d["lti_state_transition"]
+        assert d["state_bytes_independent_of_L"] and d["strictly_causal"]
+        assert d["param_ledger"]["L0.logit_rho"] == 8
+        gf = d["gradient_fix"]
+        assert gf["divisor_gradient_restored"] and gf["coef_in_tape"]
+        assert max(gf["gradcheck_worst"].values()) < 2e-4
+        assert gf["coef_forward_max_diff"] < 1e-12
+        assert gf["before_fix"]["rho_analytic"] * gf["before_fix"]["rho_numeric"] < 0
+        for c in d["cases"]:
+            assert c["dual_forward"] < 1e-12 and c["dual_grad_rel"] < 1e-12
+            assert c["gradcheck_rel"] < 1e-5 and c["causal_maxdev"] == 0.0
+            assert c["params"] == sum(d["param_ledger"].values())
+            assert len(c["rho"]) == 8 and len(c["tau"]) == 8
+        return dict(default_unchanged=True, cases=6, lti=True, o1_state=True,
+                    zero_new_params=True, rho_range=[d["cases"][1]["rho"][0],
+                                                     d["cases"][3]["rho"][-1]])
+    check("ρ 多速率阶梯契约：LTI / O(1) / 零新增参数 / 双路径+gradcheck 对偶",
+          "可证伪纪律", c95)
+
+    def c96():
+        pr = (ROOT / "docs/RHO_LADDER_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("R1", "R2", "R3", "R4", "R5", "产物前固定", "不得挑档",
+                   "解析预置", "优化起点陷阱", "不对称", "不得冲抵"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/RHO_LADDER_PROBE.json").read_text(encoding="utf-8"))
+        assert len(d["grid"]) == 6 and set(d["results"]) == set(d["grid"])
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import rho_ladder_bench as rl
+        assert d["winner"] == rl.winner_rule(d)["winner"]
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+            assert len(r["rho_final"]) == 8
+        return dict(preregistered=True, levers=6, winner=d["winner"],
+                    eligible=d["eligible"], rule=d["rule"],
+                    all_listed=True)
+    check("ρ 阶梯预注册 + 6 档探路全列出 / winner 规则可复算",
+          "可证伪纪律", c96)
+
+    def c97():
+        d = json.loads((ROOT / "docs/RHO_LADDER_FORMAL.json").read_text(encoding="utf-8"))
+        p = json.loads((ROOT / "docs/RHO_LADDER_PROBE.json").read_text(encoding="utf-8"))
+        assert d["winner"] == p["winner"]
+        assert set(d["tables"]) == {"equal_steps", "equal_compute"}
+        assert set(d["criteria"]) == {"R1", "R2", "R3", "R4", "R5", "F"}
+        assert len(d["budget_probe"]) == 4
+        assert d["steps_equal_compute"]["sgc_ladder"] == 200
+        assert all(v >= 200 for v in d["steps_equal_compute"].values())
+        for tag, t in d["tables"].items():
+            assert len(t["paired"]) == 9, (tag, len(t["paired"]))
+            assert all(x["windows"] == 36 for x in t["paired"].values())
+            assert len(t["context_sensitivity"]) == 4
+            assert all(len(v) == 3 for v in t["context_sensitivity"].values())
+        return dict(two_tables_all_listed=True, three_lengths=True,
+                    independent_seeds=3, four_arms=True,
+                    steps=d["steps_equal_compute"],
+                    symmetric="mamba_parallel_scan / Toeplitz 解析核",
+                    fairness="参数账一致/步数探测固定/对手臂对称/两表/seeds")
+    check("ρ 阶梯正式档：四臂对称 / 两表全列出 / 三长度 36 配对窗",
+          "训练实证", c97)
+
+    def c98():
+        d = json.loads((ROOT / "docs/RHO_LADDER.json").read_text(encoding="utf-8"))
+        assert set(d["gates"]) == {"R1", "R2", "R3", "R4", "R5", "F"}
+        assert all(isinstance(v, bool) for v in d["gates"].values())
+        assert d["prereg"] == "docs/RHO_LADDER_PREREG.md"
+        assert d["pass_condition"] == "R1 ∧ R2 ∧ R3 ∧ F"
+        assert d["verdict"] == ("GRANTED" if (d["gates"]["R1"]
+                               and d["gates"]["R2"] and d["gates"]["R3"]
+                               and d["gates"]["F"]) else "DENIED")
+        assert len(d["paired_summary"]) == 9
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("rho_ladder_bench.py --dual", "rho_ladder_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for f in ("docs/RHO_LADDER_PREREG.md", "docs/RHO_LADDER.json",
+                  "docs/RHO_LADDER_REPORT.md", "docs/RHO_LADDER_DUAL.json",
+                  "scripts/rho_ladder_bench.py"):
+            assert f in mf, f
+        return dict(gates=d["gates"], verdict=d["verdict"],
+                    honest_registration=True, no_result_dependent_change=True,
+                    ci_covered=True, manifest_covered=True)
+    check("ρ 阶梯六判据如实登记 / 交付闭环 / CI 覆盖", "交付完整性", c98)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

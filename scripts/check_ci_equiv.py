@@ -71,6 +71,8 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖冷存攻坚只读复跑"
     assert any(c["kind"] == "script" and "native_breakthrough_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖原生突破只读复跑"
+    assert any(c["kind"] == "script" and "rho_ladder_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖 ρ 阶梯只读复跑"
     assert any(c["kind"] == "script" and "verify_deliverables" in c["ref"]
                for c in jobs["package"]["claims"])
     assert not any(c["kind"] == "inline" for c in jobs["package"]["claims"]), \

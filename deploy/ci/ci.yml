@@ -56,6 +56,10 @@ jobs:
         run: python scripts/native_breakthrough_bench.py --check
       - name: Cold-store attack prereg + contracts (read-only)
         run: python scripts/cold_store_attack.py --check
+      - name: Rho-ladder dual (read-only, writes dual json)
+        run: python scripts/rho_ladder_bench.py --dual
+      - name: Rho-ladder prereg + contracts (read-only)
+        run: python scripts/rho_ladder_bench.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)
