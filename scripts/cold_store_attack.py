@@ -234,7 +234,7 @@ def check():
     assert {k: int(v.data.size) for k, v in P2.items()} == led
     assert WINNER in PROBE_GRID and ARMS == ("sgc", "mamba", "transformer")
     print("cold_store_attack check PASS (缺省对偶 / 冷存流式对偶 / "
-          "7 档双路径对偶 / 参数账不变)")
+          "12 档双路径对偶 / 参数账不变)")
 
 
 def main():
