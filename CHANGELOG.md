@@ -7457,3 +7457,72 @@ attention」，不在「内容寻址赢 mamba」。下一轮按档案 §8.4 换�
 端到端真训」方向的探路，用户判定「这个方向是错误的，仍然不会」，故标注
 `UNUSED_DIRECTION`：仅作未采用方向留痕、可运行自证，**不进主表、不用于
 任何超越宣称**；攻坚改走 SGC 内部杠杆（longctx_lm_bench.py）。
+
+### 追加：「直到完全的好」——冷存查询元数据攻坚 + isoFLOP 两档规模
+
+按档案 §8.4 把**真正的哈希定容表冷存元数据 f2** 接进 SGC，不再是上轮的
+状态-余弦弱代理。新增 `_cold_frozen` / `_cold_codes` /
+`_cold_meta_vectorized` / `_cold_meta_stream`：冻结 LSH 符号位码硬路由，
+写键=前驱桶、写值=当前码、insert-if-absent，单槽 gather 得最优相似度
+`f2` 与固定维 `cold_vec`；向量化 prefix-min+gather 与逐步流式表维护
+**逐位对偶**（4.4e-16 / 1.1e-16），状态 O(S·CD) 与 L 无关、LTI、严格因果、
+零新增参数、无 QKV/softmax 打分/跨槽归一化。两族接入：
+`sgc_cold_store`（读出侧 `ht += β·f2·(cold_vec@W4)`，档案 §5.2 L2 × §8.4）
+与 `sgc_cold_inject`（注入侧 `u·(1+βf2)` 调制 LTI 谱核）；两路径前向/
+梯度双对偶全 < 1e-12，缺省逐位不变。
+
+`docs/COLD_STORE_PREREG.md` 产物前固定 C1~C5 判据与 winner 规则
+（A3 优先；A3 全 False 取 bpc128 最小）。`docs/COLD_STORE_PROBE.json`
+**12 档两族杠杆全列出、不挑档**：A3（前缀替换 excess CI 下界>0）
+**0/12 成立**，且所有冷存档 `bpc128` 都不优于 baseline 3.5948；最优冷存档
+仅 cold_b1_expand 3.5979，注入侧最大 β 恶化到 3.6652 ⇒
+**winner=baseline，两族冷存杠杆全部淘汰**。结论：
+冻结元数据无论接读出侧还是注入侧，模型都会把它当常数补偿掉，
+**不能让 O(1) 状态携带可学习的前缀内容**；与档案 §8.3「架构内生总线
+严格劣于系统层 5 参数门」互相印证，**不**推翻档案在系统层触发门上的结论。
+
+按档案 §7.4 停止条件换区制：`scripts/cold_store_attack.py --formal`
+做 **isoFLOP 两档规模**（S1 sgc 200 步 / S2 sgc 400 步），每档产物前
+20 步探测固定同算力步数、三臂串联 sgc→mamba→transformer、3 seeds、
+三长度逐窗配对、两张表全列出；lr/参数账/优化器三臂对称不变，对手臂
+对称给各自最快实现。五判据 C1~C5 如实登记于 `docs/COLD_STORE_FORMAL.json`
+（报告 `docs/COLD_STORE_REPORT.md`），不按结果修改判据、不冲抵。
+
+门禁 83 → 88（冷存契约、winner 可复算、两档正式档、诚实边界）；
+CI core 加 `cold_store_attack --check`，清单/实态/门禁清单同步接入。
+tiny 台停止搜配置；§9 不撤销，主架构与默认旋钮未改。
+
+
+### 追加：原生突破——冷存查询元数据 f2 × isoFLOP 两档规模
+
+按档案 §7.4 停止条件，tiny 台不再搜旋钮，改**换区制**：接上 §8.4
+最小充分形态「冷存查询元数据」，做两档规模 + 强基线对称对照。
+`production_train_bench.py` 新增冻结 LSH 定容表元数据族：
+`_cold_frozen` / `_cold_codes` / `_cold_meta_vectorized` / `_cold_meta_stream`，
+写键=前驱桶、写值=当前码、insert-if-absent，单槽 gather 得最优相似度
+`f2` 与 `cold_vec`；`np.minimum.at` scatter-min 把每步临时分配从
+O(B·L·S) 降到 O(B·S)。两个零参数原生通道：
+`sgc_cold_store`（读出侧 f2 门 + 槽内容注入）、`sgc_cold_inject`
+（f2 调制注入幅度，让命中位置在 LTI 谱核里留可衰减痕迹）。
+`docs/NATIVE_COLD_DUAL.json` 自证：向量化 vs 逐步流式表逐位一致、
+FFT/Toeplitz 并行 vs 逐步 IIR 前向/梯度双对偶 < 1e-12、严格因果
+（扰动未来不改 `f2[:t]`）、参数账不变、AST 纯度、评估分批 chunk=4/1
+逐位同值。
+
+`scripts/native_breakthrough_bench.py` 做 isoFLOP 两档规模
+（`s64`: d64 / `s128`: d128，均 2 层 / seq128 / batch8），三臂
+`sgc_cold → sgc_baseline → mamba → transformer` 串联、3 seeds、
+三长度逐窗配对、两张表（equal_steps / equal_compute）全列出；
+步数由**产物前 20 步探测**固定，冷存通道额外开销不被隐藏；
+对手臂对称给最快实现。判据 N1（自身突破）/N2（LM 真学会，
+前缀替换 excess CI 下界>0）/N3（真正反超 mamba）/N4（长度轴）/
+O1（O(1) 兑现）/X1（跨规模一致）**产物前预注册**于
+`docs/NATIVE_BREAKTHROUGH_PREREG.md`，结果如实登记于
+`docs/NATIVE_BREAKTHROUGH.json`，不按结果改判据、不挑档、不合并旧档。
+报告 `docs/NATIVE_BREAKTHROUGH_REPORT.md`。
+
+工程侧：`malloc_trim` 可选内存治理（缺省关闭、不改数值）、
+评估分批 `eval_chunk` 旋钮（默认 4，s128 档取 1，逐位同值）
+修复 d=128 长训/评估的 rss 阶梯与 OOM；CI core 加
+`--dual` 与 `--check` 只读复跑；门禁 83 → 88、清单/实态同步接入。
+README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。

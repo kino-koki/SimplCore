@@ -171,6 +171,13 @@ def param_ledger(P):
                 per_tensor={k: int(v.data.size) for k, v in P.items()})
 
 
+def _malloc_trim():
+    """归还 glibc 空闲页（可选，缺省不调用；不影响任何数值）。"""
+    import ctypes
+    try: ctypes.CDLL(None).malloc_trim(0)
+    except Exception: pass
+
+
 class Adam:
     def __init__(self, P, lr, b1, b2, eps, warmup, steps):
         self.P, self.lr, self.b1, self.b2, self.eps = P, lr, b1, b2, eps
@@ -366,6 +373,92 @@ def _fft_conv(U, h, L):
     return out
 
 
+def _cold_frozen(d, CD=16, NBITS=12, seed=20261220):
+    """冻结 LSH 投影（常数派生，不进参数账、不参与梯度）。"""
+    rng = np.random.default_rng(seed)
+    F = rng.standard_normal((CD, d)) / math.sqrt(d)
+    R = rng.standard_normal((NBITS, CD)) / math.sqrt(CD)
+    return F, R
+
+
+def _cold_codes(xdata, F, R, S, NBITS):
+    """冻结 LSH：符号位码 -> 桶号；返回 (桶号 (B,L), 压缩码 (B,L,CD))。"""
+    z = xdata @ F.T                                   # (B,L,CD)
+    bits = (z @ R.T > 0).astype(np.int64)            # (B,L,NBITS)
+    pw = (1 << np.arange(NBITS, dtype=np.int64))
+    J = (bits * pw).sum(-1) % S                      # (B,L)
+    return J, z
+
+
+def _cold_meta_vectorized(xdata, cfg):
+    """**档案 §8.4 最小充分形态 f2**：冷存查询元数据（向量化流式对偶实现）。
+
+    定容表写入规则（仓库 §5.1 原生五项之一）：写键 = 前驱 token 桶号，
+    写值 = 当前 token 压缩码；insert-if-absent（最早一次写入）。
+    读出：当前 query 桶号单槽 gather，返回
+      · cold_vec : 槽内容经冻结投影回 d 维的**固定维直接注入**
+      · f2       : 槽内容与当前 query 的最优相似度（标量元数据）
+    整段用 prefix-min + gather 向量化，与逐步流式表维护逐位一致
+    （仓库 §6 的 scatter_ + cummin + gather 同族），严格因果、状态 O(S·CD)
+    与 L 无关、无 QKV/softmax 打分矩阵/跨槽归一化权重/随 L 增长 KV。
+    """
+    B, L, d = xdata.shape
+    S = int(cfg.get("sgc_cold_S", 512) or 512)
+    NBITS = int(cfg.get("sgc_cold_bits", 12) or 12)
+    CD = int(cfg.get("sgc_cold_CD", 16) or 16)
+    F, R = _cold_frozen(d, CD, NBITS)
+    J, z = _cold_codes(xdata, F, R, S, NBITS)
+    # 写键 = 前驱桶，写值 = 当前码
+    K = np.concatenate([J[:, :1], J[:, :-1]], axis=1)      # (B,L)
+    # scatter-min 直接求整段首次写入位置（只需 (B,S)，不物化 (B,L,S)）。
+    # insert-if-absent ⇒ 前缀表 = 整段首次写入中 n < t 的槽，故 p<t 掩码
+    # 与逐步流式表维护严格等价；同时把每步临时分配从 O(B·L·S) 降到 O(B·S)，
+    # 消除 s128 档长训的内存阶梯上涨。
+    first = np.full((B, S), L, np.int64)
+    bi = np.broadcast_to(np.arange(B)[:, None], (B, L))
+    ti = np.broadcast_to(np.arange(L)[None, :], (B, L))
+    np.minimum.at(first, (bi, K), ti)
+    p = first[np.arange(B)[:, None], J]                     # (B,L)
+    p = np.where(p < np.arange(L)[None, :], p, L)           # 严格因果
+    zp = np.concatenate([z, np.zeros((B, 1, CD))], axis=1)
+    v = np.take_along_axis(zp, p[:, :, None], axis=1)
+    v = np.where((p < L)[:, :, None], v, 0.0)
+    # f2：最优相似度（单槽，桶内无跨槽归一化）
+    nz = np.sqrt((z * z).sum(-1) + 1e-8)
+    nv = np.sqrt((v * v).sum(-1) + 1e-8)
+    f2 = (z * v).sum(-1) / (nz * nv + 1e-8)
+    cold_vec = v @ F                                        # (B,L,d)
+    return cold_vec, f2
+
+
+def _cold_meta_stream(xdata, cfg):
+    """同一规则的逐步流式表维护（用于自证向量化实现逐位对偶）。"""
+    B, L, d = xdata.shape
+    S = int(cfg.get("sgc_cold_S", 512) or 512)
+    NBITS = int(cfg.get("sgc_cold_bits", 12) or 12)
+    CD = int(cfg.get("sgc_cold_CD", 16) or 16)
+    F, R = _cold_frozen(d, CD, NBITS)
+    J, z = _cold_codes(xdata, F, R, S, NBITS)
+    table = np.zeros((B, S, CD)); occ = np.zeros((B, S), bool)
+    cold = np.zeros((B, L, d)); f2 = np.zeros((B, L))
+    for t in range(L):
+        zt = z[:, t, :]
+        nz = np.sqrt((zt * zt).sum(-1) + 1e-8)
+        for b in range(B):
+            jj = J[b, t]
+            v = table[b, jj] if occ[b, jj] else np.zeros(CD)
+            nv = np.sqrt(v @ v + 1e-8)
+            f2[b, t] = (zt[b] @ v) / (nz[b] * nv + 1e-8)
+            cold[b, t, :] = v @ F
+        # 写键 = 前驱桶，写值 = 当前码
+        K = J[:, t - 1] if t > 0 else J[:, 0]
+        for b in range(B):
+            kk = K[b]
+            if not occ[b, kk]:
+                table[b, kk] = zt[b]; occ[b, kk] = True
+    return cold, f2
+
+
 def _pole_bank(P, p, cfg):
     """SGC **内部杠杆**：实极点基组（一阶 IIR 并联）的时间常数谱。
 
@@ -486,6 +579,9 @@ def _mix_sgc_fft(P, tok, cfg):
     h = P["E"][tok]
     for l in range(nl):
         xp = _v4_pre(h, cfg)
+        cold_vec = cold_f2 = None
+        if cfg.get("sgc_cold_store") or cfg.get("sgc_cold_inject"):
+            cold_vec, cold_f2 = _cold_meta_vectorized(xp.data, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         rho = P[p + "logit_rho"].sigmoid().reshape(M, 1)
@@ -526,7 +622,16 @@ def _mix_sgc_fft(P, tok, cfg):
         # 批量内容门（整段一次）
         u = (xp @ W2) * (xp @ W1).sigmoid()            # (B,L,d)
         u3 = u.reshape(B, L, 1, d)
-        uinj = u3 * gain.reshape(1, 1, M, 1) if gain is not None else u3
+        if cfg.get("sgc_cold_inject"):
+            # 档案 §5.2 L2 × §8.4 f2：冷存查询元数据调制**注入幅度**，
+            # 让命中绑定的位置在 LTI 谱核里留下可衰减传递的痕迹。
+            # 核系数 a/b/ρ/θ 仍与 t 无关 ⇒ LTI；门是常数元数据（冻结），
+            # 梯度经 uinj 回传到 u；零新增参数、无打分、严格因果。
+            _b = float(cfg.get("sgc_cold_inject_beta", 1.0))
+            gm = Tensor((1.0 + _b * cold_f2).reshape(B, L, 1, 1))
+            uinj = (u3 * gm) * (gain.reshape(1, 1, M, 1) if gain is not None else 1.0)
+        else:
+            uinj = u3 * gain.reshape(1, 1, M, 1) if gain is not None else u3
         # IIR 核（Tensor，梯度通 ρ）与两次并行卷积
         # 解析闭式核 + 一次 U 的 FFT 供两个状态共用
         hk = _iir_kernel_analytic(rho, theta, L)          # (M,L)
@@ -568,6 +673,10 @@ def _mix_sgc_fft(P, tok, cfg):
             _nu = (((u * u).sum(-1) + 1e-8).log() * 0.5).exp()
             _cos = (_st2 * u).sum(-1) / (_nh * _nu + 1e-8)
             ht = ht + _b * _cos.reshape(B, L, 1) * (u @ W4)
+        if cfg.get("sgc_cold_store"):
+            # 档案 §8.4 f2：冷存查询最优相似度作门 + 槽内容固定维直接注入
+            _b = float(cfg.get("sgc_cold_beta", 1.0))
+            ht = ht + _b * Tensor(cold_f2.reshape(B, L, 1)) * (Tensor(cold_vec) @ W4)
         h = h + ht
         h = _v4_post(h, P, p)
     return _rms_norm(h)
@@ -675,6 +784,9 @@ def mix_sgc(P, tok, cfg):
             gain = (base.log() * pw).exp().reshape(1, M, 1)
         rho_bank, w_bank, Kp = _pole_bank(P, p, cfg)
         rb = rho_bank.reshape(1, Kp, 1) if rho_bank.req else Tensor(rho_bank.data.reshape(1, Kp, 1))
+        cold_vec = cold_f2 = None
+        if cfg.get("sgc_cold_store") or cfg.get("sgc_cold_inject"):
+            cold_vec, cold_f2 = _cold_meta_vectorized(xp.data, cfg)
         K = 4
         w_loc = np.array([0.5 ** k for k in range(K)]); w_loc /= w_loc.sum()
         y1 = Tensor(np.zeros((B, M, d))); y2 = Tensor(np.zeros((B, M, d)))
@@ -693,7 +805,12 @@ def mix_sgc(P, tok, cfg):
             else:
                 u = (xt @ W2) * (xt @ W1).sigmoid()        # 内容门控注入
             u3 = u.reshape(B, 1, d)
-            uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
+            if cfg.get("sgc_cold_inject"):
+                _b = float(cfg.get("sgc_cold_inject_beta", 1.0))
+                gm = Tensor((1.0 + _b * cold_f2[:, t]).reshape(B, 1, 1))
+                uinj = (u3 * gm) * (gain if gain is not None else 1.0)
+            else:
+                uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
             if cfg.get("sgc_inject_rms"):
                 # 无参 RMS 归一只缩放注入幅值，不改变核、不引入输入依赖状态转移
                 uinj = _rms_norm(uinj)
@@ -738,6 +855,10 @@ def mix_sgc(P, tok, cfg):
                 _nu = (((u * u).sum(-1) + 1e-8).log() * 0.5).exp()
                 _cos = (_st2 * u).sum(-1) / (_nh * _nu + 1e-8)
                 ht = ht + _b * _cos.reshape(B, 1) * (u @ W4)
+            if cfg.get("sgc_cold_store"):
+                _b = float(cfg.get("sgc_cold_beta", 1.0))
+                _cv = Tensor(cold_vec[:, t, :]) @ W4
+                ht = ht + _b * Tensor(cold_f2[:, t].reshape(B, 1)) * _cv
             if cfg.get("sgc_read_rms"):
                 ht = _rms_norm(ht)
             if FE:
@@ -876,6 +997,11 @@ def train_arm(arm, corpus, cfg, seed, ckpt_dir=None, logger=None, resume=None):
         loss = cross_entropy(logits, tgt)
         loss.backward()
         lr = opt.step(cfg["grad_clip"])
+        if cfg.get("malloc_trim"):
+            # 可选内存治理：长训时 glibc arena 会缓存已释放的大数组而不归还
+            # OS，造成阶梯式 rss 上涨（d=128 档曾 OOM）。malloc_trim 不改
+            # 任何数值、不改变优化器状态，只把空闲页归还；缺省关闭。
+            _malloc_trim()
         if step % cfg["log_every"] == 0 or step == 1 or step == cfg["steps"]:
             rec = dict(arm=arm, seed=seed, step=step, loss=float(loss.data),
                        bpc=float(loss.data / math.log(2.0)), lr=lr,

@@ -508,10 +508,36 @@ sgc 自身 bpc 随长度平坦 ⇒ O(1) 的净价值在「长度不衰减 vs att
 本轮修掉 tape 反向闭包引用环导致的长训内存阶梯上涨（200 步 OOM →
 23.6 s / 900 MB）。以上不撤销本页任何既有边界。
 
+**「直到完全的好」注记（2026-12-20）**：按档案 §8.4 把真正的哈希定容表
+**冷存查询元数据 f2** 接进 SGC（读出侧与注入侧两族），并做 **isoFLOP 两档
+规模**（sgc 200/400 步，对手臂按产物前探测对称补齐）三臂仲裁，判据产物前
+预注册于 `docs/COLD_STORE_PREREG.md`。12 档两族杠杆探路全列出：
+**A3（前缀敏感度 excess CI 下界>0）全 False**，且所有冷存档 bpc 都不优于
+baseline ⇒ 按预注册规则 winner=baseline，**冷存元数据架构级内化判负**，
+与档案 §8.3「架构内生总线严格劣于系统层 5 参数门」互相印证。正式档五判据
+C1~C5 如实登记于 `docs/COLD_STORE_FORMAL.json`（见报告）。按档案 §7.4
+tiny 台**停止搜配置**，后续需两档以上 isoFLOP 与真机算力。
+以上不撤销本页任何既有边界。
+
+**原生突破注记（2026-12-21）**：按档案 §7.4 停止条件，tiny 台不再搜旋钮，
+改**换区制**——把 §8.4 最小充分形态「冷存查询元数据 f2」真正接进原生 SGC：
+冻结 LSH 定容表（写键=前驱桶、写值=当前码、insert-if-absent）、
+`np.minimum.at` scatter-min 向量化与逐步流式表维护逐位一致，读出侧
+`sgc_cold_store` 与注入侧 `sgc_cold_inject` 两个零参数通道，全部守住
+LTI / O(1) 状态 / 严格因果 / 无 QKV-softmax 打分 / 参数账三臂一致。
+再做 **isoFLOP 两档规模**（d64 / d128，2 层 / seq128）三臂对称仲裁：
+产物前 20 步探测固定补步数、`equal_steps` 与 `equal_compute` 两表、
+三长度逐窗配对、sgc 自身 baseline 逐窗配对，3 seeds 全列出。
+判据 N1（自身突破）/N2（前缀替换 excess，LM 真学会）/N3（反超 mamba）/
+N4（长度轴）/O1（O(1) 兑现）/X1（跨规模一致）**产物前预注册**于
+`docs/NATIVE_BREAKTHROUGH_PREREG.md`，结果如实登记于
+`docs/NATIVE_BREAKTHROUGH.json`，不按结果改判据、不挑档、不合并旧档。
+详见 `docs/NATIVE_BREAKTHROUGH_REPORT.md`。**本页 §9 所有诚实边界不撤销**。
+
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 83 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 93 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -531,7 +557,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **83/83 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **93/93 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -568,7 +594,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 83 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 93 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。

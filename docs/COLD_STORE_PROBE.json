@@ -1,0 +1,225 @@
+{
+  "generated_by": "scripts/cold_store_attack.py --probe",
+  "created": "2026-12-20 21:18:28",
+  "contract": "200 步 / 1 seed / d64 / seq128 / lr1e-3，只变冷存杠杆",
+  "grid": [
+    "baseline",
+    "cold_b0.5",
+    "cold_b1",
+    "cold_b2",
+    "cold_b4",
+    "cold_b1_S128",
+    "cold_b2_S128",
+    "cold_b1_expand",
+    "inject_b0.5",
+    "inject_b1",
+    "inject_b2",
+    "inject_b4"
+  ],
+  "results": {
+    "baseline": {
+      "cold": {},
+      "wall_s": 24.28,
+      "bpc128": 3.5947637625934603,
+      "model_context_delta": 0.00771508568826659,
+      "excess": -0.005764381580386415,
+      "ci95": [
+        -0.032227667268725294,
+        0.020943137086014578
+      ],
+      "long_range_gain": 3.902128049532621,
+      "a3": false
+    },
+    "cold_b0.5": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 0.5,
+        "sgc_cold_S": 512
+      },
+      "wall_s": 29.1,
+      "bpc128": 3.5987997346170424,
+      "model_context_delta": 0.006558029059753611,
+      "excess": -0.006921438208899395,
+      "ci95": [
+        -0.03354226752030784,
+        0.020448939494145404
+      ],
+      "long_range_gain": 3.899493038067039,
+      "a3": false
+    },
+    "cold_b1": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 1.0,
+        "sgc_cold_S": 512
+      },
+      "wall_s": 28.86,
+      "bpc128": 3.6055739480277467,
+      "model_context_delta": 0.008003226367136929,
+      "excess": -0.00547624090151608,
+      "ci95": [
+        -0.03058647817389064,
+        0.020397328641564048
+      ],
+      "long_range_gain": 3.8928970868007395,
+      "a3": false
+    },
+    "cold_b2": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 2.0,
+        "sgc_cold_S": 512
+      },
+      "wall_s": 29.55,
+      "bpc128": 3.621584589608144,
+      "model_context_delta": 0.009269491371343001,
+      "excess": -0.004209975897310008,
+      "ci95": [
+        -0.030078765611283805,
+        0.022495282592765682
+      ],
+      "long_range_gain": 3.8722942791267347,
+      "a3": false
+    },
+    "cold_b4": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 4.0,
+        "sgc_cold_S": 512
+      },
+      "wall_s": 29.12,
+      "bpc128": 3.654132037644851,
+      "model_context_delta": 0.0054337509403543,
+      "excess": -0.008045716328298704,
+      "ci95": [
+        -0.04153751189731197,
+        0.027635273124054865
+      ],
+      "long_range_gain": 3.8301059697932227,
+      "a3": false
+    },
+    "cold_b1_S128": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 1.0,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 24.27,
+      "bpc128": 3.606539868267872,
+      "model_context_delta": 0.008566305274626549,
+      "excess": -0.004913161994026462,
+      "ci95": [
+        -0.031256315404130576,
+        0.022754498592128764
+      ],
+      "long_range_gain": 3.8913715347568165,
+      "a3": false
+    },
+    "cold_b2_S128": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 2.0,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 24.65,
+      "bpc128": 3.6234717528987175,
+      "model_context_delta": 0.014848915455137736,
+      "excess": 0.0013694481864847258,
+      "ci95": [
+        -0.027291452878762185,
+        0.030863358404758366
+      ],
+      "long_range_gain": 3.8724860115083364,
+      "a3": false
+    },
+    "cold_b1_expand": {
+      "cold": {
+        "sgc_cold_store": true,
+        "sgc_cold_beta": 1.0,
+        "sgc_cold_S": 512,
+        "sgc_pole_expand": 8,
+        "sgc_pole_weight": "slow"
+      },
+      "wall_s": 29.32,
+      "bpc128": 3.5978912805541547,
+      "model_context_delta": 0.0020667094487787155,
+      "excess": -0.01141275781987429,
+      "ci95": [
+        -0.03978148814909214,
+        0.017213533713790106
+      ],
+      "long_range_gain": 3.902474584937979,
+      "a3": false
+    },
+    "inject_b0.5": {
+      "cold": {
+        "sgc_cold_inject": true,
+        "sgc_cold_inject_beta": 0.5,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 22.72,
+      "bpc128": 3.5997634743034133,
+      "model_context_delta": 0.0045116890288769045,
+      "excess": -0.008967778239776103,
+      "ci95": [
+        -0.036996323861209775,
+        0.019368983555066912
+      ],
+      "long_range_gain": 3.8971087292987723,
+      "a3": false
+    },
+    "inject_b1": {
+      "cold": {
+        "sgc_cold_inject": true,
+        "sgc_cold_inject_beta": 1.0,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 25.08,
+      "bpc128": 3.609266389743683,
+      "model_context_delta": 0.0005602944682340263,
+      "excess": -0.01291917280041898,
+      "ci95": [
+        -0.04266562848348084,
+        0.0163431278685939
+      ],
+      "long_range_gain": 3.8880361131480385,
+      "a3": false
+    },
+    "inject_b2": {
+      "cold": {
+        "sgc_cold_inject": true,
+        "sgc_cold_inject_beta": 2.0,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 23.89,
+      "bpc128": 3.6321711856050083,
+      "model_context_delta": -8.87223280698033e-05,
+      "excess": -0.013568189596722817,
+      "ci95": [
+        -0.04389548216737906,
+        0.017217331966594564
+      ],
+      "long_range_gain": 3.869170756863772,
+      "a3": false
+    },
+    "inject_b4": {
+      "cold": {
+        "sgc_cold_inject": true,
+        "sgc_cold_inject_beta": 4.0,
+        "sgc_cold_S": 128
+      },
+      "wall_s": 23.8,
+      "bpc128": 3.665186791506288,
+      "model_context_delta": -0.0001543625888273304,
+      "excess": -0.013633829857480335,
+      "ci95": [
+        -0.04669951588293028,
+        0.0168589313574994
+      ],
+      "long_range_gain": 3.837068205397584,
+      "a3": false
+    }
+  },
+  "note": "A3 判据为前缀替换 excess 的 CI 下界 > 0；不挑档、全列出",
+  "rss_mb": 1695
+}

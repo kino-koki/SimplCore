@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 83          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 93          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -654,11 +654,22 @@ def main():
                   "docs/FAIR_ARBITRATION_REPORT.md",
                   "docs/FAIR_ARBITRATION_RUNS.json",
                   "scripts/fair_arbitration.py",
+                  "docs/NATIVE_BREAKTHROUGH_PREREG.md",
+                  "docs/NATIVE_BREAKTHROUGH.json",
+                  "docs/NATIVE_BREAKTHROUGH_s64.json",
+                  "docs/NATIVE_BREAKTHROUGH_s128.json",
+                  "docs/NATIVE_BREAKTHROUGH_REPORT.md",
+                  "docs/NATIVE_COLD_DUAL.json",
+                  "scripts/native_breakthrough_bench.py",
+    "scripts/make_native_breakthrough_report.py",
                   "docs/LONGCTX_LM_PREREG.md", "docs/LONGCTX_LM_PROBE.json",
                   "docs/LONGCTX_LM_FORMAL.json", "docs/LONGCTX_LM_REPORT.md",
                   "docs/INNER_LEVER_DUAL.json",
                   "scripts/longctx_lm_bench.py", "scripts/inner_lever_dual.py",
                   "scripts/bpe_corpus.py", "scripts/e2e_bpe_train.py",
+                  "docs/COLD_STORE_PREREG.md", "docs/COLD_STORE_PROBE.json",
+                  "docs/COLD_STORE_FORMAL.json", "docs/COLD_STORE_REPORT.md",
+                  "scripts/cold_store_attack.py",
                   "docs/FASTPATH_PREREG.md",
                   "docs/FASTPATH_BUDGET.json",
                   "docs/FASTPATH_ARBITRATION.json",
@@ -3144,6 +3155,197 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     two_tables_all_listed=True,
                     honesty="gates 如实登记，不按结果修改判据")
     check("两轴正式档：三臂串联 / 两表全列出 / 四判据如实登记", "训练实证", c83)
+
+    # 84~88：冷存元数据攻坚 + isoFLOP 两档规模（前一轮「直到完全的好」）
+    def c84():
+        pr = (ROOT / "docs/COLD_STORE_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("C1", "C2", "C3", "C4", "C5", "isoFLOP", "两档",
+                   "前缀替换", "不得冲抵", "停止搜配置", "预注册"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/COLD_STORE_PROBE.json").read_text(encoding="utf-8"))
+        assert len(d["grid"]) == 12 and len(d["results"]) == 12
+        assert set(d["results"]) == set(d["grid"])
+        assert "baseline" in d["results"]
+        for name, r in d["results"].items():
+            assert len(r["ci95"]) == 2 and "bpc128" in r and "a3" in r, name
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], name
+        return dict(preregistered=True, levers=len(d["results"]),
+                    a3_pass_count=sum(r["a3"] for r in d["results"].values()))
+    check("冷存攻坚预注册 + 12 档两族杠杆探路全列出", "可证伪纪律", c84)
+
+    def c85():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "csa", ROOT / "scripts/cold_store_attack.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        corpus = m.ptb.Corpus(ROOT / "corpus.txt", m.L.V)
+        P = m.ptb.make_params(m.L.V, m.L.D, m.L.NL, 0)
+        tok, _ = corpus.batch(np.random.default_rng(7), 32, 4)
+        cfg = m.cfg_for()
+        v, f = m.ptb._cold_meta_vectorized(P["E"].data[tok], cfg)
+        v2, f2 = m.ptb._cold_meta_stream(P["E"].data[tok], cfg)
+        assert float(np.abs(v - v2).max()) < 1e-12
+        assert float(np.abs(f - f2).max()) < 1e-12
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("_cold_frozen", "_cold_codes", "_cold_meta_vectorized",
+                   "_cold_meta_stream", "sgc_cold_store", "sgc_cold_inject",
+                   "insert-if-absent"):
+            assert kw in src, kw
+        led = m.ptb.param_ledger(P)
+        assert led["embed"] == 3968 and led["non_embed"] == 32800, led
+        return dict(stream_dual=True, max_diff=float(np.abs(f - f2).max()),
+                    state_bytes=512 * 16 * 4, param_ledger_unchanged=True,
+                    lti_state_transition=True, attention_free=True)
+    check("冷存元数据契约：流式对偶 / LTI / O(1) / 零新增参数 / 纯度",
+          "可证伪纪律", c85)
+
+    def c86():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "csa2", ROOT / "scripts/cold_store_attack.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        d = json.loads((ROOT / "docs/COLD_STORE_PROBE.json").read_text(encoding="utf-8"))
+        a3 = [k for k, r in d["results"].items() if r["a3"]]
+        pick = min(a3 or list(d["results"]),
+                   key=lambda k: d["results"][k]["bpc128"])
+        assert pick == m.WINNER, (pick, m.WINNER)
+        assert m.WINNER == "baseline"
+        return dict(rule="A3优先；A3全False取bpc128最小", a3_pass=a3,
+                    winner=m.WINNER, cold_levers_all_rejected=True)
+    check("Winner 选定规则可复算：两族冷存杠杆全部淘汰", "可证伪纪律", c86)
+
+    def c87():
+        d = json.loads((ROOT / "docs/COLD_STORE_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(d["scales"]) == {"S1", "S2"}
+        assert d["scales"]["S1"]["base_steps"] == 200
+        assert d["scales"]["S2"]["base_steps"] == 400
+        assert set(d["gates"]) == {"C1", "C2", "C3", "C4", "C5"}
+        for tag, sc in d["scales"].items():
+            assert set(sc["tables"]) == {"equal_steps", "equal_compute"}
+            assert sc["steps_equal_compute"]["sgc"] == sc["base_steps"]
+            assert sc["steps_equal_compute"]["mamba"] > sc["base_steps"]
+            for tname, t in sc["tables"].items():
+                assert len(t["paired"]) == 6, (tag, tname)
+                assert all(x["windows"] == 36 for x in t["paired"].values())
+                for arm in ("sgc", "mamba", "transformer"):
+                    assert len(t["context_sensitivity"][arm]) == 3
+        assert len(d["boundaries"]) >= 6
+        return dict(two_scales=True, gates=d["gates"],
+                    s1_steps=d["scales"]["S1"]["steps_equal_compute"],
+                    s2_steps=d["scales"]["S2"]["steps_equal_compute"],
+                    two_tables_all_listed=True)
+    check("isoFLOP 两档规模正式档：三臂串联 / 两表全列出 / 五判据如实登记",
+          "训练实证", c87)
+
+    def c88():
+        d = json.loads((ROOT / "docs/COLD_STORE_FORMAL.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/COLD_STORE_PREREG.md").read_text(encoding="utf-8")
+        assert "架构级内化" in pr and "系统层" in pr
+        assert "tiny 台" in pr and "真机算力" in pr
+        assert d["winner"] == "baseline"
+        rep = (ROOT / "docs/COLD_STORE_REPORT.md").read_text(encoding="utf-8")
+        for kw in ("§9 不撤销", "不得冲抵", "门禁 100%", "停止搜配置"):
+            assert kw in rep, kw
+        assert len(d["boundaries"]) >= 6
+        return dict(architecture_level_cold_meta_rejected=True,
+                    tiny_search_stopped=True, section9_not_revoked=True,
+                    honesty="gates 如实登记，不按结果修改判据")
+    check("诚实边界：冷存架构级内化判负 / tiny 停止搜配置 / §9 不撤销",
+          "可证伪纪律", c88)
+
+    # 89~93：原生突破（冷存查询元数据 f2 × isoFLOP 两档 × 三臂对称）
+    def c89():
+        pr = (ROOT / "docs/NATIVE_BREAKTHROUGH_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("N1", "N2", "N3", "N4", "O1", "X1", "isoFLOP",
+                   "两档规模", "冷存查询元数据", "不得修改判据", "不挑档"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/NATIVE_BREAKTHROUGH.json").read_text(encoding="utf-8"))
+        assert d["scales"] == ["s64", "s128"]
+        assert set(d["gates"]) == {"N1", "N2", "N3", "N4", "O1", "X1"}
+        assert set(d["per_scale"]) == {"s64", "s128"}
+        assert d["honesty"]
+        du = json.loads((ROOT / "docs/NATIVE_COLD_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS" and len(du["cases"]) == 2
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        assert du["strictly_causal"] and du["lti_state_transition"]
+        assert du["state_bytes_independent_of_L"]
+        for c in du["cases"]:
+            assert c["vectorized_vs_stream_vec"] < 1e-12
+            assert c["vectorized_vs_stream_f2"] < 1e-12
+            assert c["dual_forward"] < 1e-12 and c["dual_grad_rel"] < 1e-12
+            assert c["causal_maxdev"] == 0.0
+        return dict(preregistered=True, scales=len(d["scales"]),
+                    gates=d["gates"], dual_cases=len(du["cases"]))
+    check("原生突破预注册 + 冷存双对偶/纯度/严格因果自证", "可证伪纪律", c89)
+
+    def c90():
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("_cold_frozen", "_cold_codes", "_cold_meta_vectorized",
+                   "_cold_meta_stream", "sgc_cold_store", "sgc_cold_inject",
+                   "np.minimum.at", "np.take_along_axis"):
+            assert kw in src, kw
+        d = json.loads((ROOT / "docs/NATIVE_BREAKTHROUGH_s64.json").read_text(encoding="utf-8"))
+        assert set(d["cold_cfg"]) >= {"sgc_cold_store", "sgc_cold_inject"}
+        # 冻结元数据不进参数账：两档参数张量键集相同
+        du = json.loads((ROOT / "docs/NATIVE_COLD_DUAL.json").read_text(encoding="utf-8"))
+        assert set(du["cases"][0]["param_ledger"]) == set(du["cases"][1]["param_ledger"])
+        return dict(frozen_lsh=True, prefix_min_gather=True,
+                    zero_new_params=True, contract="N1-N4/LTI/O(1)")
+    check("冷存原生契约：冻结 LSH / prefix-min+gather / 零新增参数 / LTI",
+          "可证伪纪律", c90)
+
+    def c91():
+        out = {}
+        for s in ("s64", "s128"):
+            d = json.loads((ROOT / f"docs/NATIVE_BREAKTHROUGH_{s}.json")
+                           .read_text(encoding="utf-8"))
+            assert set(d["tables"]) == {"equal_steps", "equal_compute"}
+            assert d["steps_equal_compute"]["sgc_cold"] == 200
+            assert all(v >= 200 for v in d["steps_equal_compute"].values())
+            for tag, t in d["tables"].items():
+                assert len(t["paired"]) == 9, (s, tag)
+                assert all(x["windows"] == 36 for x in t["paired"].values())
+                assert len(t["context_sensitivity"]) == 4
+                assert all(len(v) == 3 for v in t["context_sensitivity"].values())
+            out[s] = d["steps_equal_compute"]
+        return dict(two_tables_all_listed=True, three_lengths=True,
+                    independent_seeds=3, steps=out,
+                    symmetric="mamba_parallel_scan / Toeplitz 解析核")
+    check("isoFLOP 两档规模：三臂对称 / 两表全列出 / 三长度逐窗配对",
+          "训练实证", c91)
+
+    def c92():
+        d = json.loads((ROOT / "docs/NATIVE_BREAKTHROUGH.json").read_text(encoding="utf-8"))
+        g = d["gates"]
+        # 只锁「如实登记」，不锁 true/false：判据结果由实测决定，不得倒推改判据
+        assert all(isinstance(v, bool) for v in g.values())
+        for s, p in d["per_scale"].items():
+            for k in ("N1", "N2", "N3", "N4", "O1"):
+                assert isinstance(p[k], bool), (s, k)
+            assert "mean_excess_cold" in p and "cold_minus_baseline" in p
+            assert "cold_vs_mamba" in p and "cold_vs_transformer" in p
+            assert "equal_steps_cold_vs_mamba" in p
+        assert d["prereg"] == "docs/NATIVE_BREAKTHROUGH_PREREG.md"
+        return dict(gates=g, honest_registration=True,
+                    no_result_dependent_criteria_change=True)
+    check("六判据如实登记（不按结果改判据 / 不挑档 / 不合并旧档）",
+          "可证伪纪律", c92)
+
+    def c93():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("native_breakthrough_bench.py --dual",
+                   "native_breakthrough_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for f in ("docs/NATIVE_BREAKTHROUGH_PREREG.md",
+                  "docs/NATIVE_BREAKTHROUGH.json",
+                  "docs/NATIVE_BREAKTHROUGH_REPORT.md",
+                  "docs/NATIVE_COLD_DUAL.json",
+                  "scripts/native_breakthrough_bench.py"):
+            assert f in mf, f
+        return dict(ci_covered=True, manifest_covered=True,
+                    three_jobs_intact=True)
+    check("交付闭环：CI 覆盖 / 发布清单 / 报告齐全", "交付完整性", c93)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

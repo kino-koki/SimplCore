@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse, json, math, resource, sys, time
 from pathlib import Path
 import numpy as np
+from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -73,23 +74,43 @@ def bigram_table(corpus):
     return cnt / cnt.sum(axis=1, keepdims=True)
 
 
+@contextmanager
+def _eval_no_grad(P, enabled):
+    """评估期临时关闭 autograd 建图（只改 req 标志，不改任何数值）。
+
+    req 只控制是否生成 `_backward` 闭包与 grad 缓冲；前向所有 `.data`
+    运算完全不变。启用后中间张量可即时释放，显著降低 d=128 档评估峰值。
+    """
+    if not enabled:
+        yield; return
+    saved = {k: (p.req, p.grad, p._backward) for k, p in P.items()}
+    for p in P.values():
+        p.req = False; p.grad = None; p._backward = None
+    try: yield
+    finally:
+        for k, p in P.items():
+            p.req, p.grad, p._backward = saved[k]
+
+
 def per_window_nll(P, arm, corpus, cfg, L, seed, bg):
     """分批评估：逐窗逐位置的 model NLL 与 bigram NLL（bits），避免大中间张量。"""
     tok, tgt = corpus.eval_windows(N_EVAL, L, seed)
     cfg = dict(cfg, eval_len=L)
+    chunk = int(cfg.get("eval_chunk", 4) or 4)
     mn, bn, bp = [], [], []
-    for st in range(0, N_EVAL, 4):
-        sl = slice(st, min(st + 4, N_EVAL))
-        t, g = tok[sl], tgt[sl]
-        lg = ptb.ARM_FN[arm](P, t, cfg).data
-        z = lg - lg.max(-1, keepdims=True)
-        e = np.exp(z); pr = e / e.sum(-1, keepdims=True)
-        bi = np.arange(t.shape[0])[:, None]; ti = np.arange(t.shape[1])[None, :]
-        m = -np.log(pr[bi, ti, g] + 1e-12) / math.log(2.0)
-        prev = np.concatenate([t[:, :1], t[:, :-1]], axis=1)
-        pbg = bg[prev, g]
-        bb = -np.log(pbg + 1e-12) / math.log(2.0)
-        mn.append(m); bn.append(bb); bp.append(pbg)
+    with _eval_no_grad(P, bool(cfg.get("eval_no_grad"))):
+        for st in range(0, N_EVAL, chunk):
+            sl = slice(st, min(st + chunk, N_EVAL))
+            t, g = tok[sl], tgt[sl]
+            lg = ptb.ARM_FN[arm](P, t, cfg).data
+            z = lg - lg.max(-1, keepdims=True)
+            e = np.exp(z); pr = e / e.sum(-1, keepdims=True)
+            bi = np.arange(t.shape[0])[:, None]; ti = np.arange(t.shape[1])[None, :]
+            m = -np.log(pr[bi, ti, g] + 1e-12) / math.log(2.0)
+            prev = np.concatenate([t[:, :1], t[:, :-1]], axis=1)
+            pbg = bg[prev, g]
+            bb = -np.log(pbg + 1e-12) / math.log(2.0)
+            mn.append(m); bn.append(bb); bp.append(pbg)
     return np.concatenate(mn), np.concatenate(bn), np.concatenate(bp)
 
 
@@ -132,15 +153,17 @@ def context_sensitivity(P, arm, corpus, cfg, L, seed, bg):
 
     def model_nll(t, g):
         out = []
-        for st in range(0, N_EVAL, 4):
-            sl = slice(st, min(st + 4, N_EVAL))
-            lg = ptb.ARM_FN[arm](P, t[sl], cfg).data
-            z = lg - lg.max(-1, keepdims=True)
-            e = np.exp(z); pr = e / e.sum(-1, keepdims=True)
-            bi = np.arange(t[sl].shape[0])[:, None]
-            ti = np.arange(t[sl].shape[1])[None, :]
-            n = -np.log(pr[bi, ti, g[sl]] + 1e-12) / math.log(2.0)
-            out.append(n[:, half:])
+        chunk = int(cfg.get("eval_chunk", 4) or 4)
+        with _eval_no_grad(P, bool(cfg.get("eval_no_grad"))):
+            for st in range(0, N_EVAL, chunk):
+                sl = slice(st, min(st + chunk, N_EVAL))
+                lg = ptb.ARM_FN[arm](P, t[sl], cfg).data
+                z = lg - lg.max(-1, keepdims=True)
+                e = np.exp(z); pr = e / e.sum(-1, keepdims=True)
+                bi = np.arange(t[sl].shape[0])[:, None]
+                ti = np.arange(t[sl].shape[1])[None, :]
+                n = -np.log(pr[bi, ti, g[sl]] + 1e-12) / math.log(2.0)
+                out.append(n[:, half:])
         return np.concatenate(out)
 
     def bigram_nll(t, g):
