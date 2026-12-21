@@ -38,7 +38,14 @@ KEY_FILES = (
     "docs/FULL_ARM_GRID.json",
     "docs/SGC_CONVERGENCE.json",
     "docs/FAIR_ARBITRATION.json",
-    "docs/RHO_LADDER_PREREG.md", "docs/RHO_LADDER.json",
+    "docs/WIRING_PROBE.json",
+                  "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
+                  "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
+                  "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
+                  "docs/CAPACITY_WIRING_PREREG.md",
+                  "docs/CAPACITY_WIRING.json", "docs/CAPACITY_WIRING_DUAL.json",
+                  "docs/CAPACITY_WIRING_FORMAL.json", "docs/CAPACITY_WIRING_REPORT.md",
+                  "docs/RHO_LADDER_PREREG.md", "docs/RHO_LADDER.json",
                   "docs/RHO_LADDER_DUAL.json", "docs/RHO_LADDER_PROBE.json",
                   "docs/RHO_LADDER_FORMAL.json", "docs/RHO_LADDER_REPORT.md",
                   "docs/NATIVE_BREAKTHROUGH_PREREG.md", "docs/NATIVE_BREAKTHROUGH.json",
@@ -46,6 +53,9 @@ KEY_FILES = (
     "docs/NATIVE_BREAKTHROUGH_REPORT.md", "docs/NATIVE_COLD_DUAL.json",
     "scripts/native_breakthrough_bench.py",
     "scripts/rho_ladder_bench.py",
+    "scripts/wiring_probe.py",
+    "scripts/capacity_wiring_bench.py",
+    "scripts/keyed_lm_bench.py",
     "scripts/make_native_breakthrough_report.py",
     "docs/LONGCTX_LM_PREREG.md", "docs/LONGCTX_LM_PROBE.json",
     "docs/LONGCTX_LM_FORMAL.json", "docs/LONGCTX_LM_REPORT.md",
@@ -166,6 +176,7 @@ def self_check(d: dict) -> None:
     illegal = [r for r in mf["untracked_entries"]
                if r.startswith(".git/") or r.startswith("runs/") or "/../" in r]
     assert not illegal, illegal
+    assert len(KEY_FILES) == len(set(KEY_FILES)), "KEY_FILES 有重复条目"
     assert len(d["key_file_sha256"]) == len(KEY_FILES)
 
 

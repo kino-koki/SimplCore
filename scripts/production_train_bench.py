@@ -459,6 +459,45 @@ def _cold_meta_stream(xdata, cfg):
     return cold, f2
 
 
+# 容量利用（训练侧约束）的门值缓存：仅 sgc 臂、仅系数>0 时写，
+# 默认全关 ⇒ 不缓存、不加项、逐位等价。与 torch 侧 capacity.py 的
+# GateCache / attach_gate_cache 理念同源（把已有门控自由度用起来），
+# 但 numpy 台的门是 (B,L,d) 内容门，最后一维是通道维而非基维 M。
+_GATE_CACHE = None
+
+
+def capacity_term(cfg):
+    """返回 (容量损失 Tensor 或 0.0, 未加权读数 dict)；零架构改动。
+
+    specialization 逼门远离 0.5、balance 逼各通道平均使用率贴近 target。
+    两项系数全 0 时完全不触碰计算图。公式与 capacity.py 逐条对应。
+    """
+    a = float(cfg.get("capacity_specialization", 0) or 0)
+    b = float(cfg.get("capacity_balance", 0) or 0)
+    t = float(cfg.get("capacity_balance_target", 0.5))
+    if a <= 0 and b <= 0:
+        return 0.0, {}
+    g = _GATE_CACHE
+    if g is None:
+        return 0.0, {}
+    eps = 1e-6
+    one = Tensor(1.0)
+    terms = {}
+    total = Tensor(0.0)
+    if a > 0:
+        gp = g + eps; gm = one - g + eps
+        sp = -(gp * gp.log() + gm * gm.log()).mean()
+        terms["specialization"] = float(sp.data)
+        total = total + a * sp
+    if b > 0:
+        per = g.mean(axis=(0, 1))            # (d,)
+        dv = per - t
+        bl = (dv * dv).mean()
+        terms["balance"] = float(bl.data)
+        total = total + b * bl
+    return total, terms
+
+
 def _rho_logit_bias(cfg):
     """SGC **内部杠杆**：阻尼振荡基的 ρ 多速率阶梯（解析预置，零新增参数）。
 
@@ -1001,6 +1040,13 @@ def _stack(ts, axis=1):
 
 
 def arm_sgc(P, tok, cfg):
+    global _GATE_CACHE
+    if (float(cfg.get("capacity_specialization", 0) or 0) > 0 or
+            float(cfg.get("capacity_balance", 0) or 0) > 0):
+        # 只缓存已有内容门，不新增算子/参数；容量项的梯度经它回传
+        _GATE_CACHE = (_v4_pre(P["E"][tok], cfg) @ P["L0.W1"]).sigmoid()
+    else:
+        _GATE_CACHE = None
     return mix_sgc(P, tok, cfg) @ P["E"].T
 
 
@@ -1045,6 +1091,9 @@ def train_arm(arm, corpus, cfg, seed, ckpt_dir=None, logger=None, resume=None):
         tok, tgt = corpus.batch(rng, cfg["seq"], cfg["batch"])
         logits = ARM_FN[arm](P, tok, cfg)
         loss = cross_entropy(logits, tgt)
+        cap, _cap_terms = capacity_term(cfg)
+        if not isinstance(cap, float):
+            loss = loss + cap
         loss.backward()
         lr = opt.step(cfg["grad_clip"])
         if cfg.get("malloc_trim"):

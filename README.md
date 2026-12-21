@@ -76,6 +76,11 @@ python -m simplcore.core.train --config configs/ci/tiny.yaml \
 再加权求和」；核仍时不变，状态仍是确定性 IIR / LTI，无输入依赖状态转移
 （这是与 Mamba selective SSM 的数学分界，可严格判别）。
 
+> **源码链核验补记**：`docs/WIRING_PROBE.json` 用 AST 复算确认五项机制
+> 经 `_content_branch → self.mem` 接进整段训练前向（构造性对偶），
+> 并定位出 `ste_hash` / `write_gate` 的死构造与 `capacity.py` 未挂 trainer；
+> 三处均已修，口径差异见 §6 修正注。无 torch 未实跑三形式对偶。
+
 **两条可复现实证线**（纯 numpy、无 torch 依赖、同预算、3 seeds、配对 bootstrap CI）：
 
 | 对照 | 脚本 | 报告 |
@@ -276,6 +281,20 @@ insert-if-absent（最早一次写入），避免干扰 token 覆写真绑定。
 （SimHash / LSH 位码、开放寻址定容表、多探针冲突消解），算子为
 ``scatter_`` + ``cummin`` + ``gather``，整段训练与流式递推逐位一致
 （fp32 实测 < 6e-7），且长序列训练无 Python 逐步循环。
+
+> **口径修正（源码链核验 `docs/WIRING_PROBE.json`）**：上段是**基类**
+> `HashAddressedMemory`（`mixer="sgc-h"` 历史协议）的事件展平路径断言。
+> `sgc_h_long_enabled=true` / `sgc-h-long` 走的是 `self.mem` 覆盖后的
+> `LongContextHashMemory.forward`，即「反复 `step`」的**构造性对偶**
+> （三形式逐位一致、无 <6e-7 近似），长序列训练是 L 次 Python step。
+> 五项机制（freq/θ 淘汰、校验门基线、实极点基组、局部卷积读出、
+> 谱态融合）确实经 `SpectralGlobalConv.forward → _content_branch →
+> self.mem.forward` 接进整段训练前向，不是没接；断的是**并行通路**。
+> 另：`ste_hash` / `write_gate` 此前被中间层消费后构造出的 mem 被覆盖
+> （死构造、静默失效），现已原生接通；位码 STE 受整数桶号截断属名义，
+> 写入门用连续乘子 STE 才有真梯度。本环境无 torch，`validate_imports.py`
+> 的 FFT/IIR 双形式对偶与 `verify_pipeline.py --quick` 未实跑，只做 AST
+> 与源码链静态核验。
 
 ```
 python -m simplcore.core.eval.mqar --arms sgc,sgc-h,ref --pairs 4 \
@@ -519,6 +538,19 @@ C1~C5 如实登记于 `docs/COLD_STORE_FORMAL.json`（见报告）。按档案 �
 tiny 台**停止搜配置**，后续需两档以上 isoFLOP 与真机算力。
 以上不撤销本页任何既有边界。
 
+**长程信号可判定语料注记（2026-12-21）**：为了排除「UD 树库 char 语料
+本就无可学长程依赖」的借口，本轮换语料区制而不改架构/参数/lr：
+`KeyedCorpus` 用 key→trigger/value 构造 ground truth 已知的依赖，
+key 严格均衡使 bigram 在 trigger 后逐位均匀，换前缀即换 key ⇒
+局部统计解释不了前缀敏感性。探路同为 200 步：`transformer`
+excess **+1.0151**（CI 全正），`sgc native` +0.0004、`sgc ladder`
++0.0013、`mamba` −0.0015（CI 全跨 0）⇒ **判据本身测得到强信号**，
+不是口径错觉。正式档四臂对称、3 seeds、两表、三长度，
+判据 G0~G4 产物前固定于 `docs/KEYED_LM_PREREG.md`，结果如实登记于
+`docs/KEYED_LM.json`（详见 `docs/KEYED_LM_REPORT.md`）。
+合成语料**只判定机制**，不进 ICML 主表、不构成自然语言质量证据，
+与 §1.1 冻结+ridge 机制对照及其他各台不得冲抵。§9 不撤销。
+
 **ρ 梯度缺陷修复与内部杠杆注记（2026-12-21）**：本轮抓到并修掉两个
 真实梯度缺陷——`np_autograd.Tensor.__truediv__` 丢弃 Tensor 分母梯度；
 `sgc_read_balance` 的读出权重 `coef` 由 `rho.data` 绕过 tape，使 ρ 的
@@ -555,7 +587,7 @@ N4（长度轴）/O1（O(1) 兑现）/X1（跨规模一致）**产物前预注�
 ## 10. 生产部署与验收（2026-12-17）
 
 ```bash
-make gate                              # 98 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
+make gate                              # 108 项生产就绪门禁（不训练、无 torch；实测耗时见 docs/PRODUCTION_READINESS.json 的 elapsed_s）
 python3 scripts/serve.py               # 源码树；等价于 simplcore-serve（pip 安装产物）
 python3 scripts/serve.py --quantized --quant-profile lossless   # 或 balanced（误差 <1%）
 docker compose up -d --build          # 镜像跑 wheel 安装产物，权重由卷挂载
@@ -575,7 +607,7 @@ stdlib HTTP/SSE API。配置由 `simplcore/production/defaults.json` 单一真�
 误差超档位阈值自动回退，日志如实标注 `active`；计算前反量化，
 **不宣称 INT8 算子加速**。
 
-**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **98/98 PASS** 全为可执行断言：
+**验收口径**：`docs/PRODUCTION_READINESS.json` 的 **108/108 PASS** 全为可执行断言：
 部署引擎 ↔ autograd 训练臂对偶 < 1e-10；近无损/均衡量化 logits 漂移
 0.005% / 0.967%；三臂公平闸门参数偏差 0%；wheel 构建→安装→起服务→
 解码与源码树逐位一致；16 路并发无串扰、突发 429；SIGTERM 优雅排空在途
@@ -612,7 +644,7 @@ v2 收窄到只剩 6e-3 一档判负；三套的 mamba/transformer 两臂读数�
 证明只动了 sgc 臂。**四套表各自成立、不得冲抵**，也不得只引用 v3 有利档位之外的表；
 结论只在 tiny 规模成立，不改变 §9 的规模化质量边界。
 
-**这 98 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
+**这 108 项只覆盖"工业可用工程断言 + tiny 真训留痕 + 理念性质自证"，不代表整体生产可用度 100%**：
 端到端真训质量实证、GPU/DCU 实机跑分、多实例状态同步、跨可用区容灾、
 真实负载压测、依赖漏洞扫描、金丝雀发布、审计归档仍在范围外
 （`docs/RUNBOOK.md` §明确未覆盖）。

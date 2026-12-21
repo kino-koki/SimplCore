@@ -7560,3 +7560,115 @@ README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
 `excess` 仍跨 0 ⇒ 独立复现档案 §7.4「tiny 优化区制」，
 tiny 台停止搜配置，规模化/长程信号语料属下一区制。
 README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 追加：长程信号可判定语料（换区制，排除"语料没东西可学"的借口）
+
+前几台在 UD 树库 char 语料上 `excess≈0` 始终判负，但一直**无法排除**一个
+借口：自然 char 语料局部 bigram 主导，窗口前半段对后半段可能本就没有
+可学的长程依赖。本轮换语料区制而不改架构/参数/lr/算子：
+`KeyedCorpus`（`scripts/keyed_lm_bench.py`）构造 ground truth 已知的
+key→trigger/value 依赖，key 在段上严格均衡使 bigram 在 trigger 后逐位均匀
+（dual 实测极差 **0.0**），换前缀即换 key、目标区 token 不变 ⇒
+局部统计解释不了，只有真用到前缀的模型会被测出来。
+
+**探路（1 seed，全列出不挑档）**：
+`transformer_prior` excess **+1.0151**、CI [+0.8137,+1.1839] ⇒
+**语料可判定、判据测得到信号**；`sgc native` +0.0004、`sgc ladder`
++0.0013、`mamba_prior` −0.0015，CI 全部跨 0。这不是口径错觉：
+同一判据在同一语料上给 transformer 超过 1 bit 的强信号。
+
+正式档四臂串联（`sgc_native → sgc_ladder → mamba → transformer`）、
+3 seeds、两表、三长度、36 配对窗，步数产物前 20 步探测固定；
+判据 G0~G4 产物前固定于 `docs/KEYED_LM_PREREG.md`，其中**诊断分支写死**：
+若 G0 成立而 G1 不成立，必须登记「O(1) 常驻状态信息通路是架构级瓶颈，
+非语料/优化借口」，不得软化成 tiny 规模限制。结果见
+`docs/KEYED_LM.json` 与 `docs/KEYED_LM_REPORT.md`。
+
+诚实边界：合成语料只判定机制，**不进 ICML 主表、不构成自然语言质量证据**；
+与 §1.1 冻结+ridge 机制对照（sgc-h 联想召回 EM 0.980）、两轴攻坚、
+公平仲裁、冷存攻坚、原生突破、ρ 阶梯台各自成立、不得冲抵；
+`sgc_ladder` 专属初始化先验不宣称消除不对称。README §9 不撤销，
+门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 追加：源码链核验 + L2 钩子接通 + capacity 挂载 + 3-seed 预注册 A/B
+
+**核验修正（最尖锐的一条）**：`docs/WIRING_PROBE.json` 用 AST 复算整条源码链，
+结论与「五项机制没接进整段训练前向」的推测有一处关键偏差：
+
+- `SpectralGlobalConv.forward → _content_branch → self.mem.forward`，
+  `LongContextHashSGC.__init__` 的 `self.mem = LongContextHashMemory(...)`
+  覆盖**确实接上了**五项机制；`forward` 是「反复 step」的构造性对偶
+  （逐位一致），不是基类 `HashAddressedMemory` 的事件展平并行路径。
+- 真正断的是**并行通路**：README §6 的「无 Python 逐步循环 /
+  scatter_+cummin+gather / fp32<6e-7」只对基类路径成立；long 分支是
+  L 次 Python step。已在 §6 与 §1.1 加口径修正注。
+- 更隐蔽的断层：`ste_hash` / `write_gate` 被 `HashAddressedSGC.__init__`
+  显式消费、构造一个随即被覆盖的 `HashAddressedMemory` ⇒ **死构造**，
+  无报错无警告、钩子静默失效。`scale_groups` / `hit_modulation` /
+  `hash_alpha` 确为死字段；`capacity.py` 有完整实现、`sgc.py` 有
+  `gate_cache`，trainer 全目录无挂载。
+
+**三处修补**：
+1. `LongContextHashMemory` 原生接通 `ste_hash` / `write_gate`；
+   `LongContextHashSGC` 显式接收并给基类传关值，消除死构造。
+   位码 STE 受整数桶号截断如实登记为**名义**；写入门改**连续乘子 STE**
+   （β 前向 0/1 与硬门逐位一致、梯度真回传 `wgate` 与压缩码），
+   状态只多 `pz` (B,cd) 与 L 无关，三形式构造性对偶不变。
+2. `production_train_bench.capacity_term` 把容量利用辅助损失作用于
+   **已有内容门**（零新增算子/参数、默认关逐位不变）；
+   `StreamingTrainer` 在系数>0 时挂 `attach_gate_cache` 并按优化步
+   `collect_and_compute`，config 加 `capacity_*` 三字段与 CLI 开关。
+3. `scripts/capacity_wiring_bench.py` 四档预注册（baseline /
+   specialization / balance / both，系数 0.01 取自 CAPACITY_UTILIZATION
+   推荐起点、不扫系数），3 seeds × 36 配对窗，建模台与长度台各自报数，
+   判据 C1~C5 产物前固定于 `docs/CAPACITY_WIRING_PREREG.md`。
+
+诚实登记：本环境无 torch，`validate_imports.py` 的 FFT/IIR 双形式对偶与
+`verify_pipeline.py --quick` **未实跑**；torch 侧只做 AST + 源码链静态
+核验与语法编译，质量读数全部来自纯 numpy 理念映射台，不冒充同形实证。
+README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 正式档结论（长程信号语料，3 seeds / 两表 / 三长度 / 36 配对窗）
+
+`docs/KEYED_LM.json`：**DENIED**，G0=True、G1=False、G2=False、G3=False、
+G4=True。步数产物前探测固定 `sgc_native 200 / sgc_ladder 200 /
+mamba 830 / transformer 724`。
+
+**决定性诊断（预注册分支触发）**：G0 成立而 G1 不成立 ⇒
+**确证 O(1) 常驻状态的信息通路是架构级瓶颈，非语料/优化借口**。
+三 seed excess 均值：`transformer 1.3712`（三档 CI 下界全正）、
+`mamba 0.0347`（三档全正）、`sgc_native 0.0010`、`sgc_ladder 0.0016`
+（含 0 / 跨 0）⇒ sgc 比 mamba 低约 22×、比 transformer 低约 880×。
+同一语料、同一判据、同 lr/预算/seeds 下对手测得强信号，排除口径错觉。
+
+**「看似 loss 降了但根本学不会」的量化形态**：equal_compute 主表里
+sgc_ladder 在 L256/L512 bpc 大幅优于两对手（L512 对 mamba −1.4904、
+对 transformer −1.7223，36/36 赢）且三长度几乎平坦
+（4.6411→4.6652→4.6876），对手则随长度崩坏
+（mamba 4.2208→5.3115→6.1780；transformer 4.1694→5.9298→6.4099）。
+O(1) 状态保证长度不衰减，却几乎不携带前缀内容；
+**该 bpc 反超不得冲抵 G1 判负**，两表各自成立、不得冲抵。
+L512 excess `sgc_ladder −0.0022` / `transformer +0.3914` ⇒ G3 不成立。
+
+结论与 §1.1 冻结+ridge 联想召回 EM 0.980 不矛盾：那是哈希定容表旁路
+的稀疏精确绑定，本台是端到端梯度真训下 O(1) 谱态的通用长程信息通路；
+两台口径不同、不得冲抵。README §9 不撤销，
+门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 顺带收编：源码接线静态核验（被中断轮次的遗留产物，如实登记）
+
+`scripts/wiring_probe.py` / `docs/WIRING_PROBE.json` 是上一轮被中断时留在
+工作树的源码级探针，本轮补进 CI（`--check`）、发布清单与实态快照，
+不再作为未登记孤儿混入，并**按修补后的源码重跑**：
+`hooks_and_capacity.verdict` 从 `HOOKS_NOT_WIRED_AND_CAPACITY_NOT_MOUNTED`
+变为 `HOOKS_WIRED_AND_CAPACITY_MOUNTED`（`BUILD_OK`、死字段 3 项、
+`corrections_to_hypothesis` 3 条不变）。旧快照里"`ste_hash`/`write_gate`
+透传到无 `**kwargs` 的基类构造即 `TypeError`"是**修补前**的静态判定，
+已由上节三处修补消除；`wiring_probe.py` **只做 AST + 源码级判定，
+本环境无 torch，未做运行时三形式对偶/梯度检查**，文件头已自认。
+这些属于 torch 侧源码链，与本轮纯 numpy 长程信号实验台
+**不同口径、不得冲抵**。

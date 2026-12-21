@@ -60,6 +60,18 @@ jobs:
         run: python scripts/rho_ladder_bench.py --dual
       - name: Rho-ladder prereg + contracts (read-only)
         run: python scripts/rho_ladder_bench.py --check
+      - name: Source-chain wiring probe (read-only)
+        run: python scripts/wiring_probe.py --check
+      - name: Capacity wiring dual (read-only, writes dual json)
+        run: python scripts/capacity_wiring_bench.py --dual
+      - name: Capacity wiring prereg (read-only)
+        run: python scripts/capacity_wiring_bench.py --check
+      - name: Keyed long-range corpus dual (read-only, writes dual json)
+        run: python scripts/keyed_lm_bench.py --dual
+      - name: Keyed corpus prereg + contracts (read-only)
+        run: python scripts/keyed_lm_bench.py --check
+      - name: Source wiring static audit (read-only, no torch)
+        run: python scripts/wiring_probe.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

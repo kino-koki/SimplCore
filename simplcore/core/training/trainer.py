@@ -128,7 +128,10 @@ class StreamingTrainer:
                  curriculum: ContextCurriculum, *, lr: float = 3e-4,
                  betas: Tuple[float, float] = (0.9, 0.999), weight_decay: float = 0.1,
                  adamw_eps: float = 1e-8, frozen_names: Optional[Set[str]] = None,
-                 rollback_tol: float = 0.02) -> None:
+                 rollback_tol: float = 0.02,
+                 capacity_specialization: float = 0.0,
+                 capacity_balance: float = 0.0,
+                 capacity_balance_target: float = 0.5) -> None:
         self.model = model
         self.adapter = adapter
         self.curriculum = curriculum
@@ -138,6 +141,24 @@ class StreamingTrainer:
         self.adamw_eps = adamw_eps
         self.frozen_names = frozenset(frozen_names or ())
         self.rollback_tol = rollback_tol
+        # 容量利用辅助损失（训练侧约束，零架构改动）：两系数全 0 ⇒ 完全不
+        # import capacity 模块、不挂门控缓存，逐位等价。挂上后每个优化步
+        # 收集各层 sigmoid 门值，逼出 M 个阻尼振荡基的分工。
+        self.capacity_specialization = float(capacity_specialization)
+        self.capacity_balance = float(capacity_balance)
+        self.capacity_balance_target = float(capacity_balance_target)
+        self.cap_loss = None
+        if self.capacity_specialization > 0.0 or self.capacity_balance > 0.0:
+            from ..arch.capacity import (CapacityUtilizationLoss,
+                                         attach_gate_cache)
+            self.cap_loss = CapacityUtilizationLoss(
+                specialization=self.capacity_specialization,
+                balance=self.capacity_balance,
+                balance_target=self.capacity_balance_target)
+            self.cap_mixers = attach_gate_cache(model, enabled=True)
+        else:
+            self.cap_mixers = 0
+        self.cap_terms: Dict[str, float] = {}
         self.ledger = TrainLedger()
         self.best_eval: Optional[float] = None
         self._best_snap: Optional[Dict[str, bytes]] = None
@@ -167,6 +188,14 @@ class StreamingTrainer:
             tc = targets[:, s:s + chunk]
             if bool((tc != -100).any()):
                 _, loss = model.forward_chunk(uc, states, length, tc)
+                if self.cap_loss is not None:
+                    # 门值在本 chunk 的前向里由 gate_cache 收集；容量项与
+                    # 任务 CE 同窗回传（不改算子、不改状态、不改评估）。
+                    from ..arch.capacity import collect_and_compute
+                    cap, terms = collect_and_compute(model, self.cap_loss)
+                    if cap is not None:
+                        loss = loss + cap
+                        self.cap_terms = terms
                 loss.backward()                    # 梯度窗口 = chunk
                 total += float(loss.detach())
                 n_valid += 1
@@ -359,6 +388,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--seq", type=int, default=64)
     ap.add_argument("--chunk", type=int, default=16)
+    ap.add_argument("--capacity-specialization", type=float, default=0.0)
+    ap.add_argument("--capacity-balance", type=float, default=0.0)
     args = ap.parse_args(argv)
 
     from ..backend.conformance_runner import TorchReferenceAdapter
@@ -374,7 +405,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     curriculum = ContextCurriculum([CurriculumStage(16, 16 * 4 * 10),
                                     CurriculumStage(32, 32 * 4 * 10),
                                     CurriculumStage(64, 64 * 4 * (args.steps // 3 + 1))])
-    trainer = StreamingTrainer(model, model.adapter, curriculum, lr=args.lr)
+    trainer = StreamingTrainer(
+        model, model.adapter, curriculum, lr=args.lr,
+        capacity_specialization=args.capacity_specialization,
+        capacity_balance=args.capacity_balance)
 
     def make_batch(seq_len: int, batch: int = 4):
         # 周期模式数据：模型必须学会数数 → loss 可观测下降

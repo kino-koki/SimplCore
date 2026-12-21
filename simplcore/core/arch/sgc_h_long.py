@@ -24,6 +24,16 @@
 注意：本环境无 torch，本模块只经语法编译、AST 纯度标识符与注册表一致性静态核对，
 未在有 torch 的机器上实跑三形式对偶与梯度检查；实证结论见
 ``docs/SGC_H_LONGCONTEXT_REPORT.md``（纯 numpy 对照台）。
+
+**源码链核验补记（docs/WIRING_PROBE.json）**：``LongContextHashSGC`` 不重写
+``forward``，但 ``SpectralGlobalConv.forward → _content_branch → self.mem.forward``
+经 ``self.mem`` 覆盖确实接上本类的五项机制；``forward`` 是「反复 step」的
+**构造性对偶**（逐位一致），不是基类 ``HashAddressedMemory`` 的事件展平并行
+路径。因此 README §6 的「整段训练无 Python 逐步循环 / scatter_+cummin+gather /
+fp32<6e-7」只对基类路径成立；本分支的对应断言是**构造性对偶逐位一致**。
+另：``ste_hash`` / ``write_gate`` 此前被 ``HashAddressedSGC.__init__``
+显式消费、构造出一个随即被覆盖的 ``HashAddressedMemory`` ⇒ 死构造、钩子静默
+失效。现已在 ``LongContextHashMemory`` 内原生接通（默认全关、逐位不变）。
 """
 # purity: sgc-native
 from __future__ import annotations
@@ -56,7 +66,8 @@ class LongContextHashMemory(nn.Module):
                  theta: float = 2.0, local_read_k: int = 0,
                  local_read_decay: float = 0.5,
                  local_read_gain: float = 0.0,
-                 pole_bank_gain: float = 0.0) -> None:
+                 pole_bank_gain: float = 0.0,
+                 ste_hash: bool = False, write_gate: bool = False) -> None:
         super().__init__()
         if n_slots & (n_slots - 1):
             raise ValueError("n_slots must be a power of two")
@@ -65,6 +76,15 @@ class LongContextHashMemory(nn.Module):
         self.P, self.n_bits = int(n_probes), int(n_bits)
         self.gain, self.theta = float(check_gain), float(theta)
         self.check_bias = 0.5 / math.sqrt(self.td)
+        # L2 原生钩子（默认全关 ⇒ 逐位不变）：符号码对称直通估计 / 内容依赖写入门
+        self.ste_hash, self.write_gate = bool(ste_hash), bool(write_gate)
+        if self.write_gate:
+            # 只依赖 (前驱码, 当前码)，不读表状态 ⇒ 与「forward 即反复 step」
+            # 的构造性对偶兼容，整段/分块/流式三形式一致；与门控递归的
+            # input gate 同性质，不构成跨槽兼容性打分、不破纯度。
+            self.wgate = nn.Linear(2 * self.cd, 1)
+            nn.init.zeros_(self.wgate.weight)
+            nn.init.constant_(self.wgate.bias, 1.0)   # β≈0.73 > 0.5 ⇒ 初值全写
         # SGC 原生短程深度因果卷积读出：固定小窗口、确定性加权，状态 K·D 与 L 无关
         self.local_read_k = int(local_read_k)
         self.local_read_decay = float(local_read_decay)
@@ -95,8 +115,16 @@ class LongContextHashMemory(nn.Module):
         """x: (B,D) -> (桶号 (B,P), 单位 tag (B,td), 码 (B,cd))。"""
         z = x @ self.val_proj.T                                  # (B,cd)
         proj = torch.einsum("pnc,bc->bpn", self.probe, z)        # (B,P,n_bits)
-        bits = (proj > 0).to(self.pw.dtype)
-        j = ((bits * self.pw).sum(-1).long() % self.n_slots)     # (B,P)
+        hard = (proj > 0).to(self.pw.dtype)
+        if self.ste_hash:
+            # 对称直通估计（与基类 _sym_sign 同形）。如实登记：桶号是
+            # 确定性整数索引，``>0`` / ``.long()`` 会截断梯度，故位码 STE
+            # 在此路径是**名义**的（前向逐位不变、不提供可学路由梯度）。
+            # 真正可学的写入决策由下面的 write_gate 连续乘子承担。
+            bits = hard + proj - proj.detach()
+        else:
+            bits = hard.detach()
+        j = ((bits * 0.0 + hard * self.pw).sum(-1).long() % self.n_slots)  # (B,P)
         tag = torch.tanh(self.tag_proj(z))
         tag = F.normalize(tag, dim=-1)
         return j, tag, z
@@ -116,6 +144,8 @@ class LongContextHashMemory(nn.Module):
                 "freq": torch.zeros(batch, self.n_slots, device=device, dtype=dtype),
                 "pj": torch.zeros(batch, self.P, device=device, dtype=torch.long),
                 "pt": torch.zeros(batch, self.td, device=device, dtype=dtype),
+                "pz": (torch.zeros(batch, self.cd, device=device, dtype=dtype)
+                       if self.write_gate else None),
                 "lbuf": (torch.zeros(batch, self.local_read_k, self.dim, device=device,
                                      dtype=dtype) if self.local_read_k else None),
                 "pb": (torch.zeros(batch, len(POLE_BANK), self.dim, device=device,
@@ -125,6 +155,7 @@ class LongContextHashMemory(nn.Module):
         it = torch.empty(0, dtype=dtype).element_size()
         return int(batch * (self.n_slots * (self.cd + self.td)
                             + 2 * self.n_slots + self.td
+                            + (self.cd if self.write_gate else 0)
                             + self.local_read_k * self.dim
                             + (len(POLE_BANK) * self.dim if self.pole_bank_gain > 0 else 0)) * it)
 
@@ -148,18 +179,36 @@ class LongContextHashMemory(nn.Module):
         # 写：键取前驱码桶号；精确绑定永不覆写
         idx = torch.arange(B, device=x.device)
         nv, nt, nocc, nfreq = v, t, occ, freq
+        beta = None
+        if self.write_gate:
+            # β 只依赖 (前驱码 pz, 当前码 z)：硬门 + STE，让"记什么/何时记"
+            # 由内容决定，核的 ρ/θ 仍常数 ⇒ 不越 Mamba 的 LTV 分界。
+            sig = torch.sigmoid(self.wgate(
+                torch.cat([st["pz"], z], dim=-1)).squeeze(-1))
+            # 硬门 STE：前向 0/1，梯度经 (sig - sig.detach()) 恒等回传到
+            # wgate 与压缩码 z（进而输入 h）。这是真梯度通路，不是名义钩子。
+            beta = (sig > 0.5).to(sig.dtype) + sig - sig.detach()  # (B,)
         for p in range(self.P):
             jj = st["pj"][:, p]
             same = self.check(st["pt"], nt[idx, jj]) > 0.5
             empty = ~nocc[idx, jj]
             hi = nfreq[idx, jj] >= self.theta
-            replace = empty | ((~same) & hi)
+            replace = empty | ((~same) & hi)            # (B,) 离散写条件
             keep = (~replace) & same
             nv = nv.clone(); nt = nt.clone(); nocc = nocc.clone(); nfreq = nfreq.clone()
-            nv[idx, jj] = torch.where(replace.unsqueeze(-1), z, nv[idx, jj])
-            nt[idx, jj] = torch.where(replace.unsqueeze(-1), st["pt"], nt[idx, jj])
-            nocc[idx, jj] = nocc[idx, jj] | replace
-            nfreq[idx, jj] = torch.where(replace, torch.ones_like(nfreq[idx, jj]),
+            if beta is not None:
+                # 连续乘子：前向 β∈{0,1} 与硬门逐位一致；梯度经 β 的 STE
+                # 回传，使"记什么/何时记"真正可学（不读表状态 ⇒ 三形式一致）。
+                w = replace.to(z.dtype).unsqueeze(-1) * beta.unsqueeze(-1)
+                nv[idx, jj] = nv[idx, jj] * (1.0 - w) + w * z
+                nt[idx, jj] = nt[idx, jj] * (1.0 - w) + w * st["pt"]
+                eff = replace & (beta > 0.5)
+            else:
+                eff = replace
+                nv[idx, jj] = torch.where(replace.unsqueeze(-1), z, nv[idx, jj])
+                nt[idx, jj] = torch.where(replace.unsqueeze(-1), st["pt"], nt[idx, jj])
+            nocc[idx, jj] = nocc[idx, jj] | eff
+            nfreq[idx, jj] = torch.where(eff, torch.ones_like(nfreq[idx, jj]),
                                         nfreq[idx, jj] + torch.ones_like(nfreq[idx, jj]))
         # SGC 原生固定实极点基组读出：pb_i = ρ_i·pb_i + (1-ρ_i)·x，ρ_i 常数 ⇒ LTI。
         # 无输入依赖状态转移、无打分 / 归一化；状态 K·D 与 L 无关。
@@ -180,7 +229,9 @@ class LongContextHashMemory(nn.Module):
         else:
             nbuf = None
         return o, {"v": nv, "t": nt, "occ": nocc, "freq": nfreq,
-                   "pj": j, "pt": tag, "lbuf": nbuf, "pb": npb}
+                   "pj": j, "pt": tag,
+                   "pz": (z.detach() if self.write_gate else None),
+                   "lbuf": nbuf, "pb": npb}
 
     # -- 三形式：forward 即反复 step（构造性对偶）-------------------------
     def forward(self, h: torch.Tensor, state: Optional[Table] = None
@@ -209,20 +260,26 @@ class LongContextHashSGC(HashAddressedSGC):
                  pole_bank_gain: float = 0.0,
                  scale_groups: int = 4,
                  hit_modulation: float = 1.0, hash_alpha: float = 0.0,
+                 ste_hash: bool = False, write_gate: bool = False,
                  **kwargs: Any) -> None:
         tag_dim = int(kwargs.get("tag_dim", 16))
         n_slots = int(kwargs.get("n_slots", 128))
         code_dim = int(kwargs.get("code_dim", 16))
         seed = int(kwargs.pop("hash_seed", 0))
+        # 钩子由本类显式消费并传给 LongContextHashMemory；显式给基类关值，
+        # 避免基类拿 ste_hash/write_gate 构造一个随即被覆盖的 mem（死构造）。
         super().__init__(dim=dim, n_probes=n_probes,
                          check_gain=check_gain,
-                         check_bias=0.5 / math.sqrt(tag_dim), **kwargs)
+                         check_bias=0.5 / math.sqrt(tag_dim),
+                         ste_hash=False, write_gate=False, **kwargs)
         self.mem = LongContextHashMemory(
             dim=dim, n_slots=n_slots, tag_dim=tag_dim, code_dim=code_dim,
             n_probes=n_probes, seed=seed,
             check_gain=check_gain, theta=collision_theta,
             local_read_k=local_read_k, local_read_decay=local_read_decay,
-            local_read_gain=local_read_gain, pole_bank_gain=pole_bank_gain)
+            local_read_gain=local_read_gain, pole_bank_gain=pole_bank_gain,
+            ste_hash=bool(ste_hash), write_gate=bool(write_gate))
+        self.ste_hash, self.write_gate = bool(ste_hash), bool(write_gate)
         self.sgc_blend = float(sgc_blend)
         # 兼容早期旋钮名（实验期登记，不参与当前实现）
         self.scale_groups = int(scale_groups)

@@ -322,6 +322,13 @@ class SimplCoreConfig:
     sgc_h_first_write: bool = True
     #: 冻结 LSH 投影的随机种子。
     sgc_h_seed: int = 0
+    # -- 容量利用（训练侧约束，零架构改动）--------------------------------
+    #: 逐 token 选择性项系数（0 = 关）。逼门远离 0.5，防止 M 个基等权混合。
+    capacity_specialization: float = 0.0
+    #: 跨 token 利用率项系数（0 = 关）。防死基/常开基，逼不同 token 偏好不同基。
+    capacity_balance: float = 0.0
+    #: 每个基的目标平均使用率。
+    capacity_balance_target: float = 0.5
     # -- 长上下文本干旋钮（融入唯一主名 mixer="sgc"）----------------------
     #: 把哈希定容表长上下文机制并入 `mixer="sgc"` 的唯一开关。
     #: 默认 False ⇒ `_build_sgc` 逐位不变（SpectralGlobalConv 或 sgc_u_* 统一档）；

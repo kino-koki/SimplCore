@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 98          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 108          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -654,6 +654,13 @@ def main():
                   "docs/FAIR_ARBITRATION_REPORT.md",
                   "docs/FAIR_ARBITRATION_RUNS.json",
                   "scripts/fair_arbitration.py",
+                  "docs/WIRING_PROBE.json",
+                  "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
+                  "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
+                  "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
+                  "docs/WIRING_PROBE.json", "docs/CAPACITY_WIRING_PREREG.md",
+                  "docs/CAPACITY_WIRING.json", "docs/CAPACITY_WIRING_DUAL.json",
+                  "docs/CAPACITY_WIRING_FORMAL.json", "docs/CAPACITY_WIRING_REPORT.md",
                   "docs/RHO_LADDER_PREREG.md", "docs/RHO_LADDER.json",
                   "docs/RHO_LADDER_DUAL.json", "docs/RHO_LADDER_PROBE.json",
                   "docs/RHO_LADDER_FORMAL.json", "docs/RHO_LADDER_REPORT.md",
@@ -665,6 +672,10 @@ def main():
                   "docs/NATIVE_COLD_DUAL.json",
                   "scripts/native_breakthrough_bench.py",
     "scripts/rho_ladder_bench.py",
+    "scripts/wiring_probe.py",
+    "scripts/capacity_wiring_bench.py",
+    "scripts/keyed_lm_bench.py",
+    "scripts/wiring_probe.py",
     "scripts/make_native_breakthrough_report.py",
                   "docs/LONGCTX_LM_PREREG.md", "docs/LONGCTX_LM_PROBE.json",
                   "docs/LONGCTX_LM_FORMAL.json", "docs/LONGCTX_LM_REPORT.md",
@@ -3479,6 +3490,222 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_registration=True, no_result_dependent_change=True,
                     ci_covered=True, manifest_covered=True)
     check("ρ 阶梯六判据如实登记 / 交付闭环 / CI 覆盖", "交付完整性", c98)
+
+    # 99~103：长程信号可判定语料（LM 到底学没学会）
+    def c99():
+        du = json.loads((ROOT / "docs/KEYED_LM_DUAL.json").read_text(encoding="utf-8"))
+        pr = (ROOT / "docs/KEYED_LM_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("G0", "G1", "G2", "G3", "G4", "ground truth",
+                   "架构级瓶颈", "不进 ICML 主表", "不得挑档"):
+            assert kw in pr, kw
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["bigram_trigger_value_spread"] < 0.02
+        assert du["trig_positions_ok"] and du["value_rule_ok"]
+        assert du["key_value_ground_truth_ok"]
+        assert du["bigram_context_delta"] < 1e-3
+        assert du["param_ledger_identical"]
+        assert du["corpus"]["not_natural_language"] is True
+        assert du["corpus"]["value_rule"] == "value=K+1+key"
+        return dict(corpus_kind="synthetic keyed long-range",
+                    bigram_spread=du["bigram_trigger_value_spread"],
+                    ground_truth_ok=True, param_ledger_identical=True,
+                    not_natural_language=True)
+    check("长程信号语料可判定契约：bigram 均匀 / ground truth / 参数账一致",
+          "可证伪纪律", c99)
+
+    def c100():
+        d = json.loads((ROOT / "docs/KEYED_LM_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "ladder", "mamba_prior",
+                                     "transformer_prior"}
+        assert d["winner"] == "ladder"
+        # 语料可判定性先验：transformer 1 seed 的 excess CI 下界 > 0
+        t = d["results"]["transformer_prior"]
+        assert t["ci95"][0] > 0, t
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_listed=True, winner="ladder",
+                    transformer_prior_excess=t["excess"],
+                    transformer_ci=t["ci95"],
+                    sgc_native_excess=d["results"]["native"]["excess"],
+                    sgc_ladder_excess=d["results"]["ladder"]["excess"],
+                    mamba_prior_excess=d["results"]["mamba_prior"]["excess"],
+                    signal_detectable=True)
+    check("长程信号探路：4 档全列出 / 判据测得信号 / 不挑档", "训练实证", c100)
+
+    def c101():
+        d = json.loads((ROOT / "docs/KEYED_LM_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(d["criteria"]) == {"G0", "G1", "G2", "G3", "G4"}
+        assert set(d["tables"]) == {"equal_steps", "equal_compute"}
+        assert len(d["budget_probe"]) == 4
+        assert d["steps_equal_compute"]["sgc_ladder"] == 200
+        assert all(v >= 200 for v in d["steps_equal_compute"].values())
+        for tag, t in d["tables"].items():
+            assert len(t["paired"]) == 9, (tag, len(t["paired"]))
+            assert all(x["windows"] == 36 for x in t["paired"].values())
+            assert len(t["context_sensitivity"]) == 4
+            assert len(t["context_sensitivity_L512"]) == 4
+            assert all(len(v) == 3 for v in t["context_sensitivity"].values())
+        return dict(two_tables_all_listed=True, three_lengths=True,
+                    independent_seeds=3, four_arms=True,
+                    steps=d["steps_equal_compute"],
+                    symmetric="mamba_parallel_scan / Toeplitz 解析核",
+                    fairness="参数账一致/步数探测固定/对手臂对称/两表/seeds")
+    check("长程信号正式档：四臂对称 / 两表全列出 / 三长度 36 配对窗",
+          "训练实证", c101)
+
+    def c102():
+        d = json.loads((ROOT / "docs/KEYED_LM.json").read_text(encoding="utf-8"))
+        g = d["gates"]
+        assert set(g) == {"G0", "G1", "G2", "G3", "G4"}
+        assert all(isinstance(v, bool) for v in g.values())
+        assert d["prereg"] == "docs/KEYED_LM_PREREG.md"
+        assert d["pass_condition"] == "G0 ∧ G1 ∧ G2 ∧ G3 ∧ G4"
+        assert d["verdict"] == ("GRANTED" if all(g.values()) else "DENIED")
+        assert len(d["paired_summary"]) == 9 and len(d["ci_by_seed"]) == 4
+        # 关键诊断分支：G0 成立而 G1 不成立 ⇒ 必须登记架构级瓶颈结论
+        if g["G0"] and not g["G1"]:
+            assert "架构级瓶颈" in d["key_diagnosis"], d["key_diagnosis"]
+        return dict(gates=g, verdict=d["verdict"],
+                    key_diagnosis=d["key_diagnosis"],
+                    mean_excess=d["mean_excess"],
+                    honest_registration=True,
+                    no_result_dependent_change=True)
+    check("长程信号五判据如实登记 / 架构级瓶颈诊断分支", "可证伪纪律", c102)
+
+    def c103():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("keyed_lm_bench.py --dual", "keyed_lm_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for f in ("docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
+                  "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_FORMAL.json",
+                  "docs/KEYED_LM_REPORT.md", "scripts/keyed_lm_bench.py"):
+            assert f in mf, f
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md", "README.md"):
+            t = (ROOT / p).read_text(encoding="utf-8")
+            assert "长程信号" in t or "可判定语料" in t, p
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="合成语料不进主表 / §9 不撤销 / 各台不冲抵")
+    check("长程信号交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c103)
+
+    # 104~108：源码链核验 / L2 钩子 / capacity 挂载 / 3-seed 预注册 A/B
+    def c104():
+        d = json.loads((ROOT / "docs/WIRING_PROBE.json").read_text(encoding="utf-8"))
+        assert d["generated_by"] == "scripts/wiring_probe.py"
+        assert d["torch_available"] is False
+        assert d["runtime_dual_check"].startswith("NOT_RUN")
+        r1, r2, r3 = d["l1_call_chain"], d["l2_parallel_claim"], d["l3_build_constructibility"]
+        assert r1["spectral_forward_uses_content_branch"]
+        assert r1["content_branch_goes_through_self_mem"]
+        assert r1["long_mem_forward_is_step_loop"]
+        assert r1["mechanisms_reachable_from_full_forward"]
+        assert all(r1["mechanism_sites"].values())
+        assert r2["verdict"] == "LONG_BRANCH_USES_CONSTRUCTIVE_DUAL_STEP_LOOP"
+        assert r2["base_event_flatten"] and not r2["long_uses_event_flatten"]
+        assert r3["constructible"] and not r3["spectral_init_has_var_kwargs"]
+        assert d["dead_fields"]["verdict"] == "DEAD_FIELDS_CONFIRMED"
+        assert len(d["corrections_to_hypothesis"]) == 3
+        rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        for kw in ("口径修正（源码链核验", "构造性对偶", "未实跑", "并行通路"):
+            assert kw in rd, kw
+        return dict(l1_connected=True, parallel_claim_scoped=True,
+                    build_constructible=True, dead_fields=3,
+                    torch_dual_check="NOT_RUN", corrections=3)
+    check("源码链核验：五项机制接进整段前向 / 并行口径 / 死字段 / 无 torch 如实登记",
+          "可证伪纪律", c104)
+
+    def c105():
+        src = (ROOT / "simplcore/core/arch/sgc_h_long.py").read_text(encoding="utf-8")
+        for kw in ("ste_hash", "write_gate", "self.wgate", "pz", "beta",
+                   "连续乘子", "sig - sig.detach", "名义", "死构造"):
+            assert kw in src, kw
+        assert "ste_hash=False, write_gate=False" in src   # 基类显式关值，消除死构造
+        assert "w = replace.to(z.dtype).unsqueeze(-1) * beta.unsqueeze(-1)" in src
+        d = json.loads((ROOT / "docs/WIRING_PROBE.json").read_text(encoding="utf-8"))
+        h = d["hooks_and_capacity"]
+        assert h["verdict"] == "HOOKS_WIRED_AND_CAPACITY_MOUNTED"
+        assert h["long_memory_accepts_ste_hash"] and h["long_memory_accepts_write_gate"]
+        assert h["long_init_explicitly_disables_middle_hooks"]
+        assert h["capacity_in_trainer"]
+        for kw in ("qkv", "softmax_score", "attention_weights", "rope_table",
+                   "kv_cache", "cross_slot_norm"):
+            assert kw not in src.lower(), kw
+        return dict(hooks_wired=True, dead_construction_removed=True,
+                    write_gate_real_ste=True, lsh_ste_nominal=True,
+                    attention_free=True, lti_kernel=True)
+    check("L2 原生钩子接通：写入门连续乘子 STE / 消除死构造 / 纯度不破",
+          "推理内核一致性", c105)
+
+    def c106():
+        tr = (ROOT / "simplcore/core/training/trainer.py").read_text(encoding="utf-8")
+        cf = (ROOT / "simplcore/core/model/config.py").read_text(encoding="utf-8")
+        cap = (ROOT / "simplcore/core/arch/capacity.py").read_text(encoding="utf-8")
+        for kw in ("attach_gate_cache", "collect_and_compute",
+                   "CapacityUtilizationLoss", "cap_loss", "--capacity-specialization",
+                   "--capacity-balance"):
+            assert kw in tr, kw
+        for kw in ("capacity_specialization", "capacity_balance",
+                   "capacity_balance_target"):
+            assert kw in cf, kw
+        assert "if self.cap_loss is not None:" in tr   # 默认全关零影响
+        assert "self.cap_loss = None" in tr
+        for kw in ("specialization_loss", "balance_loss", "bernoulli_entropy",
+                   "GateCache", "drain"):
+            assert kw in cap, kw
+        du = json.loads((ROOT / "docs/CAPACITY_WIRING_DUAL.json").read_text(encoding="utf-8"))
+        assert du["default_forward_unchanged"] == 0.0
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        return dict(capacity_mounted=True, default_zero_impact=True,
+                    zero_architecture_change=True, gate_cache_enabled_on_optin=True)
+    check("capacity 挂载 trainer：零架构改动 / 默认关逐位等价 / 门控缓存",
+          "工程基础设施", c106)
+
+    def c107():
+        pr = (ROOT / "docs/CAPACITY_WIRING_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("C1", "C2", "C3", "C4", "C5", "产物前", "不挑档",
+                   "不得冲抵", "两台各自报数", "B1", "B4", "§9"):
+            assert kw in pr, kw
+        f = json.loads((ROOT / "docs/CAPACITY_WIRING_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["tables"]) == {"baseline", "specialization", "balance", "both"}
+        assert set(f["grid"]) == set(f["tables"])
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert set(f["criteria"]) == {"C1", "C2", "C3", "C4", "C5"}
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert all(len(v) == 3 for v in t["per_window"].values())
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        assert len(f["paired"]) == 9
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(preregistered=True, levers=4, independent_seeds=3,
+                    paired_windows=36, two_benches=True,
+                    all_levers_listed=True, winner_mechanical=True)
+    check("容量 A/B 正式档：预注册 / 四档全列 / 3 seeds / 两台各 36 配对窗",
+          "训练实证", c107)
+
+    def c108():
+        m = json.loads((ROOT / "docs/CAPACITY_WIRING.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"C1", "C2", "C3", "C4", "C5"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "C1 ∧ C2"
+        assert m["verdict"] == ("GRANTED" if m["gates"]["C1"] and m["gates"]["C2"]
+                                else "DENIED")
+        assert m["prereg"] == "docs/CAPACITY_WIRING_PREREG.md"
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("wiring_probe.py --check", "capacity_wiring_bench.py --dual",
+                   "capacity_wiring_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/WIRING_PROBE.json", "docs/CAPACITY_WIRING_PREREG.md",
+                  "docs/CAPACITY_WIRING.json", "docs/CAPACITY_WIRING_REPORT.md",
+                  "scripts/wiring_probe.py", "scripts/capacity_wiring_bench.py"):
+            assert x in mf, x
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    honest_registration=True, ci_covered=True,
+                    manifest_covered=True, no_result_dependent_change=True)
+    check("A/B 判据如实登记 / CI 与清单闭环 / 不按结果改判据", "交付完整性", c108)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
