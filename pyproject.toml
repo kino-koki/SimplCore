@@ -33,13 +33,14 @@ version = "0.1a0"  # 显示版本 SimplCore-0.1-α（PEP 440 规范化）
 description = "SimplCore: an attention-free sequence architecture (O(L log L) training via FFT / O(1)-state streaming via IIR, no KV cache, no positional table)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 authors = [{ name = "青奈科技青小团团队" }]
 keywords = ["architecture", "attention-free", "state-space", "spectral", "streaming"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: Other/Proprietary License",
 ]
 dependencies = [
     "torch>=2.1",
