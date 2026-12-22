@@ -77,6 +77,8 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖源码链核验"
     assert any(c["kind"] == "script" and "capacity_wiring_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖容量 A/B 只读复跑"
+    assert any(c["kind"] == "script" and "cold_keyed_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖冷存旁路只读复跑"
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖长程信号语料只读复跑"
     assert any(c["kind"] == "script" and "wiring_probe" in c["ref"]

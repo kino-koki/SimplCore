@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 108          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 113          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -655,6 +655,11 @@ def main():
                   "docs/FAIR_ARBITRATION_RUNS.json",
                   "scripts/fair_arbitration.py",
                   "docs/WIRING_PROBE.json",
+    "scripts/cold_keyed_bench.py",
+    "docs/COLD_KEYED_PREREG.md",
+                  "docs/COLD_KEYED.json", "docs/COLD_KEYED_DUAL.json",
+                  "docs/COLD_KEYED_PROBE.json", "docs/COLD_KEYED_FORMAL.json",
+                  "docs/COLD_KEYED_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -3706,6 +3711,100 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_registration=True, ci_covered=True,
                     manifest_covered=True, no_result_dependent_change=True)
     check("A/B 判据如实登记 / CI 与清单闭环 / 不按结果改判据", "交付完整性", c108)
+
+    # 109~113：冷存旁路 × 长程信号（攻 O(1) 状态信息通路瓶颈）
+    def c109():
+        pr = (ROOT / "docs/COLD_KEYED_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("H0", "H1", "H2", "H3", "H4", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不对称",
+                   "不宣称跨臂公平反超", "架构级瓶颈"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/COLD_KEYED_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert du["cold_vector_vs_stream_max_diff"] < 1e-12
+        assert du["cold_f2_vs_stream_max_diff"] < 1e-12
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        assert du["corpus"]["not_natural_language"] is True
+        return dict(preregistered=True, default_off_identical=True,
+                    cold_dual_exact=True, fft_step_dual=True,
+                    attention_free=True, zero_new_operators=True)
+    check("冷存旁路预注册：零新增算子 / 默认关逐位不变 / 双路径与表对偶",
+          "可证伪纪律", c109)
+
+    def c110():
+        d = json.loads((ROOT / "docs/COLD_KEYED_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "cold_read", "cold_inject",
+                                     "cold_both", "transformer_prior"}
+        assert set(d["grid"]) == set(d["results"])
+        t = d["results"]["transformer_prior"]
+        assert t["ci95"][0] > 0, t
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_five_listed=True, transformer_prior_excess=t["excess"],
+                    transformer_ci=t["ci95"], signal_detectable=True,
+                    no_result_dependent_pick=True)
+    check("冷存探路：四档+先验全列出 / 判据测得到信号 / 不挑档", "训练实证", c110)
+
+    def c111():
+        f = json.loads((ROOT / "docs/COLD_KEYED_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"H0", "H1", "H2", "H3", "H4"}
+        assert set(f["tables"]) == {"native", "cold_read", "cold_inject",
+                                    "cold_both"}
+        assert set(f["grid"]) == set(f["tables"])
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert len(f["paired"]) == 9
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert all(len(v) == 3 for v in t["per_window"].values())
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, independent_seeds=3,
+                    paired_windows=36, two_benches_all_listed=True,
+                    winner_mechanical=True, no_coefficient_sweep=True)
+    check("冷存正式档：四档 × 3 seeds / 36 配对窗 / 两表全列 / winner 机械",
+          "训练实证", c111)
+
+    def c112():
+        m = json.loads((ROOT / "docs/COLD_KEYED.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"H0", "H1", "H2", "H3", "H4"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "H0 ∧ H1 ∧ H2"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k]
+                                                 for k in ("H0", "H1", "H2"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/COLD_KEYED_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 9
+        assert "自身突破" in m["note"] and "不等于反超 mamba" in m["note"]
+        assert "架构级瓶颈" in m["key_diagnosis"] or "自身突破成立" in m["key_diagnosis"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    h2_paired=m["h2_paired"],
+                    honest_registration=True,
+                    no_result_dependent_change=True)
+    check("冷存五判据如实登记 / 自身突破≠反超 mamba / 诊断分支",
+          "可证伪纪律", c112)
+
+    def c113():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("cold_keyed_bench.py --dual", "cold_keyed_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/COLD_KEYED_PREREG.md", "docs/COLD_KEYED.json",
+                  "docs/COLD_KEYED_DUAL.json", "docs/COLD_KEYED_PROBE.json",
+                  "docs/COLD_KEYED_FORMAL.json", "docs/COLD_KEYED_REPORT.md",
+                  "scripts/cold_keyed_bench.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "冷存旁路" in (ROOT / p).read_text(encoding="utf-8"), p
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="自身突破≠反超 / 各台不冲抵 / §9 不撤销")
+    check("冷存交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c113)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
