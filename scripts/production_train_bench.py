@@ -390,6 +390,78 @@ def _cold_codes(xdata, F, R, S, NBITS):
     return J, z
 
 
+def _cold_meta_diff(xp, cfg):
+    """L2 空白格的一半：槽内容从冻结 .data 改接**可微张量**。
+
+    冻结 LSH 投影 F/R、位码、桶号 J、首次写入位置 p、写规则
+    （insert-if-absent）全部不改 —— 这些硬路由的梯度为 0，
+    **名义 STE 如实登记，不宣称梯度学会「存到哪 / 何时存」**。
+    可微的只是「槽里存的什么码」：v = z[p]，z = x @ F.T，
+    cold_vec = v @ F，f2 = cos(z_t, v)。用自定义 Tensor 节点把
+    cold_vec / f2 的解析梯度 scatter-add 回 xp（冻结 F 是常数矩阵），
+    零新增参数、零新增算子、无跨槽归一化权重。
+
+    前向与 _cold_meta_vectorized 默认档逐位同形；两条独立实现
+    （这里是向量化 scatter-min，逐步侧由 mix_sgc 复用同一函数）
+    的对偶 + 有限差分 gradcheck 由 diff_keyed_bench --dual 自证。
+    """
+    x = xp.data
+    B, L, d = x.shape
+    S = int(cfg.get("sgc_cold_S", 512) or 512)
+    NBITS = int(cfg.get("sgc_cold_bits", 12) or 12)
+    CD = int(cfg.get("sgc_cold_CD", 16) or 16)
+    F, R = _cold_frozen(d, CD, NBITS)
+    J, z = _cold_codes(x, F, R, S, NBITS)
+    K = np.concatenate([J[:, :1], J[:, :-1]], axis=1)
+    first = np.full((B, S), L, np.int64)
+    bi = np.broadcast_to(np.arange(B)[:, None], (B, L))
+    ti = np.broadcast_to(np.arange(L)[None, :], (B, L))
+    np.minimum.at(first, (bi, K), ti)
+    p = first[np.arange(B)[:, None], J]
+    p = np.where(p < np.arange(L)[None, :], p, L)
+    valid = p < L
+    idx = np.where(valid, p, 0)                     # clip 到合法位，值置 0
+    zp = np.concatenate([z, np.zeros((B, 1, CD))], axis=1)
+    v = np.take_along_axis(zp, p[:, :, None], axis=1)
+    v = np.where(valid[:, :, None], v, 0.0)
+    nz = np.sqrt((z * z).sum(-1) + 1e-8)
+    nv = np.sqrt((v * v).sum(-1) + 1e-8)
+    den = nz * nv + 1e-8
+    cos = (z * v).sum(-1) / den
+    cold_vec = v @ F                                # (B,L,d)
+    f2 = cos                                        # (B,L)
+
+    cv_t = Tensor(cold_vec, req=xp.req, _children=(xp,))
+    f2_t = Tensor(f2, req=xp.req, _children=(xp,))
+
+    def _scatter(gv):
+        """把 (B,L,CD) 的槽梯度按首次写入位置 scatter 回 z 的梯度。"""
+        gz = np.zeros((B, L, CD))
+        np.add.at(gz, (bi, idx), np.where(valid[:, :, None], gv, 0.0))
+        return gz @ F                               # z = x @ F.T ⇒ gx = gz @ F
+
+    if xp.req:
+        def bw_cv():
+            xp.grad += _scatter(cv_t.grad @ F.T)    # cold_vec = v @ F
+        cv_t._backward = bw_cv
+
+        def bw_f2():
+            g = f2_t.grad[:, :, None]
+            # cos = (z_t·v)/(nz·nv)，解析梯度（忽略 1e-8 分母导数）
+            gzt = g * (v / den[:, :, None]
+                       - (cos / (nz * nz))[:, :, None] * z)
+            gv = g * (z / den[:, :, None]
+                      - (cos / (nv * nv))[:, :, None] * v)
+            xp.grad += _scatter(gv) + (gzt @ F)
+        f2_t._backward = bw_f2
+    return cv_t, f2_t
+
+
+def _T(x):
+    """冷存读出统一挂图：Tensor 直返，numpy 包成无梯度常量（逐位等价）。"""
+    return x if isinstance(x, Tensor) else Tensor(x)
+
+
 def _cold_meta_evict_events(xdata, cfg):
     """高频碰撞槽选择性淘汰：事件展平实现（按 (槽,t,kind) 排序，读先写后）。
 
@@ -798,7 +870,9 @@ def _mix_sgc_fft(P, tok, cfg):
         xp = _v4_pre(h, cfg)
         cold_vec = cold_f2 = None
         if cfg.get("sgc_cold_store") or cfg.get("sgc_cold_inject"):
-            cold_vec, cold_f2 = _cold_meta_vectorized(xp.data, cfg)
+            cold_vec, cold_f2 = (_cold_meta_diff(xp, cfg)
+                                 if cfg.get("sgc_cold_diff")
+                                 else _cold_meta_vectorized(xp.data, cfg))
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         _rb = _rho_logit_bias(cfg)
@@ -843,7 +917,7 @@ def _mix_sgc_fft(P, tok, cfg):
             # 核系数 a/b/ρ/θ 仍与 t 无关 ⇒ LTI；门是常数元数据（冻结），
             # 梯度经 uinj 回传到 u；零新增参数、无打分、严格因果。
             _b = float(cfg.get("sgc_cold_inject_beta", 1.0))
-            gm = Tensor((1.0 + _b * cold_f2).reshape(B, L, 1, 1))
+            gm = (1.0 + _b * _T(cold_f2)).reshape(B, L, 1, 1)
             uinj = (u3 * gm) * (gain.reshape(1, 1, M, 1) if gain is not None else 1.0)
         else:
             uinj = u3 * gain.reshape(1, 1, M, 1) if gain is not None else u3
@@ -891,7 +965,7 @@ def _mix_sgc_fft(P, tok, cfg):
         if cfg.get("sgc_cold_store"):
             # 档案 §8.4 f2：冷存查询最优相似度作门 + 槽内容固定维直接注入
             _b = float(cfg.get("sgc_cold_beta", 1.0))
-            ht = ht + _b * Tensor(cold_f2.reshape(B, L, 1)) * (Tensor(cold_vec) @ W4)
+            ht = ht + _b * _T(cold_f2).reshape(B, L, 1) * (_T(cold_vec) @ W4)
         h = h + ht
         h = _v4_post(h, P, p)
     return _rms_norm(h)
@@ -999,7 +1073,9 @@ def mix_sgc(P, tok, cfg):
         rb = rho_bank.reshape(1, Kp, 1) if rho_bank.req else Tensor(rho_bank.data.reshape(1, Kp, 1))
         cold_vec = cold_f2 = None
         if cfg.get("sgc_cold_store") or cfg.get("sgc_cold_inject"):
-            cold_vec, cold_f2 = _cold_meta_vectorized(xp.data, cfg)
+            cold_vec, cold_f2 = (_cold_meta_diff(xp, cfg)
+                                 if cfg.get("sgc_cold_diff")
+                                 else _cold_meta_vectorized(xp.data, cfg))
         K = 4
         w_loc = np.array([0.5 ** k for k in range(K)]); w_loc /= w_loc.sum()
         y1 = Tensor(np.zeros((B, M, d))); y2 = Tensor(np.zeros((B, M, d)))
@@ -1020,7 +1096,7 @@ def mix_sgc(P, tok, cfg):
             u3 = u.reshape(B, 1, d)
             if cfg.get("sgc_cold_inject"):
                 _b = float(cfg.get("sgc_cold_inject_beta", 1.0))
-                gm = Tensor((1.0 + _b * cold_f2[:, t]).reshape(B, 1, 1))
+                gm = (1.0 + _b * _T(cold_f2)[:, t]).reshape(B, 1, 1)
                 uinj = (u3 * gm) * (gain if gain is not None else 1.0)
             else:
                 uinj = u3 * gain if gain is not None else u3   # 仅 IIR 注入归一
@@ -1070,8 +1146,8 @@ def mix_sgc(P, tok, cfg):
                 ht = ht + _b * _cos.reshape(B, 1) * (u @ W4)
             if cfg.get("sgc_cold_store"):
                 _b = float(cfg.get("sgc_cold_beta", 1.0))
-                _cv = Tensor(cold_vec[:, t, :]) @ W4
-                ht = ht + _b * Tensor(cold_f2[:, t].reshape(B, 1)) * _cv
+                _cv = _T(cold_vec)[:, t, :] @ W4
+                ht = ht + _b * _T(cold_f2)[:, t].reshape(B, 1) * _cv
             if cfg.get("sgc_read_rms"):
                 ht = _rms_norm(ht)
             if FE:

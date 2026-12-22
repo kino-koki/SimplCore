@@ -84,6 +84,10 @@ jobs:
         run: python scripts/soft_keyed_bench.py --dual
       - name: Soft-gate prereg (read-only)
         run: python scripts/soft_keyed_bench.py --check
+      - name: Diff-table dual (read-only, writes dual json)
+        run: python scripts/diff_keyed_bench.py --dual
+      - name: Diff-table prereg (read-only)
+        run: python scripts/diff_keyed_bench.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

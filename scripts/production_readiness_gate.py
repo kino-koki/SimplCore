@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 123          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 128          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -668,6 +668,10 @@ def main():
                   "docs/SOFT_KEYED_PREREG.md", "docs/SOFT_KEYED.json",
                   "docs/SOFT_KEYED_DUAL.json", "docs/SOFT_KEYED_PROBE.json",
                   "docs/SOFT_KEYED_FORMAL.json", "docs/SOFT_KEYED_REPORT.md",
+                  "scripts/diff_keyed_bench.py",
+                  "docs/DIFF_KEYED_PREREG.md", "docs/DIFF_KEYED.json",
+                  "docs/DIFF_KEYED_DUAL.json", "docs/DIFF_KEYED_PROBE.json",
+                  "docs/DIFF_KEYED_FORMAL.json", "docs/DIFF_KEYED_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -4011,6 +4015,108 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(ci_covered=True, manifest_covered=True,
                     honest_boundary="自身突破≠反超 / 冻结通路不宣称可微 / 各台不冲抵 / §9 不撤销")
     check("匹配连续化交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c123)
+
+    # 124~128：可微冷存槽内容 × 长程信号（攻 L2 空白格）
+    def c124():
+        pr = (ROOT / "docs/DIFF_KEYED_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("L0", "L1", "L2", "L3", "L4", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不对称",
+                   "不宣称跨臂公平反超", "L2 空白格", "名义", "可微张量",
+                   "不叠加"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/DIFF_KEYED_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert max(du["diff_fwd_vs_frozen"]) == 0.0
+        assert du["gradcheck_max_err"] < 1e-5
+        assert du["gradcheck_probes"] >= 4
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        assert du["nominal_ste_registered"]
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("def _cold_meta_diff", "def _T(", "sgc_cold_diff",
+                   "xp.grad += _scatter(cv_t.grad @ F.T)",
+                   "np.minimum.at(first, (bi, K), ti)"):
+            assert kw in src, kw
+        return dict(preregistered=True, default_off_identical=True,
+                    diff_fwd_identical=True, gradcheck_pass=True,
+                    fft_step_dual=True, nominal_ste=True,
+                    attention_free=True, zero_new_operators=True)
+    check("可微槽内容预注册：冻结 .data→可微张量 / gradcheck / 名义 STE 登记",
+          "可证伪纪律", c124)
+
+    def c125():
+        d = json.loads((ROOT / "docs/DIFF_KEYED_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "cold_both", "cold_diff",
+                                     "cold_diff_read", "transformer_prior"}
+        assert set(d["grid"]) == set(d["results"])
+        t = d["results"]["transformer_prior"]
+        assert t["ci95"][0] > 0, t
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_five_listed=True, transformer_prior_excess=t["excess"],
+                    signal_detectable=True, no_coefficient_sweep=True)
+    check("可微槽内容探路：四档+先验全列出 / 判据测得到信号 / 不挑档", "训练实证", c125)
+
+    def c126():
+        f = json.loads((ROOT / "docs/DIFF_KEYED_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"L0", "L1", "L2", "L3", "L4"}
+        assert set(f["tables"]) == {"native", "cold_both", "cold_diff",
+                                    "cold_diff_read"}
+        assert set(f["grid"]) == set(f["tables"])
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert len(f["paired"]) == 12
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert all(len(v) == 3 for v in t["per_window"].values())
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, independent_seeds=3,
+                    paired_windows=36, diff_vs_cold_both_paired=True,
+                    winner_mechanical=True, two_benches_all_listed=True)
+    check("可微槽内容正式档：四档 × 3 seeds / 36 配对窗 / L2 逐窗配对 / winner 机械",
+          "训练实证", c126)
+
+    def c127():
+        m = json.loads((ROOT / "docs/DIFF_KEYED.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"L0", "L1", "L2", "L3", "L4"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "L0 ∧ L1 ∧ L2"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k]
+                                                 for k in ("L0", "L1", "L2"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/DIFF_KEYED_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 12
+        assert "自身突破" in m["note"] and "不等于反超 mamba" in m["note"]
+        assert "名义 STE" in m["note"]
+        assert "架构级瓶颈" in m["key_diagnosis"] or "自身突破成立" in m["key_diagnosis"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    l2_paired=m["l2_paired"],
+                    diff_vs_native=m["diff_vs_native"],
+                    honest_registration=True)
+    check("可微槽内容五判据如实登记 / 诊断分支 / 只判空白格一半",
+          "可证伪纪律", c127)
+
+    def c128():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("diff_keyed_bench.py --dual", "diff_keyed_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/DIFF_KEYED_PREREG.md", "docs/DIFF_KEYED.json",
+                  "docs/DIFF_KEYED_DUAL.json", "docs/DIFF_KEYED_PROBE.json",
+                  "docs/DIFF_KEYED_FORMAL.json", "docs/DIFF_KEYED_REPORT.md",
+                  "scripts/diff_keyed_bench.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "可微张量" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="只判空白格一半 / 名义 STE / 各台不冲抵 / §9 不撤销")
+    check("可微槽内容交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c128)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
