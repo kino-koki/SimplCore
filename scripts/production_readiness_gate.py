@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 118          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 123          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -664,6 +664,10 @@ def main():
                   "docs/EVICT_KEYED_PREREG.md", "docs/EVICT_KEYED.json",
                   "docs/EVICT_KEYED_DUAL.json", "docs/EVICT_KEYED_PROBE.json",
                   "docs/EVICT_KEYED_FORMAL.json", "docs/EVICT_KEYED_REPORT.md",
+                  "scripts/soft_keyed_bench.py",
+                  "docs/SOFT_KEYED_PREREG.md", "docs/SOFT_KEYED.json",
+                  "docs/SOFT_KEYED_DUAL.json", "docs/SOFT_KEYED_PROBE.json",
+                  "docs/SOFT_KEYED_FORMAL.json", "docs/SOFT_KEYED_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -3907,6 +3911,106 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(ci_covered=True, manifest_covered=True,
                     honest_boundary="自身突破≠反超 / 各台不冲抵 / §9 不撤销")
     check("表饱和交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c118)
+
+    # 119~123：匹配判据/读出侧连续化 × 长程信号
+    def c119():
+        pr = (ROOT / "docs/SOFT_KEYED_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("K0", "K1", "K2", "K3", "K4", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不对称",
+                   "不宣称跨臂公平反超", "匹配判据", "名义", "不叠加"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/SOFT_KEYED_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert max(du["soft_vector_vs_stream_max_diff"]) < 1e-12
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["soft_changes_readout_max_diff"] > 0.01
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        assert du["gate_single_slot_no_cross_norm"]
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("sgc_cold_soft_gate", "sgc_cold_gate_gain",
+                   "g = 1.0 / (1.0 + np.exp(-gain * (cos - 0.5)))",
+                   "cold_vec = g[:, :, None] * (v @ F)"):
+            assert kw in src, kw
+        return dict(preregistered=True, default_off_identical=True,
+                    vector_vs_stream_dual=True, fft_step_dual=True,
+                    readout_rule_changed=True, gate_single_slot=True,
+                    attention_free=True, zero_new_operators=True)
+    check("匹配连续化预注册：逐槽校验门读出侧 / 默认关逐位不变 / 双实现对偶",
+          "可证伪纪律", c119)
+
+    def c120():
+        d = json.loads((ROOT / "docs/SOFT_KEYED_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "cold_both", "cold_soft",
+                                     "cold_soft_read", "transformer_prior"}
+        assert set(d["grid"]) == set(d["results"])
+        t = d["results"]["transformer_prior"]
+        assert t["ci95"][0] > 0, t
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_five_listed=True, transformer_prior_excess=t["excess"],
+                    signal_detectable=True, no_coefficient_sweep=True)
+    check("匹配连续化探路：四档+先验全列出 / 判据测得到信号 / 不挑档", "训练实证", c120)
+
+    def c121():
+        f = json.loads((ROOT / "docs/SOFT_KEYED_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"K0", "K1", "K2", "K3", "K4"}
+        assert set(f["tables"]) == {"native", "cold_both", "cold_soft",
+                                    "cold_soft_read"}
+        assert set(f["grid"]) == set(f["tables"])
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert len(f["paired"]) == 12
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert all(len(v) == 3 for v in t["per_window"].values())
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, independent_seeds=3,
+                    paired_windows=36, soft_vs_cold_both_paired=True,
+                    winner_mechanical=True, two_benches_all_listed=True)
+    check("匹配连续化正式档：四档 × 3 seeds / 36 配对窗 / K2 逐窗配对 / winner 机械",
+          "训练实证", c121)
+
+    def c122():
+        m = json.loads((ROOT / "docs/SOFT_KEYED.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"K0", "K1", "K2", "K3", "K4"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "K0 ∧ K1 ∧ K2"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k]
+                                                 for k in ("K0", "K1", "K2"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/SOFT_KEYED_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 12
+        assert "自身突破" in m["note"] and "不等于反超 mamba" in m["note"]
+        assert "不宣称梯度学会路由" in m["note"]
+        assert "架构级瓶颈" in m["key_diagnosis"] or "自身突破成立" in m["key_diagnosis"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    k2_paired=m["k2_paired"],
+                    soft_vs_native=m["soft_vs_native"],
+                    honest_registration=True)
+    check("匹配连续化五判据如实登记 / 诊断分支 / 冻结特征通路不宣称可微",
+          "可证伪纪律", c122)
+
+    def c123():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("soft_keyed_bench.py --dual", "soft_keyed_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/SOFT_KEYED_PREREG.md", "docs/SOFT_KEYED.json",
+                  "docs/SOFT_KEYED_DUAL.json", "docs/SOFT_KEYED_PROBE.json",
+                  "docs/SOFT_KEYED_FORMAL.json", "docs/SOFT_KEYED_REPORT.md",
+                  "scripts/soft_keyed_bench.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "逐槽校验门" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="自身突破≠反超 / 冻结通路不宣称可微 / 各台不冲抵 / §9 不撤销")
+    check("匹配连续化交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c123)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

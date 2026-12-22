@@ -532,8 +532,18 @@ def _cold_meta_vectorized(xdata, cfg):
     # f2：最优相似度（单槽，桶内无跨槽归一化）
     nz = np.sqrt((z * z).sum(-1) + 1e-8)
     nv = np.sqrt((v * v).sum(-1) + 1e-8)
-    f2 = (z * v).sum(-1) / (nz * nv + 1e-8)
-    cold_vec = v @ F                                        # (B,L,d)
+    cos = (z * v).sum(-1) / (nz * nv + 1e-8)
+    if cfg.get("sgc_cold_soft_gate"):
+        # §1.1 五项机制第 1 条「严格逐槽校验门」从写入判据搬到读出侧：
+        # g = sigmoid(gain*(cos-0.5))，单槽标量、不在槽维归一化、无新可学权重。
+        # 低匹配槽内容被压掉，只让高匹配槽放行；g 同乘 f2 与 cold_vec。
+        gain = float(cfg.get("sgc_cold_gate_gain", 12.0) or 12.0)
+        g = 1.0 / (1.0 + np.exp(-gain * (cos - 0.5)))
+        f2 = cos * g
+        cold_vec = g[:, :, None] * (v @ F)                  # (B,L,d)
+    else:
+        f2 = cos
+        cold_vec = v @ F                                    # (B,L,d)
     return cold_vec, f2
 
 
@@ -556,7 +566,13 @@ def _cold_meta_stream(xdata, cfg):
             jj = J[b, t]
             v = table[b, jj] if occ[b, jj] else np.zeros(CD)
             nv = np.sqrt(v @ v + 1e-8)
-            f2[b, t] = (zt[b] @ v) / (nz[b] * nv + 1e-8)
+            c = (zt[b] @ v) / (nz[b] * nv + 1e-8)
+            if cfg.get("sgc_cold_soft_gate"):
+                gain = float(cfg.get("sgc_cold_gate_gain", 12.0) or 12.0)
+                g = 1.0 / (1.0 + np.exp(-gain * (c - 0.5)))
+                c = c * g
+                v = v * g
+            f2[b, t] = c
             cold[b, t, :] = v @ F
         # 写键 = 前驱桶，写值 = 当前码
         K = J[:, t - 1] if t > 0 else J[:, 0]

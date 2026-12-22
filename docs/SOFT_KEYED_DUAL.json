@@ -1,0 +1,27 @@
+{
+  "generated_by": "scripts/soft_keyed_bench.py --dual",
+  "created": "2026-12-22 19:39:45",
+  "verdict": "DUAL_PASS",
+  "default_off_forward_max_diff": 0.0,
+  "default_off_vector_vs_stream": [
+    4.440892098500626e-16,
+    5.551115123125783e-17
+  ],
+  "soft_vector_vs_stream_max_diff": [
+    6.661338147750939e-16,
+    8.326672684688674e-17
+  ],
+  "soft_changes_readout_max_diff": 2.6883954403749732,
+  "fft_vs_step_dual_max_diff": 2.220446049250313e-15,
+  "attention_free": true,
+  "param_ledger_unchanged": true,
+  "gate_single_slot_no_cross_norm": true,
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "corpus": {
+    "kind": "synthetic keyed long-range",
+    "sha": "0d05dd54fa1a6a54",
+    "not_natural_language": true
+  },
+  "note": "连续门只改读出（单槽 sigmoid 标量，与 §1.1 逐槽校验门同款）；写入规则仍是默认 insert-if-absent，核 ρ/θ 仍常数 ⇒ LTI；冷存表为冻结特征通路，不宣称梯度学会路由；sgc_cold_* 是 sgc 专属结构先验，不宣称消除不对称"
+}

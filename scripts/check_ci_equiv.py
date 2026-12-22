@@ -81,6 +81,8 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖冷存旁路只读复跑"
     assert any(c["kind"] == "script" and "evict_keyed_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖表饱和攻坚只读复跑"
+    assert any(c["kind"] == "script" and "soft_keyed_bench" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖匹配连续化只读复跑"
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖长程信号语料只读复跑"
     assert any(c["kind"] == "script" and "wiring_probe" in c["ref"]
