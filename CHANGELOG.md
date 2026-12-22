@@ -7720,3 +7720,58 @@ freq=1 永不淘汰、表永远可写）恰好对应。seed2 塌陷与该机制�
 与 `KEYED_LM` / `CAPACITY_WIRING` / §1.1 召回台各自成立、不得冲抵；
 **自身突破 H2 成立 ≠ 反超 mamba ≠ 通用 LM 质量已证实**。
 README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 追加：冷存表饱和攻坚（高频碰撞槽选择性淘汰 × 长程信号）
+
+`COLD_KEYED` 报告 §6 已把下一台攻坚点定位为「insert-if-absent 表被
+filler 饱和」的**预注册假设**：seed2 信号塌陷，与 README §1.1 五项机制
+里的「高频碰撞槽选择性淘汰」恰好对应，但当时未验证因果。
+
+本台对这条假设做可证伪检验：不换胜利轴、不搜新旋钮，把
+**高频碰撞槽选择性淘汰**原地移植进 `_cold_meta_vectorized` /
+`_cold_meta_stream` 的写入规则（新增 opt-in `sgc_cold_evict`）。
+每槽一个 freq **状态标量** (B,S) 与 L 无关；规则：空槽写入 /
+同 key 复现只加固 freq / 不同 key 碰撞且 freq≥θ 替换 / 其余丢弃；
+稀有真绑定 freq=1 永不淘汰 ⇒ 表永远可写，破除 insert-if-absent 的表满饱和。
+同 key 判据与 `LongContextHashMemory.check` 硬化同源
+（`sigmoid(gain*(dot/√td−0.5/√td))>0.5` ⇔ `cos>0.5`），无新增可学权重。
+读侧 `f2` / `cold_vec=v@F` 逐位同形、核 ρ/θ 仍常数 ⇒ LTI；
+**零新增参数、零新增算子、默认关逐位不变**。
+
+两条独立实现：事件展平（按 (槽,t,kind) 排序、读先写后、单遍扫描）
+与逐步 B×S 向量化流式，dual 实测逐位对偶 4.44e-16 / 5.55e-17；
+FFT vs 逐步前向 2.00e-15；淘汰确实改写表（max diff 2.32）；
+参数账不变、AST 纯度守住。判据 J0~J4 产物前固定于
+`docs/EVICT_KEYED_PREREG.md`，通关 `J0 ∧ J1 ∧ J2`
+（**只判 sgc 自身突破，不宣称跨臂公平反超**）；四档
+native / cold_both / cold_evict / cold_read_evict × 3 seeds × 36 配对窗，
+θ/gain 取源码默认不扫系数，另跑 transformer 1-seed 可判定性先验。
+`sgc_cold_*` 是 sgc 专属结构先验，**不宣称消除不对称**。
+本环境无 torch ⇒ `validate_imports.py` / `verify_pipeline.py` 未实跑。
+
+
+### 表饱和攻坚正式档结论（3 seeds / 四档 / 36 配对窗）
+
+`docs/EVICT_KEYED.json`：**DENIED**，J0/J3/J4 = True，**J1/J2 = False**。
+**上一台的「表被 filler 饱和」预注册假设被证伪**。
+
+- mean excess `cold_both 0.01079 → cold_evict 0.00569`；J2 逐 seed 差
+  −0.0051、CI [−0.0129,−0.0009] **全负**；三 seed 仅 1/3 CI 下界 > 0
+  （上轮 cold_both 2/3）；seed2 塌陷未消除。
+- 消融 `cold_read_evict` 0.00124 更差 ⇒ 上轮「两通道合用才生效」仍成立。
+- **但 bpc128 反而更低**（4.6530 < 4.6634 < 4.7126）⇒
+  「看似 loss 降了但根本学不会」的又一次量化形态：淘汰让表更贴合
+  局部统计、却替换掉承载 key→value 绑定的槽内容；
+  按预注册**该 bpc 改善不得冲抵 J1/J2 判负**。
+- `evict − native` 配对 +0.0047 CI [+0.0010,+0.0077] 仍显著，
+  但相对上轮 winner 是**退步**；`COLD_KEYED` 的 10.8× 与 H2
+  仍是本批自身突破最佳读数，J1/J2 判负 ⇒ **架构级瓶颈诊断继续成立**。
+
+**下一台方向由读数改指「匹配判据/读出侧」而非「表容量」**：
+冻结 LSH 位码与 `cos>0.5` 硬判都不带梯度，与
+`docs/WIRING_PROBE.json` 登记的名义 STE 同源；本台**未验证该因果**，
+只登记为下一台预注册假设，不解释成已解决。
+与 `KEYED_LM` / `COLD_KEYED` / `CAPACITY_WIRING` / §1.1 召回台
+各自成立不得冲抵；**自身突破 ≠ 反超 mamba ≠ 通用 LM 质量已证实**。
+README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。

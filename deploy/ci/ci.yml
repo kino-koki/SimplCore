@@ -76,6 +76,10 @@ jobs:
         run: python scripts/cold_keyed_bench.py --dual
       - name: Cold-store keyed prereg (read-only)
         run: python scripts/cold_keyed_bench.py --check
+      - name: Table-eviction dual (read-only, writes dual json)
+        run: python scripts/evict_keyed_bench.py --dual
+      - name: Table-eviction prereg (read-only)
+        run: python scripts/evict_keyed_bench.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

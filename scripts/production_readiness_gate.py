@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 113          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 118          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -660,6 +660,10 @@ def main():
                   "docs/COLD_KEYED.json", "docs/COLD_KEYED_DUAL.json",
                   "docs/COLD_KEYED_PROBE.json", "docs/COLD_KEYED_FORMAL.json",
                   "docs/COLD_KEYED_REPORT.md",
+                  "scripts/evict_keyed_bench.py",
+                  "docs/EVICT_KEYED_PREREG.md", "docs/EVICT_KEYED.json",
+                  "docs/EVICT_KEYED_DUAL.json", "docs/EVICT_KEYED_PROBE.json",
+                  "docs/EVICT_KEYED_FORMAL.json", "docs/EVICT_KEYED_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -3805,6 +3809,104 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(ci_covered=True, manifest_covered=True,
                     honest_boundary="自身突破≠反超 / 各台不冲抵 / §9 不撤销")
     check("冷存交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c113)
+
+    # 114~118：冷存表饱和攻坚（高频碰撞槽选择性淘汰 × 长程信号）
+    def c114():
+        pr = (ROOT / "docs/EVICT_KEYED_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("J0", "J1", "J2", "J3", "J4", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不对称",
+                   "不宣称跨臂公平反超", "表饱和", "insert-if-absent"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/EVICT_KEYED_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert max(du["evict_events_vs_stream_max_diff"]) < 1e-12
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["evict_changes_table_max_diff"] > 0.01
+        assert du["param_ledger_unchanged"] and du["attention_free"]
+        assert du["freq_is_state_not_param"]
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("_cold_meta_evict_events", "_cold_meta_evict_stream",
+                   "sgc_cold_evict", "freq[ss] >= theta", "sim > 0.5"):
+            assert kw in src, kw
+        return dict(preregistered=True, default_off_identical=True,
+                    events_vs_stream_dual=True, fft_step_dual=True,
+                    table_rule_changed=True, freq_is_state=True,
+                    attention_free=True, zero_new_operators=True)
+    check("表饱和攻坚预注册：淘汰规则移植 / 默认关逐位不变 / 事件展平对偶",
+          "可证伪纪律", c114)
+
+    def c115():
+        d = json.loads((ROOT / "docs/EVICT_KEYED_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "cold_both", "cold_evict",
+                                     "cold_read_evict", "transformer_prior"}
+        assert set(d["grid"]) == set(d["results"])
+        t = d["results"]["transformer_prior"]
+        assert t["ci95"][0] > 0, t
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_five_listed=True, transformer_prior_excess=t["excess"],
+                    signal_detectable=True, no_coefficient_sweep=True)
+    check("表饱和探路：四档+先验全列出 / 判据测得到信号 / 不挑档", "训练实证", c115)
+
+    def c116():
+        f = json.loads((ROOT / "docs/EVICT_KEYED_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"J0", "J1", "J2", "J3", "J4"}
+        assert set(f["tables"]) == {"native", "cold_both", "cold_evict",
+                                    "cold_read_evict"}
+        assert set(f["grid"]) == set(f["tables"])
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert len(f["paired"]) == 12
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert all(len(v) == 3 for v in t["per_window"].values())
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, independent_seeds=3,
+                    paired_windows=36, evict_vs_cold_both_paired=True,
+                    winner_mechanical=True, two_benches_all_listed=True)
+    check("表饱和正式档：四档 × 3 seeds / 36 配对窗 / J2 逐窗配对 / winner 机械",
+          "训练实证", c116)
+
+    def c117():
+        m = json.loads((ROOT / "docs/EVICT_KEYED.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"J0", "J1", "J2", "J3", "J4"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "J0 ∧ J1 ∧ J2"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k]
+                                                 for k in ("J0", "J1", "J2"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/EVICT_KEYED_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 12
+        assert "自身突破" in m["note"] and "不等于反超 mamba" in m["note"]
+        assert "架构级瓶颈" in m["key_diagnosis"] or "自身突破成立" in m["key_diagnosis"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    j2_paired=m["j2_paired"],
+                    evict_vs_native=m["evict_vs_native"],
+                    honest_registration=True)
+    check("表饱和五判据如实登记 / 诊断分支 / 自身突破≠反超 mamba",
+          "可证伪纪律", c117)
+
+    def c118():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("evict_keyed_bench.py --dual", "evict_keyed_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/EVICT_KEYED_PREREG.md", "docs/EVICT_KEYED.json",
+                  "docs/EVICT_KEYED_DUAL.json", "docs/EVICT_KEYED_PROBE.json",
+                  "docs/EVICT_KEYED_FORMAL.json", "docs/EVICT_KEYED_REPORT.md",
+                  "scripts/evict_keyed_bench.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "高频碰撞槽选择性淘汰" in (ROOT / p).read_text(encoding="utf-8"), p
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="自身突破≠反超 / 各台不冲抵 / §9 不撤销")
+    check("表饱和交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c118)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

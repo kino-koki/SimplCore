@@ -390,7 +390,113 @@ def _cold_codes(xdata, F, R, S, NBITS):
     return J, z
 
 
+def _cold_meta_evict_events(xdata, cfg):
+    """高频碰撞槽选择性淘汰：事件展平实现（按 (槽,t,kind) 排序，读先写后）。
+
+    与 README §1.1 五项机制第 2 条同构：每槽 freq 标量（与 L 无关），
+    空槽写入 / 同 key 复现只加固 freq / 不同 key 碰撞且 freq≥θ 替换 /
+    其余丢弃。稀有真绑定 freq=1 永不淘汰 ⇒ 表永远可写，破除
+    insert-if-absent 的表满饱和。
+
+    同 key 判据与 LongContextHashMemory.check 硬化同源：tag 单位化后
+    ``sigmoid(gain*(dot/√td − 0.5/√td)) > 0.5`` ⇔ ``cos(tag_q,tag_s) > 0.5``
+    （gain>0 任意均等价），不引入可学权重、不引入跨槽打分矩阵。
+    读侧 f2（余弦元数据）与 cold_vec=v@F 与原实现**逐位同形**，只改写入规则。
+
+    事件展平：读事件槽 J[b,t]、写事件槽 K[b,t]=J[b,t-1]，排序键
+    ``sid*(2L) + t*2 + kind``（kind: 0=读 1=写）⇒ 严格因果且与
+    _cold_meta_evict_stream 的逐步 B×S 向量化实现独立可复算对偶。
+    """
+    B, L, d = xdata.shape
+    S = int(cfg.get("sgc_cold_S", 512) or 512)
+    NBITS = int(cfg.get("sgc_cold_bits", 12) or 12)
+    CD = int(cfg.get("sgc_cold_CD", 16) or 16)
+    theta = float(cfg.get("sgc_cold_evict_theta", 2.0) or 2.0)
+    F, R = _cold_frozen(d, CD, NBITS)
+    J, z = _cold_codes(xdata, F, R, S, NBITS)
+    K = np.concatenate([J[:, :1], J[:, :-1]], axis=1)      # 写键 = 前驱桶
+    zf = z.reshape(B * L, CD)
+    nz = np.sqrt((zf * zf).sum(-1) + 1e-8)
+    q = zf / nz[:, None]                                   # 单位化 tag
+
+    bgrid = np.broadcast_to(np.arange(B)[:, None], (B, L))
+    tgrid = np.broadcast_to(np.arange(L)[None, :], (B, L))
+    sid_r = (bgrid * S + J).ravel()
+    sid_w = (bgrid * S + K).ravel()
+    tt = tgrid.ravel()
+    N = B * L
+    sid = np.concatenate([sid_r, sid_w])
+    t2 = np.concatenate([tt, tt])
+    kind = np.concatenate([np.zeros(N, np.int64), np.ones(N, np.int64)])
+    flat = np.concatenate([np.arange(N), np.arange(N)])
+    order = np.argsort(sid.astype(np.int64) * (2 * L) + t2 * 2 + kind,
+                       kind="stable")
+    sid_o, kind_o, flat_o = sid[order], kind[order], flat[order]
+
+    NS = B * S
+    v = np.zeros((NS, CD)); occ = np.zeros(NS, bool); freq = np.zeros(NS)
+    cold = np.zeros((B, L, d)); f2 = np.zeros((B, L))
+    for e in range(len(order)):
+        ss, kk, fi = int(sid_o[e]), int(kind_o[e]), int(flat_o[e])
+        bi, ti = divmod(fi, L)
+        if kk == 0:                                        # 读（写之前）
+            vv = v[ss] if occ[ss] else np.zeros(CD)
+            nv = np.sqrt(vv @ vv + 1e-8)
+            f2[bi, ti] = (zf[fi] @ vv) / (nz[fi] * nv + 1e-8)
+            cold[bi, ti, :] = vv @ F
+        else:                                              # 写
+            if not occ[ss]:
+                v[ss] = zf[fi]; occ[ss] = True; freq[ss] = 1.0
+            else:
+                denom = np.sqrt(v[ss] @ v[ss] + 1e-8)
+                sim = float(q[fi] @ v[ss]) / denom        # cos(tag_q, tag_s)
+                if sim > 0.5:                             # 同 key 复现：只加固
+                    freq[ss] += 1.0
+                elif freq[ss] >= theta:                    # 高频碰撞槽：替换
+                    v[ss] = zf[fi]; freq[ss] = 1.0
+                else:                                      # 稀有绑定：丢弃但不淘汰
+                    freq[ss] += 1.0
+    return cold, f2
+
+
+def _cold_meta_evict_stream(xdata, cfg):
+    """同一写入规则的逐步流式实现（B×S 向量化，L 次循环），供对偶自证。"""
+    B, L, d = xdata.shape
+    S = int(cfg.get("sgc_cold_S", 512) or 512)
+    NBITS = int(cfg.get("sgc_cold_bits", 12) or 12)
+    CD = int(cfg.get("sgc_cold_CD", 16) or 16)
+    theta = float(cfg.get("sgc_cold_evict_theta", 2.0) or 2.0)
+    F, R = _cold_frozen(d, CD, NBITS)
+    J, z = _cold_codes(xdata, F, R, S, NBITS)
+    K = np.concatenate([J[:, :1], J[:, :-1]], axis=1)
+    zn = z / np.sqrt((z * z).sum(-1, keepdims=True) + 1e-8)
+    table = np.zeros((B, S, CD)); occ = np.zeros((B, S), bool)
+    freq = np.zeros((B, S))
+    cold = np.zeros((B, L, d)); f2 = np.zeros((B, L))
+    ar = np.arange(B)
+    for t in range(L):
+        zt, qt, jj, kk = z[:, t, :], zn[:, t, :], J[:, t], K[:, t]
+        vq = np.where(occ[ar, jj][:, None], table[ar, jj], 0.0)
+        nz = np.sqrt((zt * zt).sum(-1) + 1e-8)
+        nv = np.sqrt((vq * vq).sum(-1) + 1e-8)
+        f2[:, t] = (zt * vq).sum(-1) / (nz * nv + 1e-8)
+        cold[:, t, :] = vq @ F
+        cur = table[ar, kk]
+        denom = np.sqrt((cur * cur).sum(-1) + 1e-8)
+        sim = (qt * cur).sum(-1) / denom
+        same = sim > 0.5
+        empty = ~occ[ar, kk]
+        hi = freq[ar, kk] >= theta
+        replace = empty | ((~same) & hi)
+        table[ar, kk] = np.where(replace[:, None], zt, cur)
+        occ[ar, kk] = occ[ar, kk] | replace
+        freq[ar, kk] = np.where(replace, 1.0, freq[ar, kk] + 1.0)
+    return cold, f2
+
+
 def _cold_meta_vectorized(xdata, cfg):
+    if cfg.get("sgc_cold_evict"):
+        return _cold_meta_evict_events(xdata, cfg)
     """**档案 §8.4 最小充分形态 f2**：冷存查询元数据（向量化流式对偶实现）。
 
     定容表写入规则（仓库 §5.1 原生五项之一）：写键 = 前驱 token 桶号，
@@ -432,6 +538,8 @@ def _cold_meta_vectorized(xdata, cfg):
 
 
 def _cold_meta_stream(xdata, cfg):
+    if cfg.get("sgc_cold_evict"):
+        return _cold_meta_evict_stream(xdata, cfg)
     """同一规则的逐步流式表维护（用于自证向量化实现逐位对偶）。"""
     B, L, d = xdata.shape
     S = int(cfg.get("sgc_cold_S", 512) or 512)
