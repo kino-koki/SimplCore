@@ -1,0 +1,475 @@
+{
+  "generated_by": "scripts/context_write_bench.py --merge",
+  "created": "2026-12-23 21:08:40",
+  "prereg": "docs/CONTEXT_WRITE_PREREG.md",
+  "gates": {
+    "W0": true,
+    "W1": true,
+    "W2": false,
+    "W3": false,
+    "W4": false,
+    "W5": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "W0 ∧ W1 ∧ W2 ∧ W3 ∧ W4",
+  "key_diagnosis": "便宜与纯度底线守住，但写端注入未让 LM 建模表达力突破，架构级瓶颈诊断继续成立",
+  "holm": {
+    "method": "Holm over W2,W3,W4 (α=0.05)",
+    "all_three_met": false,
+    "note": "三条主判据为 AND；CI 硬比较均成立时顺序校正全部保留；不伪造 p 值"
+  },
+  "winner": "ctxlogit",
+  "mean_excess": {
+    "native": -0.0023869762340463273,
+    "ctxlogit": 0.0017563975237420671,
+    "ctxwrite": -0.0014206557874274015,
+    "ctxboth": 0.002620742492202424
+  },
+  "ci_by_seed": {
+    "native": [
+      [
+        -0.032219476419310736,
+        0.02093995725997069
+      ],
+      [
+        -0.019155891338895035,
+        0.021404163287081657
+      ],
+      [
+        -0.023119715145615814,
+        0.019104808602724073
+      ]
+    ],
+    "ctxlogit": [
+      [
+        -0.03335812848959314,
+        0.02591253763428507
+      ],
+      [
+        -0.011734691924913226,
+        0.021082847487722763
+      ],
+      [
+        -0.022993959124406826,
+        0.03194951738511535
+      ]
+    ],
+    "ctxwrite": [
+      [
+        -0.027689099698120303,
+        0.026762347388915447
+      ],
+      [
+        -0.02296872637629249,
+        0.02337734914590458
+      ],
+      [
+        -0.02400440647893997,
+        0.02181508180763611
+      ]
+    ],
+    "ctxboth": [
+      [
+        -0.029292578123986134,
+        0.03191492414704681
+      ],
+      [
+        -0.01589200060330254,
+        0.024721271849768613
+      ],
+      [
+        -0.020894099664984407,
+        0.03005145938165606
+      ]
+    ]
+  },
+  "mean_bpc": {
+    "native": {
+      "128": 3.569578359680192,
+      "256": 3.6031401359601176,
+      "512": 3.58044706488829
+    },
+    "ctxlogit": {
+      "128": 3.5694561807251066,
+      "256": 3.595392330608063,
+      "512": 3.570705557523826
+    },
+    "ctxwrite": {
+      "128": 3.5929832562409607,
+      "256": 3.627619088831677,
+      "512": 3.606228032021769
+    },
+    "ctxboth": {
+      "128": 3.591508355963952,
+      "256": 3.6199670943196844,
+      "512": 3.5959799019303182
+    }
+  },
+  "generation": {
+    "native": [
+      {
+        "val_bpc": 3.5945541827941154,
+        "greedy_top1": 0.315673828125,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.17587939698492464
+      },
+      {
+        "val_bpc": 3.589377632337254,
+        "greedy_top1": 0.31640625,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.24371859296482412
+      },
+      {
+        "val_bpc": 3.578988965970121,
+        "greedy_top1": 0.313232421875,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.1984924623115578
+      }
+    ],
+    "ctxlogit": [
+      {
+        "val_bpc": 3.5925610559800276,
+        "greedy_top1": 0.3203125,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.2185929648241206
+      },
+      {
+        "val_bpc": 3.58407773578321,
+        "greedy_top1": 0.31787109375,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.15829145728643215
+      },
+      {
+        "val_bpc": 3.574914289330392,
+        "greedy_top1": 0.315673828125,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.27638190954773867
+      }
+    ],
+    "ctxwrite": [
+      {
+        "val_bpc": 3.6146706688950196,
+        "greedy_top1": 0.312255859375,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.13819095477386933
+      },
+      {
+        "val_bpc": 3.610456219527779,
+        "greedy_top1": 0.309326171875,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.23366834170854273
+      },
+      {
+        "val_bpc": 3.6034001276627814,
+        "greedy_top1": 0.31005859375,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.20603015075376885
+      }
+    ],
+    "ctxboth": [
+      {
+        "val_bpc": 3.614464283951353,
+        "greedy_top1": 0.312255859375,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.16834170854271358
+      },
+      {
+        "val_bpc": 3.6069802188881575,
+        "greedy_top1": 0.314697265625,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.1884422110552764
+      },
+      {
+        "val_bpc": 3.6010432642139474,
+        "greedy_top1": 0.311279296875,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.22110552763819097
+      }
+    ]
+  },
+  "w3_paired": {
+    "mean_diff": -0.013400335008375211,
+    "ci95": [
+      -0.0376884422110553,
+      0.00753768844221106
+    ],
+    "per_seed": [
+      -0.0376884422110553,
+      -0.010050251256281395,
+      0.00753768844221106
+    ]
+  },
+  "excess_ci_lower_bounds": {
+    "native": [
+      -0.03222,
+      -0.01916,
+      -0.02312
+    ],
+    "ctxlogit": [
+      -0.03336,
+      -0.01173,
+      -0.02299
+    ],
+    "ctxwrite": [
+      -0.02769,
+      -0.02297,
+      -0.024
+    ],
+    "ctxboth": [
+      -0.02929,
+      -0.01589,
+      -0.02089
+    ]
+  },
+  "paired_summary": {
+    "L128/ctxlogit_minus_native": {
+      "mean_diff": -0.00012217895508586589,
+      "ci95": [
+        -0.007080644675755824,
+        0.007064883067287614
+      ],
+      "wins": 19,
+      "windows": 36
+    },
+    "L256/ctxlogit_minus_native": {
+      "mean_diff": -0.007747805352054253,
+      "ci95": [
+        -0.013840386125939496,
+        -0.0020624060942680328
+      ],
+      "wins": 23,
+      "windows": 36
+    },
+    "L512/ctxlogit_minus_native": {
+      "mean_diff": -0.009741507364463022,
+      "ci95": [
+        -0.013526112097559431,
+        -0.00595605428704234
+      ],
+      "wins": 28,
+      "windows": 36
+    },
+    "L128/ctxwrite_minus_native": {
+      "mean_diff": 0.02340489656076779,
+      "ci95": [
+        0.018068963218117236,
+        0.02878364682282092
+      ],
+      "wins": 2,
+      "windows": 36
+    },
+    "L256/ctxwrite_minus_native": {
+      "mean_diff": 0.024478952871559212,
+      "ci95": [
+        0.020091679951550204,
+        0.02881990446229087
+      ],
+      "wins": 2,
+      "windows": 36
+    },
+    "L512/ctxwrite_minus_native": {
+      "mean_diff": 0.025780967133479597,
+      "ci95": [
+        0.021626954655176285,
+        0.02997272947386017
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "L128/ctxboth_minus_native": {
+      "mean_diff": 0.02192999628375984,
+      "ci95": [
+        0.013668004909411254,
+        0.030213522673256794
+      ],
+      "wins": 7,
+      "windows": 36
+    },
+    "L256/ctxboth_minus_native": {
+      "mean_diff": 0.0168269583595666,
+      "ci95": [
+        0.010186913412138895,
+        0.023581815823107713
+      ],
+      "wins": 8,
+      "windows": 36
+    },
+    "L512/ctxboth_minus_native": {
+      "mean_diff": 0.015532837042029013,
+      "ci95": [
+        0.009583933264961729,
+        0.021054984414265173
+      ],
+      "wins": 6,
+      "windows": 36
+    }
+  },
+  "fair_paired": {
+    "sgc/ctxwrite_minus_sgc_native": {
+      "mean_diff": -0.02099086695537538,
+      "ci95": [
+        -0.02258722367721386,
+        -0.019324216729629383
+      ],
+      "wins": 36,
+      "windows": 36
+    },
+    "mamba_minus_sgc_native": {
+      "mean_diff": -0.575728972772169,
+      "ci95": [
+        -0.619543252752066,
+        -0.5331100220643564
+      ],
+      "wins": 36,
+      "windows": 36
+    },
+    "transformer_minus_sgc_native": {
+      "mean_diff": 0.2081974923119637,
+      "ci95": [
+        0.18207291858971444,
+        0.23533511271056662
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "ctxwrite_minus_mamba": {
+      "mean_diff": 0.5547381058167938,
+      "ci95": [
+        0.5126749199890823,
+        0.5978910361159585
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "ctxwrite_minus_transformer": {
+      "mean_diff": -0.22918835926733905,
+      "ci95": [
+        -0.25683197228922505,
+        -0.20237886429967322
+      ],
+      "wins": 36,
+      "windows": 36
+    }
+  },
+  "fair_bpc": {
+    "sgc/native": 3.592246669013262,
+    "sgc/ctxwrite": 3.571255802057886,
+    "mamba": 3.016517696241093,
+    "transformer": 3.800444161325226
+  },
+  "cheap": {
+    "state_bytes": 2048,
+    "wall_ratio": 0.9468610541533402,
+    "steps_equal_budget": {
+      "sgc/native": 200,
+      "sgc/ctxwrite": 211,
+      "mamba": 595,
+      "transformer": 397
+    }
+  },
+  "negative_native_ci_crosses_zero": true,
+  "boundaries": [
+    "四档 × 3 seeds + 同算力四臂 × 3 seeds 真训",
+    "sgc_ctx_write 是 sgc 专属结构先验，如实登记不对称",
+    "EasyCore 读数只作方法论背景，不转移；不重跑扩 seeds",
+    "既有各台各自成立不得冲抵；原台两台 DENIED 不撤销",
+    "tiny 规模，§9 不撤销；无 torch 未实跑 validate_imports"
+  ],
+  "note": "判据产物前固定、产出后不修改；名义 STE 如实登记；W2/W3 只判自身突破与真的学会，不等于 W4 反超；单档/单 seed/长度台/召回台/bpc 单表改善不得冲抵主判据；EasyCore 读数只作方法论背景不转移；原台不冲抵"
+}

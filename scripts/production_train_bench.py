@@ -867,7 +867,7 @@ def _mix_sgc_fft(P, tok, cfg):
     S_loc = _shift_kernel(L, K, w_loc)
     h = P["E"][tok]
     for l in range(nl):
-        xp = _v4_pre(h, cfg)
+        xp = _ctx_write_inject(P, _v4_pre(h, cfg), tok, cfg)
         cold_vec = cold_f2 = None
         if cfg.get("sgc_cold_store") or cfg.get("sgc_cold_inject"):
             cold_vec, cold_f2 = (_cold_meta_diff(xp, cfg)
@@ -1019,7 +1019,7 @@ def mix_sgc(P, tok, cfg):
     d, nl = cfg["d"], cfg["n_layers"]
     h = P["E"][tok]                                       # (B,L,d)
     for l in range(nl):
-        xp = _v4_pre(h, cfg)
+        xp = _ctx_write_inject(P, _v4_pre(h, cfg), tok, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         # ρ 为可训练**常数**（不随 t 变 ⇒ LTI）；θ 固定，仍属阻尼振荡基族
@@ -1368,6 +1368,28 @@ def _context_hash_orr(xp, tok, cfg):
     return orr, meta
 
 
+def _ctx_write_inject(P, xp, tok, cfg):
+    """n-gram 哈希旁路**写端注入**（换区制，不是加机制）。
+
+    上一台把单槽读出加在 logits 侧（输出端），判负诊断是「既有 LTI 核
+    + GLU FFN 已覆盖局部统计，输出侧额外特征没有可测边际」。本台把同一
+    固定维读出向量**加进内容门控输入**（即 LTI 核的输入），让 8 个阻尼
+    振荡基的注入携带局部 n-gram 身份；核系数仍是时不变常数 ⇒ LTI /
+    FFT-IIR 双形式对偶不破，与 Mamba 的输入依赖**状态转移**（LTV）严格可分。
+
+    投影矩阵复用既有 ``L0.W1`` 的前 H 行切片 (H,d)，零新增可学参数 /
+    算子；状态仍 2048 B 与 L 无关。地址硬路由梯度为 0（名义 STE），
+    槽内容带梯度 ⇒ 只判「学什么码」这一半。
+    """
+    if not cfg.get("sgc_ctx_write"):
+        return xp
+    orr, _ = _context_hash_orr(xp, tok, cfg)       # (B,L,H) 可微
+    H = int(cfg.get("sgc_ctx_H", 8) or 8)
+    W = P["L0.W1"][:H, :]                          # (H,d) 既有权重切片
+    beta = float(cfg.get("sgc_ctx_write_beta", 1.0) or 1.0)
+    return xp + beta * (orr @ W)
+
+
 def arm_sgc(P, tok, cfg):
     global _GATE_CACHE
     if (float(cfg.get("capacity_specialization", 0) or 0) > 0 or
@@ -1378,7 +1400,7 @@ def arm_sgc(P, tok, cfg):
         _GATE_CACHE = None
     logits = mix_sgc(P, tok, cfg) @ P["E"].T
     if cfg.get("sgc_selective_addr") or cfg.get("sgc_context_hash"):
-        xp = _v4_pre(P["E"][tok], cfg)
+        xp = _ctx_write_inject(P, _v4_pre(P["E"][tok], cfg), tok, cfg)
     if cfg.get("sgc_selective_addr"):
         # sidecar 精确引用：显式查询标记直通路（EasyCore direct 理念）。
         # 复用已有嵌入切片 E[:, :H]，零新增可学参数、无打分矩阵。

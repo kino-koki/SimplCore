@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 148          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 154          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -687,6 +687,12 @@ def main():
                   "docs/CONTEXT_HASH_DUAL.json", "docs/CONTEXT_HASH_BUDGET.json",
                   "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
                   "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
+                  "docs/CONTEXT_WRITE_IDEA.md",
+                  "docs/CONTEXT_WRITE_PREREG.md", "docs/CONTEXT_WRITE.json",
+                  "docs/CONTEXT_WRITE_DUAL.json", "docs/CONTEXT_WRITE_BUDGET.json",
+                  "docs/CONTEXT_WRITE_PROBE.json", "docs/CONTEXT_WRITE_FORMAL.json",
+                  "docs/CONTEXT_WRITE_REPORT.md", "docs/CONTEXT_WRITE_RUNS.json",
+                  "scripts/context_write_bench.py",
                   "docs/CONTEXT_HASH_SCALE_PREREG.md",
                   "docs/CONTEXT_HASH_SCALE.json",
                   "docs/CONTEXT_HASH_SCALE_FORMAL.json",
@@ -4555,6 +4561,159 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(manifest_covered=True, docs_covered=True,
                     honest_boundary="V1/V2 不等于 V3 反超 / 原台不冲抵 / §9 不撤销")
     check("坐实台交付闭环：清单 / 口径文档 / 不冲抵边界", "交付完整性", c148)
+
+    # 149~154：n-gram 写端注入区制（换区制 + 保证便宜 + 真训）
+    def c149():
+        pr = (ROOT / "docs/CONTEXT_WRITE_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("W0", "W1", "W2", "W3", "W4", "W5", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不转移",
+                   "名义 STE", "安慰剂", "负控", "Holm", "保证便宜",
+                   "EasyCore", "n-gram", "真训", "换区制", "LTV",
+                   "UNUSED_DIRECTION", "不重跑扩 seeds"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/CONTEXT_WRITE_DUAL.json").read_text(
+            encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["causal_prefix_suffix"][0] == 0.0
+        assert du["gradcheck_max_err"] < 1e-8
+        assert du["param_ledger_identical"] and du["attention_free"]
+        assert du["placebo_transformer_on_off_diff"] == 0.0
+        assert du["state_bytes"] == 2048 and du["state_within_budget"]
+        assert du["state_independent_of_L"]
+        assert du["write_injection"]["kernel_still_lti"]
+        assert du["write_injection"]["projection"].startswith("L0.W1")
+        m = du["addr_meta"]
+        assert m["addr_kind"] == "frozen_ngram_integer_hash"
+        assert m["write_rule"] == "last_occurrence_hard_overwrite"
+        assert m["readout"] == "single_slot_one_hot_gather"
+        assert m["nominal_ste"] and m["zero_new_params"] and m["zero_new_operators"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(
+            encoding="utf-8")
+        for kw in ("def _ctx_write_inject", "sgc_ctx_write",
+                   "P[\"L0.W1\"][:H, :]", "kernel_still_lti"):
+            if kw == "kernel_still_lti": continue
+            assert kw in src, kw
+        assert src.count("_ctx_write_inject(P, _v4_pre(h, cfg)") == 2
+        return dict(preregistered=True, default_off_identical=True,
+                    gradcheck_pass=True, causal=True, fft_step_dual=True,
+                    kernel_still_lti=True, nominal_ste=True,
+                    attention_free=True, placebo=True,
+                    state_bytes=2048, zero_new_params=True,
+                    zero_new_operators=True, two_kernel_paths_wired=True)
+    check("写端注入预注册：换区制 / LTI 核不破 / 名义 STE / 双路径接入",
+          "可证伪纪律", c149)
+
+    def c150():
+        bu = json.loads((ROOT / "docs/CONTEXT_WRITE_BUDGET.json").read_text(
+            encoding="utf-8"))
+        assert bu["probe_steps"] == 20 and "BEFORE results" in bu["protocol"]
+        assert set(bu["wall_per_step"]) == set(bu["steps_equal_budget"])
+        assert set(bu["steps_equal_budget"]) == {
+            "sgc/native", "sgc/ctxwrite", "mamba", "transformer"}
+        assert bu["ctxwrite_to_native_wall_ratio"] <= bu["cheap_cap_ratio"]
+        return dict(probe_before_results=True,
+                    wall_ratio=bu["ctxwrite_to_native_wall_ratio"],
+                    steps=bu["steps_equal_budget"], cheap_cap=bu["cheap_cap_ratio"])
+    check("便宜硬判据 W1：产物前探测固定步数 / 每步 wall≤1.10× / 状态预算",
+          "交付完整性", c150)
+
+    def c151():
+        d = json.loads((ROOT / "docs/CONTEXT_WRITE_PROBE.json").read_text(
+            encoding="utf-8"))
+        assert set(d["results"]) == {"native", "ctxlogit", "ctxwrite", "ctxboth"}
+        assert set(d["grid"]) == set(d["results"])
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_four_listed=True, no_coefficient_sweep=True,
+                    no_cherry_picking=True)
+    check("写端注入探路：四档全列出 / 不挑档 / 系数不扫", "训练实证", c151)
+
+    def c152():
+        f = json.loads((ROOT / "docs/CONTEXT_WRITE_FORMAL.json").read_text(
+            encoding="utf-8"))
+        assert set(f["criteria"]) == {"W0", "W1", "W2", "W3", "W4", "W5"}
+        assert set(f["tables"]) == {"native", "ctxlogit", "ctxwrite", "ctxboth"}
+        assert f["seeds"] == [0, 1, 2] and f["fair_seeds"] == [3, 4, 5]
+        assert set(f["fair_arms"]) == {"sgc/native", "sgc/ctxwrite",
+                                       "mamba", "transformer"}
+        assert len(f["paired"]) == 9 and len(f["fair_paired"]) == 5
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert len(t["generation"]) == 3
+            for g in t["generation"]:
+                assert set(g["verdict"]) == {
+                    "beats_unigram", "sampling_no_collapse",
+                    "sampling_matches_corpus", "learns_real_ngrams",
+                    "teacher_forced_better_than_unigram", "learns_content"}
+        for k, v in f["fair"].items(): assert len(v) == 3
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        assert "CI 下界均>0" in f["criteria"]["W3"]
+        return dict(four_levers=True, three_seeds=True,
+                    fair_four_arms_true_training=True,
+                    generation_quality_scored=True,
+                    prefix_excess_criterion=True,
+                    winner_mechanical=True)
+    check("正式档：四档×3seed + 同算力四臂×3seed 真训 / 生成质量 / 长程内容",
+          "训练实证", c152)
+
+    def c153():
+        m = json.loads((ROOT / "docs/CONTEXT_WRITE.json").read_text(
+            encoding="utf-8"))
+        assert set(m["gates"]) == {"W0", "W1", "W2", "W3", "W4", "W5"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "W0 ∧ W1 ∧ W2 ∧ W3 ∧ W4"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
+                                                 ("W0", "W1", "W2", "W3", "W4"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/CONTEXT_WRITE_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 9
+        assert len(m["fair_paired"]) == 5 and len(m["generation"]) == 4
+        assert "自身突破" in m["note"] and "不等于 W4 反超" in m["note"]
+        assert "名义 STE" in m["note"] and "不转移" in m["note"]
+        assert "Holm" in m["holm"]["method"]
+        assert m["cheap"]["state_bytes"] == 2048
+        assert m["negative_native_ci_crosses_zero"] is True
+        assert "excess_ci_lower_bounds" in m
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    mean_bpc=m["mean_bpc"], fair_bpc=m["fair_bpc"],
+                    cheap=m["cheap"], w3_paired=m["w3_paired"],
+                    excess_ci_lower_bounds=m["excess_ci_lower_bounds"],
+                    holm=m["holm"], honest_registration=True)
+    check("六判据如实登记 / 便宜底线 / 长程内容 CI / Holm / 诊断分支",
+          "可证伪纪律", c153)
+
+    def c154():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("context_write_bench.py --dual",
+                   "context_write_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/CONTEXT_WRITE_IDEA.md",
+                  "docs/CONTEXT_WRITE_PREREG.md", "docs/CONTEXT_WRITE.json",
+                  "docs/CONTEXT_WRITE_DUAL.json",
+                  "docs/CONTEXT_WRITE_BUDGET.json",
+                  "docs/CONTEXT_WRITE_PROBE.json",
+                  "docs/CONTEXT_WRITE_FORMAL.json",
+                  "docs/CONTEXT_WRITE_REPORT.md",
+                  "scripts/context_write_bench.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "写端注入" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        ip = (ROOT / "docs/CONTEXT_WRITE_IDEA.md").read_text(encoding="utf-8")
+        for kw in ("EasyCore", "换区制", "保证便宜", "纯度",
+                   "n-gram", "名义 STE", "不转移", "真训", "UNUSED_DIRECTION"):
+            assert kw in ip, kw
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="EasyCore 读数不转移 / 名义 STE / "
+                                    "原台不冲抵 / BPE 轴不重跑 / §9 不撤销")
+    check("交付闭环：CI / 清单 / 区制文档 / 诚实边界登记", "交付完整性", c154)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

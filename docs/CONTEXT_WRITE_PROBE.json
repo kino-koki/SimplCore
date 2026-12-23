@@ -1,0 +1,65 @@
+{
+  "generated_by": "scripts/context_write_bench.py --probe",
+  "created": "2026-12-23 20:42:41",
+  "grid": [
+    "native",
+    "ctxlogit",
+    "ctxwrite",
+    "ctxboth"
+  ],
+  "configs": {
+    "native": {},
+    "ctxlogit": {
+      "sgc_context_hash": true
+    },
+    "ctxwrite": {
+      "sgc_ctx_write": true
+    },
+    "ctxboth": {
+      "sgc_ctx_write": true,
+      "sgc_context_hash": true
+    }
+  },
+  "results": {
+    "native": {
+      "bpc128": 3.594554182794115,
+      "excess": -0.0057598777619597965,
+      "ci95": [
+        -0.032219476419310736,
+        0.02093995725997069
+      ],
+      "wall_s": 50.11
+    },
+    "ctxlogit": {
+      "bpc128": 3.592561055980028,
+      "excess": -0.004363242988525574,
+      "ci95": [
+        -0.03335812848959314,
+        0.02591253763428507
+      ],
+      "wall_s": 50.65
+    },
+    "ctxwrite": {
+      "bpc128": 3.614670668895019,
+      "excess": -0.0014354453862327756,
+      "ci95": [
+        -0.027689099698120303,
+        0.026762347388915447
+      ],
+      "wall_s": 51.25
+    },
+    "ctxboth": {
+      "bpc128": 3.6144642839513534,
+      "excess": 0.00011644434040857024,
+      "ci95": [
+        -0.029292578123986134,
+        0.03191492414704681
+      ],
+      "wall_s": 52.03
+    }
+  },
+  "boundaries": [
+    "1 seed / 200 步 / 不计入正式判据",
+    "四档全列出，不按结果挑档；系数一律不扫"
+  ]
+}
