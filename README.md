@@ -626,6 +626,8 @@ CI 工作流已作为可安装资产交付在 `deploy/ci/ci.yml`：`make install
 
 ## 11. 许可
 
+
+第 2 节的排除条款须随所有副本与衍生作品流转；第三方组件与上游权重各自保留原许可（见仓库内 `LICENSE` / 上游声明）。
 本仓库采用 **MITNC-1.0** (MIT + NO CLAUDE License, `LicenseRef-MITNC-1.0`), 见 `LICENSE`; 源码可用、非 OSI 开源。
 
 ---
