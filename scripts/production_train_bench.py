@@ -1304,6 +1304,70 @@ def _selective_addr_orr(xp, tok, cfg):
     return orr, uk, meta
 
 
+def _context_hash_orr(xp, tok, cfg):
+    """局部上下文哈希旁路：n-gram 冻结整数地址 + 最后一次硬覆盖 +
+    可微槽内容 + 单槽 one-hot 读出，直接注入 logits。
+
+    像 sgc-h 一样「不改核、另加一条确定性通路」：补的是 LTI 低通核
+    结构上做不到的**局部 token 组合精确身份**（bigram/trigram 条件统计），
+    对准 LM 建模表达力而非长程召回。
+
+    地址：j[t] = mix(tok[t], tok[t-1], ..., tok[t-K+1]) % J，
+      mix 是冻结整数异或/乘法混合（零学习参数、与 |V| 无关）。
+    写规则：最后一次硬覆盖（严格因果，写入前一 token 的上下文地址）。
+    槽内容：xp[:, :, :H]（内容门控输入，挂训练图，解析梯度 scatter 回 xp）。
+    读出：单槽 one-hot gather 的 (B,L,H) 固定维向量，直接注入，
+      **不在槽维归一化** ⇒ 无跨槽归一化权重，纯度线不破。
+
+    返回 (orr:Tensor, meta:dict)。零新增可学参数/算子。
+    """
+    x = xp.data
+    B, L, d = x.shape
+    J = int(cfg.get("sgc_ctx_J", 64) or 64)
+    H = int(cfg.get("sgc_ctx_H", 8) or 8)
+    K = int(cfg.get("sgc_ctx_K", 2) or 2)          # 局部上下文阶数
+    ids = np.asarray(tok, dtype=np.int64)
+    # 冻结整数混合：无学习参数、无 softmax、无位置表
+    code = np.zeros((B, L), np.int64)
+    for k in range(K):
+        shift = np.concatenate([np.full((B, min(k, L)), 0, np.int64),
+                               ids[:, :max(L - k, 0)]], axis=1)[:, :L]
+        code = (code * 1000003 + (shift + 1) * (2654435761 >> (3 * k) | 1))
+        code = (code ^ (code >> 13)) & 0x7FFFFFFF
+    j = (code % J).astype(np.int64)
+    prev_j = np.concatenate([j[:, :1], j[:, :-1]], axis=1)
+    bi = np.arange(B)[:, None]
+    occ = np.zeros((B, L, J), bool)
+    occ[bi, np.arange(L)[None, :], prev_j] = True
+    idx = np.where(occ, np.arange(L)[None, :, None], -1)
+    cum = np.maximum.accumulate(idx, axis=1)
+    cum_prev = np.concatenate([np.full((B, 1, J), -1, np.int64),
+                               cum[:, :-1, :]], axis=1)
+    p = cum_prev[bi, np.arange(L)[None, :], j]
+    u = x[:, :, :H]
+    upad = np.concatenate([u, np.zeros((B, 1, H))], axis=1)
+    safe = np.where(p < 0, L, p)
+    v = np.take_along_axis(upad, safe[:, :, None], axis=1)
+    v = np.where((p < 0)[:, :, None], 0.0, v)
+    orr = Tensor(v, req=xp.req, _children=(xp,))
+    if xp.req:
+        def bw():
+            g = np.zeros((B, L, H))
+            bb = np.broadcast_to(np.arange(B)[:, None], (B, L))
+            valid = p >= 0
+            np.add.at(g, (bb, np.where(valid, p, 0)),
+                      np.where(valid[:, :, None], orr.grad, 0.0))
+            xp.grad[:, :, :H] += g
+        orr._backward = bw
+    meta = dict(J=J, H=H, K=K, addr_kind="frozen_ngram_integer_hash",
+                write_rule="last_occurrence_hard_overwrite",
+                readout="single_slot_one_hot_gather",
+                nominal_ste=True, state_bytes=J * H * 4,
+                state_independent_of_L=True,
+                zero_new_params=True, zero_new_operators=True)
+    return orr, meta
+
+
 def arm_sgc(P, tok, cfg):
     global _GATE_CACHE
     if (float(cfg.get("capacity_specialization", 0) or 0) > 0 or
@@ -1313,15 +1377,24 @@ def arm_sgc(P, tok, cfg):
     else:
         _GATE_CACHE = None
     logits = mix_sgc(P, tok, cfg) @ P["E"].T
+    if cfg.get("sgc_selective_addr") or cfg.get("sgc_context_hash"):
+        xp = _v4_pre(P["E"][tok], cfg)
     if cfg.get("sgc_selective_addr"):
         # sidecar 精确引用：显式查询标记直通路（EasyCore direct 理念）。
         # 复用已有嵌入切片 E[:, :H]，零新增可学参数、无打分矩阵。
-        xp = _v4_pre(P["E"][tok], cfg)
         orr, uk, _ = _selective_addr_orr(xp, tok, cfg)
         H = int(cfg.get("sgc_addr_H", 8) or 8)
         E8 = P["E"][:, :H]
         beta = float(cfg.get("sgc_selective_beta", 1.0) or 1.0)
         logits = logits + beta * Tensor(uk) * (orr @ E8.T)
+    if cfg.get("sgc_context_hash"):
+        # 局部组合表达力旁路：n-gram 地址的固定维向量直接进输出分布。
+        # 复用同一嵌入切片，零新增可学参数；无 softmax / 无跨槽归一化。
+        orr, _ = _context_hash_orr(xp, tok, cfg)
+        H = int(cfg.get("sgc_ctx_H", 8) or 8)
+        E8 = P["E"][:, :H]
+        beta = float(cfg.get("sgc_context_beta", 1.0) or 1.0)
+        logits = logits + beta * (orr @ E8.T)
     return logits
 
 

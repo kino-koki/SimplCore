@@ -1,0 +1,452 @@
+{
+  "generated_by": "scripts/context_hash_bench.py --merge",
+  "created": "2026-12-23 20:00:22",
+  "prereg": "docs/CONTEXT_HASH_PREREG.md",
+  "gates": {
+    "Q0": true,
+    "Q1": true,
+    "Q2": false,
+    "Q3": false,
+    "Q4": false,
+    "Q5": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "Q0 ∧ Q1 ∧ Q2 ∧ Q3 ∧ Q4",
+  "key_diagnosis": "便宜底线守住但 LM 建模表达力/生成质量未同时达标，架构级瓶颈诊断继续成立",
+  "holm": {
+    "method": "Holm over Q2,Q3,Q4 (α=0.05)",
+    "all_three_met": false,
+    "note": "三条主判据为 AND；CI 硬比较均成立时顺序校正全部保留；不伪造 p 值，登记口径而非补算"
+  },
+  "winner": "addr",
+  "mean_excess": {
+    "native": -0.0023869762340463273,
+    "addr": -0.0024229617512858555,
+    "ctxhash": 0.0017563975237420671,
+    "ctxhash_addr": 0.0019308405074020254
+  },
+  "ci_by_seed": {
+    "native": [
+      [
+        -0.032219476419310736,
+        0.02093995725997069
+      ],
+      [
+        -0.019155891338895035,
+        0.021404163287081657
+      ],
+      [
+        -0.023119715145615814,
+        0.019104808602724073
+      ]
+    ],
+    "addr": [
+      [
+        -0.03231782478805998,
+        0.020874238859675247
+      ],
+      [
+        -0.0191660524926889,
+        0.021486915190468074
+      ],
+      [
+        -0.023199289600731667,
+        0.01901876099766647
+      ]
+    ],
+    "ctxhash": [
+      [
+        -0.03335812848959314,
+        0.02591253763428507
+      ],
+      [
+        -0.011734691924913226,
+        0.021082847487722763
+      ],
+      [
+        -0.022993959124406826,
+        0.03194951738511535
+      ]
+    ],
+    "ctxhash_addr": [
+      [
+        -0.03300563594941141,
+        0.025912573011319003
+      ],
+      [
+        -0.011784168294101137,
+        0.021196452817205225
+      ],
+      [
+        -0.02274200650924783,
+        0.032210208306628296
+      ]
+    ]
+  },
+  "mean_bpc": {
+    "native": {
+      "128": 3.569578359680192,
+      "256": 3.6031401359601176,
+      "512": 3.58044706488829
+    },
+    "addr": {
+      "128": 3.5692529368675716,
+      "256": 3.6028454547273014,
+      "512": 3.5802616829481897
+    },
+    "ctxhash": {
+      "128": 3.5694561807251066,
+      "256": 3.595392330608063,
+      "512": 3.570705557523826
+    },
+    "ctxhash_addr": {
+      "128": 3.5694184920138485,
+      "256": 3.595492303779685,
+      "512": 3.5708273948139615
+    }
+  },
+  "generation": {
+    "native": [
+      {
+        "val_bpc": 3.5945541827941154,
+        "greedy_top1": 0.315673828125,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.17587939698492464
+      },
+      {
+        "val_bpc": 3.589377632337254,
+        "greedy_top1": 0.31640625,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.24371859296482412
+      },
+      {
+        "val_bpc": 3.578988965970121,
+        "greedy_top1": 0.313232421875,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.1984924623115578
+      }
+    ],
+    "addr": [
+      {
+        "val_bpc": 3.593789323936804,
+        "greedy_top1": 0.31591796875,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.22110552763819097
+      },
+      {
+        "val_bpc": 3.589686328895092,
+        "greedy_top1": 0.31591796875,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.20854271356783918
+      },
+      {
+        "val_bpc": 3.5769459017761234,
+        "greedy_top1": 0.313232421875,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.22613065326633167
+      }
+    ],
+    "ctxhash": [
+      {
+        "val_bpc": 3.5925610559800276,
+        "greedy_top1": 0.3203125,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.2185929648241206
+      },
+      {
+        "val_bpc": 3.58407773578321,
+        "greedy_top1": 0.31787109375,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.15829145728643215
+      },
+      {
+        "val_bpc": 3.574914289330392,
+        "greedy_top1": 0.315673828125,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.27638190954773867
+      }
+    ],
+    "ctxhash_addr": [
+      {
+        "val_bpc": 3.59212078089509,
+        "greedy_top1": 0.320556640625,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.24371859296482412
+      },
+      {
+        "val_bpc": 3.5843887534370724,
+        "greedy_top1": 0.318115234375,
+        "learns_content": true,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": true,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": true
+        },
+        "hit3": 0.20351758793969849
+      },
+      {
+        "val_bpc": 3.5747285821116304,
+        "greedy_top1": 0.316162109375,
+        "learns_content": false,
+        "verdict": {
+          "beats_unigram": true,
+          "sampling_no_collapse": true,
+          "sampling_matches_corpus": true,
+          "learns_real_ngrams": false,
+          "teacher_forced_better_than_unigram": true,
+          "learns_content": false
+        },
+        "hit3": 0.1884422110552764
+      }
+    ]
+  },
+  "q3_paired": {
+    "mean_diff": 0.011725293132328294,
+    "ci95": [
+      -0.08542713567839195,
+      0.07788944723618088
+    ],
+    "per_seed": [
+      0.04271356783919597,
+      -0.08542713567839197,
+      0.07788944723618088
+    ]
+  },
+  "paired_summary": {
+    "L128/addr_minus_native": {
+      "mean_diff": -0.00032542281262141576,
+      "ci95": [
+        -0.0007130309796720311,
+        6.0357043533519236e-05
+      ],
+      "wins": 24,
+      "windows": 36
+    },
+    "L256/addr_minus_native": {
+      "mean_diff": -0.00029468123281725965,
+      "ci95": [
+        -0.0006099992382836144,
+        1.2230824326928763e-05
+      ],
+      "wins": 26,
+      "windows": 36
+    },
+    "L512/addr_minus_native": {
+      "mean_diff": -0.000185381940100081,
+      "ci95": [
+        -0.00043582268445816754,
+        7.03248975767463e-05
+      ],
+      "wins": 23,
+      "windows": 36
+    },
+    "L128/ctxhash_minus_native": {
+      "mean_diff": -0.00012217895508586589,
+      "ci95": [
+        -0.007080644675755824,
+        0.007064883067287614
+      ],
+      "wins": 19,
+      "windows": 36
+    },
+    "L256/ctxhash_minus_native": {
+      "mean_diff": -0.007747805352054253,
+      "ci95": [
+        -0.013840386125939496,
+        -0.0020624060942680328
+      ],
+      "wins": 23,
+      "windows": 36
+    },
+    "L512/ctxhash_minus_native": {
+      "mean_diff": -0.009741507364463022,
+      "ci95": [
+        -0.013526112097559431,
+        -0.00595605428704234
+      ],
+      "wins": 28,
+      "windows": 36
+    },
+    "L128/ctxhash_addr_minus_native": {
+      "mean_diff": -0.00015986766634350994,
+      "ci95": [
+        -0.007200674214220605,
+        0.006976758324255932
+      ],
+      "wins": 18,
+      "windows": 36
+    },
+    "L256/ctxhash_addr_minus_native": {
+      "mean_diff": -0.00764783218043277,
+      "ci95": [
+        -0.01375909040057032,
+        -0.0019433737828070219
+      ],
+      "wins": 22,
+      "windows": 36
+    },
+    "L512/ctxhash_addr_minus_native": {
+      "mean_diff": -0.009619670074327624,
+      "ci95": [
+        -0.013372843902522172,
+        -0.005835148101799085
+      ],
+      "wins": 28,
+      "windows": 36
+    }
+  },
+  "fair_paired": {
+    "sgc/ctxhash_minus_sgc_native": {
+      "mean_diff": -0.033163669414670666,
+      "ci95": [
+        -0.04033267530369147,
+        -0.02595413183462415
+      ],
+      "wins": 33,
+      "windows": 36
+    },
+    "mamba_minus_sgc_native": {
+      "mean_diff": -0.5918561823131913,
+      "ci95": [
+        -0.6371699033655173,
+        -0.547905899082065
+      ],
+      "wins": 36,
+      "windows": 36
+    },
+    "transformer_minus_sgc_native": {
+      "mean_diff": 0.17081326482540987,
+      "ci95": [
+        0.14612536963135364,
+        0.19570974248707546
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "ctxhash_minus_mamba": {
+      "mean_diff": 0.5586925128985207,
+      "ci95": [
+        0.5169628838563293,
+        0.6013289808361285
+      ],
+      "wins": 0,
+      "windows": 36
+    },
+    "ctxhash_minus_transformer": {
+      "mean_diff": -0.20397693424008054,
+      "ci95": [
+        -0.22861362116008516,
+        -0.17998522298118777
+      ],
+      "wins": 36,
+      "windows": 36
+    }
+  },
+  "fair_bpc": {
+    "sgc/native": 3.592246669013262,
+    "sgc/ctxhash": 3.559082999598591,
+    "mamba": 3.0003904867000704,
+    "transformer": 3.7630599338386723
+  },
+  "cheap": {
+    "state_bytes": 2048,
+    "wall_ratio": 0.9102094598215191,
+    "steps_equal_budget": {
+      "sgc/native": 200,
+      "sgc/ctxhash": 220,
+      "mamba": 618,
+      "transformer": 428
+    }
+  },
+  "negative_native_ci_crosses_zero": true,
+  "boundaries": [
+    "四档 × 3 seeds + 同算力四臂 × 3 seeds 真训",
+    "sgc_context_hash 是 sgc 专属结构先验，如实登记不对称",
+    "EasyCore 18seeds/84 配对读数只作方法论背景，不转移",
+    "既有各台各自成立不得冲抵；tiny 规模，§9 不撤销"
+  ],
+  "note": "判据产物前固定、产出后不修改；名义 STE 如实登记；Q2/Q3 只判自身突破与真的学会，不等于 Q4 反超；单档/单 seed/长度台/召回台/bpc 单表改善不得冲抵主判据；EasyCore 读数只作方法论背景不转移"
+}

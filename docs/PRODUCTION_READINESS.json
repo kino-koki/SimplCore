@@ -1,18 +1,18 @@
 {
-  "created": "2026-12-23 19:04:54",
+  "created": "2026-12-23 20:29:46",
   "scope": "工业可用工程断言 + tiny 真训留痕 + 理念性质自证（门禁进程不训练；本轮 tiny 真训由独立训练台执行并留痕）",
-  "gates": 140,
-  "passed": 140,
+  "gates": 148,
+  "passed": 148,
   "failed": 0,
   "readiness_pct": 100.0,
-  "elapsed_s": 158.49,
+  "elapsed_s": 156.86,
   "elapsed_human": "约 2.6 分钟",
   "gate_groups": {
-    "工业可用工程断言": 54,
-    "tiny 真训留痕": 31,
-    "理念性质自证": 55
+    "工业可用工程断言": 57,
+    "tiny 真训留痕": 34,
+    "理念性质自证": 57
   },
-  "gate_seconds_sum": 157.35,
+  "gate_seconds_sum": 155.67,
   "outside_scope": [
     "端到端真训质量实证（需算力与时间）",
     "GPU/DCU 内核实机跑分（本环境无设备）"
@@ -22,7 +22,7 @@
       "item": "checkpoint 版本化/完整性/篡改检测",
       "gap": "checkpoint 与恢复",
       "status": "PASS",
-      "seconds": 0.291,
+      "seconds": 0.273,
       "tensors": 7,
       "n_params": 6096,
       "tamper_detected": true
@@ -31,7 +31,7 @@
       "item": "INT8 近无损(<0.1%)/均衡(<1%) 双档量化",
       "gap": "量化与压缩",
       "status": "PASS",
-      "seconds": 0.035,
+      "seconds": 0.053,
       "lossless_rel_fro_err": 2.101e-05,
       "lossless_logits_drift": 5.167e-05,
       "lossless_compression": 1.774,
@@ -51,14 +51,14 @@
       "item": "部署引擎 ↔ autograd 训练臂逐位对偶",
       "gap": "推理内核一致性",
       "status": "PASS",
-      "seconds": 0.005,
+      "seconds": 0.006,
       "max_abs_err": 1.3877787807814457e-17
     },
     {
       "item": "整段/流式对偶 + 状态与 L 无关",
       "gap": "O(1) 流式推理",
       "status": "PASS",
-      "seconds": 0.016,
+      "seconds": 0.018,
       "dual_max_err": 0.0,
       "state_bytes": 3076,
       "batch2_state_bytes": 6152,
@@ -85,7 +85,7 @@
       "item": "输入/输出安全 + 鉴权 + 拒绝码",
       "gap": "安全与合规",
       "status": "PASS",
-      "seconds": 0.121,
+      "seconds": 0.144,
       "backend": "simplcore.safety.content_filter",
       "rejected": [
         "unauthorized",
@@ -112,7 +112,7 @@
       "item": "限流 / 并发闸门 / 优雅排空",
       "gap": "服务治理",
       "status": "PASS",
-      "seconds": 0.203,
+      "seconds": 0.202,
       "accepted": 2,
       "rate_limited": true,
       "drained": true
@@ -121,7 +121,7 @@
       "item": "HTTP API / SSE / 指标端点 smoke",
       "gap": "服务化部署",
       "status": "PASS",
-      "seconds": 0.089,
+      "seconds": 0.088,
       "endpoints": [
         "/healthz",
         "/v1/status",
@@ -138,7 +138,7 @@
       "item": "CI/CD + 容器 + k8s + Makefile",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.091,
+      "seconds": 0.07,
       "files": 14,
       "k8s_kinds": [
         "Deployment",
@@ -163,7 +163,7 @@
       "item": "后端探测 / CPU 确定性回退",
       "gap": "加速后端",
       "status": "PASS",
-      "seconds": 0.442,
+      "seconds": 0.364,
       "backend": "cpu-numpy (numpy_ops fallback)",
       "probed": false,
       "fallback_deterministic": true,
@@ -173,7 +173,7 @@
       "item": "静态纯度 / 编译 / 注册表 / 无冲突标记",
       "gap": "代码质量",
       "status": "PASS",
-      "seconds": 8.38,
+      "seconds": 9.42,
       "compiled": 14,
       "forbidden": [],
       "registry_kinds": [
@@ -190,7 +190,7 @@
       "item": "评估基准骨架 / 文档",
       "gap": "生态与文档",
       "status": "PASS",
-      "seconds": 0.002,
+      "seconds": 0.001,
       "benchmarks": true,
       "docs": true
     },
@@ -198,7 +198,7 @@
       "item": "并发压力 / 429 限流 / 会话不串扰",
       "gap": "高并发服务",
       "status": "PASS",
-      "seconds": 0.584,
+      "seconds": 0.557,
       "concurrent": 16,
       "deterministic_same_prompt": true,
       "no_cross_talk": true,
@@ -213,7 +213,7 @@
       "item": "故障注入：篡改 ckpt / INT8 产物拒绝加载",
       "gap": "安全与可靠性",
       "status": "PASS",
-      "seconds": 0.633,
+      "seconds": 0.653,
       "tampered_ckpt_rejected": true,
       "tampered_int8_rejected": true,
       "startup_exit_code": 1
@@ -222,7 +222,7 @@
       "item": "INT8 双档端到端 serving + 数值漂移",
       "gap": "量化与压缩",
       "status": "PASS",
-      "seconds": 2.115,
+      "seconds": 2.297,
       "profiles": [
         {
           "profile": "lossless",
@@ -249,9 +249,9 @@
       "item": "发布清单 MANIFEST.sha256 逐文件校验",
       "gap": "交付完整性",
       "status": "PASS",
-      "seconds": 11.649,
-      "files": 246,
-      "verified": 246,
+      "seconds": 12.338,
+      "files": 260,
+      "verified": 260,
       "duplicates": 0,
       "manifest": "MANIFEST.sha256"
     },
@@ -259,8 +259,8 @@
       "item": "CI core job 本地等价核验",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.209,
-      "core_run_steps": 43,
+      "seconds": 0.25,
+      "core_run_steps": 45,
       "executed": [
         "compileall"
       ],
@@ -303,13 +303,15 @@
         "scripts/diff_keyed_bench.py (脚本存在，由 check_ci_equiv 复核)",
         "scripts/selective_addr_bench.py (脚本存在，由 check_ci_equiv 复核)",
         "scripts/selective_addr_bench.py (脚本存在，由 check_ci_equiv 复核)",
+        "scripts/context_hash_bench.py (脚本存在，由 check_ci_equiv 复核)",
+        "scripts/context_hash_bench.py (脚本存在，由 check_ci_equiv 复核)",
         "scripts/total_fair_arbitration.py (脚本存在，由 check_ci_equiv 复核)",
         "scripts/total_fair_arbitration.py (脚本存在，由 check_ci_equiv 复核)",
         "make state (target 存在，由 check_ci_equiv 复核)",
         "make deliverables (target 存在，由 check_ci_equiv 复核)"
       ],
       "ci_equiv_jobs": {
-        "core": 43,
+        "core": 45,
         "package": 3,
         "full": 4
       },
@@ -321,7 +323,7 @@
       "item": "多轮会话 O(1) 状态 / 隔离 / 淘汰",
       "gap": "会话治理",
       "status": "PASS",
-      "seconds": 0.24,
+      "seconds": 0.244,
       "state_bytes": 3076,
       "steps": [
         0,
@@ -342,7 +344,7 @@
       "item": "wheel 构建→安装→服务→解码逐位一致",
       "gap": "发布产物",
       "status": "PASS",
-      "seconds": 6.87,
+      "seconds": 7.779,
       "wheel": "simplcore-0.1a0-py3-none-any.whl",
       "packaged_vocab": true,
       "packaged_safety_configs": true,
@@ -355,7 +357,7 @@
       "item": "日志轮转 / 缺权重拒绝启动",
       "gap": "可运维性与启动安全",
       "status": "PASS",
-      "seconds": 1.88,
+      "seconds": 2.142,
       "log_files": 4,
       "json_lines": 27,
       "rotated": true,
@@ -366,7 +368,7 @@
       "item": "SIGTERM 优雅排空 / 在途请求完成",
       "gap": "服务治理",
       "status": "PASS",
-      "seconds": 1.105,
+      "seconds": 1.205,
       "inflight": 8,
       "all_completed": true,
       "exit_code": 0,
@@ -377,7 +379,7 @@
       "item": "边界错误码矩阵（413/400/404 等）",
       "gap": "服务化部署",
       "status": "PASS",
-      "seconds": 5.05,
+      "seconds": 5.048,
       "cases": 9,
       "codes": [
         [
@@ -432,7 +434,7 @@
       "item": "-O 优化模式下配置校验与类型安全",
       "gap": "启动安全",
       "status": "PASS",
-      "seconds": 4.084,
+      "seconds": 4.045,
       "optimized_mode": true,
       "rejected_cases": 5,
       "cases": [
@@ -480,7 +482,7 @@
       "item": "trace 净化 / 5xx 遮罩 / 安全头 / 鉴权",
       "gap": "安全与可靠性",
       "status": "PASS",
-      "seconds": 1.437,
+      "seconds": 1.168,
       "trace_sanitized": true,
       "safe_headers": true,
       "internal_error_masked": true,
@@ -493,7 +495,7 @@
       "item": "SSE 纳入限流/并发/排空",
       "gap": "服务治理",
       "status": "PASS",
-      "seconds": 0.34,
+      "seconds": 0.339,
       "stream_codes": [
         200,
         429,
@@ -507,7 +509,7 @@
       "item": "CORS / OPTIONS 白名单",
       "gap": "服务化部署",
       "status": "PASS",
-      "seconds": 1.26,
+      "seconds": 1.151,
       "preflight_allowed": 204,
       "preflight_rejected": 403,
       "allowed_origins": 2,
@@ -517,7 +519,7 @@
       "item": "部署硬化 / 告警 / SBOM / CI package",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.092,
+      "seconds": 0.121,
       "k8s_kinds": [
         "Deployment",
         "HorizontalPodAutoscaler",
@@ -543,7 +545,7 @@
       "item": "工业级缺口登记 / 口径不夸大",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.004,
+      "seconds": 0.011,
       "gate_coverage": 30,
       "gate_scope": "工业可用工程缺口的可执行断言",
       "overall_production_ready": false,
@@ -554,7 +556,7 @@
       "item": "端到端真训产物：公平契约 / 串联 / 收敛 / 边界",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.003,
+      "seconds": 0.005,
       "order": [
         "sgc",
         "mamba",
@@ -585,7 +587,7 @@
       "item": "共同 lr 网格 / 不挑档 / lr 依赖如实登记",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.001,
+      "seconds": 0.002,
       "lrs": [
         0.001,
         0.003,
@@ -622,7 +624,7 @@
       "item": "v3 当前实现：跨档全赢 / 公平骨架不变 / 预注册一次改进",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.003,
+      "seconds": 0.004,
       "lrs": [
         0.001,
         0.003,
@@ -643,7 +645,7 @@
       "item": "1B/15h 预算复算 / 口径纠正 / 两阶段计划可执行",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.008,
+      "seconds": 0.011,
       "params_M": 825.7,
       "tokens_15h_1card_B": 2.254,
       "chinchilla_B": 16.51,
@@ -659,7 +661,7 @@
       "item": "哈希硬路由：梯度 / 纯度 / 参数账逐位不变",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.175,
+      "seconds": 0.18,
       "gradcheck_worst": 1.1492884416433409e-05,
       "activation_ratio": 0.125,
       "param_ledger_bit_identical": true,
@@ -699,7 +701,7 @@
       "item": "O(1) 会话状态跨实例迁移：无损 / 恒定 / 篡改拒绝",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.026,
+      "seconds": 0.019,
       "blob_bytes": 8178,
       "roundtrip_bit_identical": true,
       "continued_decode_bit_identical": true,
@@ -718,7 +720,7 @@
       "item": "微 JEPA 融入：中心化切空间对齐 / O(1) 历史消歧 / 纯度",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.029,
+      "seconds": 0.028,
       "strict_linear_err": 1.6935779332544402e-17,
       "flip_cos": -1.0,
       "static_align_cos": 0.8186,
@@ -733,7 +735,7 @@
       "item": "微 JEPA 融入：时间分解 / 终点约束 / 部署精确剥离",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.02,
+      "seconds": 0.023,
       "short_transitions": 6,
       "endpoint_constraint": true,
       "factorization_beats_single": true,
@@ -748,7 +750,7 @@
       "item": "微 JEPA 对照报告：可复跑 / 口径不冲抵 / 不冒充第三方读数",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.495,
+      "seconds": 0.569,
       "tables": "A/B/C",
       "seeds": 3,
       "sources": 2,
@@ -773,7 +775,7 @@
       "item": "微台报告幂等 / ICML 可选轴不进主表",
       "gap": "交付完整性",
       "status": "PASS",
-      "seconds": 0.917,
+      "seconds": 0.956,
       "report_regeneration_bit_identical": true,
       "deterministic_mode": true,
       "optional_axes_not_in_main_table": true,
@@ -783,7 +785,7 @@
       "item": "理念融入终态：主名 / 别名 / 缺省关闭 / 服务路径 / 命名守卫",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 45.154,
+      "seconds": 44.402,
       "unique_main_name": "sgc",
       "aliases_preserved": true,
       "sgc_h_long_default_off": true,
@@ -796,7 +798,7 @@
       "item": "矩阵自描述 / 耗时机器产出 / 文档不手写估计",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.004,
+      "seconds": 0.005,
       "elapsed_machine_measured": true,
       "gate_groups_defined": 3,
       "self_check_after_write": true,
@@ -807,8 +809,8 @@
       "item": "全仓口径一致性：门禁数 / 历史注 / CLAIM 注 / 零冲突",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 1.417,
-      "gate_count_consistent_across_docs": 140,
+      "seconds": 1.714,
+      "gate_count_consistent_across_docs": 148,
       "history_sections_annotated": true,
       "claim_status_latest_note": true,
       "conflict_markers": 0,
@@ -818,7 +820,7 @@
       "item": "错误响应连接治理：排空未读 body / 无请求走私",
       "gap": "服务治理",
       "status": "PASS",
-      "seconds": 5.031,
+      "seconds": 5.029,
       "oversized_body_bytes": 2097152,
       "body_discarded": true,
       "connection_close_on_413": true,
@@ -830,7 +832,7 @@
       "item": "门禁稳定性：原 flaky 路径连续 10 次无传输错误",
       "gap": "服务治理",
       "status": "PASS",
-      "seconds": 0.232,
+      "seconds": 0.061,
       "repeats": 10,
       "codes": [
         413
@@ -842,9 +844,9 @@
       "item": "仓库实态自证：机器产出 / 旧快照判读 / 字段自洽",
       "gap": "交付完整性",
       "status": "PASS",
-      "seconds": 36.342,
-      "head": "5681924",
-      "commit_count": 50,
+      "seconds": 31.875,
+      "head": "6c16f02",
+      "commit_count": 51,
       "branch_count": 4,
       "local_branches": [
         "cap",
@@ -852,12 +854,12 @@
         "main",
         "master"
       ],
-      "tracked_files": 1814,
+      "tracked_files": 1831,
       "gate_matrix_consistent": true,
-      "snapshot_matrix_gates": 128,
-      "expected_gates": 140,
-      "snapshot_generation_lag": 12,
-      "key_files_hashed": 115,
+      "snapshot_matrix_gates": 140,
+      "expected_gates": 148,
+      "snapshot_generation_lag": 8,
+      "key_files_hashed": 130,
       "cache_note_present": true,
       "worktree_clean_reported": true,
       "check_reproducible": true
@@ -866,10 +868,10 @@
       "item": "交付物一键核验：清单去重 / 必需产物 / 实态一致",
       "gap": "交付完整性",
       "status": "PASS",
-      "seconds": 6.674,
-      "manifest_entries": 246,
+      "seconds": 6.922,
+      "manifest_entries": 260,
       "duplicates": 0,
-      "required_present": 185,
+      "required_present": 198,
       "repo_state_head_match": true,
       "full_bundle_snapshot_mode_available": true
     },
@@ -877,8 +879,8 @@
       "item": "CI 覆盖新交付链路：实态自证 / 交付核验 / 清单双向",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.007,
-      "core_jobs": 46,
+      "seconds": 0.008,
+      "core_jobs": 48,
       "package_jobs": 7,
       "state_in_ci": true,
       "deliverables_in_ci": true,
@@ -889,22 +891,22 @@
       "item": "冲突扫描单一真源 / Makefile 入口 / 门禁规模自洽",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.002,
+      "seconds": 0.003,
       "shared_scanner": "scripts/repo_state.py:conflict_markers",
       "duplicate_full_repo_grep_removed": true,
       "make_targets": [
         "state",
         "deliverables"
       ],
-      "expected_gates": 140
+      "expected_gates": 148
     },
     {
       "item": "CI 静态等价核验：三 job 全覆盖 / 无静默忽略",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.167,
+      "seconds": 0.17,
       "jobs": {
-        "core": 31,
+        "core": 43,
         "package": 3,
         "full": 4
       },
@@ -920,7 +922,7 @@
       "item": "install_ci 幂等 / 逐位一致 / 坏源拒绝（临时目录实跑）",
       "gap": "工程基础设施",
       "status": "PASS",
-      "seconds": 0.228,
+      "seconds": 0.227,
       "first_install": true,
       "second_noop": true,
       "byte_identical": true,
@@ -936,7 +938,7 @@
       "item": "无 tokenizer 消融：单变量契约 / 两档各自成立 / 不冲抵",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.242,
+      "seconds": 0.252,
       "V_shared": 256,
       "corpora": 2,
       "seeds": 3,
@@ -950,7 +952,7 @@
       "item": "无 tokenizer 路径：纯度 / 零第三方 / 参数账逐位一致",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.009,
+      "seconds": 0.01,
       "attention_forbidden_identifiers": 0,
       "third_party_runtime_imports": 0,
       "param_tensors_bitwise_identical": true,
@@ -962,7 +964,7 @@
       "item": "无 tokenizer 转正判据：预注册 / 2×2 覆盖 / 不挑档",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.232,
+      "seconds": 0.243,
       "verdict": "DENIED",
       "artifacts": 4,
       "gates": 5,
@@ -982,7 +984,7 @@
       "item": "默认接线与判据不可放宽：codec_kind / byte opt-in / 硬比较",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.046,
+      "seconds": 0.036,
       "codec_kind_default": "char",
       "byte_codec_optin_present": true,
       "byte_roundtrip_exact": true,
@@ -994,7 +996,7 @@
       "item": "语言模型学到内容：修复前 FAIL / v4 PASS / 梯度正确",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.339,
+      "seconds": 0.347,
       "before_learns_content": false,
       "after_learns_content": true,
       "val_bpc_before": 3.9999884919843245,
@@ -1011,7 +1013,7 @@
       "item": "arch_v4 不破坏证据链：旧配置逐位不变 / 公平 / 纯度",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.347,
+      "seconds": 0.357,
       "legacy_bitwise_unchanged": true,
       "arch_v4_effective": true,
       "three_arm_param_ledger_identical": true,
@@ -1023,7 +1025,7 @@
       "item": "转正判据 V2：预注册 / 档 C 判定 / 学习曲线单调",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.148,
+      "seconds": 0.139,
       "verdict": "DENIED",
       "judge_groups": 4,
       "gate_summary": {
@@ -1047,7 +1049,7 @@
       "item": "arch_v4 公平回归：旧配置逐位不变 / 三臂同改 / 零新增参数",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.311,
+      "seconds": 0.303,
       "legacy_bitwise_unchanged": true,
       "arch_v4_effective": true,
       "three_arms_all_upgraded": true,
@@ -1104,7 +1106,7 @@
       "item": "零参数结构改编预注册搜索：8 档不挑档 / 缺省逐位不变",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.002,
+      "seconds": 0.003,
       "verdict": "DENIED",
       "configs": 8,
       "defaults_bitwise": true,
@@ -1206,7 +1208,7 @@
       "item": "跨轴口径统一：对手臂来源合法 / 序列如实 / 不复用 V4 旧读数",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.004,
+      "seconds": 0.005,
       "chain": [
         "V4",
         "axis4-3lr",
@@ -1245,7 +1247,7 @@
       "item": "偏袒点闭环：B1~B5 逐条有修正与登记",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.004,
+      "seconds": 0.005,
       "biases_closed": [
         "B1",
         "B2",
@@ -1296,7 +1298,7 @@
       "item": "两轴攻坚预注册判据 + 9 档混合杠杆探路全列出",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.001,
+      "seconds": 0.002,
       "preregistered": true,
       "levers": 9,
       "three_lengths_all_listed": true
@@ -1305,7 +1307,7 @@
       "item": "上下文敏感度硬判据：前缀替换 / bigram 对照 / 配对 CI",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.917,
+      "seconds": 0.839,
       "prefix_swap_exact": true,
       "bigram_delta": 0.027139057961961727,
       "ci_seed": 20261217
@@ -1323,9 +1325,9 @@
       "item": "tape 用完即焚：反向闭包断链 / 60 步峰值内存受控",
       "gap": "代码质量",
       "status": "PASS",
-      "seconds": 9.148,
+      "seconds": 9.47,
       "tape_reclaimed": true,
-      "peak_rss_mb": 660,
+      "peak_rss_mb": 658,
       "cap_mb": 1200
     },
     {
@@ -1360,7 +1362,7 @@
       "item": "冷存元数据契约：流式对偶 / LTI / O(1) / 零新增参数 / 纯度",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.03,
+      "seconds": 0.021,
       "stream_dual": true,
       "max_diff": 1.1102230246251565e-16,
       "state_bytes": 32768,
@@ -1444,7 +1446,7 @@
       "item": "isoFLOP 两档规模：三臂对称 / 两表全列出 / 三长度逐窗配对",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.002,
+      "seconds": 0.001,
       "two_tables_all_listed": true,
       "three_lengths": true,
       "independent_seeds": 3,
@@ -1493,7 +1495,7 @@
       "item": "ρ 梯度缺陷修复：分母进 tape / coef 进 tape / 默认档 gradcheck",
       "gap": "推理正确性",
       "status": "PASS",
-      "seconds": 0.198,
+      "seconds": 0.205,
       "divisor_gradient_restored": true,
       "coef_in_tape": true,
       "gradcheck_worst": {
@@ -1522,7 +1524,7 @@
       "item": "ρ 阶梯预注册 + 6 档探路全列出 / winner 规则可复算",
       "gap": "可证伪纪律",
       "status": "PASS",
-      "seconds": 0.001,
+      "seconds": 0.002,
       "preregistered": true,
       "levers": 6,
       "winner": "geometric_pole",
@@ -1534,7 +1536,7 @@
       "item": "ρ 阶梯正式档：四臂对称 / 两表全列出 / 三长度 36 配对窗",
       "gap": "训练实证",
       "status": "PASS",
-      "seconds": 0.001,
+      "seconds": 0.002,
       "two_tables_all_listed": true,
       "three_lengths": true,
       "independent_seeds": 3,
@@ -2354,6 +2356,187 @@
       "purity_kept": true,
       "nominal_ste_registered": true,
       "source_readings_not_transferred": true
+    },
+    {
+      "item": "局部上下文哈希预注册：n-gram 冻结地址 / 单槽读出 / 名义 STE / 便宜账",
+      "gap": "可证伪纪律",
+      "status": "PASS",
+      "seconds": 0.002,
+      "preregistered": true,
+      "default_off_identical": true,
+      "gradcheck_pass": true,
+      "causal": true,
+      "fft_step_dual": true,
+      "nominal_ste": true,
+      "attention_free": true,
+      "placebo": true,
+      "state_bytes": 2048,
+      "zero_new_params": true,
+      "zero_new_operators": true
+    },
+    {
+      "item": "便宜硬判据 Q1：产物前探测固定步数 / 每步 wall≤1.10× / 状态预算",
+      "gap": "交付完整性",
+      "status": "PASS",
+      "seconds": 0.001,
+      "probe_before_results": true,
+      "wall_ratio": 0.9102094598215191,
+      "steps": {
+        "sgc/native": 200,
+        "sgc/ctxhash": 220,
+        "mamba": 618,
+        "transformer": 428
+      },
+      "cheap_cap": 1.1
+    },
+    {
+      "item": "局部上下文哈希探路：四档全列出 / 不挑档 / 系数不扫",
+      "gap": "训练实证",
+      "status": "PASS",
+      "seconds": 0.001,
+      "all_four_listed": true,
+      "no_coefficient_sweep": true,
+      "no_cherry_picking": true
+    },
+    {
+      "item": "正式档：四档×3seed + 同算力四臂×3seed 真训 / 生成质量 / Q4 直接配对",
+      "gap": "训练实证",
+      "status": "PASS",
+      "seconds": 0.001,
+      "four_levers": true,
+      "three_seeds": true,
+      "fair_four_arms_true_training": true,
+      "generation_quality_scored": true,
+      "q3_paired": true,
+      "negative_control": true,
+      "winner_mechanical": true
+    },
+    {
+      "item": "六判据如实登记 / 便宜底线 / 生成五判据 / Holm / 诊断分支",
+      "gap": "可证伪纪律",
+      "status": "PASS",
+      "seconds": 0.001,
+      "gates": {
+        "Q0": true,
+        "Q1": true,
+        "Q2": false,
+        "Q3": false,
+        "Q4": false,
+        "Q5": true
+      },
+      "verdict": "DENIED",
+      "key_diagnosis": "便宜底线守住但 LM 建模表达力/生成质量未同时达标，架构级瓶颈诊断继续成立",
+      "mean_excess": {
+        "native": -0.0023869762340463273,
+        "addr": -0.0024229617512858555,
+        "ctxhash": 0.0017563975237420671,
+        "ctxhash_addr": 0.0019308405074020254
+      },
+      "mean_bpc": {
+        "native": {
+          "128": 3.569578359680192,
+          "256": 3.6031401359601176,
+          "512": 3.58044706488829
+        },
+        "addr": {
+          "128": 3.5692529368675716,
+          "256": 3.6028454547273014,
+          "512": 3.5802616829481897
+        },
+        "ctxhash": {
+          "128": 3.5694561807251066,
+          "256": 3.595392330608063,
+          "512": 3.570705557523826
+        },
+        "ctxhash_addr": {
+          "128": 3.5694184920138485,
+          "256": 3.595492303779685,
+          "512": 3.5708273948139615
+        }
+      },
+      "fair_bpc": {
+        "sgc/native": 3.592246669013262,
+        "sgc/ctxhash": 3.559082999598591,
+        "mamba": 3.0003904867000704,
+        "transformer": 3.7630599338386723
+      },
+      "cheap": {
+        "state_bytes": 2048,
+        "wall_ratio": 0.9102094598215191,
+        "steps_equal_budget": {
+          "sgc/native": 200,
+          "sgc/ctxhash": 220,
+          "mamba": 618,
+          "transformer": 428
+        }
+      },
+      "q3_paired": {
+        "mean_diff": 0.011725293132328294,
+        "ci95": [
+          -0.08542713567839195,
+          0.07788944723618088
+        ],
+        "per_seed": [
+          0.04271356783919597,
+          -0.08542713567839197,
+          0.07788944723618088
+        ]
+      },
+      "holm": {
+        "method": "Holm over Q2,Q3,Q4 (α=0.05)",
+        "all_three_met": false,
+        "note": "三条主判据为 AND；CI 硬比较均成立时顺序校正全部保留；不伪造 p 值，登记口径而非补算"
+      },
+      "honest_registration": true
+    },
+    {
+      "item": "交付闭环：CI / 清单 / 理念融入文档 / 诚实边界登记",
+      "gap": "交付完整性",
+      "status": "PASS",
+      "seconds": 0.004,
+      "ci_covered": true,
+      "manifest_covered": true,
+      "honest_boundary": "EasyCore 读数不转移 / 名义 STE / 各台不冲抵 / §9 不撤销"
+    },
+    {
+      "item": "样本量坐实台：6 seeds / 只扩样本 / 原台 DENIED 不撤销 / V 五判据",
+      "gap": "训练实证",
+      "status": "PASS",
+      "seconds": 0.002,
+      "preregistered": true,
+      "six_seeds": true,
+      "independent_new_seeds": [
+        6,
+        7,
+        8
+      ],
+      "no_mechanism_change": true,
+      "original_denied_preserved": true,
+      "v1_paired": {
+        "mean_diff": -0.0034607033101782935,
+        "ci95": [
+          -0.009436978404993942,
+          0.0022731064801168807
+        ],
+        "wins": 42
+      },
+      "gates": {
+        "V1": false,
+        "V2": false,
+        "V3": false,
+        "V4": true,
+        "V5": true
+      },
+      "verdict": "DENIED"
+    },
+    {
+      "item": "坐实台交付闭环：清单 / 口径文档 / 不冲抵边界",
+      "gap": "交付完整性",
+      "status": "PASS",
+      "seconds": 0.004,
+      "manifest_covered": true,
+      "docs_covered": true,
+      "honest_boundary": "V1/V2 不等于 V3 反超 / 原台不冲抵 / §9 不撤销"
     },
     {
       "item": "口径纪律：边界不撤销 / 公平 0% / 不训练",

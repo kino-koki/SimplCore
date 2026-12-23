@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 140          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 148          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -681,6 +681,16 @@ def main():
                   "docs/SELECTIVE_ADDR_PREREG.md", "docs/SELECTIVE_ADDR.json",
                   "docs/SELECTIVE_ADDR_DUAL.json", "docs/SELECTIVE_ADDR_PROBE.json",
                   "docs/SELECTIVE_ADDR_FORMAL.json", "docs/SELECTIVE_ADDR_REPORT.md",
+                  "scripts/context_hash_bench.py",
+                  "docs/CONTEXT_HASH_IDEA.md",
+                  "docs/CONTEXT_HASH_PREREG.md", "docs/CONTEXT_HASH.json",
+                  "docs/CONTEXT_HASH_DUAL.json", "docs/CONTEXT_HASH_BUDGET.json",
+                  "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
+                  "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
+                  "docs/CONTEXT_HASH_SCALE_PREREG.md",
+                  "docs/CONTEXT_HASH_SCALE.json",
+                  "docs/CONTEXT_HASH_SCALE_FORMAL.json",
+                  "docs/CONTEXT_HASH_SCALE_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -4354,6 +4364,197 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     source_readings_not_transferred=True)
     check("EasyCore 理念融入文档：四条理念 / 判定纪律 / 读数不转移 / 纯度守住",
           "可证伪纪律", c140)
+
+    # 141~146：局部上下文哈希旁路（另辟蹊径 + 保证便宜 + 真训）
+    def c141():
+        pr = (ROOT / "docs/CONTEXT_HASH_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("Q0", "Q1", "Q2", "Q3", "Q4", "Q5", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不转移",
+                   "名义 STE", "安慰剂", "负控", "Holm", "保证便宜",
+                   "EasyCore", "n-gram", "真训", "sgc-h"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/CONTEXT_HASH_DUAL.json").read_text(
+            encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["causal_prefix_suffix"][0] == 0.0
+        assert du["gradcheck_max_err"] < 1e-8
+        assert du["param_ledger_identical"] and du["attention_free"]
+        assert du["placebo_transformer_on_off_diff"] == 0.0
+        assert du["state_bytes"] == 2048 and du["state_within_budget"]
+        assert du["state_independent_of_L"]
+        m = du["addr_meta"]
+        assert m["addr_kind"] == "frozen_ngram_integer_hash"
+        assert m["write_rule"] == "last_occurrence_hard_overwrite"
+        assert m["readout"] == "single_slot_one_hot_gather"
+        assert m["nominal_ste"] and m["zero_new_params"] and m["zero_new_operators"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(
+            encoding="utf-8")
+        for kw in ("def _context_hash_orr", "sgc_context_hash",
+                   "frozen_ngram_integer_hash", "logits + beta * (orr @ E8.T)"):
+            assert kw in src, kw
+        return dict(preregistered=True, default_off_identical=True,
+                    gradcheck_pass=True, causal=True, fft_step_dual=True,
+                    nominal_ste=True, attention_free=True, placebo=True,
+                    state_bytes=2048, zero_new_params=True, zero_new_operators=True)
+    check("局部上下文哈希预注册：n-gram 冻结地址 / 单槽读出 / 名义 STE / 便宜账",
+          "可证伪纪律", c141)
+
+    def c142():
+        bu = json.loads((ROOT / "docs/CONTEXT_HASH_BUDGET.json").read_text(
+            encoding="utf-8"))
+        assert bu["probe_steps"] == 20 and "BEFORE results" in bu["protocol"]
+        assert set(bu["wall_per_step"]) == set(bu["steps_equal_budget"])
+        assert set(bu["steps_equal_budget"]) == {
+            "sgc/native", "sgc/ctxhash", "mamba", "transformer"}
+        assert bu["ctxhash_to_native_wall_ratio"] <= bu["cheap_cap_ratio"]
+        return dict(probe_before_results=True,
+                    wall_ratio=bu["ctxhash_to_native_wall_ratio"],
+                    steps=bu["steps_equal_budget"], cheap_cap=bu["cheap_cap_ratio"])
+    check("便宜硬判据 Q1：产物前探测固定步数 / 每步 wall≤1.10× / 状态预算",
+          "交付完整性", c142)
+
+    def c143():
+        d = json.loads((ROOT / "docs/CONTEXT_HASH_PROBE.json").read_text(
+            encoding="utf-8"))
+        assert set(d["results"]) == {"native", "addr", "ctxhash", "ctxhash_addr"}
+        assert set(d["grid"]) == set(d["results"])
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_four_listed=True, no_coefficient_sweep=True,
+                    no_cherry_picking=True)
+    check("局部上下文哈希探路：四档全列出 / 不挑档 / 系数不扫", "训练实证", c143)
+
+    def c144():
+        f = json.loads((ROOT / "docs/CONTEXT_HASH_FORMAL.json").read_text(
+            encoding="utf-8"))
+        assert set(f["criteria"]) == {"Q0", "Q1", "Q2", "Q3", "Q4", "Q5"}
+        assert set(f["tables"]) == {"native", "addr", "ctxhash", "ctxhash_addr"}
+        assert f["seeds"] == [0, 1, 2] and f["fair_seeds"] == [3, 4, 5]
+        assert set(f["fair_arms"]) == {"sgc/native", "sgc/ctxhash",
+                                       "mamba", "transformer"}
+        assert len(f["paired"]) == 9 and len(f["fair_paired"]) == 5
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+            assert len(t["generation"]) == 3
+            for g in t["generation"]:
+                assert set(g["verdict"]) == {
+                    "beats_unigram", "sampling_no_collapse",
+                    "sampling_matches_corpus", "learns_real_ngrams",
+                    "teacher_forced_better_than_unigram", "learns_content"}
+        for k, v in f["fair"].items(): assert len(v) == 3
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, three_seeds=True,
+                    fair_four_arms_true_training=True,
+                    generation_quality_scored=True, q3_paired=True,
+                    negative_control=True, winner_mechanical=True)
+    check("正式档：四档×3seed + 同算力四臂×3seed 真训 / 生成质量 / Q4 直接配对",
+          "训练实证", c144)
+
+    def c145():
+        m = json.loads((ROOT / "docs/CONTEXT_HASH.json").read_text(
+            encoding="utf-8"))
+        assert set(m["gates"]) == {"Q0", "Q1", "Q2", "Q3", "Q4", "Q5"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "Q0 ∧ Q1 ∧ Q2 ∧ Q3 ∧ Q4"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
+                                                 ("Q0", "Q1", "Q2", "Q3", "Q4"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/CONTEXT_HASH_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 9
+        assert len(m["fair_paired"]) == 5 and len(m["generation"]) == 4
+        assert "自身突破" in m["note"] and "不等于 Q4 反超" in m["note"]
+        assert "名义 STE" in m["note"] and "不转移" in m["note"]
+        assert "Holm" in m["holm"]["method"]
+        assert m["cheap"]["state_bytes"] == 2048
+        assert m["negative_native_ci_crosses_zero"] is True
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    mean_bpc=m["mean_bpc"], fair_bpc=m["fair_bpc"],
+                    cheap=m["cheap"], q3_paired=m["q3_paired"],
+                    holm=m["holm"], honest_registration=True)
+    check("六判据如实登记 / 便宜底线 / 生成五判据 / Holm / 诊断分支",
+          "可证伪纪律", c145)
+
+    def c146():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("context_hash_bench.py --dual",
+                   "context_hash_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/CONTEXT_HASH_IDEA.md",
+                  "docs/CONTEXT_HASH_PREREG.md", "docs/CONTEXT_HASH.json",
+                  "docs/CONTEXT_HASH_DUAL.json", "docs/CONTEXT_HASH_BUDGET.json",
+                  "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
+                  "docs/CONTEXT_HASH_REPORT.md", "scripts/context_hash_bench.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "局部上下文哈希" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        ip = (ROOT / "docs/CONTEXT_HASH_IDEA.md").read_text(encoding="utf-8")
+        for kw in ("EasyCore", "sgc-h", "另辟", "保证便宜", "纯度",
+                   "n-gram", "名义 STE", "不转移", "真训"):
+            assert kw in ip, kw
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="EasyCore 读数不转移 / 名义 STE / 各台不冲抵 / §9 不撤销")
+    check("交付闭环：CI / 清单 / 理念融入文档 / 诚实边界登记", "交付完整性", c146)
+
+    # 147~148：样本量坐实台
+    def c147():
+        sp = (ROOT / "docs/CONTEXT_HASH_SCALE_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("V1", "V2", "V3", "V4", "V5", "产物前", "不冲抵",
+                   "不换胜利轴", "不挑档", "EasyCore", "原台", "便宜",
+                   "独立 seeds", "§9"):
+            assert kw in sp, kw
+        sf = json.loads((ROOT / "docs/CONTEXT_HASH_SCALE_FORMAL.json").read_text(
+            encoding="utf-8"))
+        assert sf["seeds"] == [0, 1, 2, 6, 7, 8]
+        assert sf["fair_seeds"] == [3, 4, 5, 6, 7, 8]
+        assert set(sf["criteria"]) == {"V1", "V2", "V3", "V4", "V5"}
+        assert set(sf["tables"]) == {"native", "ctxhash"}
+        assert len(sf["fair"]) == 4 and len(sf["v3_paired"]) == 2
+        for k, t in sf["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 6
+            assert len(t["generation"]) == 6
+        assert sf["v1_paired"]["windows"] == 72   # 6 seeds × 12 评估窗（描述修正，判据未改）
+        sm = json.loads((ROOT / "docs/CONTEXT_HASH_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert set(sm["gates"]) == {"V1", "V2", "V3", "V4", "V5"}
+        assert sm["verdict"] == ("GRANTED" if all(sm["gates"][k] for k in
+                                                  ("V1", "V2", "V3"))
+                                 else "DENIED")
+        assert sm["cheap"]["original_verdict"] == "DENIED"
+        assert "不等于 V3 反超" in sm["note"]
+        return dict(preregistered=True, six_seeds=True,
+                    independent_new_seeds=(6, 7, 8),
+                    no_mechanism_change=True, original_denied_preserved=True,
+                    v1_paired=dict(mean_diff=sm["v1_paired"]["mean_diff"],
+                                   ci95=sm["v1_paired"]["ci95"],
+                                   wins=sm["v1_paired"]["wins"]),
+                    gates=sm["gates"], verdict=sm["verdict"])
+    check("样本量坐实台：6 seeds / 只扩样本 / 原台 DENIED 不撤销 / V 五判据",
+          "训练实证", c147)
+
+    def c148():
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/CONTEXT_HASH_SCALE_PREREG.md",
+                  "docs/CONTEXT_HASH_SCALE.json",
+                  "docs/CONTEXT_HASH_SCALE_FORMAL.json",
+                  "docs/CONTEXT_HASH_SCALE_REPORT.md"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "样本量坐实" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        src = (ROOT / "scripts/context_hash_bench.py").read_text(
+            encoding="utf-8")
+        assert "--scale" in src and "def scale()" in src
+        return dict(manifest_covered=True, docs_covered=True,
+                    honest_boundary="V1/V2 不等于 V3 反超 / 原台不冲抵 / §9 不撤销")
+    check("坐实台交付闭环：清单 / 口径文档 / 不冲抵边界", "交付完整性", c148)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

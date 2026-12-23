@@ -1,0 +1,65 @@
+{
+  "generated_by": "scripts/context_hash_bench.py --probe",
+  "created": "2026-12-23 19:25:47",
+  "grid": [
+    "native",
+    "addr",
+    "ctxhash",
+    "ctxhash_addr"
+  ],
+  "configs": {
+    "native": {},
+    "addr": {
+      "sgc_selective_addr": true
+    },
+    "ctxhash": {
+      "sgc_context_hash": true
+    },
+    "ctxhash_addr": {
+      "sgc_context_hash": true,
+      "sgc_selective_addr": true
+    }
+  },
+  "results": {
+    "native": {
+      "bpc128": 3.594554182794115,
+      "excess": -0.0057598777619597965,
+      "ci95": [
+        -0.032219476419310736,
+        0.02093995725997069
+      ],
+      "wall_s": 49.71
+    },
+    "addr": {
+      "bpc128": 3.593789323936805,
+      "excess": -0.0058592137310223115,
+      "ci95": [
+        -0.03231782478805998,
+        0.020874238859675247
+      ],
+      "wall_s": 51.62
+    },
+    "ctxhash": {
+      "bpc128": 3.592561055980028,
+      "excess": -0.004363242988525574,
+      "ci95": [
+        -0.03335812848959314,
+        0.02591253763428507
+      ],
+      "wall_s": 49.79
+    },
+    "ctxhash_addr": {
+      "bpc128": 3.5921207808950903,
+      "excess": -0.004179805854439101,
+      "ci95": [
+        -0.03300563594941141,
+        0.025912573011319003
+      ],
+      "wall_s": 50.97
+    }
+  },
+  "boundaries": [
+    "1 seed / 200 步 / 不计入正式判据",
+    "四档全列出，不按结果挑档"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "generated_by": "scripts/context_hash_bench.py --budget",
+  "created": "2026-12-23 19:21:51",
+  "protocol": "产物前 20 步 wall 探测固定同算力步数（BEFORE results）",
+  "probe_steps": 20,
+  "wall_s": {
+    "sgc/native": 5.036684989929199,
+    "sgc/ctxhash": 4.584438323974609,
+    "mamba": 1.6300225257873535,
+    "transformer": 2.3524019718170166
+  },
+  "wall_per_step": {
+    "sgc/native": 0.25183424949645994,
+    "sgc/ctxhash": 0.22922191619873047,
+    "mamba": 0.08150112628936768,
+    "transformer": 0.11762009859085083
+  },
+  "steps_equal_budget": {
+    "sgc/native": 200,
+    "sgc/ctxhash": 220,
+    "mamba": 618,
+    "transformer": 428
+  },
+  "ctxhash_to_native_wall_ratio": 0.9102094598215191,
+  "cheap_cap_ratio": 1.1,
+  "note": "步数在正式档产物前固定；每步 wall 增幅 ≤10% 是 Q1 硬判据"
+}
