@@ -1239,6 +1239,71 @@ def _stack(ts, axis=1):
     return out
 
 
+def _selective_addr_orr(xp, tok, cfg):
+    """标记感知选择性寻址器：语义地址硬覆盖 + 可微槽内容 + 单槽读出。
+
+    借 EasyCore/CONTRACT_Z 的理念（融理念、不复制代码）：
+      · 标记感知地址：key 标记 0..K-1 直占专属槽（零碰撞），
+        其余符号 K+(x%(J-K))；零参数查找、与 |V| 无关。
+      · 最后一次硬覆盖：写入地址取前一 token（严格因果），
+        读出地址取当前 token；orr 是 one-hot 单槽 gather 的
+        (B,L,H) 固定维向量，直接注入，不在槽维归一化。
+      · 槽里存 xp[:, :, :H]（内容门控输入，挂在训练图上）。
+        地址硬路由不带梯度 ⇒ 名义 STE 如实登记；
+        解析梯度 scatter-add 回 xp（学「存什么」，不是「存到哪」）。
+
+    返回 (orr:Tensor, uk:np.ndarray, meta:dict)。零新增可学参数/算子。
+    """
+    x = xp.data
+    B, L, d = x.shape
+    KK = int(cfg.get("sgc_addr_K", 8) or 8)
+    J = int(cfg.get("sgc_addr_J", 64) or 64)
+    H = int(cfg.get("sgc_addr_H", 8) or 8)
+    ids = np.asarray(tok, dtype=np.int64)                 # (B,L)
+    # 语义标记硬映射：key 标记集合与查询标记(trigger=K) 共占「查询槽 0」，
+    # 其余符号按取模进 filler 分区。本仓 KeyedCorpus 的 key 只在前缀出现、
+    # 目标区用 trigger 发问，故让 trigger 读出前缀 key 写入的同一槽；
+    # 这是 EasyCore「标记感知地址」对本仓语料的适配，零参数、零碰撞。
+    j = np.where((ids < KK) | (ids == KK), 0,
+                 KK + (ids % (J - KK)))
+    prev_j = np.concatenate([j[:, :1], j[:, :-1]], axis=1)
+    bi = np.arange(B)[:, None]
+    # 向量化「最后一次写入」：cum[b,t,j] = max{t'<=t : prev_j[b,t']=j}
+    # p[b,t] = cum[b,t-1, j[b,t]]（严格因果，不含 t 自身写入）。
+    occ = np.zeros((B, L, J), bool)
+    occ[bi, np.arange(L)[None, :], prev_j] = True
+    idx = np.where(occ, np.arange(L)[None, :, None], -1)
+    cum = np.maximum.accumulate(idx, axis=1)
+    cum_prev = np.concatenate([np.full((B, 1, J), -1, np.int64),
+                               cum[:, :-1, :]], axis=1)
+    p = cum_prev[bi, np.arange(L)[None, :], j]
+    u = x[:, :, :H]
+    upad = np.concatenate([u, np.zeros((B, 1, H))], axis=1)
+    idx = np.where(p < 0, L, p)
+    v = np.take_along_axis(upad, idx[:, :, None], axis=1)
+    v = np.where((p < 0)[:, :, None], 0.0, v)
+    # 显式查询标记 = trigger（K）：目标区唯一标识「此处要回忆 value」
+    # 的符号；与 EasyCore CONTRACT_Z 的 is_key 任务侧标记先验同款。
+    # 修复前 (ids<KK) 只在前缀 key 位置激活，目标区恒 0 ⇒ 直通路空转。
+    uk = (ids == KK).astype(np.float64)[:, :, None]
+    orr = Tensor(v, req=xp.req, _children=(xp,))
+    if xp.req:
+        def bw():
+            g = np.zeros((B, L, H))
+            bb = np.broadcast_to(np.arange(B)[:, None], (B, L))
+            valid = p >= 0
+            np.add.at(g, (bb, np.where(valid, p, 0)),
+                      np.where(valid[:, :, None], orr.grad, 0.0))
+            xp.grad[:, :, :H] += g
+        orr._backward = bw
+    meta = dict(K=KK, J=J, H=H, addr_kind="frozen_marker_hard_map",
+                write_rule="last_occurrence_hard_overwrite",
+                readout="single_slot_one_hot_gather",
+                nominal_ste=True, state_bytes=J * H * 4,
+                state_independent_of_L=True)
+    return orr, uk, meta
+
+
 def arm_sgc(P, tok, cfg):
     global _GATE_CACHE
     if (float(cfg.get("capacity_specialization", 0) or 0) > 0 or
@@ -1247,7 +1312,17 @@ def arm_sgc(P, tok, cfg):
         _GATE_CACHE = (_v4_pre(P["E"][tok], cfg) @ P["L0.W1"]).sigmoid()
     else:
         _GATE_CACHE = None
-    return mix_sgc(P, tok, cfg) @ P["E"].T
+    logits = mix_sgc(P, tok, cfg) @ P["E"].T
+    if cfg.get("sgc_selective_addr"):
+        # sidecar 精确引用：显式查询标记直通路（EasyCore direct 理念）。
+        # 复用已有嵌入切片 E[:, :H]，零新增可学参数、无打分矩阵。
+        xp = _v4_pre(P["E"][tok], cfg)
+        orr, uk, _ = _selective_addr_orr(xp, tok, cfg)
+        H = int(cfg.get("sgc_addr_H", 8) or 8)
+        E8 = P["E"][:, :H]
+        beta = float(cfg.get("sgc_selective_beta", 1.0) or 1.0)
+        logits = logits + beta * Tensor(uk) * (orr @ E8.T)
+    return logits
 
 
 def arm_mamba(P, tok, cfg):

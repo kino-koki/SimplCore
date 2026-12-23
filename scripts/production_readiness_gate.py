@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 128          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 140          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -672,6 +672,15 @@ def main():
                   "docs/DIFF_KEYED_PREREG.md", "docs/DIFF_KEYED.json",
                   "docs/DIFF_KEYED_DUAL.json", "docs/DIFF_KEYED_PROBE.json",
                   "docs/DIFF_KEYED_FORMAL.json", "docs/DIFF_KEYED_REPORT.md",
+                  "scripts/total_fair_arbitration.py",
+                  "docs/TOTAL_FAIR_PREREG.md", "docs/TOTAL_FAIR.json",
+                  "docs/TOTAL_FAIR_DUAL.json", "docs/TOTAL_FAIR_BUDGET.json",
+                  "docs/TOTAL_FAIR_FORMAL.json", "docs/TOTAL_FAIR_REPORT.md",
+                  "scripts/selective_addr_bench.py",
+                  "docs/EASYCORE_IDEA_INTEGRATION.md",
+                  "docs/SELECTIVE_ADDR_PREREG.md", "docs/SELECTIVE_ADDR.json",
+                  "docs/SELECTIVE_ADDR_DUAL.json", "docs/SELECTIVE_ADDR_PROBE.json",
+                  "docs/SELECTIVE_ADDR_FORMAL.json", "docs/SELECTIVE_ADDR_REPORT.md",
                   "docs/KEYED_LM_PREREG.md", "docs/KEYED_LM.json",
                   "docs/KEYED_LM_DUAL.json", "docs/KEYED_LM_PROBE.json",
                   "docs/KEYED_LM_FORMAL.json", "docs/KEYED_LM_REPORT.md",
@@ -4117,6 +4126,234 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
         return dict(ci_covered=True, manifest_covered=True,
                     honest_boundary="只判空白格一半 / 名义 STE / 各台不冲抵 / §9 不撤销")
     check("可微槽内容交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c128)
+
+    # 129~134：全轴公平总仲裁（三臂原生并行实现 / 同参同算力 / 可复现）
+    def c129():
+        pr = (ROOT / "docs/TOTAL_FAIR_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("T1", "T2", "T3", "T4", "T5", "T6", "产物前", "不得挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不宣称消除",
+                   "sgc_fft_train", "mamba_parallel_scan", "同算力", "可复现"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/TOTAL_FAIR_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS" and du["attention_free"]
+        assert du["zero_new_params"] and du["zero_new_operators"]
+        assert du["zero_arch_changes"]
+        assert all(max(r["fwd_max_diff"], r["grad_rel_max"]) < 1e-9
+                   for r in du["dual"].values())
+        assert set(du["dual"]) == {"sgc", "mamba", "transformer"}
+        assert du["sgc_only_trainable_scalars"] == 32
+        return dict(preregistered=True, three_arm_dual=True,
+                    param_ledger=True, b2_registered=True,
+                    attention_free=True, zero_arch_changes=True)
+    check("总仲裁预注册：三臂原生并行实现 / 并行-逐步对偶 / B2 如实登记",
+          "可证伪纪律", c129)
+
+    def c130():
+        bu = json.loads((ROOT / "docs/TOTAL_FAIR_BUDGET.json").read_text(encoding="utf-8"))
+        assert bu["steps_ref"] == 200
+        assert set(bu["wall_s"]) == {"sgc", "mamba", "transformer"}
+        assert bu["steps_equal_budget"]["sgc"] == 200
+        assert bu["t6_speedup"] > 1.0
+        assert bu["t6_wall_per_step_sgc"]["native_impl"] < \
+               bu["t6_wall_per_step_sgc"]["default_impl"]
+        return dict(wall_s=bu["wall_s"], steps=bu["steps_equal_budget"],
+                    t6_speedup=bu["t6_speedup"], probe_before_results=True)
+    check("总仲裁算力预算：产物前探测固定步数 / T6 原生加速真实成立",
+          "训练实证", c130)
+
+    def c131():
+        f = json.loads((ROOT / "docs/TOTAL_FAIR_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"T1", "T2", "T3", "T4", "T5", "T6"}
+        assert set(f["tables"]) == {"equal_steps", "equal_budget"}
+        assert len(f["runs"]) == 36
+        assert len(f["paired"]) == 4 and len(f["long_paired"]) == 2
+        assert set(x["arm"] for x in f["runs"].values()) == {
+            "sgc", "mamba", "transformer"}
+        assert set(x["lr"] for x in f["runs"].values()) == {0.001, 0.003}
+        assert f["fingerprint"] == json.loads(
+            (ROOT / "docs/TOTAL_FAIR_DUAL.json").read_text(encoding="utf-8"))["fingerprint"]
+        assert "机械" in f["winner_rule"]
+        return dict(all_arm_true_training=True, two_tables=True,
+                    independent_seeds=True, symmetric_lr_grid=True,
+                    paired_all_listed=True, fingerprint_fixed=True)
+    check("总仲裁正式档：36 次全臂真训 / 两表全列 / 独立 seeds / winner 机械",
+          "训练实证", c131)
+
+    def c132():
+        m = json.loads((ROOT / "docs/TOTAL_FAIR.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"T1", "T2", "T3", "T4", "T5", "T6"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "T1 ∧ T2 ∧ T3"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k]
+                                                 for k in ("T1", "T2", "T3"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/TOTAL_FAIR_PREREG.md"
+        assert len(m["paired_summary"]) == 4 and len(m["long_paired"]) == 2
+        assert "不得冲抵" in m["note"]
+        assert "不替代主判据" in m["note"]
+        assert "不宣称消除" in m["note"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    paired_summary=m["paired_summary"],
+                    long_paired=m["long_paired"],
+                    mean_bpc=m["mean_bpc"], long_bpc=m["long_bpc"],
+                    t6_speedup=m["t6_speedup"],
+                    honest_registration=True)
+    check("总仲裁六判据如实登记 / 主判据不被加速轴冲抵 / 诊断分支",
+          "可证伪纪律", c132)
+
+    def c133():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("total_fair_arbitration.py --dual",
+                   "total_fair_arbitration.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/TOTAL_FAIR_PREREG.md", "docs/TOTAL_FAIR.json",
+                  "docs/TOTAL_FAIR_DUAL.json", "docs/TOTAL_FAIR_BUDGET.json",
+                  "docs/TOTAL_FAIR_FORMAL.json", "docs/TOTAL_FAIR_REPORT.md",
+                  "scripts/total_fair_arbitration.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "原生并行实现" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="同参同算力 / 各台不冲抵 / §9 不撤销")
+    check("总仲裁交付闭环：CI / 清单 / 诚实边界登记", "交付完整性", c133)
+
+    def c134():
+        du = json.loads((ROOT / "docs/TOTAL_FAIR_DUAL.json").read_text(encoding="utf-8"))
+        wc = du["wall_per_step_by_L"]
+        assert set(wc) == {"sgc", "mamba", "transformer"}
+        for arm in wc:
+            assert set(wc[arm]) == {"128", "256", "512"}
+            assert all(v > 0 for v in wc[arm].values())
+        assert du["fixed_state_bytes"]["sgc_iir"] == 15968
+        assert du["fixed_state_bytes"]["hash_bypass"] == 16512
+        led = du["param_ledger"]
+        m = json.loads((ROOT / "docs/TOTAL_FAIR.json").read_text(encoding="utf-8"))
+        assert m["fingerprint"] == du["fingerprint"]
+        return dict(fixed_state_bytes=du["fixed_state_bytes"],
+                    wall_growth_curve=wc, nominal_non_embed=led["non_embed"],
+                    fingerprint_consistent=True,
+                    cheap_hard_evidence=True)
+    check("便宜硬证据：固定状态字节 / 三长度 wall 曲线 / 参数账 / 指纹一致",
+          "交付完整性", c134)
+
+    # 135~140：标记感知选择性寻址器（借 EasyCore 合规区制）
+    def c135():
+        pr = (ROOT / "docs/SELECTIVE_ADDR_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("S0", "S1", "S2", "S3", "S4", "S5", "产物前", "不挑档",
+                   "不得冲抵", "零新增", "B1", "B4", "§9", "不转移",
+                   "名义 STE", "安慰剂", "负控", "Holm", "标记感知",
+                   "EasyCore", "不复制"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/SELECTIVE_ADDR_DUAL.json").read_text(encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert du["fft_vs_step_dual_max_diff"] < 1e-9
+        assert du["causal_prefix_suffix"][0] == 0.0
+        assert du["gradcheck_max_err"] < 1e-8
+        assert du["param_ledger_identical"] and du["attention_free"]
+        assert du["placebo_transformer_on_off_diff"] == 0.0
+        assert du["state_independent_of_L"] and du["addr_meta"]["nominal_ste"]
+        assert du["addr_meta"]["readout"] == "single_slot_one_hot_gather"
+        src = (ROOT / "scripts/production_train_bench.py").read_text(encoding="utf-8")
+        for kw in ("def _selective_addr_orr", "sgc_selective_addr",
+                   "frozen_marker_hard_map", "last_occurrence_hard_overwrite",
+                   "logits + beta * Tensor(uk) * (orr @ E8.T)"):
+            assert kw in src, kw
+        return dict(preregistered=True, default_off_identical=True,
+                    gradcheck_pass=True, causal=True, fft_step_dual=True,
+                    nominal_ste=True, attention_free=True, placebo=True,
+                    zero_new_params=True, zero_new_operators=True)
+    check("选择性寻址预注册：标记感知硬映射 / 可微槽内容 / 单槽读出 / 名义 STE",
+          "可证伪纪律", c135)
+
+    def c136():
+        d = json.loads((ROOT / "docs/SELECTIVE_ADDR_PROBE.json").read_text(encoding="utf-8"))
+        assert set(d["results"]) == {"native", "cold_both", "addr",
+                                     "addr_cold", "transformer_prior"}
+        assert set(d["grid"]) == set(d["results"])
+        for k, r in d["results"].items():
+            assert r["ci95"][0] <= r["excess"] <= r["ci95"][1], k
+        return dict(all_five_listed=True, no_coefficient_sweep=True,
+                    transformer_prior=d["results"]["transformer_prior"]["excess"],
+                    no_cherry_picking=True)
+    check("选择性寻址探路：四档+先验全列出 / 不挑档 / 系数不扫", "训练实证", c136)
+
+    def c137():
+        f = json.loads((ROOT / "docs/SELECTIVE_ADDR_FORMAL.json").read_text(encoding="utf-8"))
+        assert set(f["criteria"]) == {"S0", "S1", "S2", "S3", "S4", "S5"}
+        assert set(f["tables"]) == {"native", "cold_both", "addr", "addr_cold"}
+        assert f["seeds"] == [0, 1, 2] and f["eval_lens"] == [128, 256, 512]
+        assert len(f["paired"]) == 9
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        assert len(f["negative_same_key"]) == 3
+        for k, t in f["tables"].items():
+            assert len(t["per_seed_bpc128"]) == 3
+            assert len(t["context_sensitivity"]) == 3
+        assert f["winner"] == min(f["tables"],
+                                  key=lambda k: f["tables"][k]["mean_bpc"]["128"])
+        return dict(four_levers=True, independent_seeds=3,
+                    paired_windows=36, s2_paired=True,
+                    negative_control_3seeds=True, winner_mechanical=True)
+    check("选择性寻址正式档：四档 × 3 seeds / S2 配对 / 三 seed 负控 / winner 机械",
+          "训练实证", c137)
+
+    def c138():
+        m = json.loads((ROOT / "docs/SELECTIVE_ADDR.json").read_text(encoding="utf-8"))
+        assert set(m["gates"]) == {"S0", "S1", "S2", "S3", "S4", "S5"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "S0 ∧ S1 ∧ S2 ∧ S3 ∧ S4"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
+                                                 ("S0", "S1", "S2", "S3", "S4"))
+                                else "DENIED")
+        assert m["prereg"] == "docs/SELECTIVE_ADDR_PREREG.md"
+        assert len(m["ci_by_seed"]) == 4 and len(m["paired_summary"]) == 9
+        assert len(m["negative_same_key"]) == 3
+        assert "自身突破" in m["note"] and "不等于反超 mamba" in m["note"]
+        assert "名义 STE" in m["note"] and "不转移" in m["note"]
+        assert "Holm" in m["holm"]["method"]
+        assert "架构级瓶颈" in m["key_diagnosis"] or "自身突破成立" in m["key_diagnosis"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    key_diagnosis=m["key_diagnosis"],
+                    mean_excess=m["mean_excess"],
+                    s2_paired=m["s2_paired"],
+                    negative_same_key=m["negative_same_key"],
+                    holm=m["holm"], honest_registration=True)
+    check("选择性寻址六判据如实登记 / 安慰剂与负控 / Holm 口径 / 诊断分支",
+          "可证伪纪律", c138)
+
+    def c139():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for kw in ("selective_addr_bench.py --dual",
+                   "selective_addr_bench.py --check"):
+            assert kw in ci, kw
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/EASYCORE_IDEA_INTEGRATION.md",
+                  "docs/SELECTIVE_ADDR_PREREG.md", "docs/SELECTIVE_ADDR.json",
+                  "docs/SELECTIVE_ADDR_DUAL.json", "docs/SELECTIVE_ADDR_PROBE.json",
+                  "docs/SELECTIVE_ADDR_FORMAL.json", "docs/SELECTIVE_ADDR_REPORT.md",
+                  "scripts/selective_addr_bench.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "标记感知" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="EasyCore 读数不转移 / 名义 STE / 各台不冲抵 / §9 不撤销")
+    check("选择性寻址交付闭环：CI / 清单 / EasyCore 理念边界登记", "交付完整性", c139)
+
+    def c140():
+        ip = (ROOT / "docs/EASYCORE_IDEA_INTEGRATION.md").read_text(encoding="utf-8")
+        for kw in ("EasyCore", "融理念", "标记感知", "硬覆盖", "直通路",
+                   "安慰剂", "负控", "Holm", "不转移", "纯度", "名义 STE"):
+            assert kw in ip, kw
+        du = json.loads((ROOT / "docs/SELECTIVE_ADDR_DUAL.json").read_text(encoding="utf-8"))
+        assert du["addr_meta"]["addr_kind"] == "frozen_marker_hard_map"
+        assert du["addr_meta"]["write_rule"] == "last_occurrence_hard_overwrite"
+        return dict(idea_doc_complete=True, no_code_copy=True,
+                    purity_kept=True, nominal_ste_registered=True,
+                    source_readings_not_transferred=True)
+    check("EasyCore 理念融入文档：四条理念 / 判定纪律 / 读数不转移 / 纯度守住",
+          "可证伪纪律", c140)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

@@ -1,0 +1,162 @@
+{
+  "generated_by": "scripts/total_fair_arbitration.py --dual",
+  "created": "2026-12-22 21:45:31",
+  "verdict": "DUAL_PASS",
+  "dual": {
+    "sgc": {
+      "fwd_max_diff": 1.1102230246251565e-15,
+      "grad_rel_max": 2.8276092852228315e-15,
+      "native_switches": {
+        "sgc_fft_train": true,
+        "sgc_kernel_path": "toeplitz"
+      }
+    },
+    "mamba": {
+      "fwd_max_diff": 1.3322676295501878e-15,
+      "grad_rel_max": 8.573721321966794e-16,
+      "native_switches": {
+        "mamba_parallel_scan": true
+      }
+    },
+    "transformer": {
+      "fwd_max_diff": 0.0,
+      "grad_rel_max": 0.0,
+      "native_switches": {}
+    }
+  },
+  "param_ledger": {
+    "total": 36768,
+    "embed": 3968,
+    "non_embed": 32800,
+    "per_tensor": {
+      "E": 3968,
+      "L0.W1": 4096,
+      "L0.W2": 4096,
+      "L0.W3": 4096,
+      "L0.W4": 4096,
+      "L0.logit_rho": 8,
+      "L0.theta": 8,
+      "L1.W1": 4096,
+      "L1.W2": 4096,
+      "L1.W3": 4096,
+      "L1.W4": 4096,
+      "L1.logit_rho": 8,
+      "L1.theta": 8
+    }
+  },
+  "sgc_only_trainable_scalars": 32,
+  "attention_free": true,
+  "fixed_state_bytes": {
+    "sgc_iir": 15968,
+    "hash_bypass": 16512,
+    "note": "与 L 无关；非随 L 增长 KV"
+  },
+  "wall_per_step_by_L": {
+    "sgc": {
+      "128": 0.44564,
+      "256": 0.8936,
+      "512": 2.15205
+    },
+    "mamba": {
+      "128": 0.09781,
+      "256": 0.26931,
+      "512": 0.53391
+    },
+    "transformer": {
+      "128": 0.06968,
+      "256": 0.17242,
+      "512": 0.46844
+    }
+  },
+  "safe_eval_vs_eval_bpc_max_diff": [
+    0.0,
+    0.0
+  ],
+  "fingerprint": "3b7eb60d3c9fd2e3",
+  "fingerprint_payload": {
+    "arms": [
+      "sgc",
+      "mamba",
+      "transformer"
+    ],
+    "lrs": [
+      0.001,
+      0.003
+    ],
+    "seed_screen": [
+      0,
+      1,
+      2
+    ],
+    "seed_final": [
+      3,
+      4,
+      5
+    ],
+    "steps_eq": 200,
+    "n_eval": 36,
+    "eval_lens": [
+      128,
+      256,
+      512
+    ],
+    "native": {
+      "sgc": {
+        "sgc_fft_train": true,
+        "sgc_kernel_path": "toeplitz"
+      },
+      "mamba": {
+        "mamba_parallel_scan": true
+      },
+      "transformer": {}
+    },
+    "corpus_sha": "5b845410a64ff553",
+    "base": {
+      "V": 62,
+      "d": 64,
+      "n_layers": 2,
+      "seq": 128,
+      "batch": 8,
+      "steps": 200,
+      "lr": 0.001,
+      "warmup": 20,
+      "b1": 0.9,
+      "b2": 0.999,
+      "eps": 1e-08,
+      "n_eval": 36,
+      "eval_len": 128,
+      "ckpt_every": 0,
+      "grad_clip": 1.0,
+      "log_every": 10000,
+      "residual": false,
+      "arch_v4": true,
+      "arch_v5": false,
+      "sgc_analytic_norm": true,
+      "sgc_norm_power": 1.0,
+      "sgc_gain_mode": "l2",
+      "sgc_gain_power": 1.0,
+      "sgc_inject_rms": false,
+      "sgc_read_rms": false,
+      "sgc_read_balance": true,
+      "sgc_local_gate": false,
+      "sgc_gate_skip": true,
+      "sgc_out_rms": false,
+      "sgc_skip_gain": 1.0,
+      "sgc_two_state": false,
+      "sgc_two_state_gain": 0.5,
+      "mamba_read_gain": 1.0,
+      "mamba_state_diff": false,
+      "tf_out_gain": 1.0,
+      "tf_residual_gain": false,
+      "sgc_fft_train": false,
+      "mamba_parallel_scan": false,
+      "sgc_hash_route": 0,
+      "sgc_ffn_route": 0,
+      "ffn_ratio": 0.0
+    }
+  },
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "zero_arch_changes": true,
+  "note": "对称启用三臂各自原生并行实现；并行与逐步/串行数值逐位对偶；B2 的 32 个 sgc 专属标量如实登记、不宣称消除；状态字节取 README §1.1 已登记值，wall 曲线为本机实测"
+}

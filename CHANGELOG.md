@@ -7898,3 +7898,143 @@ native / cold_both / cold_diff / cold_diff_read × 3 seeds × 36 配对窗，
 `CAPACITY_WIRING` / §1.1 召回台各自成立不得冲抵；
 **自身突破 ≠ 反超 mamba ≠ 通用 LM 质量已证实**。
 README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+
+### 追加：全轴公平总仲裁（三臂原生并行实现 / 同参同算力 / 真实可复现）
+
+`DIFF_KEYED` 四台合并诊断后，本台**不破纯度、不加参数、不加算子、
+不引入跨槽归一化权重**，攻的是历次公平仲裁遗漏的一根原生工程轴：
+`FAIR_ARBITRATION` 与 `b5e7c09` 的 `base_cfg` 都把
+`sgc_fft_train` / `mamba_parallel_scan` 留在缺省 `False`
+⇒ 所谓 SGC 臂实际跑**逐步 IIR 循环**、Mamba 跑串行 scan，
+**两者都没用自己的原生并行实现**，README §1「训练走 FFT」从未在
+公平仲裁里被兑现。
+
+本台三臂**对称**启用各自原生实现（不偏袒）：
+sgc `sgc_fft_train=True, sgc_kernel_path=toeplitz`、
+mamba `mamba_parallel_scan=True`、transformer 不变。
+零新增参数/算子/架构改动，只启用仓库已有开关。
+
+- dual：并行 vs 逐步/串行前向与梯度逐位对偶
+  （sgc 1.11e-15 / 2.83e-15，mamba 1.33e-15 / 8.57e-16）；
+  参数账一致、AST 纯度守住；B2 的 32 个 sgc 专属可训标量
+  **如实登记、不宣称消除**。
+- 预算产物前探测：三臂 200 步实测 wall
+  `sgc 26.17s / mamba 6.34s / transformer 7.91s`
+  ⇒ 同算力步数 `200 / 826 / 662`；
+  **T6 原生加速 1.6443×**（缺省 0.206s/步 → 原生 0.125s/步）。
+- 正式档：两表（同步数 200/200/200 与同算力）全列、
+  三臂各 2 档 lr 对称网格各自机械选 winner、筛选用 seeds (0,1,2)、
+  最终独立 seeds (3,4,5) 全臂真训 **36 次**、
+  L512 长度外推由同一 P 换评测窗长（不重训）、逐窗 bootstrap CI。
+- 判据 T1~T6 产物前固定于 `docs/TOTAL_FAIR_PREREG.md`，
+  通关 `T1 ∧ T2 ∧ T3`（同算力对 mamba / transformer / L512 全赢）；
+  T4/T5/T6 是契约与证据、**不替代主判据**；同步数表、单 lr、
+  单 seed、加速轴、既有任何台的有利读数均不得冲抵。
+- 真实可复现：配置指纹、语料 sha、seed 列表、步数预算全部固定，
+  `--check` / CI / 清单 / bundle / 二次重跑一致。
+
+本环境无 torch ⇒ `validate_imports.py` / `verify_pipeline.py` 未实跑。
+
+
+### 追加：借 EasyCore 的合规区制 —— 标记感知选择性寻址器
+
+借同用户名下 `kino-koki/EasyCore`（其自述为 SimplCore SGC 的公式级
+NumPy 复刻 + 自研选择性寻址器）的**理念与判定纪律**，
+融理念不复制代码/权重/数据/读数，详见
+`docs/EASYCORE_IDEA_INTEGRATION.md`、`docs/SELECTIVE_ADDR_PREREG.md`。
+
+四条理念落地（`sgc_selective_addr`，opt-in）：
+**标记感知地址**（冻结 key 标记直占专属槽、零碰撞、与 |V| 无关）、
+**最后一次硬覆盖状态银行**（写入取前一 token、读出取当前 token）、
+**可微槽内容**（`xp[:, :, :H]` 挂训练图、解析梯度 scatter-add 回 xp）、
+**显式查询标记直通路** `logits += beta·uk·(orr @ E[:, :H].T)`。
+单槽 one-hot 读出、无跨槽归一化权重、核仍 LTI ⇒ **不越 §1.1 纯度线**；
+这正是 README 写明的「O(1) 状态作为选择性寻址器 + sidecar 精确引用」。
+零新增可学参数/算子、默认关逐位不变、地址硬路由仍**名义 STE**。
+
+判定纪律同样借其 `contracts/` + `evidence/` 体系：产物前固定判据、
+**安慰剂轴**（transformer 开关两档逐位相同）、**负控轴**（同 key 前缀
+替换 excess 应 CI 跨 0）、**Holm 校正口径**如实登记（不伪造 p 值）、
+契约自证（gradcheck / 严格因果 / FFT-逐步对偶 / 参数账 / AST 纯度 /
+状态与 L 无关）。
+
+**EasyCore 的 18 seeds / 84 配对 / 71 赢 1 平 0 输 / FULL_WIN /
+便宜性双账本等读数只作方法论背景，不转移、不冒充本仓实证**；
+本台自己跑、自己判，只判 sgc 自身突破，不宣称跨臂公平反超。
+本环境无 torch ⇒ `validate_imports.py` / `verify_pipeline.py` 未实跑。
+
+
+### 选择性寻址实现修正（判据未改，全链重跑）
+
+首次探路暴露两处真缺陷：① `uk` 初版取 `(ids<K)` 只在前缀 key
+位置激活，本仓目标区不含 key ⇒ logits 直通路空转（addr excess
++0.0004、CI 跨 0、bpc 与 native 几乎同值）；② 本仓查询标记
+trigger 不携带 key 身份，需把 key 标记集合与 trigger 共占查询槽 0，
+其余符号取模分区，trigger 才能读出前缀 key 写入的槽内容。
+另把 `last` 的 L 次逐步循环改为 `maximum.accumulate` 向量化
+（初版 232.8s/200 步 → 接近基线）。
+三处均为**实现修正，预注册 S0~S5 一字未改**；修复后 dual 全过、
+uk 在 keyed 语料 64/512 位置激活、通路不再空转，全链重跑详见
+`docs/SELECTIVE_ADDR_*.json` 与 `docs/EASYCORE_IDEA_INTEGRATION.md` §5。
+
+
+### 追加：两台决定性实验收口（总仲裁 + 选择性寻址）
+
+**① 全轴公平总仲裁（`TOTAL_FAIR`，36 次全臂真训）：`DENIED`，但 T2 首次成立。**
+三臂对称启用各自原生并行实现（sgc `sgc_fft_train=True, sgc_kernel_path=toeplitz`、
+mamba `mamba_parallel_scan=True`、transformer 原生批量 attention），
+零新增参数/算子/架构改动，产物前探测固定同算力步数 200/826/662，
+三臂各 2 档 lr 对称网格各自机械选 winner、筛选用 seeds (0,1,2)、
+最终独立 seeds (3,4,5) 全臂真训，两表全列。
+
+| 判据 | 结果 |
+|---|---|
+| T1 同算力 sgc−mamba | **False**：+0.6565，CI [+0.6153,+0.6979]、0/108 |
+| **T2 同算力 sgc−transformer** | **True**：−0.0643，CI [−0.0842,−0.0438]、78/108 |
+| T3 L512 对两臂 | False：对 transformer −0.566（108/108 赢）、对 mamba +0.6629（0/108）⇒ 未全赢 |
+| T4/T5/T6 | True（对偶 1.11e-15/2.83e-15、参数账、纯度、36 次真训、T6 1.6443×） |
+
+同算力 mean bpc128：sgc 3.3112 / mamba 2.6547 / transformer 3.3755。
+**这是历次公平仲裁里 SGC 首次在同算力全臂真训下显著胜过 transformer**
+（此前 `2e6f736` 同算力表为 +0.5857、0/36 赢）；
+来源是 README §1「训练走 FFT」首次在公平仲裁里被真实兑现：
+缺省 0.206s/步 → 原生 0.125s/步（T6 1.6443×），不是换预算口径偏袒。
+**但 T1 仍不成立，mamba 在同算力下大幅反超；T2 不得冲抵 T1/T3，
+同步数表（sgc−transformer −0.5662、108/108）不得冲抵同算力表。**
+判据 T1~T6 产物前固定于 `docs/TOTAL_FAIR_PREREG.md`，通关为 T1∧T2∧T3。
+
+**② 标记感知选择性寻址器（`SELECTIVE_ADDR`，借 EasyCore 合规区制）：`DENIED`。**
+四档 × 3 seeds × 36 配对窗，前缀替换 excess(L256) 主判据：
+
+| 档 | mean excess | 逐 seed CI 下界 >0 | bpc128 |
+|---|---|---|---|
+| native | +0.00100 | 1/3 | 4.7126 |
+| cold_both | **+0.01079** | 2/3 | 4.6634 |
+| addr | +0.00155 | **0/3** | **4.5337** |
+| addr_cold | +0.00928 | 2/3 | 4.5179 |
+
+S0 True（默认关逐位 0.0 / gradcheck 6.37e-11 / FFT-逐步 8.88e-16 /
+严格因果 / 参数账 / AST 纯度 / 安慰剂 0.0 / 状态 2048 B 与 L 无关）；
+**S1 False**（addr 三 seed CI 全跨 0：[-0.0011,0.005]、[-0.0008,0.0082]、
+[-0.0056,0.0033]）；**S2 False**（addr−cold_both −0.00924、
+CI [−0.01937,−0.00330] 全负，相对上轮 winner 是退步）；
+S3 True（安慰剂）、S4 True（同 key 负控三 seed CI 全跨 0）、S5 True（Holm 口径登记）。
+
+**关键诚实结论**：addr 拿到了四档最佳建模改善（bpc128 −0.1789 vs native，
+−0.1297 vs cold_both；长度外推退化 0.0336 vs 0.0451），
+但**又是一次「loss 降了但长程信号没坐实」**——语义地址 + 可微槽内容
+把新增表达力花在拟合局部统计上，excess 仍不达标。
+`cold_both` 仍是长程信号轴本批最佳（10.8×），
+**addr 的 bpc 改善不得冲抵 S1/S2 判负**。
+名义 STE 如实登记：地址硬路由梯度为 0，不宣称梯度学会「存到哪」。
+
+**下一台方向（按 EasyCore 样本量纪律，仅登记为预注册假设、未验证因果）**：
+addr 的 excess 三 seed 均值正而 CI 全跨 0、seed 间方差大，
+与 EasyCore `V1024_vs_tf/纯bpc` 6→18 seeds 从「平」坐实为「赢」
+同形。但其 18 seeds / 84 配对 / 71 赢 1 平 0 输读数只作方法论背景、
+**不转移、不冒充本仓实证**；本台 3 seeds 已判 DENIED，不撤销、不冲抵。
+
+两台与既有 `KEYED_LM` / `CAPACITY_WIRING` / `COLD_KEYED` / `EVICT_KEYED` /
+`SOFT_KEYED` / `DIFF_KEYED` / `FAIR_ARBITRATION` / V1~V4 真训台
+各自成立、不得冲抵。§9 不撤销，门禁 100% ≠ 整体生产可用度 100%。

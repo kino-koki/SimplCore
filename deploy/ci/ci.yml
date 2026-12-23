@@ -88,6 +88,14 @@ jobs:
         run: python scripts/diff_keyed_bench.py --dual
       - name: Diff-table prereg (read-only)
         run: python scripts/diff_keyed_bench.py --check
+      - name: Selective-addr dual (read-only, writes dual json)
+        run: python scripts/selective_addr_bench.py --dual
+      - name: Selective-addr prereg (read-only)
+        run: python scripts/selective_addr_bench.py --check
+      - name: Total-fair dual (read-only, writes dual json)
+        run: python scripts/total_fair_arbitration.py --dual
+      - name: Total-fair prereg (read-only)
+        run: python scripts/total_fair_arbitration.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)

@@ -1,0 +1,125 @@
+{
+  "generated_by": "scripts/total_fair_arbitration.py --merge",
+  "created": "2026-12-23 18:45:58",
+  "prereg": "docs/TOTAL_FAIR_PREREG.md",
+  "gates": {
+    "T1": false,
+    "T2": true,
+    "T3": false,
+    "T4": true,
+    "T5": true,
+    "T6": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "T1 ∧ T2 ∧ T3",
+  "key_diagnosis": "原生并行实现带来真实加速，但同算力同预算的全臂真训下 SGC 未对两臂与长度轴全部配对显著胜出；不换胜利轴、不挑档",
+  "fingerprint": "3b7eb60d3c9fd2e3",
+  "winners": {
+    "equal_steps": {
+      "sgc": 0.003,
+      "mamba": 0.003,
+      "transformer": 0.003
+    },
+    "equal_budget": {
+      "sgc": 0.003,
+      "mamba": 0.003,
+      "transformer": 0.003
+    }
+  },
+  "steps_equal_budget": {
+    "sgc": 200,
+    "mamba": 826,
+    "transformer": 662
+  },
+  "t6_speedup": 1.6443,
+  "paired_summary": {
+    "equal_steps/sgc_minus_mamba": {
+      "mean_diff": 0.09671608863346662,
+      "ci95": [
+        0.08625624823982878,
+        0.10759926787916098
+      ],
+      "wins": 5,
+      "windows": 108
+    },
+    "equal_steps/sgc_minus_transformer": {
+      "mean_diff": -0.5661541448863088,
+      "ci95": [
+        -0.5903294879328643,
+        -0.5422435573648631
+      ],
+      "wins": 108,
+      "windows": 108
+    },
+    "equal_budget/sgc_minus_mamba": {
+      "mean_diff": 0.6564647740095538,
+      "ci95": [
+        0.615328717506582,
+        0.6978660928218274
+      ],
+      "wins": 0,
+      "windows": 108
+    },
+    "equal_budget/sgc_minus_transformer": {
+      "mean_diff": -0.06434094740175932,
+      "ci95": [
+        -0.08422613464754432,
+        -0.043792741426629644
+      ],
+      "wins": 78,
+      "windows": 108
+    }
+  },
+  "long_paired": {
+    "L512/sgc_minus_mamba": {
+      "mean_diff": 0.6629054405349545,
+      "ci95": [
+        0.6432045974693018,
+        0.6820684748697688
+      ],
+      "wins": 0,
+      "windows": 108
+    },
+    "L512/sgc_minus_transformer": {
+      "mean_diff": -0.5659667972197064,
+      "ci95": [
+        -0.5908399048860273,
+        -0.5414872146504107
+      ],
+      "wins": 108,
+      "windows": 108
+    }
+  },
+  "mean_bpc": {
+    "equal_steps": {
+      "sgc/0.001": 3.6079773465555043,
+      "sgc/0.003": 3.3050709679376062,
+      "mamba/0.001": 3.5209837152444976,
+      "mamba/0.003": 3.2083548793041388,
+      "transformer/0.001": 4.172404255542042,
+      "transformer/0.003": 3.8712251128239146
+    },
+    "equal_budget": {
+      "sgc/0.001": 3.611189510144836,
+      "sgc/0.003": 3.3111896001701653,
+      "mamba/0.001": 2.9355983440056654,
+      "mamba/0.003": 2.654724826160611,
+      "transformer/0.001": 3.616010309989967,
+      "transformer/0.003": 3.3755305475719246
+    }
+  },
+  "long_bpc": {
+    "sgc": 3.3031390455224954,
+    "mamba": 2.6402336049875403,
+    "transformer": 3.869105842742202
+  },
+  "boundaries": [
+    "同参 / 同算力 / 同搜索预算 / 独立 seeds / 全臂真训",
+    "两表全列，同步数表不得冲抵同算力表",
+    "零新增参数/算子/架构改动，只对称启用原生并行实现",
+    "B2 的 32 个 sgc 专属标量如实登记、不宣称消除",
+    "tiny 规模，不进 ICML 200M 主表，各台不得冲抵",
+    "§9 不撤销，门禁 100% ≠ 整体生产可用度 100%"
+  ],
+  "note": "判据产物前固定、产出后不修改；同步数表、单 lr、单 seed、加速轴、既有任何台的有利读数均不得冲抵 T1~T3；T4/T5/T6 是契约与证据，不替代主判据；B2 的 32 个 sgc 专属标量如实登记、不宣称消除"
+}
