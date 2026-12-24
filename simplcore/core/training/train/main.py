@@ -34,6 +34,69 @@ from ..seqlen_curriculum import build_curriculum, SeqLenCurriculum
 from ..training_integration import build_enhanced_model
 
 
+def _provenance_loss_torch(model, args):
+    """谱溯源守卫：两项损失的 **torch 可微**实现，真正进 ``total_loss``。
+
+    与 ``arch/provenance.py`` 的纯 NumPy 证书同形、同阈值；梯度经
+    ``coef`` / ``rho`` 回到 mixer 参数（**不是训头**，符合「证书优先于学习」）。
+    两个开关默认关 ⇒ 返回 None、逐位不变；开启时不做静默忽略。
+    训练期探针输入是固定确定性张量，不进 mixer 参数账。
+    """
+    if not (getattr(args, "reach_margin", False)
+            or getattr(args, "hard_negatives", False)):
+        return None
+    import torch.nn.functional as F
+    from ...arch.provenance import DEFAULT_EPS_REACH
+    tau_pos, tau_neg = 0.6, 0.2
+    for m in model.modules():
+        if not (hasattr(m, "oscillator_params") and hasattr(m, "_coef_eff")
+                and hasattr(m, "build_kernel")):
+            continue
+        rho, _ = m.oscillator_params()
+        coef = m._coef_eff(rho.dtype)
+        eps = 1e-12
+        out = coef.new_zeros(())
+        if getattr(args, "reach_margin", False):
+            w = coef.abs()
+            rho_eff = rho.clamp(max=1.0 - 1e-9)
+            decay = torch.exp(torch.log(rho_eff)
+                              * float(args.reach_margin_tau))
+            per_d = (decay[:, None] * w).sum(dim=0)
+            R = per_d.max() / (w.sum(dim=0).max() + eps)
+            import math
+            l_reach = F.relu(math.log(DEFAULT_EPS_REACH) - torch.log(R + eps))
+            sparse = -(torch.log1p(-rho_eff)).sum() * args.reach_margin_sparse
+            out = out + l_reach + sparse
+        if getattr(args, "hard_negatives", False):
+            L, t, S = 64, 63, [0, 1, 2, 3]
+            K = m.build_kernel(L, dtype=coef.dtype)
+            dev, dt = coef.device, coef.dtype
+            signK = torch.sign(K.detach()[t])
+            signK = torch.where(signK == 0, torch.ones_like(signK), signK)
+            up = torch.zeros(L, K.shape[1], device=dev, dtype=dt)
+            un = torch.zeros(L, K.shape[1], device=dev, dtype=dt)
+            up[0] = signK.to(dt)
+            # 数字替换负例：固定确定性向量（不进参数账）
+            wneg = torch.linspace(-1.0, 1.0, K.shape[1], device=dev, dtype=dt)
+            un[0] = wneg
+            for q in S[1:]:
+                up[q] = 0.01 * torch.ones_like(up[q])
+                un[q] = 0.01 * torch.ones_like(un[q])
+            def _cov(u):
+                # 证书 B 恒等式：contrib_s = K[t−s]⊙u_s，long_t = Σ_s contrib_s
+                lag = torch.arange(t + 1, device=dev)
+                contrib_all = K[:t + 1].flip(0) * u[:t + 1]
+                total_s = K[t - torch.tensor(S, device=dev)] * u[S]
+                num = total_s.sum(dim=0).abs().sum()
+                den = contrib_all.sum(dim=0).abs().sum() + eps
+                return num / den
+            cp, cn = _cov(up), _cov(un)
+            out = out + F.relu(tau_pos - cp) + F.relu(cn - tau_neg)
+        return out
+    raise RuntimeError("[train] provenance switches on but no SGC mixer found "
+                       "— 明确报错，不静默忽略")
+
+
 def _provenance_certificates(model, args):
     """谱溯源守卫：把「证据」从学习目标变成**可计算证书**（默认关、零成本）。
 
@@ -264,6 +327,10 @@ def main(argv=None) -> int:
         optim = torch.optim.AdamW(groups, lr=args.lr, betas=tuple(args.betas),
                                   eps=1e-8)
 
+    if args.train_chunk and (getattr(args, "reach_margin", False)
+                             or getattr(args, "hard_negatives", False)):
+        raise SystemExit("--train-chunk 与谱溯源守卫训练损失不兼容："
+                         "chunk 路径未接证书损失，明确拒绝而非静默忽略")
     # 谱溯源守卫：默认关；开启时把可计算证书写进启动日志（不静默忽略）
     _prov = _provenance_certificates(model, args)
     if _prov is not None and is_master:
@@ -686,6 +753,11 @@ def main(argv=None) -> int:
                             _, ce_loss = model(x, y)
                             total_loss = ce_loss
                         step_loss_w += float(ce_loss.detach()) * y.numel()
+                        # 谱溯源守卫：两项真正可微的证书损失进 total_loss
+                        # （默认关 ⇒ None；开启时梯度经 coef/rho 回 mixer）
+                        _prov_loss = _provenance_loss_torch(model, args)
+                        if _prov_loss is not None:
+                            total_loss = total_loss + _prov_loss
                         total_loss = total_loss / accum
                     total_loss.backward()
             pending += y.numel()

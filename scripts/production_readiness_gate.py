@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 168          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 174          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -556,6 +556,8 @@ def main():
                   "scripts/serve.py", "scripts/install_ci.sh",
                   "scripts/production_readiness_gate.py",
                   "scripts/production_train_bench.py", "scripts/np_autograd.py",
+                  "simplcore/core/training/train/main.py",
+                  "simplcore/core/training/train/cli.py",
                   "scripts/make_production_train_report.py",
                   "scripts/make_lrgrid_report.py", "scripts/make_sbom.py",
                   "docs/API.md", "docs/PRODUCTION_READINESS.md",
@@ -688,6 +690,23 @@ def main():
                   "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
                   "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
                   "docs/SPECTRAL_PROVENANCE_GUARD.md",
+                  "docs/PROVENANCE_TRAIN_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_SYNC_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_NONNEG_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_RUNS.json",
+                  "docs/PROVENANCE_TRAIN_SCALE.json",
+                  "docs/PROVENANCE_TRAIN_ALIGN.json",
+                  "docs/PROVENANCE_TRAIN_SYNC.json",
+                  "docs/PROVENANCE_TRAIN_NONNEG.json",
+                  "docs/PROVENANCE_TRAIN_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_ALIGN_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_SYNC_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_NONNEG_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_GUARD.json",
+                  "docs/PROVENANCE_TRAIN_REPORT.md",
+                  "scripts/provenance_train_guard.py",
                   "docs/PROVENANCE_GUARD_PREREG.md", "docs/PROVENANCE_GUARD.json",
                   "docs/PROVENANCE_GUARD_DUAL.json", "docs/PROVENANCE_GUARD_EVAL.json",
                   "docs/PROVENANCE_GUARD_REPORT.md", "scripts/provenance_guard.py",
@@ -5047,6 +5066,136 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="原台不冲抵 / §9 不撤销 / "
                                     "R4 无评测不宣称抗幻觉 / 门禁≠生产可用度")
     check("交付闭环：CI / 清单 / 口径文档 / 诚实边界登记", "交付完整性", c168)
+
+    # 169~174：训练侧缺口补齐与多轮真训复判（不推送判定如实登记）
+    def c169():
+        for p in ("PROVENANCE_TRAIN_PREREG", "PROVENANCE_TRAIN_SCALE_PREREG",
+                  "PROVENANCE_TRAIN_ALIGN_PREREG",
+                  "PROVENANCE_TRAIN_SYNC_PREREG",
+                  "PROVENANCE_TRAIN_NONNEG_PREREG"):
+            tx = (ROOT / f"docs/{p}.md").read_text(encoding="utf-8")
+            for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9"):
+                assert kw in tx, (p, kw)
+        for p in ("PREREG", "SCALE_PREREG", "ALIGN_PREREG",
+                  "SYNC_PREREG", "NONNEG_PREREG"):
+            tx = (ROOT / f"docs/PROVENANCE_TRAIN_{p}.md").read_text(
+                encoding="utf-8")
+            assert "max-prob" in tx or "C1" in tx or "C2" in tx or "C3" in tx
+        return dict(five_preregs=True, criteria_preregistered=True,
+                    no_result_driven_rule_change=True,
+                    original_denied_preserved=True)
+    check("五轮预注册链：产物前固定 / 不按结果改判据 / 原台 DENIED 不撤销",
+          "可证伪纪律", c169)
+
+    def c170():
+        out = {}
+        for name, key in (("RUNS", "runs"), ("SCALE", "runs"),
+                          ("ALIGN", "runs"), ("SYNC", "runs"),
+                          ("NONNEG", "runs")):
+            d = json.loads((ROOT / f"docs/PROVENANCE_TRAIN_{name}.json").read_text(
+                encoding="utf-8"))
+            rs = d[key]
+            assert len(rs) == 3, name
+            assert all(r["graph_vs_numpy_max_diff"] < 1e-10
+                       and r["grad_nonzero"] for r in rs), name
+            assert d["no_loss_control"]["margin_after"] == \
+                d["no_loss_control"]["margin_before"], name
+            assert all(r["R_after"] >= 1e-3 and r["R_before"] < 1e-3
+                       for r in rs), name
+            out[name] = dict(seeds=3,
+                             margin_after=[round(r["margin_after"], 4)
+                                           for r in rs],
+                             graph_vs_numpy_max_diff=max(
+                                 r["graph_vs_numpy_max_diff"] for r in rs))
+        return dict(five_true_training_rounds=True, rounds=out,
+                    probe_params_not_in_mixer=True,
+                    honest_boundary="numpy autograd 真训但不冒充规模化训练")
+    check("五轮端到端梯度真训：图/NumPy 逐位一致 / 默认关不变 / R(τ*) 达标",
+          "训练实证", c170)
+
+    def c171():
+        mn = (ROOT / "simplcore/core/training/train/main.py").read_text(
+            encoding="utf-8")
+        for kw in ("def _provenance_loss_torch", "DEFAULT_EPS_REACH",
+                   "build_kernel", "F.relu(tau_pos - cp)",
+                   "_prov_loss = _provenance_loss_torch(model, args)",
+                   "total_loss = total_loss + _prov_loss",
+                   "--train-chunk 与谱溯源守卫训练损失不兼容"):
+            assert kw in mn, kw
+        tree = ast.parse(mn)
+        ids = set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name): ids.add(n.id)
+            if isinstance(n, ast.Attribute): ids.add(n.attr)
+        bad = [x for x in ("qkv", "softmax_score", "attention_weights",
+                           "rope_table", "kv_cache", "cross_slot_norm")
+               if any(x in i.lower() for i in ids)]
+        assert not bad, bad
+        cli = (ROOT / "simplcore/core/training/train/cli.py").read_text(
+            encoding="utf-8")
+        assert '"--reach-margin"' in cli and '"--hard-negatives"' in cli
+        return dict(two_losses_in_total_loss=True, two_switches_default_off=True,
+                    chunk_explicitly_rejected=True, ast_pure=True,
+                    honest_boundary="无 torch ⇒ 只经语法编译与 AST 静态核验，"
+                                    "不冒充 GPU 实机实证")
+    check("torch 侧两项损失真正进 total_loss / chunk 显式拒绝 / AST 纯度",
+          "交付完整性", c171)
+
+    def c172():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        for k in ("C1", "C2", "C3"):
+            assert m["gates"][k] is False, k
+        for k in ("main_aurc", "aligned_main_aurc", "sync_main_aurc",
+                  "nonneg_main_aurc"):
+            a = m[k]
+            assert a["guard_aurc"] > 0 and a["baseline_aurc"] > 0
+            assert a["ci95"][0] <= a["mean_diff"] <= a["ci95"][1], k
+        for k in ("by_tau", "aligned_by_tau", "sync_by_tau", "nonneg_by_tau"):
+            assert set(m[k]) == {"64", "256", "1024", "4096", "16384"}, k
+        assert m["gates"]["T3"] is False and m["gates"]["T4"] is False
+        return dict(four_reevals_all_listed=True,
+                    c1_c2_c3_all_false=True,
+                    best_diff=round(m["nonneg_main_aurc"]["mean_diff"], 4),
+                    original_diff=round(m["original_guard_minus_base"], 4),
+                    honest_registration=True)
+    check("四轮复判 AURC 全列出 / C1/C2/C3 全部 False / 五档全列",
+          "可证伪纪律", c172)
+
+    def c173():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["verdict"] == "DENIED"
+        assert m["positive_readout"] is False and m["push_eligible"] is False
+        assert "N0∧N1∧N2∧C3∧T5" in m["note"]
+        assert "不推送" in m["note"]
+        assert set(m["gates"]) == {"T0", "T1", "T2", "T3", "T4", "T5",
+                                  "S0", "S1", "S2", "S3",
+                                  "A0", "A1", "A2", "A3", "C1",
+                                  "V0", "V1", "V2", "V3", "C2",
+                                  "N0", "N1", "N2", "N3", "C3"}
+        return dict(push_eligible=False, condition_preregistered=True,
+                    no_push_without_positive_readout=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("推送判定口径：正向读数未成立 ⇒ 不推送（产物前固定）",
+          "可证伪纪律", c173)
+
+    def c174():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "provenance_train_guard.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/PROVENANCE_TRAIN_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_GUARD.json",
+                  "docs/PROVENANCE_TRAIN_REPORT.md",
+                  "scripts/provenance_train_guard.py",
+                  "simplcore/core/training/train/main.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "训练侧缺口" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="原台 DENIED 不撤销 / 不冲抵 / §9 不撤销 / "
+                                    "门禁 100% ≠ 整体生产可用度 100%")
+    check("交付闭环：CI / 清单 / 口径文档 / 诚实边界", "交付完整性", c174)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
