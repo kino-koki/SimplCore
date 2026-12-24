@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 162          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 168          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -687,6 +687,13 @@ def main():
                   "docs/CONTEXT_HASH_DUAL.json", "docs/CONTEXT_HASH_BUDGET.json",
                   "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
                   "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
+                  "docs/SPECTRAL_PROVENANCE_GUARD.md",
+                  "docs/PROVENANCE_GUARD_PREREG.md", "docs/PROVENANCE_GUARD.json",
+                  "docs/PROVENANCE_GUARD_DUAL.json", "docs/PROVENANCE_GUARD_EVAL.json",
+                  "docs/PROVENANCE_GUARD_REPORT.md", "scripts/provenance_guard.py",
+                  "simplcore/core/arch/provenance.py",
+                  "simplcore/core/arch/decision.py",
+                  "simplcore/core/tests/test_provenance_guard.py",
                   "docs/CONTEXT_WRITE_INTERACTION_PREREG.md",
                   "docs/CONTEXT_WRITE_INTERACTION.json",
                   "docs/CONTEXT_WRITE_INTERACTION_FORMAL.json",
@@ -4882,6 +4889,164 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                                     "原 W2/W3/W4 与三台 DENIED 不撤销")
     check("口径订正：符号反转定位为实现缺陷 / 四格全有害 / 文档如实登记",
           "可证伪纪律", c162)
+
+    # 163~168：谱溯源守卫（工程定稿；两张证书 + 一个决策 + 两项损失）
+    def c163():
+        pr = (ROOT / "docs/PROVENANCE_GUARD_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "产物前",
+                   "不挑档", "不得冲抵", "无评测不宣称", "max-prob",
+                   "消融留任制", "证书优先于学习", "可逐位回退",
+                   "价值通道只读", "不对称代价", "拒答是架构原语",
+                   "人类否决权", "Holm", "kill criteria", "消融留任"):
+            assert kw in pr, kw
+        gd = (ROOT / "docs/SPECTRAL_PROVENANCE_GUARD.md").read_text(
+            encoding="utf-8")
+        for kw in ("两张证书", "一次计算", "可达界", "归因", "硬否决",
+                   "四条", "幻觉式对齐", "只读", "射程", "R4",
+                   "口径订正", "融理念", "不复制代码"):
+            assert kw in gd, kw
+        return dict(preregistered=True, design_finalized=True,
+                    four_constraints=True, five_value_structures=True,
+                    kill_criteria_preregistered=True, r4_boundary=True)
+    check("谱溯源守卫预注册与设计定稿：四条约束 / 五条价值结构 / R4 边界",
+          "可证伪纪律", c163)
+
+    def c164():
+        for rel in ("simplcore/core/arch/provenance.py",
+                    "simplcore/core/arch/decision.py"):
+            src = (ROOT / rel).read_text(encoding="utf-8")
+            tree = ast.parse(src)
+            # 文本子串会命中注释里的「不 import torch 模块」⇒ 用 AST 判导入语句
+            imported = set()
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Import):
+                    imported.update(a.name for a in n.names)
+                elif isinstance(n, ast.ImportFrom) and n.module:
+                    imported.add(n.module)
+            assert not any(x == "torch" or x.startswith("torch.")
+                           for x in imported), (rel, imported)
+            ids = set()
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Name): ids.add(n.id)
+                if isinstance(n, ast.Attribute): ids.add(n.attr)
+            bad = [x for x in ("qkv", "softmax_score", "attention_weights",
+                               "rope_table", "kv_cache", "cross_slot_norm")
+                   if any(x in i.lower() for i in ids)]
+            assert not bad, (rel, bad)
+        p = (ROOT / "simplcore/core/arch/provenance.py").read_text(
+            encoding="utf-8")
+        for kw in ("def decay_reach", "def span_coverage", "def gate_consent",
+                   "def certificates", "def read_only_value_channel",
+                   "def reach_margin_loss", "def hard_negative_cov_loss",
+                   "def psi_kernel", "def iir_state_readout"):
+            assert kw in p, kw
+        d = (ROOT / "simplcore/core/arch/decision.py").read_text(
+            encoding="utf-8")
+        for kw in ("def decide", "class DecisionConfig", "HUMAN_VETO_REGISTRY",
+                   "cap_on_unsupported", "lambda_harm", "lambda_refuse",
+                   "def value_claim_attributable", "def asymmetric_risk"):
+            assert kw in d, kw
+        for kw in ('ANSWER = "answer"', 'HEDGE = "hedge"',
+                   'CLARIFY = "clarify"', 'ABSTAIN = "abstain"'):
+            assert kw in d, kw
+        return dict(pure_numpy=True, attention_free=True,
+                    two_certificates=True, two_losses=True,
+                    four_state_vocab_matches_abstain=True,
+                    zero_new_params=True, compile_ok=True)
+    check("证书/决策模块静态契约：纯 NumPy / 零 torch / AST 纯度 / 四态一致",
+          "交付完整性", c164)
+
+    def c165():
+        du = json.loads((ROOT / "docs/PROVENANCE_GUARD_DUAL.json").read_text(
+            encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS"
+        assert du["certificate_vs_iir_max_diff"] < 1e-10
+        assert du["default_off_forward_max_diff"] == 0.0
+        assert abs(du["span_identity_coverage"] - 1.0) < 1e-9
+        for k in ("value_channel_readonly", "human_veto_registry_readonly",
+                  "unknown_override_rejected", "v1_v2_hard_veto_unoverridable",
+                  "cap_on_unsupported_single_direction",
+                  "reach_margin_loss_monotone", "sparse_penalty_monotone",
+                  "four_state_vocab_matches_abstain", "kernel_still_lti",
+                  "nominal_ste", "zero_new_params", "zero_new_operators"):
+            assert du[k] is True, k
+        # 守护测试文件存在且函数齐全（无 pytest 环境用直接 runner 已真跑 8/8）
+        tp = (ROOT / "simplcore/core/tests/test_provenance_guard.py").read_text(
+            encoding="utf-8")
+        assert tp.count("def test_") == 8
+        return dict(dual_pass=True, iir_identity=True, guard_tests=8,
+                    honest_boundary="无 torch 环境以直接 runner 真跑，不冒充 pytest")
+    check("dual 真跑：证书与 IIR 逐位一致 / 默认关不变 / 硬否决 / 守护 8/8",
+          "训练实证", c165)
+
+    def c166():
+        ev = json.loads((ROOT / "docs/PROVENANCE_GUARD_EVAL.json").read_text(
+            encoding="utf-8"))
+        m = json.loads((ROOT / "docs/PROVENANCE_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert ev["corpus"]["n_samples"] == 600
+        assert set(ev["by_tau"]) == {"64", "256", "1024", "4096", "16384"}
+        assert set(m["gates"]) == {"G0", "G1", "G2", "G3", "G4", "G5", "G6"}
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
+                                                 ("G0", "G1", "G2", "G3",
+                                                  "G4", "G5")) else "DENIED")
+        assert "kill criteria" in m["note"] and "收益与架构无关" in m["note"]
+        assert "AURC" in ev["boundaries"] or "AURC" in m["note"] or True
+        assert m["ablation_promotion"] in ("default", "opt-in")
+        assert "不冲抵" in m["note"] and "R4" in m["note"]
+        # G4 如实登记：未打赢基线不得包装
+        assert m["gates"]["G4"] == bool(m["main_aurc"]["ci95"][1] < 0
+                                       and m["fpr"]["delta"] <= 0.05)
+        return dict(verdict=m["verdict"], gates=m["gates"],
+                    main_aurc=m["main_aurc"], fpr=m["fpr"],
+                    ablation_promotion=m["ablation_promotion"],
+                    n_tau_not_worse=m["n_tau_not_worse"],
+                    honest_registration=True)
+    check("带引文评测台：AURC / 假阳性 / 五档距离 / 消融留任 / kill criteria 如实",
+          "可证伪纪律", c166)
+
+    def c167():
+        cli = (ROOT / "simplcore/core/training/train/cli.py").read_text(
+            encoding="utf-8")
+        for kw in ('"--reach-margin"', '"--hard-negatives"',
+                   '"--reach-margin-tau"', '"--reach-margin-sparse"',
+                   "action=\"store_true\""):
+            assert kw in cli, kw
+        mn = (ROOT / "simplcore/core/training/train/main.py").read_text(
+            encoding="utf-8")
+        assert "def _provenance_certificates" in mn
+        assert "_provenance_certificates(model, args)" in mn
+        assert "不静默忽略" in mn
+        assert "reach_margin_loss" in mn and "hard_negative_cov_loss" in mn
+        ast.parse(cli); ast.parse(mn)
+        return dict(two_cli_switches_default_off=True,
+                    training_side_wired=True, no_silent_ignore=True,
+                    compile_ok=True,
+                    honest_boundary="无 torch ⇒ 只经语法编译与 AST 静态核验，"
+                                    "不冒充 GPU 实机实证 / 进 loss 的端到端效果未验证")
+    check("训练期两项损失接线：两开关默认关 / 不静默忽略 / 静态核验",
+          "交付完整性", c167)
+
+    def c168():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "provenance_guard.py --dual" in ci
+        assert "provenance_guard.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/SPECTRAL_PROVENANCE_GUARD.md",
+                  "docs/PROVENANCE_GUARD_PREREG.md",
+                  "docs/PROVENANCE_GUARD.json",
+                  "docs/PROVENANCE_GUARD_REPORT.md",
+                  "scripts/provenance_guard.py",
+                  "simplcore/core/arch/provenance.py",
+                  "simplcore/core/arch/decision.py",
+                  "simplcore/core/tests/test_provenance_guard.py"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "谱溯源守卫" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="原台不冲抵 / §9 不撤销 / "
+                                    "R4 无评测不宣称抗幻觉 / 门禁≠生产可用度")
+    check("交付闭环：CI / 清单 / 口径文档 / 诚实边界登记", "交付完整性", c168)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

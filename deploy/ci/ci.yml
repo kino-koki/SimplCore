@@ -102,6 +102,10 @@ jobs:
         run: python scripts/context_write_bench.py --check
       - name: Context-write interaction prereg (read-only)
         run: python scripts/context_write_interaction.py --check
+      - name: Provenance guard dual (writes dual json)
+        run: python scripts/provenance_guard.py --dual
+      - name: Provenance guard prereg (read-only)
+        run: python scripts/provenance_guard.py --check
       - name: Total-fair dual (read-only, writes dual json)
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)

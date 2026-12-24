@@ -8274,3 +8274,46 @@ I0/I1/I4/I5 True，**I2/I3 False**，改善格数 **0/4**。
 四轮判负，且「有利档」两次被独立重跑证伪为口径错觉；
 在「常数状态 + LTI 核 + 无跨槽归一化权重」三约束下，
 LM 表达力缺口的架构级诊断继续成立。
+
+
+### 追加：谱溯源守卫 · 工程定稿（两张证书 + 一个决策 + 两项损失，保证便宜 / 不破纯度）
+
+用户给定设计定稿落地于 `docs/SPECTRAL_PROVENANCE_GUARD.md`，
+判据产物前固定于 `docs/PROVENANCE_GUARD_PREREG.md`（G0~G6）。
+- `simplcore/core/arch/provenance.py`：纯 NumPy 证书 A 可达界
+  `R(τ)=max_d Σ_m |coef[m,d]|ρ_m^τ / max_d Σ_m |coef[m,d]|`、
+  证书 B 归因恒等式 `cov(t,S)=‖Σ_{s∈S}K[t−s]⊙u_s‖₁/(‖long_t‖₁+ε)`、
+  门同意度、可达裕度损失、硬负例归因损失、只读价值通道。
+  与 `sgc.py` 既有 `coef/ρ/θ/u` 同源、与逐步二阶 IIR 状态逐位一致
+  （dual 1.55e-15）。
+- `simplcore/core/arch/decision.py`：V1/V2 硬否决（置信度不可推翻）、
+  `score=w1·cov+w2·P_grounded+w3·retrieval_conf` 四态、
+  `cap_on_unsupported` 单向降级、不对称代价 `λ_harm>>λ_refuse`、
+  ABSTAIN 独立 logit/训练信号/评测口径、人类否决只读注册表。
+  四态字面值与既有 `abstain.py` 一致，不 import torch 模块。
+- 训练侧 `cli.py` 加 `--reach-margin` / `--hard-negatives` 两开关默认关，
+  `main.py` 开启时把可计算证书写进启动日志（不静默忽略）。
+  **无 torch 环境只经语法编译与 AST 静态核验，不冒充实机实证；
+  两项损失进 loss 的端到端效果未验证。**
+- 守护测试 8/8 真跑（无 pytest，直接 runner）；CI core 加 dual 与 check。
+
+**实测：`PROVENANCE_GUARD = DENIED`**（G0/G2/G3/G6 True，
+G1/G4/G5 False）。确定性合成带引文台 5 档 × 120 = 600 样本，
+risk–coverage/AURC：守卫 **1.6838** vs max-prob 基线 **0.7097**，
+配对差 **+0.9769**、CI [+0.6826, +1.2790]、0/4000 bootstrap 为负；
+假阳性拒答率 0.2724 vs 0.0483；五档仅 2/5 不劣于基线。
+**G4 是预注册 kill criteria：打不过 max-prob ⇒ 收益与架构无关**，
+不换胜利轴、不挑档、不冲抵；消融留任制判定 `opt-in`
+（score_only vs full_guard 配对 +0.0522、CI 跨 0）。
+G1 未过亦如实登记：cov 对数字替换的单调性不是架构自动保证的恒等式，
+正是 `hard_negative_cov_loss` 要训出来的目标。
+
+**两处真缺陷修复、判据一字未改**（修复前后读数均留痕）：
+G1 守护正例误用样本自身 `u_digit`（正负例错位）；
+`cap_on_unsupported` 的 `unsupported_count` 误读 `grounded` 标签
+（标签泄漏，违反「证书优先于学习」）⇒ 改由证书 B 派生。
+
+边界：R4 无评测不宣称抗幻觉；mixer 级非模型级、可达界必要非充分、
+只覆盖上下文内幻觉、ρ 推高有数值代价；合成台不冒充真实 benchmark；
+EasyCore 读数不转移；原台不冲抵、§9 不撤销，
+门禁 100% ≠ 整体生产可用度 100%。

@@ -34,6 +34,49 @@ from ..seqlen_curriculum import build_curriculum, SeqLenCurriculum
 from ..training_integration import build_enhanced_model
 
 
+def _provenance_certificates(model, args):
+    """谱溯源守卫：把「证据」从学习目标变成**可计算证书**（默认关、零成本）。
+
+    两项损失在 ``arch/provenance.py`` 以纯 NumPy 独立复算（证书优先于学习）；
+    这里只做训练期接线：开关开启时从 SGC mixer 的既有 ``coef`` / ``rho``
+    读出证书并写进训练日志，**不做静默忽略**；关闭时零成本、逐位不变。
+    本环境无 torch ⇒ 该接线只经语法编译与 AST 静态核验，不冒充实机实证。
+    """
+    if not (getattr(args, "reach_margin", False)
+            or getattr(args, "hard_negatives", False)):
+        return None
+    from ...arch.provenance import (
+        DEFAULT_EPS_REACH, hard_negative_cov_loss, psi_kernel,
+        reach_margin_loss, span_coverage)
+    out = {}
+    for m in model.modules():
+        if not (hasattr(m, "oscillator_params") and hasattr(m, "_coef_eff")):
+            continue
+        rho, theta = m.oscillator_params()
+        coef = m._coef_eff(rho.dtype)
+        c = coef.detach().float().cpu().numpy()
+        r = rho.detach().float().cpu().numpy()
+        th = theta.detach().float().cpu().numpy()
+        if getattr(args, "reach_margin", False):
+            out["reach_margin"] = reach_margin_loss(
+                c, r, args.reach_margin_tau, DEFAULT_EPS_REACH,
+                args.reach_margin_sparse)
+        if getattr(args, "hard_negatives", False):
+            L = 64
+            K = psi_kernel(c, r, th, L)           # (L,D) 解析核
+            S = list(range(4))
+            u_pos = np.zeros((L, c.shape[1]))
+            u_neg = np.zeros((L, c.shape[1]))
+            u_pos[S] = np.sign(K[L - 1])[None, :]  # 真数字身份进谱状态
+            u_neg[S] = np.sign(K[L - 2])[None, :]  # 数字替换硬负例
+            out["hard_negatives"] = hard_negative_cov_loss(
+                K, u_pos, u_neg, L - 1, S)
+            out["identity_check"] = span_coverage(
+                K, np.ones((L, c.shape[1])), L - 1, range(L))["coverage"]
+        break
+    return out or None
+
+
 def _ncm_chunk_contribution(aux: dict, total_counts: dict,
                            config: SimplCoreConfig) -> torch.Tensor:
     """Scale chunk auxiliary loss sums to the per-microbatch source means."""
@@ -220,6 +263,12 @@ def main(argv=None) -> int:
     else:
         optim = torch.optim.AdamW(groups, lr=args.lr, betas=tuple(args.betas),
                                   eps=1e-8)
+
+    # 谱溯源守卫：默认关；开启时把可计算证书写进启动日志（不静默忽略）
+    _prov = _provenance_certificates(model, args)
+    if _prov is not None and is_master:
+        print(f"[train] provenance_guard certificates: {json.dumps(_prov)}",
+              flush=True)
 
     if args.compile:
         try:

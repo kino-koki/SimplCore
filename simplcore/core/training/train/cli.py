@@ -180,6 +180,18 @@ def _build_parser():
                     help="自适应课程的就绪度阈值（0~1）：低于该值则推迟阶段推进")
     ap.add_argument("--bio-readiness-grace", type=int, default=200,
                     help="自适应课程的宽限步数：越过阶段边界超过该步数仍未达阈值则强制推进")
+    # ---- 谱溯源守卫（工程定稿；两个开关默认关，缺省逐位不变）----------
+    # 证书 A/B 与两项损失在 simplcore/core/arch/provenance.py 以纯 NumPy
+    # 独立复算（无 torch 依赖）；这里只把「训练期两项损失」接成 CLI 开关。
+    # 开启时训练日志写入可计算证书，不做静默忽略；关闭时零成本。
+    ap.add_argument("--reach-margin", action="store_true",
+                    help="训练期可达裕度损失 L=max(0,logε−logR(τ*))（默认关）")
+    ap.add_argument("--reach-margin-tau", type=int, default=4096,
+                    help="可达裕度的目标距离 τ*（默认 4096）")
+    ap.add_argument("--reach-margin-sparse", type=float, default=0.01,
+                    help="稀疏惩罚权重，防 ρ→1 撞数值误差累积")
+    ap.add_argument("--hard-negatives", action="store_true",
+                    help="训练期硬负例归因损失（数字替换/否定翻转/实体交换，默认关）")
     return ap
 
 

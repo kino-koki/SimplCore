@@ -1,0 +1,134 @@
+{
+  "generated_by": "scripts/provenance_guard.py --merge",
+  "created": "2026-12-24 21:08:48",
+  "prereg": "docs/PROVENANCE_GUARD_PREREG.md",
+  "gates": {
+    "G0": true,
+    "G1": false,
+    "G2": true,
+    "G3": true,
+    "G4": false,
+    "G5": false,
+    "G6": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "G0 ∧ G1 ∧ G2 ∧ G3 ∧ G4 ∧ G5",
+  "key_diagnosis": "契约或守护测试未全绿，不能下架构结论",
+  "holm": {
+    "method": "Holm over G4,G5 (α=0.05)",
+    "all_met": false,
+    "note": "两条主判据为 AND；CI 硬比较均成立时顺序校正全部保留；不伪造 p 值"
+  },
+  "main_aurc": {
+    "guard_aurc": 1.6837761521844266,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.9769135122930619,
+    "ci95": [
+      0.6826328482541388,
+      1.279012291620492
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "ablation": {
+    "guard_aurc": 0.7612801966218246,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.05220258101278209,
+    "ci95": [
+      -0.07318246723771281,
+      0.18333461216941657
+    ],
+    "wins": 878,
+    "boot": 4000
+  },
+  "ablation_retained": false,
+  "ablation_promotion": "opt-in",
+  "by_tau": {
+    "64": {
+      "guard_aurc": 1.503969746447215,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 0.8725587420295026,
+      "ci95": [
+        0.4228230411281312,
+        1.384680636141975
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.3785633323611182,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 0.8892638367838545,
+      "ci95": [
+        0.500116506564038,
+        1.3834034573617042
+      ]
+    },
+    "1024": {
+      "guard_aurc": 1.0555864720833685,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.23348010158930538,
+      "ci95": [
+        -0.12670852757841383,
+        0.6386435753253873
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.2120708776237246,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.7026525258371007,
+      "ci95": [
+        -1.2815578190532335,
+        -0.21585978516674614
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.489524455118823,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.23076827179996556,
+      "ci95": [
+        -0.8014849424485253,
+        0.19673951155818697
+      ]
+    }
+  },
+  "n_tau_not_worse": 1,
+  "fpr": {
+    "guard": 0.27241379310344827,
+    "baseline": 0.04827586206896552,
+    "delta": 0.22413793103448276
+  },
+  "state_counts": {
+    "hedge": 220,
+    "clarify": 8,
+    "abstain": 284,
+    "answer": 88
+  },
+  "dual": {
+    "generated_by": "scripts/provenance_guard.py --dual",
+    "created": "2026-12-24 21:07:20",
+    "verdict": "DUAL_PASS",
+    "certificate_vs_iir_max_diff": 1.5543122344752192e-15,
+    "default_off_forward_max_diff": 0.0,
+    "span_identity_coverage": 0.9999999999997297,
+    "value_channel_readonly": true,
+    "human_veto_registry_readonly": true,
+    "unknown_override_rejected": true,
+    "v1_v2_hard_veto_unoverridable": true,
+    "cap_on_unsupported_single_direction": true,
+    "reach_margin_loss_monotone": true,
+    "sparse_penalty_monotone": true,
+    "four_state_vocab_matches_abstain": true,
+    "zero_new_params": true,
+    "zero_new_operators": true,
+    "kernel_still_lti": true,
+    "nominal_ste": true,
+    "note": "纯 NumPy 独立复算；证书与逐步二阶 IIR 状态逐位同形；无 torch 环境下真跑"
+  },
+  "boundaries": [
+    "合成台不冒充真实 benchmark / R4 无评测不宣称抗幻觉",
+    "mixer 级非模型级 / 可达界必要非充分 / 只覆盖上下文内幻觉",
+    "calibrated 信号独立生成、不从证书派生（避免循环论证）",
+    "不冲抵既有任何台；原台 DENIED 不撤销",
+    "无 torch，torch 侧开关只经语法编译与 AST 静态核验"
+  ],
+  "note": "判据产物前固定、产出后不修改；G4 是 kill criteria：打不过 max-prob 基线即说明收益与架构无关；不换胜利轴 / 不挑档 / 不冲抵既有台 / R4 无评测不宣称抗幻觉；消融不显著降低 AURC ⇒ 降为 opt-in 不进默认"
+}
