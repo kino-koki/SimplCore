@@ -1,0 +1,97 @@
+{
+  "generated_by": "scripts/context_write_interaction.py --merge",
+  "created": "2026-12-23 21:44:59",
+  "prereg": "docs/CONTEXT_WRITE_INTERACTION_PREREG.md",
+  "gates": {
+    "I0": true,
+    "I1": true,
+    "I2": false,
+    "I3": false,
+    "I4": true,
+    "I5": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "I0 ∧ I1 ∧ I2 ∧ I3 ∧ I4",
+  "key_diagnosis": "归因台未同时复现两端符号，主台与同算力臂读数至少一处不可复现；不挑档、不冲抵、原三台 DENIED 不撤销",
+  "holm": {
+    "method": "Holm over I1,I2,I3 (α=0.05)",
+    "all_three_met": false,
+    "note": "三条主判据为 AND；CI 硬比较均成立时顺序校正全部保留；不伪造 p 值"
+  },
+  "attribution": "seed 主导",
+  "attribution_inputs": {
+    "d_seed": 0.009009330238586511,
+    "d_step": 0.00034272310125715855,
+    "sign_cross": false
+  },
+  "n_improve_cells": 0,
+  "paired": {
+    "A200": {
+      "mean_diff": 0.02340489656076779,
+      "ci95": [
+        0.018068963218117236,
+        0.02878364682282092
+      ],
+      "wins": 2,
+      "windows": 36
+    },
+    "A211": {
+      "mean_diff": 0.023500308143941193,
+      "ci95": [
+        0.018060470640588164,
+        0.028944674065433974
+      ],
+      "wins": 2,
+      "windows": 36
+    },
+    "B200": {
+      "mean_diff": 0.032166915281270546,
+      "ci95": [
+        0.026882380211248818,
+        0.03766435171882758
+      ],
+      "wins": 1,
+      "windows": 36
+    },
+    "B211": {
+      "mean_diff": 0.03275694990061146,
+      "ci95": [
+        0.027675132550363604,
+        0.03809040103901676
+      ],
+      "wins": 1,
+      "windows": 36
+    }
+  },
+  "mean_bpc": {
+    "A200": {
+      "native": 3.5695783596801927,
+      "ctxwrite": 3.59298325624096
+    },
+    "A211": {
+      "native": 3.547603235371495,
+      "ctxwrite": 3.571103543515436
+    },
+    "B200": {
+      "native": 3.5922466690132624,
+      "ctxwrite": 3.624413584294533
+    },
+    "B211": {
+      "native": 3.571255802057887,
+      "ctxwrite": 3.604012751958498
+    }
+  },
+  "cheap": {
+    "state_bytes": 2048,
+    "wall_ratio": 0.9468610541533402
+  },
+  "boundaries": [
+    "不改机制/开关/系数、不新探测步数、不重跑扩 seeds",
+    "不重跑 UNUSED_DIRECTION（BPE 轴）",
+    "EasyCore 读数只作方法论背景、不转移",
+    "与既有全部台各自成立不得冲抵；原三台 DENIED 不撤销",
+    "I3 成立不等于 LM 表达力突破或同算力反超（W4 已 False）",
+    "tiny 规模，§9 不撤销；无 torch 未实跑 validate_imports"
+  ],
+  "note": "判据产物前固定、产出后不修改；归因只做机械登记不写机制故事；I3 成立不等于 LM 表达力突破或同算力反超；原三台 DENIED 不撤销、不冲抵；EasyCore 读数不转移"
+}

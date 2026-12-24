@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 154          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 162          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -687,6 +687,12 @@ def main():
                   "docs/CONTEXT_HASH_DUAL.json", "docs/CONTEXT_HASH_BUDGET.json",
                   "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
                   "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
+                  "docs/CONTEXT_WRITE_INTERACTION_PREREG.md",
+                  "docs/CONTEXT_WRITE_INTERACTION.json",
+                  "docs/CONTEXT_WRITE_INTERACTION_FORMAL.json",
+                  "docs/CONTEXT_WRITE_INTERACTION_REPORT.md",
+                  "docs/CONTEXT_WRITE_INTERACTION_RUNS.json",
+                  "scripts/context_write_interaction.py",
                   "docs/CONTEXT_WRITE_IDEA.md",
                   "docs/CONTEXT_WRITE_PREREG.md", "docs/CONTEXT_WRITE.json",
                   "docs/CONTEXT_WRITE_DUAL.json", "docs/CONTEXT_WRITE_BUDGET.json",
@@ -4714,6 +4720,168 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="EasyCore 读数不转移 / 名义 STE / "
                                     "原台不冲抵 / BPE 轴不重跑 / §9 不撤销")
     check("交付闭环：CI / 清单 / 区制文档 / 诚实边界登记", "交付完整性", c154)
+
+    # 155~160：符号反转归因台（不改机制、不新探测、24 次真训）
+    def c155():
+        pr = (ROOT / "docs/CONTEXT_WRITE_INTERACTION_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("I0", "I1", "I2", "I3", "I4", "I5", "产物前", "不挑档",
+                   "不冲抵", "不撤销", "不新探测", "不重跑扩 seeds",
+                   "名义 STE", "Holm", "UNUSED_DIRECTION", "不转移",
+                   "归因机械", "不推断因果", "§9"):
+            assert kw in pr, kw
+        du = json.loads((ROOT / "docs/CONTEXT_WRITE_DUAL.json").read_text(
+            encoding="utf-8"))
+        bu = json.loads((ROOT / "docs/CONTEXT_WRITE_BUDGET.json").read_text(
+            encoding="utf-8"))
+        assert du["verdict"] == "DUAL_PASS" and du["state_bytes"] == 2048
+        assert du["write_injection"]["kernel_still_lti"]
+        assert bu["ctxwrite_to_native_wall_ratio"] <= bu["cheap_cap_ratio"]
+        src = (ROOT / "scripts/production_train_bench.py").read_text(
+            encoding="utf-8")
+        assert "sgc_ctx_write" in src and "sgc_ctx_write_beta" in src
+        return dict(preregistered=True, no_new_mechanism=True,
+                    no_new_probe=True, contract_reused=True,
+                    nominal_ste=True, cheap_bottom_line_unchanged=True)
+    check("归因台预注册：不改机制/不新探测/名义 STE/便宜底线一字未放宽",
+          "可证伪纪律", c155)
+
+    def c156():
+        f = json.loads((ROOT / "docs/CONTEXT_WRITE_INTERACTION_FORMAL.json").read_text(
+            encoding="utf-8"))
+        assert set(f["cells"]) == {"A200", "A211", "B200", "B211"}
+        assert f["cells"]["A200"] == dict(seeds=[0, 1, 2], steps=200)
+        assert f["cells"]["B211"] == dict(seeds=[3, 4, 5], steps=211)
+        assert {v["steps"] for v in f["cells"].values()} == {200, 211}
+        assert f["arms"] == ["native", "ctxwrite"] and f["ci_seed"] == 20261217
+        assert f["l_eval"] == 128 and f["n_runs"] == 24
+        assert set(f["criteria"]) == {"I0", "I1", "I2", "I3", "I4", "I5"}
+        for cl, v in f["runs"].items():
+            assert set(v) == {"native", "ctxwrite"}
+            assert len(v["native"]) == len(v["ctxwrite"]) == 3
+            for a in ("native", "ctxwrite"):
+                for r in v[a]:
+                    assert len(r["per_window"]) == 12
+                    assert r["steps"] == f["cells"][cl]["steps"]
+                    assert r["seed"] in f["cells"][cl]["seeds"]
+        return dict(cells=4, arms=2, seeds_per_cell=3, true_training_runs=24,
+                    windows_per_cell=36, no_coefficient_sweep=True)
+    check("归因台设计：2×2×2 四格 / 24 次真训 / 36 配对窗每格 / 步数取既有值",
+          "训练实证", c156)
+
+    def c157():
+        f = json.loads((ROOT / "docs/CONTEXT_WRITE_INTERACTION_FORMAL.json").read_text(
+            encoding="utf-8"))
+        assert set(f["paired"]) == set(f["cells"])
+        assert all(v["windows"] == 36 for v in f["paired"].values())
+        for k, v in f["paired"].items():
+            assert v["ci95"][0] <= v["mean_diff"] <= v["ci95"][1], k
+        return dict(four_cells_paired=True,
+                    diffs={k: round(v["mean_diff"], 5)
+                           for k, v in f["paired"].items()},
+                    ci={k: [round(x, 5) for x in v["ci95"]]
+                        for k, v in f["paired"].items()})
+    check("四格配对 CI 全列出 / 主台与同算力符号复现可判", "训练实证", c157)
+
+    def c158():
+        m = json.loads((ROOT / "docs/CONTEXT_WRITE_INTERACTION.json").read_text(
+            encoding="utf-8"))
+        assert set(m["gates"]) == {"I0", "I1", "I2", "I3", "I4", "I5"}
+        assert all(isinstance(v, bool) for v in m["gates"].values())
+        assert m["pass_condition"] == "I0 ∧ I1 ∧ I2 ∧ I3 ∧ I4"
+        assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
+                                                 ("I0", "I1", "I2", "I3", "I4"))
+                                else "DENIED")
+        assert m["attribution"] in ("seed 主导", "步数/预算主导", "交互")
+        assert m["n_improve_cells"] in (0, 1, 2, 3, 4)
+        assert len(m["paired"]) == 4 and len(m["mean_bpc"]) == 4
+        assert "不等于 LM 表达力突破" in m["note"]
+        assert "不冲抵" in m["note"] and "不转移" in m["note"]
+        assert "Holm" in m["holm"]["method"]
+        return dict(gates=m["gates"], verdict=m["verdict"],
+                    attribution=m["attribution"],
+                    n_improve_cells=m["n_improve_cells"],
+                    key_diagnosis=m["key_diagnosis"],
+                    honest_registration=True)
+    check("六判据如实登记 / 机械归因 / 不冲抵 / 诊断分支", "可证伪纪律", c158)
+
+    def c159():
+        for p in ("docs/CONTEXT_HASH.json", "docs/CONTEXT_HASH_SCALE.json",
+                  "docs/CONTEXT_WRITE.json"):
+            d = json.loads((ROOT / p).read_text(encoding="utf-8"))
+            assert d["verdict"] == "DENIED", p
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "context_write_interaction.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/CONTEXT_WRITE_INTERACTION_PREREG.md",
+                  "docs/CONTEXT_WRITE_INTERACTION.json",
+                  "docs/CONTEXT_WRITE_INTERACTION_FORMAL.json",
+                  "docs/CONTEXT_WRITE_INTERACTION_REPORT.md",
+                  "scripts/context_write_interaction.py"):
+            assert x in mf, x
+        return dict(original_three_denied_preserved=True,
+                    ci_covered=True, manifest_covered=True,
+                    honest_boundary="原三台 DENIED 不撤销 / 不冲抵 / §9 不撤销")
+    check("交付闭环 + 原三台 DENIED 不撤销 + CI/清单覆盖", "交付完整性", c159)
+
+    def c160():
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "符号反转归因" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        src = (ROOT / "scripts/context_write_interaction.py").read_text(
+            encoding="utf-8")
+        for kw in ("def formal()", "def merge()", "def report()", "def check()"):
+            assert kw in src, kw
+        return dict(docs_covered=True, four_stages=True,
+                    honest_boundary="归因只做机械登记不写机制故事 / "
+                                    "I3 不等于反超 / 名义 STE / §9 不撤销")
+    check("口径文档与四阶段脚本闭环 / 诚实边界登记", "交付完整性", c160)
+
+    # 161~162：同算力臂开关静默忽略缺陷的修复与订正
+    def c161():
+        f = json.loads((ROOT / "docs/CONTEXT_WRITE_FORMAL.json").read_text(
+            encoding="utf-8"))
+        sw = f["fair"]["sgc/ctxwrite"]
+        nt = f["fair"]["sgc/native"]
+        assert all(r["enabled_switch"] == {"sgc_ctx_write": True}
+                   for r in sw), "sgc/ctxwrite 开关未生效"
+        assert all(r["enabled_switch"] == {} for r in nt)
+        src = (ROOT / "scripts/context_write_bench.py").read_text(
+            encoding="utf-8")
+        assert "def _one_fair(" in src
+        assert "CH._one_fair" not in src, "仍在复用跨模块 GRID 判定"
+        assert "unknown fair arm" in src and "raise ValueError" in src
+        assert "静默忽略" in src
+        return dict(switch_effective=True, native_switch_empty=True,
+                    local_fair_implementation=True,
+                    unknown_arm_rejected=True,
+                    no_silent_ignore=True,
+                    repair="跨模块 GRID 判定不匹配导致 sgc_ctx_write 静默失效")
+    check("缺陷修复：同算力臂开关确实生效 / 未知臂显式拒绝 / 不再静默忽略",
+          "交付完整性", c161)
+
+    def c162():
+        m = json.loads((ROOT / "docs/CONTEXT_WRITE.json").read_text(
+            encoding="utf-8"))
+        it = json.loads((ROOT / "docs/CONTEXT_WRITE_INTERACTION.json").read_text(
+            encoding="utf-8"))
+        assert m["verdict"] == "DENIED" and it["verdict"] == "DENIED"
+        assert it["attribution"] == "seed 主导"
+        assert it["attribution_inputs"]["d_step"] < 0.01
+        assert it["n_improve_cells"] == 0
+        assert all(v["ci95"][0] > 0 for v in it["paired"].values()), \
+            "归因四格应全部显著有害"
+        assert m["fair_paired"]["sgc/ctxwrite_minus_sgc_native"]["ci95"][0] > 0, \
+            "订正后同算力臂不应再出现虚假改善"
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            tx = (ROOT / pp).read_text(encoding="utf-8")
+            assert "静默忽略" in tx and "符号反转" in tx, pp
+        return dict(verdicts_intact=True, fake_improvement_located=True,
+                    four_cells_all_harmful=True, step_effect_negligible=True,
+                    docs_corrected=True,
+                    honest_boundary="符号反转是实现缺陷假象，不是区制交互；"
+                                    "原 W2/W3/W4 与三台 DENIED 不撤销")
+    check("口径订正：符号反转定位为实现缺陷 / 四格全有害 / 文档如实登记",
+          "可证伪纪律", c162)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

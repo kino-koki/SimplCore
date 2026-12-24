@@ -40,12 +40,12 @@ W3 配对（采样 3-gram 命中 `ctxwrite − native`）：-0.0134、CI95 [-0.0
 | 臂 | mean bpc128 | 对 sgc/native 差 | CI95 | 胜窗 |
 |---|---|---|---|---|
 | sgc/native | 3.5922 | — |
-| sgc/ctxwrite | 3.5713 | -0.0210 | [-0.0226, -0.0193] | 36/36 |
+| sgc/ctxwrite | 3.6040 | +0.0118 | [+0.0067, +0.0169] | 6/36 |
 | mamba | 3.0165 | -0.5757 | [-0.6195, -0.5331] | 36/36 |
 | transformer | 3.8004 | +0.2082 | [+0.1821, +0.2353] | 0/36 |
 
-- ctxwrite_minus_mamba: +0.5547, CI95 [+0.5127, +0.5979], 0/36 赢
-- ctxwrite_minus_transformer: -0.2292, CI95 [-0.2568, -0.2024], 36/36 赢
+- ctxwrite_minus_mamba: +0.5875, CI95 [+0.5471, +0.6293], 0/36 赢
+- ctxwrite_minus_transformer: -0.1964, CI95 [-0.2225, -0.1705], 36/36 赢
 
 Holm：Holm over W2,W3,W4 (α=0.05)，三条主判据全成立 = `False`；负控 = `True`。
 

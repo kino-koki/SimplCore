@@ -194,6 +194,36 @@ def probe():
     print("-> docs/CONTEXT_WRITE_PROBE.json", flush=True)
 
 
+def _one_fair(arm, seed, c, bg, cfg, steps):
+    """本台同算力臂：按本台 FAIR_ARMS 显式判定开关。
+
+    修复缺陷：此前复用另一模块的同算力单跑函数，其判定写死
+    ``GRID["ctxhash"] if arm == "sgc/ctxhash" else {}``——那是**另一个模块**
+    的 GRID；本台臂名是 ``sgc/ctxwrite``，永远命中的是 ``{}``，
+    ⇒ ``sgc_ctx_write`` 开关被静默忽略，同算力臂实际是第二个 native
+    （只多训 11 步），产生虚假的 −0.0210「改善」与符号反转。
+    与仓库「退役旋钮明确拒绝而非静默忽略」纪律一致，这里改成显式映射 +
+    未知臂抛错。
+    """
+    if arm == "sgc/native":
+        a, ex = "sgc", {}
+    elif arm == "sgc/ctxwrite":
+        a, ex = "sgc", dict(GRID["ctxwrite"])
+    elif arm in ("mamba", "transformer"):
+        a, ex = arm, {}
+    else:
+        raise ValueError(f"unknown fair arm: {arm}")
+    cc = dict(cfg, steps=steps[arm], **ex)
+    P, wall = L.train_one(a, c, cc, seed)
+    mn, _, _ = L.per_window_nll(P, a, c, cc, 128, 12345 + seed * 100, bg)
+    del P
+    return dict(arm=arm, seed=seed, steps=steps[arm],
+                enabled_switch=ex,
+                bpc128=float(mn.mean()),
+                per_window=[float(x) for x in mn.mean(axis=1)],
+                wall_s=round(wall, 2))
+
+
 def formal():
     c = CH.corpus(); bg = L.bigram_table(c); cfg = CH.cfg_for()
     bu = json.loads((ROOT / "docs/CONTEXT_WRITE_BUDGET.json").read_text(
@@ -237,7 +267,7 @@ def formal():
         for seed in FAIR_SEEDS:
             r = get(f"fair/{arm}/{seed}",
                     lambda a=arm, s=seed:
-                    CH._one_fair(a, s, c, bg, cfg, steps))
+                    _one_fair(a, s, c, bg, cfg, steps))
             fair.setdefault(arm, []).append(r)
             print(f"[fair] {arm:<16s} seed={seed} steps={r['steps']} "
                   f"bpc128={r['bpc128']:.4f} wall={r['wall_s']:.1f}s",
