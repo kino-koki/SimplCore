@@ -50,6 +50,8 @@ KEY_FILES = (
                   "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json",
                   "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json",
                   "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_BOUND_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_BOUND.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",

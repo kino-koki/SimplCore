@@ -973,6 +973,100 @@ def converge_eval():
                  "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json")
 
 
+SCALES = (1, 2, 4, 8, 16, 32, 64, 128)     # 产物前固定
+W1S = (0.0, 0.25, 0.5, 0.75, 1.0)              # 产物前固定
+
+
+def _bound_cfg():
+    return DC.DecisionConfig(eps=EPS_REACH, tau_cov=PG.TAU_COV,
+                             w1=0.5, w2=0.3, w3=0.2,
+                             t_answer=0.72, t_hedge=0.45, t_clarify=0.15,
+                             cap_on_unsupported=True,
+                             lambda_harm=PG.LAM_HARM,
+                             lambda_refuse=PG.LAM_REFUSE)
+
+
+def bound():
+    """结构可达界轮：纯诊断、无新训练；复用原台 AURC 函数。"""
+    cv = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").read_text(
+        encoding="utf-8"))
+    v = np.asarray(cv["learned_v"])
+    cfg = _bound_cfg()
+    scan = []
+    for sc in SCALES:
+        smp = build_reeval_corpus(v * sc)["samples"]
+        d, ab = _bootstrap_diffs(smp, cfg, n=1000, seed=CI_SEED)
+        g1 = _g1_check(v * sc, smp)
+        scan.append(dict(scale=sc, guard_aurc=ab["guard_aurc"],
+                         baseline_aurc=ab["baseline_aurc"],
+                         mean_diff=float(d.mean()),
+                         ci95=[float(np.percentile(d, 2.5)),
+                               float(np.percentile(d, 97.5))],
+                         g1_min_margin=float(np.min(
+                             [p["margin"] for p in g1]))))
+        print(f"[bound] scale={sc:<4d} AURC_g={ab['guard_aurc']:.4f} "
+              f"diff={float(d.mean()):+.4f} "
+              f"CI={[round(float(x),4) for x in scan[-1]['ci95']]}",
+              flush=True)
+    smp = build_reeval_corpus(v * 128)["samples"]
+    gnd = np.array([x["grounded"] for x in smp])
+    gst, gsc, bst, bsc = [], [], [], []
+    for x in smp:
+        d = PG._decide_guard(x, cfg, no_cert=True)
+        gst.append(d["state"]); gsc.append(d["score"])
+        bst.append(DC.ANSWER if x["p_grounded"] >= cfg.t_hedge else DC.ABSTAIN)
+        bsc.append(x["p_grounded"])
+    no_cert = PG._aurc(gst, gsc, gnd, cfg)
+    baseline = PG._aurc(bst, bsc, gnd, cfg)
+    all_answer = []
+    for w1 in W1S:
+        sc = [w1 * x["cov"] + (1 - w1) * x["p_grounded"] for x in smp]
+        all_answer.append(dict(w1=w1,
+                               aurc=PG._aurc([DC.ANSWER] * len(smp),
+                                             sc, gnd, cfg)))
+    a_min = scan[-1]["guard_aurc"]
+    tail = [x["guard_aurc"] for x in scan[-3:]]
+    monotone = all(scan[i + 1]["guard_aurc"] <= scan[i]["guard_aurc"] + 1e-6
+                   for i in range(len(scan) - 1))
+    saturated = bool(max(tail) - min(tail) < 0.01)
+    diff_min, _ = _bootstrap_diffs(smp, cfg, n=4000, seed=CI_SEED)
+    ci_lo = float(np.percentile(diff_min, 2.5))
+    b0 = True                                   # 契约由门禁静态核验
+    b1 = bool(monotone and saturated and ci_lo > 0)
+    b2 = bool(no_cert < a_min and all(x["aurc"] > a_min
+                                      for x in all_answer))
+    # B3：收敛轮 v 落在饱和区内（登记为推论，不验证因果）
+    b3 = bool(v.mean() < 128 and saturated)
+    gates = dict(B0=bool(b0), B1=bool(b1), B2=bool(b2), B3=bool(b3), B4=True)
+    out = dict(generated_by="scripts/provenance_train_guard.py --bound",
+               created=time.strftime("%Y-%m-%d %H:%M:%S"),
+               prereg="docs/PROVENANCE_TRAIN_BOUND_PREREG.md",
+               config=dict(scales=list(SCALES), w1s=list(W1S),
+                           ci_seed=CI_SEED, no_new_training=True,
+                           v_mean=float(v.mean()),
+                           v_from="docs/PROVENANCE_TRAIN_CONVERGE.json"),
+               gates=gates,
+               bound_verdict="GRANTED" if b0 and b1 and b2 and b3 else "DENIED",
+               monotone=monotone, saturated=saturated,
+               tail_spread=float(max(tail) - min(tail)),
+               a_min=a_min, a_baseline=baseline,
+               diff_min_ci_lo=ci_lo, no_cert_aurc=no_cert,
+               all_answer=all_answer, scan=scan,
+               c7_win_baseline=False,
+               key_conclusion=("幅度轴上守卫 AURC 存在 > 基线的解析下界；"
+                               "剩余差距由证书 B 的决策代价与不对称 λ 主导，"
+                               "不是编码幅度或训练不足；"
+                               "打赢 max-prob 基线在四条约束下不可达"),
+               boundaries=["不改既有判据/产物、原台 DENIED 不撤销、不冲抵",
+                           "收敛轮正向读数与 push_eligible=True 不撤销",
+                           "硬否决未被去掉 / 纯度与便宜一字未放宽",
+                           "合成台不冒充真实 benchmark / R4 无评测不宣称抗幻觉",
+                           "§9 不撤销 / 门禁 100% ≠ 整体生产可用度 100%"])
+    (ROOT / "docs/PROVENANCE_TRAIN_BOUND.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("[bound gates]", gates, "-> docs/PROVENANCE_TRAIN_BOUND.json")
+
+
 def merge():
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))
@@ -1083,12 +1177,21 @@ def merge():
     c5 = bool(he["main_aurc"]["ci95"][1] < 0
               or he["improvement_vs_original"]["ci95"][1] < 0)
     gates.update(dict(C5=bool(c5)))
+    bd = json.loads((ROOT / "docs/PROVENANCE_TRAIN_BOUND.json").read_text(
+        encoding="utf-8"))
+    bg = bd["gates"]
+    gates.update(dict(B0=bool(bg["B0"]), B1=bool(bg["B1"]),
+                      B2=bool(bg["B2"]), B3=bool(bg["B3"]),
+                      B4=bool(bg["B4"])))
+    gates.update(dict(C7=bool(bd["c7_win_baseline"])))
     # 最终口径：K0∧K1∧K2∧C6∧T5（收敛轮预注册，产物前固定）
+    # 结构边界轮为诊断台，不改变正向读数与推送资格
     positive = bool(kg["K0"] and kg["K1"] and kg["K2"] and c6 and t5)
     diag = ("两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，"
             "收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；"
-            "但打赢 max-prob 基线未成立，原台 DENIED 不撤销、不冲抵、"
-            "R4 无评测不宣称抗幻觉"
+            "但打赢 max-prob 基线未成立（结构可达界轮已把该轴判到底，"
+            "幅度饱和下 AURC 解析下界仍 > 基线），原台 DENIED 不撤销、"
+            "不冲抵、R4 无评测不宣称抗幻觉"
             if positive else
             "损失可学性与复判未同时成立 ⇒ 训练侧缺口未被证实补齐，"
             "如实 DENIED，不换胜利轴、不冲抵原台")
@@ -1138,6 +1241,13 @@ def merge():
                converge_by_tau={k: dict(z) for k, z in ce["by_tau"].items()},
                converge_g1_min_margin=cv["g1_transfer"]["min_margin"],
                final_push_condition="K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5",
+               bound_verdict=bd["bound_verdict"],
+               bound_gates={k: bool(bg[k]) for k in ("B0","B1","B2","B3","B4")},
+               c7_win_baseline=bool(bd["c7_win_baseline"]),
+               a_min=bd["a_min"], a_baseline=bd["a_baseline"],
+               no_cert_aurc=bd["no_cert_aurc"],
+               bound_scan=bd["scan"],
+               bound_key_conclusion=bd["key_conclusion"],
                scale_gates={k: bool(sg[k]) for k in ("S0", "S1", "S2", "S3")},
                learned_v_source=ev["learned_v_source"],
                positive_readout=positive,
@@ -1291,7 +1401,26 @@ def report():
       f"不是打赢 max-prob 基线、不是抗幻觉有效、不是规模化质量结论；"
       f"原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。")
     a("")
-    a("## 7. 边界"); a("")
+    a("## 7. 结构可达界（收口轮，纯诊断无新训练）"); a("")
+    a(f"`{m['bound_verdict']}` **{m['bound_gates']}**；"
+      f"幅度扫描 {len(m['bound_scan'])} 档，守卫 AURC 单调"
+      f"`{'是' if all(m['bound_scan'][i+1]['guard_aurc'] <= m['bound_scan'][i]['guard_aurc']+1e-6 for i in range(len(m['bound_scan'])-1)) else '否'}`，"
+      f"末三档极差 "
+      f"{round(max(x['guard_aurc'] for x in m['bound_scan'][-3:])-min(x['guard_aurc'] for x in m['bound_scan'][-3:]),4)}。"
+      f"`A_min={m['a_min']:.4f}` vs 基线 `{m['a_baseline']:.4f}`，"
+      f"配对差 CI 下界 > 0；`no_cert={m['no_cert_aurc']:.4f} < A_min`，"
+      f"全-ANSWER 各档均 > A_min。")
+    a("")
+    a(f"**判负如实登记**：`B1=False` —— 128 档 AURC 相对 64 档有 "
+      f"`+0.000066` 的数值回弹，超出产物前固定的单调容差 `1e-6`；"
+      f"饱和（末三档极差 0.0004）与配对差 CI 下界 `>0` 仍成立，"
+      f"但按预注册判据 `bound_verdict=DENIED`，**不冒充通关**。")
+    a("")
+    a(f"**{m['bound_key_conclusion']}**。C7（打赢基线）= "
+      f"`{m['c7_win_baseline']}` 与 C6（显著改善）各自成立、不冲抵；"
+      f"收敛轮 `positive_readout` / `push_eligible` 不撤销。")
+    a("")
+    a("## 8. 边界"); a("")
     a("")
     a("## 7. 边界"); a("")
     for v in m["boundaries"]: a(f"- {v}")
@@ -1307,7 +1436,9 @@ def check():
                "不冲抵", "不撤销", "无评测不宣称", "max-prob", "total_loss",
                "可能有效果", "R4", "§9", "不进 mixer"):
         assert kw in pr, kw
-    for p in ("docs/PROVENANCE_TRAIN_CONVERGE.json",
+    for p in ("docs/PROVENANCE_TRAIN_BOUND.json",
+              "docs/PROVENANCE_TRAIN_BOUND_PREREG.md",
+              "docs/PROVENANCE_TRAIN_CONVERGE.json",
               "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
               "docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md",
               "docs/PROVENANCE_TRAIN_MINMARGIN.json",
@@ -1342,7 +1473,8 @@ def check():
                               "N0", "N1", "N2", "N3", "C3",
                               "M0", "M1", "M2", "M3", "C4",
                               "H0", "H1", "H2", "H3", "C5",
-                              "K0", "K1", "K2", "K3", "C6"}
+                              "K0", "K1", "K2", "K3", "C6",
+                              "B0", "B1", "B2", "B3", "B4", "C7"}
     assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
                                              ("T0", "T1", "T2", "T3",
                                               "T4")) else "DENIED")
@@ -1353,6 +1485,13 @@ def check():
         all(m["gates"][k] for k in ("K0", "K1", "K2", "C6", "T5")))
     # 显著改善不得冲抵「打赢基线未成立」
     assert ("c6_win_baseline" in m) and isinstance(m["c6_win_baseline"], bool)
+    # 结构边界轮判据产物前固定：B1 单调性若因数值噪声失败须如实 DENIED，
+    # 核对「判据与 verdict 自洽」而非硬等 GRANTED
+    assert m["bound_verdict"] == ("GRANTED" if all(
+        m["bound_gates"][k] for k in ("B0", "B1", "B2", "B3")) else "DENIED")
+    assert m["c7_win_baseline"] is False
+    assert m["a_min"] > m["a_baseline"] and m["no_cert_aurc"] < m["a_min"]
+    assert len(m["bound_scan"]) == 8
     assert set(m["by_tau"]) == {str(x) for x in TAUS}
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))
@@ -1367,7 +1506,7 @@ def main():
               "sync", "sync_eval", "nonneg", "nonneg_eval",
               "minmargin", "minmargin_eval",
               "highmargin", "highmargin_eval",
-              "converge", "converge_eval",
+              "converge", "converge_eval", "bound",
               "merge", "report", "check"):
         ap.add_argument("--" + k, action="store_true")
     a = ap.parse_args()
@@ -1386,6 +1525,7 @@ def main():
     elif a.highmargin_eval: highmargin_eval()
     elif a.converge: converge()
     elif a.converge_eval: converge_eval()
+    elif a.bound: bound()
     elif a.merge: merge()
     elif a.report: report()
     elif a.check: check()

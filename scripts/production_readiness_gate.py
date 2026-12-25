@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 180          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 184          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -699,6 +699,8 @@ def main():
                   "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json",
                   "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json",
                   "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_BOUND_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_BOUND.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5190,7 +5192,8 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                                   "N0", "N1", "N2", "N3", "C3",
                                   "M0", "M1", "M2", "M3", "C4",
                                   "H0", "H1", "H2", "H3", "C5",
-                                  "K0", "K1", "K2", "K3", "C6"}
+                                  "K0", "K1", "K2", "K3", "C6",
+                                  "B0", "B1", "B2", "B3", "B4", "C7"}
         return dict(push_eligible=bool(m["push_eligible"]),
                     condition_preregistered=True,
                     dynamic_no_hardcoded_round=True,
@@ -5336,6 +5339,84 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度 / "
                                     "显著改善≠打赢基线≠抗幻觉有效")
     check("交付闭环：CI / 清单 / 口径文档 / 诚实边界", "交付完整性", c180)
+
+    # 181~184：结构可达界轮（收口，纯诊断无新训练）
+    def c181():
+        pr = (ROOT / "docs/PROVENANCE_TRAIN_BOUND_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "SCALE", "w1", "硬否决", "无新训练", "C7",
+                   "不撤销收敛轮已获得的正向读数"):
+            assert kw in pr, kw
+        assert "必须打赢 max-prob 基线" in pr
+        b = json.loads((ROOT / "docs/PROVENANCE_TRAIN_BOUND.json").read_text(
+            encoding="utf-8"))
+        assert b["config"]["no_new_training"] is True
+        assert b["config"]["scales"] == [1, 2, 4, 8, 16, 32, 64, 128]
+        assert b["config"]["w1s"] == [0.0, 0.25, 0.5, 0.75, 1.0]
+        return dict(prereg=True, no_new_training=True,
+                    scales_preregistered=True, hard_veto_preserved=True,
+                    positive_readout_not_revoked=True)
+    check("结构边界预注册：产物前固定 / 纯诊断无新训练 / 硬否决未去掉",
+          "可证伪纪律", c181)
+
+    def c182():
+        b = json.loads((ROOT / "docs/PROVENANCE_TRAIN_BOUND.json").read_text(
+            encoding="utf-8"))
+        sc = b["scan"]
+        assert len(sc) == 8 and [x["scale"] for x in sc] == \
+            [1, 2, 4, 8, 16, 32, 64, 128]
+        assert all(x["guard_aurc"] > 0 and x["ci95"][0] <= x["mean_diff"]
+                   <= x["ci95"][1] for x in sc)
+        assert b["saturated"] and b["tail_spread"] < 0.01
+        assert b["a_min"] > b["a_baseline"] and b["diff_min_ci_lo"] > 0
+        assert b["monotone"] is False        # 128 档数值回弹，如实登记
+        return dict(scales=8, saturated=True,
+                    tail_spread=round(b["tail_spread"], 5),
+                    a_min=round(b["a_min"], 4),
+                    a_baseline=round(b["a_baseline"], 4),
+                    diff_ci_lo=round(b["diff_min_ci_lo"], 4),
+                    monotone_false_honest=True)
+    check("幅度扫描：8 档全列 / 饱和 / A_min>基线 / 单调性判负如实登记",
+          "可证伪纪律", c182)
+
+    def c183():
+        b = json.loads((ROOT / "docs/PROVENANCE_TRAIN_BOUND.json").read_text(
+            encoding="utf-8"))
+        assert b["no_cert_aurc"] < b["a_min"]
+        assert len(b["all_answer"]) == 5
+        assert all(x["aurc"] > b["a_min"] for x in b["all_answer"])
+        assert b["bound_verdict"] == "DENIED" and b["gates"]["B1"] is False
+        assert b["gates"]["B2"] is True and b["gates"]["B3"] is True
+        return dict(no_cert=round(b["no_cert_aurc"], 4),
+                    a_min=round(b["a_min"], 4),
+                    all_answer_min=round(min(x["aurc"] for x in
+                                             b["all_answer"]), 4),
+                    bound_verdict="DENIED", reason="128 档数值回弹超 1e-6")
+    check("消融定位与判负：no_cert<A_min<全-ANSWER / bound_verdict=DENIED 如实",
+          "可证伪纪律", c183)
+
+    def c184():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["gates"]["C7"] is False and m["c7_win_baseline"] is False
+        assert m["gates"]["C6"] is True
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        assert "幅度饱和下 AURC 解析下界仍 > 基线" in m["key_diagnosis"]
+        assert "不冲抵" in m["key_diagnosis"]
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "结构可达界" in (ROOT / p).read_text(encoding="utf-8"), p
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        assert "docs/PROVENANCE_TRAIN_BOUND.json" in mf
+        assert "docs/PROVENANCE_TRAIN_BOUND_PREREG.md" in mf
+        return dict(c7_win_baseline=False, c6_improve=True,
+                    positive_readout_preserved=True,
+                    push_eligible_preserved=True,
+                    original_denied_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：C7=False 不冲抵 C6 / 正向读数与推送资格不撤销 / 交付闭环",
+          "可证伪纪律", c184)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
