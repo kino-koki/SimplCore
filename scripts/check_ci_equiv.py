@@ -106,8 +106,10 @@ def build() -> dict:
         "core 未覆盖固定基线只读复跑"
     assert "provenance_decision_grid.py --check-net" in ci_tx, \
         "core 未覆盖净增量只读复跑"
+    assert "provenance_decision_grid.py --check-inter" in ci_tx, \
+        "core 未覆盖交集只读复跑"
     assert sum(1 for c in jobs["core"]["claims"]
-               if c["ref"] == "scripts/provenance_decision_grid.py") >= 2
+               if c["ref"] == "scripts/provenance_decision_grid.py") >= 3
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖长程信号语料只读复跑"
     assert any(c["kind"] == "script" and "wiring_probe" in c["ref"]

@@ -4,7 +4,7 @@
 
 ## 1. 结论：DENIED
 
-通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False, 'C8': True, 'C9': True, 'C10': True}**。正向读数 `True`，推送资格 `True`。
+通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False, 'C8': True, 'C9': True, 'C10': True, 'C11': False}**。正向读数 `True`，推送资格 `True`。
 
 **关键诊断**：两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立（结构可达界轮已把该轴判到底，幅度饱和下 AURC 解析下界仍 > 基线），原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉。**原台 `PROVENANCE_GUARD = DENIED` 不撤销，新台读数不冲抵。**
 
@@ -85,10 +85,20 @@ C6 / C7 / C8 三根轴各自独立、不冲抵；收敛轮 `positive_readout` / 
 
 C6 / C7 / C8 / C9 / C10 五根轴各自独立、不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销；R4 无评测不宣称抗幻觉、原台 DENIED 与 G4 kill criteria 不撤销。
 
-## 10. 边界
+## 10. 双条件交集（错位升级为可证伪判据）
+
+在同一 45 点网格、固定基线、Bonferroni 校正下求 `W_baseline`（打赢固定基线）、`W_net`（证书净增量显著）、`W_quality`（绝对 AURC 优于原台基线）三集合并判定交集。`GRANTED` **{'I0': True, 'I1': True, 'I2': True, 'I3': True}**，45×3 布尔全列、口径自证逐位一致、n=4000 双复核、Spearman 单一统计量，产物前固定。
+
+**C11 = `False`**：|W_baseline|=6、|W_net|=31、|W_quality|=13，**双条件交集 0 点、三重交集 0 点** ⇒ 「打赢基线」与「证书净增量显著」在 45 点对称网格下无共存点。
+
+检验力不足被排除：`W_baseline` 全部 6 点各做 n=4000 净增量复核，显著数 `0`；`W_net` 绝对质量最优点 n=4000 vs 固定基线复核配对差 `+0.0819`、Bonferroni 上分位 `+0.7003` ⇒ 仍不打赢。Spearman ρ=`-0.3248`（负相关：净增量越负、vs 基线越不利），仅作描述不作判据。
+
+含义：把前两轮的「错位」从描述升级为可证伪判据，与设计 §5「打不过就说明收益与架构无关」一致；**该轮 `GRANTED` 只指契约 I0 通关，不表示打赢基线**。C6~C11 六轴各自独立不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销；R4 无评测不宣称抗幻觉、原台 DENIED 与 G4 kill criteria 不撤销。
+
+## 11. 边界
 
 
-## 7. 边界
+## 12. 边界清单
 
 - 不修改原台判据/产物、原 DENIED 不撤销、不冲抵
 - 胜利轴与原台 G4 同定义，不引入新胜利轴

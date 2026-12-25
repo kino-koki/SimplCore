@@ -114,6 +114,8 @@ jobs:
         run: |
           python scripts/provenance_decision_grid.py --check-fixed
           python scripts/provenance_decision_grid.py --check-net
+      - name: Provenance intersection prereg (read-only)
+        run: python scripts/provenance_decision_grid.py --check-inter
       - name: Total-fair dual (read-only, writes dual json)
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)

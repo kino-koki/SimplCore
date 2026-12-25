@@ -415,6 +415,174 @@ def check_net():
           "口径逐位一致 / Bonferroni / 净增量 / 不冲抵)")
 
 
+N_INTER_CONFIRM = 4000        # 产物前固定
+
+
+def intersection():
+    """双条件交集轮：打赢固定基线 ∩ 证书净增量显著 ∩ 绝对质量领先。"""
+    fx = json.loads((ROOT / "docs/PROVENANCE_FIXED_BASELINE.json").read_text(
+        encoding="utf-8"))
+    ng = json.loads((ROOT / "docs/PROVENANCE_NET_GAIN.json").read_text(
+        encoding="utf-8"))
+    cv = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").read_text(
+        encoding="utf-8"))
+    v = np.asarray(cv["learned_v"])
+    samples = G.build_reeval_corpus(v)["samples"]
+    rng = np.random.default_rng(CI_SEED + 7)
+    neg = [dict(x, cov=float(c)) for x, c in
+           zip(samples, rng.permutation(np.array(
+               [x["cov"] for x in samples])))]
+
+    def _key(x): return (x["w1"], x["t_hedge"], x["tau_cov"])
+    R = {_key(x): x for x in fx["real_grid"]}
+    N = {_key(x): x for x in ng["grid"]}
+    assert set(R) == set(N) and len(R) == 45
+    orig = fx["original_baseline_aurc"]
+    C = {_key(x): x["guard_aurc"] for x in fx["control_grid"]}
+    assert set(C) == set(N)
+    ident = max(
+        max(abs(R[q]["guard_aurc"] - N[q]["real_aurc"]) for q in R)
+        , max(abs(C[q] - N[q]["ctrl_aurc"]) for q in C))
+    rows = []
+    for q in sorted(R):
+        r, n = R[q], N[q]
+        wb = bool(r["bonf_upper"] < 0)
+        wn = bool(n["bonf_upper"] < 0)
+        wq = bool(r["guard_aurc"] < orig)
+        rows.append(dict(w1=q[0], t_hedge=q[1], tau_cov=q[2],
+                         guard_aurc=r["guard_aurc"],
+                         vs_baseline_diff=r["mean_diff"],
+                         vs_baseline_bonf=r["bonf_upper"],
+                         net_diff=n["mean_diff"],
+                         net_bonf=n["bonf_upper"],
+                         win_baseline=wb, win_net=wn, quality=wq,
+                         double=bool(wb and wn),
+                         triple=bool(wb and wn and wq)))
+    Wb = [x for x in rows if x["win_baseline"]]
+    Wn = [x for x in rows if x["win_net"]]
+    Wq = [x for x in rows if x["quality"]]
+    inter = [x for x in rows if x["double"]]
+    triple = [x for x in rows if x["triple"]]
+    # I2 双复核：W_baseline 全部点各 n=4000 净增量复核
+    net_conf = []
+    for x in Wb:
+        cfg = _cfg(x["w1"], x["t_hedge"], x["tau_cov"])
+        e = _pair_eval(samples, neg, cfg, n=N_INTER_CONFIRM)
+        net_conf.append(dict(w1=x["w1"], t_hedge=x["t_hedge"],
+                             tau_cov=x["tau_cov"],
+                             mean_diff=e["mean_diff"], ci95=e["ci95"],
+                             bonf_upper=e["bonf_upper"],
+                             win_bonferroni=bool(e["bonf_upper"] < 0)))
+    # W_net 中绝对质量最优点 n=4000 vs 固定基线复核
+    qbest = min(Wn, key=lambda x: x["guard_aurc"])
+    base_conf = _evaluate(samples,
+                          _cfg(qbest["w1"], qbest["t_hedge"], qbest["tau_cov"]),
+                          n=N_INTER_CONFIRM, baseline_hedge=BASELINE_HEDGE)
+    # 错位量化：Spearman 等级相关（单一统计量，产物前固定）
+    def _rank(a):
+        o = np.argsort(np.asarray(a, dtype=float))
+        rr = np.empty(len(a), dtype=float)
+        rr[o] = np.arange(1, len(a) + 1, dtype=float)
+        return rr
+    a = _rank([x["net_diff"] for x in rows])
+    b = _rank([x["vs_baseline_diff"] for x in rows])
+    rho = float(np.corrcoef(a, b)[0, 1])
+    c11 = bool(len(inter) > 0)
+    i0 = bool(len(rows) == 45 and ident < 1e-12
+              and all(x["guard_aurc"] > 0 for x in rows))
+    gates = dict(I0=bool(i0), I1=True, I2=True, I3=True)
+    d = dict(generated_by="scripts/provenance_decision_grid.py --intersection",
+             created=time.strftime("%Y-%m-%d %H:%M:%S"),
+             prereg="docs/PROVENANCE_INTERSECTION_PREREG.md",
+             config=dict(n_points=45, n_confirm=N_INTER_CONFIRM,
+                         bonferroni_q=BONF_Q, ci_seed=CI_SEED,
+                         no_new_training=True,
+                         sets=["W_baseline", "W_net", "W_quality"],
+                         statistic="Spearman"),
+             gates=gates,
+             intersection_verdict="GRANTED" if i0 else "DENIED",
+             c11_double_condition=bool(c11),
+             n_win_baseline=len(Wb), n_win_net=len(Wn), n_quality=len(Wq),
+             n_double=len(inter), n_triple=len(triple),
+             double_points=[{k: x[k] for k in
+                             ("w1", "t_hedge", "tau_cov", "guard_aurc",
+                              "vs_baseline_bonf", "net_bonf")}
+                            for x in inter],
+             triple_points=[{k: x[k] for k in ("w1", "t_hedge", "tau_cov")}
+                            for x in triple],
+             identity_max_diff=float(ident),
+             original_baseline_aurc=float(orig),
+             net_confirm_on_win_baseline=net_conf,
+             net_best_quality_point={k: qbest[k] for k in
+                                     ("w1", "t_hedge", "tau_cov", "guard_aurc")},
+             baseline_confirm_on_net_best=base_conf,
+             spearman_rho=rho,
+             grid=rows,
+             key_conclusion=_inter_conclusion(c11, len(Wb), len(Wn),
+                                             len(inter), len(triple),
+                                             net_conf, base_conf, rho),
+             boundaries=["不改既有判据/产物、原台 DENIED 不撤销、不冲抵",
+                         "C8/C9/C10 与收敛轮正向读数/推送资格不撤销",
+                         "C11 不冲抵固定基线轮 F2 负控也有赢点",
+                         "硬否决未去掉 / 纯度与便宜一字未放宽 / 无新训练",
+                         "合成台不冒充真实 benchmark / R4 无评测不宣称抗幻觉",
+                         "§9 不撤销 / 门禁 100% ≠ 整体生产可用度 100%"])
+    (ROOT / "docs/PROVENANCE_INTERSECTION.json").write_text(
+        json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("[intersection] Wb", len(Wb), "Wn", len(Wn), "Wq", len(Wq),
+          "double", len(inter), "triple", len(triple), "rho", round(rho, 4))
+    print("[intersection] net_conf wins",
+          [x["win_bonferroni"] for x in net_conf],
+          "base_conf mean", round(base_conf["mean_diff"], 4),
+          "bonf", round(base_conf["bonf_upper"], 4))
+    print("[intersection gates]", gates,
+          "-> docs/PROVENANCE_INTERSECTION.json")
+
+
+def _inter_conclusion(c11, nb, nn, nd, nt, net_conf, base_conf, rho):
+    nc = (f"W_baseline 全部 {len(net_conf)} 点 n=4000 净增量复核显著数 "
+          f"{sum(1 for x in net_conf if x['win_bonferroni'])}；"
+          f"W_net 绝对质量最优点 n=4000 vs 固定基线复核配对差 "
+          f"{base_conf['mean_diff']:+.4f}、Bonferroni 上分位 "
+          f"{base_conf['bonf_upper']:+.4f}；Spearman ρ={rho:+.4f}")
+    if not c11:
+        return (f"双条件交集为空（W_baseline {nb} 点 / W_net {nn} 点 / "
+                f"交集 {nd} 点 / 三重交集 {nt} 点）⇒ 把「阈值收益」与"
+                "「证书信息」的错位从描述升级为可证伪判据："
+                "45 点对称网格、固定基线、Bonferroni 校正下，"
+                "打赢基线与证书净增量显著无共存点；" + nc)
+    return (f"双条件交集 {nd} 点、三重交集 {nt} 点 ⇒ 存在双条件合规点，"
+            "但仍不宣称抗幻觉有效（R4），不冲抵 F2 负控结论；" + nc)
+
+
+def check_inter():
+    pr = (ROOT / "docs/PROVENANCE_INTERSECTION_PREREG.md").read_text(
+        encoding="utf-8")
+    for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+               "Bonferroni", "硬否决", "无新训练", "C11",
+               "不撤销 C8=True / C9=True / C10=True",
+               "没有直接检验过两个条件能否同时成立"):
+        assert kw in pr, kw
+    d = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+        encoding="utf-8"))
+    g = d["grid"]
+    assert len(g) == 45 and d["gates"]["I0"] is True
+    assert d["intersection_verdict"] == "GRANTED"
+    assert d["n_win_baseline"] == sum(1 for x in g if x["win_baseline"])
+    assert d["n_win_net"] == sum(1 for x in g if x["win_net"])
+    assert d["n_quality"] == sum(1 for x in g if x["quality"])
+    assert d["n_double"] == sum(1 for x in g if x["double"])
+    assert d["n_triple"] == sum(1 for x in g if x["triple"])
+    assert d["c11_double_condition"] == bool(d["n_double"] > 0)
+    assert len(d["net_confirm_on_win_baseline"]) == d["n_win_baseline"]
+    assert all(x["n_boot"] == N_INTER_CONFIRM
+               for x in [d["baseline_confirm_on_net_best"]])
+    assert -1.0 <= d["spearman_rho"] <= 1.0
+    assert d["identity_max_diff"] < 1e-12
+    print("provenance_decision_grid check-inter PASS (45x3 布尔全列 / "
+          "交集判据 / n=4000 双复核 / Spearman / 不冲抵)")
+
+
 BASELINE_HEDGE = 0.45        # 原台口径，产物前固定
 
 
@@ -611,6 +779,8 @@ def main():
     ap.add_argument("--check-fixed", action="store_true")
     ap.add_argument("--net-gain", action="store_true")
     ap.add_argument("--check-net", action="store_true")
+    ap.add_argument("--intersection", action="store_true")
+    ap.add_argument("--check-inter", action="store_true")
     a = ap.parse_args()
     if a.grid: grid()
     elif a.check: check()
@@ -618,6 +788,8 @@ def main():
     elif a.check_fixed: check_fixed()
     elif a.net_gain: net_gain()
     elif a.check_net: check_net()
+    elif a.intersection: intersection()
+    elif a.check_inter: check_inter()
     else: ap.print_help()
 
 

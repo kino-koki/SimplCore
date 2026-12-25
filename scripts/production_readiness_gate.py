@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 194          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 199          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -708,6 +708,8 @@ def main():
                   "docs/PROVENANCE_FIXED_BASELINE.json",
                   "docs/PROVENANCE_NET_GAIN_PREREG.md",
                   "docs/PROVENANCE_NET_GAIN.json",
+                  "docs/PROVENANCE_INTERSECTION_PREREG.md",
+                  "docs/PROVENANCE_INTERSECTION.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5201,7 +5203,7 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                                   "H0", "H1", "H2", "H3", "C5",
                                   "K0", "K1", "K2", "K3", "C6",
                                   "B0", "B1", "B2", "B3", "B4", "C7", "C8",
-                                  "C9", "C10"}
+                                  "C9", "C10", "C11"}
         return dict(push_eligible=bool(m["push_eligible"]),
                     condition_preregistered=True,
                     dynamic_no_hardcoded_round=True,
@@ -5658,6 +5660,104 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：C6~C10 各自独立 / 正向读数与推送资格不撤销 / 交付闭环",
           "可证伪纪律", c194)
+
+    # 195~199：双条件交集轮（C11，错位升级为可证伪判据）
+    def c195():
+        pr = (ROOT / "docs/PROVENANCE_INTERSECTION_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "Bonferroni", "硬否决", "无新训练", "C11",
+                   "没有直接检验过两个条件能否同时成立",
+                   "不撤销 C8=True / C9=True / C10=True",
+                   "Spearman", "n=4000"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["no_new_training"] is True and c["n_points"] == 45
+        assert c["sets"] == ["W_baseline", "W_net", "W_quality"]
+        assert c["statistic"] == "Spearman" and c["n_confirm"] == 4000
+        return dict(prereg=True, no_new_training=True,
+                    sets_preregistered=True, statistic_preregistered=True,
+                    check_power_preregistered=True)
+    check("交集预注册：三集合定义 / 双复核 / Spearman 产物前固定",
+          "可证伪纪律", c195)
+
+    def c196():
+        d = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+            encoding="utf-8"))
+        g = d["grid"]
+        assert len(g) == 45 and d["gates"]["I0"] is True
+        assert d["intersection_verdict"] == "GRANTED"
+        assert d["identity_max_diff"] < 1e-12
+        for q, x in (("n_win_baseline", "win_baseline"),
+                     ("n_win_net", "win_net"), ("n_quality", "quality"),
+                     ("n_double", "double"), ("n_triple", "triple")):
+            assert d[q] == sum(1 for y in g if y[x]), q
+        assert -1.0 <= d["spearman_rho"] <= 1.0
+        return dict(points=45, identity=0.0,
+                    rho=round(d["spearman_rho"], 4),
+                    all_booleans_listed=True)
+    check("交集契约：45×3 布尔全列 / 口径自证 / Spearman 单一统计量",
+          "交付完整性", c196)
+
+    def c197():
+        d = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+            encoding="utf-8"))
+        assert d["c11_double_condition"] is False
+        assert d["n_double"] == 0 and d["n_triple"] == 0
+        assert d["n_win_baseline"] == 6 and d["n_win_net"] == 31
+        assert d["n_quality"] == 13
+        assert d["double_points"] == [] and d["triple_points"] == []
+        assert "无共存点" in d["key_conclusion"]
+        return dict(c11=False, wb=6, wn=31, wq=13, double=0, triple=0)
+    check("C11 判负：双条件与三重交集皆空 / 不包装成胜利",
+          "可证伪纪律", c197)
+
+    def c198():
+        d = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+            encoding="utf-8"))
+        nc = d["net_confirm_on_win_baseline"]
+        assert len(nc) == d["n_win_baseline"]
+        assert all(x["win_bonferroni"] is False for x in nc)
+        assert all(x["bonf_upper"] >= 0 for x in nc)
+        bc = d["baseline_confirm_on_net_best"]
+        assert bc["n_boot"] == 4000 and bc["bonf_upper"] > 0
+        assert bc["mean_diff"] > 0
+        assert d["spearman_rho"] < 0
+        return dict(power_excluded=True, net_confirm_sig=0,
+                    base_confirm_bonf=round(bc["bonf_upper"], 4),
+                    rho=round(d["spearman_rho"], 4))
+    check("检验力排除：6 点净增量复核全不显著 / 净增最优点仍不打赢基线 / ρ<0",
+          "可证伪纪律", c198)
+
+    def c199():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        for k in ("C6", "C8", "C9", "C10"):
+            assert m["gates"][k] is True, k
+        assert m["gates"]["C7"] is False and m["gates"]["C11"] is False
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        rep = (ROOT / "docs/PROVENANCE_TRAIN_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "六轴各自独立" in rep and "无共存点" in rep
+        assert "`GRANTED` 只指契约 I0 通关" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "provenance_decision_grid.py --check-inter" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/PROVENANCE_INTERSECTION_PREREG.md",
+                  "docs/PROVENANCE_INTERSECTION.json"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "C11" in (ROOT / p).read_text(encoding="utf-8"), p
+        return dict(c11=False, six_axes_independent=True,
+                    positive_readout_preserved=True,
+                    push_eligible_preserved=True,
+                    original_denied_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：C6~C11 六轴独立 / 正向读数与推送资格不撤销 / 交付闭环",
+          "可证伪纪律", c199)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

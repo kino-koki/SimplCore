@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/provenance_train_guard.py --merge",
-  "created": "2026-12-25 20:01:59",
+  "created": "2026-12-25 20:49:45",
   "prereg": "docs/PROVENANCE_TRAIN_PREREG.md",
   "gates": {
     "T0": true,
@@ -51,7 +51,8 @@
     "C7": false,
     "C8": true,
     "C9": true,
-    "C10": true
+    "C10": true,
+    "C11": false
   },
   "verdict": "DENIED",
   "pass_condition": "T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4",
@@ -669,6 +670,43 @@
     "caveat": "净增量最显著的点绝对 AURC 仍远差于原台基线，而绝对质量最优点的净增量统计不可分 ⇒ 『证书带信息』与『守卫绝对质量领先』不是同一件事"
   },
   "net_key_conclusion": "45 点中 31 点 Bonferroni 校正后证书净增量显著为负 （首个 w1=0.0/t_hedge=0.35/tau_cov=0.3，净增量 -0.6393）⇒ 证书 B 相对同边际独立 cov 带信息；但仅登记为净增量读数，不冲抵固定基线轮 F2『负控也有赢点 ⇒ 不得宣称架构收益』，不宣称抗幻觉有效；固定最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 n=8000 复核净增量 -0.1617、CI95 [-0.3497,+0.0184]、Bonferroni 上分位 +0.1227；且净增量最优点绝对 AURC 1.2079 仍差于原台基线 0.7097，净增量与绝对质量错位，二者不得冲抵",
+  "intersection_verdict": "GRANTED",
+  "intersection_gates": {
+    "I0": true,
+    "I1": true,
+    "I2": true,
+    "I3": true
+  },
+  "c11_double_condition": false,
+  "n_win_baseline": 6,
+  "n_win_net": 31,
+  "n_quality": 13,
+  "n_double": 0,
+  "n_triple": 0,
+  "inter_net_confirm_wins": 0,
+  "inter_base_confirm": {
+    "guard_aurc": 0.6705828625530679,
+    "baseline_aurc": 0.7096805265900206,
+    "ref_guard_aurc": 0.6705828625530679,
+    "ref_baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.08188435237273789,
+    "ci95": [
+      -0.30578541622919125,
+      0.4894093405694775
+    ],
+    "bonf_upper": 0.7003310681723811,
+    "wins": 1374,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 243,
+      "hedge": 204,
+      "clarify": 12,
+      "answer": 141
+    },
+    "fpr": 0.010344827586206896
+  },
+  "spearman_rho": -0.32476943346508563,
+  "intersection_key_conclusion": "双条件交集为空（W_baseline 6 点 / W_net 31 点 / 交集 0 点 / 三重交集 0 点）⇒ 把「阈值收益」与「证书信息」的错位从描述升级为可证伪判据：45 点对称网格、固定基线、Bonferroni 校正下，打赢基线与证书净增量显著无共存点；W_baseline 全部 6 点 n=4000 净增量复核显著数 0；W_net 绝对质量最优点 n=4000 vs 固定基线复核配对差 +0.0819、Bonferroni 上分位 +0.7003；Spearman ρ=-0.3248",
   "scale_gates": {
     "S0": true,
     "S1": true,

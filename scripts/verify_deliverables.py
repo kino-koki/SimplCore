@@ -119,6 +119,8 @@ REQUIRED_IN_MANIFEST = (
                   "docs/PROVENANCE_FIXED_BASELINE.json",
                   "docs/PROVENANCE_NET_GAIN_PREREG.md",
                   "docs/PROVENANCE_NET_GAIN.json",
+                  "docs/PROVENANCE_INTERSECTION_PREREG.md",
+                  "docs/PROVENANCE_INTERSECTION.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",

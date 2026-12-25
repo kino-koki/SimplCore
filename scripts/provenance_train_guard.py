@@ -1191,8 +1191,11 @@ def merge():
         encoding="utf-8"))
     nga = json.loads((ROOT / "docs/PROVENANCE_NET_GAIN.json").read_text(
         encoding="utf-8"))
+    it = json.loads((ROOT / "docs/PROVENANCE_INTERSECTION.json").read_text(
+        encoding="utf-8"))
     gates.update(dict(C9=bool(fx["c9_fixed_baseline_win"]),
-                      C10=bool(nga["c10_certificate_net_gain"])))
+                      C10=bool(nga["c10_certificate_net_gain"]),
+                      C11=bool(it["c11_double_condition"])))
     # 最终口径：K0∧K1∧K2∧C6∧T5（收敛轮预注册，产物前固定）
     # 结构边界轮为诊断台，不改变正向读数与推送资格
     positive = bool(kg["K0"] and kg["K1"] and kg["K2"] and c6 and t5)
@@ -1285,6 +1288,19 @@ def merge():
                net_best_confirm=nga["best_point_confirm"],
                net_diagnostic=nga["quality_vs_gain_diagnostic"],
                net_key_conclusion=nga["key_conclusion"],
+               intersection_verdict=it["intersection_verdict"],
+               intersection_gates={k: bool(it["gates"][k]) for k in
+                                   ("I0", "I1", "I2", "I3")},
+               c11_double_condition=bool(it["c11_double_condition"]),
+               n_win_baseline=it["n_win_baseline"],
+               n_win_net=it["n_win_net"], n_quality=it["n_quality"],
+               n_double=it["n_double"], n_triple=it["n_triple"],
+               inter_net_confirm_wins=sum(1 for x in
+                   it["net_confirm_on_win_baseline"]
+                   if x["win_bonferroni"]),
+               inter_base_confirm=it["baseline_confirm_on_net_best"],
+               spearman_rho=it["spearman_rho"],
+               intersection_key_conclusion=it["key_conclusion"],
                scale_gates={k: bool(sg[k]) for k in ("S0", "S1", "S2", "S3")},
                learned_v_source=ev["learned_v_source"],
                positive_readout=positive,
@@ -1514,9 +1530,39 @@ def report():
       "`positive_readout` / `push_eligible` 不撤销；"
       "R4 无评测不宣称抗幻觉、原台 DENIED 与 G4 kill criteria 不撤销。")
     a("")
-    a("## 10. 边界"); a("")
+    a("## 10. 双条件交集（错位升级为可证伪判据）"); a("")
+    a(f"在同一 45 点网格、固定基线、Bonferroni 校正下求 "
+      f"`W_baseline`（打赢固定基线）、`W_net`（证书净增量显著）、"
+      f"`W_quality`（绝对 AURC 优于原台基线）三集合并判定交集。"
+      f"`{m['intersection_verdict']}` **{m['intersection_gates']}**，"
+      f"45×3 布尔全列、口径自证逐位一致、n=4000 双复核、"
+      f"Spearman 单一统计量，产物前固定。")
     a("")
-    a("## 7. 边界"); a("")
+    a(f"**C11 = `{m['c11_double_condition']}`**："
+      f"|W_baseline|={m['n_win_baseline']}、"
+      f"|W_net|={m['n_win_net']}、|W_quality|={m['n_quality']}，"
+      f"**双条件交集 {m['n_double']} 点、三重交集 {m['n_triple']} 点** ⇒ "
+      f"「打赢基线」与「证书净增量显著」在 45 点对称网格下无共存点。")
+    a("")
+    a(f"检验力不足被排除：`W_baseline` 全部 "
+      f"{m['n_win_baseline']} 点各做 n=4000 净增量复核，显著数 "
+      f"`{m['inter_net_confirm_wins']}`；`W_net` 绝对质量最优点 "
+      f"n=4000 vs 固定基线复核配对差 "
+      f"`{m['inter_base_confirm']['mean_diff']:+.4f}`、"
+      f"Bonferroni 上分位 `{m['inter_base_confirm']['bonf_upper']:+.4f}` ⇒ "
+      f"仍不打赢。Spearman ρ=`{m['spearman_rho']:+.4f}`（负相关："
+      f"净增量越负、vs 基线越不利），仅作描述不作判据。")
+    a("")
+    a("含义：把前两轮的「错位」从描述升级为可证伪判据，"
+      "与设计 §5「打不过就说明收益与架构无关」一致；"
+      "**该轮 `GRANTED` 只指契约 I0 通关，不表示打赢基线**。"
+      "C6~C11 六轴各自独立不冲抵；收敛轮 `positive_readout` / "
+      "`push_eligible` 不撤销；R4 无评测不宣称抗幻觉、"
+      "原台 DENIED 与 G4 kill criteria 不撤销。")
+    a("")
+    a("## 11. 边界"); a("")
+    a("")
+    a("## 12. 边界清单"); a("")
     for v in m["boundaries"]: a(f"- {v}")
     a("")
     (ROOT / "docs/PROVENANCE_TRAIN_REPORT.md").write_text(
@@ -1569,7 +1615,7 @@ def check():
                               "H0", "H1", "H2", "H3", "C5",
                               "K0", "K1", "K2", "K3", "C6",
                               "B0", "B1", "B2", "B3", "B4", "C7", "C8",
-                              "C9", "C10"}
+                              "C9", "C10", "C11"}
     assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
                                              ("T0", "T1", "T2", "T3",
                                               "T4")) else "DENIED")
@@ -1593,6 +1639,10 @@ def check():
                - m["net_diagnostic"]["original_baseline_aurc"]) < 1e-9
     assert m["fixed_control_any_win"] is True
     assert m["net_diagnostic"]["gain_best_worse_than_baseline"] is True
+    assert m["c11_double_condition"] == bool(m["gates"]["C11"])
+    assert m["n_double"] == 0 and m["n_triple"] == 0
+    assert m["inter_net_confirm_wins"] == 0
+    assert m["intersection_gates"]["I0"] is True
     assert set(m["by_tau"]) == {str(x) for x in TAUS}
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))
