@@ -124,6 +124,8 @@ jobs:
         run: python scripts/pole_spectrum_scale.py --check
       - name: Iso compute anchor prereg (read-only)
         run: python scripts/iso_compute_anchor.py --check
+      - name: Hash route scale prereg (read-only)
+        run: python scripts/hash_route_scale.py --check
       - name: Total-fair dual (read-only, writes dual json)
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)

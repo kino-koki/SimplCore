@@ -69,6 +69,6 @@ trace，不回显原值。CORS 由 `SIMPLCORE_CORS_ORIGINS` 白名单控制（�
 权重由卷挂载（`SIMPLCORE_CKPT`）。
 
 **口径**：推理走 O(1) 常驻状态（与序列长度无关），无 KV cache、无注意力算子；
-`scripts/production_readiness_gate.py` 的 219 项门禁逐条验证上述端点与性质，
+`scripts/production_readiness_gate.py` 的 224 项门禁逐条验证上述端点与性质，
 含 wheel 安装产物、会话治理、16 路并发、429 限流、SIGTERM 排空、
 日志轮转、故障注入与 `MANIFEST.sha256` 交付清单。

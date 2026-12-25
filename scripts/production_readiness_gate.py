@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 219          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 224          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -710,6 +710,10 @@ def main():
                   "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_INTERSECTION_PREREG.md",
                   "docs/PROVENANCE_INTERSECTION.json",
+                  "docs/HASH_ROUTE_SCALE_PREREG.md",
+                  "docs/HASH_ROUTE_SCALE.json",
+                  "docs/HASH_ROUTE_SCALE_REPORT.md",
+                  "scripts/hash_route_scale.py",
                   "docs/ISO_COMPUTE_ANCHOR_PREREG.md",
                   "docs/ISO_COMPUTE_ANCHOR.json",
                   "docs/ISO_COMPUTE_ANCHOR_REPORT.md",
@@ -6265,6 +6269,144 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：锚定轮不冲抵 Z/E/P 各台与收敛轮正向读数 / 交付闭环",
           "可证伪纪律", c219)
+
+    # 220~224：冻结 LSH 硬路由 × 锁定等算力（另辟蹊径、零参数、便宜轴）
+    def c220():
+        pr = (ROOT / "docs/HASH_ROUTE_SCALE_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "真正的公平", "对称", "Bonferroni", "同算力", "零新增参数",
+                   "UNUSED_DIRECTION", "不按结果", "不重新探测", "锁定",
+                   "名义 STE", "冻结 LSH", "不因 sgc 变快", "ULP"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/HASH_ROUTE_SCALE.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["v"] == 8192 and c["sync_steps"] == 80
+        assert c["locked_steps"] == dict(sgc=80, mamba=94, transformer=62)
+        assert c["sgc_points"] == ["0", "2", "4", "8"]
+        assert c["base_sgc_point"] == "logtime/expand8_slow"
+        assert c["steps_not_reprobed"] is True and c["wall_probe_steps"] == 20
+        assert c["no_new_params"] is True and c["no_new_ops"] is True
+        assert c["lti_preserved"] is True and c["symmetric_grid"] is True
+        assert abs(c["bonferroni_q"] - 97.5) < 1e-9
+        assert d["reference_round"] == "docs/ISO_COMPUTE_ANCHOR.json"
+        return dict(prereg=True, locked_steps=True, not_reprobed=True,
+                    no_sgc_extra_steps=True, frozen_lsh_buffer=True,
+                    unused_direction_not_revoked=True)
+    check("硬路由预注册：锁定补步 / 不因 sgc 变快加步数 / 冻结 LSH 零参数",
+          "可证伪纪律", c220)
+
+    def c221():
+        d = json.loads((ROOT / "docs/HASH_ROUTE_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["gates"]["R0"] is True and d["scale_verdict"] == "GRANTED"
+        assert d["default_identity_max_diff"] == 0.0
+        assert d["reproduce_max_diff"] <= d["config"]["ulp_tol"]
+        assert d["reproduce_within_ulp_tol"] is True
+        p = d["purity"]
+        assert p["ast_banned_hits"] == [] and p["ladder_constant"] is True
+        assert p["pole_rho_constant"] is True and p["pole_no_new_params"] is True
+        assert p["hash_buckets_deterministic"] is True
+        assert p["hash_buckets_buffer_not_param"] is True
+        assert "不适用" in p["nominal_ste"]
+        assert p["param_ledger_total"] == 266256
+        assert p["state_bytes_K8"] == 3584
+        for arm in ("sgc", "mamba", "transformer"):
+            assert len(d["grid"][arm]) == 4
+        assert set(d["grid"]["wall_per_step_by_E"]) == {"0", "2", "4", "8"}
+        assert d["elapsed_s"] > 0 and d["corpus"]["V"] == 8192
+        return dict(r0=True, identity=0.0,
+                    reproduce=float(d["reproduce_max_diff"]),
+                    ladder_constant=True, pole_rho_constant=True,
+                    hash_buckets_deterministic=True, no_new_params=True,
+                    nominal_ste_not_applicable=True)
+    check("契约 R0：复现位 / 常数谱 LTI / 冻结 LSH 确定性 / 名义 STE 如实登记",
+          "交付完整性", c221)
+
+    def c222():
+        d = json.loads((ROOT / "docs/HASH_ROUTE_SCALE.json").read_text(
+            encoding="utf-8"))
+        r = d["confirm"]
+        for b in ("mamba", "transformer"):
+            for t in ("sync_equal_steps", "iso_equal_compute"):
+                x = (r[t][f"sgc_vs_{b}"] if t == "sync_equal_steps"
+                     else r[t]["paired"][f"sgc_vs_{b}"])
+                assert x["ci95"][0] <= x["mean_diff"] <= x["ci95"][1]
+                assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+                assert x["windows"] == 18
+        assert d["r1_self_breakthrough"] == bool(
+            r["r1_self_breakthrough"]["ci95"][1] < 0)
+        assert d["r2_beat_both_at_equal_compute"] == bool(all(
+            r["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]["win_bonferroni"]
+            for b in ("mamba", "transformer")))
+        return dict(r1=bool(d["r1_self_breakthrough"]),
+                    r2=bool(d["r2_beat_both_at_equal_compute"]),
+                    two_tables_separate=True, n_boot=4000,
+                    bonferroni_q=97.5, main_table="iso_equal_compute")
+    check("R1/R2 如实登记：同算力两表全列 / Bonferroni / 自身突破不冲抵主表",
+          "可证伪纪律", c222)
+
+    def c223():
+        d = json.loads((ROOT / "docs/HASH_ROUTE_SCALE.json").read_text(
+            encoding="utf-8"))
+        w = d["grid"]["wall_per_step_by_E"]
+        assert abs(d["wall_ratio"] - w[d["best"]["sgc"]] / w["0"]) < 1e-9
+        assert all(v > 0 for v in w.values())
+        for bd in d["boundaries"]:
+            if "壁钟" in bd:
+                assert "不作判据" in bd and "不参与补步计算" in bd
+        return dict(wall_ratio=round(d["wall_ratio"], 4),
+                    wall_by_E={k: round(v, 5) for k, v in w.items()},
+                    best_E=d["best"]["sgc"],
+                    description_only=True,
+                    locked_ruler_not_real_flops=True)
+    check("R3 便宜轴：壁钟全列 / wall_ratio / 仅描述不作判据不冲抵",
+          "可证伪纪律", c223)
+
+    def c224():
+        d = json.loads((ROOT / "docs/HASH_ROUTE_SCALE.json").read_text(
+            encoding="utf-8"))
+        rep = (ROOT / "docs/HASH_ROUTE_SCALE_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "不进主表" in rep and "同算力表为主判据" in rep
+        assert "R1 = `" in rep and "R2 = `" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "hash_route_scale.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/HASH_ROUTE_SCALE_PREREG.md",
+                  "docs/HASH_ROUTE_SCALE.json",
+                  "docs/HASH_ROUTE_SCALE_REPORT.md",
+                  "scripts/hash_route_scale.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "R2" in (ROOT / p).read_text(encoding="utf-8"), p
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        z = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert z["z1_self_breakthrough"] is True
+        assert z["z2_beat_both_at_equal_compute"] is False
+        e = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        assert e["e3_self_breakthrough_extrap"] is True
+        assert e["e1_any_beat_at_equal_compute"] is False
+        q = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        assert q["q1_cross_round_stable"] is True
+        assert q["q2_beat_both_at_equal_compute"] is False
+        pz = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert pz["p1_self_breakthrough"] is True
+        assert pz["p2_beat_both_at_equal_compute"] is False
+        return dict(r1=bool(d["r1_self_breakthrough"]),
+                    r2=bool(d["r2_beat_both_at_equal_compute"]),
+                    unused_direction_preserved=True,
+                    z_e_p_q_and_positive_readout_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：硬路由轮不冲抵 Z/E/P/Q 各台与收敛轮正向读数 / 交付闭环",
+          "可证伪纪律", c224)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
