@@ -171,6 +171,10 @@ def main():
     ap.add_argument("--lr", type=float, default=DEFAULT["lr"])
     ap.add_argument("--warmup", type=int, default=DEFAULT["warmup"])
     ap.add_argument("--seeds", default="0,1,2")
+    ap.add_argument("--n-eval", type=int, default=DEFAULT["n_eval"],
+                    dest="n_eval")
+    ap.add_argument("--eval-len", type=int, default=DEFAULT["eval_len"],
+                    dest="eval_len")
     ap.add_argument("--arms", default="sgc,mamba")
     ap.add_argument("--corpus", default="corpus.txt")
     ap.add_argument("--out", default="docs/E2E_BPE_RUN.json")

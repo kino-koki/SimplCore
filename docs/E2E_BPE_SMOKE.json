@@ -1,0 +1,173 @@
+{
+  "generated_by": "scripts/e2e_bpe_train.py",
+  "created": "2026-12-25 21:42:15",
+  "corpus": {
+    "path": "corpus.txt",
+    "sha": "5b845410a64ff553",
+    "chars_per_token": 1.5823410736184185,
+    "vocab": 256,
+    "tokens": 151674,
+    "bpe_algorithm": "现学 BPE，非空白/空白块交替、块内最高频相邻对合并、无 UNK"
+  },
+  "contract": {
+    "bpe_V": 256,
+    "d": 32,
+    "n_layers": 1,
+    "seq": 64,
+    "batch": 8,
+    "steps": 120,
+    "lr": 0.003,
+    "warmup": 10,
+    "b1": 0.9,
+    "b2": 0.999,
+    "eps": 1e-08,
+    "seeds": [
+      0
+    ],
+    "n_eval": 12,
+    "eval_len": 64,
+    "grad_clip": 1.0,
+    "log_every": 30
+  },
+  "arms": [
+    "sgc",
+    "mamba"
+  ],
+  "arm_order": [
+    "sgc",
+    "mamba",
+    "transformer"
+  ],
+  "param_ledger": {
+    "embed": 8192,
+    "non_embed": 4112,
+    "total": 12304
+  },
+  "state_bytes": {
+    "sgc": 3072,
+    "mamba": 1024,
+    "transformer": 16384,
+    "note": "sgc/mamba 与 L 无关；transformer 随 seq 二次（RoPE 表）"
+  },
+  "mean_bpc": {
+    "sgc": 6.392084202352141,
+    "mamba": 6.24940820918003
+  },
+  "paired": {
+    "sgc_vs_mamba": {
+      "mean_diff": 0.14267599317211052,
+      "ci95": [
+        0.07430385119093658,
+        0.21192935868961213
+      ],
+      "wins": 1,
+      "windows": 12
+    }
+  },
+  "curves": {
+    "sgc": [
+      {
+        "arm": "sgc",
+        "seed": 0,
+        "step": 1,
+        "loss": 5.535026182043257,
+        "bpc": 7.98535482402438,
+        "lr": 0.00030000000000000003,
+        "wall_s": 0.05
+      },
+      {
+        "arm": "sgc",
+        "seed": 0,
+        "step": 30,
+        "loss": 4.624009980524162,
+        "bpc": 6.671036267923282,
+        "lr": 0.002761880299246772,
+        "wall_s": 0.82
+      },
+      {
+        "arm": "sgc",
+        "seed": 0,
+        "step": 60,
+        "loss": 4.464171376665454,
+        "bpc": 6.440437906793707,
+        "lr": 0.001713472257409928,
+        "wall_s": 1.75
+      },
+      {
+        "arm": "sgc",
+        "seed": 0,
+        "step": 90,
+        "loss": 4.380545892621141,
+        "bpc": 6.3197918356710385,
+        "lr": 0.0005177088990820725,
+        "wall_s": 2.61
+      },
+      {
+        "arm": "sgc",
+        "seed": 0,
+        "step": 120,
+        "loss": 4.407430278565497,
+        "bpc": 6.358577805950305,
+        "lr": 0.0,
+        "wall_s": 3.49
+      }
+    ],
+    "mamba": [
+      {
+        "arm": "mamba",
+        "seed": 0,
+        "step": 1,
+        "loss": 5.544711166056926,
+        "bpc": 7.999327302431989,
+        "lr": 0.00030000000000000003,
+        "wall_s": 0.01
+      },
+      {
+        "arm": "mamba",
+        "seed": 0,
+        "step": 30,
+        "loss": 5.309010910072136,
+        "bpc": 7.659283711986473,
+        "lr": 0.002761880299246772,
+        "wall_s": 0.36
+      },
+      {
+        "arm": "mamba",
+        "seed": 0,
+        "step": 60,
+        "loss": 4.522301811194847,
+        "bpc": 6.524302396413983,
+        "lr": 0.001713472257409928,
+        "wall_s": 0.69
+      },
+      {
+        "arm": "mamba",
+        "seed": 0,
+        "step": 90,
+        "loss": 4.345971651346538,
+        "bpc": 6.26991174924167,
+        "lr": 0.0005177088990820725,
+        "wall_s": 1.01
+      },
+      {
+        "arm": "mamba",
+        "seed": 0,
+        "step": 120,
+        "loss": 4.317369903955722,
+        "bpc": 6.228648150120181,
+        "lr": 0.0,
+        "wall_s": 1.34
+      }
+    ]
+  },
+  "elapsed_s": 4.9,
+  "smoke": true,
+  "status": "UNUSED_DIRECTION",
+  "note": "用户判定 '这个方向是错误的，仍然不会'；本脚本及 bpe_corpus.py 仅作未采用方向留痕，不进主表、不用于任何超越宣称；后续攻坚改走 SGC 内部杠杆（longctx_lm_bench.py）。",
+  "boundaries": [
+    "本脚本臂为仓库 production_train_bench 原生实现，与手册实验台 sgc_hash_native/bpe_e2e 不是同一份代码；读数为本轮新档，不冒充手册 §12 台账",
+    "与轴 6/7 char V=62 公平仲裁、§1.1 冻结+ridge 机制对照各自成立、不得冲抵",
+    "tiny 规模（最大 V=1536 / d=64 / 1 层 / 400 步），350m/1b/3b 未真训、FLORES/XTREME/MMLU 空白，§9 不撤销",
+    "CI95 上界 < 0 才算赢，下界 > 0 算输，跨 0 记平；bootstrap_ci seed 固定 20261217"
+  ]
+}

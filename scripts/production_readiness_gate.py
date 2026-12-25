@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 199          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 204          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -710,6 +710,10 @@ def main():
                   "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_INTERSECTION_PREREG.md",
                   "docs/PROVENANCE_INTERSECTION.json",
+                  "docs/BPE_LADDER_SCALE_PREREG.md",
+                  "docs/BPE_LADDER_SCALE.json",
+                  "docs/BPE_LADDER_SCALE_REPORT.md",
+                  "scripts/bpe_ladder_scale.py",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5758,6 +5762,122 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：C6~C11 六轴独立 / 正向读数与推送资格不撤销 / 交付闭环",
           "可证伪纪律", c199)
+
+    # 200~204：BPE 尺度 × ρ 阶梯对齐（对称三臂真训 / Z1 正向 / Z2 判负）
+    def c200():
+        pr = (ROOT / "docs/BPE_LADDER_SCALE_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "真正的公平", "对称", "Bonferroni", "同算力",
+                   "零新增参数", "UNUSED_DIRECTION", "尺度对齐",
+                   "Spearman", "统计口径修正记录", "不按结果调阈值"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["vs"] == [256, 1024, 1536] and c["steps"] == 120
+        assert c["no_new_params"] is True and c["no_new_ops"] is True
+        assert c["lti_preserved"] is True and c["symmetric_grid"] is True
+        assert c["equal_compute_probe_steps"] == 20
+        assert abs(c["bonferroni_q"] - 100 * (1 - 0.05 / 3)) < 1e-9
+        return dict(prereg=True, symmetric_grid=True,
+                    equal_compute_probe_prereg=True,
+                    stat_bugfix_registered=True,
+                    unused_direction_not_revoked=True)
+    check("BPE 尺度×ρ阶梯预注册：公平对称 / 同算力探测 / 统计修正登记",
+          "可证伪纪律", c200)
+
+    def c201():
+        d = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["gates"]["Z0"] is True and d["grid_verdict"] == "GRANTED"
+        assert d["default_identity_max_diff"] == 0.0
+        assert d["purity"]["ast_banned_hits"] == []
+        assert d["purity"]["ladder_constant"] is True
+        for V in (256, 1024, 1536):
+            for arm in ("sgc", "mamba", "transformer"):
+                assert len(d["grid"][f"V{V}/{arm}"]) == 4
+            assert d["grid"][f"V{V}/probe"]["steps"]["sgc"] == 120
+            assert d["grid"][f"V{V}/probe"]["formula"].startswith("steps_arm")
+        assert d["elapsed_s"] > 0
+        return dict(z0=True, identity=0.0, ladder_constant=True,
+                    n_grid_points=36, purity_hits=0)
+    check("契约 Z0：默认逐位一致 / 阶梯常数 LTI / AST 纯度 / 36 档对称网格",
+          "交付完整性", c201)
+
+    def c202():
+        d = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["z1_self_breakthrough"] is True
+        zs = [d["confirm"][f"V{V}"]["z1_self_breakthrough"]
+              for V in (256, 1024, 1536)]
+        assert all(z["ci95"][1] < 0 for z in zs)
+        assert all(z["wins"] == z["windows"] == 24 for z in zs)
+        assert all(z["mean_diff"] < -0.2 for z in zs)
+        assert d["best_ladder_per_v"] == {"256": "geometric",
+                                          "1024": "geometric",
+                                          "1536": "geometric"}
+        return dict(z1=True, ci_uppers=[round(z["ci95"][1], 4) for z in zs],
+                    diffs=[round(z["mean_diff"], 4) for z in zs],
+                    all_windows=24)
+    check("Z1 正向读数：3/3 词表档 ladder 自身突破，CI 全负、24/24 赢",
+          "可证伪纪律", c202)
+
+    def c203():
+        d = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["z2_beat_both_at_equal_compute"] is False
+        for V in (256, 1024, 1536):
+            r = d["confirm"][f"V{V}"]
+            for b in ("mamba", "transformer"):
+                x = r["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]
+                assert x["bonf_upper"] > 0 and x["mean_diff"] > 0
+                assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+                y = r["sync_equal_steps"][f"sgc_vs_{b}"]
+                assert abs(y["mean_diff"] - x["mean_diff"]) > 1e-6, \
+                    "两表必须各自成立、不得互相冲抵"
+        # 差距随 V 单调缩小（描述，不作判据）
+        m = [d["confirm"][f"V{V}"]["iso_equal_compute"]["paired"]
+             ["sgc_vs_mamba"]["mean_diff"] for V in (256, 1024, 1536)]
+        t = [d["confirm"][f"V{V}"]["iso_equal_compute"]["paired"]
+             ["sgc_vs_transformer"]["mean_diff"] for V in (256, 1024, 1536)]
+        assert m[0] > m[1] > m[2] and t[0] > t[1] > t[2]
+        return dict(z2=False, gap_mamba=[round(x, 4) for x in m],
+                    gap_transformer=[round(x, 4) for x in t],
+                    two_tables_separate=True)
+    check("Z2 判负：同算力两对手 3/3 档不反超 / 两表不冲抵 / 差距随 V 缩小",
+          "可证伪纪律", c203)
+
+    def c204():
+        d = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["spearman_defined"] is False
+        assert d["spearman_vs_best_tau"] is None
+        assert "无定义" in d["alignment_note"]
+        assert "无定义" in d["key_conclusion"]
+        rep = (ROOT / "docs/BPE_LADDER_SCALE_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "不进主表" in rep and "同算力表为主判据" in rep
+        assert "Z1 = `True`" in rep and "Z2 = `False`" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "bpe_ladder_scale.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/BPE_LADDER_SCALE_PREREG.md",
+                  "docs/BPE_LADDER_SCALE.json",
+                  "docs/BPE_LADDER_SCALE_REPORT.md",
+                  "scripts/bpe_ladder_scale.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "Z1" in (ROOT / p).read_text(encoding="utf-8"), p
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        return dict(spearman_undefined=True, z1=True, z2=False,
+                    unused_direction_preserved=True,
+                    positive_readout_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：伪相关如实修正 / Z1 正向与 Z2 判负不冲抵 / 交付闭环",
+          "可证伪纪律", c204)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

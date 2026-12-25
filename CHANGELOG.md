@@ -8511,3 +8511,40 @@ C8、C9、C10 与收敛轮 `positive_readout=True` / `push_eligible=True`
 不撤销。R4 无评测不宣称抗幻觉、合成台不冒充真实 benchmark、
 §9 不撤销、门禁 100% ≠ 整体生产可用度 100%。
 按「等会再推送」指令本轮**仍未做网络推送**。
+
+
+### 追加：BPE 词表尺度 × 常数 ρ 阶梯对齐（Z1 自身突破，Z2 同算力仍判负）
+
+按 `docs/BPE_LADDER_SCALE_PREREG.md` 产物前固定判据，补完用户亲指的
+「tokenization / 核尺度对齐」未扫轴：三臂**各 4 档对称网格**
+（sgc 的 `sgc_rho_ladder` 4 档 / mamba、transformer 各 4 档 lr）、
+各自按自己的最小 bpc 选最优、不参照对手；BPE V∈{256,1024,1536}
+共用语料、120 步 numpy autograd 端到端梯度真训、选档 2 seeds /
+复核与两表 3 seeds；同算力补步数产物前 20 步探测固定；
+Bonferroni α=0.05/3；两表全列、同算力表为主判据。
+零新增参数/算子、阶梯是常数 logit 偏置 ⇒ LTI / O(1) / 纯度不破，
+默认关逐位一致 0.0、AST 纯度命中 0、36 档对称网格。
+
+**Z1=True（正向读数）**：sgc 最优 ladder 均为 `geometric`，
+相对 `none` 档在 3 档 V 上配对 bpc 差 **−0.2896 / −0.3033 / −0.3571**、
+CI 全负、**24/24 窗赢** ⇒ 把已有 8 个时不变极点放到长程时间常数区制，
+在 BPE 词表尺度上稳定提升 LM 建模自身质量，且 V 越大改善越大。
+
+**Z2=False（主判据判负）**：同算力表 sgc−mamba
+`+1.2013 / +0.8657 / +0.6407`、sgc−transformer
+`+0.4623 / +0.3906 / +0.2076`，Bonferroni 上分位全正、胜窗 0~1/24；
+同步数表不冲抵。差距随 V 单调缩小仅作描述，不作判据。
+
+**统计口径修正（修 bug，不按结果改判据）**：三档最优 ladder 全同 ⇒
+τ 上界常数，等级变换会给出伪 Spearman ρ=1.0；改为
+`spearman_defined=false` / ρ=None 并登记「未观测到最优极点谱随词表尺度迁移」，
+不冒充尺度对齐成立。预注册 §5 已记录该修正，产物由修正后同一脚本重跑生成。
+
+**口径边界**：`e2e_bpe_train` 的 `UNUSED_DIRECTION` 状态不撤销，
+本台读数不进主表、不用于超越宣称；lr 网格上界 0.01 为三臂共同搜索预算，
+如实登记不扩网格。修复 `e2e_bpe_train.py --smoke` 的
+`Namespace` 缺 `n_eval`/`eval_len` 真缺陷（加两个 CLI 参数）。
+
+纪律：C6~C11、收敛轮 `positive_readout=True` / `push_eligible=True`
+不撤销；原台 DENIED 与 G4 kill criteria 不撤销；各表不冲抵。
+R4、§9、纯度与便宜底线、门禁 100% ≠ 整体生产可用度 100% 一字未放宽。
