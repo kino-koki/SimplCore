@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/provenance_train_guard.py --merge",
-  "created": "2026-12-25 19:11:09",
+  "created": "2026-12-25 19:35:49",
   "prereg": "docs/PROVENANCE_TRAIN_PREREG.md",
   "gates": {
     "T0": true,
@@ -48,7 +48,8 @@
     "B2": true,
     "B3": true,
     "B4": true,
-    "C7": false
+    "C7": false,
+    "C8": true
   },
   "verdict": "DENIED",
   "pass_condition": "T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4",
@@ -534,6 +535,57 @@
     }
   ],
   "bound_key_conclusion": "幅度轴上守卫 AURC 存在 > 基线的解析下界；剩余差距由证书 B 的决策代价与不对称 λ 主导，不是编码幅度或训练不足；打赢 max-prob 基线在四条约束下不可达",
+  "decision_grid_verdict": "GRANTED",
+  "decision_grid_gates": {
+    "G0": true,
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true
+  },
+  "c8_decision_layer_win": true,
+  "control_any_win": false,
+  "decision_layer_win_supported": true,
+  "mixer_architecture_claim": false,
+  "decision_grid_key_conclusion": "决策层存在外部可覆盖的阈值/权重配置 Bonferroni 校正后打赢基线，负控无赢点 ⇒ 只登记为决策层配置收益，不冒充 mixer 架构收益；最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 AURC 0.1719，n=4000 复核配对差 -0.1037、CI95 [-0.3257,+0.1003]；但唯一赢点守卫 AURC 0.7271 仍高于原台基线 0.7097，该点基线退化到 1.2010 ⇒ 赢主要来自基线阈值退化，不是守卫绝对质量提升，不宣称抗幻觉有效",
+  "decision_grid_diagnostic": {
+    "original_baseline_aurc": 0.7096805265900206,
+    "n_win_points": 1,
+    "win_points": [
+      {
+        "w1": 0.0,
+        "t_hedge": 0.35,
+        "tau_cov": 0.5,
+        "guard_aurc": 0.7270973373944211,
+        "baseline_aurc": 1.2010338838304013,
+        "bonf_upper": -0.2322999947319809
+      }
+    ],
+    "win_point_guard_above_original_baseline": true,
+    "win_point_baseline_degraded": true,
+    "caveat": "唯一校正后赢点的守卫绝对 AURC 仍高于原台基线，而该点同 cfg 的基线 AURC 明显退化 ⇒ 赢主要来自基线阈值退化，不是守卫绝对质量提升"
+  },
+  "decision_best": {
+    "guard_aurc": 0.17185300171546578,
+    "baseline_aurc": 0.3250019243069234,
+    "ref_guard_aurc": 0.17185300171546578,
+    "ref_baseline_aurc": 0.3250019243069234,
+    "mean_diff": -0.10370011791604716,
+    "ci95": [
+      -0.3257343944722156,
+      0.10027733569329265
+    ],
+    "bonf_upper": 0.20837710082596014,
+    "wins": 3343,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 378,
+      "hedge": 113,
+      "clarify": 9,
+      "answer": 100
+    },
+    "fpr": 0.28620689655172415
+  },
   "scale_gates": {
     "S0": true,
     "S1": true,

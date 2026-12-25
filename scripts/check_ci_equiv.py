@@ -99,6 +99,8 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖谱溯源守卫只读复跑"
     assert any(c["kind"] == "script" and "provenance_train_guard" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖训练侧补齐只读复跑"
+    assert any(c["kind"] == "script" and "provenance_decision_grid" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖决策层网格只读复跑"
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖长程信号语料只读复跑"
     assert any(c["kind"] == "script" and "wiring_probe" in c["ref"]

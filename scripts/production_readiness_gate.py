@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 184          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 189          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -701,6 +701,9 @@ def main():
                   "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
                   "docs/PROVENANCE_TRAIN_BOUND_PREREG.md",
                   "docs/PROVENANCE_TRAIN_BOUND.json",
+                  "docs/PROVENANCE_DECISION_PREREG.md",
+                  "docs/PROVENANCE_DECISION_GRID.json",
+                  "scripts/provenance_decision_grid.py",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5193,7 +5196,7 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                                   "M0", "M1", "M2", "M3", "C4",
                                   "H0", "H1", "H2", "H3", "C5",
                                   "K0", "K1", "K2", "K3", "C6",
-                                  "B0", "B1", "B2", "B3", "B4", "C7"}
+                                  "B0", "B1", "B2", "B3", "B4", "C7", "C8"}
         return dict(push_eligible=bool(m["push_eligible"]),
                     condition_preregistered=True,
                     dynamic_no_hardcoded_round=True,
@@ -5417,6 +5420,119 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：C7=False 不冲抵 C6 / 正向读数与推送资格不撤销 / 交付闭环",
           "可证伪纪律", c184)
+
+    # 185~189：决策层对称网格（C8 正向读数，赢点限定如实登记）
+    def c185():
+        pr = (ROOT / "docs/PROVENANCE_DECISION_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "Bonferroni", "负控", "硬否决", "无新训练", "C8",
+                   "全阈值外部可覆盖", "45", "不按结果换语料",
+                   "不撤销收敛轮已获得的正向读数"):
+            assert kw in pr, kw
+        assert "P99.8889" in pr or "99.8889" in pr
+        d = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["no_new_training"] is True and c["n_points"] == 45
+        assert c["w1s"] == [0.0, 0.25, 0.5, 0.75, 1.0]
+        assert c["t_hedges"] == [0.35, 0.45, 0.55]
+        assert c["tau_covs"] == [0.15, 0.30, 0.50]
+        assert c["n_grid"] == 500 and c["n_confirm"] == 4000
+        return dict(prereg=True, no_new_training=True,
+                    grid_preregistered=True, bonferroni_preregistered=True,
+                    negative_control_preregistered=True,
+                    push_readout_not_revoked=True)
+    check("决策层预注册：45 点对称网格 / Bonferroni / 同边际负控产物前固定",
+          "可证伪纪律", c185)
+
+    def c186():
+        d = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
+            encoding="utf-8"))
+        r, c = d["real_grid"], d["control_grid"]
+        assert len(r) == 45 and len(c) == 45
+        assert d["fast_vs_reference_max_diff"] < 1e-12
+        assert d["gates"]["G0"] is True
+        assert d["grid_verdict"] == "GRANTED"
+        for x in r + c:
+            assert x["ci95"][0] <= x["mean_diff"] <= x["ci95"][1]
+            assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+            assert x["n_boot"] == 500
+            assert "state_counts" in x and "fpr" in x
+        assert d["best_real"]["confirm"]["n_boot"] == 4000
+        assert d["best_control"]["confirm"]["n_boot"] == 4000
+        return dict(points=90, fast_vs_ref=0.0,
+                    bonferroni_q=round(d["config"]["bonferroni_q"], 4),
+                    all_points_listed=True)
+    check("网格契约：90 点全列 / fast 与 _aurc 逐位一致 / Bonferroni 校正",
+          "交付完整性", c186)
+
+    def c187():
+        d = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
+            encoding="utf-8"))
+        assert d["c8_any_bonferroni_win"] is True
+        assert d["control_any_bonferroni_win"] is False
+        assert d["decision_layer_win_supported"] is True
+        assert d["mixer_architecture_claim"] is False
+        win = [x for x in d["real_grid"] if x["win_bonferroni"]]
+        assert len(win) == 1 and win[0]["bonf_upper"] < 0
+        assert d["win_point_diagnostic"]["n_win_points"] == 1
+        return dict(c8=True, control_win=False, n_win=1,
+                    win_bonf_upper=round(win[0]["bonf_upper"], 4),
+                    decision_layer_only=True)
+    check("C8 正向读数：唯一 Bonferroni 赢点 / 负控无赢点 / 不冒充架构收益",
+          "可证伪纪律", c187)
+
+    def c188():
+        d = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
+            encoding="utf-8"))
+        dg = d["win_point_diagnostic"]
+        w = dg["win_points"][0]
+        assert w["guard_aurc"] > dg["original_baseline_aurc"]
+        assert w["baseline_aurc"] > dg["original_baseline_aurc"]
+        assert dg["win_point_guard_above_original_baseline"] is True
+        assert dg["win_point_baseline_degraded"] is True
+        c = d["best_real"]["confirm"]
+        assert c["ci95"][0] < 0 < c["ci95"][1]      # 最优点统计不可分
+        assert c["bonf_upper"] > 0
+        assert "基线阈值退化" in d["key_conclusion"]
+        assert "不宣称抗幻觉有效" in d["key_conclusion"]
+        return dict(win_guard=round(w["guard_aurc"], 4),
+                    original_baseline=round(dg["original_baseline_aurc"], 4),
+                    win_baseline=round(w["baseline_aurc"], 4),
+                    best_aurc=round(c["guard_aurc"], 4),
+                    best_ci=c["ci95"], caveat_registered=True)
+    check("赢点限定：守卫绝对 AURC 未优于原台基线 / 最优点 CI 跨 0 / 不宣称抗幻觉",
+          "可证伪纪律", c188)
+
+    def c189():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["gates"]["C6"] is True and m["gates"]["C7"] is False
+        assert m["gates"]["C8"] is True
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        assert m["c8_decision_layer_win"] is True
+        assert m["mixer_architecture_claim"] is False
+        assert "C6 / C7 / C8 三根轴各自独立" in \
+            (ROOT / "docs/PROVENANCE_TRAIN_REPORT.md").read_text(
+                encoding="utf-8")
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "provenance_decision_grid.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/PROVENANCE_DECISION_PREREG.md",
+                  "docs/PROVENANCE_DECISION_GRID.json",
+                  "scripts/provenance_decision_grid.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "C8" in (ROOT / p).read_text(encoding="utf-8"), p
+        return dict(c6=True, c7=False, c8=True,
+                    positive_readout_preserved=True,
+                    push_eligible_preserved=True,
+                    original_denied_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：C6/C7/C8 各自独立 / 正向读数与推送资格不撤销 / 交付闭环",
+          "可证伪纪律", c189)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

@@ -4,7 +4,7 @@
 
 ## 1. 结论：DENIED
 
-通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False}**。正向读数 `True`，推送资格 `True`。
+通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False, 'C8': True}**。正向读数 `True`，推送资格 `True`。
 
 **关键诊断**：两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立（结构可达界轮已把该轴判到底，幅度饱和下 AURC 解析下界仍 > 基线），原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉。**原台 `PROVENANCE_GUARD = DENIED` 不撤销，新台读数不冲抵。**
 
@@ -66,7 +66,15 @@ T1 配对提升 CI95 [+0.2569, +0.3281]；Tensor 图与纯 NumPy 恒等式逐位
 
 **幅度轴上守卫 AURC 存在 > 基线的解析下界；剩余差距由证书 B 的决策代价与不对称 λ 主导，不是编码幅度或训练不足；打赢 max-prob 基线在四条约束下不可达**。C7（打赢基线）= `False` 与 C6（显著改善）各自成立、不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销。
 
-## 8. 边界
+## 8. 决策层对称网格（纯诊断无新训练）
+
+`GRANTED` **{'G0': True, 'G1': True, 'G2': True, 'G3': True, 'G4': True}**；45 点对称网格 + Bonferroni 校正 + 同边际独立负控。C8（校正后打赢基线）= `True`，负控有无赢点 = `False`，宣称 mixer 架构收益 = `False`。
+
+**必须挑明的限定**：唯一校正后赢点守卫 AURC `0.7271` 仍高于原台基线 `0.7097`，而该点同 cfg 基线退化到 `1.2010`；AURC 最优点 n=4000 复核 CI95 [-0.3257, 0.1003] 跨 0 ⇒ 赢主要来自基线阈值退化，不是守卫绝对质量提升，**不宣称抗幻觉有效**。
+
+C6 / C7 / C8 三根轴各自独立、不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销，原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。
+
+## 9. 边界
 
 
 ## 7. 边界

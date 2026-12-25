@@ -1184,6 +1184,9 @@ def merge():
                       B2=bool(bg["B2"]), B3=bool(bg["B3"]),
                       B4=bool(bg["B4"])))
     gates.update(dict(C7=bool(bd["c7_win_baseline"])))
+    dg = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
+        encoding="utf-8"))
+    gates.update(dict(C8=bool(dg["c8_any_bonferroni_win"])))
     # 最终口径：K0∧K1∧K2∧C6∧T5（收敛轮预注册，产物前固定）
     # 结构边界轮为诊断台，不改变正向读数与推送资格
     positive = bool(kg["K0"] and kg["K1"] and kg["K2"] and c6 and t5)
@@ -1248,6 +1251,17 @@ def merge():
                no_cert_aurc=bd["no_cert_aurc"],
                bound_scan=bd["scan"],
                bound_key_conclusion=bd["key_conclusion"],
+               decision_grid_verdict=dg["grid_verdict"],
+               decision_grid_gates={k: bool(dg["gates"][k]) for k in
+                                    ("G0", "G1", "G2", "G3", "G4")},
+               c8_decision_layer_win=bool(dg["c8_any_bonferroni_win"]),
+               control_any_win=bool(dg["control_any_bonferroni_win"]),
+               decision_layer_win_supported=bool(
+                   dg["decision_layer_win_supported"]),
+               mixer_architecture_claim=bool(dg["mixer_architecture_claim"]),
+               decision_grid_key_conclusion=dg["key_conclusion"],
+               decision_grid_diagnostic=dg["win_point_diagnostic"],
+               decision_best=dg["best_real"]["confirm"],
                scale_gates={k: bool(sg[k]) for k in ("S0", "S1", "S2", "S3")},
                learned_v_source=ev["learned_v_source"],
                positive_readout=positive,
@@ -1420,7 +1434,28 @@ def report():
       f"`{m['c7_win_baseline']}` 与 C6（显著改善）各自成立、不冲抵；"
       f"收敛轮 `positive_readout` / `push_eligible` 不撤销。")
     a("")
-    a("## 8. 边界"); a("")
+    a("## 8. 决策层对称网格（纯诊断无新训练）"); a("")
+    a(f"`{m['decision_grid_verdict']}` **{m['decision_grid_gates']}**；"
+      f"45 点对称网格 + Bonferroni 校正 + 同边际独立负控。"
+      f"C8（校正后打赢基线）= `{m['c8_decision_layer_win']}`，"
+      f"负控有无赢点 = `{m['control_any_win']}`，"
+      f"宣称 mixer 架构收益 = `{m['mixer_architecture_claim']}`。")
+    a("")
+    d = m["decision_grid_diagnostic"]
+    a(f"**必须挑明的限定**：唯一校正后赢点守卫 AURC "
+      f"`{d['win_points'][0]['guard_aurc']:.4f}` 仍高于原台基线 "
+      f"`{d['original_baseline_aurc']:.4f}`，而该点同 cfg 基线退化到 "
+      f"`{d['win_points'][0]['baseline_aurc']:.4f}`；"
+      f"AURC 最优点 n=4000 复核 CI95 "
+      f"{[round(x,4) for x in m['decision_best']['ci95']]} 跨 0 ⇒ "
+      f"赢主要来自基线阈值退化，不是守卫绝对质量提升，"
+      f"**不宣称抗幻觉有效**。")
+    a("")
+    a(f"C6 / C7 / C8 三根轴各自独立、不冲抵；收敛轮 "
+      f"`positive_readout` / `push_eligible` 不撤销，"
+      f"原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。")
+    a("")
+    a("## 9. 边界"); a("")
     a("")
     a("## 7. 边界"); a("")
     for v in m["boundaries"]: a(f"- {v}")
@@ -1474,7 +1509,7 @@ def check():
                               "M0", "M1", "M2", "M3", "C4",
                               "H0", "H1", "H2", "H3", "C5",
                               "K0", "K1", "K2", "K3", "C6",
-                              "B0", "B1", "B2", "B3", "B4", "C7"}
+                              "B0", "B1", "B2", "B3", "B4", "C7", "C8"}
     assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
                                              ("T0", "T1", "T2", "T3",
                                               "T4")) else "DENIED")
