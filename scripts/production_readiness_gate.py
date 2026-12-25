@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 189          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 194          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -704,6 +704,10 @@ def main():
                   "docs/PROVENANCE_DECISION_PREREG.md",
                   "docs/PROVENANCE_DECISION_GRID.json",
                   "scripts/provenance_decision_grid.py",
+                  "docs/PROVENANCE_FIXED_BASELINE_PREREG.md",
+                  "docs/PROVENANCE_FIXED_BASELINE.json",
+                  "docs/PROVENANCE_NET_GAIN_PREREG.md",
+                  "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5196,7 +5200,8 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                                   "M0", "M1", "M2", "M3", "C4",
                                   "H0", "H1", "H2", "H3", "C5",
                                   "K0", "K1", "K2", "K3", "C6",
-                                  "B0", "B1", "B2", "B3", "B4", "C7", "C8"}
+                                  "B0", "B1", "B2", "B3", "B4", "C7", "C8",
+                                  "C9", "C10"}
         return dict(push_eligible=bool(m["push_eligible"]),
                     condition_preregistered=True,
                     dynamic_no_hardcoded_round=True,
@@ -5533,6 +5538,126 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：C6/C7/C8 各自独立 / 正向读数与推送资格不撤销 / 交付闭环",
           "可证伪纪律", c189)
+
+    # 190~194：固定基线口径轮 + 证书净增量轮（公平口径收口）
+    def c190():
+        pr = (ROOT / "docs/PROVENANCE_FIXED_BASELINE_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "Bonferroni", "负控", "硬否决", "无新训练", "C9",
+                   "基线口径必须产物前固定", "真正的公平",
+                   "不撤销 C8=True", "不是按结果改判据"):
+            assert kw in pr, kw
+        np_ = (ROOT / "docs/PROVENANCE_NET_GAIN_PREREG.md").read_text(
+            encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "Bonferroni", "负控", "硬否决", "无新训练", "C10",
+                   "剥离阈值收益", "不撤销 C8=True / C9=True",
+                   "两者是不同对照"):
+            assert kw in np_, kw
+        d = json.loads((ROOT / "docs/PROVENANCE_FIXED_BASELINE.json").read_text(
+            encoding="utf-8"))
+        assert d["config"]["baseline_hedge"] == 0.45
+        assert d["config"]["no_new_training"] is True
+        assert d["config"]["n_points"] == 45
+        return dict(two_preregs=True, baseline_fixed_prereg=True,
+                    no_result_driven_rule_change=True,
+                    negative_control_preregistered=True)
+    check("公平口径双预注册：固定基线 0.45 / 净增量负控 / 不按结果改判据",
+          "可证伪纪律", c190)
+
+    def c191():
+        d = json.loads((ROOT / "docs/PROVENANCE_FIXED_BASELINE.json").read_text(
+            encoding="utf-8"))
+        r, c = d["real_grid"], d["control_grid"]
+        assert len(r) == 45 and len(c) == 45
+        assert d["t_hedge_045_identity_max_diff"] == 0.0
+        assert abs(d["fixed_baseline_aurc"]
+                   - d["original_baseline_aurc"]) < 1e-9
+        assert abs(d["fixed_baseline_aurc"] - 0.7096805265900206) < 1e-9
+        assert all(abs(x["baseline_aurc"] - d["fixed_baseline_aurc"]) < 1e-9
+                   for x in r)
+        assert d["gates"]["F0"] is True and d["fixed_verdict"] == "GRANTED"
+        assert d["best_real"]["confirm"]["n_boot"] == 4000
+        assert d["best_control"]["confirm"]["n_boot"] == 4000
+        return dict(points=90, baseline=round(d["fixed_baseline_aurc"], 4),
+                    identity=0.0, baseline_not_drifting=True)
+    check("固定基线契约：基线口径不随候选漂移 / 0.45 档逐位一致 / 90 点全列",
+          "可证伪纪律", c191)
+
+    def c192():
+        d = json.loads((ROOT / "docs/PROVENANCE_FIXED_BASELINE.json").read_text(
+            encoding="utf-8"))
+        assert d["c9_fixed_baseline_win"] is True
+        assert d["n_win_points"] == sum(1 for x in d["real_grid"]
+                                        if x["bonf_upper"] < 0)
+        assert d["control_any_bonferroni_win"] is True
+        assert d["decision_layer_win_supported"] is False
+        assert d["mixer_architecture_claim"] is False
+        assert "不得宣称架构收益" in d["key_conclusion"]
+        cb = d["best_control"]["confirm"]
+        assert cb["ci95"][1] < 0            # 负控最优点也显著打赢固定基线
+        return dict(c9=True, n_win=d["n_win_points"],
+                    control_win=True, control_best_ci=cb["ci95"],
+                    architecture_claim_allowed=False)
+    check("C9 读数：6 点打赢固定基线 / 负控也赢 ⇒ 阈值收益，不宣称架构收益",
+          "可证伪纪律", c192)
+
+    def c193():
+        d = json.loads((ROOT / "docs/PROVENANCE_NET_GAIN.json").read_text(
+            encoding="utf-8"))
+        g = d["grid"]
+        assert len(g) == 45 and d["identity_max_diff"] < 1e-12
+        assert d["gates"]["P0"] is True and d["net_gain_verdict"] == "GRANTED"
+        assert d["c10_certificate_net_gain"] is True
+        assert d["n_win_points"] == sum(1 for x in g
+                                        if x["win_bonferroni"])
+        assert d["best_point_confirm"]["n_boot"] == 8000
+        diag = d["quality_vs_gain_diagnostic"]
+        assert diag["gain_best_worse_than_baseline"] is True
+        assert diag["quality_best_better_than_baseline"] is True
+        assert diag["quality_best"]["real_aurc"] < \
+            diag["original_baseline_aurc"]
+        assert "净增量与绝对质量错位" in d["key_conclusion"]
+        assert "不冲抵" in d["key_conclusion"]
+        return dict(c10=True, n_win=d["n_win_points"],
+                    gain_best_aurc=round(diag["gain_best"]["real_aurc"], 4),
+                    quality_best_aurc=round(diag["quality_best"]["real_aurc"], 4),
+                    dislocation_registered=True)
+    check("C10 净增量：31 点证书带信息 / 净增量与绝对质量错位如实登记",
+          "可证伪纪律", c193)
+
+    def c194():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        for k in ("C6", "C8", "C9", "C10"):
+            assert m["gates"][k] is True, k
+        assert m["gates"]["C7"] is False
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        rep = (ROOT / "docs/PROVENANCE_TRAIN_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "C6 / C7 / C8 / C9 / C10 五根轴各自独立" in rep
+        assert "不是同一件事" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        for x in ("provenance_decision_grid.py --check-fixed",
+                  "provenance_decision_grid.py --check-net"):
+            assert x in ci, x
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/PROVENANCE_FIXED_BASELINE_PREREG.md",
+                  "docs/PROVENANCE_FIXED_BASELINE.json",
+                  "docs/PROVENANCE_NET_GAIN_PREREG.md",
+                  "docs/PROVENANCE_NET_GAIN.json"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "C10" in (ROOT / p).read_text(encoding="utf-8"), p
+        return dict(c6=True, c7=False, c8=True, c9=True, c10=True,
+                    positive_readout_preserved=True,
+                    push_eligible_preserved=True,
+                    original_denied_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：C6~C10 各自独立 / 正向读数与推送资格不撤销 / 交付闭环",
+          "可证伪纪律", c194)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

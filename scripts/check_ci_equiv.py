@@ -101,6 +101,13 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖训练侧补齐只读复跑"
     assert any(c["kind"] == "script" and "provenance_decision_grid" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖决策层网格只读复跑"
+    ci_tx = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+    assert "provenance_decision_grid.py --check-fixed" in ci_tx, \
+        "core 未覆盖固定基线只读复跑"
+    assert "provenance_decision_grid.py --check-net" in ci_tx, \
+        "core 未覆盖净增量只读复跑"
+    assert sum(1 for c in jobs["core"]["claims"]
+               if c["ref"] == "scripts/provenance_decision_grid.py") >= 2
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖长程信号语料只读复跑"
     assert any(c["kind"] == "script" and "wiring_probe" in c["ref"]

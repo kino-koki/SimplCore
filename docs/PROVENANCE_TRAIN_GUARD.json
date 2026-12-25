@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/provenance_train_guard.py --merge",
-  "created": "2026-12-25 19:35:49",
+  "created": "2026-12-25 20:01:59",
   "prereg": "docs/PROVENANCE_TRAIN_PREREG.md",
   "gates": {
     "T0": true,
@@ -49,7 +49,9 @@
     "B3": true,
     "B4": true,
     "C7": false,
-    "C8": true
+    "C8": true,
+    "C9": true,
+    "C10": true
   },
   "verdict": "DENIED",
   "pass_condition": "T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4",
@@ -586,6 +588,87 @@
     },
     "fpr": 0.28620689655172415
   },
+  "fixed_baseline_verdict": "GRANTED",
+  "fixed_baseline_gates": {
+    "F0": true,
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true
+  },
+  "c9_fixed_baseline_win": true,
+  "fixed_control_any_win": true,
+  "fixed_baseline_aurc": 0.7096805266,
+  "fixed_n_win_points": 6,
+  "fixed_best": {
+    "guard_aurc": 0.17185300171546578,
+    "baseline_aurc": 0.7096805265900206,
+    "ref_guard_aurc": 0.17185300171546578,
+    "ref_baseline_aurc": 0.7096805265900206,
+    "mean_diff": -0.6529791411906342,
+    "ci95": [
+      -1.008245111785354,
+      -0.31898557271653655
+    ],
+    "bonf_upper": -0.15810607438774119,
+    "wins": 4000,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 378,
+      "hedge": 113,
+      "clarify": 9,
+      "answer": 100
+    },
+    "fpr": 0.28620689655172415
+  },
+  "fixed_key_conclusion": "主网格存在校正后打赢点但负控也存在 ⇒ 不得宣称架构收益；最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 AURC 0.1719，n=4000 复核配对差 -0.6530、CI95 [-1.0082,-0.3190]",
+  "net_gain_verdict": "GRANTED",
+  "net_gain_gates": {
+    "P0": true,
+    "P1": true,
+    "P2": true,
+    "P3": true
+  },
+  "c10_certificate_net_gain": true,
+  "net_n_win_points": 31,
+  "net_best_confirm": {
+    "real_aurc": 0.17185300171546578,
+    "ctrl_aurc": 0.3198638765193703,
+    "ref_real_aurc": 0.17185300171546578,
+    "ref_ctrl_aurc": 0.3198638765193703,
+    "mean_diff": -0.16168193256010896,
+    "ci95": [
+      -0.3497248110441182,
+      0.018443915486225645
+    ],
+    "bonf_upper": 0.12266588582245373,
+    "wins": 7708,
+    "n_boot": 8000
+  },
+  "net_diagnostic": {
+    "original_baseline_aurc": 0.7096805265900206,
+    "gain_best": {
+      "w1": 0.5,
+      "t_hedge": 0.45,
+      "tau_cov": 0.5,
+      "real_aurc": 1.2079095509585756,
+      "ctrl_aurc": 2.9814587040968306,
+      "mean_diff": -1.4536223802805883,
+      "bonf_upper": -0.854795226056484
+    },
+    "quality_best": {
+      "w1": 0.0,
+      "t_hedge": 0.55,
+      "tau_cov": 0.5,
+      "real_aurc": 0.17185300171546578,
+      "mean_diff": -0.16032823868977525,
+      "bonf_upper": 0.1111195134496955
+    },
+    "gain_best_worse_than_baseline": true,
+    "quality_best_better_than_baseline": true,
+    "caveat": "净增量最显著的点绝对 AURC 仍远差于原台基线，而绝对质量最优点的净增量统计不可分 ⇒ 『证书带信息』与『守卫绝对质量领先』不是同一件事"
+  },
+  "net_key_conclusion": "45 点中 31 点 Bonferroni 校正后证书净增量显著为负 （首个 w1=0.0/t_hedge=0.35/tau_cov=0.3，净增量 -0.6393）⇒ 证书 B 相对同边际独立 cov 带信息；但仅登记为净增量读数，不冲抵固定基线轮 F2『负控也有赢点 ⇒ 不得宣称架构收益』，不宣称抗幻觉有效；固定最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 n=8000 复核净增量 -0.1617、CI95 [-0.3497,+0.0184]、Bonferroni 上分位 +0.1227；且净增量最优点绝对 AURC 1.2079 仍差于原台基线 0.7097，净增量与绝对质量错位，二者不得冲抵",
   "scale_gates": {
     "S0": true,
     "S1": true,

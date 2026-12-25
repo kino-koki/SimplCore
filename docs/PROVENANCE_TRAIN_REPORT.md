@@ -4,7 +4,7 @@
 
 ## 1. 结论：DENIED
 
-通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False, 'C8': True}**。正向读数 `True`，推送资格 `True`。
+通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True, 'B0': True, 'B1': False, 'B2': True, 'B3': True, 'B4': True, 'C7': False, 'C8': True, 'C9': True, 'C10': True}**。正向读数 `True`，推送资格 `True`。
 
 **关键诊断**：两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立（结构可达界轮已把该轴判到底，幅度饱和下 AURC 解析下界仍 > 基线），原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉。**原台 `PROVENANCE_GUARD = DENIED` 不撤销，新台读数不冲抵。**
 
@@ -74,7 +74,18 @@ T1 配对提升 CI95 [+0.2569, +0.3281]；Tensor 图与纯 NumPy 恒等式逐位
 
 C6 / C7 / C8 三根轴各自独立、不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销，原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。
 
-## 9. 边界
+## 9. 固定基线口径与证书净增量（公平口径收口）
+
+上一轮暴露的口径缺陷：`max-prob` 基线判定阈值跟着候选点 `t_hedge` 漂移 ⇒ 基线自身随候选配置变好变坏，不是公平仲裁。本轮把基线阈值产物前固定为 `0.45`（原台口径），只固定对手口径、守卫侧不动；`t_hedge=0.45` 档与网格轮逐位一致 `0.0`，固定基线 AURC `0.7097`。
+
+**C9 = `True`**：`GRANTED` **{'F0': True, 'F1': True, 'F2': True, 'F3': True, 'F4': True}**，45 点中 `6` 点 Bonferroni 校正后打赢固定基线；最优点 n=4000 配对差 `-0.6530`、CI95 [-1.0082, -0.319]。**但负控也有校正后赢点 = `True`** ⇒ 按 F2 不得宣称架构收益（`t_hedge=0.55` 的保守拒答阈值本身就足以大幅降 AURC）。
+
+**C10 = `True`**：`GRANTED` **{'P0': True, 'P1': True, 'P2': True, 'P3': True}**，同 cfg 配对 `AURC(真实 cov) − AURC(同边际独立 cov)`，45 点中 `31` 点校正后净增量显著为负 ⇒ 证书 B 相对独立 cov 带信息。
+**错位必须挑明**：净增量最优点绝对 AURC `1.2079` 仍远差于原台基线 `0.7097`；绝对质量最优点 `0.1719` 的 n=8000 复核净增量 `-0.1617`、CI95 [-0.3497, 0.0184] 跨 0 ⇒ **『证书带信息』与『守卫绝对质量领先』不是同一件事，不得冲抵**。
+
+C6 / C7 / C8 / C9 / C10 五根轴各自独立、不冲抵；收敛轮 `positive_readout` / `push_eligible` 不撤销；R4 无评测不宣称抗幻觉、原台 DENIED 与 G4 kill criteria 不撤销。
+
+## 10. 边界
 
 
 ## 7. 边界

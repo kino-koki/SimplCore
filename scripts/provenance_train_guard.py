@@ -1187,6 +1187,12 @@ def merge():
     dg = json.loads((ROOT / "docs/PROVENANCE_DECISION_GRID.json").read_text(
         encoding="utf-8"))
     gates.update(dict(C8=bool(dg["c8_any_bonferroni_win"])))
+    fx = json.loads((ROOT / "docs/PROVENANCE_FIXED_BASELINE.json").read_text(
+        encoding="utf-8"))
+    nga = json.loads((ROOT / "docs/PROVENANCE_NET_GAIN.json").read_text(
+        encoding="utf-8"))
+    gates.update(dict(C9=bool(fx["c9_fixed_baseline_win"]),
+                      C10=bool(nga["c10_certificate_net_gain"])))
     # 最终口径：K0∧K1∧K2∧C6∧T5（收敛轮预注册，产物前固定）
     # 结构边界轮为诊断台，不改变正向读数与推送资格
     positive = bool(kg["K0"] and kg["K1"] and kg["K2"] and c6 and t5)
@@ -1262,6 +1268,23 @@ def merge():
                decision_grid_key_conclusion=dg["key_conclusion"],
                decision_grid_diagnostic=dg["win_point_diagnostic"],
                decision_best=dg["best_real"]["confirm"],
+               fixed_baseline_verdict=fx["fixed_verdict"],
+               fixed_baseline_gates={k: bool(fx["gates"][k]) for k in
+                                     ("F0", "F1", "F2", "F3", "F4")},
+               c9_fixed_baseline_win=bool(fx["c9_fixed_baseline_win"]),
+               fixed_control_any_win=bool(fx["control_any_bonferroni_win"]),
+               fixed_baseline_aurc=fx["fixed_baseline_aurc"],
+               fixed_n_win_points=fx["n_win_points"],
+               fixed_best=fx["best_real"]["confirm"],
+               fixed_key_conclusion=fx["key_conclusion"],
+               net_gain_verdict=nga["net_gain_verdict"],
+               net_gain_gates={k: bool(nga["gates"][k]) for k in
+                               ("P0", "P1", "P2", "P3")},
+               c10_certificate_net_gain=bool(nga["c10_certificate_net_gain"]),
+               net_n_win_points=nga["n_win_points"],
+               net_best_confirm=nga["best_point_confirm"],
+               net_diagnostic=nga["quality_vs_gain_diagnostic"],
+               net_key_conclusion=nga["key_conclusion"],
                scale_gates={k: bool(sg[k]) for k in ("S0", "S1", "S2", "S3")},
                learned_v_source=ev["learned_v_source"],
                positive_readout=positive,
@@ -1455,7 +1478,43 @@ def report():
       f"`positive_readout` / `push_eligible` 不撤销，"
       f"原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。")
     a("")
-    a("## 9. 边界"); a("")
+    a("## 9. 固定基线口径与证书净增量（公平口径收口）"); a("")
+    a(f"上一轮暴露的口径缺陷：`max-prob` 基线判定阈值跟着候选点 "
+      f"`t_hedge` 漂移 ⇒ 基线自身随候选配置变好变坏，不是公平仲裁。"
+      f"本轮把基线阈值产物前固定为 `0.45`（原台口径），"
+      f"只固定对手口径、守卫侧不动；`t_hedge=0.45` 档与网格轮"
+      f"逐位一致 `0.0`，固定基线 AURC `{m['fixed_baseline_aurc']:.4f}`。")
+    a("")
+    a(f"**C9 = `{m['c9_fixed_baseline_win']}`**："
+      f"`{m['fixed_verdict'] if 'fixed_verdict' in m else m['fixed_baseline_verdict']}` "
+      f"**{m['fixed_baseline_gates']}**，45 点中 "
+      f"`{m['fixed_n_win_points']}` 点 Bonferroni 校正后打赢固定基线；"
+      f"最优点 n=4000 配对差 "
+      f"`{m['fixed_best']['mean_diff']:+.4f}`、CI95 "
+      f"{[round(x,4) for x in m['fixed_best']['ci95']]}。"
+      f"**但负控也有校正后赢点 = `{m['fixed_control_any_win']}`** ⇒ "
+      f"按 F2 不得宣称架构收益（`t_hedge=0.55` 的保守拒答阈值本身"
+      f"就足以大幅降 AURC）。")
+    a("")
+    a(f"**C10 = `{m['c10_certificate_net_gain']}`**："
+      f"`{m['net_gain_verdict']}` **{m['net_gain_gates']}**，"
+      f"同 cfg 配对 `AURC(真实 cov) − AURC(同边际独立 cov)`，"
+      f"45 点中 `{m['net_n_win_points']}` 点校正后净增量显著为负 ⇒ "
+      f"证书 B 相对独立 cov 带信息。")
+    nd = m["net_diagnostic"]
+    a(f"**错位必须挑明**：净增量最优点绝对 AURC "
+      f"`{nd['gain_best']['real_aurc']:.4f}` 仍远差于原台基线 "
+      f"`{nd['original_baseline_aurc']:.4f}`；绝对质量最优点 "
+      f"`{nd['quality_best']['real_aurc']:.4f}` 的 n=8000 复核净增量 "
+      f"`{m['net_best_confirm']['mean_diff']:+.4f}`、CI95 "
+      f"{[round(x,4) for x in m['net_best_confirm']['ci95']]} 跨 0 ⇒ "
+      f"**『证书带信息』与『守卫绝对质量领先』不是同一件事，不得冲抵**。")
+    a("")
+    a("C6 / C7 / C8 / C9 / C10 五根轴各自独立、不冲抵；收敛轮 "
+      "`positive_readout` / `push_eligible` 不撤销；"
+      "R4 无评测不宣称抗幻觉、原台 DENIED 与 G4 kill criteria 不撤销。")
+    a("")
+    a("## 10. 边界"); a("")
     a("")
     a("## 7. 边界"); a("")
     for v in m["boundaries"]: a(f"- {v}")
@@ -1509,7 +1568,8 @@ def check():
                               "M0", "M1", "M2", "M3", "C4",
                               "H0", "H1", "H2", "H3", "C5",
                               "K0", "K1", "K2", "K3", "C6",
-                              "B0", "B1", "B2", "B3", "B4", "C7", "C8"}
+                              "B0", "B1", "B2", "B3", "B4", "C7", "C8",
+                              "C9", "C10"}
     assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
                                              ("T0", "T1", "T2", "T3",
                                               "T4")) else "DENIED")
@@ -1527,6 +1587,12 @@ def check():
     assert m["c7_win_baseline"] is False
     assert m["a_min"] > m["a_baseline"] and m["no_cert_aurc"] < m["a_min"]
     assert len(m["bound_scan"]) == 8
+    assert m["c9_fixed_baseline_win"] == bool(m["gates"]["C9"])
+    assert m["c10_certificate_net_gain"] == bool(m["gates"]["C10"])
+    assert abs(m["fixed_baseline_aurc"]
+               - m["net_diagnostic"]["original_baseline_aurc"]) < 1e-9
+    assert m["fixed_control_any_win"] is True
+    assert m["net_diagnostic"]["gain_best_worse_than_baseline"] is True
     assert set(m["by_tau"]) == {str(x) for x in TAUS}
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))

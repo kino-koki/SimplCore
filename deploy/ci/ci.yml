@@ -110,6 +110,10 @@ jobs:
         run: python scripts/provenance_train_guard.py --check
       - name: Provenance decision-grid prereg (read-only)
         run: python scripts/provenance_decision_grid.py --check
+      - name: Provenance fixed-baseline / net-gain prereg (read-only)
+        run: |
+          python scripts/provenance_decision_grid.py --check-fixed
+          python scripts/provenance_decision_grid.py --check-net
       - name: Total-fair dual (read-only, writes dual json)
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)
