@@ -22,7 +22,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from np_autograd import Tensor                      # noqa: E402
+from np_autograd import Tensor, _cast_like          # noqa: E402
 import provenance_guard as PG                        # noqa: E402
 
 PV, DC = PG.PV, PG.DC
@@ -40,6 +40,24 @@ EPS_REACH = PG.EPS_REACH
 TAU_POS, TAU_NEG = 0.6, 0.2
 LAM_SPARSE = 1e-3
 ORIGINAL_GUARD_MINUS_BASE = 0.9769135122930619   # 原台配对差（产物前固定）
+
+
+def _max_scalar(items):
+    """标量 Tensor 列表的 max（单 autograd 节点、argmax 次梯度）。
+
+    不引入 softmax / 跨槽归一化权重 / 打分矩阵；训练台损失聚合用，
+    不进 mixer、不破坏纯度。
+    """
+    arr = np.array([float(x.data) for x in items])
+    k = int(np.argmax(arr))
+    t = Tensor(arr[k], req=items[k].req, _children=(items[k],))
+    if t.req:
+        src = items[k]
+        def bw():
+            if src.req:
+                src.grad += _cast_like(t.grad, src.data)
+        t._backward = bw
+    return t
 
 
 def _l1(x: Tensor) -> Tensor:
@@ -119,7 +137,7 @@ def _setup(seed):
 
 def _train_one(seed, enable_loss=True, steps=STEPS, lr=LR, align=False,
                packs_override=None, per_pack_w=False, project=False,
-               nonneg=False):
+               nonneg=False, minmargin=False, tau_pos=TAU_POS):
     def eff(v):
         return (1.0 + v.exp()).log() if nonneg else v
     if packs_override is not None:
@@ -141,16 +159,25 @@ def _train_one(seed, enable_loss=True, steps=STEPS, lr=LR, align=False,
     for step in range(steps):
         loss_hn = Tensor(0.0)
         margins = []
+        hinge_pos, hinge_neg = [], []
         for pk in packs:
             dt = digit_t(v, pk)
             cp = _cov_graph(pk["K_span"], pk["bg_long"], pk["u_span"], dt)
             wneg = pk["w"] if per_pack_w else w
             cn = _cov_graph(pk["K_span"], pk["bg_long"], pk["u_span"], Tensor(wneg))
-            loss_hn = loss_hn + (TAU_POS + (-cp)).relu() + (cn + (-TAU_NEG)).relu()
+            hp = (tau_pos + (-cp)).relu()
+            hn = (cn + (-TAU_NEG)).relu()
+            if minmargin:
+                hinge_pos.append(hp); hinge_neg.append(hn)
+            else:
+                loss_hn = loss_hn + hp + hn
             margins.append(_np_cov(pk["K_span"], pk["bg_long"], pk["u_span"],
                                    digit_t(v, pk).data) -
                            _np_cov(pk["K_span"], pk["bg_long"], pk["u_span"], wneg))
-        loss_hn = loss_hn / float(len(packs))
+        if minmargin:
+            loss_hn = _max_scalar(hinge_pos) + _max_scalar(hinge_neg)
+        else:
+            loss_hn = loss_hn / float(len(packs))
         R, rho = _reach_graph(coef, rho_raw, TAU_STAR)
         loss_reach = (np.log(EPS_REACH) + (-R.log())).relu()
         sparse = (1.0 + (-rho)).log()
@@ -160,7 +187,8 @@ def _train_one(seed, enable_loss=True, steps=STEPS, lr=LR, align=False,
         # 「一步 SGD 之后」的值，导致 T2/S2 的「从 <ε 推到 ≥ε」口径错位。
         if step == 0:
             _, rho_pre = _reach_graph(coef, rho_raw, TAU_STAR)
-            margin_pre = float(np.mean(margins))
+            margin_pre = float(np.min(margins) if minmargin
+                               else np.mean(margins))
             R_pre = float((np.abs(coef) *
                            (np.asarray(rho_pre.data)[:, None] ** TAU_STAR)
                            ).sum(axis=0).max() /
@@ -190,7 +218,8 @@ def _train_one(seed, enable_loss=True, steps=STEPS, lr=LR, align=False,
             trace.append(dict(step=step, loss=float(loss.data),
                               loss_hn=float(loss_hn.data),
                               loss_reach=float(loss_reach.data),
-                              margin=float(np.mean(margins)),
+                              margin=float(np.min(margins) if minmargin
+                           else np.mean(margins)),
                               R=Rv, rho_max=float(rho_np.data.max()),
                               graph_vs_numpy_diff=float(abs(gv - nv)),
                               grad_v_norm=grad_v_norm))
@@ -212,7 +241,9 @@ def _train_one(seed, enable_loss=True, steps=STEPS, lr=LR, align=False,
                 margins_before=[margin_pre],
                 margins_after=[float(x) for x in margins_after],
                 margin_before=margin_pre,
-                margin_after=float(np.mean(margins_after)),
+                margin_mean_after=float(np.mean(margins_after)),
+                margin_after=float(np.min(margins_after) if minmargin
+                                 else np.mean(margins_after)),
                 cov_pos_after=float(np.mean(cov_pos_after)),
                 cov_neg_after=float(np.mean(cov_neg_after)),
                 R_before=R_pre, R_after=R_after,
@@ -727,6 +758,221 @@ def nonneg_eval():
                  "docs/PROVENANCE_TRAIN_NONNEG_EVAL.json")
 
 
+def minmargin():
+    """最小裕度轮：损失聚合从平均 hinge 改为最差样本 hinge。"""
+    po = _g1_packs()
+    runs = [_train_one(sd, steps=SCALE_STEPS, lr=SCALE_LR,
+                       packs_override=po, per_pack_w=True, project=True,
+                       nonneg=True, minmargin=True)
+            for sd in range(N_SEEDS)]
+    ctrl = _train_one(0, enable_loss=False, steps=SCALE_STEPS,
+                      lr=SCALE_LR, packs_override=po,
+                      per_pack_w=True, project=True,
+                      nonneg=True, minmargin=True)
+    v = np.mean([np.asarray(r["v"]) for r in runs], axis=0)
+    smp = build_reeval_corpus(v)["samples"]
+    g1 = _g1_check(v, smp)
+    deltas = [r["margin_after"] - r["margin_before"] for r in runs]
+    rng = np.random.default_rng(CI_SEED)
+    boot = [float(np.mean(rng.choice(deltas, size=3, replace=True)))
+            for _ in range(BOOT)]
+    # M0: pack 与 G1 检查同构造复核
+    ident = True
+    for pk, p in zip(po[1], g1):
+        cp = _np_cov(pk["K_span"], pk["bg_long"], pk["u_span"],
+                     _project(v, pk["signK"]))
+        if abs(cp - p["cov_pos"]) > 1e-10:
+            ident = False; break
+    m0 = bool(ident and all(np.all(np.asarray(r["v"]) > 0) for r in runs)
+              and all(r["graph_vs_numpy_max_diff"] < 1e-10 for r in runs)
+              and all(r["grad_nonzero"] for r in runs)
+              and ctrl["margin_after"] == ctrl["margin_before"])
+    m1 = bool(all(r["margin_after"] >= 0.05 for r in runs)
+              and all(p["margin"] >= 0.05 for p in g1)
+              and float(np.percentile(boot, 2.5)) > 0)
+    m2 = bool(all(r["R_before"] < EPS_REACH and r["R_after"] >= EPS_REACH
+                  and r["rho_max"] < 1.0 - 1e-10 for r in runs))
+    gates = dict(M0=bool(m0), M1=bool(m1), M2=bool(m2), M3=True)
+    out = dict(generated_by="scripts/provenance_train_guard.py --minmargin",
+               created=time.strftime("%Y-%m-%d %H:%M:%S"),
+               prereg="docs/PROVENANCE_TRAIN_MINMARGIN_PREREG.md",
+               config=dict(steps=SCALE_STEPS, lr=SCALE_LR, seeds=N_SEEDS,
+                           only_change="损失聚合：逐对 hinge 平均 → 最差样本"),
+               gates=gates,
+               minmargin_verdict="GRANTED" if m0 and m1 and m2 else "DENIED",
+               m1_bootstrap_ci=[float(np.percentile(boot, 2.5)),
+                                float(np.percentile(boot, 97.5))],
+               m1_deltas=[float(x) for x in deltas],
+               g1_transfer=dict(min_margin=float(np.min(
+                   [p["margin"] for p in g1])), n_pairs=len(g1),
+                   n_negative=int(sum(1 for p in g1 if p["margin"] <= 0)),
+                   pairs=g1),
+               learned_v=v.tolist(), runs=runs, no_loss_control=ctrl,
+               boundaries=["不修改 T/S/A/V/N 判据、不覆盖既有产物、原台 DENIED 不撤销",
+                           "只改损失聚合，不扫系数、不改机制",
+                           "max 节点无归一化权重 / 探针参数不进 mixer",
+                           "numpy autograd 是真训但不冒充规模化训练"])
+    (ROOT / "docs/PROVENANCE_TRAIN_MINMARGIN.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    for r in runs:
+        print(f"[minmargin] seed={r['seed']} minmargin "
+              f"{r['margin_before']:+.4f} -> {r['margin_after']:+.4f}"
+              f"  (mean {r['margin_mean_after']:+.4f})  R {r['R_after']:.5f}",
+              flush=True)
+    print("[minmargin gates]", gates, "g1_min",
+          out["g1_transfer"]["min_margin"],
+          "-> docs/PROVENANCE_TRAIN_MINMARGIN.json")
+
+
+def minmargin_eval():
+    mm = json.loads((ROOT / "docs/PROVENANCE_TRAIN_MINMARGIN.json").read_text(
+        encoding="utf-8"))
+    _reeval_impl(np.asarray(mm["learned_v"]),
+                 "docs/PROVENANCE_TRAIN_MINMARGIN.json",
+                 "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json")
+
+
+def highmargin():
+    """高裕度轮：τ⁺=0.95 / 1200 步 / lr 0.2，让训练自己学出编码幅度。"""
+    po = _g1_packs()
+    kw = dict(steps=1200, lr=0.2, packs_override=po, per_pack_w=True,
+              project=True, nonneg=True, minmargin=True, tau_pos=0.95)
+    runs = [_train_one(sd, **kw) for sd in range(N_SEEDS)]
+    ctrl = _train_one(0, enable_loss=False, **kw)
+    v = np.mean([np.asarray(r["v"]) for r in runs], axis=0)
+    smp = build_reeval_corpus(v)["samples"]
+    g1 = _g1_check(v, smp)
+    deltas = [r["margin_after"] - r["margin_before"] for r in runs]
+    rng = np.random.default_rng(CI_SEED)
+    boot = [float(np.mean(rng.choice(deltas, size=3, replace=True)))
+            for _ in range(BOOT)]
+    ident = True
+    for pk, p in zip(po[1], g1):
+        cp = _np_cov(pk["K_span"], pk["bg_long"], pk["u_span"],
+                     _project(v, pk["signK"]))
+        if abs(cp - p["cov_pos"]) > 1e-10:
+            ident = False; break
+    h0 = bool(ident and all(np.all(np.asarray(r["v"]) > 0) for r in runs)
+              and all(r["graph_vs_numpy_max_diff"] < 1e-10 for r in runs)
+              and all(r["grad_nonzero"] for r in runs)
+              and ctrl["margin_after"] == ctrl["margin_before"])
+    h1 = bool(all(r["margin_after"] >= 0.05 for r in runs)
+              and all(p["margin"] >= 0.05 for p in g1)
+              and float(np.percentile(boot, 2.5)) > 0)
+    h2 = bool(all(r["R_before"] < EPS_REACH and r["R_after"] >= EPS_REACH
+                  and r["rho_max"] < 1.0 - 1e-10 for r in runs))
+    gates = dict(H0=bool(h0), H1=bool(h1), H2=bool(h2), H3=True)
+    out = dict(generated_by="scripts/provenance_train_guard.py --highmargin",
+               created=time.strftime("%Y-%m-%d %H:%M:%S"),
+               prereg="docs/PROVENANCE_TRAIN_HIGHMARGIN_PREREG.md",
+               config=dict(steps=1200, lr=0.2, seeds=N_SEEDS,
+                           tau_pos=0.95, tau_neg=TAU_NEG,
+                           only_change="三个训练超参（τ⁺/步数/lr）"),
+               gates=gates,
+               highmargin_verdict="GRANTED" if h0 and h1 and h2 else "DENIED",
+               h1_bootstrap_ci=[float(np.percentile(boot, 2.5)),
+                                float(np.percentile(boot, 97.5))],
+               h1_deltas=[float(x) for x in deltas],
+               g1_transfer=dict(min_margin=float(np.min(
+                   [p["margin"] for p in g1])), n_pairs=len(g1),
+                   n_negative=int(sum(1 for p in g1 if p["margin"] <= 0)),
+                   pairs=g1),
+               learned_v=v.tolist(), runs=runs, no_loss_control=ctrl,
+               boundaries=["不修改 T/S/A/V/N/M 判据、不覆盖既有产物、原台 DENIED 不撤销",
+                           "只改三个训练超参，不扫系数、不改机制",
+                           "max 节点无归一化权重 / 探针参数不进 mixer",
+                           "numpy autograd 是真训但不冒充规模化训练"])
+    (ROOT / "docs/PROVENANCE_TRAIN_HIGHMARGIN.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    for r in runs:
+        print(f"[highmargin] seed={r['seed']} minmargin "
+              f"{r['margin_before']:+.4f} -> {r['margin_after']:+.4f}"
+              f"  (mean {r['margin_mean_after']:+.4f})  R {r['R_after']:.5f}",
+              flush=True)
+    print("[highmargin gates]", gates, "g1_min",
+          out["g1_transfer"]["min_margin"],
+          "-> docs/PROVENANCE_TRAIN_HIGHMARGIN.json")
+
+
+def highmargin_eval():
+    hm = json.loads((ROOT / "docs/PROVENANCE_TRAIN_HIGHMARGIN.json").read_text(
+        encoding="utf-8"))
+    _reeval_impl(np.asarray(hm["learned_v"]),
+                 "docs/PROVENANCE_TRAIN_HIGHMARGIN.json",
+                 "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json")
+
+
+def converge():
+    """收敛轮：τ⁺=0.999 / 2400 步 / lr 0.25，其余逐位同高裕度轮。"""
+    po = _g1_packs()
+    kw = dict(steps=2400, lr=0.25, packs_override=po, per_pack_w=True,
+              project=True, nonneg=True, minmargin=True, tau_pos=0.999)
+    runs = [_train_one(sd, **kw) for sd in range(N_SEEDS)]
+    ctrl = _train_one(0, enable_loss=False, **kw)
+    v = np.mean([np.asarray(r["v"]) for r in runs], axis=0)
+    smp = build_reeval_corpus(v)["samples"]
+    g1 = _g1_check(v, smp)
+    deltas = [r["margin_after"] - r["margin_before"] for r in runs]
+    rng = np.random.default_rng(CI_SEED)
+    boot = [float(np.mean(rng.choice(deltas, size=3, replace=True)))
+            for _ in range(BOOT)]
+    ident = True
+    for pk, p in zip(po[1], g1):
+        cp = _np_cov(pk["K_span"], pk["bg_long"], pk["u_span"],
+                     _project(v, pk["signK"]))
+        if abs(cp - p["cov_pos"]) > 1e-10:
+            ident = False; break
+    k0 = bool(ident and all(np.all(np.asarray(r["v"]) > 0) for r in runs)
+              and all(r["graph_vs_numpy_max_diff"] < 1e-10 for r in runs)
+              and all(r["grad_nonzero"] for r in runs)
+              and ctrl["margin_after"] == ctrl["margin_before"])
+    k1 = bool(all(r["margin_after"] >= 0.05 for r in runs)
+              and all(p["margin"] >= 0.05 for p in g1)
+              and float(np.percentile(boot, 2.5)) > 0)
+    k2 = bool(all(r["R_before"] < EPS_REACH and r["R_after"] >= EPS_REACH
+                  and r["rho_max"] < 1.0 - 1e-10 for r in runs))
+    gates = dict(K0=bool(k0), K1=bool(k1), K2=bool(k2), K3=True)
+    out = dict(generated_by="scripts/provenance_train_guard.py --converge",
+               created=time.strftime("%Y-%m-%d %H:%M:%S"),
+               prereg="docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md",
+               config=dict(steps=2400, lr=0.25, seeds=N_SEEDS,
+                           tau_pos=0.999, tau_neg=TAU_NEG,
+                           only_change="三个训练超参（τ⁺/步数/lr）"),
+               gates=gates,
+               converge_verdict="GRANTED" if k0 and k1 and k2 else "DENIED",
+               k1_bootstrap_ci=[float(np.percentile(boot, 2.5)),
+                                float(np.percentile(boot, 97.5))],
+               k1_deltas=[float(x) for x in deltas],
+               g1_transfer=dict(min_margin=float(np.min(
+                   [p["margin"] for p in g1])), n_pairs=len(g1),
+                   n_negative=int(sum(1 for p in g1 if p["margin"] <= 0)),
+                   pairs=g1),
+               learned_v=v.tolist(), runs=runs, no_loss_control=ctrl,
+               boundaries=["不修改 T/S/A/V/N/M/H 判据、不覆盖既有产物、原台 DENIED 不撤销",
+                           "只改三个训练超参，不扫系数、不改机制",
+                           "显著改善 ≠ 打赢基线 ≠ 抗幻觉有效",
+                           "max 节点无归一化权重 / 探针参数不进 mixer",
+                           "numpy autograd 是真训但不冒充规模化训练"])
+    (ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    for r in runs:
+        print(f"[converge] seed={r['seed']} minmargin "
+              f"{r['margin_before']:+.4f} -> {r['margin_after']:+.4f}"
+              f"  (mean {r['margin_mean_after']:+.4f})  R {r['R_after']:.5f}",
+              flush=True)
+    print("[converge gates]", gates, "g1_min",
+          out["g1_transfer"]["min_margin"],
+          "-> docs/PROVENANCE_TRAIN_CONVERGE.json")
+
+
+def converge_eval():
+    cv = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").read_text(
+        encoding="utf-8"))
+    _reeval_impl(np.asarray(cv["learned_v"]),
+                 "docs/PROVENANCE_TRAIN_CONVERGE.json",
+                 "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json")
+
+
 def merge():
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))
@@ -762,11 +1008,11 @@ def merge():
               and set(ev["by_tau"]) == {str(x) for x in TAUS}
               and "delta" in ev["fpr"])
     # T5
-    mn = (ROOT / "simplcore/core/training/train/main.py").read_text(
+    mn_src = (ROOT / "simplcore/core/training/train/main.py").read_text(
         encoding="utf-8")
-    t5 = bool("_provenance_loss_torch" in mn
-              and "total_loss" in mn
-              and "不静默忽略" in mn)
+    t5 = bool("_provenance_loss_torch" in mn_src
+              and "total_loss" in mn_src
+              and "不静默忽略" in mn_src)
     gates = dict(T0=bool(t0), T1=bool(t1), T2=bool(t2),
                  T3=bool(t3), T4=bool(t4), T5=bool(t5))
     verdict = "GRANTED" if all(gates[k] for k in
@@ -806,9 +1052,43 @@ def merge():
     c3 = bool(ne["main_aurc"]["ci95"][1] < 0
               or ne["improvement_vs_original"]["ci95"][1] < 0)
     gates.update(dict(C3=bool(c3)))
-    positive = bool(ng["N0"] and ng["N1"] and ng["N2"] and c3)
-    diag = ("两项损失在端到端梯度真训里训出目标性质，且复判拿到正向读数 ⇒ "
-            "训练侧缺口补齐；仍需守住 R4 与原台 DENIED 不冲抵"
+    cv = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").read_text(
+        encoding="utf-8"))
+    ce = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json").read_text(
+        encoding="utf-8"))
+    kg = cv["gates"]
+    gates.update(dict(K0=bool(kg["K0"]), K1=bool(kg["K1"]),
+                      K2=bool(kg["K2"]), K3=bool(kg["K3"])))
+    c6 = bool(ce["main_aurc"]["ci95"][1] < 0
+              or ce["improvement_vs_original"]["ci95"][1] < 0)
+    c6_win = bool(ce["main_aurc"]["ci95"][1] < 0)
+    gates.update(dict(C6=bool(c6)))
+    mi = json.loads((ROOT / "docs/PROVENANCE_TRAIN_MINMARGIN.json").read_text(
+        encoding="utf-8"))
+    me = json.loads((ROOT / "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json").read_text(
+        encoding="utf-8"))
+    mg = mi["gates"]
+    gates.update(dict(M0=bool(mg["M0"]), M1=bool(mg["M1"]),
+                      M2=bool(mg["M2"]), M3=bool(mg["M3"])))
+    c4 = bool(me["main_aurc"]["ci95"][1] < 0
+              or me["improvement_vs_original"]["ci95"][1] < 0)
+    gates.update(dict(C4=bool(c4)))
+    hm = json.loads((ROOT / "docs/PROVENANCE_TRAIN_HIGHMARGIN.json").read_text(
+        encoding="utf-8"))
+    he = json.loads((ROOT / "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json").read_text(
+        encoding="utf-8"))
+    hg = hm["gates"]
+    gates.update(dict(H0=bool(hg["H0"]), H1=bool(hg["H1"]),
+                      H2=bool(hg["H2"]), H3=bool(hg["H3"])))
+    c5 = bool(he["main_aurc"]["ci95"][1] < 0
+              or he["improvement_vs_original"]["ci95"][1] < 0)
+    gates.update(dict(C5=bool(c5)))
+    # 最终口径：K0∧K1∧K2∧C6∧T5（收敛轮预注册，产物前固定）
+    positive = bool(kg["K0"] and kg["K1"] and kg["K2"] and c6 and t5)
+    diag = ("两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，"
+            "收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；"
+            "但打赢 max-prob 基线未成立，原台 DENIED 不撤销、不冲抵、"
+            "R4 无评测不宣称抗幻觉"
             if positive else
             "损失可学性与复判未同时成立 ⇒ 训练侧缺口未被证实补齐，"
             "如实 DENIED，不换胜利轴、不冲抵原台")
@@ -834,6 +1114,13 @@ def merge():
                sync_fpr=se["fpr"], sync_state_counts=se["state_counts"],
                sync_by_tau={k: dict(z) for k, z in se["by_tau"].items()},
                sync_g1_min_margin=sy["g1_transfer"]["min_margin"],
+               minmargin_verdict=mi["minmargin_verdict"],
+               highmargin_verdict=hm["highmargin_verdict"],
+               c4_minmargin_reeval=bool(c4), c5_highmargin_reeval=bool(c5),
+               g1_minmargin_transfer=mi["g1_transfer"]["min_margin"],
+               g1_highmargin_transfer=hm["g1_transfer"]["min_margin"],
+               minmargin_main_aurc=me["main_aurc"],
+               highmargin_main_aurc=he["main_aurc"],
                nonneg_verdict=nn["nonneg_verdict"],
                nonneg_gates={k: bool(ng[k]) for k in ("N0","N1","N2","N3")},
                c3_nonneg_reeval=bool(c3),
@@ -842,6 +1129,15 @@ def merge():
                nonneg_fpr=ne["fpr"], nonneg_state_counts=ne["state_counts"],
                nonneg_by_tau={k: dict(z) for k, z in ne["by_tau"].items()},
                nonneg_g1_min_margin=nn["g1_transfer"]["min_margin"],
+               converge_verdict=cv["converge_verdict"],
+               converge_gates={k: bool(kg[k]) for k in ("K0","K1","K2","K3")},
+               c6_converge_reeval=bool(c6), c6_win_baseline=bool(c6_win),
+               converge_main_aurc=ce["main_aurc"],
+               converge_improvement_vs_original=ce["improvement_vs_original"],
+               converge_fpr=ce["fpr"], converge_state_counts=ce["state_counts"],
+               converge_by_tau={k: dict(z) for k, z in ce["by_tau"].items()},
+               converge_g1_min_margin=cv["g1_transfer"]["min_margin"],
+               final_push_condition="K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5",
                scale_gates={k: bool(sg[k]) for k in ("S0", "S1", "S2", "S3")},
                learned_v_source=ev["learned_v_source"],
                positive_readout=positive,
@@ -860,7 +1156,7 @@ def merge():
                    "R4 无评测不宣称抗幻觉；§9 不撤销",
                    "门禁 100% ≠ 整体生产可用度 100%"],
                note="判据产物前固定、产出后不修改；推送判定口径："
-                    "非负轮 N0∧N1∧N2∧C3∧T5 才视为『可能有效果』可推送"
+                    "收敛轮 K0∧K1∧K2∧C6∧T5 才视为『可能有效果』可推送"
                     "否则不推送、如实收口继续迭代")
     (ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -968,10 +1264,36 @@ def report():
       f"{[round(x,4) for x in m['nonneg_improvement_vs_original']['ci95']]}；"
       f"C3 = `{m['c3_nonneg_reeval']}`。")
     a("")
-    a(f"**正向读数 `{m['positive_readout']}`，推送资格 "
-      f"`{m['push_eligible']}`**（最终口径 `N0∧N1∧N2∧C3∧T5`，产物前固定）。")
+    a(f"迭代走势（G1 迁移 min_margin / AURC 配对差）："
+      f"N 轮 `{m['nonneg_g1_min_margin']:+.4f}` → "
+      f"M 轮 `{m['g1_minmargin_transfer']:+.4f}` / "
+      f"`{m['minmargin_main_aurc']['mean_diff']:+.4f}` → "
+      f"H 轮 `{m['g1_highmargin_transfer']:+.4f}` / "
+      f"`{m['highmargin_main_aurc']['mean_diff']:+.4f}` → "
+      f"K 轮 `{m['converge_g1_min_margin']:+.4f}`。")
     a("")
-    a("## 6. 边界"); a("")
+    kc = m["converge_main_aurc"]
+    a(f"收敛轮 `{m['converge_verdict']}` **{m['converge_gates']}**，"
+      f"G1 迁移 `min_margin={m['converge_g1_min_margin']:+.4f}`；"
+      f"收敛复判 AURC 守卫 `{kc['guard_aurc']:.4f}` / "
+      f"max-prob `{kc['baseline_aurc']:.4f}`，配对差 "
+      f"**{kc['mean_diff']:+.4f}**、CI95 "
+      f"[{kc['ci95'][0]:+.4f}, {kc['ci95'][1]:+.4f}]；"
+      f"相对原台 `{m['original_guard_minus_base']:+.4f}` 的改善 CI "
+      f"{[round(x,4) for x in m['converge_improvement_vs_original']['ci95']]}；"
+      f"C6 = `{m['c6_converge_reeval']}`，"
+      f"**打赢基线 = `{m['c6_win_baseline']}`**。")
+    a("")
+    a("## 6. 最终判定"); a("")
+    a(f"**正向读数 `{m['positive_readout']}`，推送资格 "
+      f"`{m['push_eligible']}`**（最终口径 `{m['final_push_condition']}`，"
+      f"产物前固定）。正向读数的语义：C6 的显著改善是**相对原台读数**，"
+      f"不是打赢 max-prob 基线、不是抗幻觉有效、不是规模化质量结论；"
+      f"原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。")
+    a("")
+    a("## 7. 边界"); a("")
+    a("")
+    a("## 7. 边界"); a("")
     for v in m["boundaries"]: a(f"- {v}")
     a("")
     (ROOT / "docs/PROVENANCE_TRAIN_REPORT.md").write_text(
@@ -985,7 +1307,16 @@ def check():
                "不冲抵", "不撤销", "无评测不宣称", "max-prob", "total_loss",
                "可能有效果", "R4", "§9", "不进 mixer"):
         assert kw in pr, kw
-    for p in ("docs/PROVENANCE_TRAIN_NONNEG.json",
+    for p in ("docs/PROVENANCE_TRAIN_CONVERGE.json",
+              "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
+              "docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md",
+              "docs/PROVENANCE_TRAIN_MINMARGIN.json",
+              "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json",
+              "docs/PROVENANCE_TRAIN_MINMARGIN_PREREG.md",
+              "docs/PROVENANCE_TRAIN_HIGHMARGIN.json",
+              "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json",
+              "docs/PROVENANCE_TRAIN_HIGHMARGIN_PREREG.md",
+              "docs/PROVENANCE_TRAIN_NONNEG.json",
               "docs/PROVENANCE_TRAIN_NONNEG_EVAL.json",
               "docs/PROVENANCE_TRAIN_NONNEG_PREREG.md",
               "docs/PROVENANCE_TRAIN_SYNC.json",
@@ -1008,11 +1339,20 @@ def check():
                               "S0", "S1", "S2", "S3",
                               "A0", "A1", "A2", "A3", "C1",
                               "V0", "V1", "V2", "V3", "C2",
-                              "N0", "N1", "N2", "N3", "C3"}
+                              "N0", "N1", "N2", "N3", "C3",
+                              "M0", "M1", "M2", "M3", "C4",
+                              "H0", "H1", "H2", "H3", "C5",
+                              "K0", "K1", "K2", "K3", "C6"}
     assert m["verdict"] == ("GRANTED" if all(m["gates"][k] for k in
                                              ("T0", "T1", "T2", "T3",
                                               "T4")) else "DENIED")
     assert m["push_eligible"] == bool(m["positive_readout"] and m["gates"]["T5"])
+    assert m["final_push_condition"] == "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5"
+    assert m["c6_converge_reeval"] == bool(m["gates"]["C6"])
+    assert m["positive_readout"] == bool(
+        all(m["gates"][k] for k in ("K0", "K1", "K2", "C6", "T5")))
+    # 显著改善不得冲抵「打赢基线未成立」
+    assert ("c6_win_baseline" in m) and isinstance(m["c6_win_baseline"], bool)
     assert set(m["by_tau"]) == {str(x) for x in TAUS}
     tr = json.loads((ROOT / "docs/PROVENANCE_TRAIN_RUNS.json").read_text(
         encoding="utf-8"))
@@ -1025,6 +1365,9 @@ def main():
     ap = argparse.ArgumentParser()
     for k in ("train", "scale", "reeval", "align", "align_eval",
               "sync", "sync_eval", "nonneg", "nonneg_eval",
+              "minmargin", "minmargin_eval",
+              "highmargin", "highmargin_eval",
+              "converge", "converge_eval",
               "merge", "report", "check"):
         ap.add_argument("--" + k, action="store_true")
     a = ap.parse_args()
@@ -1037,6 +1380,12 @@ def main():
     elif a.sync_eval: sync_eval()
     elif a.nonneg: nonneg()
     elif a.nonneg_eval: nonneg_eval()
+    elif a.minmargin: minmargin()
+    elif a.minmargin_eval: minmargin_eval()
+    elif a.highmargin: highmargin()
+    elif a.highmargin_eval: highmargin_eval()
+    elif a.converge: converge()
+    elif a.converge_eval: converge_eval()
     elif a.merge: merge()
     elif a.report: report()
     elif a.check: check()

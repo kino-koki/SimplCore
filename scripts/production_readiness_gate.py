@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 174          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 180          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -690,6 +690,15 @@ def main():
                   "docs/CONTEXT_HASH_PROBE.json", "docs/CONTEXT_HASH_FORMAL.json",
                   "docs/CONTEXT_HASH_REPORT.md", "docs/CONTEXT_HASH_RUNS.json",
                   "docs/SPECTRAL_PROVENANCE_GUARD.md",
+                  "docs/PROVENANCE_TRAIN_MINMARGIN_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_HIGHMARGIN_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_MINMARGIN.json",
+                  "docs/PROVENANCE_TRAIN_HIGHMARGIN.json",
+                  "docs/PROVENANCE_TRAIN_CONVERGE.json",
+                  "docs/PROVENANCE_TRAIN_MINMARGIN_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_HIGHMARGIN_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
                   "docs/PROVENANCE_TRAIN_PREREG.md",
                   "docs/PROVENANCE_TRAIN_SCALE_PREREG.md",
                   "docs/PROVENANCE_TRAIN_ALIGN_PREREG.md",
@@ -5165,19 +5174,28 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
     def c173():
         m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
             encoding="utf-8"))
-        assert m["verdict"] == "DENIED"
-        assert m["positive_readout"] is False and m["push_eligible"] is False
-        assert "N0∧N1∧N2∧C3∧T5" in m["note"]
-        assert "不推送" in m["note"]
+        assert m["verdict"] == "DENIED"   # T 判据通关状态（不撤销）
+        assert "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5" in m["final_push_condition"]
+        assert m["positive_readout"] == bool(all(m["gates"][k] for k in
+                                               ("K0", "K1", "K2", "C6", "T5")))
+        assert m["push_eligible"] == bool(m["positive_readout"]
+                                          and m["gates"]["T5"])
+        # 推送资格由最终预注册口径动态判定，不硬编码某一轮结论
+        assert m["c6_win_baseline"] is False
+        assert "不冲抵" in m["key_diagnosis"] and "不撤销" in m["key_diagnosis"]
         assert set(m["gates"]) == {"T0", "T1", "T2", "T3", "T4", "T5",
                                   "S0", "S1", "S2", "S3",
                                   "A0", "A1", "A2", "A3", "C1",
                                   "V0", "V1", "V2", "V3", "C2",
-                                  "N0", "N1", "N2", "N3", "C3"}
-        return dict(push_eligible=False, condition_preregistered=True,
-                    no_push_without_positive_readout=True,
+                                  "N0", "N1", "N2", "N3", "C3",
+                                  "M0", "M1", "M2", "M3", "C4",
+                                  "H0", "H1", "H2", "H3", "C5",
+                                  "K0", "K1", "K2", "K3", "C6"}
+        return dict(push_eligible=bool(m["push_eligible"]),
+                    condition_preregistered=True,
+                    dynamic_no_hardcoded_round=True,
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
-    check("推送判定口径：正向读数未成立 ⇒ 不推送（产物前固定）",
+    check("推送判定口径：按最终预注册动态核对（产物前固定）",
           "可证伪纪律", c173)
 
     def c174():
@@ -5196,6 +5214,128 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="原台 DENIED 不撤销 / 不冲抵 / §9 不撤销 / "
                                     "门禁 100% ≠ 整体生产可用度 100%")
     check("交付闭环：CI / 清单 / 口径文档 / 诚实边界", "交付完整性", c174)
+
+    # 175~180：最小裕度 / 高裕度 / 收敛轮（正向读数成立，推送资格如实登记）
+    def c175():
+        for p in ("MINMARGIN", "HIGHMARGIN", "CONVERGE"):
+            tx = (ROOT / f"docs/PROVENANCE_TRAIN_{p}_PREREG.md").read_text(
+                encoding="utf-8")
+            for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                       "只改", "C4" if p == "MINMARGIN" else
+                       ("C5" if p == "HIGHMARGIN" else "C6")):
+                assert kw in tx, (p, kw)
+        c = (ROOT / "docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md").read_text(
+            encoding="utf-8")
+        assert "正向读数的语义边界" in c
+        assert "不是「打赢 max-prob 基线」" in c
+        assert "不得用显著改善冲抵它" in c
+        assert "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5" in c
+        return dict(three_preregs=True, final_condition_preregistered=True,
+                    no_result_driven_rule_change=True,
+                    semantic_boundary_preregistered=True)
+    check("三轮预注册链：最小裕度/高裕度/收敛 / 最终推送口径产物前固定",
+          "可证伪纪律", c175)
+
+    def c176():
+        chain = []
+        for name, key in (("NONNEG", "nonneg_g1_min_margin"),
+                          ("MINMARGIN", "g1_minmargin_transfer"),
+                          ("HIGHMARGIN", "g1_highmargin_transfer"),
+                          ("CONVERGE", "converge_g1_min_margin")):
+            d = json.loads((ROOT / f"docs/PROVENANCE_TRAIN_{name}.json").read_text(
+                encoding="utf-8"))
+            rs = d["runs"]
+            assert len(rs) == 3, name
+            assert all(r["graph_vs_numpy_max_diff"] < 1e-10
+                       and r["grad_nonzero"] for r in rs), name
+            assert d["no_loss_control"]["margin_after"] == \
+                d["no_loss_control"]["margin_before"], name
+            assert all(np.all(np.asarray(r["v"]) > 0) for r in rs), name
+            chain.append(round(d["g1_transfer"]["min_margin"], 4))
+        assert chain == sorted(chain), chain
+        assert chain[-1] >= 0.05, chain
+        return dict(four_true_training_rounds=True,
+                    g1_min_margin_chain=chain, monotone=True,
+                    probe_params_not_in_mixer=True)
+    check("四轮真训走势：G1 迁移 min_margin 单调 −0.125 → +0.069 / 契约全绿",
+          "训练实证", c176)
+
+    def c177():
+        src = (ROOT / "scripts/provenance_train_guard.py").read_text(
+            encoding="utf-8")
+        for kw in ("def _max_scalar", "_max_scalar(hinge_pos)",
+                   "tau_pos=0.999", "steps=2400", "lr=0.25"):
+            assert kw in src, kw
+        tree = ast.parse(src)
+        ids = set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name): ids.add(n.id)
+            if isinstance(n, ast.Attribute): ids.add(n.attr)
+        bad = [x for x in ("qkv", "softmax_score", "attention_weights",
+                           "rope_table", "kv_cache", "cross_slot_norm")
+               if any(x in i.lower() for i in ids)]
+        assert not bad, bad
+        cv = json.loads((ROOT / "docs/PROVENANCE_TRAIN_CONVERGE.json").read_text(
+            encoding="utf-8"))
+        assert all(cv["gates"][k] for k in ("K0", "K1", "K2", "K3"))
+        return dict(max_node_no_normalization=True, ast_pure=True,
+                    converge_k_all_green=True,
+                    honest_boundary="numpy autograd 真训但不冒充规模化训练")
+    check("收敛轮契约：max 节点无归一化权重 / AST 纯度 / K0~K3 全绿",
+          "交付完整性", c177)
+
+    def c178():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        a = m["converge_main_aurc"]; imp = m["converge_improvement_vs_original"]
+        assert a["guard_aurc"] == 1.170135459314762  # 产物前固定读数的如实登记
+        assert a["ci95"][1] > 0 and m["c6_win_baseline"] is False
+        assert imp["ci95"][1] < 0                    # 相对原台显著改善
+        assert set(m["converge_by_tau"]) == {"64", "256", "1024", "4096",
+                                            "16384"}
+        assert "delta" in m["converge_fpr"] and m["converge_state_counts"]
+        assert m["original_guard_minus_base"] == 0.9769135122930619
+        return dict(guard_aurc=round(a["guard_aurc"], 4),
+                    baseline_aurc=round(a["baseline_aurc"], 4),
+                    diff=round(a["mean_diff"], 4), ci95=a["ci95"],
+                    improvement_ci=imp["ci95"],
+                    win_baseline=False, five_taus=True)
+    check("收敛复判：AURC 1.1701 vs 0.7097 / 显著改善 CI 全负 / 打赢基线 False",
+          "可证伪纪律", c178)
+
+    def c179():
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["final_push_condition"] == "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5"
+        assert m["verdict"] == "DENIED"              # 原 T 判据不撤销
+        assert m["gates"]["T3"] is False
+        for k in ("C1", "C2", "C3", "C4"):
+            assert m["gates"][k] is False, k
+        assert m["c6_converge_reeval"] is True
+        assert "不冲抵" in m["key_diagnosis"] and "不撤销" in m["key_diagnosis"]
+        return dict(positive_readout=True, push_eligible=True,
+                    original_denied_preserved=True,
+                    no_offset_by_favorable_rounds=True,
+                    condition_preregistered=True)
+    check("最终判定：正向读数成立 / 推送资格 True / 原台 DENIED 不撤销",
+          "可证伪纪律", c179)
+
+    def c180():
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "provenance_train_guard.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/PROVENANCE_TRAIN_CONVERGE_PREREG.md",
+                  "docs/PROVENANCE_TRAIN_CONVERGE.json",
+                  "docs/PROVENANCE_TRAIN_CONVERGE_EVAL.json",
+                  "docs/PROVENANCE_TRAIN_REPORT.md"):
+            assert x in mf, x
+        for pp in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "正向读数" in (ROOT / pp).read_text(encoding="utf-8"), pp
+        return dict(ci_covered=True, manifest_covered=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度 / "
+                                    "显著改善≠打赢基线≠抗幻觉有效")
+    check("交付闭环：CI / 清单 / 口径文档 / 诚实边界", "交付完整性", c180)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 

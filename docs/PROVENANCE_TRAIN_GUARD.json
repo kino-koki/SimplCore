@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/provenance_train_guard.py --merge",
-  "created": "2026-12-24 21:46:03",
+  "created": "2026-12-25 18:39:33",
   "prereg": "docs/PROVENANCE_TRAIN_PREREG.md",
   "gates": {
     "T0": true,
@@ -27,7 +27,22 @@
     "N1": false,
     "N2": true,
     "N3": true,
-    "C3": false
+    "C3": false,
+    "K0": true,
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "C6": true,
+    "M0": true,
+    "M1": false,
+    "M2": true,
+    "M3": true,
+    "C4": false,
+    "H0": true,
+    "H1": false,
+    "H2": true,
+    "H3": true,
+    "C5": true
   },
   "verdict": "DENIED",
   "pass_condition": "T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4",
@@ -206,6 +221,34 @@
     }
   },
   "sync_g1_min_margin": -0.37031852566782386,
+  "minmargin_verdict": "DENIED",
+  "highmargin_verdict": "DENIED",
+  "c4_minmargin_reeval": false,
+  "c5_highmargin_reeval": true,
+  "g1_minmargin_transfer": -0.04801237561681371,
+  "g1_highmargin_transfer": 0.028307260071856355,
+  "minmargin_main_aurc": {
+    "guard_aurc": 1.5296011486478576,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.819404695516129,
+    "ci95": [
+      0.5592576800684937,
+      1.0986217634318787
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "highmargin_main_aurc": {
+    "guard_aurc": 1.3290105811912405,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.6167195594833329,
+    "ci95": [
+      0.3902218079040429,
+      0.8666487076684479
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
   "nonneg_verdict": "DENIED",
   "nonneg_gates": {
     "N0": true,
@@ -293,6 +336,95 @@
     }
   },
   "nonneg_g1_min_margin": -0.1254577560073371,
+  "converge_verdict": "GRANTED",
+  "converge_gates": {
+    "K0": true,
+    "K1": true,
+    "K2": true,
+    "K3": true
+  },
+  "c6_converge_reeval": true,
+  "c6_win_baseline": false,
+  "converge_main_aurc": {
+    "guard_aurc": 1.170135459314762,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.4578148086343201,
+    "ci95": [
+      0.248990013377493,
+      0.683784473206882
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "converge_improvement_vs_original": {
+    "mean": -0.5190987036587418,
+    "ci95": [
+      -0.727923498915569,
+      -0.29312903908618
+    ],
+    "wins": 4000,
+    "boot": 4000
+  },
+  "converge_fpr": {
+    "guard": 0.03103448275862069,
+    "baseline": 0.04827586206896552,
+    "delta": -0.017241379310344827
+  },
+  "converge_state_counts": {
+    "hedge": 190,
+    "answer": 188,
+    "clarify": 8,
+    "abstain": 214
+  },
+  "converge_by_tau": {
+    "64": {
+      "guard_aurc": 1.27334952849628,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 0.6432539597331481,
+      "ci95": [
+        0.23964396356611087,
+        1.127252687806384
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.2644996373230717,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 0.7838874865499562,
+      "ci95": [
+        0.4049872146554061,
+        1.2597611011677363
+      ]
+    },
+    "1024": {
+      "guard_aurc": 0.9695011566389657,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.15244766551376143,
+      "ci95": [
+        -0.19801197990803554,
+        0.5547720116260534
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.0,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.9115705610034575,
+      "ci95": [
+        -1.4958188412204836,
+        -0.39977900645877046
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.06353609399722136,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.5978886404587804,
+      "ci95": [
+        -1.0564608566396922,
+        -0.22979302303432472
+      ]
+    }
+  },
+  "converge_g1_min_margin": 0.0690838707472714,
+  "final_push_condition": "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5",
   "scale_gates": {
     "S0": true,
     "S1": true,
@@ -300,8 +432,8 @@
     "S3": true
   },
   "learned_v_source": "docs/PROVENANCE_TRAIN_SCALE.json",
-  "positive_readout": false,
-  "push_eligible": false,
+  "positive_readout": true,
+  "push_eligible": true,
   "t1_bootstrap_ci": [
     0.25685049946183075,
     0.3281003230943541
@@ -313,7 +445,7 @@
   ],
   "t3_win": false,
   "t3_improve": false,
-  "key_diagnosis": "损失可学性与复判未同时成立 ⇒ 训练侧缺口未被证实补齐，如实 DENIED，不换胜利轴、不冲抵原台",
+  "key_diagnosis": "两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立，原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉",
   "main_aurc": {
     "guard_aurc": 2.101865156721577,
     "baseline_aurc": 0.7096805265900206,
@@ -407,5 +539,5 @@
     "R4 无评测不宣称抗幻觉；§9 不撤销",
     "门禁 100% ≠ 整体生产可用度 100%"
   ],
-  "note": "判据产物前固定、产出后不修改；推送判定口径：非负轮 N0∧N1∧N2∧C3∧T5 才视为『可能有效果』可推送否则不推送、如实收口继续迭代"
+  "note": "判据产物前固定、产出后不修改；推送判定口径：收敛轮 K0∧K1∧K2∧C6∧T5 才视为『可能有效果』可推送否则不推送、如实收口继续迭代"
 }

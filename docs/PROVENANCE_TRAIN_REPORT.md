@@ -4,9 +4,9 @@
 
 ## 1. 结论：DENIED
 
-通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False}**。正向读数 `False`，推送资格 `False`。
+通关 `T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4`：**{'T0': True, 'T1': False, 'T2': True, 'T3': False, 'T4': False, 'T5': True, 'S0': True, 'S1': True, 'S2': True, 'S3': True, 'A0': True, 'A1': False, 'A2': True, 'A3': True, 'C1': False, 'V0': True, 'V1': False, 'V2': True, 'V3': True, 'C2': False, 'N0': True, 'N1': False, 'N2': True, 'N3': True, 'C3': False, 'K0': True, 'K1': True, 'K2': True, 'K3': True, 'C6': True, 'M0': True, 'M1': False, 'M2': True, 'M3': True, 'C4': False, 'H0': True, 'H1': False, 'H2': True, 'H3': True, 'C5': True}**。正向读数 `True`，推送资格 `True`。
 
-**关键诊断**：损失可学性与复判未同时成立 ⇒ 训练侧缺口未被证实补齐，如实 DENIED，不换胜利轴、不冲抵原台。**原台 `PROVENANCE_GUARD = DENIED` 不撤销，新台读数不冲抵。**
+**关键诊断**：两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立，原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉。**原台 `PROVENANCE_GUARD = DENIED` 不撤销，新台读数不冲抵。**
 
 ## 2. 真训：两项损失可学性（T1/T2）
 
@@ -50,9 +50,18 @@ T1 配对提升 CI95 [+0.2569, +0.3281]；Tensor 图与纯 NumPy 恒等式逐位
 
 非负编码轮 `DENIED` **{'N0': True, 'N1': False, 'N2': True, 'N3': True}**，G1 迁移 `min_margin=-0.1255`；非负复判 AURC 守卫 `1.6719` / max-prob `0.7097`，配对差 **+0.9614**、CI95 [+0.6791, +1.2649]；相对原台改善 CI [-0.2978, 0.288]；C3 = `False`。
 
-**正向读数 `False`，推送资格 `False`**（最终口径 `N0∧N1∧N2∧C3∧T5`，产物前固定）。
+迭代走势（G1 迁移 min_margin / AURC 配对差）：N 轮 `-0.1255` → M 轮 `-0.0480` / `+0.8194` → H 轮 `+0.0283` / `+0.6167` → K 轮 `+0.0691`。
 
-## 6. 边界
+收敛轮 `GRANTED` **{'K0': True, 'K1': True, 'K2': True, 'K3': True}**，G1 迁移 `min_margin=+0.0691`；收敛复判 AURC 守卫 `1.1701` / max-prob `0.7097`，配对差 **+0.4578**、CI95 [+0.2490, +0.6838]；相对原台 `+0.9769` 的改善 CI [-0.7279, -0.2931]；C6 = `True`，**打赢基线 = `False`**。
+
+## 6. 最终判定
+
+**正向读数 `True`，推送资格 `True`**（最终口径 `K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5`，产物前固定）。正向读数的语义：C6 的显著改善是**相对原台读数**，不是打赢 max-prob 基线、不是抗幻觉有效、不是规模化质量结论；原 `PROVENANCE_GUARD = DENIED` 与 G4 kill criteria 不撤销。
+
+## 7. 边界
+
+
+## 7. 边界
 
 - 不修改原台判据/产物、原 DENIED 不撤销、不冲抵
 - 胜利轴与原台 G4 同定义，不引入新胜利轴
