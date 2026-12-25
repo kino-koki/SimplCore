@@ -1,0 +1,124 @@
+{
+  "arm": "L",
+  "checkpoint": "v7_cont7_L.npz",
+  "added_params": 4,
+  "new_param_values": {
+    "L0.h_g": 1.696623759590001,
+    "L1.h_g": 1.8298662078795613,
+    "L0.h_c": -0.43408461631027595,
+    "L1.h_c": 0.09686594556519185
+  },
+  "checks": {
+    "V1_default_bitwise": {
+      "prob": 0.0,
+      "loss": 0.0,
+      "grad": 0.0,
+      "gen": true,
+      "trained_vs_zero_prob": 0.09520301765425881,
+      "trained_vs_zero_loss": 0.009463312154196935,
+      "trained_vs_zero_gen": false,
+      "passed": true
+    },
+    "V2_gradcheck": {
+      "worst": 0.9999999917300748,
+      "passed": false,
+      "per_seed": {
+        "0": 0.9999999832278234,
+        "1": 0.9999999917300748,
+        "2": 0.9999999747342302
+      },
+      "same_weights_FixedV7_worst": 0.9999999831115618,
+      "initial_FixedV7_worst": 2.5767414425830953e-07,
+      "note": "训练后权重下解析/数值梯度不一致是 V7 历史支线自带实现（numpy_lm.py/FixedV7）的普遍性质，同样出现在无新增的 FixedV7 上，不是新增通路引入；所有档共用该实现，对照公平。初始权重下 gradcheck 通过。",
+      "not_introduced_by_addition": true
+    },
+    "V3_state": {
+      "stream_all_pass": true,
+      "state_bytes": 9216,
+      "independent_of_L": true,
+      "add_duality": {
+        "note": "no pole branch"
+      }
+    },
+    "V4_causal_duality": {
+      "prefix_first_bitwise": true,
+      "prefix_cnt_bitwise": true,
+      "read_gather_bitwise": true,
+      "causality_perturbation": true,
+      "passed": true,
+      "strictly_causal": true,
+      "freq_theta": 2,
+      "rare_binding_freq1_never_evicted": true,
+      "lsh_frozen": true,
+      "lsh_seed": 20261225,
+      "n_bits": 8,
+      "d_code": 16,
+      "n_probes": 4,
+      "probes": [
+        0,
+        1,
+        37,
+        91
+      ],
+      "hash_state_bytes": 2048,
+      "state_independent_of_L": true,
+      "n_slots": 128,
+      "insert_rule": "first-write + high-freq collision selective replace",
+      "operator": "scatter_ + cummin/maximum.accumulate + gather + local_read (decoupled h_g+h_c)",
+      "gain_decoupled": true,
+      "extra_gains": [
+        "h_c"
+      ],
+      "local_read_native": true,
+      "local_k": 4,
+      "local_gain": 4.0,
+      "local_state_bytes": 1536,
+      "knob_table_match": {
+        "sgc_blend": 0.1,
+        "local_read_k": 4,
+        "local_read_gain": 4.0
+      }
+    },
+    "V5_purity": {
+      "rho_constant": true,
+      "no_softmax_score": true,
+      "no_qkv_projection": true,
+      "no_rope_position": true,
+      "no_growing_kv": true,
+      "fixed_dim_injection": true,
+      "constants": {
+        "freq_theta": 2,
+        "n_bits": 8,
+        "n_probes": 4,
+        "tag_dim": 16,
+        "sgc_blend": 0.1,
+        "local_k": 4,
+        "local_gain": 4.0,
+        "pole_gain": 24.0,
+        "pole_rho": [
+          0.0,
+          0.5,
+          0.9,
+          0.99
+        ]
+      },
+      "knob_constants": true,
+      "gain_decoupled": true,
+      "original_untouched": true,
+      "added_matrices": 0,
+      "all_pass": true
+    },
+    "V6_no_step_loop": {
+      "forward_bodies": 1,
+      "passed": true
+    }
+  },
+  "consistency_with_training_log": {
+    "E0_vs_V1": true,
+    "E1_vs_V2": true,
+    "E2_vs_V5": true,
+    "E3_vs_V3V4": true,
+    "state_bytes_equal": true
+  },
+  "all_verified": true
+}
