@@ -122,6 +122,8 @@ jobs:
         run: python scripts/bpe_scale_extrap.py --check
       - name: Pole spectrum scale prereg (read-only)
         run: python scripts/pole_spectrum_scale.py --check
+      - name: Iso compute anchor prereg (read-only)
+        run: python scripts/iso_compute_anchor.py --check
       - name: Total-fair dual (read-only, writes dual json)
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)

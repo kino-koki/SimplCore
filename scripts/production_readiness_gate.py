@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 214          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 219          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -710,6 +710,10 @@ def main():
                   "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_INTERSECTION_PREREG.md",
                   "docs/PROVENANCE_INTERSECTION.json",
+                  "docs/ISO_COMPUTE_ANCHOR_PREREG.md",
+                  "docs/ISO_COMPUTE_ANCHOR.json",
+                  "docs/ISO_COMPUTE_ANCHOR_REPORT.md",
+                  "scripts/iso_compute_anchor.py",
                   "docs/POLE_SPECTRUM_SCALE_PREREG.md",
                   "docs/POLE_SPECTRUM_SCALE.json",
                   "docs/POLE_SPECTRUM_SCALE_REPORT.md",
@@ -6132,6 +6136,135 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：极点谱轮不冲抵 Z/E 各台与收敛轮正向读数 / 交付闭环",
           "可证伪纪律", c214)
+
+    # 215~219：等算力锚定轮（锁定补步、跨轮可比性诊断）
+    def c215():
+        pr = (ROOT / "docs/ISO_COMPUTE_ANCHOR_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "真正的公平", "对称", "Bonferroni", "同算力", "零新增参数",
+                   "UNUSED_DIRECTION", "不按结果", "不重新探测", "锁定",
+                   "机器负载", "复现位", "真实 FLOPs", "ULP"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["v"] == 8192 and c["sync_steps"] == 80
+        assert c["locked_steps"] == dict(sgc=80, mamba=94, transformer=62)
+        assert c["steps_not_reprobed"] is True
+        assert c["no_new_params"] is True and c["no_new_ops"] is True
+        assert c["lti_preserved"] is True and c["symmetric"] is True
+        assert abs(c["bonferroni_q"] - 97.5) < 1e-9 and c["q1_tol"] == 0.20
+        assert d["reference_round"] == "docs/POLE_SPECTRUM_SCALE.json"
+        return dict(prereg=True, locked_steps=True, not_reprobed=True,
+                    unused_direction_not_revoked=True,
+                    no_result_driven_choice=True)
+    check("锚定轮预注册：补步产物前锁定 / 不重探测 / 不按结果挑口径",
+          "可证伪纪律", c215)
+
+    def c216():
+        d = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        assert d["gates"]["Q0"] is True and d["anchor_verdict"] == "GRANTED"
+        assert d["default_identity_max_diff"] == 0.0
+        assert d["reproduce_max_diff"] <= d["ulp_tol"]
+        assert d["reproduce_within_ulp_tol"] is True
+        assert d["ulp_tol"] == 1e-12
+        p = d["purity"]
+        assert p["ast_banned_hits"] == [] and p["ladder_constant"] is True
+        assert p["pole_rho_constant"] is True and p["pole_no_new_params"] is True
+        assert p["param_ledger_total"] == 266256
+        assert p["state_bytes_K8"] == 3584
+        w = d["wall_history"]
+        assert w["extrap_steps"] == dict(sgc=80, mamba=54, transformer=35)
+        assert w["pole_steps"] == dict(sgc=80, mamba=94, transformer=62)
+        assert abs(w["anchor_ref"] - 0.12721368074417114) < 1e-12
+        assert w["anchor_ratio"] > 0
+        assert d["elapsed_s"] > 0 and d["corpus"]["V"] == 8192
+        return dict(q0=True, identity=0.0,
+                    reproduce=float(d["reproduce_max_diff"]),
+                    ladder_constant=True, pole_rho_constant=True,
+                    no_new_params=True, wall_history=True)
+    check("契约 Q0：默认/复现位逐位一致 / 常数谱 LTI / 零参数 / 壁钟史全列",
+          "交付完整性", c216)
+
+    def c217():
+        d = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        ref = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        for b in ("mamba", "transformer"):
+            cur = d["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]["mean_diff"]
+            rr = ref["confirm"]["iso_equal_compute"]["paired"][
+                f"sgc_vs_{b}"]["mean_diff"]
+            assert abs(d["q1_deltas"][b] - (cur - rr)) < 1e-9
+            assert d["q1_by_opponent"][b] == bool(abs(d["q1_deltas"][b]) <= 0.20)
+        assert d["q1_cross_round_stable"] == bool(all(
+            d["q1_by_opponent"].values()))
+        return dict(q1=bool(d["q1_cross_round_stable"]),
+                    deltas={k: round(v, 4) for k, v in d["q1_deltas"].items()},
+                    tol=0.20, diagnostic_only=True)
+    check("Q1 跨轮稳定性：Δ 如实登记 / 容差产物前固定 / 诊断非胜负宣称",
+          "可证伪纪律", c217)
+
+    def c218():
+        d = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        for b in ("mamba", "transformer"):
+            for t in ("sync_equal_steps", "iso_equal_compute"):
+                x = d[t]["paired"][f"sgc_vs_{b}"]
+                assert x["ci95"][0] <= x["mean_diff"] <= x["ci95"][1]
+                assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+                assert x["windows"] == 18
+        assert d["q2_beat_both_at_equal_compute"] == bool(all(
+            d["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]["win_bonferroni"]
+            for b in ("mamba", "transformer")))
+        return dict(q2=bool(d["q2_beat_both_at_equal_compute"]),
+                    two_tables_separate=True, n_boot=4000,
+                    bonferroni_q=97.5, main_table="iso_equal_compute")
+    check("Q2 主判据：同算力表为主 / 两表全列 / Bonferroni / 不冲抵",
+          "可证伪纪律", c218)
+
+    def c219():
+        d = json.loads((ROOT / "docs/ISO_COMPUTE_ANCHOR.json").read_text(
+            encoding="utf-8"))
+        rep = (ROOT / "docs/ISO_COMPUTE_ANCHOR_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "不进主表" in rep and "同算力表为主判据" in rep
+        assert "Q1 = `" in rep and "Q2 = `" in rep
+        assert "不被撤销" in rep and "不同补步口径" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "iso_compute_anchor.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/ISO_COMPUTE_ANCHOR_PREREG.md",
+                  "docs/ISO_COMPUTE_ANCHOR.json",
+                  "docs/ISO_COMPUTE_ANCHOR_REPORT.md",
+                  "scripts/iso_compute_anchor.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "Q1" in (ROOT / p).read_text(encoding="utf-8"), p
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        z = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert z["z1_self_breakthrough"] is True
+        assert z["z2_beat_both_at_equal_compute"] is False
+        e = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        assert e["e3_self_breakthrough_extrap"] is True
+        assert e["e1_any_beat_at_equal_compute"] is False
+        pz = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert pz["p1_self_breakthrough"] is True
+        assert pz["p2_beat_both_at_equal_compute"] is False
+        return dict(q1=bool(d["q1_cross_round_stable"]),
+                    q2=bool(d["q2_beat_both_at_equal_compute"]),
+                    unused_direction_preserved=True,
+                    z_e_p_and_positive_readout_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：锚定轮不冲抵 Z/E/P 各台与收敛轮正向读数 / 交付闭环",
+          "可证伪纪律", c219)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
