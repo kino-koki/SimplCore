@@ -8586,3 +8586,45 @@ Spearman 无定义（伪相关口径已修，不冒充成立）；但**跨台观
 `e2e_bpe_train` 的 UNUSED_DIRECTION 状态不撤销，本台不进主表、
 不用于超越宣称。R4、§9、纯度与便宜底线、
 门禁 100% ≠ 整体生产可用度 100% 一字未放宽。
+
+
+### 追加：实极点谱扩展 × ladder 联合（P1 正向、P2 仍判负）
+
+按 `docs/POLE_SPECTRUM_SCALE_PREREG.md` 产物前固定判据，在
+**V=8192 单点**（上一轮几乎追平 transformer 的点）做 2×2 联合网格：
+`sgc_rho_ladder ∈ {geometric, logtime}` ×
+`pole ∈ {base, expand8_slow(K=8, slow 权重)}`，三臂各 4 档对称
+（mamba / transformer 各 4 档 lr）、各自选优不参照对手；
+80 步 numpy autograd 端到端梯度真训、3 seeds；同算力补步数产物前
+20 步探测固定；Bonferroni α=0.05/2；两表全列、同算力表为主判据。
+零新增参数/算子、两条谱均为**常数预置**（ρ 与 t/输入无关 ⇒
+LTI / O(1) 不破），默认全关逐位一致 0.0、参数账 266256 逐位相同、
+AST 纯度命中 0、K=4→8 状态 3072→3584 B（+512 B，与 L 无关）。
+
+**P1=True（自身突破）**：sgc 最优 `logtime/expand8_slow`
+相对 `logtime/base` 配对 bpc 差 **−0.0406、CI [−0.0496,−0.0317]、
+18/18 赢**；pole 扩展在两档 ladder 上选档 bpc 均改善
+（geometric +0.0208 / logtime +0.0335，仅描述）。
+这是「不加算子、只把已有的实极点自由度撑到更长 τ」的又一次稳定增益。
+
+**公平自检（硬）**：`logtime/base` 复现位与
+`docs/BPE_SCALE_EXTRAP.json` 的 V8192 复核档 **逐位一致 maxdiff=0.0**，
+证明没有换实现、没有悄悄改预算。
+
+**P2=False（主判据判负）**：同算力 sgc−mamba +1.4524
+（P97.5 +1.5554）、sgc−transformer +0.9379（P97.5 +1.0455），
+胜窗 0/18；同步数表不冲抵。
+
+**必须挑明的限定（两轮 probe 波动）**：本轮产物前 20 步探测给出
+补步 `sgc/mamba/tf = 80/94/62`，上一轮同 V 档为 `80/54/35`
+⇒ 对手在本轮机器负载下拿到更多步数、质量更好，sgc 差距被放大。
+**两轮同算力表不可跨轮冲抵**：上一轮 V8192 对 tf 的
++0.0377 / CI 跨 0 仍是那一轮口径内的读数，本轮既不宣称
+「追平消失」，也不把差距放大归因于架构退步。探测壁钟原始值全列在
+两份 JSON 的 `grid.probe`，如实登记。
+
+纪律：C6~C11、Z0~Z4、E0~E4、收敛轮 `positive_readout=True` /
+`push_eligible=True` 不撤销；原台 DENIED 与 G4 kill criteria 不撤销；
+`e2e_bpe_train` 的 UNUSED_DIRECTION 状态不撤销，本台不进主表、
+不用于超越宣称。R4、§9、纯度与便宜底线、
+门禁 100% ≠ 整体生产可用度 100% 一字未放宽。

@@ -112,6 +112,8 @@ def build() -> dict:
         "core 未覆盖 BPE 尺度阶梯只读复跑"
     assert "bpe_scale_extrap.py --check" in ci_tx, \
         "core 未覆盖大 V 外推只读复跑"
+    assert "pole_spectrum_scale.py --check" in ci_tx, \
+        "core 未覆盖极点谱扩展只读复跑"
     assert sum(1 for c in jobs["core"]["claims"]
                if c["ref"] == "scripts/provenance_decision_grid.py") >= 3
     assert any(c["kind"] == "script" and "keyed_lm_bench" in c["ref"]

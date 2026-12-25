@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 209          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 214          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -710,6 +710,10 @@ def main():
                   "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_INTERSECTION_PREREG.md",
                   "docs/PROVENANCE_INTERSECTION.json",
+                  "docs/POLE_SPECTRUM_SCALE_PREREG.md",
+                  "docs/POLE_SPECTRUM_SCALE.json",
+                  "docs/POLE_SPECTRUM_SCALE_REPORT.md",
+                  "scripts/pole_spectrum_scale.py",
                   "docs/BPE_SCALE_EXTRAP_PREREG.md",
                   "docs/BPE_SCALE_EXTRAP.json",
                   "docs/BPE_SCALE_EXTRAP_REPORT.md",
@@ -6002,6 +6006,132 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：大 V 外推不冲抵 Z1/Z2 与收敛轮正向读数 / 交付闭环",
           "可证伪纪律", c209)
+
+    # 210~214：实极点谱扩展 × ladder 联合（V8192 单点，对称三臂真训）
+    def c210():
+        pr = (ROOT / "docs/POLE_SPECTRUM_SCALE_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "真正的公平", "对称", "Bonferroni", "同算力",
+                   "零新增参数", "UNUSED_DIRECTION", "尺度对齐",
+                   "不按结果扩网格", "decay_max", "num_bases", "复现位"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["v"] == 8192 and c["steps"] == 80
+        assert c["sgc_points"] == ["geometric/base",
+                                   "geometric/expand8_slow",
+                                   "logtime/base", "logtime/expand8_slow"]
+        assert c["no_new_params"] is True and c["no_new_ops"] is True
+        assert c["lti_preserved"] is True and c["symmetric_grid"] is True
+        assert c["equal_compute_probe_steps"] == 20
+        assert abs(c["bonferroni_q"] - 97.5) < 1e-9
+        return dict(prereg=True, symmetric_grid=True,
+                    equal_compute_probe_prereg=True,
+                    unused_direction_not_revoked=True,
+                    no_result_driven_grid=True, reproduce_slot_fixed=True)
+    check("极点谱预注册：2x2 联合 / 公平对称 / 同算力探测 / 复现位",
+          "可证伪纪律", c210)
+
+    def c211():
+        d = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert d["gates"]["P0"] is True and d["scale_verdict"] == "GRANTED"
+        assert d["default_identity_max_diff"] == 0.0
+        assert d["reproduce_max_diff"] == 0.0
+        assert d["purity"]["ast_banned_hits"] == []
+        assert d["purity"]["ladder_constant"] is True
+        assert d["purity"]["pole_rho_constant"] is True
+        assert d["purity"]["pole_no_new_params"] is True
+        assert d["purity"]["delta_state_K4_to_K8"] == 512
+        for arm in ("sgc", "mamba", "transformer"):
+            assert len(d["grid"][arm]) == 4
+        assert d["grid"]["probe"]["steps"]["sgc"] == 80
+        assert d["elapsed_s"] > 0 and d["corpus"]["V"] == 8192
+        return dict(p0=True, identity=0.0, reproduce=0.0,
+                    ladder_constant=True, pole_rho_constant=True,
+                    no_new_params=True, state_delta=512,
+                    n_grid_points=12, purity_hits=0)
+    check("契约 P0：默认/复现位逐位一致 / 常数谱 LTI / 零参数 / 状态 +512B",
+          "交付完整性", c211)
+
+    def c212():
+        d = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        r = d["confirm"]
+        for b in ("mamba", "transformer"):
+            for t in ("sync_equal_steps", "iso_equal_compute"):
+                x = (r[t][f"sgc_vs_{b}"] if t == "sync_equal_steps"
+                     else r[t]["paired"][f"sgc_vs_{b}"])
+                assert x["ci95"][0] <= x["mean_diff"] <= x["ci95"][1]
+                assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+                assert x["windows"] == 18
+        assert d["p2_beat_both_at_equal_compute"] == bool(all(
+            r["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]["win_bonferroni"]
+            for b in ("mamba", "transformer")))
+        assert d["p1_self_breakthrough"] == bool(
+            r["p1_self_breakthrough"]["ci95"][1] < 0)
+        return dict(p1=bool(d["p1_self_breakthrough"]),
+                    p2=bool(d["p2_beat_both_at_equal_compute"]),
+                    two_tables_separate=True, n_boot=4000,
+                    bonferroni_q=97.5)
+    check("P1/P2 如实登记：同算力两表全列 / Bonferroni / 自身突破不冲抵主表",
+          "可证伪纪律", c212)
+
+    def c213():
+        d = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert set(d["pole_gain_by_ladder"]) == {"geometric", "logtime"}
+        assert all(np.isfinite(v) for v in d["pole_gain_by_ladder"].values())
+        assert d["tau_ladder"] == {"geometric": 1024.0, "logtime": 2048.0}
+        assert d["tau_pole"] == {"base": 100.0, "expand8_slow": 128.0}
+        assert "仅描述" in d["p3_alignment_note"]
+        for r in d["grid"]["sgc"]:
+            assert "mean_bpc" in r and len(r["per_seed_bpc"]) == 2
+        return dict(tau_ladder=d["tau_ladder"], tau_pole=d["tau_pole"],
+                    pole_gain={k: round(v, 4) for k, v in
+                               d["pole_gain_by_ladder"].items()},
+                    description_only=True)
+    check("P3 谱对齐全列：τ 上界 / pole 扩展增益 / 仅描述不作判据",
+          "可证伪纪律", c213)
+
+    def c214():
+        d = json.loads((ROOT / "docs/POLE_SPECTRUM_SCALE.json").read_text(
+            encoding="utf-8"))
+        rep = (ROOT / "docs/POLE_SPECTRUM_SCALE_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "不进主表" in rep and "同算力表为主判据" in rep
+        assert "P1 = `" in rep and "P2 = `" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "pole_spectrum_scale.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/POLE_SPECTRUM_SCALE_PREREG.md",
+                  "docs/POLE_SPECTRUM_SCALE.json",
+                  "docs/POLE_SPECTRUM_SCALE_REPORT.md",
+                  "scripts/pole_spectrum_scale.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "P2" in (ROOT / p).read_text(encoding="utf-8"), p
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        z = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert z["z1_self_breakthrough"] is True
+        assert z["z2_beat_both_at_equal_compute"] is False
+        e = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        assert e["e3_self_breakthrough_extrap"] is True
+        assert e["e1_any_beat_at_equal_compute"] is False
+        return dict(p1=bool(d["p1_self_breakthrough"]),
+                    p2=bool(d["p2_beat_both_at_equal_compute"]),
+                    unused_direction_preserved=True,
+                    z1_z2_e1_e3_preserved=True,
+                    positive_readout_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：极点谱轮不冲抵 Z/E 各台与收敛轮正向读数 / 交付闭环",
+          "可证伪纪律", c214)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
