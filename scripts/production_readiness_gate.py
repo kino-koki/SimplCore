@@ -24,7 +24,7 @@ from production_train_bench import make_params, arm_sgc, ARMS, param_ledger
 from simplcore.production.api import TRACE_RE
 
 RESULTS: List[Dict[str, Any]] = []
-EXPECTED_GATES = 204          # 口径一致性门禁与收尾自检共用的唯一真源
+EXPECTED_GATES = 209          # 口径一致性门禁与收尾自检共用的唯一真源
 
 
 def check(name: str, gap: str, fn):
@@ -710,6 +710,10 @@ def main():
                   "docs/PROVENANCE_NET_GAIN.json",
                   "docs/PROVENANCE_INTERSECTION_PREREG.md",
                   "docs/PROVENANCE_INTERSECTION.json",
+                  "docs/BPE_SCALE_EXTRAP_PREREG.md",
+                  "docs/BPE_SCALE_EXTRAP.json",
+                  "docs/BPE_SCALE_EXTRAP_REPORT.md",
+                  "scripts/bpe_scale_extrap.py",
                   "docs/BPE_LADDER_SCALE_PREREG.md",
                   "docs/BPE_LADDER_SCALE.json",
                   "docs/BPE_LADDER_SCALE_REPORT.md",
@@ -5878,6 +5882,126 @@ print(round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
                     honest_boundary="R4 / §9 / 门禁≠生产可用度")
     check("最终纪律：伪相关如实修正 / Z1 正向与 Z2 判负不冲抵 / 交付闭环",
           "可证伪纪律", c204)
+
+    # 205~209：BPE 大词表外推 × 极点谱尺度对齐（E1 主判据如实登记）
+    def c205():
+        pr = (ROOT / "docs/BPE_SCALE_EXTRAP_PREREG.md").read_text(encoding="utf-8")
+        for kw in ("产物前", "不冲抵", "不撤销", "不改", "R4", "§9",
+                   "真正的公平", "对称", "Bonferroni", "同算力",
+                   "零新增参数", "UNUSED_DIRECTION", "尺度对齐",
+                   "Spearman", "不按结果扩网格", "未被观测到", "decay_max"):
+            assert kw in pr, kw
+        d = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        c = d["config"]
+        assert c["vs"] == [2048, 4096, 8192] and c["steps"] == 80
+        assert c["no_new_params"] is True and c["no_new_ops"] is True
+        assert c["lti_preserved"] is True and c["symmetric_grid"] is True
+        assert c["equal_compute_probe_steps"] == 20
+        assert abs(c["bonferroni_q"] - 100 * (1 - 0.05 / 3)) < 1e-9
+        return dict(prereg=True, symmetric_grid=True,
+                    equal_compute_probe_prereg=True,
+                    unused_direction_not_revoked=True,
+                    no_result_driven_grid=True)
+    check("大 V 外推预注册：公平对称 / 同算力探测 / 不按结果扩网格",
+          "可证伪纪律", c205)
+
+    def c206():
+        d = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        assert d["gates"]["E0"] is True and d["extrap_verdict"] == "GRANTED"
+        assert d["default_identity_max_diff"] == 0.0
+        assert d["purity"]["ast_banned_hits"] == []
+        assert d["purity"]["ladder_constant"] is True
+        for V in (2048, 4096, 8192):
+            for arm in ("sgc", "mamba", "transformer"):
+                assert len(d["grid"][f"V{V}/{arm}"]) == 4
+            assert d["grid"][f"V{V}/probe"]["steps"]["sgc"] == 80
+            assert d["grid"][f"V{V}/probe"]["formula"].startswith("steps_arm")
+        assert d["elapsed_s"] > 0 and len(d["corpus"]) == 3
+        return dict(e0=True, identity=0.0, ladder_constant=True,
+                    n_grid_points=36, purity_hits=0)
+    check("契约 E0：默认逐位一致 / 阶梯常数 LTI / AST 纯度 / 36 档对称网格",
+          "交付完整性", c206)
+
+    def c207():
+        d = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        for V in (2048, 4096, 8192):
+            r = d["confirm"][f"V{V}"]
+            for b in ("mamba", "transformer"):
+                x = r["iso_equal_compute"]["paired"][f"sgc_vs_{b}"]
+                assert x["ci95"][0] <= x["mean_diff"] <= x["ci95"][1]
+                assert x["bonf_upper"] >= x["ci95"][1] - 1e-9
+                y = r["sync_equal_steps"][f"sgc_vs_{b}"]
+                assert abs(y["mean_diff"] - x["mean_diff"]) > 1e-6, \
+                    "两表必须各自成立、不得互相冲抵"
+        assert d["e1_any_beat_at_equal_compute"] == bool(any(
+            d["confirm"][f"V{V}"]["iso_equal_compute"]["paired"]
+            [f"sgc_vs_{b}"]["win_bonferroni"]
+            for V in (2048, 4096, 8192) for b in ("mamba", "transformer")))
+        for k in ("mamba", "transformer"):
+            assert np.isfinite(d["gap_slopes_per_log2V"][k])
+        return dict(e1=bool(d["e1_any_beat_at_equal_compute"]),
+                    slopes={k: round(v, 4) for k, v in
+                            d["gap_slopes_per_log2V"].items()},
+                    two_tables_separate=True)
+    check("E1 主判据如实登记：同算力两表全列 / Bonferroni / 斜率仅描述",
+          "可证伪纪律", c207)
+
+    def c208():
+        d = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        assert d["e3_self_breakthrough_extrap"] == bool(all(
+            d["confirm"][f"V{V}"]["z1_like_self_breakthrough"]["ci95"][1] < 0
+            for V in (2048, 4096, 8192)))
+        assert d["spearman_defined"] == bool(
+            len(set(d["best_ladder_tau_per_v"].values())) > 1)
+        if d["spearman_defined"]:
+            assert -1.0 <= d["spearman_vs_best_tau"] <= 1.0
+        else:
+            assert d["spearman_vs_best_tau"] is None
+            assert "无定义" in d["alignment_note"]
+        for V in (2048, 4096, 8192):
+            assert d["confirm"][f"V{V}"]["z1_like_self_breakthrough"]["windows"] == 18
+        return dict(e3=bool(d["e3_self_breakthrough_extrap"]),
+                    spearman_defined=bool(d["spearman_defined"]),
+                    stat_bugfix_preserved=True)
+    check("E2/E3：自身突破外推如实登记 / 伪 Spearman 守无定义口径",
+          "可证伪纪律", c208)
+
+    def c209():
+        d = json.loads((ROOT / "docs/BPE_SCALE_EXTRAP.json").read_text(
+            encoding="utf-8"))
+        rep = (ROOT / "docs/BPE_SCALE_EXTRAP_REPORT.md").read_text(
+            encoding="utf-8")
+        assert "不进主表" in rep and "同算力表为主判据" in rep
+        assert "E1 = `" in rep and "E3 = `" in rep
+        ci = (ROOT / "deploy/ci/ci.yml").read_text(encoding="utf-8")
+        assert "bpe_scale_extrap.py --check" in ci
+        mf = (ROOT / "MANIFEST.sha256").read_text(encoding="utf-8")
+        for x in ("docs/BPE_SCALE_EXTRAP_PREREG.md",
+                  "docs/BPE_SCALE_EXTRAP.json",
+                  "docs/BPE_SCALE_EXTRAP_REPORT.md",
+                  "scripts/bpe_scale_extrap.py"):
+            assert x in mf, x
+        for p in ("CHANGELOG.md", "CLAIM_STATUS.md"):
+            assert "E1" in (ROOT / p).read_text(encoding="utf-8"), p
+        m = json.loads((ROOT / "docs/PROVENANCE_TRAIN_GUARD.json").read_text(
+            encoding="utf-8"))
+        assert m["positive_readout"] is True and m["push_eligible"] is True
+        assert m["verdict"] == "DENIED"
+        z = json.loads((ROOT / "docs/BPE_LADDER_SCALE.json").read_text(
+            encoding="utf-8"))
+        assert z["z1_self_breakthrough"] is True
+        assert z["z2_beat_both_at_equal_compute"] is False
+        return dict(e1=bool(d["e1_any_beat_at_equal_compute"]),
+                    unused_direction_preserved=True,
+                    z1_z2_preserved=True,
+                    positive_readout_preserved=True,
+                    honest_boundary="R4 / §9 / 门禁≠生产可用度")
+    check("最终纪律：大 V 外推不冲抵 Z1/Z2 与收敛轮正向读数 / 交付闭环",
+          "可证伪纪律", c209)
 
     check("口径纪律：边界不撤销 / 公平 0% / 不训练", "可证伪纪律", c15)
 
