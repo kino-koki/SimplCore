@@ -91,12 +91,14 @@ tiny 夹具口径，禁止质量宣称。全部以 3 seeds `(1337,1234,1235)`、
 
 - README §1.1 称 `sgc-h` / `sgc-h-long` 兼容别名「指向同一实现」；代码里
   二者分别指向 `HashAddressedSGC` 与 `LongContextHashSGC`（见 ①）。
-- README §1.1 第一项「严格逐槽校验门」写明 `sigmoid(gain·(dot/√t − 0.5/√t))`；
+- ~~README §1.1 第一项「严格逐槽校验门」写明 `sigmoid(gain·(dot/√t − 0.5/√t))`；
   `LongContextHashSGC.__init__` 构造 `LongContextHashMemory` 时**未传
-  `check_bias`** ⇒ 实际 `bias=0`（gain=12 生效）。基类 `HashAddressedSGC`
-  里的 `0.5/√td` 只传给了随即被覆盖的死构造。
+  `check_bias`** ⇒ 实际 `bias=0`。~~ **【勘误撤回 2026-12-26，见
+  `CLOUD_G1_REPORT.md` §4】**：`sgc_h_long.py:73` 在 `LongContextHashMemory.__init__`
+  内硬编码 `self.check_bias = 0.5/√td`，README §1.1 第一项描述正确。
+  该条「口径不一致」不成立。
 
-这两条与 `CLOUD_DIAG_REPORT.md` 的「`sgc_blend` 是乘 0.1」「构建器硬编码
+这**一条**（另一条已勘误撤回）与 `CLOUD_DIAG_REPORT.md` 的「`sgc_blend` 是乘 0.1」「构建器硬编码
 linear+analytic_l2」一样，属**口径/文档与实现的差异**，不是实验跑错；
 如实登记，不回写 README、不改 CLAIM_STATUS / NAMING_POLICY。
 
