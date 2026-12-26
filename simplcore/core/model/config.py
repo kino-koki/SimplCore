@@ -299,6 +299,70 @@ class SimplCoreConfig:
     #: 注入乘子初值（默认 0.0 ⇒ 历史逐位等价）；>0 消除零初始化 + Adam
     #: 尺度不变导致的「长训练打不开」瓶颈。
     sgc_u_inject_init: float = 0.0
+    # -- 谱态扩容 + 谱同源定容表（唯一主名 mixer="sgc" 的原地增强）---------
+    #: 主开关。True ⇒ `_build_sgc` 原地构造 `ExpandedSGC`（主干核不动，
+    #: 加性接入 LTI 谱态扩容 + product-key 定容表 + 门控路由），
+    #: 与 `sgc_h_long_enabled` 互斥（明确报错，不静默忽略）。
+    sgc_u_expansion_enabled: bool = False
+    #: 每个 SGC 阻尼振荡基的多分辨率分片数 R，扩容后基字典 K = num_bases*R。
+    sgc_u_expansion_rank: int = 4
+    #: 分片衰减指数间距；0 = 全部分片重合（退化对照）。
+    sgc_u_expansion_decay_spread: float = 1.0
+    #: 扩容基的核归一（与主干同口径，消除注入幅度随 L 漂移）。
+    sgc_u_expansion_kernel_norm: str = "analytic_l2"
+    #: product-key 子码基数 R_sub（2 的幂），定容槽数 S = R_sub^2，与 L 无关。
+    sgc_u_expansion_sub_slots: int = 16
+    #: 冗余探针数（固定小常数，不做跨槽打分）。
+    sgc_u_expansion_probes: int = 2
+    #: 位码宽度（偶数；前半为谱态符号位，后半为内容码符号位）。
+    sgc_u_expansion_bits: int = 12
+    #: 定容表侧注入乘子初值（可学，仅作用于 mem 读出）：小值起步让新旁路不
+    #: 扰动主干早期训练，由梯度自己打开；1.0 会在 step1 把哈希读出以残差同
+    #: 量级压进主干。真实文本 tiny 对照登记见 docs/SGC_EXPANSION.md §8。
+    sgc_u_expansion_content_scale: float = 0.05
+    #: 谱态扩容侧独立注入乘子初值（可学，仅作用于 bank 读出）。与 mem 侧
+    #: 解耦：两轴共用被压小的乘子会互相拖死梯度（§8 已证伪共用口径）。
+    sgc_u_expansion_bank_scale: float = 0.3
+    #: 原生极点字典扩维（SGC 数学本质）：把极点集合与 coef 从 M 原地换成
+    #: K=M*R，主干算子一行不改 ⇒ 一次 FFT、零额外模块、零 scatter/gather。
+    #: 与旁路式 sgc_u_expansion_enabled 互斥（两条扩容路线不同口径）。
+    sgc_u_pole_expand_enabled: bool = False
+    #: 每个原极点派生的多分辨率分片数 R，K = num_bases * R。
+    sgc_u_pole_expand_rank: int = 4
+    #: alpha_r 分片间距 s（0 ⇒ 所有分片退化为原极点，仅作诊断）。
+    sgc_u_pole_expand_decay_spread: float = 1.0
+    #: 新增 (K−M) 个极点的读出系数初值增益：补偿 out_proj 的 0.02 初始化压缩。
+    #: 只改初值，不改算子/模块数/参数量；1.0 = 与主干同口径。
+    #: 10.0 为采纳默认（§11 三 seed 探路：10 显著优于 1/50/100，后两者判负）。
+    sgc_u_pole_expand_readout_gain: float = 10.0
+    #: 召回轴共存：原生极点扩维 + 谱同源 product-key 定容表，同一主名 sgc。
+    #: 两条轴数学上不冲突（连续 LTI 谱态 / 离散确定性状态转移）；
+    #: 与自带表的 sgc_u_expansion_enabled / sgc_h_long_enabled 互斥。
+    sgc_u_pole_recall_enabled: bool = False
+    #: product-key 子码基数，表槽 S = R²。
+    sgc_u_pole_recall_sub_slots: int = 4
+    #: 冗余探针数 [1,4]；位码宽（偶数）。
+    sgc_u_pole_recall_probes: int = 2
+    sgc_u_pole_recall_bits: int = 8
+    #: 表读出注入乘子初值（可学）；探路后定采纳默认。
+    sgc_u_pole_recall_read_scale: float = 0.05
+    #: 兜底投影用逐通道对角（D 参数）替代 D² Linear，纯度不变、便宜一阶。
+    sgc_u_pole_recall_cheap_fallback: bool = True
+    #: 写入门（STE 门 + 高频碰撞槽选择性淘汰）。MQAR 探路判负并采纳关闭：
+    #: 关闭后退化为 insert-if-absent + 稀有精确绑定永不淘汰，与仓库
+    #: 「last-occurrence 覆写」预注册证伪结论同族。关闭还省 2c+1 参数/层。
+    sgc_u_pole_recall_write_gate: bool = False
+    #: product-key 第一个子码的来源：'spectral' = 谱态位码（§12 采纳），
+    #: 'content' = 内容码的冻结 LSH 位码（桶号不再受上下文谱态扰动）。
+    #: 谱同源体现在 tag 校验门与极点字典，桶号仍是确定性整数索引。
+    sgc_u_pole_recall_code_source: str = "content"
+    sgc_u_expansion_base_scale: float = 1.0
+    #: 端到端可训钩子：符号位对称直通、内容依赖写入门、可学 tag / 压缩码。
+    #: 写入门只依赖 (前驱码, 当前码)，不读表状态 ⇒ 三形式一致、不构成 LTV。
+    sgc_u_expansion_ste_hash: bool = True
+    sgc_u_expansion_write_gate: bool = True
+    sgc_u_expansion_learn_tag: bool = True
+    sgc_u_expansion_learn_code: bool = True
     # -- SGC-H 哈希寻址定容表（mixer="sgc-h"）--------------------------------
     #: 槽数 S（必须是 2 的幂）；常驻状态 (S+1)(code_dim+tag_dim)·4 B，与 L 无关。
     #: 统一档 × 哈希定容表合并模块（默认 False ⇒ 历史 sgc-h 逐位等价）。
@@ -508,6 +572,65 @@ class SimplCoreConfig:
                     raise ValueError(f"{name} must be finite and non-negative")
         if self.sgc_u_mimo_rank < 1:
             raise ValueError("sgc_u_mimo_rank must be >= 1")
+        if self.sgc_u_expansion_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_u_expansion_* knobs belong to mixer='sgc' only")
+            if self.sgc_h_long_enabled:
+                raise ValueError(
+                    "sgc_u_expansion_enabled and sgc_h_long_enabled are mutually "
+                    "exclusive: the expansion path already carries its own "
+                    "product-key bounded table and gated routing")
+            if self.sgc_u_expansion_rank < 1:
+                raise ValueError("sgc_u_expansion_rank must be >= 1")
+            sub = int(self.sgc_u_expansion_sub_slots)
+            if sub <= 0 or (sub & (sub - 1)):
+                raise ValueError("sgc_u_expansion_sub_slots must be a power of two")
+            if int(self.sgc_u_expansion_bits) % 2:
+                raise ValueError("sgc_u_expansion_bits must be even")
+            if not (1 <= self.sgc_u_expansion_probes <= 4):
+                raise ValueError("sgc_u_expansion_probes must be in [1,4]")
+            if self.sgc_u_expansion_kernel_norm not in ("none", "analytic_l2"):
+                raise ValueError("sgc_u_expansion_kernel_norm must be "
+                                 "'none' | 'analytic_l2'")
+            if self.sgc_u_expansion_decay_spread < 0:
+                raise ValueError("sgc_u_expansion_decay_spread must be >= 0")
+        if self.sgc_u_pole_expand_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_u_pole_expand_* knobs belong to mixer='sgc' only")
+            if self.sgc_u_expansion_enabled or self.sgc_h_long_enabled:
+                raise ValueError(
+                    "sgc_u_pole_expand_enabled is mutually exclusive with "
+                    "sgc_u_expansion_enabled / sgc_h_long_enabled: native pole "
+                    "expansion replaces the dictionary in place, not a bypass. "
+                    "内容寻址召回轴由 sgc_h_long_enabled 单独开启（同一主名 sgc "
+                    "下的另一条旋钮），见 docs/SGC_EXPANSION.md §6 非合成协议")
+            if self.sgc_u_pole_expand_rank < 1:
+                raise ValueError("sgc_u_pole_expand_rank must be >= 1")
+            if self.sgc_u_pole_expand_decay_spread < 0:
+                raise ValueError("sgc_u_pole_expand_decay_spread must be >= 0")
+        if self.sgc_u_pole_recall_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_u_pole_recall_* knobs belong to mixer='sgc' only")
+            if not self.sgc_u_pole_expand_enabled:
+                raise ValueError(
+                    "sgc_u_pole_recall_enabled requires sgc_u_pole_expand_enabled: "
+                    "the recall table is attached to the native pole-expanded "
+                    "dictionary, not to a bypass")
+            if self.sgc_u_expansion_enabled or self.sgc_h_long_enabled:
+                raise ValueError(
+                    "sgc_u_pole_recall_enabled is mutually exclusive with "
+                    "sgc_u_expansion_enabled / sgc_h_long_enabled (those paths "
+                    "already carry their own bounded table)")
+            sub = int(self.sgc_u_pole_recall_sub_slots)
+            if sub <= 0 or (sub & (sub - 1)):
+                raise ValueError("sgc_u_pole_recall_sub_slots must be a power of two")
+            if int(self.sgc_u_pole_recall_bits) % 2:
+                raise ValueError("sgc_u_pole_recall_bits must be even")
+            if not (1 <= self.sgc_u_pole_recall_probes <= 4):
+                raise ValueError("sgc_u_pole_recall_probes must be in [1,4]")
+            if self.sgc_u_pole_recall_code_source not in ("spectral", "content"):
+                raise ValueError("sgc_u_pole_recall_code_source must be "
+                                 "'spectral' | 'content'")
         if (self.sgc_u_trapezoid or self.sgc_u_phase or self.sgc_u_mimo_rank > 1) \
                 and self.mixer != "sgc":
             raise ValueError(
@@ -807,6 +930,36 @@ def analytic_params(cfg: SimplCoreConfig) -> int:
         if cfg.mixer == "sgc-h":
             c, t = cfg.sgc_h_code_dim, cfg.sgc_h_tag_dim
             per += d * c + c * t + c * d + 4
+        if getattr(cfg, "sgc_u_expansion_enabled", False):
+            # 谱态扩容 bank：coef(K,D) + raw_rho(K) + raw_theta(K) + gain(1)。
+            K = cfg.num_bases * cfg.sgc_u_expansion_rank
+            per += K * d + 2 * K + 1
+            # 谱同源定容表：可学压缩码(d,c) + tag 投影(c,t) + 读出(c,d) +
+            # 兜底投影(d,d) + 写入门(2c+1) + 两个尺度标量。冻结的谱位码投影 /
+            # probe / pw 是 buffer，不计参数。
+            c, t = cfg.sgc_h_code_dim, cfg.sgc_h_tag_dim
+            per += d * d + 2                     # 兜底投影 + 两个尺度标量
+            if cfg.sgc_u_expansion_learn_code:
+                per += d * c
+            if cfg.sgc_u_expansion_learn_tag:
+                per += c * t
+            per += c * d                         # 读出投影恒存在
+            if cfg.sgc_u_expansion_write_gate:
+                per += 2 * c + 1
+        if getattr(cfg, "sgc_u_pole_expand_enabled", False):
+            # 原生极点字典扩维：只是把 coef(M,D)+raw_rho(M)+raw_theta(M)
+            # 原地换成 K 维，主干其余算子/参数完全不变、无额外模块。
+            K = cfg.num_bases * cfg.sgc_u_pole_expand_rank
+            per += (K - cfg.num_bases) * (d + 2)
+        if getattr(cfg, "sgc_u_pole_recall_enabled", False):
+            # 谱同源定容表：可学压缩码(d,c) + tag(c,t) + 读出(c,d) +
+            # 兜底(d 或 d²) + read_scale(1) + 写入门(2c+1)。
+            c, t = cfg.sgc_h_code_dim, cfg.sgc_h_tag_dim
+            per += d * c + c * t + c * d
+            per += d if cfg.sgc_u_pole_recall_cheap_fallback else d * d
+            per += 1                     # read_scale
+            if cfg.sgc_u_pole_recall_write_gate:
+                per += 2 * c + 1         # wgate
         return per
 
     per = sgc_per()

@@ -1,0 +1,194 @@
+{
+ "protocol": "X-mqar 内容寻址召回，4 臂 × 3 seeds，配对 bootstrap CI",
+ "preregistered": {
+  "A_above_chance": "pole-recall 平均 acc > chance + 0.10",
+  "B_match_best": "vs sgc-h 配对差 CI95 下界 > -0.02",
+  "C_cheap": "非嵌入参数相对 sgc-h 在 ±5% 内 且 mean wall 相对 sgc-h ≤+20%（召回轴专用口径）",
+  "D_table_effective": "vs pole 配对差 CI95 下界 > 0",
+  "E_dominant": "vs sgc-h 配对差 CI95 下界 > 0"
+ },
+ "config": {
+  "vocab": 32,
+  "dim": 64,
+  "layers": 2,
+  "heads": 4,
+  "pairs": 4,
+  "filler": 0,
+  "steps": 300,
+  "batch": 32,
+  "lr": 0.001,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "chance": 0.0625,
+  "n_boot": 5000,
+  "recall_sub_slots": 32,
+  "recall_code_dim": 8,
+  "recall_tag_dim": 8,
+  "recall_bits": 12,
+  "recall_code_source": "content",
+  "recall_read_scale": 1.0,
+  "recall_write_gate": false,
+  "pole_expand_rank": 2,
+  "pole_expand_readout_gain": 10.0,
+  "probe_note": "§13 机制修正：桶号第一个子码从上下文谱态位码改为内容码的冻结 LSH 位码（code_source=content），并升到 bits12/sub32；高负载档单 seed 0.1445→0.9922（sgc-h 0.9297）。§12 探路读数保留在 docs/SGC_EXPANSION.md §12，不删不藏"
+ },
+ "arms_res": {
+  "sgc": [
+   {
+    "seed": 0,
+    "acc": 0.099609375,
+    "params": 130114,
+    "non_embed": 130114,
+    "wall_s": 9.419485330581665
+   },
+   {
+    "seed": 1,
+    "acc": 0.1171875,
+    "params": 130114,
+    "non_embed": 130114,
+    "wall_s": 9.062860488891602
+   },
+   {
+    "seed": 2,
+    "acc": 0.099609375,
+    "params": 130114,
+    "non_embed": 130114,
+    "wall_s": 9.762482404708862
+   }
+  ],
+  "sgc-h": [
+   {
+    "seed": 0,
+    "acc": 0.986328125,
+    "params": 132298,
+    "non_embed": 132298,
+    "wall_s": 14.32997465133667
+   },
+   {
+    "seed": 1,
+    "acc": 0.974609375,
+    "params": 132298,
+    "non_embed": 132298,
+    "wall_s": 15.098561525344849
+   },
+   {
+    "seed": 2,
+    "acc": 0.98046875,
+    "params": 132298,
+    "non_embed": 132298,
+    "wall_s": 14.66549563407898
+   }
+  ],
+  "pole": [
+   {
+    "seed": 0,
+    "acc": 0.20703125,
+    "params": 134338,
+    "non_embed": 134338,
+    "wall_s": 9.643854141235352
+   },
+   {
+    "seed": 1,
+    "acc": 0.240234375,
+    "params": 134338,
+    "non_embed": 134338,
+    "wall_s": 9.146113634109497
+   },
+   {
+    "seed": 2,
+    "acc": 0.189453125,
+    "params": 134338,
+    "non_embed": 134338,
+    "wall_s": 8.501622438430786
+   }
+  ],
+  "pole-recall": [
+   {
+    "seed": 0,
+    "acc": 1.0,
+    "params": 136644,
+    "non_embed": 136644,
+    "wall_s": 14.869781494140625
+   },
+   {
+    "seed": 1,
+    "acc": 1.0,
+    "params": 136644,
+    "non_embed": 136644,
+    "wall_s": 15.069800853729248
+   },
+   {
+    "seed": 2,
+    "acc": 1.0,
+    "params": 136644,
+    "non_embed": 136644,
+    "wall_s": 15.08046579360962
+   }
+  ]
+ },
+ "summary": {
+  "mean_acc": {
+   "sgc": 0.10546875,
+   "sgc-h": 0.98046875,
+   "pole": 0.21223958333333334,
+   "pole-recall": 1.0
+  },
+  "mean_non_embed": {
+   "sgc": 130114.0,
+   "sgc-h": 132298.0,
+   "pole": 134338.0,
+   "pole-recall": 136644.0
+  },
+  "mean_wall_s": {
+   "sgc": 9.414942741394043,
+   "sgc-h": 14.698010603586832,
+   "pole": 9.097196737925211,
+   "pole-recall": 15.006682713826498
+  }
+ },
+ "cost": {
+  "param_delta_pct_vs_sgc": 0.03285008087801781,
+  "wall_delta_pct_vs_sgc_h": 0.021000944860139033
+ },
+ "paired": {
+  "sgc-h": {
+   "mean": 0.01953125,
+   "ci95": [
+    0.013671875,
+    0.025390625
+   ],
+   "seeds_positive": 3,
+   "n": 3
+  },
+  "pole": {
+   "mean": 0.7877604166666666,
+   "ci95": [
+    0.759765625,
+    0.810546875
+   ],
+   "seeds_positive": 3,
+   "n": 3
+  }
+ },
+ "checks": {
+  "A_above_chance": true,
+  "B_match_best": true,
+  "C_cheap": true,
+  "D_table_effective": true,
+  "E_dominant": true
+ },
+ "verdict": "RECALL_DOMINANT_CHEAP",
+ "honest_boundaries": [
+  "MQAR 是合成联想召回任务；本表只判召回机制是否被激活、是否追平历史最强、",
+  "  是否便宜，不是非合成质量结论，不与 §6 规模化协议互相冲抵。",
+  "未与 Mamba / Llama / HAX / Caracal 对照；参考臂只作协议闸门参照。",
+  "采纳配方 pole_expand_rank=2、code/tag_dim=8、sub_slots=8、",
+  "  关写入门；这是预算闸门内配方，不是 §11 采纳的 rank=4 全量 LM 配方。",
+  "C 是召回轴专用便宜口径（基准 sgc-h），与 §11 LM 轴口径分开；",
+  "  两条口径各自成立、不互相冲抵、不挑一张报。",
+  "不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}

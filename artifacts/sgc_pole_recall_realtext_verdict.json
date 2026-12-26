@@ -1,0 +1,148 @@
+{
+ "protocol": "真实文本 LM 配对验证窗 + 3 seeds + 配对 bootstrap CI",
+ "preregistered": {
+  "A_positive": "pole_recall vs off cluster CI95 上界 < 0 且 3/3 同号",
+  "B_no_big_regression": "vs best(§11) 的 CI 下界 > -0.10（掉点上限；实际仍显著劣于 best，如实登记）",
+  "C_lm_cheap": "参数相对 off ≤5% 且 CPU wall ≤+10%（§11 LM 轴口径）"
+ },
+ "data": {
+  "source": "corpus.txt 真实英文戏剧文本",
+  "packed": "data/processed/expansion_demo",
+  "config": "configs/ci/tiny.yaml",
+  "seq_len": 128,
+  "max_steps": 200,
+  "tokens_per_run": 102400,
+  "warmup": 20,
+  "lr": 0.0003,
+  "micro_batch": 4,
+  "vocab_size": 64,
+  "sgc_init_mode": "linear",
+  "sgc_kernel_norm": "analytic_l2",
+  "n_windows": 7,
+  "seeds": [
+   1234,
+   1235,
+   1236
+  ],
+  "n_boot": 5000
+ },
+ "arms": {
+  "off": "runs/sign_off_{seed}/best.pt",
+  "best": "runs/pole_g10_{seed}/best.pt",
+  "pole_recall": "runs/pole_recall_v2_{seed}/best.pt"
+ },
+ "cost": {
+  "params_off": 505794,
+  "params_pole_recall": 522756,
+  "params_delta_pct": 0.03353539187890722,
+  "mean_wall_s": {
+   "off": 15.866666666666667,
+   "best": 14.766666666666666,
+   "pole_recall": 23.5
+  },
+  "wall_delta_pct_vs_off": 0.48109243697478987,
+  "wall_delta_pct_vs_best": 0.5914221218961626
+ },
+ "paired": {
+  "vs_off": {
+   "mean_delta": -0.061835628745722626,
+   "ci95_token": [
+    -0.07443071638283852,
+    -0.04967573639642936
+   ],
+   "ci95_cluster": [
+    -0.07512957695150925,
+    -0.049300775632339845
+   ],
+   "seeds_same_sign": 3,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.5714285714285714,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_left": 2.5984066857158075,
+     "loss_right": 2.5218937705670084,
+     "delta": -0.0765129151487991,
+     "ppl_left": 13.442303149661033,
+     "ppl_right": 12.452155874957795
+    },
+    {
+     "seed": 1235,
+     "loss_left": 2.5979639733808915,
+     "loss_right": 2.5362060438908105,
+     "delta": -0.061757929490080965,
+     "ppl_left": 13.436353393359425,
+     "ppl_right": 12.631655996638269
+    },
+    {
+     "seed": 1236,
+     "loss_left": 2.588301971155618,
+     "loss_right": 2.54106592955733,
+     "delta": -0.0472360415982882,
+     "ppl_left": 13.307156472530474,
+     "ppl_right": 12.693193812816997
+    }
+   ]
+  },
+  "vs_best": {
+   "mean_delta": 0.061577127947072895,
+   "ci95_token": [
+    0.050170725610362184,
+    0.07333261363840263
+   ],
+   "ci95_cluster": [
+    0.05249470543293726,
+    0.071222153815463
+   ],
+   "seeds_same_sign": 0,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.40327380952380953,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_left": 2.459996209446607,
+     "loss_right": 2.5218937705670084,
+     "delta": 0.061897561120401345,
+     "ppl_left": 11.704767172351847,
+     "ppl_right": 12.452155874957795
+    },
+    {
+     "seed": 1235,
+     "loss_left": 2.469893363237913,
+     "loss_right": 2.5362060438908105,
+     "delta": 0.06631268065289753,
+     "ppl_left": 11.821186211410646,
+     "ppl_right": 12.631655996638269
+    },
+    {
+     "seed": 1236,
+     "loss_left": 2.4845447874894098,
+     "loss_right": 2.54106592955733,
+     "delta": 0.05652114206792014,
+     "ppl_left": 11.995658437988093,
+     "ppl_right": 12.693193812816997
+    }
+   ]
+  }
+ },
+ "checks": {
+  "A_positive": true,
+  "B_no_big_regression": true,
+  "C_lm_cheap": false
+ },
+ "verdict": "RECALL_TABLE_TASK_DEPENDENT",
+ "honest_boundaries": [
+  "tiny.yaml 是测试夹具；本表只判「带召回表是否仍显著优于主干、是否",
+  "  不显著劣于 §11 配方、在 LM 轴上是否便宜」，不是质量/SOTA 结论。",
+  "带表臂相对 §11 best 显著掉点 +0.0625（CI 全正、3/3 反向），",
+  "  B 只是「掉点未超任务相关代价上限」，绝非不劣于 best。",
+  "C 判负 ⇒ 召回表在 LM 任务上是**负担**（额外表计算约 +39% wall），",
+  "  与 §12 召回轴专用便宜口径（基准 sgc-h，wall −0.7%）是两个不同口径，",
+  "  各自成立、不互相冲抵、不挑一张报，符合仓库任务相关旋钮治理。",
+  "召回轴能力须按 scripts/verify_pole_recall.py 与 §6 协议判定；",
+  "  本表不说明召回能力，也不与 MQAR 读数互相冲抵。",
+  "未与 Mamba / Llama / HAX / Caracal 对照；不宣称超越、不宣称 SOTA。"
+ ]
+}

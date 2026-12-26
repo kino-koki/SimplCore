@@ -1,0 +1,177 @@
+{
+ "checks": [
+  {
+   "name": "source_purity_zero_hits",
+   "ok": true,
+   "hits": 0
+  },
+  {
+   "name": "config_validation_and_mutex",
+   "ok": true
+  },
+  {
+   "name": "registry_and_param_budget",
+   "ok": true,
+   "cls": "ExpandedSGC",
+   "real": 18669,
+   "analytic": 18669
+  },
+  {
+   "name": "default_path_unchanged",
+   "ok": true
+  },
+  {
+   "name": "lti_pole_grid",
+   "ok": true,
+   "K": 8,
+   "R": 2,
+   "rho_min": 0.3678794503211975,
+   "rho_max": 0.9998999834060669
+  },
+  {
+   "name": "bank_fft_iir_duality",
+   "ok": true,
+   "step_diff": 7.450580596923828e-08,
+   "chunk_diff": 7.450580596923828e-08
+  },
+  {
+   "name": "table_flat_step_duality",
+   "ok": true,
+   "flat_diff": 3.725290298461914e-09,
+   "hit_diff": 0.0,
+   "chunk_diff": 7.275957614183426e-12,
+   "state_diff": 0.0
+  },
+  {
+   "name": "mixer_three_form_duality",
+   "ok": true,
+   "chunk_none": 0.0,
+   "step": 2.384185791015625e-07,
+   "chunk_state": 2.384185791015625e-07
+  },
+  {
+   "name": "state_independent_of_L",
+   "ok": true,
+   "bytes_per_layer": 14680,
+   "lengths": [
+    16,
+    64,
+    256,
+    4096
+   ]
+  },
+  {
+   "name": "end_to_end_gradient_path",
+   "ok": true,
+   "grads": {
+    "bank.raw_rho": 0.00017514440696686506,
+    "bank.raw_theta": 0.0050582000985741615,
+    "bank.coef": 0.004597387742251158,
+    "bank.bank_gain": 0.0011416568886488676,
+    "mem.val_proj": 0.0005051587941125035,
+    "mem.read_scale": 0.00106032972689718,
+    "mem.tag_proj.weight": 0.0003517627774272114,
+    "mem.out_proj.weight": 0.0003635677567217499,
+    "mem.fallback_proj.weight": 5.788163616671227e-05,
+    "mem.wgate.weight": null,
+    "mem.wgate.bias": null
+   },
+   "note": "single-segment path; write-gate gradient is cross-chunk (next check)"
+  },
+  {
+   "name": "write_gate_cross_chunk_gradient",
+   "ok": true,
+   "wgate_grad": 2.1208456018939614e-05
+  },
+  {
+   "name": "gated_routing_beats_blend_diagnostic",
+   "ok": true,
+   "routed_cos": 0.9999998807907104,
+   "blend_cos": 0.039090633392333984,
+   "note": "synthetic mechanism diagnostic only"
+  },
+  {
+   "name": "decoupled_scales_and_live_poles",
+   "ok": true,
+   "bank_gain": 0.30000001192092896,
+   "mem_read_scale": 0.05000000074505806,
+   "coef_absmax": 0.33173614740371704
+  },
+  {
+   "name": "paired_realtext_significant_positive",
+   "ok": true,
+   "mean_delta": -0.09034610521935281,
+   "ci95_cluster": [
+    -0.10495509573679773,
+    -0.07713807627608603
+   ],
+   "seeds_same_sign": 3
+  },
+  {
+   "name": "equal_budget_significant_positive",
+   "ok": true,
+   "params_delta_pct": -0.015278947555724268,
+   "mean_delta": -0.06495792343325558,
+   "ci95_cluster": [
+    -0.08104894333796221,
+    -0.04950686560949267
+   ],
+   "control_mean_delta": -0.08389480672554955
+  },
+  {
+   "name": "native_pole_expansion_duality",
+   "ok": true,
+   "K": 8,
+   "modules": 6
+  },
+  {
+   "name": "native_cheap_and_dominant",
+   "ok": true
+  },
+  {
+   "name": "native_length_extrap",
+   "ok": true
+  },
+  {
+   "name": "pole_recall_coexist_duality",
+   "ok": true,
+   "K": 8,
+   "slots": 16,
+   "write_gate": false,
+   "modules": 9
+  },
+  {
+   "name": "content_code_source_duality",
+   "ok": true,
+   "code_source": "content",
+   "slots": 64,
+   "table_state_bytes": 4648
+  },
+  {
+   "name": "pole_recall_artifacts_consistent",
+   "ok": true,
+   "recall_verdict": "RECALL_DOMINANT_CHEAP",
+   "realtext_verdict": "RECALL_TABLE_TASK_DEPENDENT",
+   "note": "结论正负由产物自己承载，自检只验协议自洽"
+  },
+  {
+   "name": "pole_recall_highload_dominant",
+   "ok": true,
+   "mean_delta": 0.059895833333333336,
+   "ci95": [
+    0.05078125,
+    0.06640625
+   ],
+   "note": "wall 便宜判据在 2 vCPU 上波动，由产物单独登记，自检不冒充成本判定"
+  },
+  {
+   "name": "flat_training_path",
+   "ok": true
+  }
+ ],
+ "n_pass": 23,
+ "n_checks": 23,
+ "all_pass": true,
+ "torch": "2.16.0+cu132",
+ "honest_note": "Operator/architecture invariants only. LM quality, long-context benchmarks and any 'state of the art' claim require the non-synthetic training/eval protocol in docs/SGC_EXPANSION.md; this script does not make such claims."
+}

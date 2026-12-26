@@ -92,6 +92,10 @@ def _build_sgc(cfg):
     关闭时仍回到原来的 ``SpectralGlobalConv`` / ``UnifiedSGC`` 路径，
     缺省行为逐位不变。兼容别名 ``sgc-h-long`` 也指向同一实现。
     """
+    if bool(getattr(cfg, "sgc_u_pole_expand_enabled", False)):
+        return _build_sgc_pole_expand(cfg)
+    if bool(getattr(cfg, "sgc_u_expansion_enabled", False)):
+        return _build_sgc_expanded(cfg)
     if bool(getattr(cfg, "sgc_h_long_enabled", False)):
         return _build_sgc_h_long(cfg)
     knobs = (bool(getattr(cfg, "sgc_u_trapezoid", False)),
@@ -138,6 +142,97 @@ def _build_sgc(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+    )
+
+
+def _build_sgc_expanded(cfg):
+    """原地扩容：谱态 LTI 扩维 + 谱同源 product-key 定容表。
+
+    不新增 mixer 名、不新建家族：仍登记在主名 ``sgc`` 下，主干
+    ``SpectralGlobalConv`` 的核、门控、局部卷积、out_proj 原样保留。
+    """
+    from .sgc_expanded import ExpandedSGC
+    return ExpandedSGC(
+        dim=cfg.dim,
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        content_gate=cfg.content_gate,
+        out_gate=cfg.out_gate,
+        evidence_gate=cfg.evidence_gate,
+        uncertainty_gate=cfg.uncertainty_gate,
+        norm=cfg.norm,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        eps=cfg.norm_eps,
+        use_mixer_stream=False,
+        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+        init_mode=getattr(cfg, "sgc_init_mode", "linear"),
+        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
+        kernel_norm=getattr(cfg, "sgc_kernel_norm", "analytic_l2"),
+        expansion_rank=int(getattr(cfg, "sgc_u_expansion_rank", 4)),
+        expansion_decay_spread=float(getattr(cfg, "sgc_u_expansion_decay_spread", 1.0)),
+        expansion_kernel_norm=getattr(cfg, "sgc_u_expansion_kernel_norm", "analytic_l2"),
+        sub_slots=int(getattr(cfg, "sgc_u_expansion_sub_slots", 16)),
+        mem_code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+        mem_tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+        mem_probes=int(getattr(cfg, "sgc_u_expansion_probes", 2)),
+        mem_bits=int(getattr(cfg, "sgc_u_expansion_bits", 12)),
+        mem_check_gain=float(getattr(cfg, "sgc_h_long_check_gain", 12.0)),
+        mem_collision_theta=float(getattr(cfg, "sgc_h_long_collision_theta", 2.0)),
+        mem_seed=int(getattr(cfg, "sgc_h_seed", 0)),
+        mem_ste_hash=bool(getattr(cfg, "sgc_u_expansion_ste_hash", True)),
+        mem_write_gate=bool(getattr(cfg, "sgc_u_expansion_write_gate", True)),
+        mem_learn_tag=bool(getattr(cfg, "sgc_u_expansion_learn_tag", True)),
+        mem_learn_code=bool(getattr(cfg, "sgc_u_expansion_learn_code", True)),
+        mem_scale_init=float(getattr(cfg, "sgc_u_expansion_content_scale", 0.05)),
+        bank_scale_init=float(getattr(cfg, "sgc_u_expansion_bank_scale", 0.3)),
+        base_scale_init=float(getattr(cfg, "sgc_u_expansion_base_scale", 1.0)),
+    )
+
+
+def _build_sgc_pole_expand(cfg):
+    """原生极点字典扩维：原地换极点集合与 coef，主干算子一行不改。
+
+    与 ``_build_sgc_expanded`` 是两条不同扩容路线（原地扩维 / 加性旁路），
+    不新增 mixer 名，也不新建家族；一次 FFT、零额外模块。
+    """
+    from .sgc_pole_expand import PoleExpandedSGC, PoleRecallSGC
+    recall = bool(getattr(cfg, "sgc_u_pole_recall_enabled", False))
+    cls = PoleRecallSGC if recall else PoleExpandedSGC
+    extra = {}
+    if recall:
+        extra = dict(
+            recall_sub_slots=int(getattr(cfg, "sgc_u_pole_recall_sub_slots", 4)),
+            recall_code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+            recall_tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+            recall_probes=int(getattr(cfg, "sgc_u_pole_recall_probes", 2)),
+            recall_bits=int(getattr(cfg, "sgc_u_pole_recall_bits", 8)),
+            recall_read_scale=float(getattr(cfg, "sgc_u_pole_recall_read_scale", 0.05)),
+            recall_cheap_fallback=bool(getattr(cfg, "sgc_u_pole_recall_cheap_fallback", True)),
+            recall_write_gate=bool(getattr(cfg, "sgc_u_pole_recall_write_gate", False)),
+            recall_code_source=str(getattr(cfg, "sgc_u_pole_recall_code_source", "content")),
+            recall_seed=int(getattr(cfg, "sgc_h_seed", 0)))
+    return cls(
+        dim=cfg.dim,
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        content_gate=cfg.content_gate,
+        out_gate=cfg.out_gate,
+        evidence_gate=cfg.evidence_gate,
+        uncertainty_gate=cfg.uncertainty_gate,
+        norm=cfg.norm,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        eps=cfg.norm_eps,
+        use_mixer_stream=False,
+        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+        init_mode=getattr(cfg, "sgc_init_mode", "linear"),
+        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
+        kernel_norm=getattr(cfg, "sgc_kernel_norm", "analytic_l2"),
+        expansion_rank=int(getattr(cfg, "sgc_u_pole_expand_rank", 4)),
+        expansion_decay_spread=float(getattr(cfg, "sgc_u_pole_expand_decay_spread", 1.0)),
+        readout_init_gain=float(getattr(cfg, "sgc_u_pole_expand_readout_gain", 1.0)),
+        **extra,
     )
 
 

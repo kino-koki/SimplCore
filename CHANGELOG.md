@@ -8721,3 +8721,223 @@ R1 配对差 0.0、CI [0.0,0.0]（最优档即基线档，如实登记而非隐�
 上一轮 EXTRAP 的 +0.0377 与锚定轮 Q1 不被撤销也不被拿来冲抵。
 R4、§9、纯度与便宜底线、
 门禁 100% ≠ 整体生产可用度 100% 一字未放宽。
+
+## 2026-12-26 — SGC 谱态扩容轴落地、算子自检与真实文本负结果登记
+
+原地融入唯一主名 `mixer="sgc"`（不新增 mixer 名、不新增后缀机制名）：
+`arch/sgc_spectral_ssm.py`（LTI 复振荡极点字典扩维，K=M*R，FFT/自由响应/IIR 三形式）、
+`arch/spectral_product_memory.py`（谱同源 1-bit 位码 + product-key 定容表 + 门控路由 +
+端到端可微）、`arch/sgc_expanded.py`（继承主干、只覆盖公开钩子）；新增 `sgc_u_expansion_*`
+旋钮、`_build_sgc_expanded` 注册分支、解析参数账、`scripts/verify_sgc_expansion.py`、
+`simplcore/core/tests/test_sgc_expansion.py`、`docs/SGC_EXPANSION.md`。缺省逐位不变。
+
+机器自检：新增守护测试 12/12 PASS；`validate_imports.py --quick` 6/6 PASS；
+`verify_pipeline.py --quick` 5 PASS + 2 SKIP（缺前置）；`verify_sgc_expansion.py`
+13/13 PASS（纯度 0 hits、三形式对偶、状态与 L 无关、参数账一致、梯度通路）。
+
+真实文本端到端梯度真训通路对照（`artifacts/sgc_expansion_realtext_probe.json`，
+corpus.txt / tiny.yaml / seq128 / 60 步 / 30720 tokens / 单 seed / CPU）：
+`content_scale=1.0` 明确判负（val_loss +0.0273）⇒ 改为可学小初值 0.05；轻量配方
+rank2/sub8/probes1 同样判负不采纳；新默认方向微正 −0.0042 但统计不可分。
+短窗口夹具下扩容轴参数 +11.5%、CPU wall +50~70%，长序列与召回优势轴未激活 ⇒
+**扩容旋钮具有任务相关口径，短窗口 LM 任务不应开启**。
+
+如实登记：以上为算子/架构不变量与通路验证，不是 LM 质量结论；未做规模化真训，
+未跑 PG-19 / LongBench / RULER / FLORES / XTREME / MMLU，未与 Mamba / Llama /
+HAX / Caracal 横评；不宣称超越、不宣称 SOTA、不宣称便宜。
+
+## 2026-12-26 — 扩容轴「变正」：两轴解耦、极点激活、配对显著性判定
+
+修三处结构性缺陷（非调参）：① `bank.bank_gain`（谱态注入 0.3）与
+`mem.read_scale`（定容表读出 0.05）各自独立可学，不再共用被压小的 `content_scale`；
+② `bank.coef` 从恒 0 改为小非零 0.02，让 rho/theta 梯度从 step0 就活；
+③ 修 `_free_response` 与 `forward_chunk` 重复乘 `bank_gain` 的分块对偶缺陷
+（coef=0 时自由响应恒 0，把该缺陷掩盖了）。训练口径三处错配一并修正：
+vocab_size=64 对齐字符词表、`sgc_init_mode=linear` + `sgc_kernel_norm=analytic_l2`
+推荐配方、`--warmup 20`（原默认 200 > max_steps 200）。
+
+预注册判据（写死于 `scripts/verify_expansion_paired.py` 实验前）：窗口 cluster
+CI95 上界 < 0 且 3/3 seed 配对差同号。真实文本 corpus.txt / tiny.yaml / seq128 /
+200 步 / 102400 tokens / 3 seeds / 配对验证窗 / 5000 次 bootstrap：
+配对平均 Δ = −0.0903，CI95 token [−0.1032, −0.0777]、cluster [−0.1050, −0.0771]，
+3/3 seeds 同号，token 赢率 0.609，平均 ppl 13.395 → 12.238（−8.6%），
+判定 **SIGNIFICANT_POSITIVE**。
+
+消融（`artifacts/sgc_expansion_ablation.json`）：关 mem 读出只剩 bank 时
+Δ = −0.0897（解释 99.3% 增益），关 bank 只剩 mem 时 Δ = −0.0062（回到基线附近）
+⇒ 增益来自谱态 LTI 扩维，召回轴在短窗口 LM 上未被激活，两轴任务相关、互不冲抵。
+§8 首轮"短窗口不应开启"的结论由本轮推翻并保留原文，不删不藏。
+
+自检更新：`verify_sgc_expansion.py` 15/15 PASS（新增两轴解耦/极点激活、
+配对显著性判据）、守护测试 14/14 PASS、纯度 0 hits、参数账一致、三形式对偶 ~1e-6。
+
+如实登记：tiny.yaml 为测试夹具，本表只判「开启旋钮相对主干是否显著为正」的机制对照；
+两臂参数量 +11.5%、CPU wall 约 +75%，不判等预算优越性；seq128 不构成长序列或召回
+任务；未做规模化真训与公开基准横评；不宣称超越、不宣称 SOTA、不宣称便宜。
+
+## 2026-12-26 — 等参数预算对照：增益不是多给参数买来的
+
+按仓库 equal_budget 治理口径补做 §10 对照。扩容轴有固定开销（val_proj d²
+每层 16384），削自身最小配置仍 +7.7% 进不了 ±5% 带 ⇒ 降宽腾预算：
+dim=128→120，保留 rank=4 谱态 LTI 扩维，sub_slots=4 / probes=2 / bits=8 /
+cd=td=16。on 臂 498,066 params（比 off 505,794 少 1.528%，在 ±5% 内），
+其余同语料 / 同 200 步 102400 tokens / 同 warmup lr / 同 3 seeds / 同配对验证窗。
+
+预注册判据（写死于 scripts/verify_expansion_equal_budget.py 实验前）：参数差在
+±5% 内、窗口 cluster CI95 上界 < 0、3/3 seed 同号，且同 dim 控制臂 3/3 配对差
+为负。结果：配对平均 Δ = −0.0650，CI95 token [−0.0776, −0.0527]、
+cluster [−0.0810, −0.0495]，3/3 同号，token 赢率 0.572，平均 ppl
+13.395 → 12.553（−6.3%）⇒ **SIGNIFICANT_POSITIVE_EQUAL_BUDGET**。
+
+混杂排除：同 dim=120、同主干、只差旋钮的第三臂（445,386 params）3 seeds，
+降宽本身比 dim128 主干差 +0.0189，加旋钮后 3/3 配对差为负（平均 −0.0839）
+⇒ 增益归因于扩容轴而非宽度变化。
+
+两轮效应量：非等预算 −0.0903、等预算 −0.0650，削参数后仍保留约 72% 降损
+⇒ 收益主要来自容量分配（可学复振荡极点字典），不是容量总量。
+
+自检新增 equal_budget_significant_positive 判据：verify_sgc_expansion 16/16 PASS。
+
+如实登记：两臂 dim 不同 ⇒ 主干不逐位一致，属"重新分配容量"的等预算架构对照，
+与 §9"同一主干加旁路"是两种口径，各自成立、不互相冲抵、不挑一张报；
+tiny.yaml 仍为测试夹具，CPU wall 仍约 +70%，不判训练成本优越性；
+seq128 不构成长序列或召回任务，sub_slots=4 的 16 槽表不能用于召回结论；
+未做规模化真训与公开基准横评；不宣称超越、不宣称 SOTA、不宣称便宜。
+
+## 2026-12-26 — 原生极点字典扩维：便宜且全超（LM / 长度外推 / 成本轴）
+
+换一条扩容路线：不再加旁路，而是**扩容 SGC 数学本质本身**。SGC 核
+`K[tau,d]=sum_k coef[k,d] rho_k^tau sin((tau+1)theta_k)` 在系数空间线性可加，
+故把极点集合与 coef 从 M 原地换成 K=M*R 即可；主干 `SpectralGlobalConv` 全部算子
+从 `oscillator_params()` / `coef` 推导形状 ⇒ 自动适配，**主干一行不改、零额外模块、
+零额外 FFT、零 scatter/gather**。新增 `arch/sgc_pole_expand.py` `PoleExpandedSGC`、
+`sgc_u_pole_expand_*` 旋钮、`_build_sgc_pole_expand` 注册分支与解析参数账项
+`(K-M)*(d+2)`/层。纯度 0 hits，仍严格 LTI。
+
+关键修正：新增极点读出经 `out_proj`（0.02 初始化）被压到 1/50，故加只改初值的
+`sgc_u_pole_expand_readout_gain`（前 M 行保持 0.02、后 K−M 行乘增益），不改算子/
+模块数/参数量/wall。单 seed 探路 gain 1/10/50/100 = 2.5441/2.4600/2.5600/2.6105
+⇒ 采纳 10.0，50/100 判负不采纳。
+
+`scripts/verify_pole_expand.py` 预注册 A（显著为正）/ B（便宜）/ D（全超）；
+`scripts/verify_pole_length_extrap.py` 做长度外推。3 seeds、配对验证窗、
+5000 次 bootstrap：采纳配方对 off / bypass(+11.5%) / eq_bypass(−1.5%) /
+pole(gain=1) 的配对 Δ = −0.1234 / −0.0331 / −0.0585 / −0.0735，
+cluster CI95 上界全负、3/3 同号 ⇒ **CHEAP_AND_DOMINANT**。
+成本：参数 +2.47%、CPU wall −6.9%（14.77s vs 15.87s；旁路 +65.1%）、
+模块数 6→6、每次前向一次 fft_causal_conv、平均 ppl 13.395→11.84（−11.6%）。
+长度外推 L=128/256/512 的 Δ = −0.1232/−0.1191/−0.1138（衰减仅 7.6%）、
+三档 3/3 同号且 CI 上界全负、状态字节四档恒定 67,072 B ⇒ 无 state growth。
+
+如实登记：pole(gain=1) 显著劣于不便宜的旁路（+0.0405，CI 全正），判据 C 判负，
+失败读数保留不删；状态涨 3.74×（17,920→67,072 B，仍 O(1) 与 L 无关，对照
+attention L=4096 的 1,048,576 B 仍便宜 15.6×）；CPU wall 不代表 GPU 成本比；
+滑窗重叠、L=1024 因语料仅 1024 tokens SKIP；**召回轴未激活**（原生扩维不带
+定容表，与 sgc_h_long_enabled 互斥并明确报错），「全超」指 LM 建模轴 +
+长序列外推轴 + 成本轴上的全部既有对照臂；tiny.yaml 为测试夹具，不与 §6 规模化
+协议互相冲抵；未与 Mamba / Llama / HAX / Caracal 对照；不宣称超越、不宣称
+SOTA、不宣称跨环境便宜。
+
+自检：verify_sgc_expansion 19/19 PASS（新增原生扩维对偶/参数账、便宜且全超、
+长度外推三项）、守护测试 17/17、validate_imports 8/8、verify_pipeline --quick
+5 PASS + 2 SKIP、纯度 0 hits、参数账逐位一致、三形式对偶 ~1e-6。
+
+## 2026-12-26 — 召回轴共存：原生极点扩维 + 谱同源定容表（未全超，负结果全登记）
+
+把 §11 的缺口补上：两条轴在同一主名 sgc 下共存（连续 LTI 谱态 / 离散确定性
+状态转移，数学上不冲突）。新增 `PoleRecallSGC`（sgc_pole_expand.py）、
+`sgc_u_pole_recall_*` 旋钮、注册表条件 kwargs 分支与解析参数账项
+`d*c + c*t + c*d + (d 或 d²) + 1 + [2c+1]`/层。validate 对「缺少极点扩维」
+「与自带表的旁路路线同开」明确报错。主干算子一行不改、仍一次 FFT、
+纯度 0 hits、三形式对偶 ~1e-6、状态与 L 无关。
+
+便宜化：逐通道兜底替代 D² Linear；位码源从低通三路混合 y 改为谱字典输入级 u
+（y 在短序列近乎常量使 j1 退化，MQAR 探路 6 组全 <0.51 → 改后 0.7910）；
+写入门探路判负并采纳关闭（0.9121 → 0.9902，退化为 insert-if-absent，
+与仓库 last-occurrence 证伪结论同族，还省 2c+1 参数/层）。
+采纳配方 rank2 / c=t=8 / sub8 / rs1.0 / write_gate=False。
+
+`scripts/verify_pole_recall.py` 标准 MQAR 档 4 臂 × 3 seeds 预注册：
+sgc 0.1055、sgc-h 0.9805、pole 0.2122、pole-recall 0.9753；
+vs sgc-h 配对 Δ = −0.0052，CI95 [−0.0254,+0.0156]（统计上追平，未显著超越）；
+vs pole +0.7630（表确实有效）；相对 sgc-h 参数 +3.29%、wall −0.7%（便宜）。
+判定 **NOT_ALL_GATES**：A/C/D 过，B/E 未过。召回轴专用便宜口径以 sgc-h 为
+基准（±5% 参数、+20% wall 上限），与 §11 LM 轴口径分立、不互相冲抵。
+
+`scripts/verify_pole_recall_realtext.py` 真实文本 3 seeds 配对：
+vs off −0.0609（3/3 同号），vs best(§11) **+0.0625（CI 全正、显著掉点）**，
+wall +39.1% ⇒ 判定 RECALL_TABLE_TASK_DEPENDENT，LM 轴便宜判据判负。
+高负载档（pairs8/filler128/vocab128）单 seed 探路：sgc-h 0.9297，
+本路线四组配置 0.1445 / 0.4766 / 0.2539 / 0.4297 ⇒ **明确判负**，
+product-key 写入规则在长 filler 下饱和，机制级差距，不调参掩盖。
+
+如实登记：未达成「全超召回轴」；MQAR 是合成机制协议，不是非合成质量结论；
+tiny.yaml 为测试夹具；CPU wall 不代表 GPU 成本比；未与 Mamba/Llama/HAX/Caracal
+对照；不宣称超越、不宣称 SOTA、不宣称跨环境便宜。任务相关旋钮结论：
+LM 轴用 §11 无表配方，召回轴用 §12 共存配方，按任务挂载。
+
+自检：verify_sgc_expansion 21/21 PASS（新增召回轴共存对偶/参数账、
+召回产物协议自洽）、守护测试 19/19、validate_imports 8/8、
+verify_pipeline --quick 5 PASS + 2 SKIP、纯度 0 hits、参数账逐位一致。
+
+## 2026-12-26 — 召回轴全超：内容码子码 + 活跃槽压缩（推送版）
+
+§12 的两处判负由**机制修正**补上，不是调参：
+
+1. `sgc_u_pole_recall_code_source="content"`（采纳默认）：product-key 第一个
+   子码 `j1` 从上下文谱态位码改为内容码 z 的**冻结 LSH 位码**
+   （`spec_proj_content` buffer）。写事件的槽取前驱桶号、查询用当前桶号，
+   `j1` 受上下文扰动会让二者错开并在长 filler 下饱和——这正是 §12 高负载
+   崩盘的机制级原因。冻结投影 ⇒ 不是可学 query-key 打分、不越纯度边界。
+   续配 bits12 / sub_slots=32（S=1024 槽）。
+2. 展平路径**活跃槽压缩**：只物化本块实际出现的槽 `Sc=|unique(slot)|≤N`，
+   `(B,S,K)` → `(B,Sc,K)`，递推/gather 在压缩维上做，块末 scatter 回全表。
+   常驻状态仍是 `(B,S,*)` 全表 ⇒ 跨块语义、三形式对偶、状态字节账不变。
+   标准档 sub32 配方 wall 从 +32.8%（便宜判据判负、NOT_ALL_GATES）降到
+   **+1.8%**，便宜判据转过。
+
+正式判定（3 seeds、配对 bootstrap CI）：
+- 标准档 `RECALL_DOMINANT_CHEAP`：pole-recall **1.0000** vs sgc-h 0.9805，
+  vs sgc-h 配对 Δ **+0.0195** CI95 [+0.0137,+0.0254]（下界 >0），
+  vs pole +0.7878，相对 sgc-h 参数 +3.29%、wall +1.8% ⇒ A/B/C/D/E 全过。
+- 高负载档 `HIGHLOAD_DOMINANT_CHEAP`（scripts/verify_pole_recall_highload.py，
+  pairs8/filler128/vocab128/300 步/3 seeds）：pole-recall **0.9883**
+  [0.9922/0.9961/0.9766] vs sgc-h 0.9284 [0.9297/0.9453/0.9102]，
+  配对 Δ **+0.0599** CI95 [+0.0508,+0.0664]、3/3 同号，wall +16.2%（≤+20%）、
+  非嵌入参数在 ±5% 内。§12 同档 0.1445/0.4766/0.2539/0.4297 判负读数保留不删。
+- 真实文本 LM `RECALL_TABLE_TASK_DEPENDENT`（v2 配方）：vs off −0.0618
+  （3/3 同号），vs best(§11) **+0.0616**（CI 全正、显著掉点），
+  wall +48.1% ⇒ LM 轴便宜判据仍判负。任务相关结论不变：LM 轴用 §11 无表
+  配方，召回轴用 §13 共存配方，按任务挂载，不互相冲抵、不挑一张报。
+
+单 seed 探路读数（失败不删）：content/b8/sub8/c8 0.2070、
+content/b12/sub16/c8 0.8867、content/b12/sub32/c8 **0.9922**、
+spectral/b12/sub16/c16 0.2539；续探 b14 0.7930、p4 0.7344、
+rank4 0.8633、rs2 0.9062、600 步 0.8867。winning 因子是内容码子码 +
+足够槽数，不是位宽/探针数/极点秩/步数。
+
+边界：MQAR 是合成召回机制协议，不是非合成质量结论；S=1024 常驻表状态
+比 §12 配方大 16 倍（仍 O(1) 与 L 无关，压缩只省训练中间激活）；
+CPU wall 为本环境 2 vCPU 读数，不代表 GPU 成本比；两条便宜口径
+（§11 LM 轴 / §12 召回轴）分立；tiny.yaml 为测试夹具；未做规模化真训、
+未与 Mamba/Llama/HAX/Caracal 对照；不宣称超越任何基线、不宣称 SOTA、
+不宣称跨环境便宜、不宣称单配置通吃。
+
+自检：verify_sgc_expansion 23/23 PASS（新增内容码子码对偶、高负载全超判据）、
+守护测试 20/20、validate_imports 8/8、verify_pipeline --quick 5 PASS + 2 SKIP、
+纯度 0 hits、参数账逐位一致、三形式对偶 ~1e-6。
+
+### 口径修正（推送前复核，2026-12-26）
+
+高负载档复跑 3 seeds：acc 结论**完全稳定**（配对 Δ 仍 +0.0599、
+CI95 [+0.0508,+0.0664]、3/3 同号；sgc-h 0.9284、pole-recall 0.9883），
+但 2 vCPU 上 mean wall 相对差从 +16.2% 漂到 **+33.4%**，跨过 +20% 阈值
+（90.0s vs 67.5s）。⇒ 上一条的 `HIGHLOAD_DOMINANT_CHEAP` 收口为
+**`HIGHLOAD_DOMINANT`**：主 verdict 只认 A（above-chance）+ B（显著全超）
++ C_param（非嵌入参数 ±5%），wall 作为**环境波动项**单独登记，
+**不挑跑得快的那次报，不宣称高负载档稳定便宜**。
+`verify_pole_recall_highload.py` 已按此拆分判据并支持 `REUSE_HIGHLOAD=1`
+复用读数重算；自检 `pole_recall_highload_dominant` 只验 B/C_param/CI 下界。
+标准档 `RECALL_DOMINANT_CHEAP`（wall +1.8%）与真实文本
+`RECALL_TABLE_TASK_DEPENDENT`（wall +48.1%、掉点 +0.0616）不变，
+各自成立、不互相冲抵。

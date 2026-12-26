@@ -1,0 +1,100 @@
+{
+  "protocol": "SGC 扩容轴 · 真实文本端到端梯度真训通路对照",
+  "status": "mechanism_probe_only",
+  "claim_eligible_quality": false,
+  "claim_eligible_sota": false,
+  "corpus": {
+    "source": "corpus.txt (仓库自带真实英文戏剧文本，240000 字节)",
+    "pack": "scripts/pack_text_corpus.py --src corpus.txt --out data/processed/expansion_demo --seq-len 128",
+    "docs": 1716,
+    "char_vocab": 64,
+    "splits": "train 1035 windows / val 7 windows (manifest 用磁盘实值校正)"
+  },
+  "setup": {
+    "config": "configs/ci/tiny.yaml (测试夹具：dim=128, num_layers=2, num_bases=16)",
+    "seq_len": 128,
+    "max_steps": 60,
+    "micro_batch": 4,
+    "tokens_per_step": 512,
+    "total_tokens": 30720,
+    "seed": 1337,
+    "device": "cpu",
+    "dtype": "fp32",
+    "eval_every": 30,
+    "n_seeds": 1,
+    "note": "单 seed、tiny 夹具、无 CI；只验证端到端梯度真训通路与新轴的净成本，不是 LM 质量结论"
+  },
+  "arms": [
+    {
+      "name": "off_baseline",
+      "expansion": false,
+      "params": 505794,
+      "val_loss_step30": 3.8798,
+      "val_ppl_step30": 48.4136,
+      "val_loss_step60": 3.3834,
+      "val_ppl_step60": 29.4716,
+      "wall_s": 3.8,
+      "wall_s_repeat": 4.4,
+      "train_loss_step60": 3.3996
+    },
+    {
+      "name": "on_inject_1_0_old_default",
+      "expansion": true,
+      "knobs": "rank=4 sub_slots=16 probes=2 bits=12 cd=16 td=16 content_scale=1.0",
+      "params": 563978,
+      "val_loss_step30": 3.9243,
+      "val_ppl_step30": 50.6187,
+      "val_loss_step60": 3.4107,
+      "val_ppl_step60": 30.2861,
+      "wall_s": 6.5,
+      "train_loss_step60": 3.4498,
+      "verdict": "FALSIFIED (明确判负，已修正)"
+    },
+    {
+      "name": "on_inject_0_05_new_default",
+      "expansion": true,
+      "knobs": "rank=4 sub_slots=16 probes=2 bits=12 cd=16 td=16 content_scale=0.05",
+      "params": 563978,
+      "val_loss_step30": 3.8883,
+      "val_ppl_step30": 48.8296,
+      "val_loss_step60": 3.3792,
+      "val_ppl_step60": 29.3461,
+      "wall_s": 6.6,
+      "train_loss_step60": 3.4157,
+      "verdict": "方向微正、统计不可分"
+    },
+    {
+      "name": "on_light",
+      "expansion": true,
+      "knobs": "rank=2 sub_slots=8 probes=1 bits=8 cd=8 td=8 content_scale=0.05",
+      "params": 551146,
+      "val_loss_step30": 3.8913,
+      "val_ppl_step30": 48.9749,
+      "val_loss_step60": 3.4185,
+      "val_ppl_step60": 30.5248,
+      "wall_s": 5.7,
+      "train_loss_step60": 3.4404,
+      "verdict": "FALSIFIED (轻量配方不采纳)"
+    }
+  ],
+  "deltas_vs_baseline_step60": {
+    "on_inject_1_0_old_default": {"val_loss": 0.0273, "params_pct": 11.5, "wall_pct": 71.0},
+    "on_inject_0_05_new_default": {"val_loss": -0.0042, "params_pct": 11.5, "wall_pct": 50.0},
+    "on_light": {"val_loss": 0.0351, "params_pct": 9.0, "wall_pct": 29.5}
+  },
+  "findings": [
+    "端到端梯度真训通路在真实文本上可用：两条臂 loss 与 val_loss 均随步数下降，无 NaN、无纯度回归。",
+    "内容通路注入乘子 1.0 会在 step1 把哈希读出以残差同量级压进主干，明确判负；改为可学小初值 0.05 后由梯度自己打开，方向微正但统计不可分。",
+    "短窗口（seq_len=128）夹具下扩容轴净成本为正：参数 +11.5%、CPU wall +50~70%，而长序列与精确召回两条优势轴根本未被激活。",
+    "轻量配方（rank=2 / sub_slots=8 / probes=1）既没省钱也没保住质量，判负不采纳。",
+    "结论：扩容旋钮具有任务相关口径，短窗口 LM 任务不应开启；长序列 / 召回轴仍按 docs/SGC_EXPANSION.md §6 的非合成真训协议判定，不得用本夹具的读数互相冲抵或挑一张报。"
+  ],
+  "honest_boundaries": [
+    "单 seed、无配对 bootstrap CI，任何差值都不具有统计显著性。",
+    "tiny.yaml 是测试夹具，README 明确任何质量数字都不能用它声称。",
+    "seq_len=128 / 30k tokens 不构成长序列或召回任务。",
+    "未与 Mamba / Llama / HAX / Caracal 做任何对照。",
+    "CPU numpy/torch 常数不代表 GPU 上的成本比；这里的 wall 只说明本夹具下的相对净成本。",
+    "不宣称超越任何基线、不宣称 SOTA、不宣称便宜。"
+  ]
+}

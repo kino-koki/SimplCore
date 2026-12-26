@@ -1,0 +1,409 @@
+{
+ "protocol": "原生极点字典扩维：配对验证窗 + 3 seeds + 配对 bootstrap CI",
+ "preregistered": {
+  "A_significant_positive": "pole vs off cluster CI95 上界 < 0 且 3/3 seed 同号",
+  "B_cheap": "参数增量 ≤5% 且 CPU wall 相对 off ≤+10% 且状态与 L 无关 且模块数不增 且仍为一次 FFT",
+  "C_not_worse_than_bypass": "pole vs bypass / eq_bypass 的 cluster CI95 上界 < 0.02（不显著劣于对照）"
+ },
+ "data": {
+  "source": "corpus.txt 真实英文戏剧文本",
+  "packed": "data/processed/expansion_demo",
+  "config": "configs/ci/tiny.yaml",
+  "seq_len": 128,
+  "max_steps": 200,
+  "tokens_per_run": 102400,
+  "warmup": 20,
+  "lr": 0.0003,
+  "micro_batch": 4,
+  "vocab_size": 64,
+  "sgc_init_mode": "linear",
+  "sgc_kernel_norm": "analytic_l2",
+  "n_windows": 7,
+  "seeds": [
+   1234,
+   1235,
+   1236
+  ],
+  "n_boot": 5000
+ },
+ "arms": {
+  "off": "runs/sign_off_{seed}/best.pt",
+  "bypass": "runs/sign_on_{seed}/best.pt",
+  "eq_bypass": "runs/eqbudget_on_{seed}/best.pt",
+  "pole": "runs/pole_on_{seed}/best.pt",
+  "best": "runs/pole_g10_{seed}/best.pt"
+ },
+ "cost": {
+  "params_off": 505794,
+  "params_pole": 518274,
+  "params_delta_pct": 0.024674076798064035,
+  "modules_off": 6,
+  "modules_pole": 6,
+  "fft_causal_conv_calls_per_forward": 1,
+  "state_bytes_off": 17920,
+  "state_bytes_pole": 67072,
+  "state_independent_of_L": true,
+  "mean_wall_s": {
+   "off": 15.866666666666667,
+   "pole": 15.066666666666668,
+   "bypass": 26.2,
+   "eq_bypass": 26.5
+  },
+  "wall_delta_pct_vs_off": -0.05042016806722682,
+  "wall_delta_pct_bypass_vs_off": 0.6512605042016806,
+  "wall_by_seed": {
+   "off": [
+    15.3,
+    17.8,
+    14.5
+   ],
+   "bypass": [
+    26.5,
+    27.2,
+    24.9
+   ],
+   "eq_bypass": [
+    28.2,
+    25.8,
+    25.5
+   ],
+   "pole": [
+    14.1,
+    15.9,
+    15.2
+   ],
+   "best": [
+    14.6,
+    15.2,
+    14.5
+   ]
+  }
+ },
+ "paired": {
+  "vs_off": {
+   "mean_delta": -0.04989392429013692,
+   "ci95_token": [
+    -0.06009205554423499,
+    -0.04018140948859842
+   ],
+   "ci95_cluster": [
+    -0.0628738053899724,
+    -0.03805684415717787
+   ],
+   "seeds_same_sign": 3,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.5647321428571429,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_left": 2.5984066857158075,
+     "loss_right": 2.544070354829143,
+     "delta": -0.05433633088666445,
+     "ppl_left": 13.442303149661033,
+     "ppl_right": 12.73138691051282
+    },
+    {
+     "seed": 1235,
+     "loss_left": 2.5979639733808915,
+     "loss_right": 2.540415675978043,
+     "delta": -0.05754829740284828,
+     "ppl_left": 13.436353393359425,
+     "ppl_right": 12.684942701055844
+    },
+    {
+     "seed": 1236,
+     "loss_left": 2.588301971155618,
+     "loss_right": 2.5505048265747194,
+     "delta": -0.03779714458089867,
+     "ppl_left": 13.307156472530474,
+     "ppl_right": 12.813570781216733
+    }
+   ]
+  },
+  "vs_bypass": {
+   "mean_delta": 0.04045218092921589,
+   "ci95_token": [
+    0.03125693563460594,
+    0.04955371752841442
+   ],
+   "ci95_cluster": [
+    0.03217303922560643,
+    0.04834844220867602
+   ],
+   "seeds_same_sign": 0,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.40811011904761907,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_left": 2.500443959608674,
+     "loss_right": 2.544070354829143,
+     "delta": 0.04362639522046896,
+     "ppl_left": 12.187903696718228,
+     "ppl_right": 12.73138691051282
+    },
+    {
+     "seed": 1235,
+     "loss_left": 2.513974789596562,
+     "loss_right": 2.540415675978043,
+     "delta": 0.02644088638148112,
+     "ppl_left": 12.353936899917693,
+     "ppl_right": 12.684942701055844
+    },
+    {
+     "seed": 1236,
+     "loss_left": 2.4992155653890222,
+     "loss_right": 2.5505048265747194,
+     "delta": 0.05128926118569721,
+     "ppl_left": 12.172941337986453,
+     "ppl_right": 12.813570781216733
+    }
+   ]
+  },
+  "vs_eq_bypass": {
+   "mean_delta": 0.015063999143118659,
+   "ci95_token": [
+    0.0064760122287441935,
+    0.023591257697470218
+   ],
+   "ci95_cluster": [
+    0.007783494853148503,
+    0.02204811119230552
+   ],
+   "seeds_same_sign": 0,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.47953869047619047,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_left": 2.5252205583133867,
+     "loss_right": 2.544070354829143,
+     "delta": 0.018849796515756356,
+     "ppl_left": 12.493650538237032,
+     "ppl_right": 12.73138691051282
+    },
+    {
+     "seed": 1235,
+     "loss_left": 2.5269657553373173,
+     "loss_right": 2.540415675978043,
+     "delta": 0.01344992064072592,
+     "ppl_left": 12.515473457082042,
+     "ppl_right": 12.684942701055844
+    },
+    {
+     "seed": 1236,
+     "loss_left": 2.537612546301846,
+     "loss_right": 2.5505048265747194,
+     "delta": 0.012892280272873258,
+     "ppl_left": 12.649434951393346,
+     "ppl_right": 12.813570781216733
+    }
+   ]
+  },
+  "best_vs": {
+   "off": {
+    "mean_delta": -0.12341275669279553,
+    "ci95_token": [
+     -0.13846379987080581,
+     -0.10819985190090457
+    ],
+    "ci95_cluster": [
+     -0.14064267545389678,
+     -0.10822634165496788
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.6302083333333334,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.5984066857158075,
+      "loss_right": 2.459996209446607,
+      "delta": -0.13841047626920044,
+      "ppl_left": 13.442303149661033,
+      "ppl_right": 11.704767172351847
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.5979639733808915,
+      "loss_right": 2.469893363237913,
+      "delta": -0.1280706101429785,
+      "ppl_left": 13.436353393359425,
+      "ppl_right": 11.821186211410646
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.588301971155618,
+      "loss_right": 2.4845447874894098,
+      "delta": -0.10375718366620834,
+      "ppl_left": 13.307156472530474,
+      "ppl_right": 11.995658437988093
+     }
+    ]
+   },
+   "bypass": {
+    "mean_delta": -0.03306665147344271,
+    "ci95_token": [
+     -0.04294379609498373,
+     -0.022789074834491618
+    ],
+    "ci95_cluster": [
+     -0.040980176352119695,
+     -0.024367550468914936
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.5625,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.500443959608674,
+      "loss_right": 2.459996209446607,
+      "delta": -0.04044775016206703,
+      "ppl_left": 12.187903696718228,
+      "ppl_right": 11.704767172351847
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.513974789596562,
+      "loss_right": 2.469893363237913,
+      "delta": -0.04408142635864909,
+      "ppl_left": 12.353936899917693,
+      "ppl_right": 11.821186211410646
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.4992155653890222,
+      "loss_right": 2.4845447874894098,
+      "delta": -0.014670777899612464,
+      "ppl_left": 12.172941337986453,
+      "ppl_right": 11.995658437988093
+     }
+    ]
+   },
+   "eq_bypass": {
+    "mean_delta": -0.05845483325953994,
+    "ci95_token": [
+     -0.06826882384595506,
+     -0.04838922737509988
+    ],
+    "ci95_cluster": [
+     -0.067827476411947,
+     -0.04963529619937098
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.6112351190476191,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.5252205583133867,
+      "loss_right": 2.459996209446607,
+      "delta": -0.06522434886677964,
+      "ppl_left": 12.493650538237032,
+      "ppl_right": 11.704767172351847
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.5269657553373173,
+      "loss_right": 2.469893363237913,
+      "delta": -0.05707239209940429,
+      "ppl_left": 12.515473457082042,
+      "ppl_right": 11.821186211410646
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.537612546301846,
+      "loss_right": 2.4845447874894098,
+      "delta": -0.053067758812436416,
+      "ppl_left": 12.649434951393346,
+      "ppl_right": 11.995658437988093
+     }
+    ]
+   },
+   "pole": {
+    "mean_delta": -0.07351883240265861,
+    "ci95_token": [
+     -0.08363930215016895,
+     -0.0632396340858014
+    ],
+    "ci95_cluster": [
+     -0.08095334452061381,
+     -0.06604973090524298
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.6153273809523809,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.544070354829143,
+      "loss_right": 2.459996209446607,
+      "delta": -0.08407414538253599,
+      "ppl_left": 12.73138691051282,
+      "ppl_right": 11.704767172351847
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.540415675978043,
+      "loss_right": 2.469893363237913,
+      "delta": -0.07052231274013021,
+      "ppl_left": 12.684942701055844,
+      "ppl_right": 11.821186211410646
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.5505048265747194,
+      "loss_right": 2.4845447874894098,
+      "delta": -0.06596003908530967,
+      "ppl_left": 12.813570781216733,
+      "ppl_right": 11.995658437988093
+     }
+    ]
+   }
+  }
+ },
+ "readout_gain_probe": {
+  "seed": 1234,
+  "note": "同口径单 seed 探路；50/100 判负不采纳",
+  "gain_1": 2.5441,
+  "gain_10": 2.46,
+  "gain_50": 2.56,
+  "gain_100": 2.6105,
+  "adopted": 10.0
+ },
+ "cost_best": {
+  "mean_wall_s": 14.766666666666666,
+  "wall_delta_pct_vs_off": -0.06932773109243706,
+  "params_pct": 0.024674076798064035,
+  "B_cheap": true
+ },
+ "checks": {
+  "A_significant_positive": true,
+  "B_cheap": true,
+  "C_not_worse_than_bypass": false,
+  "C_vs_bypass": false,
+  "C_vs_eq_bypass": false,
+  "D_cheap_and_dominant": true,
+  "D_all_win": true,
+  "note": "C 判负时表示 pole(gain=1) 显著劣于不便宜的旁路方案；采纳配方 best(gain=10) 由 D 判定，不与 C 混报"
+ },
+ "verdict": "CHEAP_AND_DOMINANT",
+ "honest_boundaries": [
+  "tiny.yaml 是测试夹具；本表只判「原生极点扩维相对主干是否显著为正、",
+  "  是否便宜、是否不劣于旁路」，不是 LM 质量 / SOTA 结论。",
+  "CPU wall 是本环境 2 vCPU 上的读数，不代表 GPU 成本比；",
+  "  「便宜」判据按本环境预注册口径判定，含结构项（模块数/FFT 次数/状态）。",
+  "seq_len=128 / 102k tokens 不构成长序列或召回任务；原生扩维不携带",
+  "  定容表，召回轴须另按 §6 协议或 sgc_h_long_enabled 判定。",
+  "未与 Mamba / Llama / HAX / Caracal 对照；定理级边界不变。",
+  "不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}

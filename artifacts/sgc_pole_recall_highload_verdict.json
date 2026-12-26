@@ -1,0 +1,129 @@
+{
+ "protocol": "高负载 X-mqar 复核：3 seeds 配对 + bootstrap CI",
+ "preregistered": {
+  "A_above_chance": "mean acc > chance + 0.10",
+  "B_dominant": "vs sgc-h 配对差 CI95 下界 > 0",
+  "C_param": "非嵌入参数差 ±5%（稳定结构项，并入主 verdict）",
+  "C_wall": "mean wall 相对 sgc-h ≤+20%（环境波动项，单独登记）"
+ },
+ "config": {
+  "vocab": 128,
+  "pairs": 8,
+  "filler": 128,
+  "dim": 64,
+  "layers": 2,
+  "steps": 300,
+  "batch": 32,
+  "lr": 0.001,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "chance": 0.015625,
+  "n_boot": 5000,
+  "recall_sub_slots": 32,
+  "recall_bits": 12,
+  "recall_code_source": "content",
+  "pole_expand_rank": 2
+ },
+ "arms_res": {
+  "sgc-h": [
+   {
+    "seed": 0,
+    "acc": 0.9296875,
+    "non_embed": 138442,
+    "table_state_bytes": null,
+    "wall_s": 70.00070858001709
+   },
+   {
+    "seed": 1,
+    "acc": 0.9453125,
+    "non_embed": 138442,
+    "table_state_bytes": null,
+    "wall_s": 64.70026755332947
+   },
+   {
+    "seed": 2,
+    "acc": 0.91015625,
+    "non_embed": 138442,
+    "table_state_bytes": null,
+    "wall_s": 67.7881453037262
+   }
+  ],
+  "pole-recall": [
+   {
+    "seed": 0,
+    "acc": 0.9921875,
+    "non_embed": 142788,
+    "table_state_bytes": 73768,
+    "wall_s": 88.54216074943542
+   },
+   {
+    "seed": 1,
+    "acc": 0.99609375,
+    "non_embed": 142788,
+    "table_state_bytes": 73768,
+    "wall_s": 91.52814149856567
+   },
+   {
+    "seed": 2,
+    "acc": 0.9765625,
+    "non_embed": 142788,
+    "table_state_bytes": 73768,
+    "wall_s": 89.9569935798645
+   }
+  ]
+ },
+ "summary": {
+  "mean_acc": {
+   "sgc-h": 0.9283854166666666,
+   "pole-recall": 0.98828125
+  },
+  "mean_non_embed": {
+   "sgc-h": 138442.0,
+   "pole-recall": 142788.0
+  },
+  "mean_wall_s": {
+   "sgc-h": 67.49637381235759,
+   "pole-recall": 90.00909860928853
+  }
+ },
+ "paired": {
+  "mean": 0.059895833333333336,
+  "ci95": [
+   0.05078125,
+   0.06640625
+  ],
+  "seeds_positive": 3,
+  "n": 3
+ },
+ "cost": {
+  "param_delta_pct": 0.0313922075670678,
+  "wall_delta_pct": 0.3335397670327764,
+  "table_state_bytes_per_layer": 73768,
+  "wall_runs_pct": [
+   0.162,
+   0.3335397670327764
+  ],
+  "note": "两次 3-seed 运行的 wall 相对差 +16.2% / +33.4%；acc 配对差两次均为 +0.0599。wall 判据在 2 vCPU 上不稳健，不挑跑得快的那次报"
+ },
+ "checks": {
+  "A_above_chance": true,
+  "B_dominant": true,
+  "C_param": true,
+  "C_wall": false,
+  "C_wall_note": "环境波动项，不并入主 verdict"
+ },
+ "verdict": "HIGHLOAD_DOMINANT",
+ "honest_boundaries": [
+  "MQAR 是合成联想召回任务；本表只判召回机制，不是非合成质量结论。",
+  "§12 同档位的四组判负读数保留不删；本表是机制修正后的复核。",
+  "sub_slots=32 ⇒ S=1024 槽，常驻表状态字节比 §12 采纳配方大 16 倍；",
+  "  仍 O(1) 与 L 无关，且活跃槽压缩只省训练中间激活、不改常驻状态。",
+  "CPU wall 是本环境 2 vCPU 读数，不代表 GPU 成本比；两次运行 wall 相对差 +16.2% / +33.4% 跨越 +20% 阈值 ⇒ 便宜判据不稳健，主 verdict 只认显著全超（A+B）与参数预算（C_param）。",
+  "acc 结论稳定：两次运行配对 Δ 均 +0.0599、CI 下界 >0、3/3 同号。",
+  "未与 Mamba / Llama / HAX / Caracal 对照；不宣称超越任何基线、",
+  "  不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}
