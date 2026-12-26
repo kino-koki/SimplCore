@@ -61,7 +61,8 @@ class SpectralProductKeyMemory(nn.Module):
                  learn_tag: bool = True, learn_code: bool = True,
                  read_scale_init: float = 0.05,
                  cheap_fallback: bool = False,
-                 code_source: str = "spectral") -> None:
+                 code_source: str = "spectral",
+                 gated_only: bool = False) -> None:
         super().__init__()
         if n_sub_slots <= 0 or (n_sub_slots & (n_sub_slots - 1)):
             raise ValueError("n_sub_slots must be a positive power of two")
@@ -78,6 +79,10 @@ class SpectralProductKeyMemory(nn.Module):
         if code_source not in ("spectral", "content"):
             raise ValueError("code_source must be 'spectral' | 'content'")
         self.code_source = str(code_source)
+        # 门控注入：命中才写回内容读出，未命中不注入任何兜底项。规则时不变、
+        # 确定性、无新参数/无新算子 ⇒ 纯度与三形式对偶不变；目的是让同一
+        # 配置在 LM 任务上自动退化为无表主干行为，而在召回任务上保持全注入。
+        self.gated_only = bool(gated_only)
         self.ste_hash, self.write_gate = bool(ste_hash), bool(write_gate)
         self.learn_tag, self.learn_code = bool(learn_tag), bool(learn_code)
 
@@ -211,6 +216,7 @@ class SpectralProductKeyMemory(nn.Module):
         o = self.out_proj(rd / nhit.unsqueeze(-1))
         fb = self._fallback(fallback[:, 0])
         content = self.read_scale.to(o.dtype) * (
+            hit.unsqueeze(-1) * o if self.gated_only else
             hit.unsqueeze(-1) * o + (1.0 - hit.unsqueeze(-1)) * fb)
 
         # 写：键取前驱桶号 / 前驱 tag，值取当前码；精确绑定永不覆写。
@@ -392,6 +398,7 @@ class SpectralProductKeyMemory(nn.Module):
         o = self.out_proj(rd / nhit.unsqueeze(-1))
         fb = self._fallback(fallback)
         content = self.read_scale.to(o.dtype) * (
+            hit.unsqueeze(-1) * o if self.gated_only else
             hit.unsqueeze(-1) * o + (1.0 - hit.unsqueeze(-1)) * fb)
 
         # scatter 回 (B,S,*) 全表：未出现的活跃槽保持继承值不变。

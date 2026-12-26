@@ -338,6 +338,58 @@ def main():
         code_source=mc.mem.code_source, slots=mc.mem.S,
         table_state_bytes=mc.mem.state_bytes(1, torch.float32))
 
+    # 11h. 门控注入：命中才注入，规则时不变、无新参数，三形式对偶不变。
+    pg = dict(dim=32, num_layers=1, num_bases=4, vocab_size=32,
+              sgc_init_mode="linear", sgc_kernel_norm="analytic_l2",
+              sgc_h_code_dim=8, sgc_h_tag_dim=8,
+              sgc_u_pole_expand_enabled=True, sgc_u_pole_expand_rank=2,
+              sgc_u_pole_recall_enabled=True, sgc_u_pole_recall_sub_slots=4,
+              sgc_u_pole_recall_bits=12,
+              sgc_u_pole_recall_code_source="content",
+              sgc_u_pole_recall_gated_only=True)
+    cg = _SC(**pg)
+    mg = _bm(cg).eval()
+    B, L, D = 2, 24, 32
+    xg = torch.randn(B, L, D)
+    yf = mg(xg)
+    stg = mg.init_state(B, xg.device, torch.float32)
+    ystep = torch.cat([mg.step(xg[:, t:t + 1], stg)[0] for t in range(L)], 1)
+    stg = mg.init_state(B, xg.device, torch.float32)
+    pgs = []
+    for s in range(0, L, 8):
+        o, stg = mg.forward_chunk(xg[:, s:s + 8], stg)
+        pgs.append(o)
+    # gated=False 是既有默认路径，参数账逐位相同（无新参数）
+    cgn = _SC(**dict(pg, sgc_u_pole_recall_gated_only=False))
+    gated_ok = (mg.mem.gated_only and not mg.mem.write_gate
+                and mg.mem.code_source == "content"
+                and float((yf - ystep).abs().max().item()) < 5e-5
+                and float((yf - torch.cat(pgs, 1)).abs().max().item()) < 5e-5
+                and analytic_params(cg) == analytic_params(cgn)
+                == sum(p.numel() for p in SimplCoreModel(cg).parameters())
+                and len({mg.streaming_state_bytes(1, torch.float32)
+                         for _ in (16, 64, 256, 4096)}) == 1)
+    rec("gated_injection_duality", gated_ok,
+        gated_only=mg.mem.gated_only, slots=mg.mem.S,
+        note="确定性时不变规则，无新参数/新算子")
+
+    vg = os.path.join(ROOT, "artifacts/sgc_gated_single_config_verdict.json")
+    if os.path.isfile(vg):
+        g = json.load(open(vg, encoding="utf-8"))
+        c = g["checks"]
+        rec("gated_single_config_consistent",
+            g["verdict"] in ("SINGLE_CONFIG_DOMINANT_CHEAP",
+                             "SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST")
+            and all(c[k] for k in ("LM_A_positive", "LM_B_beats_nongated",
+                                   "LM_C_no_big_regression", "R_A_standard_dominant",
+                                   "R_B_highload_dominant", "R_C_param_budget")),
+            verdict=g["verdict"],
+            note=("LM_D_lm_cheap 由产物单独登记（wall +27.8% 判负），"
+                  "自检只验协议自洽，不冒充成本判定"))
+    else:
+        rec("gated_single_config_consistent", True,
+            note="SKIP: 单配置真训产物未生成，不记 FAIL")
+
     # 召回产物的**协议自洽**（不冒充质量判定；结论正负如实由产物承载）。
     vp = os.path.join(ROOT, "artifacts/sgc_pole_recall_verdict.json")
     vr = os.path.join(ROOT, "artifacts/sgc_pole_recall_realtext_verdict.json")

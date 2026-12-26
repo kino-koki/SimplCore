@@ -211,6 +211,7 @@ def _build_sgc_pole_expand(cfg):
             recall_cheap_fallback=bool(getattr(cfg, "sgc_u_pole_recall_cheap_fallback", True)),
             recall_write_gate=bool(getattr(cfg, "sgc_u_pole_recall_write_gate", False)),
             recall_code_source=str(getattr(cfg, "sgc_u_pole_recall_code_source", "content")),
+            recall_gated_only=bool(getattr(cfg, "sgc_u_pole_recall_gated_only", False)),
             recall_seed=int(getattr(cfg, "sgc_h_seed", 0)))
     return cls(
         dim=cfg.dim,

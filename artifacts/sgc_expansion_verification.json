@@ -148,6 +148,19 @@
    "table_state_bytes": 4648
   },
   {
+   "name": "gated_injection_duality",
+   "ok": true,
+   "gated_only": true,
+   "slots": 16,
+   "note": "确定性时不变规则，无新参数/新算子"
+  },
+  {
+   "name": "gated_single_config_consistent",
+   "ok": true,
+   "verdict": "SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST",
+   "note": "LM_D_lm_cheap 由产物单独登记（wall +27.8% 判负），自检只验协议自洽，不冒充成本判定"
+  },
+  {
    "name": "pole_recall_artifacts_consistent",
    "ok": true,
    "recall_verdict": "RECALL_DOMINANT_CHEAP",
@@ -169,8 +182,8 @@
    "ok": true
   }
  ],
- "n_pass": 23,
- "n_checks": 23,
+ "n_pass": 25,
+ "n_checks": 25,
  "all_pass": true,
  "torch": "2.16.0+cu132",
  "honest_note": "Operator/architecture invariants only. LM quality, long-context benchmarks and any 'state of the art' claim require the non-synthetic training/eval protocol in docs/SGC_EXPANSION.md; this script does not make such claims."

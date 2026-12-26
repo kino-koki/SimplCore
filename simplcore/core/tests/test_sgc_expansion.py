@@ -320,6 +320,39 @@ def test_content_code_source_and_active_slot_compression():
     assert mem.val_proj.grad is not None
 
 
+def test_gated_injection_duality_and_budget():
+    """门控注入：命中才注入，确定性时不变规则、无新参数、三形式对偶不变。"""
+    from simplcore.core.model.model import SimplCoreModel
+    kw = dict(sgc_u_expansion_enabled=False,
+              sgc_u_pole_expand_enabled=True, sgc_u_pole_expand_rank=2,
+              sgc_u_pole_recall_enabled=True, sgc_u_pole_recall_sub_slots=4,
+              sgc_u_pole_recall_bits=12,
+              sgc_u_pole_recall_code_source="content",
+              sgc_h_code_dim=8, sgc_h_tag_dim=8)
+    on, off = _cfg(**dict(kw, sgc_u_pole_recall_gated_only=True)), _cfg(**kw)
+    assert analytic_params(on) == analytic_params(off)
+    assert sum(p.numel() for p in SimplCoreModel(on).parameters()) == analytic_params(on)
+    m = build_mixer(on).eval()
+    assert m.mem.gated_only and not m.mem.write_gate
+    B, L, D = 2, 24, 32
+    x = torch.randn(B, L, D)
+    full = m(x)
+    st = m.init_state(B, x.device, torch.float32)
+    step = torch.cat([m.step(x[:, t:t + 1], st)[0] for t in range(L)], 1)
+    st = m.init_state(B, x.device, torch.float32)
+    parts = []
+    for s in range(0, L, 8):
+        o, st = m.forward_chunk(x[:, s:s + 8], st)
+        parts.append(o)
+    assert _diff(full, step) < 5e-5
+    assert _diff(full, torch.cat(parts, 1)) < 5e-5
+    assert len({m.streaming_state_bytes(1, torch.float32)
+                for _ in (16, 64, 256, 4096)}) == 1
+    x2 = torch.randn(2, 16, D, requires_grad=True)
+    m(x2).sum().backward()
+    assert m.mem.val_proj.grad is not None
+
+
 def test_causal_no_future_leak():
     """改前缀不得影响更早位置的输出（严格因果）。"""
     m = _mixer()

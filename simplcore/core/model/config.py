@@ -356,6 +356,9 @@ class SimplCoreConfig:
     #: 'content' = 内容码的冻结 LSH 位码（桶号不再受上下文谱态扰动）。
     #: 谱同源体现在 tag 校验门与极点字典，桶号仍是确定性整数索引。
     sgc_u_pole_recall_code_source: str = "content"
+    #: 门控注入：只在校验门命中时写回内容读出，未命中不注入兜底项。
+    #: 确定性时不变规则、无新参数 ⇒ 纯度与三形式对偶不变；探路后定采纳默认。
+    sgc_u_pole_recall_gated_only: bool = False
     sgc_u_expansion_base_scale: float = 1.0
     #: 端到端可训钩子：符号位对称直通、内容依赖写入门、可学 tag / 压缩码。
     #: 写入门只依赖 (前驱码, 当前码)，不读表状态 ⇒ 三形式一致、不构成 LTV。

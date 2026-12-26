@@ -1,0 +1,371 @@
+{
+ "protocol": "门控注入单配置：真实文本 LM 3 seeds 配对窗 + MQAR 两档 3 seeds",
+ "preregistered": {
+  "LM_A": "gated vs off cluster CI95 上界 <0 且 3/3 同号",
+  "LM_B": "gated vs rec_v2(§13) cluster CI95 上界 <0",
+  "LM_C": "gated vs best(§11) cluster CI95 下界 > -0.05",
+  "LM_D": "参数相对 off ≤+5% 且同环境重测 wall 相对 best ≤+20%",
+  "R_A": "标准召回档 vs sgc-h 配对差 CI 下界 >0",
+  "R_B": "高负载召回档 vs sgc-h 配对差 CI 下界 >0",
+  "R_C": "两档非嵌入参数相对 sgc-h 在 ±5% 内"
+ },
+ "lm": {
+  "arms": {
+   "off": "runs/sign_off_{seed}/best.pt",
+   "best": "runs/pole_g10_{seed}/best.pt",
+   "rec_v2": "runs/pole_recall_v2_{seed}/best.pt",
+   "gated": "runs/gated_true_{seed}/best.pt"
+  },
+  "data": {
+   "source": "corpus.txt 真实英文戏剧文本",
+   "packed": "data/processed/expansion_demo",
+   "config": "configs/ci/tiny.yaml",
+   "seq_len": 128,
+   "n_windows": 7,
+   "seeds": [
+    1234,
+    1235,
+    1236
+   ],
+   "n_boot": 5000
+  },
+  "paired": {
+   "gated_minus_off": {
+    "mean_delta": -0.10797771628546927,
+    "ci95_token": [
+     -0.12270679057553588,
+     -0.0936810175317251
+    ],
+    "ci95_cluster": [
+     -0.12337889038137205,
+     -0.09297195753537207
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.6216517857142857,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.5984066857158075,
+      "loss_right": 2.480751836206764,
+      "delta": -0.11765484950904348,
+      "ppl_left": 13.442303149661033,
+      "ppl_right": 11.950245668584667
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.5979639733808915,
+      "loss_right": 2.4906213063347553,
+      "delta": -0.10734266704613615,
+      "ppl_left": 13.436353393359425,
+      "ppl_right": 12.068772196142104
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.588301971155618,
+      "loss_right": 2.4893663388543894,
+      "delta": -0.0989356323012287,
+      "ppl_left": 13.307156472530474,
+      "ppl_right": 12.053635779350007
+     }
+    ]
+   },
+   "gated_minus_rec_v2": {
+    "mean_delta": -0.04614208753974665,
+    "ci95_token": [
+     -0.0540201803112203,
+     -0.03862078459961119
+    ],
+    "ci95_cluster": [
+     -0.05413488591134194,
+     -0.03884423045203135
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.6041666666666666,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.5218937705670084,
+      "loss_right": 2.480751836206764,
+      "delta": -0.04114193436024438,
+      "ppl_left": 12.452155874957795,
+      "ppl_right": 11.950245668584667
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.5362060438908105,
+      "loss_right": 2.4906213063347553,
+      "delta": -0.04558473755605519,
+      "ppl_left": 12.631655996638269,
+      "ppl_right": 12.068772196142104
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.54106592955733,
+      "loss_right": 2.4893663388543894,
+      "delta": -0.0516995907029405,
+      "ppl_left": 12.693193812816997,
+      "ppl_right": 12.053635779350007
+     }
+    ]
+   },
+   "gated_minus_best": {
+    "mean_delta": 0.01543504040732625,
+    "ci95_token": [
+     0.004971764472013872,
+     0.025582673177788298
+    ],
+    "ci95_cluster": [
+     0.006212837723017272,
+     0.02395562389893235
+    ],
+    "seeds_same_sign": 0,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "token_win_rate": 0.47767857142857145,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.459996209446607,
+      "loss_right": 2.480751836206764,
+      "delta": 0.020755626760156964,
+      "ppl_left": 11.704767172351847,
+      "ppl_right": 11.950245668584667
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.469893363237913,
+      "loss_right": 2.4906213063347553,
+      "delta": 0.02072794309684234,
+      "ppl_left": 11.821186211410646,
+      "ppl_right": 12.068772196142104
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.4845447874894098,
+      "loss_right": 2.4893663388543894,
+      "delta": 0.004821551364979637,
+      "ppl_left": 11.995658437988093,
+      "ppl_right": 12.053635779350007
+     }
+    ]
+   }
+  },
+  "cost": {
+   "params_off": 505794,
+   "params_gated": 522756,
+   "params_delta_pct": 0.03353539187890722,
+   "wall_best_s": 10.8,
+   "wall_gated_s": 13.800000000000002,
+   "wall_delta_pct_vs_best": 0.2777777777777779,
+   "note": "wall 为本轮同环境重测；旧轮次 wall 不混算"
+  }
+ },
+ "recall": {
+  "standard": {
+   "config": {
+    "vocab": 32,
+    "pairs": 4,
+    "filler": 0,
+    "steps": 300,
+    "batch": 32,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "chance": 0.0625
+   },
+   "arms_res": {
+    "sgc-h": [
+     {
+      "seed": 0,
+      "acc": 0.99609375,
+      "non_embed": 132298,
+      "table_state_bytes": null,
+      "wall_s": 8.331164121627808
+     },
+     {
+      "seed": 1,
+      "acc": 0.96484375,
+      "non_embed": 132298,
+      "table_state_bytes": null,
+      "wall_s": 8.477091312408447
+     },
+     {
+      "seed": 2,
+      "acc": 0.9921875,
+      "non_embed": 132298,
+      "table_state_bytes": null,
+      "wall_s": 8.603966236114502
+     }
+    ],
+    "gated": [
+     {
+      "seed": 0,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "table_state_bytes": 73768,
+      "wall_s": 8.64385199546814
+     },
+     {
+      "seed": 1,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "table_state_bytes": 73768,
+      "wall_s": 8.444257020950317
+     },
+     {
+      "seed": 2,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "table_state_bytes": 73768,
+      "wall_s": 9.078345537185669
+     }
+    ]
+   },
+   "summary": {
+    "mean_acc": {
+     "sgc-h": 0.984375,
+     "gated": 1.0
+    },
+    "mean_non_embed": {
+     "sgc-h": 132298.0,
+     "gated": 136644.0
+    },
+    "mean_wall_s": {
+     "sgc-h": 8.470740556716919,
+     "gated": 8.722151517868042
+    }
+   },
+   "paired": {
+    "mean": 0.015625,
+    "ci95": [
+     0.00390625,
+     0.03515625
+    ],
+    "seeds_positive": 3,
+    "n": 3
+   },
+   "cost": {
+    "param_delta_pct": 0.03285008087801781,
+    "wall_delta_pct": 0.02967992697542429,
+    "table_state_bytes_per_layer": 73768
+   }
+  },
+  "highload": {
+   "config": {
+    "vocab": 128,
+    "pairs": 8,
+    "filler": 128,
+    "steps": 300,
+    "batch": 32,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "chance": 0.015625
+   },
+   "arms_res": {
+    "sgc-h": [
+     {
+      "seed": 0,
+      "acc": 0.9296875,
+      "non_embed": 138442,
+      "table_state_bytes": null,
+      "wall_s": 40.49277329444885
+     },
+     {
+      "seed": 1,
+      "acc": 0.9453125,
+      "non_embed": 138442,
+      "table_state_bytes": null,
+      "wall_s": 37.96915245056152
+     },
+     {
+      "seed": 2,
+      "acc": 0.91015625,
+      "non_embed": 138442,
+      "table_state_bytes": null,
+      "wall_s": 38.87791967391968
+     }
+    ],
+    "gated": [
+     {
+      "seed": 0,
+      "acc": 0.95703125,
+      "non_embed": 142788,
+      "table_state_bytes": 73768,
+      "wall_s": 45.99868130683899
+     },
+     {
+      "seed": 1,
+      "acc": 0.96484375,
+      "non_embed": 142788,
+      "table_state_bytes": 73768,
+      "wall_s": 48.95210289955139
+     },
+     {
+      "seed": 2,
+      "acc": 0.9765625,
+      "non_embed": 142788,
+      "table_state_bytes": 73768,
+      "wall_s": 45.522605180740356
+     }
+    ]
+   },
+   "summary": {
+    "mean_acc": {
+     "sgc-h": 0.9283854166666666,
+     "gated": 0.9661458333333334
+    },
+    "mean_non_embed": {
+     "sgc-h": 138442.0,
+     "gated": 142788.0
+    },
+    "mean_wall_s": {
+     "sgc-h": 39.11328180631002,
+     "gated": 46.82446312904358
+    }
+   },
+   "paired": {
+    "mean": 0.037760416666666664,
+    "ci95": [
+     0.01953125,
+     0.06640625
+    ],
+    "seeds_positive": 3,
+    "n": 3
+   },
+   "cost": {
+    "param_delta_pct": 0.0313922075670678,
+    "wall_delta_pct": 0.19714994412689602,
+    "table_state_bytes_per_layer": 73768
+   }
+  }
+ },
+ "checks": {
+  "LM_A_positive": true,
+  "LM_B_beats_nongated": true,
+  "LM_C_no_big_regression": true,
+  "LM_D_lm_cheap": false,
+  "R_A_standard_dominant": true,
+  "R_B_highload_dominant": true,
+  "R_C_param_budget": true
+ },
+ "verdict": "SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST",
+ "honest_boundaries": [
+  "门控注入是确定性时不变规则、无新参数/新算子；纯度 0 hits、",
+  "  三形式对偶不变，见 scripts/verify_sgc_expansion.py 新增判据。",
+  "MQAR 是合成联想召回协议（结构探针），不等于 PG-19/LongBench-E",
+  "  这类公开真实任务；corpus.txt 真实文本但 tiny.yaml 是测试夹具。",
+  "CPU wall 为 2 vCPU 读数且已知跨轮次波动；本轮 wall 全部同环境重测，",
+  "  LM-D 判负即如实登记「表计算仍有代价」，不挑跑得快的轮次报。",
+  "未做规模化真训与公开基准横评；未与 Mamba/Llama/HAX/Caracal 对照；",
+  "  不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}

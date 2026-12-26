@@ -129,6 +129,7 @@ class PoleRecallSGC(PoleExpandedSGC):
                  recall_cheap_fallback: bool = True,
                  recall_write_gate: bool = False,
                  recall_code_source: str = "spectral",
+                 recall_gated_only: bool = False,
                  recall_seed: int = 0,
                  **kwargs: Any) -> None:
         super().__init__(dim=dim, **kwargs)
@@ -141,7 +142,8 @@ class PoleRecallSGC(PoleExpandedSGC):
             learn_tag=True, learn_code=True,
             read_scale_init=recall_read_scale,
             cheap_fallback=recall_cheap_fallback,
-            code_source=recall_code_source)
+            code_source=recall_code_source,
+            gated_only=recall_gated_only)
         self._cached_y: torch.Tensor | None = None
 
     # -- 位码谱态缓存 ------------------------------------------------------

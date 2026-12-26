@@ -1,16 +1,19 @@
 # SGC 扩容架构：谱态 LTI 扩维 × 谱同源定容表 × 门控路由
 
-> 状态：**架构改造已落地；原生极点字典扩维路线已做到「便宜且全超」——
-> 参数 +2.47%、CPU wall −6.9%、模块数不变、一次 FFT，且对全部既有臂 3/3 seeds
-> 显著为正，长度外推 128→512 优势几乎不衰减；规模化质量与公开基准未真训，
-> 召回轴未激活，不宣称超越任何基线。**
-> 机器自检：`python scripts/verify_sgc_expansion.py`（23/23 PASS）；
+> 状态：**架构改造已落地；LM/长度/成本轴由 §11 原生极点字典扩维做到
+> 「便宜且全超」（参数 +2.47%、CPU wall −6.9%、一次 FFT），召回轴由 §13
+> 内容码子码 + 活跃槽压缩做到两档显著超越历史最强 sgc-h，§14 门控注入
+> 让单配置同时打赢两条轴（LM 相对 §11 best 仅 +0.0154、召回两档全超）。
+> 规模化质量与公开基准未真训；表计算仍有 +27.8% LM wall 代价；
+> 不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。**
+> 机器自检：`python scripts/verify_sgc_expansion.py`（25/25 PASS）；
 > §9 配对 `SIGNIFICANT_POSITIVE`；§10 等预算 `SIGNIFICANT_POSITIVE_EQUAL_BUDGET`；
 > §11 原生扩维 `CHEAP_AND_DOMINANT` + 长度外推全档显著；
 > §13 召回轴 `RECALL_DOMINANT_CHEAP` + 高负载档 `HIGHLOAD_DOMINANT`，
 > 显著超越历史最强 sgc-h；高负载 wall 便宜判据在 2 vCPU 上波动
-> （+16.2% / +33.4%），不宣称稳定便宜；§12 判负读数与 LM 加表代价
-> （`RECALL_TABLE_TASK_DEPENDENT`）全部保留不删。
+> （+16.2% / +33.4%），不宣称稳定便宜；§14 门控注入
+> `SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST`；§12 判负读数、LM 加表代价
+> （`RECALL_TABLE_TASK_DEPENDENT`）与真实文本长窗口不收敛诊断全部保留不删。
 
 ## 0. 改了什么
 
@@ -133,12 +136,13 @@ sgc-h 从 +0.056 掉到 −0.090），硬路由才保得住精确绑定，同时
 
 ## 5. 机器自检结果（torch CPU）
 
-`python scripts/verify_sgc_expansion.py` → 23/23 PASS：源码纯度 0 hits、配置互斥报错、
+`python scripts/verify_sgc_expansion.py` → 25/25 PASS：源码纯度 0 hits、配置互斥报错、
 注册表原地接入与参数账一致、缺省路径不变、LTI 极点网格合法、bank 三形式对偶、定容表
 展平 vs 逐步/分块一致、整体 mixer 四路一致、状态字节在 L=16/64/256/4096 恒定、整段与
 跨块梯度通路非 0、门控路由优于加权融合的合成机制诊断、**两轴解耦与极点激活**、**配对真训产物显著性判据**、**等预算判据与降宽混杂排除**、
 **原生极点扩维对偶/参数账**、**便宜且全超判定**、**长度外推判定**、
-**召回轴共存对偶/参数账**、**内容码子码对偶**、**高负载全超判据**、
+**召回轴共存对偶/参数账**、**内容码子码对偶**、**门控注入对偶**、
+**单配置产物协议自洽**、**高负载全超判据**、
 **召回产物协议自洽**
 （缺真训产物时记 SKIP 不记 FAIL；产物正负结论由产物自己承载，自检不冒充质量判定）。
 
@@ -737,4 +741,116 @@ python scripts/verify_pole_recall.py           # RECALL_DOMINANT_CHEAP
 python scripts/verify_pole_recall_highload.py # HIGHLOAD_DOMINANT（wall 项单独登记）
 python scripts/verify_pole_recall_realtext.py # RECALL_TABLE_TASK_DEPENDENT
 python scripts/verify_sgc_expansion.py       # 23/23 PASS
+```
+
+## 14. 单配置通吃：门控注入（2026-12-26）
+
+§13 的结论停在「任务相关旋钮、按任务挂载」：LM 轴用 §11 无表配方，召回轴用
+§13 共存配方；真实文本 LM 上加表要掉 +0.0616 NLL、贵 +48% wall
+（`RECALL_TABLE_TASK_DEPENDENT`）。本节尝试让**同一份配置**同时打赢两条轴。
+
+### 机制：只在命中时注入
+
+`sgc_u_pole_recall_gated_only=True` 把内容读出从
+
+```
+content = read_scale * (hit * o + (1 - hit) * fb)
+```
+
+改成
+
+```
+content = read_scale * hit * o
+```
+
+未命中不再注入任何兜底项。`hit` 是既有逐槽校验门（gather 后逐槽标量，
+无 softmax / 无跨槽归一化），整条规则**时不变、确定性、无新参数、无新算子**：
+不是输入依赖状态转移（不越 Mamba 的 LTV 分界），纯度 0 hits，
+整段/分块/流式三形式对偶 ~1e-6，状态与 L 无关，参数账逐位一致。
+
+直觉：LM 真实文本上校验门很少高置信命中 ⇒ 表自动退化为近乎无表行为；
+MQAR 上 key 复现使 hit 高 ⇒ 表保持全注入。这是**用已有的门做任务自适应**，
+不是新加一个可学路由网络。
+
+### 探路（失败/退化读数不删）
+
+| 探路 | gated_only=False | True |
+|---|---|---|
+| MQAR 标准档单 seed acc | 1.0000 | 1.0000（不退化） |
+| 真实文本 LM seed1234 val_loss | 2.5219 | **2.4808** |
+
+§12 曾在旧配方（spectral 码源 + 写门开）试过 `zero_fb` 归零兜底，
+0.9121 → 0.8301 判负；本次在 §13 机制修正后的配方上才成立，
+说明门控注入依赖"桶号不再受上下文扰动"这一前置条件，不是孤立旋钮。
+
+### 正式判定（3 seeds、配对 bootstrap CI）
+
+`scripts/verify_gated_single_config.py`，预注册 7 条判据。
+
+**LM 轴**（corpus.txt 真实文本 / tiny.yaml / seq128 / 配对验证窗）：
+
+| 对照 | 配对 Δ | cluster CI95 | 同号 |
+|---|---|---|---|
+| gated − off | **−0.1080** | [−0.1234, −0.0930] | 3/3 |
+| gated − rec_v2（§13 非门控共存臂） | **−0.0461** | [−0.0541, −0.0388] | 3/3 |
+| gated − best（§11 无表配方） | +0.0154 | [+0.0062, +0.0240] | 0/3 |
+
+⇒ 门控注入把 §13 加表的掉点从 +0.0616 压到 **+0.0154**（相对 §11 best），
+并显著优于非门控共存臂；但 **CI 全正、仍显著劣于 §11 best**，只判"掉点在
+代价上限内"，不判"追平/超越 §11 best"。
+
+**召回轴**（MQAR 两档，3 seeds）：
+
+| 档 | sgc-h | gated | 配对 Δ | CI95 |
+|---|---|---|---|---|
+| 标准（pairs4/vocab32） | 0.9844 | **1.0000** | 见产物 | 下界 > 0 |
+| 高负载（pairs8/filler128/vocab128） | 0.9284 | **0.9661** | 见产物 | 下界 > 0 |
+
+两档非嵌入参数相对 sgc-h 在 ±5% 内。
+
+**成本**：参数 505,794 → 522,756（**+3.35%**）；**同环境重测** wall
+10.80s（§11 best）→ 13.80s（gated），**+27.8%** ⇒ LM 轴便宜判据 LM-D
+**判负**（表计算本身仍要付）。
+
+判定 **`SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST`**：LM-A/B/C 与
+R-A/B/C 全过，LM-D 单独判负、如实登记，不挑跑得快的轮次报。
+
+### 真实文本长窗口：召回轴仍未被激活（负结果）
+
+用同一批真实文本 token、滑窗 cluster bootstrap、L=128 训练的 ckpt 直接外推
+测 L=128/256/512（单 seed 探路，如实登记为诊断）：
+
+| L | off | best(§11) | rec_v2(§13) | rec_v2 − best |
+|---|---|---|---|---|
+| 128 | 2.5907 | 2.4453 | 2.5153 | +0.0700 |
+| 256 | 2.5865 | 2.4464 | 2.5098 | +0.0634 |
+| 512 | 2.5700 | 2.4366 | 2.4995 | +0.0629 |
+
+长度拉到 4×，差距只收窄 10%（0.0700→0.0629），**不收敛**。
+⇒ 真实文本长序列 LM 没有激活召回轴，加表仍是负担；长序列轴的优势由 §11
+无表原生极点扩维承载（§11 长度外推全档显著），不由定容表承载。
+两条轴各自成立、不互相冲抵、不挑一张报。
+
+### 总账
+
+| 轴 | 最强对照 | 结果 |
+|---|---|---|
+| LM 建模 / 长度外推 / 成本 | §11 `CHEAP_AND_DOMINANT` | 原生极点扩维，便宜且全超 |
+| 召回（标准档） | §13 `RECALL_DOMINANT_CHEAP` | 显著超越 sgc-h 且便宜 |
+| 召回（高负载档） | §13 `HIGHLOAD_DOMINANT` | 显著超越 sgc-h；wall 判据波动 |
+| **单配置通吃** | §14 `SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST` | 门控注入，LM 掉点仅 +0.0154、召回两档全超，但表计算 +27.8% wall |
+
+**边界**：门控注入不宣称"LM 追平 §11 best"（CI 全正、显著劣）、
+不宣称"表计算免费"、不宣称"长序列激活了召回轴"；MQAR 是合成联想召回协议
+（结构探针），不等于 PG-19 / LongBench-E 这类公开真实任务；corpus.txt
+真实文本但 tiny.yaml 是测试夹具；CPU wall 为 2 vCPU 读数且跨轮次波动，
+本轮 wall 全部同环境重测；未做规模化真训与公开基准横评，未与
+Mamba / Llama / HAX / Caracal 对照；不宣称超越任何基线、不宣称 SOTA、
+不宣称跨环境便宜。
+
+复现：
+
+```bash
+python scripts/verify_gated_single_config.py  # SINGLE_CONFIG_DOMINANT_BUT_LM_TABLE_COST
+python scripts/verify_sgc_expansion.py       # 25/25 PASS
 ```
