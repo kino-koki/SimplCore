@@ -1,0 +1,154 @@
+{
+  "protocol": "把严格等价展平原地融入唯一主名（直接命令，无任何包装）",
+  "head": "26bd82a (改前)",
+  "config": "configs/ci/tiny.yaml 测试夹具（禁止质量宣称）",
+  "seeds": [
+    1337,
+    1234,
+    1235
+  ],
+  "n_boot": 2000,
+  "boot_seed": 20261226,
+  "arms": {
+    "base": [
+      2.6617856366293773,
+      2.6560705048697337,
+      2.6599115303584506
+    ],
+    "D1_step_loop": [
+      2.650885922568185,
+      2.6546931947980608,
+      2.660014731543405
+    ],
+    "G3_v4_injected": [
+      2.651034014565604,
+      2.6546931947980608,
+      2.660014731543405
+    ],
+    "mainline_direct": [
+      2.651034014565604,
+      2.6546931947980608,
+      2.660014731543405
+    ],
+    "F2_alias": [
+      2.6619103976658414,
+      2.6398702348981584,
+      2.6675983497074673
+    ]
+  },
+  "walls": {
+    "base": [
+      16.9,
+      16.1,
+      17.5
+    ],
+    "mainline": [
+      22.6,
+      24.2,
+      22.8
+    ],
+    "G3": [
+      21.1,
+      22.3,
+      23.2
+    ],
+    "F2": [
+      21.6,
+      22.3,
+      26.2
+    ]
+  },
+  "wall_ratio": {
+    "D1": 11.2277,
+    "G3_injected": 1.3188,
+    "mainline_direct": 1.3782,
+    "F2_alias": 1.3881
+  },
+  "bitwise_same_to_injected": true,
+  "paired": {
+    "mainline-base": {
+      "delta": -0.004008576983497214,
+      "ci95": [
+        -0.010751622063773336,
+        0.00010320118495421582
+      ],
+      "excludes_zero": false
+    },
+    "mainline-D1": {
+      "delta": 4.936399913946232e-05,
+      "ci95": [
+        0.0,
+        0.00014809199741883106
+      ],
+      "excludes_zero": false
+    },
+    "mainline-G3": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "excludes_zero": false
+    }
+  },
+  "guard": {
+    "equivalence_out_max": 4.76837158203125e-07,
+    "equivalence_grad_max": 9.5367431640625e-07,
+    "equivalence_state_all_zero": true,
+    "duality": {
+      "full_vs_chunk": 0.0,
+      "full_vs_stream": 3.725290298461914e-08,
+      "full_vs_inherit_first": 3.725290298461914e-08,
+      "full_vs_inherit_second": 2.9802322387695312e-08,
+      "threshold": 6e-07,
+      "passed": true
+    },
+    "state": {
+      "bytes": [
+        35392,
+        35392,
+        35392,
+        35392
+      ],
+      "independent_of_L": true,
+      "passed": true
+    },
+    "purity_passed": true,
+    "fallback": {
+      "flat_ok": false,
+      "forward_vs_step": 0.0,
+      "passed": true
+    },
+    "scope": {
+      "changed_files": [
+        "simplcore/core/arch/sgc_h_long.py"
+      ],
+      "only_sgc_h_long": true,
+      "sgc_h_long_not_in_manifest": true,
+      "state_bytes_method_intact": true,
+      "step_method_intact": true,
+      "chunk_forward_alias": true,
+      "passed": true
+    }
+  },
+  "gates": {
+    "M1_wall_le_1.5x": true,
+    "M2_quality_CI_includes_zero": true,
+    "M3_validate_imports_8": "PASS (mainline_after_validate.log)",
+    "M4_verify_pipeline_quick": "5/5 PASS + 2 SKIP (mainline_after_verify.log)",
+    "M5_pytest_vs_baseline": {
+      "passed": true,
+      "before_failed": 8,
+      "before_error": 11,
+      "after_failed": 8,
+      "after_error": 11,
+      "id_set_identical": true,
+      "added": [],
+      "removed": []
+    },
+    "M6_purity": true,
+    "M7_duality": true,
+    "M8_default_bitwise": true,
+    "M9_scope": true
+  }
+}

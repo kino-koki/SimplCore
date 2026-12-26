@@ -34,6 +34,11 @@ fp32<6e-7」只对基类路径成立；本分支的对应断言是**构造性对
 另：``ste_hash`` / ``write_gate`` 此前被 ``HashAddressedSGC.__init__``
 显式消费、构造出一个随即被覆盖的 ``HashAddressedMemory`` ⇒ 死构造、钩子静默
 失效。现已在 ``LongContextHashMemory`` 内原生接通（默认全关、逐位不变）。
+
+**整段前向补记**：``forward`` 现按条件分派到 ``_flat_forward``（按 (b,slot)
+分组的严格等价展平，整段无 over-L 逐步循环）或 ``_step_forward``（原有
+构造性对偶逐步实现，跨块继承与钩子开启时回退）。二者是同一算子、同一
+状态字典，无新机制、无新配置键、无新状态键；缺省行为逐位不变。
 """
 # purity: sgc-native
 from __future__ import annotations
@@ -233,9 +238,25 @@ class LongContextHashMemory(nn.Module):
                    "pz": (z.detach() if self.write_gate else None),
                    "lbuf": nbuf, "pb": npb}
 
-    # -- 三形式：forward 即反复 step（构造性对偶）-------------------------
-    def forward(self, h: torch.Tensor, state: Optional[Table] = None
-                ) -> Tuple[torch.Tensor, Table]:
+    # -- 整段前向：条件分派（展平 / 构造性对偶逐步）------------------------
+    def _flat_ok(self) -> bool:
+        """展平实现的前提：无输入依赖写入门、无常数增益读出、无位码 STE。
+
+        前提不满足时按设计明确回退 ``_step_forward``，不静默、不破
+        三形式对偶；既有钩子全部保持 opt-in 语义。
+        """
+        return (not self.write_gate
+                and self.pole_bank_gain == 0.0
+                and self.local_read_k == 0
+                and not self.ste_hash)
+
+    def _step_forward(self, h: torch.Tensor, state: Optional[Table] = None
+                      ) -> Tuple[torch.Tensor, Table]:
+        """「forward 即反复 step」的构造性对偶（原实现，逐位保留）。
+
+        跨块继承（``state`` 非空）与钩子开启时走这条路；整段 / chunk /
+        step 三形式由唯一 ``step`` 实现保证对偶。
+        """
         B, L, _ = h.shape
         st = state if state is not None else self.init_state(B, h.device, torch.float32)
         outs = []
@@ -244,7 +265,113 @@ class LongContextHashMemory(nn.Module):
             outs.append(o)
         return torch.stack(outs, 1), st
 
+    def forward(self, h: torch.Tensor, state: Optional[Table] = None
+                ) -> Tuple[torch.Tensor, Table]:
+        if state is None and self._flat_ok():
+            return self._flat_forward(h)
+        return self._step_forward(h, state)
+
     chunk_forward = forward
+
+    def _flat_forward(self, h: torch.Tensor) -> Tuple[torch.Tensor, Table]:
+        """按 (b,slot) 分组的严格等价展平前向（整段无 over-L 逐步循环）。
+
+        与 ``_step_forward`` 是同一算子：写事件的 eff 只依赖同槽内更早
+        事件的 eff，故按槽内序号 k 做 K(=实际最大槽深) 轮 (B,S) 张量递推；
+        读路径由 (B,S,K) 的 eff 掩码取回「最近 eff 事件的全局编号 e」，
+        再对 (B,N,*) 的事件值直接 gather，消去 K 维。
+        无新算子、无新状态键、无输入依赖状态转移。
+        """
+        B, L, D = h.shape
+        dev, dt = h.device, h.dtype
+        S, P, cd, td = self.n_slots, self.P, self.cd, self.td
+        N = L * P
+
+        # 1. 全段 codes（一次性，无逐步循环）
+        z = h.reshape(B * L, D) @ self.val_proj.T
+        proj = torch.einsum('pnc,bc->bpn', self.probe, z)
+        hard = (proj > 0).to(self.pw.dtype)
+        j_all = ((hard * self.pw).sum(-1).long() % S).reshape(B, L, P)
+        tag_all = F.normalize(torch.tanh(self.tag_proj(z)), dim=-1).reshape(B, L, td)
+        z = z.reshape(B, L, cd)
+
+        # 2. 写事件 e=t*P+p：槽取前驱桶号、值取当前 z、tag 取前驱 tag
+        pj0 = torch.zeros(B, 1, P, dtype=torch.long, device=dev)
+        slot = torch.cat([pj0, j_all[:, :-1, :]], dim=1).reshape(B, N)
+        tag0 = torch.zeros(B, 1, td, device=dev, dtype=dt)
+        ev_tag = torch.cat([tag0, tag_all[:, :-1, :]], dim=1) \
+                     .unsqueeze(2).expand(-1, -1, P, -1).reshape(B, N, td)
+        ev_val = z.unsqueeze(2).expand(-1, -1, P, -1).reshape(B, N, cd)
+
+        # 3. 按 (b,slot,rank) 重排
+        oh = F.one_hot(slot, S).to(dt)
+        rank = oh.cumsum(1).gather(2, slot.unsqueeze(-1)).squeeze(-1).long() - 1
+        K = int(rank.max().item()) + 1
+        eidx = torch.arange(N, device=dev).view(1, N, 1).expand(B, N, 1)
+
+        def _group(src, fill):
+            out = torch.full((B, S, K, *src.shape[2:]), fill,
+                             device=dev, dtype=src.dtype)
+            bi = torch.arange(B, device=dev).view(B, 1, 1).expand(B, N, 1)
+            idx3 = torch.cat([bi, slot.unsqueeze(-1), rank.unsqueeze(-1)], -1)
+            out.index_put_(tuple(idx3.unbind(-1)), src, accumulate=False)
+            return out
+
+        g_idx = _group(eidx, -1).squeeze(-1)
+        g_tag = _group(ev_tag, 0.0)
+        g_val = _group(ev_val, 0.0)
+        valid = g_idx >= 0
+
+        # 4. K 轮 (B,S) 递推求 eff 掩码（与 step 的写规则逐条同构）
+        last_e = torch.full((B, S), -1, device=dev, dtype=torch.long)
+        last_tag = torch.zeros(B, S, td, device=dev, dtype=dt)
+        last_val = torch.zeros(B, S, cd, device=dev, dtype=dt)
+        freq = torch.zeros(B, S, device=dev, dtype=dt)
+        eff_all = torch.zeros(B, S, K, device=dev, dtype=torch.bool)
+        for k in range(K):
+            tv, vd = g_tag[:, :, k], valid[:, :, k]
+            sim = (tv * last_tag).sum(-1) / math.sqrt(td)
+            same = torch.sigmoid(self.gain * (sim - self.check_bias)) > 0.5
+            hi = freq >= self.theta
+            eff = ((last_e < 0) | ((~same) & hi)) & vd
+            nf = torch.where(eff, 1.0, freq + 1.0)
+            nf = torch.where(vd, nf, freq)
+            last_e = torch.where(eff, g_idx[:, :, k], last_e)
+            last_tag = torch.where(eff.unsqueeze(-1), tv, last_tag)
+            last_val = torch.where(eff.unsqueeze(-1), g_val[:, :, k], last_val)
+            freq = nf
+            eff_all[:, :, k] = eff
+
+        # 5. 读：只取 P 个探针槽，读前缀 e < t*P
+        LP = L * P
+        sel = j_all.reshape(B, LP)
+        thr = (torch.arange(L, device=dev) * P).view(1, L, 1) \
+                  .expand(B, L, P).reshape(B, LP)
+        si = sel.unsqueeze(-1).expand(B, LP, K)
+        eff_sel = eff_all.gather(1, si)
+        idx_sel = g_idx.gather(1, si)
+        before = eff_sel & (idx_sel < thr.unsqueeze(-1))
+        kar = torch.arange(K, device=dev).view(1, 1, K)
+        kk = (before.to(torch.long) * (kar + 1)).amax(-1) - 1
+        ok = kk >= 0
+        kc = kk.clamp(min=0)
+        sel_e = idx_sel.gather(2, kc.view(B, LP, 1)).squeeze(-1)
+        le = sel_e.clamp(min=0)
+        v_rd = ev_val.gather(1, le.unsqueeze(-1).expand(B, LP, cd))
+        t_rd = ev_tag.gather(1, le.unsqueeze(-1).expand(B, LP, td))
+        tag_q = tag_all.unsqueeze(2).expand(-1, -1, P, -1).reshape(B, LP, td)
+        chk = self.check(tag_q, t_rd) * ok.to(dt)
+        chk = chk.reshape(B, L, P)
+        v_rd = v_rd.reshape(B, L, P, cd)
+        outs = (chk.unsqueeze(-1) * v_rd).sum(2)
+        nhit = (chk > 0.5).to(dt).sum(2).clamp(min=1.0)
+        o = self.out_proj(outs / nhit.unsqueeze(-1))
+
+        # 6. 末状态 = 所有写事件处理完（键与 _step_forward 逐项相同）
+        st = {"v": last_val, "t": last_tag, "occ": last_e >= 0, "freq": freq,
+              "pj": j_all[:, -1, :], "pt": tag_all[:, -1, :],
+              "pz": None, "lbuf": None, "pb": None}
+        return o.to(dt), st
 
 class LongContextHashSGC(HashAddressedSGC):
     """唯一主名 ``mixer="sgc"`` 的长上下文本干实现（``sgc_h_long_enabled=true``）。
