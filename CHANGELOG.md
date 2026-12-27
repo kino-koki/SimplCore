@@ -9028,3 +9028,42 @@ CI [−0.0557,−0.0027]、67/108 赢（显著反超）。相对 `TOTAL_FAIR` �
 ⇒ 成本压平也追不上，两堵墙须同时攻破。tiny 规模 / 纯 numpy 2 线程 CPU，
 不进 ICML 200M 主表，不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 机制对照台冲抵；
 README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+## 轴边界审计：本机可攻轴已收敛（2026-12-27）
+
+承接谱核线性融合；本轮只登记**负面结果与边界**，不产生新质量宣称。
+详见 `docs/AXIS_BOUNDARY_AUDIT.md`，复现脚本 `scripts/lti_scan_probe.py`
+与 `scripts/bases_scale_probe.py`（语义名、无轮次编号）。
+
+**真机协议本机可核验部分**：`run_icml_experiment.py --check` **21/21 PASS**
+（199.53M / coverage 177.8% / budget 6768 vs cfg 6800 / 三臂 CLI 参数 /
+严格串联 / 同 seeds / 编排器无 torch 依赖）。`ICML_EXECUTION.json` 仍缺、
+`ICML_FINDINGS.md` 仍 `NOT_EXECUTED`，G1~G6 未执行，静态自证不得用于质量宣称。
+
+**轴 E · LTI 关联扫描（B6 镜像空白）判负**：轴 7 给 Mamba 补了 Hillis-Steele
+associative scan（LTV），全仓从未给 SGC 补对称实现。SGC 二阶 IIR 是其 LTI
+特例，`A^k` 有解析闭式（与 `_iir_kernel_analytic` 同源）、与 n 无关可预计算，
+组合步只需标量乘加，零新增参数 / LTI / O(1) 状态 / 纯度不破。两种实现前向
+均 9.992e-16 对偶，但 einsum 版慢约 38×、拆状态维纯切片版仍慢 **2.5–3.4×**
+（Toeplitz BLAS 0.00606–0.00638 s vs 0.016–0.021 s）。与轴 7 的 SGC FFT、
+B6 复数算子不融合同因：numpy 的 log L 轮循环 + 小数组开销压不过 BLAS。
+⇒ 仓库没补这条不是偏袒遗漏，补了在本机也更慢。
+
+**轴 F · 基组规模 M 判负**：全仓 `M=8` 硬编码，`sgc_rho_ladder` 只重排、
+`sgc_pole_expand` 只扩实极点，从未动阻尼振荡基个数。用**常数插值矩阵**
+把 8 个可训练 `logit_rho` 解析展开到 M_eff（零新增参数、参数账逐位一致、
+B2 的 32 个标量不变、M=8 逐位回到落地版 fwd/grad 0.0）。同步数 200 步全档：
+M=8 3.3076 / 11.97s；M=16 **3.2963** / 21.27s（质量 −0.0113、成本 1.78×）；
+M=32 3.2981 / 50.84s（−0.0095、4.25×）；M=64 **OOM 未完成**，不补数不猜测。
+同算力下步数会被压到约 112 / 47 步 ⇒ 必然大幅判负，基组分辨率不是墙 2 突破口。
+
+**最终本机诊断**：墙 1（融合后每步 0.0691s vs mamba 0.0324s，2.13×）与
+墙 2（826 步对 826 步 +0.1008 bpc；正式台 equal_steps +0.0974
+CI [+0.0860,+0.1085]）分别被 BLAS 常数与 LTI 表达力锁死，轴 E/F 对墙 1
+反向、轴 F 对墙 2 只换来 0.0113 bpc ⇒ **不是漏了某个旋钮，本机轴空间收敛**。
+继续开 tiny 旋钮台期望收益接近零；下一关是 `--execute` 真机协议、回填
+`--mfu`、把 `FASTPATH_BENCH` §3 未接进 config/registry 的 GPU 开关接上。
+
+边界：tiny 规模 / `corpus.txt` / 纯 numpy 2 线程 CPU / 单 seed=3 同步数探路，
+未做多 seed CI；壁钟 ~10% 负载波动，微基准不得冲抵端到端。不进 200M 主表，
+不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 / 融合轴正式台冲抵；§9 不撤销。
