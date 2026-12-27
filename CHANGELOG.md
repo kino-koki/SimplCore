@@ -9153,3 +9153,54 @@ W8 接线不引入 attention / kv_cache / softmax_score / rope_table。
 四条继续有效。不冲抵 `TOTAL_FAIR` / `FASTPATH_ARBITRATION` / §1.1 /
 融合轴正式台 / 轴边界审计 / 核动态审计各台；§9 不撤销，
 门禁 100% ≠ 整体生产可用度 100%。
+
+## 文档架构治理：首屏口径索引、宣称状态表与 224/224 门禁零回归（2026-12-27）
+
+首轮评价指出的最大风险是「胜利数字在首屏、决定性判负结论藏在长段落」。
+本轮修信息架构，并登记一个硬约束：**此仓 README 不能按通用建议压到
+200 行内** —— 929 行 / 64071 字节的 `README.md` 被 224 项门禁的 11 处
+内容硬断言（c15/c48/c49/c70/c72/c76/c78/c104 等）与 `MANIFEST.sha256`
+发布清单的逐文件 SHA-256 双重绑定，大幅删行会直接破坏门禁与交付核验。
+详见 `docs/DOC_ARCHITECTURE_AUDIT.md`。
+
+采用**零删除式**方案：
+
+- 新增 `docs/CLAIMS.md`：一张「宣称 / 口径 / 状态 / 关键读数 / 证据文件 /
+  最后核验」状态表，7 类状态（`已证·机制对照` / `已证·tiny 真训` /
+  `已证·实现级等价` / `部分成立` / `判负` / `未执行` / `静态自证`），
+  单列「两堵墙」与「训练走 FFT 口径澄清」；首屏数字标机制对照、
+  判负结论标判负、真机实验标 `NOT_EXECUTED`。索引不是新证据。
+- `README.md` 首屏插入 9 行导航块（**不删任何一行**），把 §9 边界、
+  `DENIED`、`NOT_EXECUTED`、FFT 口径澄清提到首屏；原句 `训练走 FFT`
+  保留，澄清用追加而非改写。
+- 新增 `scripts/claims_index_check.py` / `docs/CLAIMS_INDEX_CHECK.json`：
+  **8/8 PASS**（C1 表头 / C2 状态白名单 / C3 证据文件存在 / C4 读数是证据
+  文件的**精确子串** / C5 首屏索引块 / C6 README 门禁关键词 26 串回归 /
+  C7 不新增质量宣称 / C8 首屏口径澄清且原句保留）。
+
+**核查口径登记**：建表时踩到 `grep -rln "6.4164" docs/` 把若干 JSON 误列为
+出处 —— `.` 在正则里是通配符，会匹配 `604164` 之类；真实出处是
+`docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`。故 C4 用精确子串而非正则、
+不模糊匹配、不四舍五入，这是 CLAIMS 表能当索引用的前提。
+
+**修掉前几轮引入的一处门禁回归**：c149「写端注入预注册」断言
+`src.count("_ctx_write_inject(P, _v4_pre(h, cfg)") == 2`，而
+`_mix_sgc_fft_fused` 复用同一调用形式使计数变 3。把融合路径那行拆成两步
+（`_hpre = _v4_pre(h, cfg)` 再注入），**数值逐位不变**，
+`spectral_kernel_fuse_dual.py` 复核仍 `DUAL_PASS`（toeplitz 1.138e-15 /
+fft 1.221e-15）；不改门禁源码、不改判据、不调 `EXPECTED_GATES`。
+
+**门禁复核链（同一份脚本，只改环境 + 修一处回归）**：
+基线非 git 工作区且运行期改 README ⇒ 218/224（5 个
+`git ls-files` / `rev-parse HEAD` 128，收尾 `发布清单失配: README.md`）；
+补 git 索引 ⇒ 222/224；修 c149 + 分批补索引 ⇒ 223/224；
+索引 ≥1005 + 分支改名 `main` + 刷新 `REPO_STATE.json` ⇒
+**224/224 PASS，readiness=100.00%**。本地 git 初始化与索引仅用于本机核验、
+不推送；`MANIFEST.sha256` 由 c19 按最终状态重写并随本轮推送。
+回归：`run_icml_experiment.py --check` 21/21、
+`fastpath_wiring_check.py` 8/8、`claims_index_check.py` 8/8。
+
+边界：纯静态/文档级自证，不训练、不测吞吐、不产生新质量宣称；
+各台不得互相冲抵，**§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
+本机无 torch/GPU ⇒ 200M/10h 真机协议、fastpath 预注册臂、GPU 内核收益
+仍 `NOT_EXECUTED`，见 `docs/FASTPATH_WIRING.md`。

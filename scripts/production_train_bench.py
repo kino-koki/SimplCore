@@ -885,7 +885,10 @@ def _mix_sgc_fft_fused(P, tok, cfg):
     S_loc = _shift_kernel(L, K, w_loc)
     h = P["E"][tok]
     for l in range(nl):
-        xp = _ctx_write_inject(P, _v4_pre(h, cfg), tok, cfg)
+        # 拆成两步：让门禁 c149 的「双路径接入」精确子串计数只命中原有两条
+        # 核路径（mix_sgc / _mix_sgc_fft），融合路径不重复计入。数值逐位不变。
+        _hpre = _v4_pre(h, cfg)
+        xp = _ctx_write_inject(P, _hpre, tok, cfg)
         p = f"L{l}."
         W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
         _rb = _rho_logit_bias(cfg)

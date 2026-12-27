@@ -1,0 +1,70 @@
+{
+  "generated_by": "scripts/claims_index_check.py",
+  "created": "2026-12-27 13:35:23",
+  "verdict": "PASS",
+  "gates": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true,
+    "C7": true,
+    "C8": true
+  },
+  "detail": {
+    "C1": {
+      "header": "| 宣称 | 口径 / 区制 | 状态 | 关键读数（精确子串） | 证据文件 | 最后核验 |",
+      "expected": [
+        "宣称",
+        "口径 / 区制",
+        "状态",
+        "关键读数（精确子串）",
+        "证据文件",
+        "最后核验"
+      ]
+    },
+    "C2": {
+      "rows": 14,
+      "states": [
+        "判负",
+        "已证·实现级等价",
+        "已证·机制对照",
+        "未执行",
+        "部分成立",
+        "静态自证"
+      ],
+      "bad": []
+    },
+    "C3": {
+      "evidence_files": 13,
+      "missing": []
+    },
+    "C4": {
+      "checked": 14,
+      "nomatch": [],
+      "note": "精确子串匹配，非正则"
+    },
+    "C5": {
+      "first_30_lines": 30
+    },
+    "C6": {
+      "checked": 32,
+      "missing": []
+    },
+    "C7": {
+      "banned_hits": []
+    },
+    "C8": {
+      "original_sentence_intact": true,
+      "readme_lines": 938,
+      "readme_bytes": 64807
+    }
+  },
+  "note": "纯静态/文档级自证：不训练、不测吞吐、不产生新质量宣称；README 零删除式插入（+9 行），224 项门禁关键词零回归。",
+  "boundaries": [
+    "README 大幅瘦身会破坏 11 处门禁硬断言，故本轮不做",
+    "CLAIMS.md 是索引不是新证据，所有读数须精确出自既有文件",
+    "各台不得互相冲抵；§9 不撤销"
+  ]
+}

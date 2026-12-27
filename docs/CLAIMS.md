@@ -1,0 +1,70 @@
+# 宣称状态索引（一张表看清「已证 / 判负 / 未执行」）
+
+> 本文件是**索引，不是新的证据**，不产生任何新的质量或性能宣称。
+> 每条「关键读数」都要求是所列证据文件里的**精确子串**，由
+> `python3 scripts/claims_index_check.py` 逐条核验（不用正则，避免
+> `6.4164` 里的 `.` 被当通配符误命中）。
+> 判据口径沿用仓库纪律：各台各自成立，**不得互相冲抵**；
+> README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+## 怎么读这张表
+
+| 状态 | 含义 |
+|---|---|
+| `已证·机制对照` | 在冻结混合器 + 闭式 ridge 读出头的机制对照口径下成立，**不等于**端到端梯度真训 |
+| `已证·tiny 真训` | tiny 规模（d=64 / 2 层 / L=128 / V=62）真训台读数，不进 200M 主表 |
+| `已证·实现级等价` | 纯实现级重写，前向/梯度对偶通过，**不产生新的质量宣称** |
+| `部分成立` | 有显著改善或单项反超，但主判据 `DENIED` |
+| `判负` | 有完整读数与如实登记的 `DENIED`，不删档、不挑档 |
+| `未执行` | `NOT_EXECUTED`，只有协议/静态自证，无任何真机数字 |
+| `静态自证` | 纯静态/配置级断言，不实例化模型、不测吞吐 |
+
+**首屏那几个漂亮数字属于「机制对照」；决定性的判负结论属于「tiny 真训」与
+「同算力仲裁」。两者口径不同，不能拿前者抵消后者。**
+
+## 表
+
+| 宣称 | 口径 / 区制 | 状态 | 关键读数（精确子串） | 证据文件 | 最后核验 |
+|---|---|---|---|---|---|
+| `sgc-h-long` 长上下文机制对照优于 RoPE attention / Mamba | 冻结混合器 + 闭式 ridge 读出头；真实语料长窗口 | 已证·机制对照 | `6.4164` | `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md` | 2026-12-27 |
+| 三臂公平同算力仲裁 `sgc−mamba` 差距 | tiny 真训 / 826 步预算 / 配对 bootstrap | 判负 | `+0.6565` | `docs/TOTAL_FAIR_REPORT.md` | 2026-12-27 |
+| 谱核线性融合：零新增参数/算子的等价重写 | Toeplitz / FFT 双路径前向+梯度对偶 | 已证·实现级等价 | `DUAL_PASS` | `docs/SPECTRAL_KERNEL_FUSION_DUAL.json` | 2026-12-27 |
+| 融合后同算力 `sgc−mamba` 差距 | seeds 3/4/5、387/826/1203 步、108 配对窗 | 部分成立 | `0.4003158408066422` | `docs/SPECTRAL_KERNEL_FUSION_ARBITRATION.json` | 2026-12-27 |
+| 融合后同算力 `sgc−transformer` 显著反超 | 同上表，CI95 全负、67/108 赢 | 部分成立 | `+0.4003` | `docs/SPECTRAL_KERNEL_FUSION.md` | 2026-12-27 |
+| 轴 E（LTI 关联扫描）比 Toeplitz 更慢 | tiny / 纯 numpy 2 线程 CPU 前向壁钟 | 判负 | `2.5–3.4×` | `docs/AXIS_BOUNDARY_AUDIT.md` | 2026-12-27 |
+| 轴 F（基组规模 M）同步数最好档 | 200 步 / seed=3 / 零新增参数插值展开 | 判负 | `3.2963` | `docs/AXIS_BOUNDARY_AUDIT.md` | 2026-12-27 |
+| B2 的 32 个核标量不构成实质偏袒 | seeds 3/4/5、两表、冻结−基线配对 | 判负 | `0.0033` | `docs/KERNEL_DYNAMICS_AUDIT.md` | 2026-12-27 |
+| 轴 G 全档网格 / B2 复核原始读数 | 诊断 + 15 档网格 + 108 配对窗复核 | 判负 | `DENIED` | `docs/KERNEL_DYNAMICS_EVIDENCE.json` | 2026-12-27 |
+| 200M/10h 真机协议预算覆盖 | 199.53M / 10h 单卡 / 20× 口径，`--check` 静态自证 | 未执行 | `177.8` | `docs/ICML_PROTOCOL.json` | 2026-12-27 |
+| 200M/10h 真机实验结论 | G1~G6 全部未跑，无 GPU/torch | 未执行 | `NOT_EXECUTED` | `docs/ICML_FINDINGS.md` | 2026-12-27 |
+| fastpath config→registry 接线 | 8 项静态判据，缺省 False 逐位不变 | 静态自证 | `PASS` | `docs/FASTPATH_WIRING_CHECK.json` | 2026-12-27 |
+| fastpath 预注册臂真跑 / 端到端壁钟 | GPU/torch 环境待跑，CPU 单层基准不得冲抵 | 未执行 | `1.27` | `docs/FASTPATH_BENCH.md` | 2026-12-27 |
+| 生产就绪门禁 | 224 项自建脚本，非标准 CI | 静态自证 | `224/224` | `docs/PRODUCTION_READINESS.md` | 2026-12-27 |
+
+## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
+
+| 墙 | 读数 | 状态 | 出处 |
+|---|---|---|---|
+| 每步成本 | 融合后 sgc 0.0691 s vs mamba 0.0324 s（2.13×） | 判负 | `docs/AXIS_BOUNDARY_AUDIT.md` |
+| 同步数质量 | 826 步对 826 步 +0.1008 bpc | 判负 | `docs/AXIS_BOUNDARY_AUDIT.md` |
+
+本机（纯 numpy / 2 vCPU）共补攻 3 条空白轴（LTI 关联扫描、基组规模 M、
+核动态优化卫生）全部判负 ⇒ **轴空间收敛，不是漏了某个旋钮**。
+瓶颈指向 LTI 固定基组相对 LTV 输入依赖状态转移的表达力差；
+要动它需机制级创新并先写清允许放弃哪些性质，而不是继续搜旋钮。
+
+## 口径澄清（关于首句「训练走 FFT」）
+
+首句描述的是**架构能力**：训练**可**走 FFT、推理走 O(1) 二阶 IIR。
+当前 numpy 参考实现的正式台默认 `sgc_kernel_path="toeplitz"`（解析核），
+轴 7 实测修复后的 FFT 核路径在 CPU/numpy 下仍慢 1.9–2.9× 故不采用；
+GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §4 的
+端到端 ≈1.27× 是否被压下去，全部是 `NOT_EXECUTED`。
+接线已完成、命令已就绪，见 `docs/FASTPATH_WIRING.md`。
+
+## 边界
+
+本表最后核验日 2026-12-27，全部读数成立于 tiny 规模 / `corpus.txt` /
+纯 numpy 2 线程 CPU（除标注为机制对照、静态自证、协议预算的条目）。
+不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 机制对照 / 融合轴正式台 /
+轴边界审计 / 核动态审计各台冲抵；**§9 不撤销**。
