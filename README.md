@@ -12,9 +12,10 @@
 > ② 200M/10h 真机实验与 GPU 内核收益是 `NOT_EXECUTED`，只有 `--check` 静态自证；
 > ③ 首句「训练走 FFT」是架构能力描述，numpy 参考实现正式台默认 Toeplitz 解析核，
 > CPU 下 FFT 更慢未采用、GPU 收益待真机，见 `docs/FASTPATH_WIRING.md`。
-> ④ 标准 CI 资产与 pytest 入口本机已就绪（8/8 静态自证）；远端启用需带
-> `workflow` scope 的 token，六组对照实验实证 Git Data API 也不能绕过，
-> 见 `docs/CI_WORKFLOW_SCOPE_AUDIT.md`。
+> ④ 标准 CI 资产与 pytest 入口本机已就绪（8/8 静态自证），新增自证脚本
+> 已接入 core 只读复跑（64/3/4，见 `docs/CI_COVERAGE_AUDIT.md`）；
+> 远端启用需带 `workflow` scope 的 token，六组对照实验实证
+> Git Data API 也不能绕过，见 `docs/CI_WORKFLOW_SCOPE_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：

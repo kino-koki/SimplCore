@@ -152,6 +152,14 @@ def build() -> dict:
                for c in jobs["core"]["claims"]), "core 未覆盖并行实现轴只读复跑"
     assert any(c["kind"] == "script" and "fastpath_dual" in c["ref"]
                for c in jobs["core"]["claims"]), "core 未覆盖双重对偶只读复跑"
+    # 新增自证/诊断脚本必须被 core 只读复跑认领（防止「加了自证、CI 没跟上」）
+    NEW_SELFCHECKS = ("claims_index_check", "fastpath_wiring_check",
+                      "ci_entrypoint_check", "ltv_expressivity_probe")
+    for kw in NEW_SELFCHECKS:
+        assert any(c["kind"] == "script" and kw in c["ref"]
+                   for c in jobs["core"]["claims"]), f"core 未覆盖 {kw} 静态复跑"
+    assert any(c["kind"] == "script" and "check_ci_equiv" in c["ref"]
+               for c in jobs["core"]["claims"]), "core 未覆盖静态等价显式复跑"
     inst = (ROOT / "scripts/install_ci.sh").read_text(encoding="utf-8")
     for kw in ("set -euo pipefail", "yaml.safe_load", "cmp -s", "workflow"):
         assert kw in inst, f"install_ci.sh 缺守卫: {kw}"

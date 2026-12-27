@@ -36,6 +36,7 @@ import production_train_bench as B
 from np_autograd import cross_entropy
 
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 CORPUS = BP.CORPUS
 SEEDS = (3, 4, 5)
 N_EVAL = 36

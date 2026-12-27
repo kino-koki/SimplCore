@@ -1,0 +1,350 @@
+{
+  "generated_by": "scripts/check_ci_equiv.py",
+  "created": "2026-12-27 16:05:33",
+  "source": "deploy/ci/ci.yml",
+  "make_targets": [
+    "check",
+    "ci-equiv",
+    "clean",
+    "deliverables",
+    "docker",
+    "gate",
+    "install-ci",
+    "k8s-validate",
+    "sbom",
+    "serve",
+    "state",
+    "wheel"
+  ],
+  "jobs": {
+    "core": {
+      "run_steps": 64,
+      "uses": [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        "actions/upload-artifact@v4"
+      ],
+      "claims": [
+        {
+          "kind": "deps",
+          "ref": "pip"
+        },
+        {
+          "kind": "module",
+          "ref": "compileall"
+        },
+        {
+          "kind": "script",
+          "ref": "simplcore/core/tests/test_smm_self_evolution.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/production_readiness_gate.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/tokenizer_free_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/tokenizer_promotion_gate.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/lm_learnability_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/tokenizer_promotion_v2.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/sgc_injection_search.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/sgc_v6_search.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/sgc_readout_search.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/full_arm_grid.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/sgc_convergence_search.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fair_arbitration.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fastpath_arbitration.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fastpath_dual.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/longctx_lm_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/inner_lever_dual.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/native_breakthrough_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/native_breakthrough_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/cold_store_attack.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/rho_ladder_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/rho_ladder_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/wiring_probe.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/capacity_wiring_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/capacity_wiring_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/keyed_lm_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/keyed_lm_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/wiring_probe.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/cold_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/cold_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/evict_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/evict_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/soft_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/soft_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/diff_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/diff_keyed_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/selective_addr_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/selective_addr_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/context_hash_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/context_hash_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/context_write_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/context_write_bench.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/context_write_interaction.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_guard.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_guard.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_train_guard.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_decision_grid.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_decision_grid.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/provenance_decision_grid.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/bpe_ladder_scale.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/bpe_scale_extrap.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/pole_spectrum_scale.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/iso_compute_anchor.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/hash_route_scale.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/total_fair_arbitration.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/total_fair_arbitration.py"
+        },
+        {
+          "kind": "make",
+          "ref": "state"
+        },
+        {
+          "kind": "make",
+          "ref": "deliverables"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/claims_index_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fastpath_wiring_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/ci_entrypoint_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/check_ci_equiv.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/ltv_expressivity_probe.py"
+        }
+      ],
+      "unclaimed": [],
+      "needs": null,
+      "trigger_if": null,
+      "timeout_minutes": 30
+    },
+    "package": {
+      "run_steps": 3,
+      "uses": [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        "actions/upload-artifact@v4",
+        "actions/upload-artifact@v4"
+      ],
+      "claims": [
+        {
+          "kind": "script",
+          "ref": "setup.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/make_sbom.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/verify_deliverables.py"
+        }
+      ],
+      "unclaimed": [],
+      "needs": "core",
+      "trigger_if": null,
+      "timeout_minutes": 20
+    },
+    "full": {
+      "run_steps": 4,
+      "uses": [
+        "actions/checkout@v4",
+        "actions/setup-python@v5"
+      ],
+      "claims": [
+        {
+          "kind": "deps",
+          "ref": "pip"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/validate_imports.py"
+        },
+        {
+          "kind": "module",
+          "ref": "pytest"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/verify_pipeline.py"
+        }
+      ],
+      "unclaimed": [],
+      "needs": "core",
+      "trigger_if": "github.event_name == 'workflow_dispatch'",
+      "timeout_minutes": 60
+    }
+  },
+  "all_run_commands_claimed": true,
+  "install_ci_guarded": true,
+  "note": "静态等价核验：不递归执行门禁自身，不依赖 torch/GPU；真机 full job 仍仅 workflow_dispatch 触发"
+}

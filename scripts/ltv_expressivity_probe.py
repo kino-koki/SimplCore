@@ -29,7 +29,9 @@ import json, sys
 from pathlib import Path
 import numpy as np
 
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 L = 128
 TAU = np.arange(L, dtype=np.float64)[None, :]          # (1,L)
 RHO0 = 0.90

@@ -9465,3 +9465,69 @@ c20 与远端实态同为 False。`install_ci.sh` 的设计本就是
 不改 `deploy/ci/ci.yml` 一字；不训练、不测吞吐、不产生新质量宣称。
 不进 200M 主表、不与既有各台冲抵；**§9 不撤销**，
 门禁 100% ≠ 整体生产可用度 100%。
+
+## CI 覆盖补齐：新增自证接入只读复跑，抓出并修复两处落地缺陷（2026-12-27）
+
+上一轮把标准 CI 入口的授权边界实证清楚后，仍有一个本机可做的工程缺口：
+本会话新增的 12 个语义名脚本**没有一个进 CI core job 的只读复跑**。
+本轮补上，**接入动作当场抓出两个真实落地缺陷**。详见
+`docs/CI_COVERAGE_AUDIT.md`，证据 `docs/CI_EQUIV.json`（64/3/4）、
+`docs/CI_ENTRYPOINT_CHECK.json`（8/8）、
+`docs/CI_WORKFLOW_SCOPE_EVIDENCE.json`（含 `asset_update_recheck`）。
+
+**覆盖矩阵（产物前固定）**：5 个新 step 全是纯静态/只读、秒级 ——
+`claims_index_check.py`（8 门）、`fastpath_wiring_check.py`（8 门）、
+`ci_entrypoint_check.py`（8 门）、`check_ci_equiv.py --check`、
+`ltv_expressivity_probe.py`（纯前向 numpy、无训练）。
+真训台/探路脚本（`bases_down_*` / `best_calib_formal` /
+`lr_symmetric_probe` / `lowrank_selective_probe` / `grid_anchor_probe` /
+`selective_readout_probe`）单次 10–18 分钟，**明确不进 core**
+（30 分钟超时预算），由 `compileall` 覆盖语法、已交付读数覆盖结果。
+core 从 **59 → 64** 条 run；三 job 触发条件、权限、
+`full` 的 `workflow_dispatch` 门槛全部未动。
+
+`scripts/check_ci_equiv.py` 的 `build()` 新增 5 条断言，要求 core 认领
+4 个新自证脚本与 `check_ci_equiv` 显式复跑（防未来再漏）；
+`scripts/ci_entrypoint_check.py` 的 W4 判据按**新代次**从 59/3/4
+更新为 64/3/4（资产变更后的正常判据代次更新，不是按结果改判据）。
+`MANIFEST.sha256` 的 `deploy/ci/ci.yml` 与 `scripts/check_ci_equiv.py`
+两条 sha 同步；`docs/CI_EQUIV.json` 重新生成。
+`install_ci.sh` 幂等复跑后本地安装产物与新资产 sha256 逐位一致
+（`4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7`），
+按仓库设计仍不入库，门禁 c20 的 `ci_enabled_remote` 保持 False、与远端一致。
+
+**两处真实缺陷（全登记不删）**：
+① `scripts/ltv_expressivity_probe.py` 是纯 numpy 脚本，落地时没有
+`sys.path.insert` 行可替换成 ROOT 定义，但 `OUT` 被改成
+`ROOT / "runs/axis_probe"` ⇒ 首次作为 CI step 运行
+`NameError: name 'ROOT' is not defined`；补 ROOT 定义并批量排查
+全部 `scripts/*.py`，无其它缺失。
+② 补好 ROOT 后复跑，前向诊断本身全 PASS，但写结果时
+`FileNotFoundError: runs/axis_probe/LTV_EXPRESSIVITY.json`（`runs/`
+被 gitignore、本地从未以仓库内脚本身份跑过）；9 个落地探针统一加
+`OUT.mkdir(parents=True, exist_ok=True)`，`ltv_expressivity_probe.py`
+复跑全链 N1/N2/N3 全 PASS、`DONE`。
+这两处恰好证明接入的价值：此前「脚本已落地 + `py_compile` 通过」只保证
+语法，不保证**以仓库内路径运行**能跑通；现在 5 个新 step 会在每次
+push / PR 实跑这层契约。
+
+**授权边界复测**：新资产、新基线（HEAD `9a22c083`、base tree `a1fd49c2`）
+下 blob 201、无害路径 `docs/_tree_probe2.tmp` 201、
+`.github/workflows/ci.yml` **仍 404** ⇒ 六组对照的 `BLOCKED` 结论不变，
+未产生任何 commit、未改 HEAD。证据文件的 `source_asset` 快照、
+`installed_local.sha256`、`core_run_steps`（59→64）已按新实态刷新，
+不把旧证据原样留着冒充新状态。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv.py --check` PASS（64/3/4）、`ci_entrypoint_check` 8/8、
+`claims_index_check` 8/8、`fastpath_wiring_check` 8/8、
+`run_icml_experiment.py --check` 21/21、`make deliverables` PASS、
+`make ci-equiv` PASS、`compileall` 全通过、全清单 345 条 SHA-256 零失配。
+
+边界：本轮是**工程覆盖与可复现性收尾，不是质量证据**；不训练
+（真训探针未跑）、不测吞吐、不产生新质量宣称；不修改门禁判据、
+不改 `EXPECTED_GATES`、不改 `.gitignore`、不改 `install_ci.sh`、
+不改三 job 触发设计；不进 200M 主表、不与既有各台冲抵；
+**§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
+剩余三项仍全在授权/设备之外（workflow scope 启用、200M/10h 真机、
+需 torch/GPU 的 fastpath 预注册臂），本机可做的事到此真正闭环。

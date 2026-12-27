@@ -5,23 +5,23 @@
   "token_scopes": [
     "repo"
   ],
-  "note": "x-oauth-scopes 响应头实测只有 repo，无 workflow；`/user` 与四组对照实验均为只读/对象级操作。",
+  "note": "x-oauth-scopes 响应头实测只有 repo，无 workflow；`/user` 与四组对照实验均为只读/对象级操作。 资产更新后已复测，见 asset_update_recheck。",
   "source_asset": {
     "path": "deploy/ci/ci.yml",
-    "sha256": "9a98b4f23d607c2a68f4cf44fb82d3142202d48da323841a9645ff04988ae938",
+    "sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
     "jobs": [
       "core",
       "full",
       "package"
     ],
-    "core_run_steps": 59,
+    "core_run_steps": 64,
     "package_run_steps": 3,
     "full_run_steps": 4,
     "ci_equiv_check": "PASS"
   },
   "installed_local": {
     "path": ".github/workflows/ci.yml",
-    "sha256": "9a98b4f23d607c2a68f4cf44fb82d3142202d48da323841a9645ff04988ae938",
+    "sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
     "byte_identical_to_source": true,
     "installed_by": "bash scripts/install_ci.sh",
     "gitignore_rule": ".gitignore:120:.github/workflows/ci.yml",
@@ -84,5 +84,17 @@
     "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
     "本地 224 项门禁与 CI 资产静态等价核验均照常通过",
     "§9 不撤销，门禁 100% ≠ 整体生产可用度 100%"
-  ]
+  ],
+  "asset_update_recheck": {
+    "trigger": "CI core 新增 5 个只读自证 step（59→64）、资产内容变更后复核拦截结论",
+    "head": "9a22c0832add8ac1d86302db9779b354371c556c",
+    "base_tree": "a1fd49c2927e32feb575e422beeb02256fdec551",
+    "asset_sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
+    "blob_http": 201,
+    "control_harmless_path": "docs/_tree_probe2.tmp",
+    "control_http": 201,
+    "workflow_path_http": 404,
+    "workflow_path_body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#create-a-tree\",\"status\":\"404\"}",
+    "conclusion": "新资产、新基线下仍仅 workflow 路径被 404 拦截；BLOCKED 结论不变，未产生 commit、未改 HEAD"
+  }
 }

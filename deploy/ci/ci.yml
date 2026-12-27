@@ -134,6 +134,16 @@ jobs:
         run: make state
       - name: Deliverables verification (manifest + repo state)
         run: make deliverables
+      - name: Claims index check (static, 8 gates)
+        run: python scripts/claims_index_check.py
+      - name: Fastpath wiring check (static, 8 gates)
+        run: python scripts/fastpath_wiring_check.py
+      - name: CI entrypoint check (static, 8 gates)
+        run: python scripts/ci_entrypoint_check.py
+      - name: CI static equivalence check
+        run: python scripts/check_ci_equiv.py --check
+      - name: LTV expressivity diagnosis (forward-only, no training)
+        run: python scripts/ltv_expressivity_probe.py
       - name: Upload readiness matrix
         uses: actions/upload-artifact@v4
         with: {name: production-readiness, path: docs/PRODUCTION_READINESS.json}

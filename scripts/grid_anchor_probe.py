@@ -35,6 +35,7 @@ import production_train_bench as B
 from np_autograd import Tensor, concat, cross_entropy
 
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 CORPUS = BP.CORPUS
 M = 2
 SEED = 3

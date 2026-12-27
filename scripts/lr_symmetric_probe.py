@@ -37,6 +37,7 @@ import production_train_bench as B
 from np_autograd import cross_entropy
 
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 CORPUS = BP.CORPUS
 LRS = (1e-3, 3e-3, 6e-3, 1e-2)
 WARM_FRACS = (0.05, 0.10, 0.20)

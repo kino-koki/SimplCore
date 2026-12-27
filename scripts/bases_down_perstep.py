@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bases_down_probe as D
 
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 MS = (1, 2, 4, 8)
 REFS = ("mamba", "transformer")
 STEPS = 200

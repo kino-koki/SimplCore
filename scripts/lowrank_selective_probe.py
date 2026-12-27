@@ -40,6 +40,7 @@ import production_train_bench as B
 from np_autograd import Tensor, cross_entropy
 
 OUT = ROOT / "runs/axis_probe"
+OUT.mkdir(parents=True, exist_ok=True)
 CORPUS = BP.CORPUS
 M = 2
 VARIANTS = ("K0", "K1", "K2", "K3", "K4")
