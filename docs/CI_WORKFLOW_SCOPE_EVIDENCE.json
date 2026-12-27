@@ -8,20 +8,20 @@
   "note": "x-oauth-scopes 响应头实测只有 repo，无 workflow；`/user` 与四组对照实验均为只读/对象级操作。 资产更新后已复测，见 asset_update_recheck。",
   "source_asset": {
     "path": "deploy/ci/ci.yml",
-    "sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
+    "sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
     "jobs": [
       "core",
       "full",
       "package"
     ],
-    "core_run_steps": 64,
+    "core_run_steps": 65,
     "package_run_steps": 3,
     "full_run_steps": 4,
     "ci_equiv_check": "PASS"
   },
   "installed_local": {
     "path": ".github/workflows/ci.yml",
-    "sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
+    "sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
     "byte_identical_to_source": true,
     "installed_by": "bash scripts/install_ci.sh",
     "gitignore_rule": ".gitignore:120:.github/workflows/ci.yml",
@@ -96,5 +96,10 @@
     "workflow_path_http": 404,
     "workflow_path_body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#create-a-tree\",\"status\":\"404\"}",
     "conclusion": "新资产、新基线下仍仅 workflow 路径被 404 拦截；BLOCKED 结论不变，未产生 commit、未改 HEAD"
+  },
+  "post_cicover_recheck": {
+    "trigger": "CI core 65 步代次 + 干净 checkout 复现后的资产刷新",
+    "asset_sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+    "note": "修复 CI 断裂（前置 bash scripts/install_ci.sh）与接入 fresh_checkout_check；workflow 路径 404 拦截结论不变，见 FRESH_CHECKOUT_EVIDENCE.json"
   }
 }

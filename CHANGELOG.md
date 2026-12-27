@@ -9531,3 +9531,73 @@ push / PR 实跑这层契约。
 **§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
 剩余三项仍全在授权/设备之外（workflow scope 启用、200M/10h 真机、
 需 torch/GPU 的 fastpath 预注册臂），本机可做的事到此真正闭环。
+
+## 干净 checkout 第三方复现：抓出上轮接入的真实 CI 断裂（2026-12-27）
+
+前几轮所有门禁与自证都跑在**同一个被反复修改的主工作区**。本轮第一次从
+**远端归档快照**做干净 checkout 复跑全套，得到两个硬发现。详见
+`docs/FRESH_CHECKOUT_AUDIT.md`，证据 `docs/FRESH_CHECKOUT_EVIDENCE.json`
+与 `docs/FRESH_CHECKOUT_CHECK.json`（8/8），自证
+`scripts/fresh_checkout_check.py`（语义名、无轮次编号）。
+
+**干净视角**：`git clone` 在本沙盒报 `cannot pread pack file: Input/output
+error`，改用官方 `GET /repos/.../tarball/<sha>`（git archive，只含 tracked
+文件）。源 commit `0f4beaa3`、归档 21677298 B / 2168 条目 / 解出 2053 文件；
+`git init` + `git add .` ⇒ **1912 tracked**（141 项被 `.gitignore` 忽略），
+而**主工作区索引只有 1005**（本会话早期为跑门禁初始化、只 add 了部分）。
+环境前提照旧：分支含 main、至少一个 commit、`repo_state.py` 自愈生成
+`REPO_STATE.json`、c52 要求 `tracked_files > 1000` ⇒ 真实仓库 1912 使
+阈值成立得更宽裕，此前按 1005 的本地推断得到第三方确认。
+
+**P1 真实缺陷（全登记不删）**：在**未运行 `install_ci.sh`** 的干净快照上
+`python3 scripts/ci_entrypoint_check.py` ⇒ `CI_ENTRYPOINT_CHECK FAIL`，
+`W2=False`、`detail.W2 = {'source_sha': '4d9b5a9b…', 'installed_sha': None}`，
+其余 W1/W3~W8 全 PASS。根因：`.github/workflows/ci.yml` 被
+`.gitignore:120` 忽略、从不入库，`actions/checkout@v4` 只取 tracked 文件
+⇒ **上一轮刚接入 CI core 的 "CI entrypoint check" step 在真实 GitHub
+Actions 必然红**；上轮 8/8 PASS 是主工作区早先跑过 `install_ci.sh` 生成过
+安装产物，本地全绿掩盖了这点。
+修复（不改判据）：`deploy/ci/ci.yml` 该 step 改为
+`bash scripts/install_ci.sh && python scripts/ci_entrypoint_check.py`
+（同一 run 内、步数不变；`install_ci.sh` 自带 YAML 校验、逐位一致断言、
+幂等 no-op）；`check_ci_equiv.build()` 新增该命令串的文本覆盖断言防未来
+删掉前置安装；W2 判据保持严格，不在自证脚本里偷偷执行安装。
+复验：干净快照删掉安装产物后按 CI step 原样执行 ⇒
+`CI_ENTRYPOINT_CHECK PASS`（8/8）。
+
+**P2 口径纠正**：`verify_deliverables.py --quick` 在主工作区长期报
+17 项 `untracked_entries`（`.dockerignore` / `Dockerfile` / `LICENSE` /
+`Makefile` / `deploy/ci/ci.yml`…），干净快照下为 **`untracked_entries: []`**、
+`hash_mismatches: 0`、`duplicates: 0`、`required_present: 281`、
+`head_match: True` ⇒ `MANIFEST.sha256` 绑定的文件在远端 tree 里都是 tracked，
+只是本地索引没 add 全；此前"清单绑定了非跟踪文件"的解读不成立。
+
+**65 步代次与并列登记**：本轮把 `fresh_checkout_check.py`（8 门、只读入库
+证据与资产、不依赖安装产物与本地索引完整性）接入 core ⇒ **64 → 65**；
+`ci_entrypoint_check` W4 按新代次 64/3/4 → **65/3/4**，
+`check_ci_equiv` 新增认领断言，`docs/CI_EQUIV.json` 重新生成。
+`FRESH_CHECKOUT_EVIDENCE.json` 的 `clean_environment_results` 是**初次干净
+复现**的 64 步代次真实读数（修复前快照 `0f4beaa`），65 步代次核验另记于
+`post_fix_recheck`（`CI_ENTRYPOINT_CHECK PASS`、
+`FRESH_CHECKOUT_CHECK PASS`、`check_ci_equiv` 65/3/4）——两段并列、
+不互相冲抵、不按结果改判据。`FRESH_CHECKOUT_CHECK` 首次实现 F8 曾因
+边界文案未含"不冲抵"连续串而 FAIL，通过补齐文案修正、**判据原样未动**。
+
+干净环境全套：`production_readiness_gate.py` **224/224 PASS**、
+`make deliverables` PASS、`repo_state check PASS`、
+`check_ci_equiv --check`（65/3/4）、`claims_index_check` 8/8、
+`fastpath_wiring_check` 8/8、`ci_entrypoint_check` 8/8、
+`fresh_checkout_check` 8/8、按 CI step 原样的安装+自证链 PASS、
+`run_icml_experiment.py --check` 21/21、全清单 345 条 SHA-256 零失配。
+
+回归（主工作区 + 干净快照双环境）全部通过；`CI_WORKFLOW_SCOPE_EVIDENCE.json`
+的资产快照刷新为 `66f29a6d…`、core 65 步，并新增 `post_cicover_recheck`，
+workflow 路径 404 拦截结论不变。
+
+边界：干净 checkout 复现是**工程可复现性证据，不是质量证据**；不训练、
+不测吞吐、不产生新质量宣称；不修改门禁判据、不改 `EXPECTED_GATES`、
+不改 `.gitignore`、不改 `install_ci.sh`、不改三 job 触发设计；
+不进 200M 主表、不与既有各台冲抵；**§9 不撤销**，
+门禁 100% ≠ 整体生产可用度 100%。
+剩余三项仍全在授权/设备之外（workflow scope 启用、200M/10h 真机、
+需 torch/GPU 的 fastpath 预注册臂）。

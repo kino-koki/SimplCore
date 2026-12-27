@@ -1,0 +1,105 @@
+{
+  "generated_by": "axis_probe/make_fresh_evidence.py",
+  "created": "2026-12-27",
+  "question": "脱离被反复修改的本地工作区，从远端归档快照做干净 checkout，仓库自证是否仍成立",
+  "source": {
+    "commit": "0f4beaa3d5782073968a209f18be3ed8f40c2c26",
+    "archive_endpoint": "GET /repos/kino-koki/SimplCore/tarball/<sha>",
+    "archive_bytes": 21677298,
+    "archive_sha256": "ca9e02f93f5d3aeecb2c8b7002eeb4a01642de606c115b323d6a7e8a74767e18",
+    "archive_entries": 2168,
+    "extracted_files": 2053,
+    "note": "git clone 的 pack 读取在本沙盒 I/O 报错，改用官方 tarball 归档；tarball 是 git archive，只含 tracked 文件，等价于干净 checkout 的文件视图。"
+  },
+  "clean_index": {
+    "tracked_files": 1912,
+    "note": "解压后 git init + git add . 构造等价索引；141 个文件被 .gitignore 忽略，其余 1912 与远端 tree 一致",
+    "branch": "main",
+    "head": "844c058",
+    "env_prereqs": [
+      "需 branch 含 main",
+      "需至少一个 commit",
+      "需 repo_state.py 生成 docs/REPO_STATE.json",
+      "门禁 c52 要求 tracked_files > 1000"
+    ]
+  },
+  "main_workspace_index": {
+    "tracked_files": 1005,
+    "note": "本会话早期为跑门禁初始化过本地 git 索引，只 add 了部分文件",
+    "verdict": "残缺索引：1912 → 1005，差 907"
+  },
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "真实缺陷",
+      "title": "上轮接入的 CI entrypoint check step 在干净 checkout 必然 FAIL",
+      "evidence": "python3 scripts/ci_entrypoint_check.py 于未运行 install_ci.sh 的干净快照输出 CI_ENTRYPOINT_CHECK FAIL；gates W2=False；detail.W2 = {'source_sha': '4d9b5a9b…', 'installed_sha': None}；其余 W1/W3~W8 全 PASS",
+      "root_cause": ".github/workflows/ci.yml 被 .gitignore:120 忽略、从不入库；actions/checkout@v4 只取 tracked 文件 ⇒ W2 判「安装产物与源资产逐位一致」时安装产物不存在。上轮 8/8 PASS 是本地 install_ci.sh 生成过安装产物的结果。",
+      "fix": "ci.yml 的该 step 改为 `bash scripts/install_ci.sh && python scripts/ci_entrypoint_check.py`；check_ci_equiv.build() 新增该命令串的文本断言防未来删掉前置安装",
+      "verdict_after_fix": "干净快照按 CI step 原样执行 → CI_ENTRYPOINT_CHECK PASS（8/8）"
+    },
+    {
+      "id": "P2",
+      "severity": "口径纠正",
+      "title": "verify_deliverables 的 17 项 untracked_entries 是本地残缺索引的假象",
+      "evidence": "主工作区 make deliverables 报 17 项 untracked_entries；干净快照同一命令报 untracked_entries: []、hash_mismatches: 0、required_present: 281、head_match: True",
+      "root_cause": "MANIFEST.sha256 绑定的那些文件在远端 tree 里都是 tracked，只是本地 git 索引没 add 全",
+      "verdict_after_fix": "交付清单与远端实态一致，无清单缺陷"
+    }
+  ],
+  "clean_environment_results": {
+    "production_readiness_gate": "224/224 PASS readiness=100.00%",
+    "gate_matrix": "/data/workspace/axis_probe/GATE_FRESH.json",
+    "deliverables": "PASS, entries=345, duplicates=0, hash_mismatches=0, untracked_entries=[], illegal_paths=[], required_present=281",
+    "repo_state_check": "PASS 844c058 224 / 224",
+    "claims_index_check": "8/8 PASS",
+    "fastpath_wiring_check": "8/8 PASS",
+    "ci_entrypoint_check_before_fix": "FAIL (W2 only)",
+    "ci_entrypoint_check_after_fix": "8/8 PASS",
+    "check_ci_equiv": "PASS {'core': 64, 'package': 3, 'full': 4}",
+    "icml_static_check": "21/21 PASS",
+    "ltv_expressivity": "未在干净快照重跑（已在主工作区全链跑通，且 CI step 为纯前向无训练）",
+    "generation_note": "clean_environment_results 为**初次干净 checkout 复现**的真实读数，对应 64 步 core 代次（修复前快照 0f4beaa）；本轮随后把 fresh_checkout_check 接入 core 得 65 步代次，其干净环境核验见 post_fix_recheck。两代次读数并列登记、不互相冲抵、不按结果改判据。"
+  },
+  "fix_artifacts": {
+    "ci_yml_sha": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+    "installed_sha": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+    "byte_identical": true,
+    "core_run_steps": 65,
+    "note": "本轮把 fresh_checkout_check 也接入 core，故 64→65；W4 判据按新代次更新"
+  },
+  "post_fix_recheck": {
+    "note": "干净快照同步 65 步资产、删除安装产物后按 CI step 原样执行的真实核验",
+    "core_run_steps": 65,
+    "ci_yml_sha": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+    "install_ci_then_entrypoint_check": "CI_ENTRYPOINT_CHECK PASS (8/8)",
+    "fresh_checkout_check": "FRESH_CHECKOUT_CHECK PASS (8/8)",
+    "claims_index_check": "8/8 PASS",
+    "fastpath_wiring_check": "8/8 PASS",
+    "check_ci_equiv": "PASS {'core': 65, 'package': 3, 'full': 4}",
+    "verdict": "65 步代次在干净 checkout 下同样自洽；前置安装修复有效"
+  },
+  "boundaries": [
+    "干净 checkout 复现是工程可复现性证据，不是质量证据",
+    "不训练、不测吞吐、不产生新质量宣称",
+    "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore、不改 install_ci.sh",
+    "不进 ICML 200M 主表、不冲抵既有各台；§9 不撤销",
+    "门禁 100% ≠ 整体生产可用度 100%"
+  ],
+  "push_base_drift": {
+    "detected_at_push": "远端 HEAD 由 0f4beaa3 漂移到 22e146dc",
+    "external_commit": {
+      "sha": "22e146dc7ed4b35fef0df3083b7db4bb696cd6f7",
+      "author": "SGC Validation",
+      "date": "2026-12-27T08:37:40Z",
+      "message": "research(sgc): add 10-stage kernel-preserving validation bundle",
+      "parent": "0f4beaa3d5",
+      "files": 41,
+      "modified_or_removed": 0,
+      "scope": "全部新增于 research/sgc_validation/ 目录"
+    },
+    "conflict_check": "与本轮 15 个待推送文件零重叠；对方无 modified/removed 文件",
+    "action": "改用新 HEAD 的 tree 作 base_tree 追加本轮 commit，保留 41 个新文件，未覆盖、未 force",
+    "note": "如实登记并行提交，不把漂移当作错误掩盖"
+  }
+}

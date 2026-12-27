@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-27 16:05:33",
+  "created": "2026-12-27 16:37:34",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 64,
+      "run_steps": 65,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -276,6 +276,10 @@
         {
           "kind": "script",
           "ref": "scripts/check_ci_equiv.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fresh_checkout_check.py"
         },
         {
           "kind": "script",
