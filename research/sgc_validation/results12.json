@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "note": "第十二阶段：第十一阶段收口与证据图谱 v4",
+    "seconds": 4.299078302000453
+  },
+  "E52_verdict_and_map": {
+    "verdict": {
+      "P2_slope_per_1e5": -0.007495177825364052,
+      "P2_drop": 0.07991536458333337,
+      "P2_pass": true,
+      "P3_pass": true,
+      "P3_detail": [
+        {
+          "L": 131072,
+          "ci_lo": 0.037474568684895834,
+          "win": 0.734375,
+          "diff": 0.041707356770833336
+        },
+        {
+          "L": 262144,
+          "ci_lo": 0.035400390625,
+          "win": 0.7278645833333334,
+          "diff": 0.03839111328125
+        }
+      ],
+      "P4_state_bytes": 16384,
+      "P4_pass": true,
+      "F_pass": true,
+      "P1_pass": true,
+      "counterexample_sgc_wide_drop": 0.44156901041666663,
+      "counterexample_note": "把 L_ref 拉到目标长度（τ_max=262143）时训练档高、长档跌落 0.442；说明稳定外推来自 τ 上界对准任务结构尺度，而非拉长到 L",
+      "overall": "PASS"
+    },
+    "rows": [
+      {
+        "L": 512,
+        "n_query": 96,
+        "em_sgc_i2": 0.9895833333333334,
+        "em_mamba": 0.96875,
+        "em_sgc_wide": 1.0,
+        "diff_mean": 0.020833333333333332,
+        "ci95": [
+          -0.010416666666666666,
+          0.0625
+        ],
+        "win_frac": 1.0,
+        "wins": 1,
+        "wins_total": 1,
+        "pass": false,
+        "finite": true
+      },
+      {
+        "L": 4096,
+        "n_query": 768,
+        "em_sgc_i2": 0.9375,
+        "em_mamba": 0.9088541666666666,
+        "em_sgc_wide": 0.89453125,
+        "diff_mean": 0.028645833333333332,
+        "ci95": [
+          0.0078125,
+          0.049479166666666664
+        ],
+        "win_frac": 0.75,
+        "wins": 9,
+        "wins_total": 12,
+        "pass": true,
+        "finite": true
+      },
+      {
+        "L": 16384,
+        "n_query": 3072,
+        "em_sgc_i2": 0.91796875,
+        "em_mamba": 0.8889973958333334,
+        "em_sgc_wide": 0.806640625,
+        "diff_mean": 0.028971354166666668,
+        "ci95": [
+          0.018229166666666668,
+          0.040690104166666664
+        ],
+        "win_frac": 0.7291666666666666,
+        "wins": 35,
+        "wins_total": 48,
+        "pass": true,
+        "finite": true
+      },
+      {
+        "L": 65536,
+        "n_query": 12288,
+        "em_sgc_i2": 0.9161783854166666,
+        "em_mamba": 0.8758138020833334,
+        "em_sgc_wide": 0.738037109375,
+        "diff_mean": 0.040364583333333336,
+        "ci95": [
+          0.034749348958333336,
+          0.046305338541666664
+        ],
+        "win_frac": 0.7552083333333334,
+        "wins": 145,
+        "wins_total": 192,
+        "pass": true,
+        "finite": true
+      },
+      {
+        "L": 131072,
+        "n_query": 24576,
+        "em_sgc_i2": 0.9117024739583334,
+        "em_mamba": 0.8699951171875,
+        "em_sgc_wide": 0.6562093098958334,
+        "diff_mean": 0.041707356770833336,
+        "ci95": [
+          0.037474568684895834,
+          0.046142578125
+        ],
+        "win_frac": 0.734375,
+        "wins": 282,
+        "wins_total": 384,
+        "pass": true,
+        "finite": true
+      },
+      {
+        "L": 262144,
+        "n_query": 49152,
+        "em_sgc_i2": 0.90966796875,
+        "em_mamba": 0.87127685546875,
+        "em_sgc_wide": 0.5584309895833334,
+        "diff_mean": 0.03839111328125,
+        "ci95": [
+          0.035400390625,
+          0.041361490885416664
+        ],
+        "win_frac": 0.7278645833333334,
+        "wins": 559,
+        "wins_total": 768,
+        "pass": true,
+        "finite": true
+      }
+    ],
+    "fairness": {
+      "train_em": {
+        "sgc_i2": 1.0,
+        "mamba": 0.9791666666666666,
+        "sgc_wide": 1.0
+      },
+      "mamba_above_chance": true,
+      "gap": 0.02083333333333337,
+      "pass": true,
+      "rule": "训练档 mamba >= 0.30 且不比 sgc_i2 低 0.35 以上"
+    },
+    "no_side_effect": [
+      {
+        "check": "C1_purity_guard",
+        "pass": true,
+        "detail": "11/11 SGC (LTI 谱卷积, 无 KV cache)"
+      },
+      {
+        "check": "C2_state_L_independent",
+        "pass": true,
+        "detail": "state_bytes=16384 (2*M*D*4)，本台无定容旁路"
+      },
+      {
+        "check": "C3_fft_iir_duality",
+        "pass": true,
+        "detail": "L=512 相对误差 3.806e-07 (<4e-5)"
+      },
+      {
+        "check": "C4_no_LxL_no_KV",
+        "pass": true,
+        "detail": "张量形状上限 (L,D)/(L,4D)/(L,M) 谱态递推分块；无 L×L、无随 L 增长 KV"
+      },
+      {
+        "check": "C5_no_input_dependent_state",
+        "pass": true,
+        "detail": "sgc_i2/sgc_wide 的 p=ρ·e^{iθ} 为常数；LTV 只出现在 mamba 参考臂"
+      },
+      {
+        "check": "C6_no_softmax_routing",
+        "pass": true,
+        "detail": "AST 调用检查：无 softmax 成对打分 / 归一化路由权重；命中文件=[]；输出采样层的 log-sum-exp（run_lab.bpc_from_logits）与架构无关，按 README §9 不计入"
+      },
+      {
+        "check": "C7_no_length_tuned_hparams",
+        "pass": true,
+        "detail": "L_ref/ridge/chapter/qgap 全在预注册常量，评估循环不写任何 L 相关分支"
+      },
+      {
+        "check": "C8_complexity",
+        "pass": true,
+        "detail": "SGC: 核一次缓存 + 每档 O(L log L) FFT；pb/loc 均 O(L)；无逐步循环；流式侧 iir_blockwise(B=128) 循环 O(L/B)"
+      },
+      {
+        "check": "C9_no_new_operator",
+        "pass": true,
+        "detail": "只选用 sgc_core.make_poles 已有的 layered_i2；无新算子/参数/状态/门控；mamba 臂的 numba 逐步递推是参考臂自身计算路径"
+      }
+    ],
+    "evidence_map_v4": {
+      "claims": [
+        {
+          "id": "C1",
+          "claim": "LTI 谱卷积内核未变，无 KV cache",
+          "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+          "regime": "静态 AST + 数值审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C2",
+          "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+          "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+          "regime": "冻结混合器",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C3",
+          "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+          "evidence": "results2.json E9 + results3.json E15/E17",
+          "regime": "冻结混合器 + 闭式/ridge 读出头",
+          "seeds": 3,
+          "ci": [
+            -0.8692,
+            -0.7276
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C4",
+          "claim": "容量律 K*=1.59·S，无免费扩容",
+          "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+          "regime": "解析 + 蒙特卡洛",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C5",
+          "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+          "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+          "regime": "合成语料 + 窗口 attention 参考臂",
+          "seeds": 3,
+          "ci": [
+            -0.6967,
+            -0.2211
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C6",
+          "claim": "谱态必须 fp32，核生成用同构累乘",
+          "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+          "regime": "数值解析 + 精度模拟",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C7",
+          "claim": "交接包数学与已验证算子对齐",
+          "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+          "regime": "静态公式数值等价（未执行 torch）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C8",
+          "claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+          "evidence": "PREREG_REALTRAIN.md P3（第八阶段 E40 已按 README §7 更正命令）；未执行",
+          "regime": "端到端梯度真训",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "OPEN"
+        },
+        {
+          "id": "C9",
+          "claim": "云端 sgc_u_* 统一档已有端到端梯度真训读数，真实语料等预算闸门已过",
+          "evidence": "README §1.1 / §7；docs/FIRST_FULL_GATE_TABLE.md 首张过全部闸门的等预算表；docs/ALL_GATES_UNIFIED.md 3 seeds 配对 CI",
+          "regime": "端到端梯度真训（云端既有证据，非本台产出）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true,
+          "status": "EXTERNAL_EVIDENCE",
+          "note": "第七阶段 E33 重大更正：前六阶段把「闸门未过」与「真训未执行」绑定陈述属误读；本条是既有结论，不是本台新发现，也不解除 128k 档显著劣于 / 独立 paper 语料档偏输的边界。"
+        },
+        {
+          "id": "C10",
+          "claim": "P1–P5 判定表已可执行化，三档判定与 E44 条件分支逻辑自检通过",
+          "evidence": "judge_realtrain.py + results10.json E48（JUDGE_READY）",
+          "regime": "判定逻辑自检（模拟数据，非结果）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "READY",
+          "note": "不解除 C8 OPEN；只是把「跑完填表」从人工变成机械、可复现。"
+        },
+        {
+          "id": "C11",
+          "claim": "README 数值内部算术自洽，两处口径需标注（524 KiB 单位混用 / 15,968 B 构成未明）",
+          "evidence": "results10.json E47（13 项：exact/rounding/unit_mix/ambiguous/bench_diff）",
+          "regime": "文本算术审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "AUDITED"
+        },
+        {
+          "id": "C12",
+          "claim": "合成章节化长序列上，128k+ 稳定可外推且超 mamba（无副作用）",
+          "evidence": "results11.json E50/E51；run_lab11.py（预注册常量 + 三臂 + 9 条无副作用清单）",
+          "regime": "冻结混合器 + 闭式 ridge 读出头；合成任务 longchapter",
+          "seeds": [
+            1234,
+            1235,
+            1236
+          ],
+          "ci": [
+            [
+              0.037474568684895834,
+              0.046142578125
+            ],
+            [
+              0.035400390625,
+              0.041361490885416664
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "P1/P2/P3/P4/F 全过；不解除 C8 OPEN（端到端真训），不与 §7 真训/等预算闸门互相冲抵（P5）"
+        },
+        {
+          "id": "C13",
+          "claim": "把极点分层上界拉到目标长度是反例：稳定外推来自 τ 上界对准任务结构尺度",
+          "evidence": "results11.json sgc_wide 从 1.000 跌到 0.558（drop 0.442）；sgc_i2 τ_max=1024",
+          "regime": "同一合成任务、同读出头、同状态预算的反例臂",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "COUNTEREXAMPLE_REGISTERED"
+        }
+      ],
+      "total": 13,
+      "open": [
+        "C8"
+      ]
+    },
+    "history_preserved": "results11_v1.json 探索轮读数保留（失败配置不删不藏）"
+  },
+  "E53_regression": {
+    "py_compile": {
+      "sgc_core.py": true,
+      "sgc_torch.py": true,
+      "train_real.py": true,
+      "run_lab11.py": true,
+      "run_lab11_v1.py": true,
+      "run_lab12.py": true,
+      "judge_realtrain.py": true,
+      "purity_guard.py": true
+    },
+    "all_compile": true,
+    "purity": {
+      "passed": 11,
+      "total": 11,
+      "verdict": "SGC (LTI 谱卷积, 无 KV cache)"
+    },
+    "E38_handoff_fusion": true,
+    "judge_self_test": true,
+    "note": "run_lab11.py 固定 seed、BASE 固定；完整重跑 ~233s，读数由 results11.json 留痕，不冒充真训"
+  },
+  "E54_manifest": {
+    "files": 47,
+    "manifest": "MANIFEST.sha256.local"
+  }
+}
