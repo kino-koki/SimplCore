@@ -8992,3 +8992,39 @@ CPU wall 为 2 vCPU 读数且跨轮次波动，本轮 wall 全部同环境重测
 单配置产物协议自洽）、守护测试 21/21、validate_imports 8/8、
 verify_pipeline --quick 5 PASS + 2 SKIP、纯度 0 hits、参数账逐位一致、
 三形式对偶 ~1e-6。
+
+## 谱核线性融合：SGC 原生并行实现的等价加速轴（2026-12-27）
+
+**原地改 `_mix_sgc_fft` 这一份，不改公共 API、不新增并行版本目录。**
+新增 opt-in `sgc_kernel_fuse`（`DEFAULT` 缺省 `False`、缺省行为逐位不变），
+`_mix_sgc_fft_fused` 在开关打开时承载同一算子的等价重写。
+
+数学依据：LTI 因果卷积对核是线性的，`gain` 由 ρ 解析派生、与 t 无关，
+`w_bank` 是归一化常数 ⇒ `conv(u·g_m, hk_m) = conv(u, g_m·hk_m)`、
+`Σ_j w_j·conv(u, gp_j) = conv(u, Σ_j w_j·gp_j)`。把 gain 与极点权重吸收进核，
+M=8 份重复 U 塌成单份，三组核拼成 `(2M+1, L)`，**两次 conv 合为一次**。
+核仍与 t 无关 ⇒ LTI / O(1) 状态 / 双形式对偶不破；ρ 梯度由核侧解析回传；
+零新增参数、零新增算子、零新增架构改动；不支持的旋钮明确拒绝而非静默忽略。
+
+自证 `scripts/spectral_kernel_fuse_dual.py` → `docs/SPECTRAL_KERNEL_FUSION_DUAL.json`：
+`toeplitz` 前向 1.138e-15 / 梯度 1.840e-15、`fft` 前向 1.221e-15 /
+梯度 3.011e-15，参数账逐位一致，AST 纯度 0 hits，缺省关闭与入口分流锁死，
+`DUAL_PASS`。壁钟（2 线程 numpy，端到端真训 200 步）18.76s → 13.82s
+（**1.357×**）；200 步三种实现 `bpc128` 逐位一致，纯实现级重写、不产生新质量宣称。
+微基准 2.64× 不得用于申报同算力收益（真训固定开销摊薄），口径见
+`docs/SPECTRAL_KERNEL_FUSION.md` §3。
+
+正式独立 seeds 3/4/5 同算力仲裁（`sgc 387 / mamba 826 / transformer 1203`，
+108 配对窗，两表全列，判据产物前固定）读数与判定见
+`docs/SPECTRAL_KERNEL_FUSION_ARBITRATION.json`：**判定 `DENIED`**
+（`F1=False / F2=True / F3=True`）。同算力 `sgc−mamba` **+0.4003**
+CI [+0.3681,+0.4327]、0/108 赢；`sgc−transformer` **−0.0291**
+CI [−0.0557,−0.0027]、67/108 赢（显著反超）。相对 `TOTAL_FAIR` 的
++0.6565（CI 下界 +0.6153）显著收窄 **39%**。未反超 Mamba；
+不放宽判据、不挑档、不拿同步数表冲抵同算力表。
+
+边界：融合只削掉「每步成本」这堵墙的一部分（本机 sgc 融合后每步 0.0691s
+仍贵于 mamba 0.0324s，2.13×）；同步数 826 步下仍有 +0.1008 bpc 的表达力差距
+⇒ 成本压平也追不上，两堵墙须同时攻破。tiny 规模 / 纯 numpy 2 线程 CPU，
+不进 ICML 200M 主表，不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 机制对照台冲抵；
+README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。

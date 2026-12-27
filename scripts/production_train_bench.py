@@ -44,7 +44,8 @@ DEFAULT = dict(V=96, d=32, n_layers=1, seq=64, batch=8, steps=120,
                sgc_skip_gain=1.0, sgc_two_state=False, sgc_two_state_gain=0.5,
                mamba_read_gain=1.0, mamba_state_diff=False,
                tf_out_gain=1.0, tf_residual_gain=False,
-               sgc_fft_train=False, mamba_parallel_scan=False,
+               sgc_fft_train=False, sgc_kernel_fuse=False,
+               mamba_parallel_scan=False,
                sgc_hash_route=0, sgc_ffn_route=0, ffn_ratio=0.0)
 
 
@@ -850,8 +851,116 @@ def _shift_kernel(L, K, w_loc):
     return S
 
 
+def _mix_sgc_fft_fused(P, tok, cfg):
+    """谱核线性融合：把注入归一与极点权重折进核，两次 conv 合为一次。
+
+    时不变 LTI 的因果卷积对核是线性的：gain 由 ρ 解析派生、与 t 无关，
+    w_bank 是归一化常数，于是
+
+        conv(u·g_m, hk_m)      = conv(u, g_m·hk_m)
+        conv(u·g_m, hk2_m)     = conv(u, g_m·hk2_m)
+        Σ_j w_j·conv(u, gp_j)  = conv(u, Σ_j w_j·gp_j)
+
+    把 gain 与极点权重吸收进核后，M 份重复的 U 塌成单份，三组核拼成
+    (2M+1, L) 一次卷积。核仍与 t 无关 ⇒ LTI / O(1) 状态 / 双形式对偶不破；
+    零新增参数、零新增算子、无 QKV-softmax 打分、无跨槽归一化。
+    ρ 的梯度改由核侧解析回传（_iir_kernel_analytic / _pole_kernel），
+    与未融合路径前向、梯度双重对偶，见 scripts/spectral_kernel_fuse_dual.py。
+
+    不支持逐位置调制注入幅度的旋钮（sgc_cold_inject / sgc_cold_store 等）：
+    明确拒绝而非静默忽略，与 _mix_sgc_fft 既有纪律一致。
+    """
+    B, L = tok.shape
+    d, nl = cfg["d"], cfg["n_layers"]
+    for k in ("sgc_hash_route", "sgc_ffn_route", "ffn_ratio", "arch_v5",
+              "sgc_inject_rms", "sgc_read_rms", "sgc_out_rms",
+              "sgc_cold_inject", "sgc_cold_store"):
+        if cfg.get(k): raise ValueError(f"sgc_kernel_fuse does not support {k}")
+    if not cfg.get("arch_v4"): raise ValueError("sgc_kernel_fuse requires arch_v4")
+    conv = _toeplitz_conv if cfg.get("sgc_kernel_path", "fft") == "toeplitz" else _fft_conv
+    M = 8
+    coef_base = np.ones((M, 1)) / math.sqrt(M)
+    K = 4
+    w_loc = np.array([0.5 ** k for k in range(K)]); w_loc /= w_loc.sum()
+    S_loc = _shift_kernel(L, K, w_loc)
+    h = P["E"][tok]
+    for l in range(nl):
+        xp = _ctx_write_inject(P, _v4_pre(h, cfg), tok, cfg)
+        p = f"L{l}."
+        W1, W2, W3, W4 = (P[p + f"W{i}"] for i in range(1, 5))
+        _rb = _rho_logit_bias(cfg)
+        _rl = (P[p + "logit_rho"] + Tensor(_rb.reshape(M,))
+               if _rb is not None else P[p + "logit_rho"])
+        rho = _rl.sigmoid().reshape(M, 1)
+        theta = (P[p + "theta"].reshape(M, 1) if cfg.get("sgc_theta_train")
+                 else P[p + "theta"].data)
+        a = ((theta.cos() * 2.0) if isinstance(theta, Tensor)
+             else Tensor((2 * np.cos(theta))[:, None])) * rho
+        b = Tensor(-np.ones((M, 1))) * rho * rho
+        coef = coef_base
+        if cfg.get("sgc_read_balance"):
+            coef = _balanced_coef(rho, np.linspace(0.05, 1.2, 8))
+        gain = None
+        if cfg.get("sgc_analytic_norm"):
+            _gp = cfg.get("sgc_gain_power")
+            pw = float(cfg.get("sgc_norm_power", 0.5) if _gp is None else _gp)
+            one = Tensor(np.ones((M, 1)))
+            base_steady = one - a - b
+            mode = str(cfg.get("sgc_gain_mode", "steady"))
+            if mode == "steady":
+                base = base_steady
+            else:
+                base_l2 = ((one + b) * ((one - b) * (one - b) - a * a)
+                           / (one - b)) + Tensor(np.full((M, 1), 1e-8))
+                if mode == "l2": base = base_l2
+                elif mode == "hybrid":
+                    base = ((base_steady.log() + base_l2.log()) * 0.5).exp()
+                else: raise ValueError(f"unknown sgc_gain_mode: {mode}")
+            gain = (base.log() * pw).exp().reshape(1, M, 1)
+        u = (xp @ W2) * (xp @ W1).sigmoid()               # (B,L,d)
+        # 核侧吸收 gain：g 为常数 (M,1)，核仍时不变
+        g = gain.reshape(M, 1) if gain is not None else None
+        hk = _iir_kernel_analytic(rho, theta, L)          # (M,L)
+        hk2 = concat([Tensor(np.zeros((M, 1))), hk[:, :L - 1]], axis=1)
+        Ha = hk * g if g is not None else hk
+        Hb = hk2 * g if g is not None else hk2
+        rho_bank, w_bank, Kp = _pole_bank(P, p, cfg)
+        gp = _pole_kernel(rho_bank, L)                     # (Kp,L)
+        Hp = (Tensor(w_bank[:, None]) * gp).sum(axis=0).reshape(1, L)
+        H_all = concat([Ha, Hb, Hp], axis=0)              # (2M+1, L)
+        U = u.transpose(0, 2, 1).reshape(1, B * d, L)     # 单份 U，无 M× 复制
+        Y = conv(U, H_all, L)                             # 一次 conv
+        y1 = Y[:M].reshape(M, B, d, L).transpose(1, 3, 0, 2)
+        y2 = Y[M:2 * M].reshape(M, B, d, L).transpose(1, 3, 0, 2)
+        if cfg.get("sgc_two_state"):
+            _c = float(cfg.get("sgc_two_state_gain", 0.5))
+            _st = y1 + _c * (y1 - y2)
+        else:
+            _st = y1
+        hs = (_coef_tensor(coef) * _st).sum(axis=2)       # (B,L,d)
+        hp = Y[2 * M].reshape(1, B, d, L).transpose(1, 3, 0, 2).sum(axis=2)
+        X = (u if cfg.get("sgc_local_gate") else xp).transpose(1, 0, 2).reshape(L, B * d)
+        hl = (Tensor(S_loc) @ X).reshape(L, B, d).transpose(1, 0, 2)
+        ht = (hs + hp) @ W3 + hl @ W4
+        if cfg.get("sgc_gate_skip"):
+            _g = float(cfg.get("sgc_skip_gain", 1.0))
+            ht = ht + _g * (u @ W4)
+        if cfg.get("sgc_state_query"):
+            _b = float(cfg.get("sgc_state_query_beta", 1.0))
+            _st2 = hs + hp
+            _nh = (((_st2 * _st2).sum(-1) + 1e-8).log() * 0.5).exp()
+            _nu = (((u * u).sum(-1) + 1e-8).log() * 0.5).exp()
+            _cos = (_st2 * u).sum(-1) / (_nh * _nu + 1e-8)
+            ht = ht + _b * _cos.reshape(B, L, 1) * (u @ W4)
+        h = h + ht
+        h = _v4_post(h, P, p)
+    return _rms_norm(h)
+
+
 def _mix_sgc_fft(P, tok, cfg):
     """SGC 的 FFT 并行训练实现（与 mix_sgc 逐步 IIR 数值对偶）。"""
+    if cfg.get("sgc_kernel_fuse"):
+        return _mix_sgc_fft_fused(P, tok, cfg)
     B, L = tok.shape
     d, nl = cfg["d"], cfg["n_layers"]
     # 不支持的旋钮明确拒绝，不静默忽略
