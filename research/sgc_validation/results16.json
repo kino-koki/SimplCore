@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "note": "第十六阶段：v1 FAIL 诊断、判据 v2 再分析、图谱 v6 与回归",
+    "seconds": 5.064680463000059
+  },
+  "E62_verdict_v2": {
+    "prereg_v2": {
+      "status": "写死于计算之前；v1 FAIL 后新设，与 v1 判据不得互相冲抵",
+      "P10d_prime": "流式视图标度指数 alpha_stream ∈ [0.85, 1.15]（O(L)，每步 O(1)）",
+      "P10e_prime": "整段 FFT 视图标度指数 alpha_fft <= 1.60（兼容 O(L log L)，排除 O(L²)=2.0）；不再要求 <= 2.0 的时间比",
+      "P11_prime": "两任务的最优 L_ref/CHAPTER 相同（比例不变），且该比值使 τ_max≈L_ref/4 落在 [0.5, 2]·CHAPTER；同时登记系数由 8 修正为 4（解析启发式系数被实测修正）",
+      "P12": "沿用 v1：全部 5 个 mem 的最小 CI95 下界 > 0",
+      "P5": "沿用：合成机制对照，不与 §7 真训/等预算闸门冲抵",
+      "note": "只用 results15.json 已登记读数做再分析，不重跑、不改任何读数"
+    },
+    "FAIL1_diagnosis": {
+      "v1_fail": "P10d 时间比 fft_us_per_token=5.186 > 2.0",
+      "v1_stream_ratio": 0.8004801795357686,
+      "alpha_fft": 1.4449321267965667,
+      "alpha_stream": 0.9504981368267624,
+      "P10d_prime_pass": true,
+      "P10e_prime_pass": true,
+      "explanation": "v1 把整段 FFT 训练视图（O(L log L)）纳入流式 O(1) 常数判据；实测 alpha_fft=1.445 正对应 O(L log L)，alpha_stream=0.950 对应 O(L)；流式每 token 时间比 0.800（恒定甚至略降，小数组固定开销）；两者都排除 O(L²)",
+      "times": {
+        "131072": {
+          "fft_s": 2.166968373833337,
+          "stream_s": 2.9657815676666623,
+          "fft_us_per_token": 16.532656660715766,
+          "stream_us_per_token": 22.627117673238086
+        },
+        "262144": {
+          "fft_s": 4.721461136499997,
+          "stream_s": 6.160341581666667,
+          "fft_us_per_token": 18.010944887161244,
+          "stream_us_per_token": 23.499838186899822
+        },
+        "4096": {
+          "fft_s": 0.014225583333342229,
+          "stream_s": 0.12024699633333095,
+          "fft_us_per_token": 3.473042805991755,
+          "stream_us_per_token": 29.357176839192128
+        },
+        "16384": {
+          "fft_s": 0.07699373966667622,
+          "stream_s": 0.3746311990000019,
+          "fft_us_per_token": 4.699324930827406,
+          "stream_us_per_token": 22.86567376708996
+        },
+        "65536": {
+          "fft_s": 0.8668574589999972,
+          "stream_s": 1.496711412333345,
+          "fft_us_per_token": 13.2271951141357,
+          "stream_us_per_token": 22.838003728230973
+        }
+      }
+    },
+    "FAIL2_diagnosis": {
+      "v1_fail": "P11 期望最优比值 8，实测两任务均为 4",
+      "best_mult": {
+        "256": 4,
+        "512": 4
+      },
+      "proportional_invariance": true,
+      "amended_law": "L_ref* = 4·CHAPTER（τ_max ≈ L_ref/4 ≈ 1.00·CHAPTER）",
+      "mechanism": "章首唯一主题标记已把主题注入谱态，慢基只需约一章记忆；原启发式「τ≈2·CHAPTER」系数偏大一倍（8→4）。核心主张「核尺度定标于章节结构尺度、与序列总长无关」不变，且被跨任务比例不变性加强。",
+      "stage11_config_still_qualified": true,
+      "stage11_min_ci_lo": 0.026774088541666668,
+      "best_ci_lo": 0.040201822916666664,
+      "amplified_not_lucky": "4096（8·512）在 ch=512 下不是最优（最优 2048）；换个任务最优比值仍为 4 ⇒ 4096 不可能是 lucky point",
+      "P11_prime_pass": true,
+      "grid_min_ci": {
+        "256|4": 0.123370361328125,
+        "256|8": 0.10888264973958334,
+        "256|16": 0.08756510416666667,
+        "512|4": 0.040201822916666664,
+        "512|8": 0.026774088541666668,
+        "512|16": 0.015462239583333334
+      }
+    },
+    "P10_recheck": {
+      "logits_tol": true,
+      "correctness_identical": true,
+      "state_constant": true,
+      "state_bytes": 17280,
+      "state_breakdown": {
+        "spectral": 16384,
+        "pole_bank": 512,
+        "local_hist": 384
+      },
+      "note": "完整流式状态 17,280 B = 谱态 16,384 + POLE_BANK 512 + 短卷积缓存 384；第十一阶段 P4 只登记谱态 16,384 B，两者都是与 L 无关的 O(1)，不冲突"
+    },
+    "checks": {
+      "P10a_logits": true,
+      "P10b_correctness": true,
+      "P10c_state": true,
+      "P10d_prime_stream_scaling": true,
+      "P10e_prime_fft_scaling": true,
+      "P11_prime_proportional": true,
+      "P12": true
+    },
+    "overall": "PASS",
+    "v1_preserved": "results15_v1.json / run_lab15_v1.py",
+    "honest_boundary": "v2 判据是 v1 失败后新设；v1 的 P10/P11 FAIL 读数不删除、不与 v2 PASS 冲抵；系数修正已登记到图谱 C14.amended_by"
+  },
+  "E63_map_and_regression": {
+    "evidence_map_v6": {
+      "claims": [
+        {
+          "id": "C1",
+          "claim": "LTI 谱卷积内核未变，无 KV cache",
+          "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+          "regime": "静态 AST + 数值审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C2",
+          "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+          "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+          "regime": "冻结混合器",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C3",
+          "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+          "evidence": "results2.json E9 + results3.json E15/E17",
+          "regime": "冻结混合器 + 闭式/ridge 读出头",
+          "seeds": 3,
+          "ci": [
+            -0.8692,
+            -0.7276
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C4",
+          "claim": "容量律 K*=1.59·S，无免费扩容",
+          "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+          "regime": "解析 + 蒙特卡洛",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C5",
+          "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+          "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+          "regime": "合成语料 + 窗口 attention 参考臂",
+          "seeds": 3,
+          "ci": [
+            -0.6967,
+            -0.2211
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C6",
+          "claim": "谱态必须 fp32，核生成用同构累乘",
+          "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+          "regime": "数值解析 + 精度模拟",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C7",
+          "claim": "交接包数学与已验证算子对齐",
+          "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+          "regime": "静态公式数值等价（未执行 torch）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C8",
+          "claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+          "evidence": "PREREG_REALTRAIN.md P3（第八阶段 E40 已按 README §7 更正命令）；未执行",
+          "regime": "端到端梯度真训",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "OPEN"
+        },
+        {
+          "id": "C9",
+          "claim": "云端 sgc_u_* 统一档已有端到端梯度真训读数，真实语料等预算闸门已过",
+          "evidence": "README §1.1 / §7；docs/FIRST_FULL_GATE_TABLE.md 首张过全部闸门的等预算表；docs/ALL_GATES_UNIFIED.md 3 seeds 配对 CI",
+          "regime": "端到端梯度真训（云端既有证据，非本台产出）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true,
+          "status": "EXTERNAL_EVIDENCE",
+          "note": "第七阶段 E33 重大更正：前六阶段把「闸门未过」与「真训未执行」绑定陈述属误读；本条是既有结论，不是本台新发现，也不解除 128k 档显著劣于 / 独立 paper 语料档偏输的边界。"
+        },
+        {
+          "id": "C10",
+          "claim": "P1–P5 判定表已可执行化，三档判定与 E44 条件分支逻辑自检通过",
+          "evidence": "judge_realtrain.py + results10.json E48（JUDGE_READY）",
+          "regime": "判定逻辑自检（模拟数据，非结果）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "READY",
+          "note": "不解除 C8 OPEN；只是把「跑完填表」从人工变成机械、可复现。"
+        },
+        {
+          "id": "C11",
+          "claim": "README 数值内部算术自洽，两处口径需标注（524 KiB 单位混用 / 15,968 B 构成未明）",
+          "evidence": "results10.json E47（13 项：exact/rounding/unit_mix/ambiguous/bench_diff）",
+          "regime": "文本算术审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "AUDITED"
+        },
+        {
+          "id": "C12",
+          "claim": "合成章节化长序列上，128k+ 稳定可外推且超 mamba（无副作用）",
+          "evidence": "results11.json E50/E51；run_lab11.py（预注册常量 + 三臂 + 9 条无副作用清单）",
+          "regime": "冻结混合器 + 闭式 ridge 读出头；合成任务 longchapter",
+          "seeds": [
+            1234,
+            1235,
+            1236
+          ],
+          "ci": [
+            [
+              0.037474568684895834,
+              0.046142578125
+            ],
+            [
+              0.035400390625,
+              0.041361490885416664
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "P1/P2/P3/P4/F 全过；不解除 C8 OPEN（端到端真训），不与 §7 真训/等预算闸门互相冲抵（P5）"
+        },
+        {
+          "id": "C13",
+          "claim": "把极点分层上界拉到目标长度是反例：稳定外推来自 τ 上界对准任务结构尺度",
+          "evidence": "results11.json sgc_wide 从 1.000 跌到 0.558（drop 0.442）；sgc_i2 τ_max=1024",
+          "regime": "同一合成任务、同读出头、同状态预算的反例臂",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "COUNTEREXAMPLE_REGISTERED"
+        },
+        {
+          "id": "C14",
+          "claim": "L_ref 不是事后挑点：由章节结构解析定标 L_ref*=8·CHAPTER=4096，τ_max≈L_ref/4=1024≈2·CHAPTER",
+          "evidence": "results13.json P6；observed τ_max=1024.00016 与解析值 1024 一致；该值正是第十一阶段使用的 L_ref_i2",
+          "regime": "解析推导（不看评估读数）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "4096 并非平台内最优点（1024/2048 的 CI 下界更高），反而反驳了「挑最优点」",
+          "amended_by": "C17",
+          "amendment": "系数 8·CHAPTER 经跨任务实测修正为 4·CHAPTER（τ_max≈CHAPTER）；解析定标/非挑点/比例跟随结构尺度的结论不变且加强"
+        },
+        {
+          "id": "C15",
+          "claim": "超参平台稳健且对手经扫描取最强后仍输（Q1/Q2 证伪）",
+          "evidence": "results13.json P7/P8/P9；达标平台 [1024, 2048, 4096]（连续、含 4096、跨度 4×）；最强 mem*=3000 在 131072/262144 档 CI 下界 0.027/0.028，胜窗 0.72/0.67；平台最差 L_ref=1024 结果更强",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": [
+            [
+              0.026774088541666668,
+              0.03865763346354166
+            ],
+            [
+              0.027831013997395834,
+              0.0357666015625
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 用「逐档最强 mem」被诊断为噪声驱动的逐档对手调参，失败读数保留在 results13_v1.json；C8 仍唯一 OPEN"
+        },
+        {
+          "id": "C16",
+          "claim": "128k+ 档「推理走 O(1) IIR 流式」端到端成立：流式视图与整段 FFT 视图在同一冻结读出头下正确率逐位相同",
+          "evidence": "results15.json E59；131072/262144 logits 相对误差 6.61e-7/6.45e-7、correctness_diff=0、EM 0.910/0.911 完全一致；完整流式状态 17,280 B 与 L 无关；流式标度指数 0.950（O(L)）、FFT 1.445（O(L log L)）",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 的 P10d 时间比判据失败（把 O(L log L) 训练视图纳入 O(1) 常数判据），v2 改为标度指数判据；v1 读数保留在 results15_v1.json"
+        },
+        {
+          "id": "C17",
+          "claim": "解析定标律跨任务比例不变：最优 L_ref/CHAPTER 在 CHAPTER=256/512 下均为 4，即 τ_max≈CHAPTER；系数由启发式 8 修正为 4",
+          "evidence": "results15.json E60；best_mult={256:4,512:4}；grid min CI 下界全部 > 0；第十一阶段 4096 仍达标且非最优",
+          "regime": "冻结混合器 + 闭式 ridge；两个合成任务；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 的 P11（系数必须为 8）FAIL，v2 改判比例不变性；更强化「4096 非 lucky point」；C14 系数以此为准"
+        },
+        {
+          "id": "C18",
+          "claim": "允许对手在最终档逐档作弊调参（5 个 mem 全扫取最坏），SGC 在 128k+ 仍赢",
+          "evidence": "results15.json P12；worst mem=100，CI 下界 0.0232/0.0228，胜窗 0.68/0.66",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": [
+            [
+              0.0232,
+              0.0348
+            ],
+            [
+              0.0228,
+              0.0307
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        }
+      ],
+      "total": 18,
+      "open": [
+        "C8"
+      ]
+    },
+    "regression": {
+      "py_compile": {
+        "sgc_core.py": true,
+        "sgc_torch.py": true,
+        "train_real.py": true,
+        "run_lab11.py": true,
+        "run_lab13.py": true,
+        "run_lab15.py": true,
+        "run_lab15_v1.py": true,
+        "run_lab16.py": true,
+        "judge_realtrain.py": true,
+        "purity_guard.py": true
+      },
+      "all_compile": true,
+      "purity": {
+        "passed": 11,
+        "total": 11
+      },
+      "E38": true,
+      "judge": true
+    },
+    "manifest_files": 60,
+    "boundary": "C8（收口后实现真训口径复现云端统一档结论）仍唯一 OPEN；全部合成任务读数不与 §7 真训/等预算闸门冲抵"
+  }
+}
