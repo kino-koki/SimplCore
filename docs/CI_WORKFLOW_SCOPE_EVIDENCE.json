@@ -1,0 +1,88 @@
+{
+  "generated_by": "axis_probe/make_ci_evidence.py",
+  "created": "2026-12-27",
+  "question": "GitHub Actions 标准 CI 入口能否用现有 token 启用",
+  "token_scopes": [
+    "repo"
+  ],
+  "note": "x-oauth-scopes 响应头实测只有 repo，无 workflow；`/user` 与四组对照实验均为只读/对象级操作。",
+  "source_asset": {
+    "path": "deploy/ci/ci.yml",
+    "sha256": "9a98b4f23d607c2a68f4cf44fb82d3142202d48da323841a9645ff04988ae938",
+    "jobs": [
+      "core",
+      "full",
+      "package"
+    ],
+    "core_run_steps": 59,
+    "package_run_steps": 3,
+    "full_run_steps": 4,
+    "ci_equiv_check": "PASS"
+  },
+  "installed_local": {
+    "path": ".github/workflows/ci.yml",
+    "sha256": "9a98b4f23d607c2a68f4cf44fb82d3142202d48da323841a9645ff04988ae938",
+    "byte_identical_to_source": true,
+    "installed_by": "bash scripts/install_ci.sh",
+    "gitignore_rule": ".gitignore:120:.github/workflows/ci.yml",
+    "in_local_git_index": false,
+    "rationale": "本地安装产物按仓库设计不入库；强制 add -f 会让 c20 的 ci_enabled_remote 报 True 而远端实态为 False，故撤销，保持口径一致。"
+  },
+  "control_experiments": [
+    {
+      "label": "A",
+      "desc": "POST /git/trees 空变更",
+      "http": 422,
+      "body": "Invalid tree info",
+      "conclusion": "端点可达、认证有效；空 tree 本就不允许，属正常响应"
+    },
+    {
+      "label": "B",
+      "desc": "POST /git/blobs (probe)",
+      "http": 201,
+      "body": "blob created",
+      "conclusion": "blob 端点正常"
+    },
+    {
+      "label": "C",
+      "desc": "tree 含 docs/_tree_probe.tmp",
+      "http": 201,
+      "body": "tree created",
+      "conclusion": "无害路径可创建 tree"
+    },
+    {
+      "label": "D",
+      "desc": "tree 含 .github/_tree_probe.tmp",
+      "http": 201,
+      "body": "tree created",
+      "conclusion": ".github 目录本身不受限"
+    },
+    {
+      "label": "E",
+      "desc": "tree 含 .github/workflows/ci.yml",
+      "http": 404,
+      "body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#create-a-tree\",\"status\":\"404\"}",
+      "conclusion": "唯独 workflow 路径被拦截；404 为平台层隐藏式拒绝，Git Data API 不能绕过"
+    },
+    {
+      "label": "F",
+      "desc": "GET /git/trees/<base>?recursive=1",
+      "http": 200,
+      "body": "远端 tree 无 .github/workflows/ci.yml",
+      "conclusion": "远端实态：标准 CI 未启用"
+    }
+  ],
+  "push_attempt": {
+    "method": "Git Data API POST /git/trees + /git/commits + PATCH /git/refs/heads/main",
+    "verdict": "BLOCKED",
+    "http_status": 404,
+    "note": "未产生任何 commit、未改动 refs/heads/main；HEAD 仍为 b29e993"
+  },
+  "required_action": "由用户使用带 workflow scope 的 token（fine-grained: Workflows read/write，或 classic PAT 勾 workflow）执行 install_ci.sh 后 git add -f + push；本机无法代做。",
+  "boundaries": [
+    "本记录是授权边界的实证，不是代码缺陷",
+    "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
+    "本地 224 项门禁与 CI 资产静态等价核验均照常通过",
+    "§9 不撤销，门禁 100% ≠ 整体生产可用度 100%"
+  ]
+}

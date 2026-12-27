@@ -52,6 +52,8 @@
 | 最优全臂同构标定正式仲裁 `sgc−mamba` | seeds 3/4/5、`lr=1e-2`/warm=0.20、108 配对窗 | 部分成立 | `0.09307995676282949` | `docs/BEST_CALIB_FORMAL.json` | 2026-12-27 |
 | 最优标定下反超 Transformer | 同上表，CI95 全负、108/108 全赢 | 部分成立 | `−0.5260` | `docs/BEST_CALIB_AUDIT.md` | 2026-12-27 |
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
+| 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
+| 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 

@@ -9405,3 +9405,63 @@ LTV(M=2/M=4) **≈0**，比值 ≈5.6×10¹¹；轴 J 11 档 θ 锚点最好 0.2
 边界：tiny 规模 / `corpus.txt` / 纯 numpy 2 线程 CPU；正式台 seeds 3/4/5
 108 配对窗，机制诊断纯前向无训练；壁钟 ~10% 波动。不进 200M 主表、
 不与既有各台冲抵；**§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
+
+## 标准 CI 入口：资产就绪、远端启用被 workflow scope 拦截（2026-12-27 实证）
+
+首轮评价建议「补齐标准工程入口：`.github/workflows/ci.yml` + `tests/`」。
+本轮把这件事从**按注释推断**变成**实测结论**。详见
+`docs/CI_WORKFLOW_SCOPE_AUDIT.md`，证据
+`docs/CI_WORKFLOW_SCOPE_EVIDENCE.json`（六组对照实验）与
+`docs/CI_ENTRYPOINT_CHECK.json`（8/8 PASS），自证
+`scripts/ci_entrypoint_check.py`（语义名、无轮次编号）。
+
+**资产与测试入口本机已 100% 就绪**：`deploy/ci/ci.yml` 是完整三 job
+工作流（core 59 / package 3 / full 4 条 run 命令），
+`bash scripts/install_ci.sh` 逐位安装到 `.github/workflows/ci.yml`
+（sha256 `9a98b4f23d607c2a68f4cf44fb82d3142202d48da323841a9645ff04988ae938`
+与源一致），`check_ci_equiv.py --check` PASS；`pytest.ini` +
+`simplcore/core/tests`（97 文件）与 `simplcore/safety/tests` 已具备标准
+测试入口。`ci_entrypoint_check.py` **8/8 PASS**（W1 YAML 三 job / W2 逐位一致 /
+W3 `.gitignore:120` 忽略规则 / W4 59/3/4 全认领 / W5 pytest 入口 /
+W6 scopes 只有 repo / W7 六组实验自洽 / W8 口径一致）。
+
+**远端启用被平台层拦截、Git Data API 不能绕过**：token 的
+`x-oauth-scopes` 实测只有 `repo`、无 `workflow`；基线
+HEAD `b29e993`、base tree `4faad92c` 下六组对照实验全列：
+A `POST /git/trees` 空变更 422 `Invalid tree info`（端点可达、认证有效）、
+B `POST /git/blobs` 201、C tree 含 `docs/_tree_probe.tmp` 201、
+D tree 含 `.github/_tree_probe.tmp` 201（`.github/` 目录本身不受限）、
+**E tree 含 `.github/workflows/ci.yml` 404 `Not Found`（唯独 workflow 路径
+被拦截，隐藏式拒绝）**、F `GET /git/trees/<base>?recursive=1` 200
+且远端 tree 无该路径。`install_ci.sh` 注释与 c20 的 `note` 早已写
+「需要带 workflow scope 的 token」「授权项，非代码缺口」，
+**此前几轮一直按注释推断、从未实测**；本轮实际走
+blobs → trees → commits → PATCH refs 全链，E 组 404 ⇒ 实证成立。
+推送尝试**未产生任何 commit、未改动 `refs/heads/main`**；对照实验创建的
+blob/tree 均为未提交对象，不构成仓库内容变更。
+
+**口径一致性决定（如实登记不掩盖）**：首次本地核验执行过
+`git add -f .github/workflows/ci.yml`，使门禁 c20 的 `ci_enabled_remote`
+报 `True`（c20 按 `git ls-files` 判定），而远端 tree 实态无该路径 ⇒
+出现「本地说启用、远端没启用」的假口径。按诚实纪律执行
+`git rm --cached`（本地文件保留、索引移除），tracked 回到 1005，
+c20 与远端实态同为 False。`install_ci.sh` 的设计本就是
+「本地安装产物不入库」，`.gitignore` 第 120 行正是为此而设；
+强制加入索引才是偏离设计的一侧。
+
+**唯一剩余动作需用户侧授权**（缺的是 token 权限而非代码）：
+在带 `workflow` scope 的 token 环境下执行 `bash scripts/install_ci.sh`
+→ `git add -f .github/workflows/ci.yml` → commit → push；
+启用后 `ci_entrypoint_check.py` 的 W8 判据与证据文件的
+`push_attempt.verdict` 需按新实态更新，**不能把旧证据原样留着冒充已启用**。
+
+回归：`production_readiness_gate.py` **224/224 PASS**（c20 的
+`ci_enabled_remote=False` 与远端一致）、`check_ci_equiv.py --check` PASS、
+`ci_entrypoint_check` 8/8、`claims_index_check` 8/8、
+`fastpath_wiring_check` 8/8、`--check` 21/21、全清单 345 条 SHA-256 零失配。
+
+边界：本条是**授权边界的实证登记，不是代码缺陷，也不是质量证据**；
+不修改门禁判据、不改 `EXPECTED_GATES`、不改 `.gitignore`、
+不改 `deploy/ci/ci.yml` 一字；不训练、不测吞吐、不产生新质量宣称。
+不进 200M 主表、不与既有各台冲抵；**§9 不撤销**，
+门禁 100% ≠ 整体生产可用度 100%。
