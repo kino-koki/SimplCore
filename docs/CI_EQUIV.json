@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-27 18:19:54",
+  "created": "2026-12-27 20:54:45",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 68,
+      "run_steps": 69,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -292,6 +292,10 @@
         {
           "kind": "script",
           "ref": "scripts/damp2_lm_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/wallclock_check.py"
         },
         {
           "kind": "script",

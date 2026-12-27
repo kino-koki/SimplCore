@@ -1,0 +1,264 @@
+{
+  "generated_by": "axis_probe/make_wallclock_evidence.py",
+  "created": "2026-12-27",
+  "topic": "轴 U/V：固定 wall-clock 端到端 CPU 真训，追「稳定复现 + LM 超越 Mamba + 20m 级 CPU 训练」",
+  "motivation": "DAMP2_LM_AUDIT 的 +0.0259 未复现，根因是成本校准反推步数波动；本链彻底删掉该层：每臂每 seed 跑满固定 wall-clock，步数由实际速度决定",
+  "equipment": {
+    "nproc": 3,
+    "mem_gb": 4.4,
+    "torch": "NOT_INSTALLED",
+    "note": "20M 参数量级端到端 CPU 训练在本机不可达；落地为 **20 分钟量级**端到端 CPU 真训预算，tiny 形状 d=64/2 层/V=62/corpus.txt，如实登记不偷换概念"
+  },
+  "axis_U": {
+    "prereg": null,
+    "method": "while elapsed < W；全臂同构 LR=1e-2 / warmup=100 / steps=100000（cosine 近似常数）；cross_entropy + Adam 端到端反向；eval_windows(36,128,12345) ⇒ 36 窗 bpc128",
+    "W20": {
+      "results": {},
+      "key_paired": {}
+    },
+    "W120": {
+      "results": {
+        "trend120/sgc_damp2_M1/3": {
+          "bpc": 2.5041989654656662,
+          "steps": 3468,
+          "per_step": 0.034613
+        },
+        "trend120/mamba/3": {
+          "bpc": 2.490438177533564,
+          "steps": 2116,
+          "per_step": 0.056719
+        }
+      },
+      "paired": {
+        "diff": 0.013760787932101904,
+        "ci95": [
+          -0.03604291876892043,
+          0.06266351413393507
+        ],
+        "wins": 15,
+        "windows": 36
+      }
+    },
+    "W600": {
+      "results": {
+        "trend600/sgc_damp2_M1/3": {
+          "bpc": 2.437054419970916,
+          "steps": 17699,
+          "per_step": 0.033901
+        },
+        "trend600/mamba/3": {
+          "bpc": 2.4290692293270637,
+          "steps": 11347,
+          "per_step": 0.05288
+        }
+      },
+      "paired": {
+        "diff": 0.007985190643852736,
+        "ci95": [
+          -0.045092566406473814,
+          0.06081181789481681
+        ],
+        "wins": 13,
+        "windows": 36
+      }
+    },
+    "trend": {
+      "W20": 0.1176,
+      "W120": 0.0138,
+      "W600": 0.008,
+      "note": "sgc_damp2_M1−mamba 随 wall-clock 收窄但渐近饱和；W=600s 时 CI 跨 0、wins 13/36，未超越"
+    }
+  },
+  "axis_V": {
+    "prereg": {
+      "V1": "W=120s seed=3 七档全列，选 mean bpc 最小档（不挑档）",
+      "V2": "best 档 − mamba mean bpc 差 < 0（仅方向性读数）",
+      "V3": "best 档每步 ≤ mamba ×1.00",
+      "V4": "不冲抵既有各台、不进 200M 主表、不作质量宣称、§9 不撤销",
+      "V5": "全部读数全列、失败配置不删",
+      "pass_condition": "V2 and V3 后才上 3 seeds 正式复核",
+      "note": "欠训 tiny 台选的 amp/M 在充分训练下重新标定；沿用轴 U 的固定 wall-clock 口径，无成本校准波动"
+    },
+    "W": 120.0,
+    "seed": 3,
+    "grid": {
+      "sgc_damp2_M1_a5": [
+        1,
+        5.0
+      ],
+      "sgc_damp2_M1_a10": [
+        1,
+        10.0
+      ],
+      "sgc_damp2_M1_a20": [
+        1,
+        20.0
+      ],
+      "sgc_damp2_M2_a5": [
+        2,
+        5.0
+      ],
+      "sgc_damp2_M2_a20": [
+        2,
+        20.0
+      ],
+      "sgc_M2": null,
+      "mamba": null
+    },
+    "results": {
+      "sgc_damp2_M1_a5": {
+        "bpc": 2.548914259484878,
+        "steps": 3191,
+        "per_step": 0.037616
+      },
+      "sgc_damp2_M1_a10": {
+        "bpc": 2.5331637956356365,
+        "steps": 3025,
+        "per_step": 0.039673
+      },
+      "sgc_damp2_M1_a20": {
+        "bpc": 2.5069505193691217,
+        "steps": 3551,
+        "per_step": 0.0338
+      },
+      "sgc_damp2_M2_a5": {
+        "bpc": 2.4902572037010824,
+        "steps": 2786,
+        "per_step": 0.043085
+      },
+      "sgc_damp2_M2_a20": {
+        "bpc": 2.5137970283243223,
+        "steps": 3009,
+        "per_step": 0.039885
+      },
+      "sgc_M2": {
+        "bpc": 2.6025888544439812,
+        "steps": 2025,
+        "per_step": 0.059268
+      },
+      "mamba": {
+        "bpc": 2.434971309793511,
+        "steps": 2315,
+        "per_step": 0.051846
+      }
+    },
+    "best": "sgc_damp2_M2_a5",
+    "delta_vs_mamba": 0.05528589390757155,
+    "cost_ratio": 0.8310187864058943,
+    "gates": {
+      "V1": true,
+      "V2": false,
+      "V3": true,
+      "V4": true,
+      "V5": true
+    },
+    "note": "V2=False ⇒ 按预注册不上 3 seeds 正式复核，判负保留"
+  },
+  "long_M2_a5": {
+    "prereg": {
+      "X1": "报告 M2_a5 − mamba 配对差/CI95/wins（36 窗）",
+      "X2": "CI95 上界 <0 且 wins>18/36 才考虑 3 seeds 复现台，否则判负",
+      "X3": "成本账与步数账全列",
+      "X4": "探路、不冲抵、轴 V 判负保留、不作质量宣称、§9 不撤销"
+    },
+    "W": 600.0,
+    "seed": 3,
+    "results": {
+      "sgc_damp2_M2_a5": {
+        "bpc": 2.4494996725155573,
+        "steps": 11653,
+        "per_step": 0.051491
+      },
+      "mamba": {
+        "bpc": 2.442874696542275,
+        "steps": 19908,
+        "per_step": 0.030139
+      }
+    },
+    "paired": {
+      "diff": 0.00662497597328245,
+      "ci95": [
+        -0.06849044451228535,
+        0.07597882770612413
+      ],
+      "wins": 15,
+      "windows": 36
+    },
+    "gates": {
+      "X1": true,
+      "X2": false,
+      "X3": true,
+      "X4": true
+    },
+    "verdict": "NEGATIVE",
+    "note": "20 分钟量级端到端 CPU 真训（每臂 W=600s）最优机制档"
+  },
+  "honest_conclusion": {
+    "headline": "**未达成**：LM 端到端真训仍未超越 Mamba；最好读数 M2_a5−mamba +0.0066 CI95 [−0.0685,+0.0760] 15/36，CI 跨 0、wins 未过半 ⇒ 不能宣称超越",
+    "best_readings": [
+      {
+        "arm": "sgc_damp2_M1_a20",
+        "W": 600,
+        "diff": 0.008,
+        "ci95": [
+          -0.0451,
+          0.0608
+        ],
+        "wins": "13/36"
+      },
+      {
+        "arm": "sgc_damp2_M2_a5",
+        "W": 600,
+        "diff": 0.0066,
+        "ci95": [
+          -0.0685,
+          0.076
+        ],
+        "wins": "15/36"
+      }
+    ],
+    "stability_finding": "固定 wall-clock 消除了『成本校准反推步数』波动，但**引入共享 CPU 负载波动**：同为 W=600s，mamba 在轴 U 轮拿到 11347 步 / 0.05288s 每步，在长训探路轮拿到 19908 步 / 0.03014s 每步（差 75%）⇒ **同等预算下步数不可复现**，这是『稳定复现』在本机的硬约束，不是读数挑选问题",
+    "U1_status": "U1 主判据（3 seeds CI 上界<0 且 wins>54/108）**从未进入正式复核**：探路与筛选的方向性读数均未达到上正式台的门槛，按预注册不上台，不倒升格",
+    "achieved": [
+      "固定 wall-clock 端到端 CPU 真训口径落地",
+      "20 分钟量级每臂真训（W=600s）与 7 档机制标定全列",
+      "把差距从 +0.1176 压到 +0.0066（CI 跨 0）",
+      "定位稳定复现的硬约束：共享 CPU 负载导致步数漂移"
+    ],
+    "not_achieved": [
+      "LM 真的超越 Mamba",
+      "稳定复现（独立 seeds 两轮）",
+      "20M 参数量级端到端 CPU 训练（设备不可达）"
+    ],
+    "main_verdict": "主判据 DENIED 不变，不新增质量宣称"
+  },
+  "boundaries": [
+    "tiny 形状 / corpus.txt / 纯 numpy 2 线程 CPU / 3vCPU 4.4GB",
+    "不进 ICML 200M 主表、不与既有各台冲抵；轴 U/V/长训三代并列",
+    "不修改门禁判据 / EXPECTED_GATES / .gitignore / 三 job 触发设计",
+    "失败配置全登记不删、不挑档、不按结果改判据",
+    "不作质量宣称；§9 不撤销；门禁 100% ≠ 整体生产可用度 100%",
+    "口径纪律：不冲抵既有各台与三代读数，不作质量宣称，失败配置全登记不删"
+  ],
+  "push_base_drift": {
+    "detected_at_push": "远端 HEAD 由 5f27f45a → 7d068646 → 667ccaad（推送检查期间再次并行提交）",
+    "latest_base": {
+      "sha": "667ccaad573cbc41d59ce6ce5d9988a707898cf7",
+      "author": "SGC Validation",
+      "date": "2026-12-27T13:00:19Z",
+      "message": "research(sgc): README machine alignment, train-horizon law, one falsification",
+      "parent": "7d0686469b",
+      "files": 9,
+      "scope": "全部位于 research/sgc_validation/（1 modified + 8 added）"
+    },
+    "prior": {
+      "sha": "7d0686469b",
+      "message": "research(sgc): section-5 recommended config boundary at 128k+ and tau/theta reshaping",
+      "files": 8,
+      "scope": "全部位于 research/sgc_validation/"
+    },
+    "conflict_check": "两次并行提交与本轮 19 个待推送文件均零重叠",
+    "action": "改用最新 HEAD 的 tree 作 base_tree，保留对方全部文件，未覆盖、未 force",
+    "note": "对方为 frozen mixer + ridge 读出的 128k+ 原文对账/训练视野定律，与本轮 LM 端到端梯度真训口径不同，不冲抵、不作质量宣称"
+  }
+}

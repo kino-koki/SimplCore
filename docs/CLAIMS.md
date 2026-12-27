@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 68` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 69` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -73,6 +73,11 @@
 | 诊断台 +0.0259 收窄正式台未复现 | 成本校准波动致 1110 vs 953 步 | 判负 | `1110` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
 | 轴 T 正式台反超 Transformer 且更便宜 | 3 seeds 108 窗，−0.5416、108/108，0.867× | 已证·机制对照 | `-0.541569533039444` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
 | 轴 T 三代 8 门自证入 CI | 探路/诊断/正式复核并列，68/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/DAMP2_LM_CHECK.json` | 2026-12-27 |
+| 轴 U 固定 wall-clock 端到端 CPU 真训 | W=20/120/600s，差距 +0.1176→+0.0080 渐近饱和 | 判负 | `+0.1176` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 轴 V 充分训练机制标定七档全列 | best=M2_a5，仍落后 Mamba +0.0553 | 判负 | `V2=False` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 20 分钟量级长训探路最优档未超越 | M2_a5−mamba +0.0066，CI 跨 0、15/36 | 判负 | `NEGATIVE` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 稳定复现硬约束：共享 CPU 步数漂移 | 同 W=600s，mamba 11347 vs 19908 步（差 75%） | 判负 | `11347` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 轴 U/V 8 门自证入 CI | 三代读数并列，69/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/WALLCLOCK_CHECK.json` | 2026-12-27 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 
