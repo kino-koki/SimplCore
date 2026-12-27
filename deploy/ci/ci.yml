@@ -144,6 +144,8 @@ jobs:
         run: python scripts/check_ci_equiv.py --check
       - name: Fresh checkout reproduction check (static, 8 gates)
         run: python scripts/fresh_checkout_check.py
+      - name: Complex gradient check (8 gates, finite-diff)
+        run: python scripts/complex_gradcheck.py
       - name: LTV expressivity diagnosis (forward-only, no training)
         run: python scripts/ltv_expressivity_probe.py
       - name: Upload readiness matrix

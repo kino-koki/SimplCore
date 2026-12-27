@@ -2,12 +2,19 @@
 # -*- coding: utf-8 -*-
 """轴 P″：输入依赖极点相位谱核 —— 复数 cumsum 并行，比 Toeplitz 更便宜。
 
-⚠️ **失败配置档案，读数无效，不可直接运行**：R1 finite-diff gradcheck
-未通过（手写 Wirtinger 共轭梯度 rel_err 0.328/2.02；改 tape 算子后
-u≈2.02/θ≈1.05，与数值梯度 corr=0.008）。当前 core `np_autograd`
-的复数路径不支持本臂（实数 Tensor × 复数会抛 CastingError）；修复尝试
-未通过验证已整体回退。本文件只作失败配置留痕，**其 bpc 读数不是证据**，
-不进任何主表、不冲抵、不产生质量宣称。见
+**代次说明（两代读数并列登记、不冲抵）**：
+- 首版读数**无效**：R1 finite-diff gradcheck 未通过（手写 Wirtinger
+  共轭梯度 rel_err 0.328/2.02；改 tape 算子后 u≈2.02/θ≈1.05，
+  与数值梯度 corr=0.008）。根因是 core `np_autograd` 复数路径缺陷
+  （`__truediv__` 未取 conj、exp/log 用实数导数、`__mul__` 缺
+  `_cast_like`），当时修复尝试未通过验证已整体回退。
+- 本版在 `docs/COMPLEX_GRAD_FIX_AUDIT.md` 修复复数梯度后，
+  **R1 gradcheck PASS**（u 8.80e-10 / θ 3.38e-10），
+  `scripts/complex_gradcheck.py` 8/8 固化；本版 bpc 读数为**有效读数**。
+  有效读数：R2=False（改善 +0.0065 未过 0.03 闸门）、R3=True
+  （0.955× mamba）。同算力诊断见 `docs/MECH_EQUAL_COMPUTE_EVIDENCE.json`。
+
+本臂仍是**判负轴**：不进任何主表、不冲抵、不产生质量宣称。见
 `docs/MECHANISM_CEILING_AUDIT.md`。
 
 ## 前两代判负登记（失败配置不删）
@@ -143,7 +150,11 @@ def arm_fn(P, tok, cfg):
 
 
 def gradcheck_node(verbose=True):
-    """R1：finite-diff 验证 tape 版 _pole_parallel 对 u 与 theta_t 的梯度。"""
+    """R1：finite-diff 验证 tape 版 _pole_parallel 对 u 与 theta_t 的梯度。
+
+    u/theta_t 均为**实数** Tensor（虚部恒 0），故只需扰动实部并比较
+    ∂L/∂x（仓库 grad 约定的实部）。
+    """
     rng = np.random.default_rng(11)
     Bsz, L, d, M = 2, 7, 3, 2
     u = Tensor(rng.standard_normal((Bsz, L, d)), req=True)
@@ -159,9 +170,7 @@ def gradcheck_node(verbose=True):
         gn = np.zeros_like(t.data)
         for idx in np.ndindex(t.data.shape):
             t.data[idx] += eps
-            # 每次扰动需重建 tape（backward 用完即焚），故直接取前向值
-            fp = (_pole_parallel(Tensor(t0 := u.data.copy() if name == "u" else u.data),
-                                 Tensor(th.data.copy() if name == "u" else (th.data.copy())),
+            fp = (_pole_parallel(Tensor(u.data.copy()), Tensor(th.data.copy()),
                                  rho, phase, coef) * w).sum().data
             t.data[idx] -= 2 * eps
             fm = (_pole_parallel(Tensor(u.data.copy()), Tensor(th.data.copy()),

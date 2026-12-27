@@ -72,9 +72,11 @@ class Tensor:
     def __mul__(self, o):
         y = o.data if isinstance(o, Tensor) else np.asarray(o)
         sh = o.shape if isinstance(o, Tensor) else np.shape(y)
+        # 约定（与既有实数台逐位一致）：Tensor.grad 存 ∂L/∂x + i∂L/∂y，
+        # 全纯 f 的回传为 g·conj(f')；实数目标接收复数梯度时取实部。
         return self._bin(o, self.data * y,
-                         lambda g: _reduce(g * np.conj(y), self.shape),
-                         lambda g: _reduce(g * np.conj(self.data), sh))
+                         lambda g: _cast_like(_reduce(g * np.conj(y), self.shape), self.data),
+                         lambda g: _cast_like(_reduce(g * np.conj(self.data), sh), y))
 
     def __rmul__(self, o): return self.__mul__(o)
 
@@ -89,10 +91,12 @@ class Tensor:
         if t.req:
             def bw():
                 g = t.grad
+                cb = np.conj(b.data)
                 if self.req:
-                    self.grad += _reduce(g / b.data, self.shape)
+                    self.grad += _cast_like(_reduce(g / cb, self.shape), self.data)
                 if b.req:
-                    b.grad += _reduce(-g * self.data / (b.data ** 2), b.shape)
+                    b.grad += _cast_like(
+                        _reduce(-g * np.conj(self.data) / (cb ** 2), b.shape), b.data)
             t._backward = bw
         return t
 
@@ -152,10 +156,10 @@ class Tensor:
 
     def exp(self):
         y = np.exp(self.data)
-        return self._un(y, lambda g: g * y)
+        return self._un(y, lambda g: g * np.conj(y))
 
     def log(self):
-        return self._un(np.log(self.data), lambda g: g / self.data)
+        return self._un(np.log(self.data), lambda g: g / np.conj(self.data))
 
     def sigmoid(self):
         y = 1.0 / (1.0 + np.exp(-np.clip(self.data, -30, 30)))
@@ -186,14 +190,14 @@ class Tensor:
         t = Tensor(self.data.transpose(*axes), req=self.req, _children=(self,))
         if self.req:
             inv = tuple(np.argsort(axes)) if len(axes) > 1 else (0,)
-            t._backward = lambda: setattr(self, 'grad', self.grad + t.grad.transpose(*inv))
+            t._backward = lambda: setattr(self, 'grad', self.grad + _cast_like(t.grad.transpose(*inv), self.data))
         return t
 
     def __getitem__(self, key):
         t = Tensor(self.data[key], req=self.req, _children=(self,))
         if self.req:
             def bw():
-                g = np.zeros_like(self.data); g[key] += t.grad; self.grad += g
+                g = np.zeros_like(self.data); g[key] += t.grad; self.grad += _cast_like(g, self.data)
             t._backward = bw
         return t
 

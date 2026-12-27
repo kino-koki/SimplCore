@@ -22,6 +22,10 @@
 > ⑥ 按授权放弃 ρ 常数/严格 LTI 做机制级 LTV 化，三代轴在 tiny 台全部
 > 未拿到质量收益；便宜由既有融合+基组向下达成（≈1.08×，M=1 快于 Mamba），
 > 主判据仍 `DENIED`，见 `docs/MECHANISM_CEILING_AUDIT.md`。
+> ⑦ core 复数梯度已修复（实数路径逐位不变，8/8 自证入 CI 66/3/4），
+> P″ 取得首个有效读数：便宜达标 0.955× Mamba 但质量未过闸门；
+> 同算力诊断证「便宜换不到质量」（+0.1986），主判据仍 `DENIED`，
+> 见 `docs/COMPLEX_GRAD_FIX_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：

@@ -9683,3 +9683,80 @@ gradcheck 为闸门），通过后 P″ 才是可评估实现；② 可变时间
 `EXPECTED_GATES` / `.gitignore` / 三 job 触发设计；core autograd 改动
 已回退；不进 200M 主表、不与既有各台冲抵；**§9 不撤销**，
 门禁 100% ≠ 整体生产可用度 100%。
+
+## core 复数梯度修复：P″ 首个有效读数，同算力诊断证「便宜换不到质量」（2026-12-27）
+
+上一轮 `MECHANISM_CEILING_AUDIT.md` 把「core 复数梯度专门预注册、
+以 finite-diff gradcheck 为闸门」列为第一个预先条件，并明确
+「修复尝试未通过验证已整体回退」。本轮把它做掉。详见
+`docs/COMPLEX_GRAD_FIX_AUDIT.md`，证据
+`docs/COMPLEX_GRAD_FIX_EVIDENCE.json`、`docs/COMPLEX_GRADCHECK.json`（8/8）、
+`docs/MECH_EQUAL_COMPUTE_EVIDENCE.json`。
+
+**约定与修复**：用双边有限差分（分别扰动实部/虚部）测出仓库实际约定
+`Tensor.grad` 存 ∂L/∂x + i∂L/∂y，全纯 f 回传 `g·conj(f')`，
+实数目标接收复数梯度取实部。`__mul__`/`__matmul__` 原本就符合该约定
+（`g*conj(y)` / `conj(a)^T@g`），错的是四处：`__truediv__` 分子路
+`g/b` → `g/conj(b)`、分母路 `-g·a/b²` → `-g·conj(a)/conj(b)²`、
+`exp` `g·y` → `g·conj(y)`、`log` `g/z` → `g/conj(z)`；
+另补 `__mul__`（grad_a/grad_b）、`reshape`/`transpose`/`__getitem__`
+的 `_cast_like`，使「实数 Tensor × 复数」不再抛 `UFuncOutputCastingError`。
+**实数路径下 conj 与 _cast_like 全是恒等** ⇒ 固定 seed=2026 的实数
+计算图锚点验证：baseline 与修复版前向 9.5350984141、梯度头
+[1.89329534, 1.19666192] **逐位一致（差 0.0）**，既有全部实数正式台
+不受影响。`scripts/np_autograd.py` 在 `MANIFEST.sha256` 发布清单内，
+sha 已同步。
+
+`scripts/complex_gradcheck.py` 8 门（exp / log / mul / div 分子路 /
+div 分母路 / matmul / 实数路径锚 / P″ 谱核节点）全部 `rel_err < 1e-6`
+（实测最大 8.8e-9），接入 CI core ⇒ **65 → 66 步**；
+`check_ci_equiv` 新增认领断言，`ci_entrypoint_check` W4 按新代次
+65/3/4 → **66/3/4**，`docs/CI_EQUIV.json` 重新生成。
+
+**P″ 首个有效读数（与首版无效读数并列登记、不冲抵）**：
+R1 gradcheck **PASS**（u 8.80e-10 / θ 3.38e-10，首版 corr=0.008 FAIL）；
+最佳 3.1476（amp=5, M=2）vs `sgc_M2` 3.1541 ⇒ 改善 **+0.0065**；
+成本 **0.955× mamba（R3 达标）**。但 **R2 仍 False**（0.03 闸门）
+⇒ 探路未通关，**不上正式仲裁**。5 档全列、不挑档；首版失败配置
+不删、不冲抵；判据原样未动，本版不是按结果改闸门。
+`scripts/selective_phase_probe.py` 头部已更新为两代代次说明。
+
+**同算力诊断台（新预注册 D1~D5，不进主表、不冲抵）**：口径与
+`best_calib_formal.py` 一致（LR=1e-2 / warm=0.20 全臂同构、seeds 3/4/5、
+36 窗 ⇒ 108 配对、`B.bootstrap_ci`、严格串行），步数按**本进程内**
+实测每步成本配 BUDGET=26.76s。
+
+| 配对 | equal_budget | equal_steps |
+|---|---|---|
+| `sgc_phase−mamba` | **+0.1986** [+0.1809,+0.2168] 1/108 | +0.1786 [+0.1605,+0.1972] 2/108 |
+| `sgc_phase−sgc_M2` | **+0.1430** [+0.1287,+0.1583] 2/108 | +0.0467 [+0.0340,+0.0594] 31/108 |
+| `sgc_M2−mamba` | +0.0556 [+0.0401,+0.0717] 27/108 | +0.1319 [+0.1157,+0.1480] 7/108 |
+
+两个实质读数：① 探路单 seed 的 +0.0065 改善在 3 seeds 同步数下
+**反号**为 +0.0467 ⇒ 不是可复现质量收益；② 成本校准 `sgc_phase`
+0.05966s 比 mamba 0.06594s 便宜 9.5%，但比既有 `sgc_M2` 0.05605s
+**更贵** ⇒ 机制臂相对既有便宜轴无成本优势，同算力只得 449 步
+（mamba 406、sgc_M2 477），补不上差距。
+**口径警示**：本进程 per_step 普遍约为既有 `BASES_DOWN_PERSTEP`
+的 2×（本机负载波动），步数配比整体减半，故本台
+`sgc_M2−mamba +0.0556` 与正式台 **+0.0931 口径不同**，
+只并列登记、绝不冲抵、不挑战正式台结论。
+
+**结论**：达成的是 core 复数梯度正确性（实数路径逐位不变）、8/8 自证
+入 CI、P″ 从「读数无效」升级为「首个有效读数」、机制臂便宜侧达标；
+**未达成的是质量真正达到「超 Mamba」宣称，主判据 `DENIED` 不变，
+不新增质量宣称**。剩余：条件②可变时间尺度结构化长程语料上的机制
+优势**可学性**诊断（轴 N 已有解析逼近论存在性证据、非梯度训练证据）、
+200M/10h 真机 `--execute`、需 torch/GPU 的 fastpath 预注册臂、带
+`workflow` scope 的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（66/3/4）、`complex_gradcheck` 8/8、
+`claims_index_check` 8/8、`fastpath_wiring_check` 8/8、
+`ci_entrypoint_check` 8/8、`fresh_checkout_check` 8/8、
+`--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+
+边界：梯度正确性 + 诊断证据，**不是质量宣称**；不修改门禁判据 /
+`EXPECTED_GATES` / `.gitignore` / 三 job 触发设计；实数路径逐位不变
+已锚定；诊断台不进 200M 主表、不与既有各台冲抵；R2 闸门判负保留；
+**§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
