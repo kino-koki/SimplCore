@@ -9067,3 +9067,46 @@ CI [+0.0860,+0.1085]）分别被 BLAS 常数与 LTI 表达力锁死，轴 E/F �
 边界：tiny 规模 / `corpus.txt` / 纯 numpy 2 线程 CPU / 单 seed=3 同步数探路，
 未做多 seed CI；壁钟 ~10% 负载波动，微基准不得冲抵端到端。不进 200M 主表，
 不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 / 融合轴正式台冲抵；§9 不撤销。
+
+## 核动态审计：墙 2 不是优化器卫生问题，B2 不构成实质偏袒（2026-12-27）
+
+承接 `docs/AXIS_BOUNDARY_AUDIT.md`；补攻上版留下的替代解释：README §5
+「ρ 仍被优化器拉回 0.89~0.91」可能不是 LTI 表达力差而是优化器缺陷。
+只登记负面结果与公平性边界，不产生新质量宣称。详见
+`docs/KERNEL_DYNAMICS_AUDIT.md`，原始读数三份合并于
+`docs/KERNEL_DYNAMICS_EVIDENCE.json`，复现脚本
+`scripts/kernel_dynamics_probe.py` / `kernel_lr_probe.py` /
+`kernel_freeze_arbitration.py`（语义名、无轮次编号）。
+
+**诊断**：`g_kernel/g_w` 仅 0.003–0.100（核标量梯度小 W 一到两个数量级）；
+ladder 五档（None / geometric / logtime / wide / half）200 步后各基 ρ 全部
+塌回 0.877–0.920，几何阶梯被优化器完全抹平，精确复现 README 登记。
+`AdamKernelLR(scale=1)` 与 `B.Adam` 5 步参数逐位一致（max diff 0.0）。
+
+**轴 G 网格判负**（`sgc_kernel_lr_scale` × ladder，15 档全列，判据产物前固定
+「相对基线改善 ≥ 0.03」）：BASE 3.3076 → BEST **3.3068**（ladder=None,
+scale=0），改善仅 **0.0008**，闸门不过。冻结时有效 ρ 保留为
+`geometric 0.500..0.999` / `wide 0.500..1.000` ⇒ 诊断前半段成立；
+但保留阶梯质量更差（3.3458），且 scale 越大、拉回越彻底反而越好
+（geometric 3.3412@3）⇒ **拉回 0.9 是正确最优适应，不是 bug**；
+`sgc_rho_ladder` 失败机制由「被优化器拉回」精确化为「阶梯本身不适合、
+优化器在撤销它」，与既有 `DENIED` 不冲突不冲抵。
+
+**B2 对称化正式复核**（独立 seeds 3/4/5、108 配对窗、两表全列、
+判据「|mean|<0.01 且 CI95 跨 0」）：**`DENIED`（K1=False / K2=True）**。
+equal_budget（387 步）冻结−基线 **+0.0033** CI [+0.0017,+0.0048]、33/108；
+equal_steps（200 步）**−0.0001** CI [−0.0006,+0.0004]、57/108。
+equal_budget 档 CI 全正 ⇒ 统计上显著（冻结略差），不因幅度小放宽判据、
+不宣称等价。可带走边界：32 个 sgc 专属标量对质量影响 ≤ 0.0033 bpc，
+比同算力 `sgc−mamba` +0.4003 小两个数量级 ⇒ **不构成实质偏袒**，
+但 B2 原始口径「如实登记、不宣称消除」不变，不冲抵融合轴正式台跨臂结论。
+
+**墙 2 的优化动态解释被排除** ⇒ `AXIS_BOUNDARY_AUDIT` §4 的 LTI 表达力
+诊断保持成立；本机共补攻 3 条空白轴（轴 E / F / G）全部判负，轴空间收敛
+判断不变。唯一成立的实现级收益仍是谱核线性融合。
+
+边界：tiny 规模 / `corpus.txt` / 纯 numpy 2 线程 CPU；网格单 seed=3 同步数
+探路、复核 seeds 3/4/5 两表；壁钟 ~10% 波动。未跑 200M/10h 真机协议
+（`ICML_EXECUTION.json` 仍缺）、本机无 torch/GPU、`FASTPATH_BENCH` §3 的
+config/registry 接线缺口未验证。不进 200M 主表，不与 `TOTAL_FAIR` /
+`FASTPATH` / §1.1 / 融合轴正式台 / 轴边界审计各台冲抵；§9 不撤销。
