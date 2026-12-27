@@ -74,7 +74,15 @@ Performance may be worse than eager.` —— `compile` 档的收益不稳定
 下一步是把两个开关接进 config 与 registry，在 `equal_budget` 里开一组
 预注册的 fastpath 臂（同语料 / 同预算 / 同 seeds、报 `wall_seconds` 与
 `X-heldout-ppl` 是否逐位不变），再判定 1.27× 有没有被压下去。
-**这一步本轮没做**，如实登记为下一关。
+**本轮没做**，如实登记为下一关。
+
+**后续补记（2026-12-27）：接线这一步已做，真跑仍未做。**
+`SimplCoreConfig` 新增 `fast_proj` / `compile_forward`（默认 False），
+`registry._build_sgc` 主名路径透传，`--sc-override` 无需改源码即可开臂；
+`scripts/fastpath_wiring_check.py` 静态自证 8/8 PASS。命令、判据与限定见
+`docs/FASTPATH_WIRING.md`。本机无 torch/GPU ⇒ **预注册臂真跑、
+`wall_seconds` 与 1.27× 是否被压下去仍是 `NOT_EXECUTED`**；
+§2 的 CPU 读数、`1–2× 是 GPU 可达目标`、不得冲抵 1.27× 三条全部继续有效。
 
 ## 4. 与宣称口径的关系
 

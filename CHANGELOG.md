@@ -9110,3 +9110,46 @@ equal_budget 档 CI 全正 ⇒ 统计上显著（冻结略差），不因幅度�
 （`ICML_EXECUTION.json` 仍缺）、本机无 torch/GPU、`FASTPATH_BENCH` §3 的
 config/registry 接线缺口未验证。不进 200M 主表，不与 `TOTAL_FAIR` /
 `FASTPATH` / §1.1 / 融合轴正式台 / 轴边界审计各台冲抵；§9 不撤销。
+
+## fastpath 能力层接线：补上 `FASTPATH_BENCH` §3 的缺口（2026-12-27）
+
+`docs/FASTPATH_BENCH.md` §3 明确登记「`fast_proj` / `compile_forward` 是构造器
+开关，未接进 `SimplCoreConfig` / `registry._build_*`，`equal_budget` 真训臂
+根本没打开它们……这一步本轮没做」。**接线这一步本轮做了，真跑仍未做。**
+
+改动两处、零行为差异：`simplcore/core/model/config.py` 的 `SimplCoreConfig`
+新增 `fast_proj: bool = False` / `compile_forward: bool = False`（opt-in 默认关、
+附 CPU/GPU 边界注释）；`simplcore/core/arch/registry.py` 的 `_build_sgc` 主名
+路径把两开关透传给 `SpectralGlobalConv`（`getattr(cfg,...,False)` 兼容旧
+config 对象，缺省 False 逐位不变）。`sgc.py` / `fastpath.py` **一字未改**：
+构造器形参与完整降级逻辑本来就有，缺的确实只是 config→registry 这段。
+只接主名 `sgc` 一份，其它旋钮分支（`UnifiedSGC` / expanded / pole_expand /
+h_long / nogate …）是不同实现，不传参以免 TypeError 或静默忽略。
+
+`scripts/fastpath_wiring_check.py` 纯 stdlib 静态自证 **8/8 PASS**
+→ `docs/FASTPATH_WIRING_CHECK.json`：W1 字段存在且默认 False、W2
+`to_dict`/`from_dict` 往返键集合一致且显式置 True 可透传、W3 registry 透传、
+W4 构造形参与能力类齐备、W5 参数账不变（融合投影只是 `nn.Linear.weight`
+的 `torch.cat` 视图共享，state_dict 不变）、W6 全默认静态求值为 False、
+W7 `maybe_compile(enabled=False)` 原样返回 / `compile_info()` 不抛、
+W8 接线不引入 attention / kv_cache / softmax_score / rope_table。
+两处仓库既有行为如实登记：`from __future__ import annotations` 使字段
+`type` 为字符串 "bool"；`asdict` 展平嵌套 frozen dataclass 故不判对象相等。
+本环境 `compile_info()` = `torch=False / torch_compile=False / cuda=False`。
+
+**`equal_budget` 无需改源码**：`_default_sc_cfg(preset, **over)` 直接
+`SimplCoreConfig(**kw)`，`--sc-override K=V` 解析支持 true/false ⇒
+`--sc-override fast_proj=true --sc-override compile_forward=true`
+即可开预注册 fastpath 臂。判据仍按 §3 产物前固定：同语料 / 同预算 /
+同 seeds、报 `wall_seconds` 与 `X-heldout-ppl` 是否逐位不变，再判
+`ALL_GATES_UNIFIED` §4 端到端 ≈1.27× 有没有被压下去。命令与限定见
+`docs/FASTPATH_WIRING.md`，`FASTPATH_BENCH` §3 已补记。
+
+回归：`run_icml_experiment.py --check` 21/21 PASS、py_compile 通过。
+边界：纯静态/配置级自证，本机无 torch/GPU ⇒ 未实例化 mixer、未跑真训、
+未测吞吐；**预注册臂真跑与 1.27× 是否被压下去仍 `NOT_EXECUTED`**，
+`ICML_EXECUTION.json` 仍缺。`1–2× 是 GPU 可达目标`、CPU inductor 不融合
+复数算子、`不能用 1.15–1.51× 冲抵 1.27×`、`fastpath 不改变质量结论`
+四条继续有效。不冲抵 `TOTAL_FAIR` / `FASTPATH_ARBITRATION` / §1.1 /
+融合轴正式台 / 轴边界审计 / 核动态审计各台；§9 不撤销，
+门禁 100% ≠ 整体生产可用度 100%。

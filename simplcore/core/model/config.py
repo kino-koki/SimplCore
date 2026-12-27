@@ -182,6 +182,18 @@ class SimplCoreConfig:
     depth_scale_init: Optional[float] = None
     gate_ab: bool = False
     use_mixer_stream: bool = False
+    # -- fastpath 训练加速能力层（opt-in，默认关闭；关闭时逐位等价）----------
+    #: 融合内容门投影：把 ``in_proj`` 与 ``gate_proj`` 合成一次 GEMM
+    #: （``simplcore.core.arch.fastpath.FusedInGateProjection``）。数学等价、
+    #: 权重视图共享 ⇒ 参数账 / state_dict / 纯度三层不变；只是 kernel launch
+    #: 从 2 次降到 1 次。无 torch / 无 content_gate 时自动降级为原路径。
+    #: **CPU 单层实测 1.05–1.34×、GPU 收益未实测**，见 docs/FASTPATH_BENCH.md。
+    fast_proj: bool = False
+    #: 用 ``torch.compile`` 包装 mixer forward，融合 sigmoid/mul/add/residual
+    #: 这条逐元素链。无 torch.compile / 编译失败时静默降级为原函数。
+    #: **CPU 上 inductor 明确不融合复数算子，收益不稳定**；1–2× 是 GPU 可达
+    #: 目标而非已得结论，见 docs/FASTPATH_BENCH.md §2。
+    compile_forward: bool = False
     # -- SRFN（谱振流网络）-----------------------------------------------------
     #: 【已退役】``srf`` mixer 的 Delta 头数。字段仅为兼容旧脚本默认值透传，
     #: mixer="srf" 已移出注册表；下列 srf_* / sgc_* 退役旋钮同理。

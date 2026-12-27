@@ -142,6 +142,12 @@ def _build_sgc(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        # fastpath 能力层接线：只接主名 sgc 的 SpectralGlobalConv 一份；
+        # 其它旋钮分支（UnifiedSGC / sgc_u_* / sgc_h_long / expanded …）
+        # 是不同实现，不传这两个参数，避免静默忽略或 TypeError。
+        # getattr 兼容不带该字段的旧 config 对象；缺省 False 逐位不变。
+        fast_proj=bool(getattr(cfg, "fast_proj", False)),
+        compile_forward=bool(getattr(cfg, "compile_forward", False)),
     )
 
 
