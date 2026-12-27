@@ -1,0 +1,81 @@
+{
+  "generated_by": "scripts/damp2_lm_check.py",
+  "created": "2026-12-27 18:21:05",
+  "verdict": "PASS",
+  "gates": {
+    "Z1": true,
+    "Z2": true,
+    "Z3": true,
+    "Z4": true,
+    "Z5": true,
+    "Z6": true,
+    "Z7": true,
+    "Z8": true
+  },
+  "detail": {
+    "Z1": {
+      "generations": [
+        "轴 T 探路",
+        "轴 T 同算力诊断台（E1~E5）",
+        "轴 T 正式 3 seeds 复核（F1~F6）"
+      ]
+    },
+    "Z2": {
+      "gates": {
+        "T1": false,
+        "T2": true
+      },
+      "improvement": -0.022951764284584897
+    },
+    "Z3": {
+      "verdict": "DENIED",
+      "gates": {
+        "F1": false,
+        "F2": false,
+        "F3": true,
+        "F4": true,
+        "F5": true,
+        "F6": true
+      }
+    },
+    "Z4": {
+      "diff": 0.09307995676282953,
+      "ci95": [
+        0.07384329670420395,
+        0.11266392153268354
+      ],
+      "wins": 23,
+      "windows": 108
+    },
+    "Z5": {
+      "diag": 0.02586282299995564,
+      "formal": 0.0775558547620527,
+      "steps": [
+        1110,
+        953
+      ]
+    },
+    "Z6": {
+      "ledger": {
+        "extra_params": 128,
+        "base_params": 36768,
+        "pct": 0.348
+      }
+    },
+    "Z7": {
+      "results": 24,
+      "tables": [
+        "equal_budget",
+        "equal_steps"
+      ]
+    },
+    "Z8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

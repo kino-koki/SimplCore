@@ -9842,3 +9842,70 @@ SGC vs Mamba 的 LM 主判据仍 `DENIED`（+0.0931 bpc），不撤销、
 `fastpath_wiring_check` 8/8、`ci_entrypoint_check` 8/8、
 `fresh_checkout_check` 8/8、`--check` 21/21、`make deliverables` PASS、
 全清单 345 条 SHA-256 零失配。门禁 100% ≠ 整体生产可用度 100%。
+
+## 轴 T：条件②机制搬上 LM 语料，正式复核 DENIED（收窄不可复现）（2026-12-27）
+
+条件②（`VARDELAY_LEARNABILITY_AUDIT.md`）证明 `damp2`（M=2 实数
+输入依赖极点族 + log 域 cumsum）端到端可学、等核数 0.621× 更便宜。
+LM 语料上从未评估过这种「无 Toeplitz、无复数、实数极点族 + cumsum」
+的最便宜形态 ⇒ 本轮补上。详见 `docs/DAMP2_LM_AUDIT.md`，证据
+`docs/DAMP2_LM_EVIDENCE.json`、`docs/DAMP2_LM_CHECK.json`（8/8）；
+复现 `scripts/damp2_lm_probe.py`、`damp2_lm_equal_compute.py`、
+`damp2_lm_formal.py`、`damp2_lm_check.py`（语义名、无轮次编号）。
+
+**性质账**：放弃 ρ 常数 / 严格 LTI / 无输入依赖状态转移；保留极点谱核族、
+O(1) 流式状态（M 个一阶状态）、无 QKV/softmax 成对打分/RoPE/
+位置表/KV cache、log 域 cumsum 并行训练 + IIR 流式推理；
+`arch_v4` 的 pre/inject/post、局部卷积与 gate_skip 沿用，只替换混合算子。
+参数账如实登记：新增 (d,1) 门投影 ×2 层 = 128（0.348%），
+amp/M/delta 是 cfg 旋钮非参数；B2 对称化复核过该类标量不构成实质偏袒。
+
+**三代全列**：
+- 探路（T1/T2）：5 档 + 3 基线 200 步同步数 seed=3，最佳 3.1770
+  （amp=20,M=2）vs `sgc_M2` 3.1541 ⇒ **改善 −0.0230 更差**，`T1=False`；
+  成本 0.704× mamba，`T2=True`。按预注册**不上正式仲裁**。
+- 同算力诊断台（E1~E5，新预注册）：`sgc_damp2−mamba` **+0.0259**
+  [+0.0062,+0.0449] 33/108，`sgc_damp2−sgc_M2` −0.0672 91/108，
+  同台 `sgc_M2−mamba` 复现 +0.0931 与 `BEST_CALIB_FORMAL` 逐位一致
+  ⇒ 口径一致；但 E5 明确**诊断台不得倒升格**。
+- 正式复核（F1~F6，新预注册，seeds 3/4/5、两表全列、108 配对窗、
+  严格串行、步数按本进程成本比值锚定既有标定 mamba=809 步）：
+  `sgc_damp2−mamba` **+0.0776** [+0.0562,+0.0990] 22/108 ⇒
+  **F1=False**；**F2=False**（CI 上界 +0.0990 未低于既有最优台
+  CI 下界 +0.0738）⇒ 相对 +0.0931 只收窄 16.6%，
+  **不能宣称显著收窄**；`F3=True`（反超 Transformer −0.5416
+  [−0.5761,−0.5066] 108/108）；`F4=True`（0.867× mamba 每步）。
+  `verdict=DENIED`。
+
+| 配对 | equal_budget | equal_steps |
+|---|---|---|
+| `sgc_damp2−mamba` | **+0.0776** [+0.0562,+0.0990] 22/108 | +0.1712 2/108 |
+| `sgc_damp2−transformer` | **−0.5416** 108/108 | −0.5153 108/108 |
+| `sgc_damp2−sgc_M2` | −0.0155 67/108 | +0.0393 31/108 |
+| `sgc_M2−mamba` | +0.0931 23/108 | +0.1319 7/108 |
+
+**关键诚实发现：+0.0259 对成本校准波动敏感**。诊断台 cal
+mamba/damp2 = 0.05822/0.04243 ⇒ 1110 步；正式台
+0.05311/0.04507 ⇒ 953 步，差 157 步 ⇒ 诊断台亮眼收窄
+**正式复核未复现**。两代读数并列登记、不挑好看的档、不互相冲抵、
+不倒改判据。根因：LM 语料最优时间尺度近乎固定，条件②的可变
+时间尺度结构在 LM 上不提供表达力红利，成本校准步数红利又不稳定；
+`MECHANISM_CEILING_AUDIT` 的「机制对了，台子不奖励它」在 LM 上
+依然成立。`damp2_lm_check` 8 门接入 CI core ⇒ **67 → 68 步**。
+
+**边界**：不作质量宣称；tiny 规模 / `corpus.txt` / 纯 numpy 2 线程 CPU；
+不进 200M 主表、不与既有各台冲抵、三代读数并列不互相冲抵；
+不修改门禁判据 / `EXPECTED_GATES` / `.gitignore` / 三 job 触发设计；
+失败配置全登记不删、不挑档、不按结果改判据；轴 T 的 T1 判负保留；
+条件②的 `LEARNABLE_EQUAL_KERNELS` 是结构化任务可学性诊断，
+不撤销、不迁移为 LM 质量宣称；主判据 `DENIED` 不变，**§9 不撤销**。
+剩余：200M/10h 真机 `--execute`（唯一能改 LM 主表结论的路径）、
+需 torch/GPU 的 fastpath 预注册臂、带 `workflow` scope 的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（68/3/4）、`damp2_lm_check` 8/8、
+`vardelay_check` 8/8、`complex_gradcheck` 8/8、
+`claims_index_check` 8/8、`fastpath_wiring_check` 8/8、
+`ci_entrypoint_check` 8/8、`fresh_checkout_check` 8/8、
+`--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

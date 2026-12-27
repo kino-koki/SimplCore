@@ -148,6 +148,8 @@ jobs:
         run: python scripts/complex_gradcheck.py
       - name: Variable-delay learnability check (8 gates, static)
         run: python scripts/vardelay_check.py
+      - name: Damp2 LM evidence check (8 gates, static)
+        run: python scripts/damp2_lm_check.py
       - name: LTV expressivity diagnosis (forward-only, no training)
         run: python scripts/ltv_expressivity_probe.py
       - name: Upload readiness matrix

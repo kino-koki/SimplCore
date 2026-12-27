@@ -20,6 +20,7 @@
 > ⑥ 机制级 LTV 化三代轴 tiny 台全判负，便宜由融合+基组向下达成（≈1.08×），见 `docs/MECHANISM_CEILING_AUDIT.md`。
 > ⑦ core 复数梯度修复（实数逐位不变）、P″ 首个有效读数 0.955× Mamba，同算力证「便宜换不到质量」，见 `docs/COMPLEX_GRAD_FIX_AUDIT.md`。
 > ⑧ 条件②通关：端到端梯度训练下等核数 `damp2−lti` **+0.3648**、每步 0.621×；属可学性诊断**不是 LM 质量宣称**，主判据仍 `DENIED`，见 `docs/VARDELAY_LEARNABILITY_AUDIT.md`。
+> ⑨ 轴 T 把条件②机制搬上 LM：探路 `T1=False`（−0.0230）、正式复核 `sgc_damp2−mamba` **+0.0776**（F1/F2 均 False ⇒ `DENIED`）；诊断台 +0.0259 因成本校准波动（1110 vs 953 步）**未复现**，不挑好看的档。反超 Transformer −0.5416 / 108 全赢、每步 0.867× 成立，见 `docs/DAMP2_LM_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：
