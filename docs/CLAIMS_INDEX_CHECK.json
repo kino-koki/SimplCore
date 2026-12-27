@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/claims_index_check.py",
-  "created": "2026-12-27 14:14:34",
+  "created": "2026-12-27 14:51:36",
   "verdict": "PASS",
   "gates": {
     "C1": true,
@@ -25,7 +25,7 @@
       ]
     },
     "C2": {
-      "rows": 19,
+      "rows": 23,
       "states": [
         "判负",
         "已证·实现级等价",
@@ -37,11 +37,11 @@
       "bad": []
     },
     "C3": {
-      "evidence_files": 16,
+      "evidence_files": 19,
       "missing": []
     },
     "C4": {
-      "checked": 19,
+      "checked": 23,
       "nomatch": [],
       "note": "精确子串匹配，非正则"
     },
@@ -57,8 +57,8 @@
     },
     "C8": {
       "original_sentence_intact": true,
-      "readme_lines": 940,
-      "readme_bytes": 64990
+      "readme_lines": 942,
+      "readme_bytes": 65180
     }
   },
   "note": "纯静态/文档级自证：不训练、不测吞吐、不产生新质量宣称；README 零删除式插入（+9 行），224 项门禁关键词零回归。",
