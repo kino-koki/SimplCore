@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-27 17:15:31",
+  "created": "2026-12-27 17:47:32",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 66,
+      "run_steps": 67,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -284,6 +284,10 @@
         {
           "kind": "script",
           "ref": "scripts/complex_gradcheck.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/vardelay_check.py"
         },
         {
           "kind": "script",

@@ -9760,3 +9760,85 @@ R1 gradcheck **PASS**（u 8.80e-10 / θ 3.38e-10，首版 corr=0.008 FAIL）；
 `EXPECTED_GATES` / `.gitignore` / 三 job 触发设计；实数路径逐位不变
 已锚定；诊断台不进 200M 主表、不与既有各台冲抵；R2 闸门判负保留；
 **§9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
+
+## 条件②通关：可变时间尺度任务上的端到端梯度可学性证据（2026-12-27）
+
+`MECHANISM_CEILING_AUDIT.md` / `COMPLEX_GRAD_FIX_AUDIT.md` 把
+「可变时间尺度的结构化长程语料上做机制优势**可学性**诊断」列为剩余
+条件②：轴 N 只给**解析逼近论存在性**证据（LTI 残差 0.5557 vs
+LTV≈0），不是梯度训练证据；tiny 字符级 LM 语料最优时间尺度近乎固定，
+机制臂学不到可泛化结构。本轮第一次构造**最优时间尺度随输入变化**
+的任务并跑端到端梯度训练。详见 `docs/VARDELAY_LEARNABILITY_AUDIT.md`，
+证据 `docs/VARDELAY_LEARNABILITY_EVIDENCE.json`、
+`docs/VARDELAY_CHECK.json`（8/8）；复现
+`scripts/variable_delay_learnability.py`、`..._v2.py`、
+`scripts/vardelay_check.py`（语义名、无轮次编号）。
+
+**任务（产物前固定）**：`variable-delay keyed recall`。段首 4 位
+marker（3 档）指定本段 delay ∈ {2,4,6}；之后每 8 位一组，组内
+位置 0 放随机 key∈[0,8)，位置 delay 放 trigger，位置 delay+1 放
+`value=9+key`，其余填充。模型**只在输入为 trigger 的位置**预测
+value ⇒ 必须依据 marker 选择不同时间尺度把 key 传到 trigger。
+L1 语料诊断：trigger→value 经验分布跨 marker 近似均匀
+（`max|p−1/8|=0.0078` ⇒ bigram/局部统计无法预测）；trigger 组内
+偏移随 marker 档严格不同 `[[2],[4],[6]]`；trigger 前一 token
+是填充比例 1.000。
+
+**四臂与等核数账本**：`lti`（M=2 复数极点固定，LTI 对照）、
+`phase`（M=2 复数极点输入依赖相位，轴 P″）、`damp`（M=1 实数极点，
+v1 单极点）、`damp2`（M=2 实数极点输入依赖阻尼，基准 ±0.5）。
+全部基于修复后的 tape 算子 log 域 cumsum 并行，O(1) 流式状态、
+无 QKV/softmax 成对打分/RoPE/位置表/KV cache；参数账逐位一致
+（`lti` 的 `w_gate` 乘 0 进 tape、梯度恒零）。性质账如实登记：
+机制臂放弃 ρ 常数/严格 LTI/无输入依赖状态转移，保留谱核与极点族、
+O(1) 状态、并行训练 + IIR 流式。
+
+**v1**（`L1/L2/L3` 全 True、`damp` 通关 +0.3648 / 63/108 / 0.273× lti）
+有两处必须修正的口径/实现问题，均**全登记不删**：
+① `equal_budget/phase/5` 数值发散（acc=0.0000，`divide by zero
+in log`）。根因：`masked_loss` 用 `softmax().log()` 而非
+log-softmax，训练后期 `np.exp(z)` 下溢为 0 ⇒ `log(0)=-inf` ⇒ NaN；
+属**诊断台实现缺陷**，非 core autograd 缺陷（core 已 8/8 验证）。
+修复改为 `z − logsumexp(z)`，W1 在**同一发散配置**（phase/seed=5/
+1269 步）复跑 ⇒ acc **1.0000**、全程有限。
+② `damp` 用 M=1 实数极点，`lti`/`phase` 用 M=2 复数极点 ⇒
+「更便宜」含核数差异 ⇒ 新增 `damp2` 做**等核数对照**，
+v2 是**新预注册**（W1~W5），不是按 v1 结果改判据。
+v1 的 equal_steps 高方差（damp seed 3/4 未学会 0.14/0.11、
+seed 5 学会 1.0）与全部读数一并保留，两代不互相冲抵。
+
+**v2 全档**：进程内成本校准 lti 0.02227 / phase 0.01912 /
+damp 0.00969 / damp2 0.01204 s，按 BUDGET=26.76s 配比
+1202/1400/2762/2223 步。equal_budget（3 seeds 全列）：`lti`
+0.6352×3 恒定，`phase`/`damp`/`damp2` **全部 1.0000×3**。
+equal_steps 200 步：`lti` 0.4315/0.5074/0.4685，
+`damp2` 1.0000/0.1130/1.0000（同步数下仍有 seed 方差，如实登记）。
+
+| 口径 | `damp2 − lti` | CI95 | wins |
+|---|---|---|---|
+| equal_budget | **+0.3648** | [+0.2796,+0.4519] | **63/108** |
+| equal_steps | **+0.2352** | [+0.1241,+0.3451] | **82/108** |
+
+**等核数下更便宜**：`damp2` 每步 0.01204s vs `lti` 0.02227s
+（**0.621×**），状态维同为 M=2 个一阶状态。
+`W1/W2/W3/W4/W5` 全 True，`verdict = LEARNABLE_EQUAL_KERNELS`。
+`vardelay_check` 8 门（只读复跑语料诊断 + 核验入库证据）接入 CI core
+⇒ **66 → 67 步**，`check_ci_equiv` 加认领断言，
+`ci_entrypoint_check` W4 按新代次更新。
+
+**结论与边界**：条件②通关，但这是**可学性诊断，不是 LM 主表质量宣称**；
+SGC vs Mamba 的 LM 主判据仍 `DENIED`（+0.0931 bpc），不撤销、
+不冲抵、不进 200M 主表。轴 N 的解析存在性证据与本轮梯度可学性
+证据口径不同、并列登记。tiny 合成语料、masked trigger 准确率、
+纯 numpy 2 线程 CPU；不与既有各台冲抵、v1/v2 两代并列不互相冲抵；
+失败配置全登记不删、不挑档、不按结果改判据；**§9 不撤销**。
+剩余：200M/10h 真机 `--execute`（唯一能改 LM 主表结论的路径）、
+需 torch/GPU 的 fastpath 预注册臂、带 `workflow` scope 的 CI 启用；
+迁移到 LM 语料需新预注册台，tiny 读数不外推。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（67/3/4）、`vardelay_check` 8/8、
+`complex_gradcheck` 8/8、`claims_index_check` 8/8、
+`fastpath_wiring_check` 8/8、`ci_entrypoint_check` 8/8、
+`fresh_checkout_check` 8/8、`--check` 21/21、`make deliverables` PASS、
+全清单 345 条 SHA-256 零失配。门禁 100% ≠ 整体生产可用度 100%。

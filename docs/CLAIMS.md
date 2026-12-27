@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 66` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 67` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -65,6 +65,9 @@
 | core 复数梯度修复、实数路径逐位不变 | Wirtinger 约定、8/8 finite-diff 自证入 CI | 静态自证 | `"verdict": "PASS"` | `docs/COMPLEX_GRADCHECK.json` | 2026-12-27 |
 | P″ 首个有效读数：便宜达标但质量未过闸门 | R1 PASS / R3 0.955× / R2 +0.0065 未过 0.03 | 判负 | `"r3": true` | `docs/COMPLEX_GRAD_FIX_EVIDENCE.json` | 2026-12-27 |
 | 机制臂同算力诊断：便宜换不到质量 | 3 seeds 108 窗，sgc_phase−mamba +0.1986 | 判负 | `0.19855772295700905` | `docs/MECH_EQUAL_COMPUTE_EVIDENCE.json` | 2026-12-27 |
+| 条件②可学性诊断：可变时间尺度任务上机制优势可学 | 端到端梯度训练、等核数 damp2−lti +0.3648 | 已证·机制对照 | `LEARNABLE_EQUAL_KERNELS` | `docs/VARDELAY_LEARNABILITY_EVIDENCE.json` | 2026-12-27 |
+| 等核数下机制臂更便宜 | damp2 每步 0.621× lti，M=2 状态维可比 | 已证·机制对照 | `0.6207075962539021` | `docs/VARDELAY_LEARNABILITY_EVIDENCE.json` | 2026-12-27 |
+| vardelay 两代 8 门自证入 CI | v1 发散配置修复、67/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/VARDELAY_CHECK.json` | 2026-12-27 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 

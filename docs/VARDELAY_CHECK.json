@@ -1,0 +1,87 @@
+{
+  "generated_by": "scripts/vardelay_check.py",
+  "created": "2026-12-27 17:49:00",
+  "verdict": "PASS",
+  "gates": {
+    "V1": true,
+    "V2": true,
+    "V3": true,
+    "V4": true,
+    "V5": true,
+    "V6": true,
+    "V7": true,
+    "V8": true
+  },
+  "detail": {
+    "V1": {
+      "verdict": "LEARNABLE",
+      "gates": {
+        "L1": true,
+        "L2": true,
+        "L3": true,
+        "L4": true,
+        "L5": true
+      }
+    },
+    "V2": {
+      "verdict": "LEARNABLE_EQUAL_KERNELS",
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true
+      }
+    },
+    "V3": {
+      "max_dev": 0.007819383259911897,
+      "offsets": [
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    "V4": {
+      "ledger": {
+        "lti": "M=2 复数极点 ρ_m e^{iθ_m}（固定）",
+        "phase": "M=2 复数极点（输入依赖相位）",
+        "damp": "M=1 实数极点（v1 单极点，核数不等）",
+        "damp2": "M=2 实数极点（输入依赖阻尼，与 lti/phase 状态维可比）",
+        "base_m": [
+          -0.5,
+          0.5
+        ]
+      }
+    },
+    "V5": {
+      "diff": 0.3648148148148148,
+      "ci95": [
+        0.2796296296296296,
+        0.45185185185185184
+      ],
+      "wins": 63,
+      "windows": 108
+    },
+    "V6": {
+      "ratio": 0.6207075962539021
+    },
+    "V7": {
+      "change": "改为 log-softmax z − logsumexp(z)",
+      "w1_acc": 1.0
+    },
+    "V8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读复跑语料诊断 + 核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "可学性诊断自证，不是 LM 质量宣称",
+    "不进 ICML 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

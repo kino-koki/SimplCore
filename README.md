@@ -16,16 +16,10 @@
 > 已接入 core 只读复跑（65/3/4，见 `docs/CI_COVERAGE_AUDIT.md`）；
 > 远端启用需带 `workflow` scope 的 token，六组对照实验实证
 > Git Data API 也不能绕过，见 `docs/CI_WORKFLOW_SCOPE_AUDIT.md`。
-> ⑤ 已从远端归档做干净 checkout 复现全套：224/224 PASS、deliverables 零失配，
-> 并抓出且修复一处真实 CI 断裂（安装产物不入库导致 W2 在干净环境 FAIL），
-> 见 `docs/FRESH_CHECKOUT_AUDIT.md`。
-> ⑥ 按授权放弃 ρ 常数/严格 LTI 做机制级 LTV 化，三代轴在 tiny 台全部
-> 未拿到质量收益；便宜由既有融合+基组向下达成（≈1.08×，M=1 快于 Mamba），
-> 主判据仍 `DENIED`，见 `docs/MECHANISM_CEILING_AUDIT.md`。
-> ⑦ core 复数梯度已修复（实数路径逐位不变，8/8 自证入 CI 66/3/4），
-> P″ 取得首个有效读数：便宜达标 0.955× Mamba 但质量未过闸门；
-> 同算力诊断证「便宜换不到质量」（+0.1986），主判据仍 `DENIED`，
-> 见 `docs/COMPLEX_GRAD_FIX_AUDIT.md`。
+> ⑤ 干净 checkout 复现全套 224/224，抓出并修复一处真实 CI 断裂（W2 在干净环境 FAIL），见 `docs/FRESH_CHECKOUT_AUDIT.md`。
+> ⑥ 机制级 LTV 化三代轴 tiny 台全判负，便宜由融合+基组向下达成（≈1.08×），见 `docs/MECHANISM_CEILING_AUDIT.md`。
+> ⑦ core 复数梯度修复（实数逐位不变）、P″ 首个有效读数 0.955× Mamba，同算力证「便宜换不到质量」，见 `docs/COMPLEX_GRAD_FIX_AUDIT.md`。
+> ⑧ 条件②通关：端到端梯度训练下等核数 `damp2−lti` **+0.3648**、每步 0.621×；属可学性诊断**不是 LM 质量宣称**，主判据仍 `DENIED`，见 `docs/VARDELAY_LEARNABILITY_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：
