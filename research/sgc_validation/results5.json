@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "note": "第五阶段：数值解析界 / 等预算偏差归因 / 真训交接包静态审计",
+    "seconds": 29.62293736599986
+  },
+  "E25_numerics": {
+    "state_scan": [
+      {
+        "rho_max": 0.8999999761581421,
+        "L": 4096,
+        "pred_state": {
+          "fp32": 1.3674241778938407e-07,
+          "bf16": 0.008961551092245074,
+          "fp16": 0.0011201938865306343
+        },
+        "pred_kernel": {
+          "fp32": 0.000244140625,
+          "bf16": 16.0,
+          "fp16": 2.0
+        },
+        "rel_fp32": 1.048480077590683e-07,
+        "rel_bf16": 0.009956164979629735,
+        "rel_fp16": 0.00034819539337870367
+      },
+      {
+        "rho_max": 0.9900000095367432,
+        "L": 4096,
+        "pred_state": {
+          "fp32": 4.225263245885841e-07,
+          "bf16": 0.027690685208237448,
+          "fp16": 0.003461335651029681
+        },
+        "pred_kernel": {
+          "fp32": 0.000244140625,
+          "bf16": 16.0,
+          "fp16": 2.0
+        },
+        "rel_fp32": 2.3949605963203835e-07,
+        "rel_bf16": 0.03697374895229771,
+        "rel_fp16": 0.00046673959660900783
+      },
+      {
+        "rho_max": 0.9990000128746033,
+        "L": 4096,
+        "pred_state": {
+          "fp32": 1.3331422775944108e-06,
+          "bf16": 0.0873688123044273,
+          "fp16": 0.010921101538053413
+        },
+        "pred_kernel": {
+          "fp32": 0.000244140625,
+          "bf16": 16.0,
+          "fp16": 2.0
+        },
+        "rel_fp32": 1.921091976862113e-06,
+        "rel_bf16": 0.24470630696032358,
+        "rel_fp16": 0.001438259674301842
+      },
+      {
+        "rho_max": 0.9997559785842896,
+        "L": 4096,
+        "pred_state": {
+          "fp32": 2.6982217014606768e-06,
+          "bf16": 0.1768306574269269,
+          "fp16": 0.022103832178365864
+        },
+        "pred_kernel": {
+          "fp32": 0.000244140625,
+          "bf16": 16.0,
+          "fp16": 2.0
+        },
+        "rel_fp32": 3.665833538240244e-06,
+        "rel_bf16": 0.18256477641227278,
+        "rel_fp16": 0.0016993949529454841
+      },
+      {
+        "rho_max": 0.9998999834060669,
+        "L": 4096,
+        "pred_state": {
+          "fp32": 4.21444058342721e-06,
+          "bf16": 0.2761975780754856,
+          "fp16": 0.0345246972594357
+        },
+        "pred_kernel": {
+          "fp32": 0.000244140625,
+          "bf16": 16.0,
+          "fp16": 2.0
+        },
+        "rel_fp32": 2.596582820141329e-06,
+        "rel_bf16": 0.12036114222535224,
+        "rel_fp16": 0.0009457447169449937
+      }
+    ],
+    "kernel_scan": [
+      {
+        "L": 512,
+        "rel_analytic_vs_recursive": 2.774764197965851e-06,
+        "rel_analytic_vs_fp64": 2.767403527173942e-06,
+        "rel_recursive_vs_fp64": 1.8308327126619895e-07,
+        "pred_Lu_fp32": 3.0517578125e-05
+      },
+      {
+        "L": 2048,
+        "rel_analytic_vs_recursive": 1.1147802979394328e-05,
+        "rel_analytic_vs_fp64": 1.114696086741128e-05,
+        "rel_recursive_vs_fp64": 1.8307469333757735e-07,
+        "pred_Lu_fp32": 0.0001220703125
+      },
+      {
+        "L": 4096,
+        "rel_analytic_vs_recursive": 1.5450727005372755e-05,
+        "rel_analytic_vs_fp64": 1.5450485898149688e-05,
+        "rel_recursive_vs_fp64": 1.6064987592257439e-07,
+        "pred_Lu_fp32": 0.000244140625
+      },
+      {
+        "L": 8192,
+        "rel_analytic_vs_recursive": 1.989936026802752e-05,
+        "rel_analytic_vs_fp64": 1.990014876561911e-05,
+        "rel_recursive_vs_fp64": 2.0817169396737165e-07,
+        "pred_Lu_fp32": 0.00048828125
+      },
+      {
+        "L": 16384,
+        "rel_analytic_vs_recursive": 2.004380257858429e-05,
+        "rel_analytic_vs_fp64": 2.004394612537596e-05,
+        "rel_recursive_vs_fp64": 1.3539186861554474e-07,
+        "pred_Lu_fp32": 0.0009765625
+      }
+    ],
+    "law": {
+      "state": "eps_state ~= u / sqrt(1-rho_max^2)（实测同量级，见 state_scan）",
+      "kernel": "eps_kernel(analytic-vs-recursive) <= min(L, tau)*u（上界，非紧界）；实测 512->16384 只涨 7x 且 8192 后饱和于 2e-5，因核按 rho^l 衰减，有效长度受 tau=1/(1-rho) 限制",
+      "I2prime": "同构核消除此项，长 L 对偶误差饱和在 eps_state ~ 1e-6"
+    },
+    "recipe": "真训配方：隐状态/谱态必须 fp32（bf16 状态在 rho>0.999 时误差 O(0.1)）；输入与激活可 bf16；核生成用同构累乘；rho 上界由 u/sqrt(1-rho^2) 的容差决定。"
+  },
+  "E26_budget_attribution": {
+    "sgc_params": 2048,
+    "bpc_sgc": 4.456972686828727,
+    "rows": [
+      {
+        "window": 8,
+        "attn_dim": 16,
+        "attn_params": 1024,
+        "param_ratio_to_sgc": 0.5,
+        "bpc_attention": 4.901918971090445,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.444946284261718
+      },
+      {
+        "window": 8,
+        "attn_dim": 32,
+        "attn_params": 4096,
+        "param_ratio_to_sgc": 2.0,
+        "bpc_attention": 4.896063883048951,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4390911962202244
+      },
+      {
+        "window": 16,
+        "attn_dim": 16,
+        "attn_params": 1024,
+        "param_ratio_to_sgc": 0.5,
+        "bpc_attention": 4.880723173941531,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4237504871128044
+      },
+      {
+        "window": 16,
+        "attn_dim": 32,
+        "attn_params": 4096,
+        "param_ratio_to_sgc": 2.0,
+        "bpc_attention": 4.877994130933099,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4210214441043725
+      },
+      {
+        "window": 32,
+        "attn_dim": 16,
+        "attn_params": 1024,
+        "param_ratio_to_sgc": 0.5,
+        "bpc_attention": 4.876536478356323,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4195637915275965
+      },
+      {
+        "window": 32,
+        "attn_dim": 32,
+        "attn_params": 4096,
+        "param_ratio_to_sgc": 2.0,
+        "bpc_attention": 4.874339531629133,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.417366844800406
+      },
+      {
+        "window": 64,
+        "attn_dim": 16,
+        "attn_params": 1024,
+        "param_ratio_to_sgc": 0.5,
+        "bpc_attention": 4.881337650420333,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.42436496359160625
+      },
+      {
+        "window": 64,
+        "attn_dim": 32,
+        "attn_params": 4096,
+        "param_ratio_to_sgc": 2.0,
+        "bpc_attention": 4.879063816562092,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4220911297333654
+      },
+      {
+        "window": 128,
+        "attn_dim": 16,
+        "attn_params": 1024,
+        "param_ratio_to_sgc": 0.5,
+        "bpc_attention": 4.9185570330727995,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.46158434624407274
+      },
+      {
+        "window": 128,
+        "attn_dim": 32,
+        "attn_params": 4096,
+        "param_ratio_to_sgc": 2.0,
+        "bpc_attention": 4.916743601409061,
+        "bpc_sgc": 4.456972686828727,
+        "delta_sgc_minus_attn": -0.4597709145803339
+      }
+    ],
+    "strict_param_aligned": {
+      "dim": 22,
+      "params": 1936,
+      "ratio": 0.9453125,
+      "bpc_attention": 4.879150469746729,
+      "delta_sgc_minus_attn": -0.422177782918002
+    },
+    "n_train_segments": 798,
+    "n_eval_segments": 226,
+    "note": "仅作偏差归因，非质量结论；窗口 attention 是方向性对照，非 FlashAttention。"
+  },
+  "E27_handoff_audit": {
+    "files": {
+      "sgc_torch.py": {
+        "py_compile": true,
+        "error": "",
+        "lines": 221
+      },
+      "train_real.py": {
+        "py_compile": true,
+        "error": "",
+        "lines": 139
+      }
+    },
+    "checks": [
+      {
+        "check": "handoff_py_compile",
+        "pass": true,
+        "detail": "{'sgc_torch.py': True, 'train_real.py': True}"
+      },
+      {
+        "check": "no_attention_identifiers",
+        "pass": true,
+        "detail": "禁用标识符命中 []"
+      },
+      {
+        "check": "softmax_only_in_loss",
+        "pass": true,
+        "detail": "命中行 [269, 269]（交叉熵/loss 允许）"
+      },
+      {
+        "check": "state_dim_independent_of_L",
+        "pass": true,
+        "detail": "状态声明 10 行，引用 L 的 0 行"
+      },
+      {
+        "check": "not_executed_here",
+        "pass": true,
+        "detail": "本环境 torch_available=False，交接包仅静态核对，未执行任何真训"
+      }
+    ],
+    "verdict": "HANDOFF_READY"
+  },
+  "E28_period_attribution": {
+    "window": 32,
+    "attn_dim": 22,
+    "param_ratio": 0.9453125,
+    "rows": [
+      {
+        "period": 24,
+        "bpc_attention": 4.91981354913316,
+        "bpc_sgc": 4.461633160500411,
+        "delta": -0.4581803886327495,
+        "ci_delta": [
+          -0.6967419570371405,
+          -0.2210976823795883
+        ],
+        "wins": {
+          "wins": 6,
+          "total": 7,
+          "sign_p": 0.05878172135535886
+        }
+      },
+      {
+        "period": 48,
+        "bpc_attention": 4.912706795389811,
+        "bpc_sgc": 4.686720745995499,
+        "delta": -0.22598604939431252,
+        "ci_delta": [
+          -0.4194668221369517,
+          -0.026552122714983126
+        ],
+        "wins": {
+          "wins": 6,
+          "total": 7,
+          "sign_p": 0.05878172135535886
+        }
+      },
+      {
+        "period": 96,
+        "bpc_attention": 4.8792297191897305,
+        "bpc_sgc": 4.456972686828727,
+        "delta": -0.42225703236100365,
+        "ci_delta": [
+          -0.6090898004952435,
+          -0.2260853518757126
+        ],
+        "wins": {
+          "wins": 7,
+          "total": 7,
+          "sign_p": 0.008150971593502754
+        }
+      },
+      {
+        "period": 192,
+        "bpc_attention": 4.8788362234577045,
+        "bpc_sgc": 4.618528164848153,
+        "delta": -0.2603080586095521,
+        "ci_delta": [
+          -0.4802682389094977,
+          -0.01847384106997331
+        ],
+        "wins": {
+          "wins": 6,
+          "total": 7,
+          "sign_p": 0.05878172135535886
+        }
+      },
+      {
+        "period": 384,
+        "bpc_attention": 4.8716992697902635,
+        "bpc_sgc": 4.536268518407501,
+        "delta": -0.3354307513827638,
+        "ci_delta": [
+          -0.5668751679922657,
+          -0.08787116080675601
+        ],
+        "wins": {
+          "wins": 5,
+          "total": 7,
+          "sign_p": 0.25683925795785667
+        }
+      }
+    ],
+    "delta_range": [
+      -0.4581803886327495,
+      -0.22598604939431252
+    ],
+    "monotonic_shrink": false,
+    "verdict": "delta 不随 period 单调收缩，但 5 档 CI95 全部为负、胜窗 5-7/7：把读出头训练段数从 400 提到 799 后，SGC 分组融合在严格参数对齐下反超窗口 attention。说明 E12 的 +0.063 主要来自读出头训练样本不足与对齐口径，而非窗口先验或参数不对齐；但这是合成语料的机制对照，不构成质量结论。",
+    "note": "仅作偏差归因，非质量结论；窗口 attention 是方向性对照。"
+  }
+}

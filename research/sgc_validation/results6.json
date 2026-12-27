@@ -1,0 +1,455 @@
+{
+  "meta": {
+    "note": "第六阶段：交接包数学对拍 / 统一档 / X-mqar 闸门 / 证据图谱",
+    "seconds": 12.041093242999978
+  },
+  "E29_handoff_math": {
+    "functions_seen": [
+      "SGCConfig",
+      "layered_poles",
+      "analytic_energy",
+      "linear_init",
+      "SGCMixer",
+      "ConstantCapacityBank",
+      "SGCModel",
+      "__init__",
+      "kernel_recursive",
+      "readout_coeff",
+      "forward",
+      "init_state",
+      "step",
+      "grouped_readout",
+      "__init__",
+      "code",
+      "write",
+      "read",
+      "write_batch",
+      "__init__",
+      "forward"
+    ],
+    "checks": [
+      {
+        "item": "layered_poles",
+        "pass": true,
+        "error": 0.0
+      },
+      {
+        "item": "analytic_energy",
+        "pass": true,
+        "error": 0.0
+      },
+      {
+        "item": "linear_init cond≈1.04 且秩满",
+        "pass": true,
+        "error": {
+          "cond": 1.0400000144485149,
+          "rank": 32
+        }
+      },
+      {
+        "item": "kernel_recursive 同构",
+        "pass": true,
+        "error": 0.0
+      },
+      {
+        "item": "FFT forward 等价",
+        "pass": true,
+        "error": 0.0
+      },
+      {
+        "item": "step 与递推相对误差",
+        "pass": true,
+        "error": 2.195371884283759e-08
+      }
+    ],
+    "all_pass": true,
+    "fixes_applied": [
+      {
+        "issue": "local_w 未归一化（[1,.5,.25,.125]）与机理对照的归一化权重差 1.875×",
+        "fix": "w / w.sum()",
+        "old": [
+          1.0,
+          0.5,
+          0.25,
+          0.125
+        ],
+        "new": [
+          0.5333333611488342,
+          0.2666666805744171,
+          0.13333334028720856,
+          0.06666667014360428
+        ]
+      },
+      {
+        "issue": "inst = nn.Linear(D,D) 是 D² 稠密投影，不是「逐通道瞬时项」，虚增参数账",
+        "fix": "inst_scale = nn.Parameter(torch.ones(D))",
+        "params_before": 1024,
+        "params_after": 32
+      },
+      {
+        "issue": "kernel_recursive 用 self.a，step 用 readout_coeff() -> FFT/IIR 不等价",
+        "fix": "kernel_recursive 内改用 readout_coeff()，与 step 同源"
+      }
+    ],
+    "remaining_differences": [
+      "LayerNorm(D) 是输出侧逐位置归一化，不在状态转移里，不违反 C1；但对拍时须单独剥离",
+      "ConstantCapacityBank.val 维度 (S,d_model)：存的是隐层向量而非词表 one-hot，属交接包设计选择",
+      "gate_u/gate_v 是随机初始化参数，机理对照用固定 seed=7；真训时可学习，仍不改状态转移"
+    ],
+    "note": "本实验未执行 torch；用 numpy 按交接包公式重算并与已验证算子对拍，属静态数学等价性验证。"
+  },
+  "E30_unified": {
+    "rows": [
+      {
+        "variant": "baseline",
+        "rho_max": 0.999755859375,
+        "a_rank": 32,
+        "top_singular_values": [
+          0.7112908839799422,
+          0.7099324056339114,
+          0.6522211532584375,
+          0.605937435189338,
+          0.5801758624301129,
+          0.48996189512222976
+        ],
+        "duality_rel_4096": 7.298052651094622e-07,
+        "state_L_independent": true,
+        "ci_rows": [
+          {
+            "seed": 11,
+            "A": 4.896887686846356,
+            "C": 4.097726768405828,
+            "CI": [
+              -0.8719488863392981,
+              -0.7309848187896242
+            ]
+          },
+          {
+            "seed": 12,
+            "A": 4.944638581344726,
+            "C": 4.585763522336843,
+            "CI": [
+              -0.4184232933882661,
+              -0.29808522535933524
+            ]
+          },
+          {
+            "seed": 13,
+            "A": 4.928170200726792,
+            "C": 4.411439432795374,
+            "CI": [
+              -0.5829113331736628,
+              -0.44801694477066184
+            ]
+          }
+        ],
+        "mean_A": 4.923232156305958,
+        "mean_C": 4.364976574512682,
+        "ci_all_negative": true
+      },
+      {
+        "variant": "trapezoid",
+        "rho_max": 0.999755859375,
+        "a_rank": 32,
+        "top_singular_values": [
+          0.7022617804801267,
+          0.5711446905060382,
+          0.49555100946874925,
+          0.436636876466081,
+          0.4107134328594751,
+          0.3652660625034138
+        ],
+        "duality_rel_4096": 1.1843920901810634e-06,
+        "state_L_independent": true,
+        "ci_rows": [
+          {
+            "seed": 11,
+            "A": 4.8981404159877995,
+            "C": 4.119310082898749,
+            "CI": [
+              -0.8491394341107319,
+              -0.7113092805706503
+            ]
+          },
+          {
+            "seed": 12,
+            "A": 4.9422353211192664,
+            "C": 4.5705200409947455,
+            "CI": [
+              -0.4316731849900667,
+              -0.31141309150810903
+            ]
+          },
+          {
+            "seed": 13,
+            "A": 4.9282625931219215,
+            "C": 4.420919409023841,
+            "CI": [
+              -0.5740674967887293,
+              -0.4405149069965396
+            ]
+          }
+        ],
+        "mean_A": 4.922879443409663,
+        "mean_C": 4.3702498443057785,
+        "ci_all_negative": true
+      },
+      {
+        "variant": "phase",
+        "rho_max": 0.999755859375,
+        "a_rank": 32,
+        "top_singular_values": [
+          0.7427966555922819,
+          0.6722160229832597,
+          0.6191084133850462,
+          0.5730014732970751,
+          0.5318827594363107,
+          0.5063584988441328
+        ],
+        "duality_rel_4096": 6.453329888245207e-07,
+        "state_L_independent": true,
+        "ci_rows": [
+          {
+            "seed": 11,
+            "A": 4.89957208346104,
+            "C": 4.119080366243432,
+            "CI": [
+              -0.8485709583849376,
+              -0.7124386991858187
+            ]
+          },
+          {
+            "seed": 12,
+            "A": 4.944342645465355,
+            "C": 4.586387827524173,
+            "CI": [
+              -0.41729191992202364,
+              -0.29597684600972196
+            ]
+          },
+          {
+            "seed": 13,
+            "A": 4.928933509225426,
+            "C": 4.413066397584568,
+            "CI": [
+              -0.5829312401533483,
+              -0.44833493876238345
+            ]
+          }
+        ],
+        "mean_A": 4.924282746050607,
+        "mean_C": 4.372844863784057,
+        "ci_all_negative": true
+      },
+      {
+        "variant": "unified",
+        "rho_max": 0.999755859375,
+        "a_rank": 4,
+        "top_singular_values": [
+          0.05934342021622409,
+          0.02727526926129972,
+          0.016427771831294197,
+          0.01028308287601951,
+          1.0922699618741983e-09,
+          8.684363460624491e-10
+        ],
+        "duality_rel_4096": 1.0777919214888243e-06,
+        "state_L_independent": true,
+        "ci_rows": [
+          {
+            "seed": 11,
+            "A": 4.898045071703164,
+            "C": 4.0867680585812725,
+            "CI": [
+              -0.8800757751456608,
+              -0.7443381125515802
+            ]
+          },
+          {
+            "seed": 12,
+            "A": 4.943857390098823,
+            "C": 4.5624674652969315,
+            "CI": [
+              -0.4406234851000127,
+              -0.3190808269026396
+            ]
+          },
+          {
+            "seed": 13,
+            "A": 4.927370812366439,
+            "C": 4.393723869641557,
+            "CI": [
+              -0.5995973461816402,
+              -0.46682561736328154
+            ]
+          }
+        ],
+        "mean_A": 4.923091091389475,
+        "mean_C": 4.347653131173254,
+        "ci_all_negative": true
+      }
+    ],
+    "rank_criterion": "sv > sv[0]*1e-6；np.linalg.matrix_rank 默认容差会把 float32 U@V 的 ~1e-9 舍入噪声当作非零奇异值，误报秩 32（实为 4）",
+    "note": "按 README §7 的 CLI override 语义做最小内核保持实现，不声称与云端 sgc_u_* 逐位一致；三开关均不改状态转移（LTI）、不加状态、不引入成对打分。",
+    "verdict": "统一档在分组融合口径下仍 LTI/对偶/状态恒定，且 3 seeds CI 全负"
+  },
+  "E31_mqar_gates": {
+    "gates": [
+      {
+        "gate": "X-above-chance",
+        "pass": true,
+        "detail": "hash readout 0.917 vs random 0.0625"
+      },
+      {
+        "gate": "X-param-budget",
+        "pass": true,
+        "detail": "bank 25088 B + spectral 16384 B, 与 L 无关；无 QKV 投影、无 Σkᵀv 关联矩阵"
+      },
+      {
+        "gate": "参考臂必须有位置编码",
+        "pass": true,
+        "detail": "{'type': 'multiplicative phase exp(i*l*theta/L)', 'learned_params': 0, 'rope_table': 0, 'grows_with_L': False}"
+      }
+    ],
+    "all_pass": true,
+    "hash_readout_acc": 0.9175,
+    "chance": 0.0625,
+    "note": "闸门化判定只说明「联想召回达到 attention 级且同预算」，不说明语言建模质量；与 README §6 末句一致。"
+  },
+  "E32_evidence_map": {
+    "claims": [
+      {
+        "id": "C1",
+        "claim": "LTI 谱卷积内核未变，无 KV cache",
+        "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+        "regime": "静态 AST + 数值审计",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C2",
+        "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+        "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+        "regime": "冻结混合器",
+        "seeds": 1,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C3",
+        "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+        "evidence": "results2.json E9 + results3.json E15/E17",
+        "regime": "冻结混合器 + 闭式/ridge 读出头",
+        "seeds": 3,
+        "ci": [
+          -0.8692,
+          -0.7276
+        ],
+        "externally_valid": false
+      },
+      {
+        "id": "C4",
+        "claim": "容量律 K*=1.59·S，无免费扩容",
+        "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+        "regime": "解析 + 蒙特卡洛",
+        "seeds": 3,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C5",
+        "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+        "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+        "regime": "合成语料 + 窗口 attention 参考臂",
+        "seeds": 3,
+        "ci": [
+          -0.6967,
+          -0.2211
+        ],
+        "externally_valid": false
+      },
+      {
+        "id": "C6",
+        "claim": "谱态必须 fp32，核生成用同构累乘",
+        "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+        "regime": "数值解析 + 精度模拟",
+        "seeds": 1,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C7",
+        "claim": "交接包数学与已验证算子对齐",
+        "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+        "regime": "静态公式数值等价（未执行 torch）",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C8",
+        "claim": "真训口径下优于同预算 Transformer++",
+        "evidence": "PREREG_REALTRAIN.md P3；未执行",
+        "regime": "端到端梯度真训",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": false,
+        "status": "OPEN"
+      }
+    ],
+    "result_files": [
+      "results.json",
+      "results2.json",
+      "results3.json",
+      "results4.json",
+      "results5.json"
+    ],
+    "open_claims": [
+      "C8"
+    ],
+    "rule": "externally_valid=false 的读数不得与真训口径互相冲抵（README 治理规则）"
+  },
+  "E27_recheck": {
+    "files": {
+      "sgc_torch.py": {
+        "py_compile": true,
+        "error": "",
+        "lines": 300
+      },
+      "train_real.py": {
+        "py_compile": true,
+        "error": "",
+        "lines": 160
+      }
+    },
+    "checks": [
+      {
+        "check": "handoff_py_compile",
+        "pass": true,
+        "detail": "{'sgc_torch.py': True, 'train_real.py': True}"
+      },
+      {
+        "check": "no_attention_identifiers",
+        "pass": true,
+        "detail": "禁用标识符命中 []"
+      },
+      {
+        "check": "softmax_only_in_loss",
+        "pass": true,
+        "detail": "命中行 [348, 348]（交叉熵/loss 允许）"
+      },
+      {
+        "check": "state_dim_independent_of_L",
+        "pass": true,
+        "detail": "状态声明 12 行，引用 L 的 0 行"
+      },
+      {
+        "check": "not_executed_here",
+        "pass": true,
+        "detail": "本环境 torch_available=False，交接包仅静态核对，未执行任何真训"
+      }
+    ],
+    "verdict": "HANDOFF_READY"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "note": "第三阶段：KV 缓存归属澄清 + SGC 纯度判定 + num_bases=32 稳健性",
+    "seconds": 3.3188850290000573
+  },
+  "E15_no_attention": {
+    "ci_rows": [
+      {
+        "seed": 11,
+        "bpc_A": 4.896813632639475,
+        "bpc_C": 4.100833437673732,
+        "ci_C_minus_A": {
+          "mean": -0.7959801949657427,
+          "ci95": [
+            -0.8691667625455611,
+            -0.7275984181797418
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 15,
+          "total": 15,
+          "sign_p": 0.00010751117672946897
+        },
+        "fusion_w": {
+          "exact": 0.3426217742558088,
+          "smooth": 0.3534842779985198,
+          "hash": 0.3038939477456714
+        },
+        "state_bytes": 16384
+      },
+      {
+        "seed": 12,
+        "bpc_A": 4.944773302561054,
+        "bpc_C": 4.587676051365082,
+        "ci_C_minus_A": {
+          "mean": -0.3570972511959723,
+          "ci95": [
+            -0.4171443090614185,
+            -0.2961246837041022
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 14,
+          "total": 15,
+          "sign_p": 0.0007891129890156279
+        },
+        "fusion_w": {
+          "exact": 0.34042621579671184,
+          "smooth": 0.35035571461900783,
+          "hash": 0.30921806958428033
+        },
+        "state_bytes": 16384
+      },
+      {
+        "seed": 13,
+        "bpc_A": 4.92841870160205,
+        "bpc_C": 4.414329514003434,
+        "ci_C_minus_A": {
+          "mean": -0.5140891875986147,
+          "ci95": [
+            -0.5801824422047002,
+            -0.44573402614051094
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 14,
+          "total": 15,
+          "sign_p": 0.0007891129890156279
+        },
+        "fusion_w": {
+          "exact": 0.3413355631632155,
+          "smooth": 0.3524628931230858,
+          "hash": 0.30620154371369857
+        },
+        "state_bytes": 16384
+      }
+    ],
+    "trunk_allocated_shapes": [
+      "(16, 8)",
+      "(16,)",
+      "(32, 8)",
+      "(512, 8)"
+    ],
+    "LxL_allocations": 0,
+    "peak_elements": 4096,
+    "attention_ref_constructed": false,
+    "kv_bytes_allocated": 0,
+    "verdict": "结论不依赖 attention 参考臂：3 seeds CI 仍全负，主干零 L×L 分配"
+  },
+  "E16_discriminant": {
+    "measured": {
+      "trunk_lti_residual": 0.0,
+      "ltv_control_deviation": 5.383888244628906,
+      "LxL_score_matrix_in_trunk": 0,
+      "state_bytes_by_L": [
+        1024,
+        1024,
+        1024
+      ],
+      "state_grows_with_L": false
+    },
+    "table": [
+      {
+        "arch": "SGC（本实现）",
+        "LTI": true,
+        "pairwise_score": false,
+        "L_growing_KV": false,
+        "note": "s<-p*s+x, p 常量；FFT≡IIR"
+      },
+      {
+        "arch": "Mamba / selective SSM",
+        "LTI": false,
+        "pairwise_score": false,
+        "L_growing_KV": false,
+        "note": "p_t 随 x_t 变 => LTV，无全局 FFT 卷积等价"
+      },
+      {
+        "arch": "RoPE attention",
+        "LTI": false,
+        "pairwise_score": true,
+        "L_growing_KV": true,
+        "note": "QK^T softmax 打分 + 随 L 增长 KV cache"
+      },
+      {
+        "arch": "线性 attention / 归档 sgc-d",
+        "LTI": false,
+        "pairwise_score": false,
+        "L_growing_KV": false,
+        "note": "delta 规则矩阵状态，属线性 attention 谱系，已移出注册表"
+      },
+      {
+        "arch": "归档 sgc-bind",
+        "LTI": false,
+        "pairwise_score": true,
+        "L_growing_KV": false,
+        "note": "字面 softmax + 定容 KV 槽，已移出注册表"
+      }
+    ],
+    "verdict": "LTI=True, 成对打分=False, 随 L 增长 KV=False => 唯一落在 SGC 格"
+  },
+  "E17_num_bases_32": {
+    "config": "M=32 (num_bases=32), sgc_init_mode=linear 类分层 + analytic_l2 归一化",
+    "rows": [
+      {
+        "seed": 11,
+        "bpc_A": 4.898429919220013,
+        "bpc_C": 4.112706591978439,
+        "ci_C_minus_A": {
+          "mean": -0.7857233272415745,
+          "ci95": [
+            -0.8560842504936962,
+            -0.7179097896591387
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 15,
+          "total": 15,
+          "sign_p": 0.00010751117672946897
+        },
+        "fusion_w": {
+          "exact": 0.3425088947703548,
+          "smooth": 0.3536123460567998,
+          "hash": 0.3038787591728454
+        },
+        "state_bytes": 8192
+      },
+      {
+        "seed": 12,
+        "bpc_A": 4.943030574994143,
+        "bpc_C": 4.576555304103254,
+        "ci_C_minus_A": {
+          "mean": -0.3664752708908906,
+          "ci95": [
+            -0.4270259109508303,
+            -0.30581990435960105
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 14,
+          "total": 15,
+          "sign_p": 0.0007891129890156279
+        },
+        "fusion_w": {
+          "exact": 0.3405030263479287,
+          "smooth": 0.3503006982564298,
+          "hash": 0.3091962753956415
+        },
+        "state_bytes": 8192
+      },
+      {
+        "seed": 13,
+        "bpc_A": 4.928129932620612,
+        "bpc_C": 4.412073838220776,
+        "ci_C_minus_A": {
+          "mean": -0.516056094399837,
+          "ci95": [
+            -0.5812716331389269,
+            -0.4485272648344548
+          ],
+          "p_negative": 1.0,
+          "n": 2047
+        },
+        "wins": {
+          "wins": 14,
+          "total": 15,
+          "sign_p": 0.0007891129890156279
+        },
+        "fusion_w": {
+          "exact": 0.34124459977356614,
+          "smooth": 0.35253047938483695,
+          "hash": 0.30622492084159697
+        },
+        "state_bytes": 8192
+      }
+    ],
+    "M_previous": 64
+  }
+}

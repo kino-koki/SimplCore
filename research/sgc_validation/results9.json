@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "note": "第九阶段：流式视图完整性 / 结构性张力 / 仓库元数据对账 / 全量回归",
+    "seconds": 2.6299234599999863
+  },
+  "E43_full_stream_duality": {
+    "rows": [
+      {
+        "enabled": false,
+        "blend": 0.0,
+        "gain": 0.0,
+        "pbg": 0.0,
+        "rel_error": 8.001296602955782e-08,
+        "pass": true,
+        "bank_occupied": 0
+      },
+      {
+        "enabled": true,
+        "blend": 0.1,
+        "gain": 0.0,
+        "pbg": 0.0,
+        "rel_error": 7.684506975677076e-08,
+        "pass": true,
+        "bank_occupied": 41
+      },
+      {
+        "enabled": true,
+        "blend": 0.1,
+        "gain": 4.0,
+        "pbg": 0.0,
+        "rel_error": 8.894053301796396e-08,
+        "pass": true,
+        "bank_occupied": 42
+      },
+      {
+        "enabled": true,
+        "blend": 0.1,
+        "gain": 4.0,
+        "pbg": 24.0,
+        "rel_error": 9.966854486271481e-08,
+        "pass": true,
+        "bank_occupied": 46
+      },
+      {
+        "enabled": true,
+        "blend": 0.0,
+        "gain": 0.0,
+        "pbg": 0.0,
+        "rel_error": 8.084688111493074e-08,
+        "pass": true,
+        "bank_occupied": 40
+      }
+    ],
+    "all_pass": true,
+    "before_fix": "step(): gate/u -> spectral IIR -> readout_coeff() -> y；无 loc / inst_scale / bank / local_read / POLE_BANK / LayerNorm",
+    "fixes": [
+      {
+        "issue": "step() 只实现谱核 IIR，缺 loc、inst_scale、LayerNorm，连关闭融入时都不等于 forward",
+        "fix": "init_state 扩展为完整 O(1) dict；step 逐项补 6 个分支；新增 _causal_tap 与 F.conv1d 同构"
+      },
+      {
+        "issue": "forward 从不调用 write_batch，bank 永远空、read 恒为 0，融入路径等于没生效",
+        "fix": "forward 在 enabled 时先 bank.write_batch(c, x) 再 read(c)"
+      },
+      {
+        "issue": "POLE_BANK 在 step 无对应状态",
+        "fix": "pole_bank (B,4,D) 一阶递推，等价于 4 个 rho 的 FFT 卷积求和"
+      }
+    ],
+    "state_dimensions": {
+      "spectral": "M×D complex64",
+      "local_hist": "D×3",
+      "read_hist": "D×(k-1)",
+      "pole_bank": "4×D",
+      "all_independent_of_L": true
+    },
+    "note": "仍未执行 torch；numpy 影子按 sgc_torch.py 逐行翻译，验证完整 forward 的每一项都有 O(1) 流式对应。"
+  },
+  "E44_structural_tension": {
+    "rows": [
+      {
+        "theta": 2,
+        "occupied": 37,
+        "max_collisions": 6,
+        "freq_replacements": 17,
+        "winner_mismatches": 10,
+        "vectorized_equivalent": false
+      },
+      {
+        "theta": 4,
+        "occupied": 41,
+        "max_collisions": 5,
+        "freq_replacements": 1,
+        "winner_mismatches": 1,
+        "vectorized_equivalent": false
+      },
+      {
+        "theta": 8,
+        "occupied": 42,
+        "max_collisions": 3,
+        "freq_replacements": 0,
+        "winner_mismatches": 0,
+        "vectorized_equivalent": true
+      },
+      {
+        "theta": 256,
+        "occupied": 46,
+        "max_collisions": 3,
+        "freq_replacements": 0,
+        "winner_mismatches": 0,
+        "vectorized_equivalent": true
+      }
+    ],
+    "finding": "freq 淘汰是顺序依赖的（哪次碰撞先累计到 θ 决定谁被替），scatter_reduce(amin) / cummin 只表达「每桶最早写入胜出」，无法向量化表达「累计碰撞后的替换」。",
+    "boundary": "因此 §6「整段训练与流式递推逐位一致（fp32 <6e-7）」的成立条件是不触发 freq 淘汰（θ 足够大或负载低）；E35 与 E43 的对拍均在此条件下。一旦 §1.1 的淘汰机制触发，训练整段视图与流式逐步视图是不同口径，不得互相冲抵（与 README 对两台旋钮、云端/本地两线的治理规则同构）。",
+    "note": "这是结构性张力登记，不是宣称 README 错误；实现上可选「流式也用 scatter amin 而禁用 freq」或「训练也走逐步」之一，但前者削弱 §1.1 机制、后者违反 §6 无逐步循环，需项目方定夺。"
+  },
+  "E45_repo_page_ledger": {
+    "repo": "kino-koki/SimplCore",
+    "metadata_checks": [
+      {
+        "item": "0 stars / 0 forks / 12 commits / 1 branch",
+        "pass": true,
+        "detail": "第一/二阶段陈述与页面一致"
+      },
+      {
+        "item": "最新提交 2026-12-17 由 Fusion Bot",
+        "pass": true,
+        "detail": "c7c8c56 chore(manifest): refresh SHA-256 entries for CHANG"
+      },
+      {
+        "item": "Apache-2.0 license",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "item": "Topics 含 language-model / attention-free / spectral-convolution / streaming-inference",
+        "pass": true,
+        "detail": "支撑「是文本模型架构」与「无注意力」两条定位"
+      },
+      {
+        "item": "About 描述与 §1 架构一句话一致",
+        "pass": true,
+        "detail": "纯谱卷积（SGC）序列架构研究实现：无注意力算子，训练走 FFT、推理走 O(1) IIR 流式；含纯度守卫、等预算对照…"
+      },
+      {
+        "item": "-Phase 外部仓库引用",
+        "pass": true,
+        "detail": "README「历史产物已移出，可从 git 历史取回」；外部仓库未取回，记 SKIP"
+      }
+    ],
+    "all_meta_pass": true,
+    "path_rows": [
+      {
+        "path": "NAMING_POLICY.md",
+        "claimed_in": "README「必读：NAMING_POLICY.md」",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/SGC_CORE.md",
+        "claimed_in": "§1 细节",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/NUMERICAL_STABILITY.md",
+        "claimed_in": "§1 细节",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/MIXER_STREAM.md",
+        "claimed_in": "§1 细节",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/ALL_GATES_UNIFIED.md",
+        "claimed_in": "§1.1 / §7",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/FIRST_FULL_GATE_TABLE.md",
+        "claimed_in": "§7 追平到哪一步",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+        "claimed_in": "§1.1 实证线",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/SGC_H_LONGCONTEXT_REPORT.md",
+        "claimed_in": "§1.1 实证线",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/LONGCONTEXT_EXTRAP_PROBE.json",
+        "claimed_in": "§1.1 8192 档",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/SGC_H_LONGCONTEXT_SEARCH.md",
+        "claimed_in": "§1.1 失败配置",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/REAL_CORPUS_PREREG.md",
+        "claimed_in": "§1.1 判输",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/FIX_GAIN.md",
+        "claimed_in": "§1.1 lr 翻盘",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/MQAR_PROTOCOL.md",
+        "claimed_in": "§6 三闸门",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/MERGE_2026-12-11.md",
+        "claimed_in": "§2 云端本地合并",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/CONFIGS.md",
+        "claimed_in": "§4 配方",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "docs/TRAINING.md",
+        "claimed_in": "§4 预算推导",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "scripts/validate_imports.py",
+        "claimed_in": "§2 8 项自检",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "scripts/verify_pipeline.py",
+        "claimed_in": "§2 14 项",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "scripts/pack_text_corpus.py",
+        "claimed_in": "§3 打包",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "scripts/real_corpus_sgc_bench.py",
+        "claimed_in": "§1.1 实证线",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "scripts/longctx_sgc_bench.py",
+        "claimed_in": "§1.1 实证线",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "MANIFEST.sha256",
+        "claimed_in": "治理 / 本台 E37 对齐",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "COLDCHECK.json",
+        "claimed_in": "治理 / E33 登记",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "CLAIM_STATUS.md",
+        "claimed_in": "治理 / E33 登记",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "configs/pretrain/general-350m.yaml",
+        "claimed_in": "§4 规模表",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "atlas/legacy_mixers/",
+        "claimed_in": "§4 / §5 / §6 归档",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "experiments/last_occurrence/",
+        "claimed_in": "§6 预注册证伪",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "simplcore/core/eval/equal_budget",
+        "claimed_in": "§7 CLI",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      },
+      {
+        "path": "simplcore/core/arch/sgc_h_long.py",
+        "claimed_in": "§1.1 复用实现",
+        "top_level_visible": true,
+        "status": "VISIBLE",
+        "content_available": false
+      }
+    ],
+    "visible": 29,
+    "not_in_page_tree": [],
+    "governance_files_in_tree": [
+      "CHANGELOG.md",
+      "CLAIM_STATUS.md",
+      "COLDCHECK.json",
+      "MANIFEST.json",
+      "MANIFEST.sha256",
+      "REVISION_LOG.md"
+    ],
+    "SKIP_rule": "页面只给文件名，不给文件内容；治理文件/子目录内容一律记 SKIP 不记 FAIL，与 README §2「SKIP 说明本机没备料」同口径。",
+    "note": "本台不联网取回仓库内容；页面转录是唯一真源。NOT_IN_PAGE_TREE 只表示 GitHub 折叠树未展开该路径，不等于文件不存在。"
+  },
+  "E46_final_regression": {
+    "checks": [
+      {
+        "check": "py_compile",
+        "pass": true,
+        "detail": "sgc_torch / train_real / run_lab9"
+      },
+      {
+        "check": "purity_guard",
+        "pass": true,
+        "detail": "11/11"
+      },
+      {
+        "check": "E38_rerun",
+        "pass": true,
+        "detail": "11 checks"
+      },
+      {
+        "check": "no_attention_identifiers",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "check": "softmax_only_in_loss",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "check": "state_dim_independent_of_L",
+        "pass": true,
+        "detail": "11 状态声明，引用 L 的 0 行"
+      },
+      {
+        "check": "step_has_local_hist",
+        "pass": true,
+        "detail": "local_hist"
+      },
+      {
+        "check": "step_has_inst_scale",
+        "pass": true,
+        "detail": "inst_scale"
+      },
+      {
+        "check": "step_has_bank.write",
+        "pass": true,
+        "detail": "bank.write"
+      },
+      {
+        "check": "step_has_bank.read",
+        "pass": true,
+        "detail": "bank.read"
+      },
+      {
+        "check": "step_has_pole_bank",
+        "pass": true,
+        "detail": "pole_bank"
+      },
+      {
+        "check": "step_has_self.norm",
+        "pass": true,
+        "detail": "self.norm"
+      },
+      {
+        "check": "forward_writes_bank",
+        "pass": true,
+        "detail": "write_batch(c, x)"
+      }
+    ],
+    "all_pass": true,
+    "manifest_files": 33,
+    "note": "第九阶段改动后的全量回归；仍未执行 torch。"
+  }
+}

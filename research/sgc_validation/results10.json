@@ -1,0 +1,340 @@
+{
+  "meta": {
+    "note": "第十阶段：README 数值审计 / 判定表可执行化 / 契约与回归收口",
+    "seconds": 2.707526555999948
+  },
+  "E47_numeric_ledger": {
+    "rows": [
+      {
+        "item": "§1.1 对 attention 逐窗配对差",
+        "claimed": "-0.1061",
+        "recomputed": "-0.1061",
+        "status": "exact",
+        "note": "6.4164 - 6.5225 = -0.1061，逐位一致"
+      },
+      {
+        "item": "§1.1 对 mamba 逐窗配对差",
+        "claimed": "-0.0336",
+        "recomputed": "-0.0335",
+        "status": "rounding",
+        "note": "由已发表的四位小数重算得 -0.0335；差 1e-4 属末位舍入（内部值精度更高），CI95 [-0.0343,-0.0329] 与 -0.0336 自洽"
+      },
+      {
+        "item": "§1.1 联想召回配对差",
+        "claimed": "+0.0272",
+        "recomputed": "0.027",
+        "status": "rounding",
+        "note": "0.620-0.593=0.027，与 +0.0272 差 2e-4，属均值末位舍入；CI95 [+0.0081,+0.0486] 与 0.0272 自洽"
+      },
+      {
+        "item": "§1 sgc-h 旁路每层字节",
+        "claimed": "16,512 B",
+        "recomputed": "16512",
+        "status": "exact",
+        "note": "(S+1)(code_dim+tag_dim)*4 = 129*32*4 = 16512，逐位一致"
+      },
+      {
+        "item": "§1.1 L=4096 状态比",
+        "claimed": "65.7×",
+        "recomputed": "65.667",
+        "status": "exact",
+        "note": "1048576/15968 = 65.667 ≈ 65.7；8192 档 2097152/15968 = 131.335 ≈ 131×，两档共用 15,968 B 作分母，自洽"
+      },
+      {
+        "item": "§6 真源码实验室壁钟加速",
+        "claimed": "3.36×",
+        "recomputed": "3.3654",
+        "status": "exact",
+        "note": "2.238/0.665 = 3.3654 ≈ 3.36"
+      },
+      {
+        "item": "§1 流式常驻状态 (M=64,D=1024)",
+        "claimed": "≈524 KiB",
+        "recomputed": "524,288 B = 512 KiB = 524.288 KB",
+        "status": "unit_mix",
+        "note": "2*M*D*4 = 524288 B 数值正确，但十进制 524.288 KB 被标成二进制 \"524 KiB\"；正确写法是 512 KiB / 524.3 KB。前九阶段沿用了该标签，本轮一并更正。"
+      },
+      {
+        "item": "§1.1 状态字节 15,968 vs §1 旁路 16,512 / 谱态 16,384",
+        "claimed": "15,968 B",
+        "recomputed": "16,512 B / 16,384 B / 15,968 B",
+        "status": "ambiguous",
+        "note": "15,968 = 16,512 - 544 = 16,384 - 416，与文中任一口径都差一截；页面未给 15,968 的构成明细（可能扣除了某些不计入的 buffer）。本台不猜构成，登记为口径未明；E10 用 2*M*D*4=16,384 B 得 64×/128×，与 README 65.7×/131× 的差别正来自这 416 B。"
+      },
+      {
+        "item": "§1.1 CPU 常数 \"随 L 恒定\"",
+        "claimed": "108.7@128 → 109.9@2048",
+        "recomputed": "1.0110",
+        "status": "exact",
+        "note": "比值 1.0110（1.1% 漂移），\"恒定\"成立；attention 2.4@128→21.4@2048→85.3@8192 为 8.92×/35.54×，随 L 增长，O(1) 渐近性质对比成立"
+      },
+      {
+        "item": "§4 参数账 non-embed/total (350m)",
+        "claimed": "247.4M / 280.2M",
+        "recomputed": "0.8829",
+        "status": "bench_diff",
+        "note": "比值 0.8829，嵌入占比 11.7%；本台无 torch、analytic_params() 未运行（E36 已登记），只做算术核对不复核实算值"
+      },
+      {
+        "item": "§6 淘汰规则预注册",
+        "claimed": "0.0189 vs 0.9655",
+        "recomputed": "n/a",
+        "status": "bench_diff",
+        "note": "本台 E19/E24 的 last 臂未显著更差（大特征域/单位化校验门/显式假绑定口径差异，第四阶段已登记）；绝对值不可直接对照，不宣称 README 错误"
+      },
+      {
+        "item": "§1.1 长度外推",
+        "claimed": "4096: -0.0366 / 72/72；8192: 6.4129, -0.0364 / 72/72",
+        "recomputed": "n/a",
+        "status": "bench_diff",
+        "note": "本台 E10 是同读出头不同 L 段落评估（256→8192 漂 0.079 bits），非自回归生成外推，不能替代；E33 已登记"
+      },
+      {
+        "item": "§7 等预算固定项",
+        "claimed": "64000 tokens / seq-len 128 / 3 seeds 1234,1235,1236",
+        "recomputed": "n/a",
+        "status": "exact",
+        "note": "E40 已把预注册早期 seq-len 512 更正为 128 并补齐 6 个 --sc-override，逐字对齐"
+      }
+    ],
+    "counts": {
+      "exact": 6,
+      "rounding": 2,
+      "unit_mix": 1,
+      "ambiguous": 1,
+      "bench_diff": 3
+    },
+    "total": 13,
+    "source": "user_doc 1（GitHub 仓库页，含 README 全文）",
+    "corrections": [
+      {
+        "item": "§1 流式常驻状态 (M=64,D=1024)",
+        "claimed": "≈524 KiB",
+        "recomputed": "524,288 B = 512 KiB = 524.288 KB",
+        "status": "unit_mix",
+        "note": "2*M*D*4 = 524288 B 数值正确，但十进制 524.288 KB 被标成二进制 \"524 KiB\"；正确写法是 512 KiB / 524.3 KB。前九阶段沿用了该标签，本轮一并更正。"
+      },
+      {
+        "item": "§1.1 状态字节 15,968 vs §1 旁路 16,512 / 谱态 16,384",
+        "claimed": "15,968 B",
+        "recomputed": "16,512 B / 16,384 B / 15,968 B",
+        "status": "ambiguous",
+        "note": "15,968 = 16,512 - 544 = 16,384 - 416，与文中任一口径都差一截；页面未给 15,968 的构成明细（可能扣除了某些不计入的 buffer）。本台不猜构成，登记为口径未明；E10 用 2*M*D*4=16,384 B 得 64×/128×，与 README 65.7×/131× 的差别正来自这 416 B。"
+      }
+    ],
+    "note": "全部为算术自洽 / 口径核对，不复核实验本身；status=bench_diff 表示与本台台架口径不同，按 P5 隔离不冲抵。"
+  },
+  "E48_judge": {
+    "self_test": {
+      "cases": [
+        {
+          "case": "PASS_like",
+          "verdict": "PASS",
+          "ci95": [
+            -0.1008598078646424,
+            -0.0966110557539333
+          ],
+          "win_frac": 1.0,
+          "checks": {
+            "P1_A_state_recorded": "SKIP",
+            "P1_B_state_recorded": "PASS",
+            "P4_state_fp32": "PASS",
+            "P4_step_forward_duality": "PASS",
+            "P4_no_freq_eviction": "PASS",
+            "P2_A_loss_descent": "SKIP",
+            "P2_B_loss_descent": "PASS"
+          }
+        },
+        {
+          "case": "STAT_INDISTINGUISHABLE_like",
+          "verdict": "STAT_INDISTINGUISHABLE",
+          "ci95": [
+            -0.050815654760841635,
+            0.009040698966187241
+          ],
+          "win_frac": 0.6666666666666666,
+          "checks": {
+            "P1_A_state_recorded": "SKIP",
+            "P1_B_state_recorded": "PASS",
+            "P4_state_fp32": "PASS",
+            "P4_step_forward_duality": "PASS",
+            "P4_no_freq_eviction": "PASS",
+            "P2_A_loss_descent": "SKIP",
+            "P2_B_loss_descent": "PASS"
+          }
+        },
+        {
+          "case": "FAIL_DIRECTION_POSITIVE_like",
+          "verdict": "FAIL_DIRECTION_POSITIVE",
+          "ci95": [
+            0.05588690316437061,
+            0.05979320193544077
+          ],
+          "win_frac": 0.0,
+          "checks": {
+            "P1_A_state_recorded": "SKIP",
+            "P1_B_state_recorded": "PASS",
+            "P4_state_fp32": "PASS",
+            "P4_step_forward_duality": "PASS",
+            "P4_no_freq_eviction": "PASS",
+            "P2_A_loss_descent": "SKIP",
+            "P2_B_loss_descent": "PASS"
+          }
+        }
+      ],
+      "all_expected": true,
+      "e44_condition_branch": {
+        "check": "P4_no_freq_eviction",
+        "status": "SKIP_CONDITION",
+        "detail": "freq_replacements=17 > 0 → E44：训练整段与流式逐步不同口径，按 P5 隔离，不得报逐位一致"
+      },
+      "note": "模拟数据只验证判定器对三档与 E44 条件分支的机械正确性，不构成任何关于 SimplCore 的结果或结论。"
+    },
+    "verdict": "JUDGE_READY",
+    "p3_rule": "CI95 上界 < 0 且胜窗 >= 0.60 -> PASS；方向为负但 CI 跨零 -> STAT_INDISTINGUISHABLE（不得表述为赢）；方向为正 -> FAIL_DIRECTION_POSITIVE",
+    "governance": "缺料一律 SKIP 不记 FAIL（README §2）；freq_replacements>0 触发 E44 条件分支 SKIP_CONDITION，按 P5 隔离",
+    "fixes": [
+      {
+        "issue": "check_p1_p4 用 `b.get(k) or a.get(k)`，freq_replacements=0 被当作 falsy 回退，把\"无淘汰\"误记 SKIP",
+        "fix": "改为显式 is not None 的 pick()"
+      },
+      {
+        "issue": "自检三档共用同一个 rng 且噪声为 seed 级常量，STAT 档实际 CI 未跨零，判定器按规则给出 PASS（逻辑正确、模拟数据错）",
+        "fix": "每档独立 RNG + 逐窗独立噪声，标定 shift=-0.01/noise=0.30 使 CI 跨零"
+      }
+    ],
+    "note": "模拟数据只验证判定逻辑，不构成任何关于 SimplCore 的结果。"
+  },
+  "E49_contract_and_map": {
+    "prereg_updated": true,
+    "evidence_map_v3": {
+      "claims": [
+        {
+          "id": "C1",
+          "claim": "LTI 谱卷积内核未变，无 KV cache",
+          "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+          "regime": "静态 AST + 数值审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C2",
+          "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+          "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+          "regime": "冻结混合器",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C3",
+          "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+          "evidence": "results2.json E9 + results3.json E15/E17",
+          "regime": "冻结混合器 + 闭式/ridge 读出头",
+          "seeds": 3,
+          "ci": [
+            -0.8692,
+            -0.7276
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C4",
+          "claim": "容量律 K*=1.59·S，无免费扩容",
+          "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+          "regime": "解析 + 蒙特卡洛",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C5",
+          "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+          "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+          "regime": "合成语料 + 窗口 attention 参考臂",
+          "seeds": 3,
+          "ci": [
+            -0.6967,
+            -0.2211
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C6",
+          "claim": "谱态必须 fp32，核生成用同构累乘",
+          "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+          "regime": "数值解析 + 精度模拟",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C7",
+          "claim": "交接包数学与已验证算子对齐",
+          "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+          "regime": "静态公式数值等价（未执行 torch）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C8",
+          "claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+          "evidence": "PREREG_REALTRAIN.md P3（第八阶段 E40 已按 README §7 更正命令）；未执行",
+          "regime": "端到端梯度真训",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "OPEN"
+        },
+        {
+          "id": "C9",
+          "claim": "云端 sgc_u_* 统一档已有端到端梯度真训读数，真实语料等预算闸门已过",
+          "evidence": "README §1.1 / §7；docs/FIRST_FULL_GATE_TABLE.md 首张过全部闸门的等预算表；docs/ALL_GATES_UNIFIED.md 3 seeds 配对 CI",
+          "regime": "端到端梯度真训（云端既有证据，非本台产出）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true,
+          "status": "EXTERNAL_EVIDENCE",
+          "note": "第七阶段 E33 重大更正：前六阶段把「闸门未过」与「真训未执行」绑定陈述属误读；本条是既有结论，不是本台新发现，也不解除 128k 档显著劣于 / 独立 paper 语料档偏输的边界。"
+        },
+        {
+          "id": "C10",
+          "claim": "P1–P5 判定表已可执行化，三档判定与 E44 条件分支逻辑自检通过",
+          "evidence": "judge_realtrain.py + results10.json E48（JUDGE_READY）",
+          "regime": "判定逻辑自检（模拟数据，非结果）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "READY",
+          "note": "不解除 C8 OPEN；只是把「跑完填表」从人工变成机械、可复现。"
+        },
+        {
+          "id": "C11",
+          "claim": "README 数值内部算术自洽，两处口径需标注（524 KiB 单位混用 / 15,968 B 构成未明）",
+          "evidence": "results10.json E47（13 项：exact/rounding/unit_mix/ambiguous/bench_diff）",
+          "regime": "文本算术审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "AUDITED"
+        }
+      ],
+      "open": [
+        "C8"
+      ],
+      "total": 11
+    },
+    "regression": {
+      "py_compile": true,
+      "purity": {
+        "passed": 11,
+        "total": 11
+      },
+      "E38_rerun": true,
+      "manifest_files": 37
+    },
+    "note": "历史 results*.json 快照不改动（失败配置/历史读数不删不藏）。"
+  }
+}

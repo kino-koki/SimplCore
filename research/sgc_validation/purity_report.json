@@ -1,0 +1,97 @@
+{
+  "static": {
+    "trunk_files": [
+      "sgc_core.py",
+      "run_lab.py"
+    ],
+    "control_files": [
+      "run_lab2.py"
+    ],
+    "checks": [
+      {
+        "check": "trunk_no_LxL_matrix",
+        "pass": true,
+        "detail": "主干 L×L 张量构造数 = 0; 参考臂 exp_budget 的 A=zeros((n,Lg,Lg)) 仅存在于 CONTROL"
+      },
+      {
+        "check": "trunk_no_QKV_projection",
+        "pass": true,
+        "detail": "主干 Q/K/V 投影赋值 = 0；trunk 里的 V 是词表常量 V=32，不是投影矩阵"
+      },
+      {
+        "check": "trunk_softmax_only_output_layer",
+        "pass": true,
+        "detail": "剥离注释/docstring 后命中 3 行 [371, 632, 661]；均为 bpc 指标与微调的 logits 归一化，非跨槽/跨 L 路由"
+      },
+      {
+        "check": "poles_independent_of_input",
+        "pass": true,
+        "detail": "p 赋值 3 处，全部只由 rho/theta 计算；输入相关赋值 0 处"
+      },
+      {
+        "check": "no_L_growing_state",
+        "pass": true,
+        "detail": "以 L 为维度分配 3 处，目标全部是 out（每 token 输出张量，O(L) 数据）；状态/缓存类分配 0 处。明细 [(90, 'out', 'out = np.empty((L, a.shape[1]), dtype=F32)'), (131, 'out', 'out = np.empty((L, D), dtype=F32)'), (160, 'out', 'out = np.empty((L, D), dtype=F32)')]"
+      },
+      {
+        "check": "control_isolated",
+        "pass": true,
+        "detail": "attention 参考臂的成对打分矩阵只存在于 CONTROL，且不参与任何主干读数"
+      }
+    ]
+  },
+  "numeric": {
+    "checks": [
+      {
+        "check": "state_independent_of_L",
+        "pass": true,
+        "detail": "shape [64, 32], bytes 16384"
+      },
+      {
+        "check": "lti_vs_ltv_discriminable",
+        "pass": true,
+        "detail": "LTI 残差 0.00e+00；LTV 反例偏离 18.414（说明判据确实能区分，不是永远 PASS）"
+      },
+      {
+        "check": "FFT_IIR_duality_long_L",
+        "pass": true,
+        "detail": "{\"512\": {\"fft_vs_iir\": 3.9534018014819594e-07, \"fft_vs_block\": 2.4398721620855213e-07}, \"4096\": {\"fft_vs_iir\": 6.119698809925467e-07, \"fft_vs_block\": 3.8027926052564e-07}, \"16384\": {\"fft_vs_iir\": 6.58573810596863e-07, \"fft_vs_block\": 3.970060618030402e-07}}"
+      },
+      {
+        "check": "hash_bank_constant_capacity",
+        "pass": true,
+        "detail": "tag (128, 16), val (128, 32), used (128,); 读出 (400, 32)（固定维向量，与 L 无关）"
+      },
+      {
+        "check": "fusion_coeffs_input_independent",
+        "pass": true,
+        "detail": "两组不同推理批次共用同一组冻结系数 {'exact': 0.3409, 'smooth': 0.3616, 'hash': 0.2975}，逐样本线性叠加误差 (0.0e+00, 0.0e+00)。诚实边界：系数由训练集闭式统计一次性算出（\"训练后冻结\"），不是与训练数据无关；但推理时不是 x 的函数、无路由自由度"
+      }
+    ],
+    "duality": {
+      "512": {
+        "fft_vs_iir": 3.9534018014819594e-07,
+        "fft_vs_block": 2.4398721620855213e-07
+      },
+      "4096": {
+        "fft_vs_iir": 6.119698809925467e-07,
+        "fft_vs_block": 3.8027926052564e-07
+      },
+      "16384": {
+        "fft_vs_iir": 6.58573810596863e-07,
+        "fft_vs_block": 3.970060618030402e-07
+      }
+    },
+    "state_ledger": {
+      "O1_spectral_state": 16384,
+      "O1_hash_bank": 25088,
+      "O1_pole_bank": 512,
+      "OL_input_and_fft_workspace": "随 L 线性（输入本身与 FFT 的 2L 工作区），不是常驻状态",
+      "OL2_none": "主干从未构造 L×L 张量",
+      "KV_cache": "不存在；E10 的 KV 列是 attention 参照换算，E12 的 A 矩阵属于 CONTROL 臂"
+    }
+  },
+  "total": 11,
+  "passed": 11,
+  "verdict": "SGC (LTI 谱卷积, 无 KV cache)"
+}

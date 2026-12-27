@@ -1,0 +1,380 @@
+{
+  "meta": {
+    "note": "第八阶段：收口后融入对拍 / override 治理 / 契约核对 / 图谱 v2 / 总检",
+    "seconds": 31.227865883999982
+  },
+  "E38_handoff_fusion": {
+    "checks": [
+      {
+        "check": "switch_defaults_false",
+        "pass": true,
+        "detail": "sgc_h_long_enabled 缺省 False"
+      },
+      {
+        "check": "bank_per_layer",
+        "pass": true,
+        "detail": "mixer 内持有 bank，model 级不重复"
+      },
+      {
+        "check": "blend_is_constant",
+        "pass": true,
+        "detail": "blend 为 cfg 常数，无 softmax 归一化权重"
+      },
+      {
+        "check": "code_proj_frozen_buffer",
+        "pass": true,
+        "detail": "冻结 LSH 投影，与 README §6「冻结 LSH 随机投影」一致"
+      },
+      {
+        "check": "no_python_loop_over_L",
+        "pass": true,
+        "detail": "forward 中 range(L) 循环 0 处；POLE_BANK 用 4 次常数 FFT 卷积求值"
+      },
+      {
+        "check": "pole_bank_constants",
+        "pass": true,
+        "detail": "POLE_BANK=(0,.5,.9,.99)，rho 全常数 => LTI"
+      },
+      {
+        "check": "read_vectorized",
+        "pass": true,
+        "detail": "read 用 gather + 布尔掩码，无 Python 逐步循环"
+      },
+      {
+        "check": "write_batch_scatter_amin",
+        "pass": true,
+        "detail": "scatter_reduce(amin) == §6 scatter_ + cummin 语义（E35 已验向量化等价）"
+      },
+      {
+        "check": "disabled_bitwise_equals_original_sgc",
+        "pass": true,
+        "detail": "关闭/全旋钮为 0 时与原 sgc 逐位差 0.0e+00"
+      },
+      {
+        "check": "miss_smooth_fallback_to_spectrum",
+        "pass": true,
+        "detail": "未命中 h=0 时 out==spec，逐位差 0.0e+00；命中时注入范数 0.4851"
+      },
+      {
+        "check": "state_independent_of_L",
+        "pass": true,
+        "detail": "每层 bank 25600 B + 谱态 16384 B + POLE_BANK 512 B（D=32 台架）；README 的 (S+1)(c+t)·4=16,512 B 是 c=t=16 的 code+tag 双表口径"
+      }
+    ],
+    "all_pass": true,
+    "per_layer_state_bytes": {
+      "bank": 25600,
+      "spectral": 16384,
+      "pole_bank": 512,
+      "total": 42496
+    },
+    "note": "仍未执行 torch；本台是 AST 静态审计 + numpy 公式对拍，验证交接包已能表达 §1.1 收口后实现且关闭时逐位回到原 sgc。"
+  },
+  "E39_override_governance": {
+    "rows": [
+      {
+        "case": "legal_overrides",
+        "pass": true,
+        "detail": "7 个合法 override 全部生效：{'mixer': 'sgc', 'vocab_size': 64, 'sgc_init_mode': 'linear', 'sgc_kernel_norm': 'analytic_l2', 'sgc_u_trapezoid': True, 'sgc_u_phase': True, 'sgc_u_mimo_rank': 4, 'sgc_h_long_enabled': True, 'sgc_h_long_sgc_blend': 0.1}"
+      },
+      {
+        "case": "retired_knobs_rejected",
+        "pass": true,
+        "detail": [
+          [
+            "sgc_multi_scale",
+            "REJECTED: 退役旋钮 sgc_multi_scale=true 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "num_kernels",
+            "REJECTED: 退役旋钮 num_kernels=true 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "path_gate",
+            "REJECTED: 退役旋钮 path_gate=true 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "mixer=sgc-r",
+            "REJECTED: 退役旋钮 mixer=sgc-r 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "mixer=sgc-bind",
+            "REJECTED: 退役旋钮 mixer=sgc-bind 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "mixer=sgc-d",
+            "REJECTED: 退役旋钮 mixer=sgc-d 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "mixer=snn-sgc",
+            "REJECTED: 退役旋钮 mixer=snn-sgc 已移出注册表，明确拒绝（不静默忽略）"
+          ],
+          [
+            "mixer=srf",
+            "REJECTED: 退役旋钮 mixer=srf 已移出注册表，明确拒绝（不静默忽略）"
+          ]
+        ]
+      },
+      {
+        "case": "unknown_key_rejected",
+        "pass": true,
+        "detail": "未知键明确报错"
+      },
+      {
+        "case": "default_bitwise_unchanged",
+        "pass": true,
+        "detail": "重复设置同一缺省值后配置字典逐位相同"
+      },
+      {
+        "case": "equal_budget_has_no_config_flag",
+        "pass": true,
+        "detail": "README §7 复现命令不含 --config；早期文档写法会报 unrecognized arguments"
+      }
+    ],
+    "all_pass": true,
+    "legal_keys": [
+      "mixer",
+      "vocab_size",
+      "sgc_init_mode",
+      "sgc_kernel_norm",
+      "sgc_u_trapezoid",
+      "sgc_u_phase",
+      "sgc_u_mimo_rank",
+      "sgc_h_long_enabled",
+      "sgc_h_long_sgc_blend",
+      "sgc_h_long_local_read_k",
+      "sgc_h_long_local_read_gain",
+      "sgc_h_long_pole_bank_gain",
+      "num_bases"
+    ],
+    "retired_keys": [
+      "sgc_multi_scale",
+      "num_kernels",
+      "path_gate",
+      "mixer=sgc-r",
+      "mixer=sgc-bind",
+      "mixer=sgc-d",
+      "mixer=snn-sgc",
+      "mixer=srf"
+    ],
+    "note": "这是 README §2「--override 检查里同时守住合法 override 生效与退役旋钮明确拒绝」的最小可执行补检，补 E36b 只做静态名字检查的不足。"
+  },
+  "E40_contract_alignment": {
+    "readme_params": {
+      "preset": "small",
+      "baseline": "transformer",
+      "mode": "equal_token",
+      "tokens": "64000",
+      "seq-len": "128",
+      "corpus": "data/processed/demo",
+      "sc-override": "sgc_u_mimo_rank=4",
+      "seeds": "1234",
+      "out": "runs/eq_real_unified_3seeds.json"
+    },
+    "prereg_params": {
+      "preset": "small",
+      "baseline": "transformer",
+      "mode": "equal_token",
+      "tokens": "64000",
+      "seq-len": "128",
+      "corpus": "data/processed/demo",
+      "sc-override": "sgc_h_long_sgc_blend=0.1",
+      "seeds": "1234",
+      "out": "runs/realtrain_fused.json",
+      "data-dir": "data/processed/demo",
+      "config": "configs/pretrain/general-350m.yaml",
+      "steps": "2000"
+    },
+    "param_diffs_before_fix": [
+      {
+        "param": "config",
+        "readme": null,
+        "prereg": "configs/pretrain/general-350m.yaml"
+      },
+      {
+        "param": "data-dir",
+        "readme": null,
+        "prereg": "data/processed/demo"
+      },
+      {
+        "param": "out",
+        "readme": "runs/eq_real_unified_3seeds.json",
+        "prereg": "runs/realtrain_fused.json"
+      },
+      {
+        "param": "sc-override",
+        "readme": "sgc_u_mimo_rank=4",
+        "prereg": "sgc_h_long_sgc_blend=0.1"
+      },
+      {
+        "param": "steps",
+        "readme": null,
+        "prereg": "2000"
+      }
+    ],
+    "missing_sc_overrides_before_fix": [],
+    "readme_sc_overrides": [
+      "mixer=sgc",
+      "vocab_size=64",
+      "sgc_init_mode=linear",
+      "sgc_kernel_norm=analytic_l2",
+      "sgc_u_trapezoid=true",
+      "sgc_u_phase=true",
+      "sgc_u_mimo_rank=4"
+    ],
+    "readme_seq_len": "128",
+    "diff_note": "config / data-dir / steps / out 四项差异来自预注册早期把 train_real 与 equal_budget 两条命令塞进同一个 bash 块，解析出的\"预注册参数\"是混合产物；真正需要修的是 seq-len=512 与 6 个缺失的 --sc-override。",
+    "note": "README §7 完整复现命令是唯一真源；预注册早期版本漏了 6 个 --sc-override 且 seq-len 写成 512（原文 128），会导致 P3 复现对不上云端基准。"
+  },
+  "E40b_fix_applied": {
+    "replaced": true,
+    "seq_len": "512 -> 128",
+    "added_overrides": [
+      "vocab_size=64",
+      "sgc_init_mode=linear",
+      "sgc_kernel_norm=analytic_l2",
+      "sgc_u_trapezoid=true",
+      "sgc_u_phase=true",
+      "sgc_u_mimo_rank=4"
+    ],
+    "split_into": [
+      "A 云端基准",
+      "B 收口后实现",
+      "C 交接包自选"
+    ]
+  },
+  "E41_evidence_map_v2": {
+    "claims": [
+      {
+        "id": "C1",
+        "claim": "LTI 谱卷积内核未变，无 KV cache",
+        "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+        "regime": "静态 AST + 数值审计",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C2",
+        "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+        "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+        "regime": "冻结混合器",
+        "seeds": 1,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C3",
+        "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+        "evidence": "results2.json E9 + results3.json E15/E17",
+        "regime": "冻结混合器 + 闭式/ridge 读出头",
+        "seeds": 3,
+        "ci": [
+          -0.8692,
+          -0.7276
+        ],
+        "externally_valid": false
+      },
+      {
+        "id": "C4",
+        "claim": "容量律 K*=1.59·S，无免费扩容",
+        "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+        "regime": "解析 + 蒙特卡洛",
+        "seeds": 3,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C5",
+        "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+        "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+        "regime": "合成语料 + 窗口 attention 参考臂",
+        "seeds": 3,
+        "ci": [
+          -0.6967,
+          -0.2211
+        ],
+        "externally_valid": false
+      },
+      {
+        "id": "C6",
+        "claim": "谱态必须 fp32，核生成用同构累乘",
+        "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+        "regime": "数值解析 + 精度模拟",
+        "seeds": 1,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C7",
+        "claim": "交接包数学与已验证算子对齐",
+        "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+        "regime": "静态公式数值等价（未执行 torch）",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": true
+      },
+      {
+        "id": "C8",
+        "claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+        "evidence": "PREREG_REALTRAIN.md P3（第八阶段 E40 已按 README §7 更正命令）；未执行",
+        "regime": "端到端梯度真训",
+        "seeds": 0,
+        "ci": null,
+        "externally_valid": false,
+        "status": "OPEN"
+      },
+      {
+        "id": "C9",
+        "claim": "云端 sgc_u_* 统一档已有端到端梯度真训读数，真实语料等预算闸门已过",
+        "evidence": "README §1.1 / §7；docs/FIRST_FULL_GATE_TABLE.md 首张过全部闸门的等预算表；docs/ALL_GATES_UNIFIED.md 3 seeds 配对 CI",
+        "regime": "端到端梯度真训（云端既有证据，非本台产出）",
+        "seeds": 3,
+        "ci": null,
+        "externally_valid": true,
+        "status": "EXTERNAL_EVIDENCE",
+        "note": "第七阶段 E33 重大更正：前六阶段把「闸门未过」与「真训未执行」绑定陈述属误读；本条是既有结论，不是本台新发现，也不解除 128k 档显著劣于 / 独立 paper 语料档偏输的边界。"
+      }
+    ],
+    "open_claims": [
+      "C8"
+    ],
+    "external_evidence": [
+      "C9"
+    ],
+    "history_preserved": "results6.json 的 E32 快照未改动（失败配置/历史读数不删不藏），v2 为本轮新读数",
+    "rule": "externally_valid=false 的读数不得与真训口径互相冲抵（README 治理规则）"
+  },
+  "E42_final_check": {
+    "py_compile": {
+      "sgc_core.py": true,
+      "sgc_bank.py": true,
+      "sgc_torch.py": true,
+      "train_real.py": true,
+      "run_lab.py": true,
+      "run_lab2.py": true,
+      "run_lab3.py": true,
+      "run_lab4.py": true,
+      "run_lab5.py": true,
+      "run_lab6.py": true,
+      "run_lab7.py": true,
+      "run_lab8.py": true,
+      "purity_guard.py": true
+    },
+    "all_compile": true,
+    "purity": {
+      "verdict": "SGC (LTI 谱卷积, 无 KV cache)",
+      "passed": 11,
+      "total": 11
+    },
+    "run_lab7_rerun_exits": [
+      0,
+      0
+    ],
+    "core_json_identical_between_two_reruns": true,
+    "canonical_manifest_identical": true,
+    "e37_static_audit_note": "逐字节清单含 results*.json 的 meta.seconds，本身不可复现；已新增 manifest_canonical_sha256（剔除 meta 后规范化）作为复现判据，逐字节口径仍保留与 README MANIFEST 对齐。",
+    "manifest_files": 29,
+    "note": "全实验台语法 + 纯度回归 + 复现总检；MANIFEST.sha256.local 已重算覆盖本阶段新文件集。"
+  }
+}
