@@ -19,6 +19,9 @@
 > ⑤ 已从远端归档做干净 checkout 复现全套：224/224 PASS、deliverables 零失配，
 > 并抓出且修复一处真实 CI 断裂（安装产物不入库导致 W2 在干净环境 FAIL），
 > 见 `docs/FRESH_CHECKOUT_AUDIT.md`。
+> ⑥ 按授权放弃 ρ 常数/严格 LTI 做机制级 LTV 化，三代轴在 tiny 台全部
+> 未拿到质量收益；便宜由既有融合+基组向下达成（≈1.08×，M=1 快于 Mamba），
+> 主判据仍 `DENIED`，见 `docs/MECHANISM_CEILING_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：

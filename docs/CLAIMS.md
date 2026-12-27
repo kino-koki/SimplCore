@@ -59,6 +59,9 @@
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 17 项 untracked_entries 为本地残缺索引假象 | 主工作区 1005 vs 干净快照 1912 tracked | 静态自证 | `untracked_entries=[]` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
+| 机制级 LTV 化（输入依赖阻尼）两代判负 | 放弃 ρ 常数/严格 LTI，守谱核与 O(1) 状态 | 判负 | `V2=False 判负` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
+| 输入依赖相位谱核 v3 梯度未验证、读数无效 | finite-diff gradcheck 未通过，core 复数缺陷已回退 | 判负 | `corr=0.008` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
+| 机制化不比既有轴更便宜 | v2 1.158× / v3 1.186× vs 既有 ≈1.08× | 判负 | `1.158` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 

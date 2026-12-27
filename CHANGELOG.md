@@ -9601,3 +9601,85 @@ workflow 路径 404 拦截结论不变。
 门禁 100% ≠ 整体生产可用度 100%。
 剩余三项仍全在授权/设备之外（workflow scope 启用、200M/10h 真机、
 需 torch/GPU 的 fastpath 预注册臂）。
+
+## 机制天花板：按授权放弃 ρ 常数/严格 LTI 后质量仍未达标（2026-12-27）
+
+用户口径：「不新增质量宣称，那就让质量真正地能达到宣称。无论以什么
+方式，只要便宜，并且高效还基于 SGC 数学本质就可以」⇒ 授权做机制级
+创新（此前几轮一直标注「需先写清允许放弃哪些性质」）。本轮照此放开，
+**三代轴全部如实登记，主判据仍 `DENIED`，不新增质量宣称**。
+详见 `docs/MECHANISM_CEILING_AUDIT.md`，证据
+`docs/MECHANISM_CEILING_EVIDENCE.json`，失败配置档案
+`scripts/selective_damping_probe.py` / `selective_damping_v2.py` /
+`selective_phase_probe.py`（语义名、无轮次编号）。
+
+**性质账（产物前固定）**：放弃 ρ 常数 / 严格 LTI / 无输入依赖状态转移
+（P″ 另放弃固定极点相位）；保留阻尼振荡谱核 ρ_m·e^{iθ_m} 基准族、
+O(1) 流式状态、无 QKV/softmax 成对打分/RoPE/位置表/KV cache、
+Toeplitz 或复数 cumsum 并行训练 + 二阶 IIR 流式推理。参数账如实登记：
+v1 零新增；v2/P″ 新增 (d,1) 门投影 ×2 层 = 128 参数（0.348%），
+B2 对称化复核过该类标量不构成实质偏袒。
+
+**共享数学（便宜有理论保证）**：v1/v2 令 C_t=∏_{k≤t}ρ_k，
+`z_m,t = ρ_t e^{iθ_m} z_m,t-1 + u_t` ⇒
+`z_m,t = C_t·Σ_{τ≤t}(u_τ/C_τ)·e^{i(t-τ)θ_m}` ⇒ 输入侧标量重加权 +
+固定无衰减振荡核 Toeplitz 卷积 + 输出侧反加权，额外成本仅一次 cumprod
++ 两次逐元素乘，无 log L 轮 scan；常数 ρ 时逐位回到 LTI 解析核。
+P″ 令 `λ_m,t=ρ_m e^{i(θ_m+Δ tanh(amp·z_t))}`、`Λ=∏λ` ⇒
+`z_m,t=Λ_m,t Σ_{τ≤t}u_τ/Λ_m,τ`，一次复数 cumprod+cumsum，
+连 O(L²) Toeplitz 都不需要。ρ_t 有界 [0.84,0.96] 或 0.90 常数，
+L=128 时 C_min ≥2.3e-9、1/C ≤4.3e8，float64 全程安全。
+
+**三代轴（全列，不挑档）**：
+- 轴 P(v1) 输入依赖阻尼：`P2=False`。5 档最佳 3.2046 vs `sgc_M2` 3.1541
+  （+0.0505 更差），单一核对偶 4.547e-13 成立。诊断坐实两处实现缺陷：
+  门取 sigmoid 通道均值、方差被 1/√d 压没 ⇒ ρ_t 动态范围仅
+  0.0006~0.0047；常数 ρ 下 mixer 与 LTI 融合实现 rel 差 0.80
+  （ρ 基线 0.9856 vs 0.9002，增益/coef/实极点分支口径不一致）。
+- 轴 P′(v2) 对齐口径：`V2=False`。ρ 基线改为
+  `ρ_lti=sigmoid(mean(logit_rho))`（恰为 LTI 学到的 0.9002），
+  门改可训练投影 `xp@w_rho`，`ρ_t=ρ_lti+0.06 tanh(amp·z)`；
+  实极点基组与局部卷积保持 LTI、仅振荡谱核做 C 缩放 ⇒
+  **V1 mixer 对偶 8.66e-15**、ρ_t 动态范围 0.12（v1 的 24×）、
+  V3 便宜达标 1.158× mamba；但 5 档最佳 3.1574 vs 3.1541
+  ⇒ **改善 −0.0033 基本持平**。机制实现正确、收益未出现。
+- 轴 P″(v3) 输入依赖相位：R1/R2/R3 全 False 且 **R1 gradcheck 未通过
+  ⇒ 读数无效、不作证据**。手写 Wirtinger 共轭梯度 rel_err u=0.328/
+  θ=2.02；改 tape 算子搭 cumsum 后仍 u≈2.02/θ≈1.05，与数值梯度
+  **corr=0.008**（结构性错误）。5 档最佳 3.1622（−0.0082）、
+  成本 1.186×。
+
+**顺带定位一处 core 缺陷（未修复、已回退）**：`np_autograd` 的
+`__mul__`/`__truediv__` 未对复数梯度做 `_cast_like`（实数 Tensor ×
+复数会抛 `UFuncOutputCastingError`），`exp`/`log` 在复数下用实数导数
+（Wirtinger 约定应为 `g*conj(y)` / `g/conj(x)`）。修复尝试让代码能跑
+但梯度仍错 ⇒ **整体回退**，`scripts/np_autograd.py` 与干净归档逐位
+一致（sha `93fe858d…`），未留未验证的核心改动；该缺陷单列为预先条件。
+
+**结论**：便宜侧既有「融合 + 基组向下」已达 ≈1.08×（M=1 快于 mamba），
+三代机制化 0.648×（口径不同）/1.158×/1.186× 并不更便宜；质量侧正式
+3 seeds 最优仍 +0.0931（DENIED），反超 Transformer −0.5260/108 全赢。
+轴 N 的 LTI/LTV 优势是**核函数空间逼近论诊断**（LTI 残差 0.5557 vs
+LTV≈0、M=16 仍 0.1987），不等于 tiny 字符级 LM 语料需要输入依赖时间
+尺度；V=62/L=128/200~773 步下最优时间尺度近乎固定，门学不到可泛化
+结构反成优化负担。v2 的对偶 8.66e-15 与 −0.0033 持平正是这个结论：
+**机制对了，台子不奖励它**。继续在 tiny 台加机制/旋钮期望收益为零，
+不把 DENIED 包装成 PASS，也不用逼近论诊断冒充 LM 质量证据。
+
+**真正需要的条件**：① core 复数梯度专门预注册（以 finite-diff
+gradcheck 为闸门），通过后 P″ 才是可评估实现；② 可变时间尺度的结构化
+长程语料（仓内 keyed/mqar 类判据）上做机制优势存在性诊断，明确标为
+诊断、不进 LM 主表、不冲抵；③ 200M/10h 真机 `--execute`（需设备），
+唯一可能改变 LM 主表结论的路径，tiny 台读数不外推。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（65/3/4）、`claims_index_check` 8/8、
+`fastpath_wiring_check` 8/8、`ci_entrypoint_check` 8/8、
+`fresh_checkout_check` 8/8、`--check` 21/21、`make deliverables` PASS、
+全清单 345 条 SHA-256 零失配。
+
+边界：本轮是**机制天花板诊断，不是质量宣称**；不训练正式台
+（仅探路 200 步同步数）、不测吞吐、不产生新质量宣称；不修改门禁判据 /
+`EXPECTED_GATES` / `.gitignore` / 三 job 触发设计；core autograd 改动
+已回退；不进 200M 主表、不与既有各台冲抵；**§9 不撤销**，
+门禁 100% ≠ 整体生产可用度 100%。
