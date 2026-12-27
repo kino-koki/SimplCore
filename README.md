@@ -3,11 +3,12 @@
 > **口径与证据索引（先读这个）**：宣称 / 口径 / 状态 / 证据文件的一张表见
 > [`docs/CLAIMS.md`](docs/CLAIMS.md)；**§9 诚实边界**与首屏的机制对照数字
 > 不能互相冲抵。三件最该先知道的事：
-> ① 同算力仲裁对 Mamba 仍 `DENIED`：+0.6565 → +0.4003 → **+0.1152**（基组向下
->    M=2，见 `docs/BASES_DOWN_AUDIT.md`）；但已 **108/108 全赢反超 Transformer**，
+> ① 同算力仲裁对 Mamba 仍 `DENIED`：+0.6565 → +0.4003 → +0.1152 →
+>    **+0.0931**（最优全臂同构标定正式 3 seeds 台，见 `docs/BEST_CALIB_AUDIT.md`；
+>    累计收窄 85.8%）；但已 **108/108 全赢反超 Transformer（−0.5260 bpc）**，
 >    每步成本从 2.13× 压到 ≈1.08×（M=1 已快于 Mamba，墙 1 基本攻破）。
->    全臂同构 lr/warmup 网格、低基档选择性读出等后 8 条轴已穷尽，
->    剩余差距指向 LTV 表达力（见 `docs/AXIS_CONVERGENCE_FINAL.md`），非旋钮可动。
+>    8 条轴已穷尽，剩余差距有 LTV 表达力正面机制证据
+>    （`docs/LTV_EXPRESSIVITY.json`），非旋钮可动。
 > ② 200M/10h 真机实验与 GPU 内核收益是 `NOT_EXECUTED`，只有 `--check` 静态自证；
 > ③ 首句「训练走 FFT」是架构能力描述，numpy 参考实现正式台默认 Toeplitz 解析核，
 > CPU 下 FFT 更慢未采用、GPU 收益待真机，见 `docs/FASTPATH_WIRING.md`。

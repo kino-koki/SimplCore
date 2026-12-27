@@ -49,6 +49,9 @@
 | 轴 K 正面发现：全台 lr 欠标定 | `lr=1e-2/warm=0.20` 两臂各降约 0.17 bpc，配对差不变 | 部分成立 | `2.6071` | `docs/AXIS_CONVERGENCE_FINAL.md` | 2026-12-27 |
 | 轴 L 低基档选择性读出确认档 | 5 档 + 同构 lr 确认，gradcheck 通过 | 判负 | `0.0999` | `docs/LOWRANK_SELECTIVE.json` | 2026-12-27 |
 | 轴空间最终收敛（8 条轴穷尽） | 剩余差距指向 LTV 表达力，本机到此为止 | 判负 | `+0.085 ~ +0.115 bpc` | `docs/AXIS_CONVERGENCE_FINAL.md` | 2026-12-27 |
+| 最优全臂同构标定正式仲裁 `sgc−mamba` | seeds 3/4/5、`lr=1e-2`/warm=0.20、108 配对窗 | 部分成立 | `0.09307995676282949` | `docs/BEST_CALIB_FORMAL.json` | 2026-12-27 |
+| 最优标定下反超 Transformer | 同上表，CI95 全负、108/108 全赢 | 部分成立 | `−0.5260` | `docs/BEST_CALIB_AUDIT.md` | 2026-12-27 |
+| 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 
