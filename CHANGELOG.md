@@ -11191,3 +11191,54 @@ fastpath 预注册臂、带 `workflow` scope 的 CI 启用。
 `strict_equal_check` 8/8、其余自证全 8/8、`--check` 21/21、
 `make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+## 2026-12-28 — §30 反事实干预：Mamba LTV 消融成 LTI，+0.02 差距归因受控证实
+
+### 为什么这一刀不是再加旋钮
+`AXIS_CONVERGENCE_FINAL` / `STRICT_EQUAL_AUDIT` 把剩余 +0.02 bpc 定性为
+「稳定真实机制差距，指向 LTV」，但靠逼近论、可学性诊断与排除法，
+**从未对对手本身做反事实干预**。本台不动 SGC 任何旋钮，把
+`_mix_mamba_parallel` 里唯一的 LTV 来源 `alpha=(xp@W1).sigmoid()` 换成
+与输入/时间无关的常数极点，Mamba 退化成对角 LTI SSM；其余（并行 scan、
+参数集、读出、残差、优化器、语料、seed、步数、评估窗）逐位不变。
+
+### 判定 `LTV_ABLATION_ATTRIBUTION_CONFIRMED`（AA1..AA5 全过）
+口径承接轴 Z：steps 1172/809、seeds 3/4/5、LR=1e-2、warmup 20%、
+108 配对窗、产物前写死配比不做进程内校准。四臂 12 组全列。
+
+- 基台逐位复现轴 Z R1：`sgc−mamba` **+0.023587850671312357**
+  CI [0.003642653062618821,0.04354468424745282]、36/108
+- LTI 化后 `sgc−mamba_lti_ch` **−0.0732** CI [−0.0905,−0.0560]、89/108；
+  `sgc−mamba_lti_c05` −0.0718 CI [−0.0888,−0.0546]、87/108 ⇒ 收窄 0.0968
+- `mamba_lti_ch−mamba` +0.0968 CI [+0.0784,+0.1152]、
+  `mamba_lti_c05−mamba` +0.0954 CI [+0.0766,+0.1143] ⇒ LTV 确实有用
+- 两档消融之间 −0.0014 CI [−0.0034,+0.0004] 统计不可分 ⇒
+  起作用的是**输入依赖**而非逐通道不同衰减率
+- 参数账 36,768 逐位一致，每步 0.03388/0.03265 ≤ mamba 0.046568×1.05；
+  两独立进程 `dmax=0.0`
+
+### 首轮自证失败如实登记
+`ltv_ablation_check` 首轮 Q8 FAIL：证据 boundaries 写「不互相冲抵」不含
+仓库自证要求的字面「不冲抵」、且缺「不作质量宣称」条目。属术语契约缺陷，
+不是实验判负（AA1..AA4 与全部读数从一开始即为 True/不变）；统一术语并
+补边界后 **8/8 PASS**，判据/阈值/读数/训练缓存全未改。
+本机 wall 受 §24 共模负载影响（sgc 1172 步 75.2s vs 轴 Z 入库 41.6s），
+步数配比沿用入库证据；配对 bpc 逐位一致故不干扰归因。
+
+### 双线与既有台
+轴 N 给下界、轴 W 在 SGC 侧给可学性，本台在 Mamba 侧给镜像干预证据；
+轴 T~Z 的 `DENIED`、§28/§29 的 `ALL_PROBLEMS_SOLVED_AT_EQUAL_COST` 与
+`REPLAY_CONSISTENT` 各自成立、不冲抵；并行线 `SEMANTIC_ASSOC_AUDIT` 的
+「任意内容映射」缺口是不同轴。**原生 Mamba 的 +0.02 优势读数不变，
+主判据 DENIED 不变，本台不作超越宣称。** 要抹掉差距仍只剩
+「允许部分 LTV 化并重写纯度契约」或「200M/10h 真机规模」两条路。
+
+### 交付与边界
+新增 `scripts/ltv_ablation_probe.py`、`scripts/ltv_ablation_check.py`、
+`docs/LTV_ABLATION_EVIDENCE.json`、`docs/LTV_ABLATION_CHECK.json`、
+`docs/LTV_ABLATION_AUDIT.md`。回归：守护测试 50/50、
+verify_sgc_expansion 47/47、validate_imports 8/8、
+verify_pipeline --quick 5 PASS + 2 SKIP、ltv_ablation_check 8/8、
+MANIFEST 345/345 OK。
+tiny 形状 d=64/2 层/V=62/corpus.txt/纯 numpy 2 线程 CPU，不进 200M
+主表；归因实验不等于缩小原生 Mamba 差距、不作质量宣称；
+各台并列登记不冲抵；README §9 不撤销。
