@@ -43,7 +43,10 @@
     "pass": true,
     "rule": "远程验证目录全部文件与本地逐位一致，且每个文件都有哈希背书；清单不得自引用，后缀覆盖须完整；待推送 M 类单独登记、不进分母"
   },
-  "manifest_self_sha256_final": "b2c0eb2b8a0507e6a2efb5912cb3e53a9edf2cf899fca72beb644b2adb335066",
-  "manifest_entries_final": 132,
-  "note_final": "main() 写 results31.json 并纳入 INDEX/清单后重算；远程 head 的逐位核对结论不受本阶段新增 A 类文件影响"
+  "manifest_entries_final": 137,
+  "note_final": "main() 写 results31.json 并纳入 INDEX/清单后重算；远程 head 的逐位核对结论不受本阶段新增 A 类文件影响",
+  "as_of_head": "64c78df43f6d3ee06d262cf5c5b4ba8870f51b46",
+  "as_of_note": "该 133/133 逐位一致核对以阶段三十一推送后的 head 为准；",
+  "stage32_note": "本阶段新增 A 类文件不在此快照分母内，推送后由下一轮 E146 复核，与阶段三十一的推送后复核同款",
+  "manifest_self_endorsement": "由远程 head 的 git tree 直接背书（E146 信任根）；本文件不回填清单 sha，避免写循环"
 }

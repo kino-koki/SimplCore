@@ -9,7 +9,7 @@
 3. [`judge_realtrain.py`](judge_realtrain.py) —— 判定器（F1–F7 硬化，契约 13/13、CLI 六档、总判定 hard-FAIL 门）；
 4. [`DELIVERY_CHECK.json`](DELIVERY_CHECK.json) —— 远程/本地逐位一致性背书。
 
-## 阶段报告（24 份）
+## 阶段报告（25 份）
 
 | 报告 | 一句话 |
 |---|---|
@@ -37,6 +37,8 @@
 | [`SimplCore_第十五阶段_流式复现与定标律迁移.md`](SimplCore_第十五阶段_流式复现与定标律迁移.md) | 第十五阶段：长档流式端到端复现、解析律迁移与系数修正 |
 | [`SimplCore_第十阶段_数值审计与判定收口.md`](SimplCore_第十阶段_数值审计与判定收口.md) | 第十阶段：数值审计、判定表可执行化与最终收口 |
 | [`SimplCore_第四阶段_容量结论的大样本证伪.md`](SimplCore_第四阶段_容量结论的大样本证伪.md) | 第四阶段：把 README 的「破除表满饱和」拿来证伪自己的结论 |
+
+| [`SimplCore_第三十二阶段_信任根_契约覆盖_反向引用_真机待验项.md`](SimplCore_第三十二阶段_信任根_契约覆盖_反向引用_真机待验项.md) | 第三十二阶段：信任根、契约覆盖、反向引用与真机待验项 |
 
 ## 原始读数（42 份）
 
@@ -94,3 +96,15 @@ python purity_guard.py
 - `README_FULL_V3.md`
 - `README_FULL_PAGE_V4.md`
 
+
+## 文件角色分布（第三十二阶段 E150）
+
+远程 head `64c78df43f`，验证目录 **133 个文件**，全部可由 `MANIFEST.sha256.local` / `DELIVERY_CHECK.json` / `INDEX.md` 定位：
+
+- `doc/report`：38
+- `manifest`：2
+- `readout/config`：44
+- `script`：1
+- `source/lab`：48
+
+信任根与背书图见 [`CONTRACT_COVERAGE.md`](CONTRACT_COVERAGE.md) 与 `DELIVERY_CHECK.json`。
