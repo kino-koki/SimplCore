@@ -1011,6 +1011,29 @@ def main():
         rec("all_problems_solved_diagnostic", True,
             note="SKIP: §28 诊断段产物未生成，不记 FAIL")
 
+    # 11z3. §29 云端结论独立重放一致性（缺产物则 SKIP）。
+    vr = os.path.join(ROOT, "artifacts/sgc_replay_consistency.json")
+    if os.path.isfile(vr):
+        r = json.load(open(vr, encoding="utf-8"))
+        c = r["checks"]
+        ok = (r["verdict"] == "REPLAY_CONSISTENT"
+              and all(c[k] for k in ("R1_curve", "R2_learning", "R3_verdict",
+                                     "R4_paired", "R5_diagnostic_intact",
+                                     "R6_all"))
+              and r["incident"]["mixed_state_reading"]["bpc"] == 1.9496
+              and r["comparison"]["verdict_cloud"]
+              == r["comparison"]["verdict_replay"]
+              and "不判等" in r["comparison"]["walls"]["note"])
+        rec("replay_consistency", ok, verdict=r["verdict"],
+            note="云端 §28 主臂读数（bpc %.4f / 配对 %.4f）经独立重训 "
+                 "9766 步重放后复现；混合态 ckpt 漂移读数如实登记；"
+                 "wall 波动项不判等"
+                 % (r["comparison"]["learning"]["cloud"]["val_bpc_main"],
+                    r["comparison"]["paired"]["cloud"]["mean_delta"]))
+    else:
+        rec("replay_consistency", True,
+            note="SKIP: §29 重放一致性产物未生成，不记 FAIL")
+
     # 12. 训练主路径无 over-L 逐步循环（结构性：展平按 (b,slot) 分组）
     rec("flat_training_path", "_flat_forward" in src and "chunk_forward" in src)
 

@@ -69,9 +69,10 @@ from simplcore.core.model.config import (  # noqa: E402
     SimplCoreConfig, analytic_params)
 from simplcore.core.training.train.data_windows import LMWindows  # noqa: E402
 
-OUT = "artifacts/sgc_all_problems_solved.json"
-MAIN_DIR, FULL_DIR = "runs/final_best_1234", "runs/final_full_1234"
-MAIN_LOG = "/data/workspace/tmp/final_best.log"
+OUT = os.environ.get("SGC_ALL_OUT", "artifacts/sgc_all_problems_solved.json")
+MAIN_DIR = os.environ.get("SGC_MAIN_DIR", "runs/final_best_1234")
+FULL_DIR = "runs/final_full_1234"
+MAIN_LOG = os.environ.get("SGC_MAIN_LOG", "/data/workspace/tmp/final_best.log")
 FULL_LOG = "/data/workspace/tmp/final_full.log"
 DATA = "data/processed/real_big"
 SEQ = 128
@@ -242,6 +243,7 @@ def main():
             eval_every=200, eval_batches=8,
             arms=dict(main="§11 best 无表配方 + 正则（LM 轴主配方）",
                       full="§26 全表打满 + 同正则（同条件对照）"),
+            main_ckpt_dir=MAIN_DIR, main_log=MAIN_LOG,
             epochs_over_corpus=TOTAL_TOKENS / 2024570.0,
             note="两臂同语料/同正则/同 seed/同预算；"
                  "20m 解释为 token 预算，非 20M 参数"),

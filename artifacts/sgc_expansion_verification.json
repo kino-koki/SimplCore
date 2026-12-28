@@ -303,12 +303,18 @@
    "note": "等 wall 成本臂 13080 步：wall 相对差 -0.35%、配对 Δ -0.1390 CI 上界 -0.1247；第一轮 S4 判负保留不删"
   },
   {
+   "name": "replay_consistency",
+   "ok": true,
+   "verdict": "REPLAY_CONSISTENT",
+   "note": "云端 §28 主臂读数（bpc 1.5268 / 配对 0.0119）经独立重训 9766 步重放后复现；混合态 ckpt 漂移读数如实登记；wall 波动项不判等"
+  },
+  {
    "name": "flat_training_path",
    "ok": true
   }
  ],
- "n_pass": 46,
- "n_checks": 46,
+ "n_pass": 47,
+ "n_checks": 47,
  "all_pass": true,
  "torch": "2.4.1+cu121",
  "honest_note": "Operator/architecture invariants only. LM quality, long-context benchmarks and any 'state of the art' claim require the non-synthetic training/eval protocol in docs/SGC_EXPANSION.md; this script does not make such claims."

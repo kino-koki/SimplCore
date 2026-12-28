@@ -1,0 +1,182 @@
+{
+ "protocol": "§29 云端 §28 结论的独立重放一致性审计",
+ "preregistered": {
+  "R1": "曲线点数/首末段/最好点/上升点一致 ±0.02",
+  "R2": "bpc/unigram/3-gram/长度外推一致 ±0.02",
+  "R3": "S1..S6 与 verdict 逐项一致",
+  "R4": "同预算配对 Δ 与 CI95 一致 ±0.02",
+  "R5": "诊断段 verdict 与 eq/full 配对读数不变",
+  "R6": "R1..R5 全过"
+ },
+ "incident": {
+  "description": "本地 runs/final_best_1234 被 step-3000 中间训练态覆盖（best.pt/last.pt/metrics.jsonl 为 3000 步，summary.json 仍是 9766 步旧值）；runs/ 不入库",
+  "consequence": "云端 §28 主臂读数一度无法在本地重放；该混合态 ckpt 曾使复跑读数漂移为 bpc 1.9496 / 配对 +0.305（原 1.5268 / +0.0119）",
+  "resolution": "独立重训同配方/同 seed/同语料/9766 步到 runs/final_best_1234_replay，重跑主判定后对比；不改动云端 artifacts 与既有 verdict",
+  "mixed_state_reading": {
+   "bpc": 1.9496,
+   "paired_delta": 0.305,
+   "ci95_cluster": [
+    0.2852,
+    0.3246
+   ],
+   "verdict": "NOT_ALL_GATES"
+  },
+  "note": "混合态读数如实保留，不删不藏、不冒充结论"
+ },
+ "sources": {
+  "cloud": "artifacts/sgc_all_problems_solved.json",
+  "replay": "artifacts/sgc_all_problems_solved_replay.json",
+  "diagnostic": "artifacts/sgc_all_problems_solved_diagnostic.json",
+  "replay_run": {
+   "steps": 9766,
+   "tokens": 20000768,
+   "best_val_loss": 1.0689304396510124,
+   "wall_s": 1269.5,
+   "params": 518402,
+   "final_lr": 3.0000007130334972e-05,
+   "world_size": 1
+  }
+ },
+ "comparison": {
+  "curve": {
+   "cloud": {
+    "n_val_points": 49,
+    "n_train_points": 49,
+    "val_first10": 1.9896500000000001,
+    "val_last10": 1.07095,
+    "val_best": 1.0689,
+    "val_drop": 0.9187000000000001,
+    "val_rebound": 0.0020500000000001073,
+    "train_first10": 2.861675,
+    "train_last10": 0.945375,
+    "train_drop": 1.9163000000000001,
+    "rises_over_tol": []
+   },
+   "replay": {
+    "n_val_points": 49,
+    "n_train_points": 49,
+    "val_first10": 1.9896500000000001,
+    "val_last10": 1.07095,
+    "val_best": 1.0689,
+    "val_drop": 0.9187000000000001,
+    "val_rebound": 0.0020500000000001073,
+    "train_first10": 2.861675,
+    "train_last10": 0.945375,
+    "train_drop": 1.9163000000000001,
+    "rises_over_tol": []
+   }
+  },
+  "learning": {
+   "cloud": {
+    "val_nll_main": 1.0583181389680505,
+    "val_nll_full": 1.0464145086985261,
+    "val_bpc_main": 1.5268303307720432,
+    "unigram_entropy_bits": 4.632042612184807
+   },
+   "replay": {
+    "val_nll_main": 1.0583181551732106,
+    "val_nll_full": 1.0464145086985261,
+    "val_bpc_main": 1.5268303541511474,
+    "unigram_entropy_bits": 4.632042612184807
+   }
+  },
+  "paired": {
+   "cloud": {
+    "mean_delta": 0.011903630269524363,
+    "ci95_token": [
+     0.001492393072143906,
+     0.022246777200412675
+    ],
+    "ci95_cluster": [
+     0.001192133539570971,
+     0.02263356524573116
+    ],
+    "token_win_rate": 0.4853677486187845,
+    "n_tokens": 23168
+   },
+   "replay": {
+    "mean_delta": 0.011903646474684577,
+    "ci95_token": [
+     0.0014923742230424969,
+     0.022246750743007415
+    ],
+    "ci95_cluster": [
+     0.0011921349663201511,
+     0.02263360212595256
+    ],
+    "token_win_rate": 0.4853677486187845,
+    "n_tokens": 23168
+   }
+  },
+  "checks_cloud": {
+   "S1_curve_always_down": true,
+   "S2_truly_learned": true,
+   "S3_cheap": true,
+   "S4_quality": false,
+   "S5_capability": true,
+   "S6_all": false
+  },
+  "checks_replay": {
+   "S1_curve_always_down": true,
+   "S2_truly_learned": true,
+   "S3_cheap": true,
+   "S4_quality": false,
+   "S5_capability": true,
+   "S6_all": false
+  },
+  "verdict_cloud": "NOT_ALL_GATES",
+  "verdict_replay": "NOT_ALL_GATES",
+  "walls": {
+   "cloud": {
+    "params_main": 518402,
+    "params_full": 522884,
+    "param_pct_vs_full": -0.00857169085303815,
+    "state_bytes_main": 67072,
+    "state_bytes_full": 140840,
+    "state_L_independent": true,
+    "purity_hits": 0,
+    "fft_calls": 1,
+    "wall_main_s": 1266.5,
+    "wall_full_s": 1695.8,
+    "wall_pct_vs_full": -0.253154853166647,
+    "wall_section27_full_s": 1697.4,
+    "wall_pct_vs_section27_full": -0.2538588429362555,
+    "analytic_params_match": true,
+    "note": "S3 的 wall 判据相对**同条件打满臂**；相对 §27 的差值单独登记，不与 §24 已量化的计时噪声混算"
+   },
+   "replay": {
+    "params_main": 518402,
+    "params_full": 522884,
+    "param_pct_vs_full": -0.00857169085303815,
+    "state_bytes_main": 67072,
+    "state_bytes_full": 140840,
+    "state_L_independent": true,
+    "purity_hits": 0,
+    "fft_calls": 1,
+    "wall_main_s": 1269.5,
+    "wall_full_s": 1695.8,
+    "wall_pct_vs_full": -0.25138577662460193,
+    "wall_section27_full_s": 1697.4,
+    "wall_pct_vs_section27_full": -0.25209143395781786,
+    "analytic_params_match": true,
+    "note": "S3 的 wall 判据相对**同条件打满臂**；相对 §27 的差值单独登记，不与 §24 已量化的计时噪声混算"
+   },
+   "note": "wall / elapsed 属 §24 已量化的 2 vCPU 波动项，不判等，单列登记"
+  }
+ },
+ "checks": {
+  "R1_curve": true,
+  "R2_learning": true,
+  "R3_verdict": true,
+  "R4_paired": true,
+  "R5_diagnostic_intact": true,
+  "R6_all": true
+ },
+ "verdict": "REPLAY_CONSISTENT",
+ "honest_boundaries": [
+  "重放训练是同 seed 确定性配方，CPU 浮点/调度差异不保证逐位； 结论复现以判据与 CI 为准。",
+  "runs/ 不入库 ⇒ 云端结论的可重放性依赖配方与产物自洽， 本审计只补一次本地独立重放，不改变云端 artifacts。",
+  "wall 读数受 §24 共模负载波动影响，不判等、不参与 R1..R6。",
+  "不是 §6 规模化真实语料协议，不与之互相冲抵； 不宣称超越任何基线、SOTA 或跨环境便宜。"
+ ]
+}

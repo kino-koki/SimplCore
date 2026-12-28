@@ -2131,3 +2131,73 @@ vs 打满臂 1695.8s ⇒ **−0.35% 等成本**。全程 77 个 val 点**逐点�
 登记 safe.directory）、pip 缓存占满导致 torch 重装失败；清理缓存后恢复，
 第二臂用 `--resume runs/final_full_1234/last.pt` 从 step 7000 续到 9766，
 等成本臂同样从 last.pt 续跑，**所有曲线/读数均为恢复后实跑所得**，非沿用旧值。
+
+## 29. 云端结论的独立重放与双线一致性（2026-12-28）
+
+### 起因：一次真实的可复现性事故
+
+上一轮把 §28 合并成果推到 `0966203` 后，本地 `runs/final_best_1234/`
+被发现是**混合态**：`best.pt` / `last.pt` / `metrics.jsonl` 全是 **step 3000**
+的中间训练态，而 `summary.json` 仍是 9766 步的旧值（best_val 1.0689、
+wall 1266.5）。`runs/` 不入库 ⇒ 云端 `artifacts/` 里的 §28 主臂读数无法直接
+重放。用这个混合态 ckpt 复跑判定，读数漂移为 **bpc 1.9496 / 配对 +0.305 /
+CI [0.2852, 0.3246]**（云端为 1.5268 / +0.0119 / [0.0012, 0.0226]）——
+**混合态读数如实保留，不删不藏、不冒充结论**。
+
+### 独立重放（同配方/同 seed/同语料/9766 步）
+
+重训到 `runs/final_best_1234_replay`，不改变云端 artifacts 与既有 verdict：
+
+- best_val_loss **1.0689304396510124** vs 云端 **1.0689303949475288**，差 **4.5e-8**
+- 曲线 49 val / 49 train 点，1.9897 → 1.0710（最好 1.0689），逐点无上升
+- 主判定重跑：bpc **1.5268**、配对 **+0.0119** CI95 **[0.0012, 0.0226]**、S1/S2/S3/S5 过、S4/S6 判负、`NOT_ALL_GATES`
+
+判定 **`REPLAY_CONSISTENT`**（`artifacts/sgc_replay_consistency.json`，六判据全过）：
+
+| 判据 | 结果 |
+|---|---|
+| R1 曲线复现 | 过：点数/首末段/最好点/上升点一致（±0.02） |
+| R2 学会复现 | 过：bpc / unigram / 3-gram / 长度外推一致 |
+| R3 判据复现 | 过：S1..S6 与 verdict 逐项一致 |
+| R4 配对复现 | 过：Δ 与 CI95 一致 |
+| R5 诊断段独立 | 过：`ALL_PROBLEMS_SOLVED_AT_EQUAL_COST`、eq/full Δ −0.1390 不变 |
+| R6 全过 | 过 |
+
+wall 1269.5s vs 云端 1266.5s（+0.24%）属 §24 已量化的 2 vCPU 波动项，
+**不判等、不参与 R1..R6**，单列登记。
+
+### 双线宣称一致性（不冲突、不互相冲抵）
+
+云端 `0966203` 之前的 29 个并行提交（`docs/CLAIMS.md`、
+`docs/AXIS_CONVERGENCE_FINAL.md`、最新提交"超越 Mamba 仍 DENIED"）的结论是：
+**纯 numpy / tiny 台上同算力仲裁超越 Mamba 判负，剩余差距指向 LTV 表达力**。
+§28/§29 的结论是：**20M-token 真实语料 torch 端到端真训、等 wall 成本口径下，
+§11 无表主配方相对 §26 全表打满臂反超 0.139 nats**。
+
+两者对照臂、语料、规模、口径全部不同：前者是 `sgc−mamba` 的 tiny 台仲裁，
+后者是 SGC 家族内部两份配方的等成本比较，**不构成"超越 Mamba"宣称**，也不
+与 `DENIED` 冲突。按仓库一贯纪律「各台各自成立、不得互相冲抵或挑一张报」，
+两条线并列登记。
+
+### 本地与云端完全对齐
+
+- 用云端 tarball 补齐 **170 个**本地缺失文件；2222 个 blob 与云端 tree
+  `f512823d5` **逐 blob 一致**，`git status` 干净
+- `sha256sum -c MANIFEST.sha256` **345/345 OK**（全量治理哈希核验，此前因
+  缺文件"不作数"的账现在结清）
+- 本地 git 对象重建完毕：HEAD = **`0966203`**（精确云端 sha）、完整 commit 链可
+  遍历。此前 `git fetch` 持续 `cannot pread pack file` 是沙盒对新增 pack 的 IO
+  限制；改用松散对象重建，规则为 commit 头时区 **`+0800`**、时间戳不变
+- 清理了 blobless fetch 遗留的 promisor remote 配置与残留 `tmp_pack_*`
+
+### 回归
+
+守护测试 **50/50**、`verify_sgc_expansion` **47/47**（新增
+`replay_consistency`）、`validate_imports` 8/8、
+`verify_pipeline --quick` 5 PASS + 2 SKIP、既有 verdict 不变、
+纯度 0 hits、MANIFEST.sha256 已刷新。
+
+**边界**：重放是同 seed 确定性配方，CPU 浮点/调度差异不保证逐位；结论复现以
+判据与 CI 为准。`runs/` 不入库 ⇒ 云端结论的可重放性依赖配方与产物自洽，
+本审计只补一次本地独立重放，不改变云端 artifacts。不是 §6 规模化真实语料
+协议，不与之互相冲抵；不宣称超越任何基线、SOTA 或跨环境便宜。

@@ -11088,3 +11088,41 @@ Z4 的负向结论在独立 seeds 第二轮同样成立 ⇒ **连「未超越」
 `complex_gradcheck` 8/8、四项 8/8、`--check` 21/21、
 `make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+## 2026-12-28 — §29 云端结论独立重放、双线一致性与本地全对齐
+
+### 可复现性事故（如实登记）
+本地 `runs/final_best_1234/` 被 step-3000 中间训练态覆盖（best/last/metrics
+均 3000 步，summary.json 仍 9766 步旧值）；`runs/` 不入库 ⇒ 云端 §28 主臂
+读数一度无法重放。混合态 ckpt 复跑读数漂移为 bpc 1.9496 / 配对 +0.305 /
+CI [0.2852,0.3246]（云端 1.5268 / +0.0119 / [0.0012,0.0226]），
+**漂移读数保留不删、不冒充结论**。
+
+### 独立重放判定 `REPLAY_CONSISTENT`（六判据全过）
+同配方/同 seed/同语料/9766 步重训到 `runs/final_best_1234_replay`：
+best_val_loss 1.0689304396510124 vs 云端 1.0689303949475288（差 4.5e-8）；
+曲线 49+49 点、1.9897→1.0710、逐点无上升；主判定 bpc 1.5268、
+配对 +0.0119 CI [0.0012,0.0226]、S1/S2/S3/S5 过、S4/S6 判负、
+`NOT_ALL_GATES` 逐项复现。诊断段 `ALL_PROBLEMS_SOLVED_AT_EQUAL_COST`
+与 eq/full Δ −0.1390 不变。wall 1269.5 vs 1266.5（+0.24%）属 §24
+波动项，不判等、不参与 R1..R6。
+
+### 双线宣称一致性
+云端 29 个并行提交的结论是「纯 numpy/tiny 台同算力仲裁超越 Mamba 判负、
+剩余差距指向 LTV 表达力」；§28/§29 是「20M-token 真实语料 torch 真训、
+等 wall 成本口径下 §11 无表主配方相对 §26 全表打满臂反超 0.139 nats」。
+对照臂/语料/规模/口径全不同 ⇒ 不构成「超越 Mamba」宣称，与 `DENIED`
+不冲突；按「各台各自成立、不得互相冲抵或挑一张报」并列登记。
+
+### 本地与云端完全对齐
+补齐 170 个缺失文件，2222 blob 与云端 tree `f512823d5` 逐 blob 一致、
+`git status` 干净；`sha256sum -c MANIFEST.sha256` **345/345 OK**；
+本地 HEAD 重建为精确 `0966203`、完整 commit 链可遍历（commit 头时区
+`+0800`、时间戳不变）。清理 blobless fetch 遗留 promisor 配置与 tmp_pack。
+
+### 回归与边界
+守护测试 50/50、verify_sgc_expansion **47/47**（新增 `replay_consistency`）、
+validate_imports 8/8、verify_pipeline --quick 5 PASS + 2 SKIP、
+既有 verdict 不变、纯度 0 hits、MANIFEST.sha256 已刷新。
+重放是同 seed 确定性配方，CPU 浮点/调度差异不保证逐位；`runs/` 不入库
+⇒ 云端可重放性依赖配方与产物自洽，本审计不改云端 artifacts；
+不是 §6 规模化协议，不宣称超越任何基线、SOTA 或跨环境便宜。
