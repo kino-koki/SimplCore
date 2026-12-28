@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "最佳配方单一收口（BEST_RECIPE）",
+    "rule": "NAMING_POLICY.md 第 3/4 节：每次只推已有的最好的那个版本，过程产物只留本地；不新建后缀名、不删既有键",
+    "status": "CLOSED_SYNTHETIC",
+    "note": "只是把前 28 阶段已验证的最优项汇成一份清单；不新增算子、状态、参数，不新建 mixer 后缀名"
+  },
+  "items": [
+    {
+      "key": "mixer",
+      "value": "sgc",
+      "source": "§1.1 名字收口",
+      "evidence": "README_FULL_V3",
+      "new_operator": false,
+      "note": "唯一主名；sgc-h 降为兼容别名，不扩散后缀名"
+    },
+    {
+      "key": "state_transition",
+      "value": "LTI IIR s <- p·s + x",
+      "source": "内核（全程未动）",
+      "evidence": "purity_guard 11/11",
+      "new_operator": false,
+      "note": "内容与输入只做乘性门控，不改状态转移"
+    },
+    {
+      "key": "M",
+      "value": 64,
+      "source": "第十一/十七阶段",
+      "evidence": "C34/C35 + results17 边界",
+      "new_operator": false,
+      "note": "§5 推荐 M=32 在 128k+ 追平但不超越（已登记为容量边界）"
+    },
+    {
+      "key": "pole_config",
+      "value": "layered_i2 + analytic_l2",
+      "source": "第十一/十七/十九阶段",
+      "evidence": "C17/C34",
+      "new_operator": false,
+      "note": "analytic_l2 把注入幅度跨档离散度从 14.89 压到 1.000"
+    },
+    {
+      "key": "L_ref",
+      "value": "4·CHAPTER",
+      "source": "第十五/十九/二十二阶段",
+      "evidence": "C17/C26/E84",
+      "new_operator": false,
+      "note": "τ_max≈1.00·CHAPTER；核尺度管优势幅度"
+    },
+    {
+      "key": "L_train",
+      "value": "2·CHAPTER",
+      "source": "第十九/二十阶段",
+      "evidence": "C26/E74",
+      "new_operator": false,
+      "note": "训练视野管达标下界；2× 后配对差翻 2.5×，继续翻倍递减饱和"
+    },
+    {
+      "key": "theta (freq 阈值)",
+      "value": ">=32（本负载档）",
+      "source": "第二十六阶段",
+      "evidence": "C38/C39/E101",
+      "new_operator": false,
+      "note": "theta_c=32 起 freq≡first 逐位一致，§6 向量化对偶条件成立；或流式侧实现同顺序依赖递推"
+    },
+    {
+      "key": "state_bytes",
+      "value": "16,384 B 谱态 / 25,216 B 含 freq",
+      "source": "第一/二十五/二十六阶段",
+      "evidence": "C35/C38",
+      "new_operator": false,
+      "note": "与 L 无关；freq 只多 512 B"
+    },
+    {
+      "key": "stream_path",
+      "value": "iir_blockwise + PB + 短卷积 + 瞬时",
+      "source": "第十五/二十五阶段",
+      "evidence": "C35/E97",
+      "new_operator": false,
+      "note": "α_stream=1.003、logits 误差 5.7e-7"
+    },
+    {
+      "key": "judge",
+      "value": "judge_realtrain.py（F1–F7 硬化）",
+      "source": "第二十七/二十八阶段",
+      "evidence": "C42/C45",
+      "new_operator": false,
+      "note": "契约 13/13、CLI 六档、总判定 hard-FAIL 门"
+    }
+  ]
+}

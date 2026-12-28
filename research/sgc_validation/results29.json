@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "note": "第二十九阶段：分支整理 / 零冲突 / 账本 / 总判定门 / 最佳配方",
+    "prereg": {
+      "question": "云端全部分支整理 + 零冲突 + 单一最强收口",
+      "no_push": "本阶段不执行远程写；完成后按最新 head 做一次纯增量推送",
+      "identity": "kino-koki <1736306360@qq.com>（author 与 committer 一致）",
+      "P31": "所有云端分支/标签列出；我们历次提交的 diff 只落在 research/sgc_validation/，云端并行提交落在该目录之外 ⇒ 命名空间不相交、零冲突",
+      "P32": "证据账本 id 唯一、C8 唯一 OPEN、EXTERNAL_EVIDENCE 不核验内容",
+      "P33": "判定器总判定 hard-FAIL 门端到端成立（P3=PASS 但 P2 FAIL 时不得改口）",
+      "P34": "最佳配方清单逐项可溯源、不含新算子/状态/参数、不扩散 mixer 名字",
+      "naming_policy": "NAMING_POLICY.md 第 3/4 节：每次只推已有的最好的那个版本，过程产物只留本地；不新建后缀名、不删既有键"
+    },
+    "push": "NOT_YET",
+    "seconds": 17.36092780600029
+  },
+  "E119_branches_and_conflict": {
+    "refs": [
+      {
+        "sha": "e0ea0e58f16b2ee8b3d8fa30e0c07eb94c093902",
+        "ref": "refs/heads/main",
+        "kind": "head"
+      }
+    ],
+    "head_count": 1,
+    "tag_count": 0,
+    "head_sha": "e0ea0e58f16b2ee8b3d8fa30e0c07eb94c093902",
+    "single_branch": true,
+    "commits": [
+      {
+        "sha": "e0ea0e58f1",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(sgc): §29 云端结论独立重放 REPLAY_CONSISTENT 与双线一致性审计"
+      },
+      {
+        "sha": "e19a9765aa",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(sgc): full-page numeric audit v2, judge CLI e2e, push-pending bundle"
+      },
+      {
+        "sha": "5846d14cc6",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 轴 Z 严格逐位等成本，两轮独立 seeds 确认 +0.02 稳定真实差距"
+      },
+      {
+        "sha": "152609f18a",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): judge contract hardening + immutability meta-audit"
+      },
+      {
+        "sha": "626ad02591",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): full README alignment v3, theta sweep, freq tension resolved"
+      },
+      {
+        "sha": "072075916c",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 轴 X/Y 成本完全对齐 +0.0215，累计收窄 96.7%，超越 Mamba 仍 DENIED"
+      },
+      {
+        "sha": "1521e2cfff",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): 1M paired-CI upgrade and combined-recipe stream duality"
+      },
+      {
+        "sha": "d5c006e485",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): full-page alignment v2, three-factor combination, 1M directional"
+      },
+      {
+        "sha": "0966203a27",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(sgc): §28 收口推送——20M-token 真实语料曲线始终下降、真学会、等成本反超，三方合并远端 fastpath 能力层"
+      },
+      {
+        "sha": "64bb332916",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 轴 W 固定步数确定性复现成立、训练上学到，超越 Mamba 仍 DENIED"
+      },
+      {
+        "sha": "a17ef1c2cc",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): noise-axis robustness, three independent factors, fairness recheck"
+      },
+      {
+        "sha": "dcc7ad35d6",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 轴 U/V 固定 wall-clock 端到端 CPU 真训，20 分钟量级未超越 Mamba"
+      },
+      {
+        "sha": "667ccaad57",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): README machine alignment, train-horizon law, one falsification"
+      },
+      {
+        "sha": "7d0686469b",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): section-5 recommended config boundary at 128k+ and tau/theta reshaping"
+      },
+      {
+        "sha": "5f27f45af3",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 轴 T 条件②机制搬上 LM 正式复核 DENIED，+0.0259 收窄未复现"
+      },
+      {
+        "sha": "44bc380d5b",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): stream-view reproduction at 128k+, calibration-law transfer, coeff fix"
+      },
+      {
+        "sha": "e938039961",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "research(arch): 条件②可学性诊断通关（等核数 damp2−lti +0.3648），非 LM 质量宣称"
+      },
+      {
+        "sha": "7b994433f8",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): analytic calibration + plateau robustness + strongest-opponent retest"
+      },
+      {
+        "sha": "90fd51ec56",
+        "author": "kino-koki",
+        "email": "1736306360@qq.com",
+        "subject": "fix(autograd): Wirtinger 复数梯度修复（实数逐位不变），P″ 有效读数与同算力诊断"
+      },
+      {
+        "sha": "60f7014500",
+        "author": "SGC Validation",
+        "email": "sgc-validation@users.noreply.github.com",
+        "subject": "research(sgc): 128k+ stable extrapolation over mamba, no side effects"
+      }
+    ],
+    "our_commits": 10,
+    "external_commits": 9,
+    "mixed_commits": [],
+    "our_touched_files": [
+      "research/sgc_validation/COMMIT_MESSAGE_STAGE28.md",
+      "research/sgc_validation/MANIFEST.626ad02.ref",
+      "research/sgc_validation/MANIFEST.sha256.local",
+      "research/sgc_validation/PUSH_COMMAND_DRAFT.md",
+      "research/sgc_validation/README_FULL_PAGE_V4.md",
+      "research/sgc_validation/README_FULL_V3.md",
+      "research/sgc_validation/README_PAGE_V2.md",
+      "research/sgc_validation/README_SNAPSHOT.md",
+      "research/sgc_validation/SimplCore_第二十七阶段_判定器契约修复与读数不变性审计.md",
+      "research/sgc_validation/SimplCore_第二十二阶段_噪声轴与三因子独立.md",
+      "research/sgc_validation/SimplCore_第二十五阶段_1M档CI升级与组合配方流式对偶.md",
+      "research/sgc_validation/SimplCore_第二十八阶段_完整数值审计_判定器CLI联通_待推送包.md",
+      "research/sgc_validation/SimplCore_第二十六阶段_完整正文对账与freq张力定量解决.md",
+      "research/sgc_validation/SimplCore_第二十四阶段_完整页对账_三因子组合_1M外推.md",
+      "research/sgc_validation/SimplCore_第十七阶段_推荐配方边界与分层重标定.md",
+      "research/sgc_validation/SimplCore_第十三阶段_解析定标与最强对手复判.md",
+      "research/sgc_validation/SimplCore_第十九阶段_原文对账与训练视野定律.md",
+      "research/sgc_validation/SimplCore_第十五阶段_流式复现与定标律迁移.md",
+      "research/sgc_validation/judge_realtrain.py",
+      "research/sgc_validation/judge_realtrain_before.py",
+      "research/sgc_validation/results13.json",
+      "research/sgc_validation/results13_v1.json",
+      "research/sgc_validation/results14.json",
+      "research/sgc_validation/results15.json",
+      "research/sgc_validation/results15_v1.json",
+      "research/sgc_validation/results16.json",
+      "research/sgc_validation/results17.json",
+      "research/sgc_validation/results17_v1.json",
+      "research/sgc_validation/results18.json",
+      "research/sgc_validation/results19.json",
+      "research/sgc_validation/results20.json",
+      "research/sgc_validation/results21.json",
+      "research/sgc_validation/results22.json",
+      "research/sgc_validation/results23.json",
+      "research/sgc_validation/results24.json",
+      "research/sgc_validation/results25.json",
+      "research/sgc_validation/results26.json",
+      "research/sgc_validation/results26b.json",
+      "research/sgc_validation/results27_after.json",
+      "research/sgc_validation/results27_before.json",
+      "research/sgc_validation/results27b.json",
+      "research/sgc_validation/results28.json",
+      "research/sgc_validation/run_lab13.py",
+      "research/sgc_validation/run_lab13_v1.py",
+      "research/sgc_validation/run_lab14.py",
+      "research/sgc_validation/run_lab15.py",
+      "research/sgc_validation/run_lab15_v1.py",
+      "research/sgc_validation/run_lab16.py",
+      "research/sgc_validation/run_lab17.py",
+      "research/sgc_validation/run_lab17_v1.py",
+      "research/sgc_validation/run_lab18.py",
+      "research/sgc_validation/run_lab19.py",
+      "research/sgc_validation/run_lab20.py",
+      "research/sgc_validation/run_lab21.py",
+      "research/sgc_validation/run_lab22.py",
+      "research/sgc_validation/run_lab23.py",
+      "research/sgc_validation/run_lab24.py",
+      "research/sgc_validation/run_lab25.py",
+      "research/sgc_validation/run_lab26.py",
+      "research/sgc_validation/run_lab26b.py",
+      "research/sgc_validation/run_lab27.py",
+      "research/sgc_validation/run_lab27b.py",
+      "research/sgc_validation/run_lab28.py"
+    ],
+    "external_touched_files": [
+      "CHANGELOG.md",
+      "MANIFEST.sha256",
+      "README.md",
+      "artifacts/real_corpus_pole_quick.json",
+      "artifacts/sgc_20m_param_scale_probe.json",
+      "artifacts/sgc_all_problems_solved.json",
+      "artifacts/sgc_all_problems_solved_curves.png",
+      "artifacts/sgc_all_problems_solved_diagnostic.json",
+      "artifacts/sgc_all_problems_solved_replay.json",
+      "artifacts/sgc_expansion_equal_budget_verdict.json",
+      "artifacts/sgc_expansion_paired_verdict.json",
+      "artifacts/sgc_expansion_verification.json",
+      "artifacts/sgc_full_stack_dominance.json",
+      "artifacts/sgc_gated_single_config_verdict.json",
+      "artifacts/sgc_grid_shape_axis.json",
+      "artifacts/sgc_pole_expand_verdict.json",
+      "artifacts/sgc_pole_length_extrap.json",
+      "artifacts/sgc_pole_recall_realtext_verdict.json",
+      "artifacts/sgc_pole_recall_verdict.json",
+      "artifacts/sgc_real20m_learning.json",
+      "artifacts/sgc_real20m_loss_curve.png",
+      "artifacts/sgc_real_corpus_pole_quick.json",
+      "artifacts/sgc_real_corpus_pole_verdict.json",
+      "artifacts/sgc_replay_consistency.json",
+      "artifacts/sgc_sparse_readout_verdict.json",
+      "artifacts/sgc_spectral_capacity_robustness.json",
+      "artifacts/sgc_spectral_phase_reachability.json",
+      "artifacts/sgc_spectral_pole_identification.json",
+      "artifacts/sgc_spectral_prony_calibration.json",
+      "artifacts/sgc_spectral_quad_reachability.json"
+    ],
+    "namespace_overlap": [],
+    "prefix_misclassification": [
+      "e0ea0e58f1",
+      "0966203a27"
+    ],
+    "manifest_isolation": "云端维护 MANIFEST.sha256；本台清单独立命名 MANIFEST.sha256.local，两者不重叠",
+    "violations": [],
+    "tree_files_in_dir": 111,
+    "reports": 21,
+    "latest_external_subject": "research(sgc): §29 云端结论独立重放 REPLAY_CONSISTENT 与双线一致性审计",
+    "P31": {
+      "pass": true,
+      "rule": "所有云端分支/标签列出；我们历次提交的 diff 只落在 research/sgc_validation/，云端并行提交落在该目录之外 ⇒ 命名空间不相交、零冲突"
+    },
+    "note": "云端只有 main 一个分支、0 tags、HEAD=main；我方 10 个提交的 diff 全部落在 research/sgc_validation/，云端 9 个并行提交落在CHANGELOG/MANIFEST/artifacts/docs/scripts 等目录，两者命名空间不相交 ⇒ 零冲突。最新外部提交内容按 P5 登记为外部证据，本台不核验正文。"
+  },
+  "E120_evidence_ledger": {
+    "total": 46,
+    "ids_unique": true,
+    "duplicates": [],
+    "no_status_field": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+    ],
+    "open": [
+      "C8"
+    ],
+    "external_evidence": [
+      "C9",
+      "C36"
+    ],
+    "evidence_refs_missing": [
+      {
+        "id": "C9",
+        "ref": "FIRST_FULL_GATE_TABLE.md"
+      },
+      {
+        "id": "C9",
+        "ref": "ALL_GATES_UNIFIED.md"
+      },
+      {
+        "id": "C37",
+        "ref": "SGC_CORE.md"
+      }
+    ],
+    "c8_status": "OPEN",
+    "c8_claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+    "P32": {
+      "pass": true,
+      "rule": "证据账本 id 唯一、C8 唯一 OPEN、EXTERNAL_EVIDENCE 不核验内容"
+    },
+    "note": "no_status 的早期条目（7 条）为 v1–v6 图谱沿用字段，不改历史读数，仅在检查器登记；EXTERNAL_EVIDENCE 项一律不核验内容（P5）"
+  },
+  "E121_gate_e2e": {
+    "returncode": 0,
+    "p3_verdict": "PASS",
+    "p2_b_loss_descent": "FAIL",
+    "report_allows_upgrade": false,
+    "report_has_gate": true,
+    "P33": {
+      "pass": true,
+      "rule": "判定器总判定 hard-FAIL 门端到端成立（P3=PASS 但 P2 FAIL 时不得改口）"
+    },
+    "note": "build_report 的「P3 通过但有条件 FAIL」分支此前从未端到端测过；注入 P2 FAIL 后 P3 仍 PASS，但总判定不得改口"
+  },
+  "E122_best_recipe": {
+    "items": 10,
+    "no_new_operator_or_state": true,
+    "naming_ok": true,
+    "traceable": true,
+    "files": [
+      "BEST_RECIPE.json",
+      "BEST_RECIPE.md"
+    ],
+    "P34": {
+      "pass": true,
+      "rule": "最佳配方清单逐项可溯源、不含新算子/状态/参数、不扩散 mixer 名字"
+    },
+    "note": "与云端 §29 REPLAY_CONSISTENT 属不同口径（外部证据层），按 P5 隔离"
+  },
+  "E123_verdict": {
+    "checks": {
+      "P31": true,
+      "P32": true,
+      "P33": true,
+      "P34": true
+    },
+    "overall": "PASS",
+    "note": "四轮完善完成；待 run_lab29b.py 收口后统一推送"
+  }
+}
