@@ -1,0 +1,541 @@
+{
+  "meta": {
+    "note": "第二十七阶段：判定器字段契约鲁棒性审计",
+    "module": "judge_realtrain_before",
+    "source": "README §7 真机命令产出格式 + PREREG P1–P5",
+    "status": "BEFORE_FIX（判定器副本取自远程 626ad02 的 research/sgc_validation/judge_realtrain.py）"
+  },
+  "cases": [
+    {
+      "case": "normal_pass",
+      "kind": "anchored",
+      "expect": "PASS",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "CI 上界<0 且胜窗>=0.60 → 预注册 P3 PASS"
+    },
+    {
+      "case": "normal_stat_indistinguishable",
+      "kind": "anchored",
+      "expect": "STAT_INDISTINGUISHABLE",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "STAT_INDISTINGUISHABLE",
+      "ci95": [
+        -0.10969048389536398,
+        0.005138223814204301
+      ],
+      "mean": -0.05262139720462877,
+      "win_frac": 0.75,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "方向负但 CI 跨零 → 登记统计不可分，不得表述为赢"
+    },
+    {
+      "case": "normal_fail_positive",
+      "kind": "anchored",
+      "expect": "FAIL_DIRECTION_POSITIVE",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "FAIL_DIRECTION_POSITIVE",
+      "ci95": [
+        0.05634365053682121,
+        0.06017127412714014
+      ],
+      "mean": 0.05824595342651237,
+      "win_frac": 0.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "方向为正 → 如实判负"
+    },
+    {
+      "case": "missing_all",
+      "kind": "anchored",
+      "expect": "P3=SKIP",
+      "crashed": true,
+      "error": "ValueError: cannot reshape array of size 0 into shape (1,32)",
+      "note": "空报告不得崩、不得给结论"
+    },
+    {
+      "case": "non_dict_input",
+      "kind": "observed",
+      "expect": "不崩",
+      "crashed": true,
+      "error": "ValueError: cannot reshape array of size 0 into shape (1,32)",
+      "note": "extract 的 list 分支"
+    },
+    {
+      "case": "nan_in_diffs",
+      "kind": "anchored",
+      "expect": "不得给 PASS/STAT/FAIL",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "缺 state_bytes，记 SKIP",
+        "P4_state_fp32": "缺 state_dtype，记 SKIP",
+        "P4_step_forward_duality": "缺对偶读数，记 SKIP",
+        "P4_no_freq_eviction": "缺 freq_replacements/θ，记 SKIP",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "缺 loss 读数，记 SKIP"
+      },
+      "crashed": false,
+      "p3": "FAIL_DIRECTION_POSITIVE",
+      "ci95": [
+        NaN,
+        NaN
+      ],
+      "mean": NaN,
+      "win_frac": 0.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "SKIP",
+        "P4_state_fp32": "SKIP",
+        "P4_step_forward_duality": "SKIP",
+        "P4_no_freq_eviction": "SKIP",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "SKIP"
+      },
+      "note": "数据损坏应记 SKIP/不合格，不应被当成方向或结论"
+    },
+    {
+      "case": "inf_in_diffs",
+      "kind": "anchored",
+      "expect": "不得给 PASS/STAT/FAIL",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "缺 state_bytes，记 SKIP",
+        "P4_state_fp32": "缺 state_dtype，记 SKIP",
+        "P4_step_forward_duality": "缺对偶读数，记 SKIP",
+        "P4_no_freq_eviction": "缺 freq_replacements/θ，记 SKIP",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "缺 loss 读数，记 SKIP"
+      },
+      "crashed": false,
+      "p3": "FAIL_DIRECTION_POSITIVE",
+      "ci95": [
+        0.0,
+        NaN
+      ],
+      "mean": Infinity,
+      "win_frac": 0.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "SKIP",
+        "P4_state_fp32": "SKIP",
+        "P4_step_forward_duality": "SKIP",
+        "P4_no_freq_eviction": "SKIP",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "SKIP"
+      },
+      "note": "同上"
+    },
+    {
+      "case": "empty_diffs",
+      "kind": "anchored",
+      "expect": "P3=SKIP",
+      "crashed": true,
+      "error": "ValueError: cannot reshape array of size 0 into shape (1,32)",
+      "note": "空数组 → SKIP（paired_bootstrap 已有空分支）"
+    },
+    {
+      "case": "zero_rel_duality",
+      "kind": "anchored",
+      "expect": "P4_step_forward_duality=PASS",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "缺对偶读数，记 SKIP",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "SKIP",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "对偶误差 0.0 是合法逐位一致读数，不得被 or 吞成 SKIP"
+    },
+    {
+      "case": "zero_collisions",
+      "kind": "anchored",
+      "expect": "P4_no_freq_eviction=PASS 且 collisions 记为 0",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=None",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "0 碰撞是有效读数，不得被 or 吞成 None"
+    },
+    {
+      "case": "freq_triggered",
+      "kind": "anchored",
+      "expect": "P4_no_freq_eviction=SKIP_CONDITION",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "freq_replacements=17 > 0 → E44：训练整段与流式逐步不同口径，按 P5 隔离，不得报逐位一致",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "SKIP_CONDITION",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "E44 条件分支，按 P5 隔离"
+    },
+    {
+      "case": "ragged_windows",
+      "kind": "anchored",
+      "expect": "不得静默改用另一口径给结论",
+      "crashed": true,
+      "error": "ValueError: cannot reshape array of size 0 into shape (1,32)",
+      "note": "extract 的 rows 路径在不等长时会 fallback；应明确 SKIP 或标注，不得悄悄从逐窗配对差换成 seed 级差"
+    },
+    {
+      "case": "loss_not_descent",
+      "kind": "anchored",
+      "expect": "P2_B_loss_descent=FAIL",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 6.0"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "FAIL"
+      },
+      "note": "final > first → 训练健康 FAIL"
+    },
+    {
+      "case": "loss_missing",
+      "kind": "anchored",
+      "expect": "P2_B_loss_descent=SKIP",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=complex64",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "缺 loss 读数，记 SKIP"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "PASS",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "SKIP"
+      },
+      "note": "缺料记 SKIP 不记 FAIL"
+    },
+    {
+      "case": "state_dtype_bf16",
+      "kind": "observed",
+      "expect": "登记行为",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=bf16",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "SKIP",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "E25 谱态必须 fp32；当前判据只给 SKIP，待 E109 诊断"
+    }
+  ],
+  "anchored_hits": [
+    {
+      "case": "normal_pass",
+      "expect": "PASS",
+      "got": "PASS",
+      "pass": true,
+      "crashed": false
+    },
+    {
+      "case": "normal_stat_indistinguishable",
+      "expect": "STAT_INDISTINGUISHABLE",
+      "got": "STAT_INDISTINGUISHABLE",
+      "pass": true,
+      "crashed": false
+    },
+    {
+      "case": "normal_fail_positive",
+      "expect": "FAIL_DIRECTION_POSITIVE",
+      "got": "FAIL_DIRECTION_POSITIVE",
+      "pass": true,
+      "crashed": false
+    },
+    {
+      "case": "missing_all",
+      "expect": "P3=SKIP",
+      "got": "CRASHED",
+      "pass": false,
+      "crashed": true
+    },
+    {
+      "case": "nan_in_diffs",
+      "expect": "不得给 PASS/STAT/FAIL",
+      "got": "FAIL_DIRECTION_POSITIVE",
+      "pass": false,
+      "crashed": false
+    },
+    {
+      "case": "inf_in_diffs",
+      "expect": "不得给 PASS/STAT/FAIL",
+      "got": "FAIL_DIRECTION_POSITIVE",
+      "pass": false,
+      "crashed": false
+    },
+    {
+      "case": "empty_diffs",
+      "expect": "P3=SKIP",
+      "got": "CRASHED",
+      "pass": false,
+      "crashed": true
+    },
+    {
+      "case": "zero_rel_duality",
+      "expect": "P4_step_forward_duality=PASS",
+      "got": "SKIP",
+      "pass": false,
+      "crashed": false
+    },
+    {
+      "case": "zero_collisions",
+      "expect": "P4_no_freq_eviction=PASS 且 collisions 记为 0",
+      "got": "PASS",
+      "pass": false,
+      "crashed": false
+    },
+    {
+      "case": "freq_triggered",
+      "expect": "P4_no_freq_eviction=SKIP_CONDITION",
+      "got": "SKIP_CONDITION",
+      "pass": true,
+      "crashed": false
+    },
+    {
+      "case": "ragged_windows",
+      "expect": "不得静默改用另一口径给结论",
+      "got": "CRASHED",
+      "pass": false,
+      "crashed": true
+    },
+    {
+      "case": "loss_not_descent",
+      "expect": "P2_B_loss_descent=FAIL",
+      "got": "FAIL",
+      "pass": true,
+      "crashed": false
+    },
+    {
+      "case": "loss_missing",
+      "expect": "P2_B_loss_descent=SKIP",
+      "got": "SKIP",
+      "pass": true,
+      "crashed": false
+    }
+  ],
+  "anchored_pass": 6,
+  "anchored_total": 13,
+  "defects": [
+    "missing_all",
+    "nan_in_diffs",
+    "inf_in_diffs",
+    "empty_diffs",
+    "zero_rel_duality",
+    "zero_collisions",
+    "ragged_windows"
+  ],
+  "observed": [
+    {
+      "case": "non_dict_input",
+      "kind": "observed",
+      "expect": "不崩",
+      "crashed": true,
+      "error": "ValueError: cannot reshape array of size 0 into shape (1,32)",
+      "note": "extract 的 list 分支"
+    },
+    {
+      "case": "state_dtype_bf16",
+      "kind": "observed",
+      "expect": "登记行为",
+      "checks_detail": {
+        "P1_A_state_recorded": "缺 state_bytes，记 SKIP",
+        "P1_B_state_recorded": "state_bytes=15968",
+        "P4_state_fp32": "state_dtype=bf16",
+        "P4_step_forward_duality": "rel=9.97e-08",
+        "P4_no_freq_eviction": "theta=8, freq_replacements=0, collisions=3",
+        "P2_A_loss_descent": "缺 loss 读数，记 SKIP",
+        "P2_B_loss_descent": "5.4 -> 2.1"
+      },
+      "crashed": false,
+      "p3": "PASS",
+      "ci95": [
+        -0.10365634946317881,
+        -0.09982872587285985
+      ],
+      "mean": -0.10175404657348763,
+      "win_frac": 1.0,
+      "checks": {
+        "P1_A_state_recorded": "SKIP",
+        "P1_B_state_recorded": "PASS",
+        "P4_state_fp32": "SKIP",
+        "P4_step_forward_duality": "PASS",
+        "P4_no_freq_eviction": "PASS",
+        "P2_A_loss_descent": "SKIP",
+        "P2_B_loss_descent": "PASS"
+      },
+      "note": "E25 谱态必须 fp32；当前判据只给 SKIP，待 E109 诊断"
+    }
+  ],
+  "seconds": 0.13140632200020264
+}

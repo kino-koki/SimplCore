@@ -33,6 +33,11 @@ def paired_bootstrap(d, n_boot=N_BOOT, seed=0):
     d = np.asarray(d, dtype=np.float64)
     if d.size == 0:
         return {'mean': None, 'ci95': [None, None], 'p_negative': None}
+    # E109 F1：NaN/Inf 是数据损坏，不是方向证据；不得进入 bootstrap 出结论
+    n_bad = int((~np.isfinite(d)).sum())
+    if n_bad:
+        return {'mean': None, 'ci95': [None, None], 'p_negative': None,
+                'nonfinite': n_bad, 'reason': '配对差含 %d 个非有限值' % n_bad}
     rng = np.random.default_rng(seed)
     means = d[rng.integers(0, len(d), (n_boot, len(d)))].mean(1)
     return {'mean': float(d.mean()),
@@ -56,6 +61,10 @@ def extract(obj):
     if bits and all(len(b) == len(bits[0]) for b in bits):
         # 逐窗配对差：以 seed 为组，返回展平的配对差（与 A/B 同窗对齐）
         return np.concatenate(bits), bits, meta
+    if bits and not all(len(b) == len(bits[0]) for b in bits):
+        # E109 F3：不等长逐窗是口径不可比，不得静默回退到 seed 级 bpc
+        meta = dict(meta); meta['ragged_windows'] = True
+        return np.asarray([], dtype=np.float64), None, meta
     vals = [float(r['held_out_bpc']) for r in rows if 'held_out_bpc' in r]
     return np.asarray(vals, dtype=np.float64), None, meta
 
@@ -75,14 +84,19 @@ def judge_p3(diffs):
     """P3 主判据：CI95 上界 < 0 且胜窗 >= 60%。"""
     ci = paired_bootstrap(diffs)
     lo, hi = ci['ci95']
-    # 胜窗：以配对差序列自身做分块符号检验（无 A/B 分项时的保守近似）
+    # E109 F2：空数组或非有限数据一律 SKIP，不得崩、不得被 reshape 或
+    # nan 比较悄悄判成「方向为正」；与「缺料记 SKIP 不记 FAIL」一致
     n = len(diffs)
+    if n == 0 or hi is None:
+        return {'verdict': 'SKIP',
+                'reason': ci.get('reason', '无配对差数据'),
+                'ci': ci, 'ci_upper': None, 'wins': None,
+                'rule': '空/非有限数据 → SKIP；不是方向证据'}
+    # 胜窗：以配对差序列自身做分块符号检验（无 A/B 分项时的保守近似）
     k = max(1, n // 32)
     blocks = diffs[:k * 32].reshape(k, 32).mean(1)
     wins = int((blocks < 0).sum()); total = int(k)
     frac = wins / total if total else None
-    if hi is None:
-        return {'verdict': 'SKIP', 'reason': '无配对差数据', 'ci': ci, 'wins': None}
     if hi < CI_UPPER_MARGIN and frac is not None and frac >= WIN_THRESHOLD:
         v = 'PASS'
     elif ci['mean'] < 0:
@@ -112,6 +126,14 @@ def check_p1_p4(obj_a, obj_b):
     def add(name, val, detail):
         rows.append({'check': name, 'status': val, 'detail': detail})
 
+    def pick(key):
+        # E109 F4：显式 is not None；0 / 0.0 都是合法读数（逐位一致、零碰撞、
+        # 零 freq 替换），绝不能被 `or` 当 falsy 吞掉或跨字段串味
+        for o in (b, a):
+            if key in o and o[key] is not None:
+                return o[key]
+        return None
+
     # P1: 状态与 L 无关
     for tag, o in [('A', a), ('B', b)]:
         sb = o.get('state_bytes')
@@ -119,24 +141,20 @@ def check_p1_p4(obj_a, obj_b):
             'PASS' if sb is not None else 'SKIP',
             f'state_bytes={sb}' if sb is not None else '缺 state_bytes，记 SKIP')
     # P4: 状态 dtype
-    dt = b.get('state_dtype') or a.get('state_dtype')
+    dt = pick('state_dtype')
     add('P4_state_fp32', 'PASS' if dt in ('fp32', 'complex64') else 'SKIP',
         f'state_dtype={dt}' if dt else '缺 state_dtype，记 SKIP')
     # P4: step/forward 对偶
-    rel = b.get('step_vs_forward_rel') or a.get('step_vs_forward_rel')
+    rel = pick('step_vs_forward_rel')
     add('P4_step_forward_duality',
         'PASS' if rel is not None and rel < 2e-5 else ('FAIL' if rel is not None else 'SKIP'),
         f'rel={rel}' if rel is not None else '缺对偶读数，记 SKIP')
     # P4: E44 成立条件 —— 不触发 freq 淘汰
-    def pick(key):
-        # 显式 is not None：freq_replacements=0 是有效读数，不能被 `or` 当成 falsy 吞掉
-        for o in (b, a):
-            if key in o and o[key] is not None:
-                return o[key]
-        return None
     theta = pick('theta')
     rep = pick('freq_replacements')
-    coll = pick('per_bucket_collisions') or pick('collision_count')
+    coll = pick('per_bucket_collisions')
+    if coll is None:
+        coll = pick('collision_count')
     if rep is None:
         add('P4_no_freq_eviction', 'SKIP', '缺 freq_replacements/θ，记 SKIP')
     elif rep > 0:
@@ -168,9 +186,10 @@ def build_report(a_obj, b_obj, diffs, p3, checks, note=''):
         '',
         f"- 判定：**{p3['verdict']}**",
         f"- 配对差均值：{p3['ci']['mean']}",
-        f"- CI95：{p3['ci']['ci95']}（上界 {p3['ci_upper']}）",
-        f"- 胜窗：{p3['wins']}/{p3['wins_total']}（{p3['win_frac']}）",
-        f"- 规则：{p3['rule']}",
+        f"- CI95：{p3['ci']['ci95']}（上界 {p3.get('ci_upper')}）",
+        f"- 胜窗：{p3.get('wins')}/{p3.get('wins_total')}（{p3.get('win_frac')}）",
+        f"- 规则：{p3.get('rule')}",
+        (f"- SKIP 原因：{p3['reason']}" if p3.get('reason') else ''),
         '',
         '## P1 / P2 / P4 机读检查',
         '',
@@ -208,6 +227,12 @@ def run(a_obj, b_obj, note=''):
     else:
         diffs = (db[:n] - da[:n]).astype(np.float64)
     p3 = judge_p3(diffs)
+    if ma.get('ragged_windows') or mb.get('ragged_windows'):
+        # E109 F5：不等长逐窗属口径不可比，明确标注而非静默给结论
+        p3 = {'verdict': 'SKIP',
+              'reason': '不等长逐窗 → A/B 口径不可比，不得换用 seed 级差',
+              'ci': p3['ci'], 'ci_upper': None, 'wins': None,
+              'rule': 'ragged 口径隔离：SKIP 不记 FAIL'}
     checks = check_p1_p4(a_obj, b_obj)
     return {'p3': p3, 'checks': checks,
             'n_diff': int(len(diffs)), 'meta_a': ma, 'meta_b': mb,
