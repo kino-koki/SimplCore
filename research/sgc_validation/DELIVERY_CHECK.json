@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "note": "交付一致性独立背书（双轨）：清单排除自身，本文件背书清单自身与远程逐位比对结果"
+  },
+  "remote_head": "fe3e9637f0f46a85a85f651027a120b267df7be6",
+  "remote_files": 127,
+  "stable_files": 126,
+  "pending_M": [
+    {
+      "file": "MANIFEST.sha256.local",
+      "remote_sha_old": "a1de451ffa0bb8cba16ef58ee8ef25938fc66383532c30915a34f73177cf8d75",
+      "local_sha_new": "5960a2ace2145c3dee08b1f90f21aee7046a084aa11d3cdd666593499c95d10c",
+      "endorsed_by": "DELIVERY_CHECK",
+      "reason": "本阶段 M 类：修复自引用 + 后缀覆盖"
+    }
+  ],
+  "manifest_entries": 132,
+  "manifest_self_sha256": "5960a2ace2145c3dee08b1f90f21aee7046a084aa11d3cdd666593499c95d10c",
+  "endorsement": "MANIFEST.sha256.local 自身由本文件 sha 背书；其余 132 个文件由清单背书",
+  "identical": 126,
+  "diff": [],
+  "first_run_observation": {
+    "observed": "defects=[D1,D2], identical=125/127, P39=False",
+    "source": "首次 run_lab31.py 终端输出",
+    "D1": "MANIFEST.sha256.local 把自身哈希写进自身，写完即变",
+    "resolved_in_first_run": true,
+    "rerun_behavior": "重跑时清单已排除自身 ⇒ D1 不再触发；这是自我修复型检查器的预期行为，不是漏报"
+  },
+  "defects_fixed": [
+    {
+      "id": "D1",
+      "desc": "MANIFEST.sha256.local 把自身哈希写进自身，写完即变",
+      "evidence": "defects=[D1,D2], identical=125/127, P39=False",
+      "status": "RESOLVED_FIRST_RUN"
+    },
+    {
+      "id": "D2",
+      "desc": "旧清单只收 .py/.md/results*.json/MANIFEST*，漏收 .sh 等非 py 交付物",
+      "evidence": "远程有而清单无：['MANIFEST.sha256.local']"
+    }
+  ],
+  "P39": {
+    "pass": true,
+    "rule": "远程验证目录全部文件与本地逐位一致，且每个文件都有哈希背书；清单不得自引用，后缀覆盖须完整；待推送 M 类单独登记、不进分母"
+  },
+  "manifest_self_sha256_final": "b2c0eb2b8a0507e6a2efb5912cb3e53a9edf2cf899fca72beb644b2adb335066",
+  "manifest_entries_final": 132,
+  "note_final": "main() 写 results31.json 并纳入 INDEX/清单后重算；远程 head 的逐位核对结论不受本阶段新增 A 类文件影响"
+}

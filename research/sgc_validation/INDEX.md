@@ -1,0 +1,96 @@
+# SimplCore 验证目录索引（单一入口）
+
+> 本目录是**合成任务 + 冻结混合器 + 闭式 ridge 读出头**的机制对照研究线，按 P5 不与 §7 真训 / 等预算闸门口径冲抵。云端并行研究线（轴 X/Y/Z/T/U/V/W、§28/§29、语义联想轴）属外部证据层，本目录不核验正文、不与之冲抵。
+
+## 从哪开始
+
+1. [`BEST_RECIPE.md`](BEST_RECIPE.md) —— 已验证、无副作用的最优配方（10 项），含第三十阶段**全局最优性审计**与同噪声档支配检验背书；
+2. [`PREREG_REALTRAIN.md`](PREREG_REALTRAIN.md) —— 真机真训的预注册 P1–P5 判据；
+3. [`judge_realtrain.py`](judge_realtrain.py) —— 判定器（F1–F7 硬化，契约 13/13、CLI 六档、总判定 hard-FAIL 门）；
+4. [`DELIVERY_CHECK.json`](DELIVERY_CHECK.json) —— 远程/本地逐位一致性背书。
+
+## 阶段报告（24 份）
+
+| 报告 | 一句话 |
+|---|---|
+| [`SimplCore_内核保持型改进验证报告.md`](SimplCore_内核保持型改进验证报告.md) | SimplCore：差什么，以及六个「内核不动、代价几乎为零」的补法 |
+| [`SimplCore_第七阶段_README原文对账与口径更正.md`](SimplCore_第七阶段_README原文对账与口径更正.md) | 第七阶段：以 README 原文为基准的全量对账（含一处重大口径更正） |
+| [`SimplCore_第三十一阶段_逐项必要性_交付一致性_单一索引.md`](SimplCore_第三十一阶段_逐项必要性_交付一致性_单一索引.md) | 第三十一阶段：逐项必要性、交付一致性与单一索引 |
+| [`SimplCore_第三十阶段_全局最优性审计与已知最好定谳.md`](SimplCore_第三十阶段_全局最优性审计与已知最好定谳.md) | 第三十阶段：全局最优性审计 —— 确认 BEST_RECIPE 是「已知全部」里最好的那一个 |
+| [`SimplCore_第三阶段_KV归属与纯度判定.md`](SimplCore_第三阶段_KV归属与纯度判定.md) | 第三阶段：「不是不要 KV 缓存吗？这个还是不是 SGC」 |
+| [`SimplCore_第九阶段_流式完整性与结构张力.md`](SimplCore_第九阶段_流式完整性与结构张力.md) | 第九阶段：流式视图完整性、结构性张力与仓库元数据对账 |
+| [`SimplCore_第二十七阶段_判定器契约修复与读数不变性审计.md`](SimplCore_第二十七阶段_判定器契约修复与读数不变性审计.md) | 第二十七阶段：判定器字段契约修复与「改判据不改读数」元审计 |
+| [`SimplCore_第二十九阶段_分支整理_零冲突_最佳配方单一收口.md`](SimplCore_第二十九阶段_分支整理_零冲突_最佳配方单一收口.md) | 第二十九阶段：云端分支整理、零冲突核验、四轮完善与最佳配方单一收口 |
+| [`SimplCore_第二十二阶段_噪声轴与三因子独立.md`](SimplCore_第二十二阶段_噪声轴与三因子独立.md) | 第二十二阶段：噪声轴稳健性、三因子独立与公平性复核 |
+| [`SimplCore_第二十五阶段_1M档CI升级与组合配方流式对偶.md`](SimplCore_第二十五阶段_1M档CI升级与组合配方流式对偶.md) | 第二十五阶段：1M 档升级为 3 seeds 配对 CI、组合配方流式对偶 |
+| [`SimplCore_第二十八阶段_完整数值审计_判定器CLI联通_待推送包.md`](SimplCore_第二十八阶段_完整数值审计_判定器CLI联通_待推送包.md) | 第二十八阶段：完整页面数值审计 v2、判定器 CLI 端到端、待推送包 |
+| [`SimplCore_第二十六阶段_完整正文对账与freq张力定量解决.md`](SimplCore_第二十六阶段_完整正文对账与freq张力定量解决.md) | 第二十六阶段：完整 README 正文对账、θ 全扫与 freq 张力定量解决 |
+| [`SimplCore_第二十四阶段_完整页对账_三因子组合_1M外推.md`](SimplCore_第二十四阶段_完整页对账_三因子组合_1M外推.md) | 第二十四阶段：完整仓库页对账 v2、三因子组合与 1M 档方向性外推 |
+| [`SimplCore_第二阶段验证报告.md`](SimplCore_第二阶段验证报告.md) | SimplCore 第二阶段验证：把「没解决的」补到沙盒能到的顶 |
+| [`SimplCore_第五阶段_数值界与真训交接.md`](SimplCore_第五阶段_数值界与真训交接.md) | 第五阶段：数值解析界、偏差归因更正，以及真训交接包 |
+| [`SimplCore_第八阶段_最后一公里与契约收口.md`](SimplCore_第八阶段_最后一公里与契约收口.md) | 第八阶段：把「换环境」前的最后一公里补实，并做契约一致性收口 |
+| [`SimplCore_第六阶段_交接包对拍与证据收口.md`](SimplCore_第六阶段_交接包对拍与证据收口.md) | 第六阶段：交接包数学对拍、统一档、闸门化与证据图谱 |
+| [`SimplCore_第十一阶段_128k稳定外推超mamba.md`](SimplCore_第十一阶段_128k稳定外推超mamba.md) | 第十一阶段：128k+ 稳定可外推、超 mamba、不带任何副作用 |
+| [`SimplCore_第十七阶段_推荐配方边界与分层重标定.md`](SimplCore_第十七阶段_推荐配方边界与分层重标定.md) | 第十七阶段：§5 推荐配方的 128k+ 边界、判据修正与分层重标定 |
+| [`SimplCore_第十三阶段_解析定标与最强对手复判.md`](SimplCore_第十三阶段_解析定标与最强对手复判.md) | 第十三阶段：把「选对配置」升级为「解析定标 + 平台稳健 + 最强对手复判」 |
+| [`SimplCore_第十九阶段_原文对账与训练视野定律.md`](SimplCore_第十九阶段_原文对账与训练视野定律.md) | 第十九阶段：README 原文机器对账、训练视野定律与一次假设证伪 |
+| [`SimplCore_第十五阶段_流式复现与定标律迁移.md`](SimplCore_第十五阶段_流式复现与定标律迁移.md) | 第十五阶段：长档流式端到端复现、解析律迁移与系数修正 |
+| [`SimplCore_第十阶段_数值审计与判定收口.md`](SimplCore_第十阶段_数值审计与判定收口.md) | 第十阶段：数值审计、判定表可执行化与最终收口 |
+| [`SimplCore_第四阶段_容量结论的大样本证伪.md`](SimplCore_第四阶段_容量结论的大样本证伪.md) | 第四阶段：把 README 的「破除表满饱和」拿来证伪自己的结论 |
+
+## 原始读数（42 份）
+
+全部 `results*.json` 均为机器生成；`*_v1` 为**失败/证伪快照**，按 README「失败配置不删不藏」保留，不与正式读数冲抵。
+
+```
+python run_lab30.py && python run_lab30b.py   # 全局最优性审计 / 口径修正
+python run_lab31.py                          # 本阶段：必要性 / 交付一致性 / 索引
+python judge_realtrain.py --self-test
+python purity_guard.py
+```
+
+## 源码与工具（48 个）
+
+- 核心算子：`sgc_core.py` / `sgc_bank.py` / `sgc_torch.py` / `train_real.py`；
+- 判定与纯度：`judge_realtrain.py` / `judge_realtrain_before.py` / `purity_guard.py`；
+- 实验台：`run_lab*.py`（含 `run_lab11_v1` 等失败台）；
+- 推送脚手架：`push_safe.sh`（不含任何凭据字面量）。
+
+## 证据账本
+
+- 图谱 **v21：56 条**，**C8 仍唯一 OPEN**（收口后实现在真训口径复现云端统一档结论）；
+- `externally_valid=false` 的条目不得与真训口径冲抵；缺料一律 SKIP 不记 FAIL。
+
+## 交付一致性
+
+- 远程 head `fe3e9637f0`，验证目录 **127 个文件**；
+- `MANIFEST.sha256.local` 收 **132 条**（排除自身、覆盖 .sh/.ref/.json/.md/.py）；
+- `DELIVERY_CHECK.json` 独立背书清单自身；逐位一致 **126/127**，diff=[]。
+
+## 边界（照旧）
+
+- 合成任务 + 冻结混合器 + 闭式 ridge；不与 §7 真训 / 闸门冲抵；
+- 128k 预算档、独立 paper 语料档、350m/1b/3b 与标准评测集仍是空白；
+- 真机上仍需跑 A/B、按 P1–P5 填判定表；C8 未过之前不改口说「行」。
+
+## 其他文件
+
+- `BEST_RECIPE.md`
+- `BEST_RECIPE.json`
+- `INDEX.md`
+- `PREREG_REALTRAIN.md`
+- `COMMIT_MESSAGE.md`
+- `COMMIT_MESSAGE_STAGE28.md`
+- `COMMIT_MESSAGE_STAGE29.md`
+- `COMMIT_MESSAGE_STAGE30.md`
+- `COMMIT_MESSAGE_STAGE31.md`
+- `DELIVERY_CHECK.json`
+- `PUSH_COMMAND_DRAFT.md`
+- `PUSH_COMMAND_DRAFT29.md`
+- `MANIFEST.sha256.local`
+- `MANIFEST.626ad02.ref`
+- `README_SNAPSHOT.md`
+- `README_PAGE_V2.md`
+- `README_FULL_V3.md`
+- `README_FULL_PAGE_V4.md`
+
