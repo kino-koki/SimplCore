@@ -10942,3 +10942,74 @@ validate_imports 8/8、verify_pipeline --quick 5 PASS + 2 SKIP、
 §24 共模负载波动影响；召回是 MQAR 合成结构探针、按任务挂载；不是 §6
 规模化协议，不与之互相冲抵；不宣称超越任何基线、SOTA、单配置通吃或
 跨环境便宜。**未提交、未推送。**
+
+## 轴 X/Y：成本完全对齐的最终公平台，累计收窄 96.7%，超越 Mamba 仍 DENIED（2026-12-28）
+
+详见 `docs/FINAL_ALIGNED_AUDIT.md`，证据
+`docs/FINAL_ALIGNED_EVIDENCE.json`、`docs/FINAL_ALIGNED_CHECK.json`（8/8）；
+复现 `scripts/indep_gate_probe.py`、`cost_aligned_final.py`、
+`final_aligned_check.py`（语义名、无轮次编号）。
+
+**轴 Y 的空白**：轴 W 配比机制臂 1000 步、mamba 809 步，但实测机制臂
+每步 **0.738× mamba**（入库证据 `FIXEDSTEP_EVIDENCE.json` 的
+`per_step_ratio=0.738452404512171`）⇒ 1000 步只花 **738 个等效
+mamba 步**，比对手**少 9% 算力**，+0.0485 不是完全公平口径。
+修复用**入库证据的固定成本比**（不是本进程校准 ⇒ 避开 +0.0259 式
+波动）：`round(809/0.738452404512171)=1096` 步，产物前写死，
+全台不重新校准。实测 `wall_ratio=0.935`、每步 0.690× ⇒ 成本真对齐。
+第二个空白：轴 W 的 `LR=1e-2/warm=20%` 借自轴 K 对 **773 步 sgc_M2**
+的标定，机制臂从未标定；为避免 B4 挑 winner，**每档对所有臂同构施加**、
+逐档报告。
+
+| 档 | `sgc_damp2_M1_a20 − mamba` | CI95 | wins |
+|---|---|---|---|
+| LR=1e-2（基准，成本对齐） | **+0.0215** | [+0.0023,+0.0413] | **43/108** |
+| LR=1.5e-2（同构） | +0.0586 | [+0.0412,+0.0748] | 25/108 |
+| `sgc_M2 − mamba` @1e-2 | +0.0931 | [+0.0738,+0.1127] | 23/108 |
+| `sgc_M2 − mamba` @1.5e-2 | +0.1186 | [+0.1049,+0.1325] | 5/108 |
+
+`sgc_M2−mamba` 复现 +0.0931 与 `BEST_CALIB_AUDIT` 逐位一致 ⇒ 口径可信。
+**同构提高 LR 反而把差距扩到 +0.0586**：mamba 受益更多，机制臂专属
+标定无收益。`Y2=True`（两独立并行进程 `dmax=0.0` 逐位一致）、
+`Y3=True`（成本真对齐），`Y1=False`、`verdict=DENIED`。
+
+**轴 X：多尺度独立门判负**。代码审查发现
+`variable_delay_learnability_v2.py:96-98` 与
+`damp2_lm_probe.py:120-122` 的 M 个极点族**共享同一个 z**
+（`a_m = 0.5 + Δ·tanh(b_m + amp·z_t)`，只有 `b_m` 不同）⇒ 所有极点
+同步缩放，本质是「单一时间尺度调制」；`_selective_parallel_M` 签名
+本就接受任意 a_m 列表，**独立门从未实现/从未测过**。独立门
+`a_m,t = 0.5 + Δ·tanh(b_m + amp·(x_t @ w_gate_m))` 是 Mamba selective
+SSM 的 M 维 gate 在极点谱核族里的对应物，守住无 QKV/softmax/RoPE、
+O(1) 流式状态、cumsum 并行 + IIR 流式；实现与共享门逐位对偶
+（`SHARED_DUAL 0.0`）。七档探路（seed=3）：共享门 +0.0502、
+`indep_M4_a5` +0.0557、`indep_M2_a5` +0.0620、`indep_M2_a10`
++0.0663、`indep_M2_a20` +0.0871、`indep_M1_a20`（M=1，独立≡共享）
++0.0533 ⇒ **M≥2 独立门全劣于共享门**，`X1=False` ⇒ 按预注册不上
+3 seeds 正式台，判负保留。解耦的优化负担超过表达力收益。
+
+**收敛结论**：本机合法轴已穷尽（融合 / 基组向下 / 最优同构标定 /
+机制三代 / 条件②可学性 / 轴 T 三代 / 轴 U·V wall-clock / 轴 W 固定
+步数 / 轴 X 独立门 / 轴 Y 成本对齐+同构 LR）。累计
+`+0.6565` → `+0.4003` → `+0.1152` → `+0.0931` → `+0.0485` →
+**`+0.0215`**，**收窄 96.7%**。剩余差距的对手是 Mamba 的 LTV 输入
+依赖状态转移；所有不破 SGC 本质的合法形式已试完，且该差距在确定性
+可复现口径下**稳定地为正**，不是噪声或校准波动。
+`final_aligned_check` 8 门接入 CI core ⇒ **70 → 71 步**。
+
+**边界**：tiny 形状 d=64/2 层/V=62/`corpus.txt`/纯 numpy 2 线程 CPU；
+不进 200M 主表、不与既有各台冲抵，轴 T/U/V/W/X/Y 各台并列不互相冲抵；
+不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/三 job 触发设计；
+失败配置全登记不删、不挑档、不按结果改判据；**不作质量宣称**；
+主判据 `DENIED` 不变；**§9 不撤销**。
+未达成：LM 真的超越 Mamba；20M 参数量级端到端 CPU 训练
+（3vCPU/4.4GB/无 torch 不可达）。剩余只在设备侧：200M/10h 真机
+`--execute`、需 torch/GPU 的 fastpath 预注册臂、带 `workflow` scope
+的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（71/3/4）、`final_aligned_check` 8/8、
+`fixedstep_check` 8/8、`wallclock_check` 8/8、`damp2_lm_check` 8/8、
+`vardelay_check` 8/8、`complex_gradcheck` 8/8、四项 8/8、
+`--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

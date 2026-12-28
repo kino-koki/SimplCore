@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 70` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 71` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -83,6 +83,12 @@
 | 端到端训练学到输入依赖极点 | 可学版 − frozen −0.0261、70/108，gate 变化 0.5832 | 已证·tiny 真训 | `-0.02609343936392181` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
 | 稳定口径下机制臂更便宜 | 0.738× mamba 每步，参数增量 128 (0.348%) | 已证·实现级等价 | `0.738452404512171` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
 | 轴 W 8 门自证入 CI | 70/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/FIXEDSTEP_CHECK.json` | 2026-12-27 |
+| 多尺度独立门轴判负 | M≥2 独立门全劣于共享门，X1=False | 判负 | `X1=False` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 成本完全对齐最终差距 | 1096 步 vs 809，+0.0215、43/108 | 判负 | `0.02151100063756237` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 成本真对齐与确定性复现保持 | wall_ratio 0.935、每步 0.690×、dmax=0.0 | 已证·实现级等价 | `0.935` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 累计收窄 96.7% 与轴收敛 | +0.6565 → +0.0215，本机合法轴穷尽 | 部分成立 | `96.7` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 同构 LR 提高反而扩差距 | +0.0586，mamba 受益更多 | 判负 | `+0.0586` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 轴 X/Y 8 门自证入 CI | 71/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/FINAL_ALIGNED_CHECK.json` | 2026-12-28 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 

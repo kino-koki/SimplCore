@@ -154,6 +154,8 @@ jobs:
         run: python scripts/wallclock_check.py
       - name: Fixed-step reproducibility check (8 gates, static)
         run: python scripts/fixedstep_check.py
+      - name: Final aligned evidence check (8 gates, static)
+        run: python scripts/final_aligned_check.py
       - name: LTV expressivity diagnosis (forward-only, no training)
         run: python scripts/ltv_expressivity_probe.py
       - name: Upload readiness matrix

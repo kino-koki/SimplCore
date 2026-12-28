@@ -1,0 +1,76 @@
+{
+  "generated_by": "scripts/final_aligned_check.py",
+  "created": "2026-12-28 19:41:05",
+  "verdict": "PASS",
+  "gates": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true
+  },
+  "detail": {
+    "N1": {
+      "sections": [
+        true,
+        true,
+        true
+      ]
+    },
+    "N2": {
+      "best": "indep_M1_a20",
+      "delta": 0.05326355710337838
+    },
+    "N3": {
+      "steps": {
+        "sgc_damp2_M1_a20": 1096,
+        "mamba": 809,
+        "sgc_M2": 773
+      },
+      "cost_ratio": 0.738452404512171
+    },
+    "N4": {
+      "diff": 0.02151100063756237,
+      "ci95": [
+        0.0022666306296025666,
+        0.041273891957231995
+      ],
+      "wins": 43,
+      "windows": 108
+    },
+    "N5": {
+      "bpc": 2.5255978651389572,
+      "dmax": 0.0
+    },
+    "N6": {
+      "wall_ratio": 0.9348126279700967,
+      "per_step_ratio": 0.6900304326052622,
+      "lr": [
+        0.01,
+        0.015
+      ]
+    },
+    "N7": {
+      "chain": {
+        "start": 0.6565,
+        "fusion": 0.4003,
+        "bases_down": 0.1152,
+        "best_calib": 0.0931,
+        "fixedstep": 0.0485,
+        "cost_aligned": 0.02151100063756237,
+        "reduction_pct": 96.7
+      }
+    },
+    "N8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}
