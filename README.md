@@ -22,6 +22,7 @@
 > ⑧ 条件②通关：端到端梯度训练下等核数 `damp2−lti` **+0.3648**、每步 0.621×；属可学性诊断**不是 LM 质量宣称**，主判据仍 `DENIED`，见 `docs/VARDELAY_LEARNABILITY_AUDIT.md`。
 > ⑨ 轴 T 把条件②机制搬上 LM：探路 `T1=False`（−0.0230）、正式复核 `sgc_damp2−mamba` **+0.0776**（F1/F2 均 False ⇒ `DENIED`）；诊断台 +0.0259 因成本校准波动（1110 vs 953 步）**未复现**，不挑好看的档。反超 Transformer −0.5416 / 108 全赢、每步 0.867× 成立，见 `docs/DAMP2_LM_AUDIT.md`。
 > ⑩ 轴 U/V 固定 wall-clock 端到端 CPU 真训（20 分钟量级每臂）：差距 +0.1176→+0.0066（CI 跨 0）渐近饱和，**仍未超越 Mamba**；共享 CPU 负载致同预算步数 11347 vs 19908（差 75%）⇒ 稳定复现有硬约束，见 `docs/WALLCLOCK_LM_AUDIT.md`。
+> ⑪ 轴 W 固定步数确定性复现：两独立并行进程逐位一致（dmax=0.0）⇒ **可稳定复现成立**；端到端训练学到输入依赖极点（可学版 − frozen −0.0261、70/108）、0.738× 成本；但稳定口径下 `−mamba` 仍 **+0.0485**（CI 下界 >0）⇒ 超越 Mamba 未达成，主判据 `DENIED`，见 `docs/FIXEDSTEP_REPRO_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：

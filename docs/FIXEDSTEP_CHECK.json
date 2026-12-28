@@ -1,0 +1,78 @@
+{
+  "generated_by": "scripts/fixedstep_check.py",
+  "created": "2026-12-28 19:03:16",
+  "verdict": "PASS",
+  "gates": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true,
+    "K6": true,
+    "K7": true,
+    "K8": true
+  },
+  "detail": {
+    "K1": {
+      "sections": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "K2": {
+      "steps": {
+        "sgc_damp2_M1_a20": 1000,
+        "sgc_damp2_M2_a5": 1000,
+        "sgc_damp2_frozen": 1000,
+        "sgc_M2": 773,
+        "mamba": 809
+      }
+    },
+    "K3": {
+      "bpc": 2.56655405211324,
+      "dmax": 0.0
+    },
+    "K4": {
+      "diff": 0.04853158968658112,
+      "ci95": [
+        0.028121956573746196,
+        0.06872128337210062
+      ],
+      "wins": 28,
+      "windows": 108
+    },
+    "K5": {
+      "ratio": 0.738452404512171,
+      "ledger": {
+        "extra_params": 128,
+        "base_params": 36768,
+        "pct": 0.348
+      }
+    },
+    "K6": {
+      "paired": {
+        "diff": -0.02609343936392181,
+        "ci95": [
+          -0.041006785195659375,
+          -0.01080798830341585
+        ],
+        "wins": 70,
+        "windows": 108
+      },
+      "gate_delta": 0.5832443285185709
+    },
+    "K7": {
+      "note": "本台 +0.0485 与 `BEST_CALIB_AUDIT` 的 +0.0931 口径不同（机制臂 1000 步 vs sgc_M2 77"
+    },
+    "K8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

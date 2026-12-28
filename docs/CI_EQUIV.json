@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-27 20:54:45",
+  "created": "2026-12-28 18:55:28",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 69,
+      "run_steps": 70,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -296,6 +296,10 @@
         {
           "kind": "script",
           "ref": "scripts/wallclock_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/fixedstep_check.py"
         },
         {
           "kind": "script",

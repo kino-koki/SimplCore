@@ -9981,3 +9981,78 @@ mamba 在轴 U 轮拿到 **11347 步 / 0.05288s 每步**，在长训探路轮拿
 `damp2_lm_check` 8/8、`vardelay_check` 8/8、`complex_gradcheck` 8/8、
 四项 8/8、`--check` 21/21、`make deliverables` PASS、
 全清单 345 条 SHA-256 零失配。门禁 100% ≠ 整体生产可用度 100%。
+
+## 轴 W：固定步数确定性复现台（2026-12-27）
+
+`WALLCLOCK_LM_AUDIT.md` 的「稳定复现有硬约束」**只在 wall-clock
+口径下成立**（共享 CPU 负载让同预算步数漂移 75%）。本台换到
+**固定步数口径**，且**不做进程内成本校准**（+0.0259 不可复现的
+根因），配比产物前写死。详见 `docs/FIXEDSTEP_REPRO_AUDIT.md`，
+证据 `docs/FIXEDSTEP_EVIDENCE.json`、`docs/FIXEDSTEP_CHECK.json`（8/8）；
+复现 `scripts/fixedstep_repro.py`、`fixedstep_check.py`。
+
+**口径**：`corpus.txt` 真实 token LM、`cross_entropy` + Adam
+端到端梯度训练；全臂同构 `LR=1e-2`/`warmup=20%`/`grad_clip=1.0`；
+`eval_windows(36,128,12345)` ⇒ 36 窗 bpc128，seeds 3/4/5 ⇒
+108 配对窗、`B.bootstrap_ci`、严格串行。
+固定步数配比：`mamba=809`、`sgc_M2=773`（来自入库
+`docs/BASES_DOWN_PERSTEP.json` 同算力标定）、机制臂 **1000 步**
+（1.236× mamba，依据历史多次实测更便宜）；倍率产物前写死，
+本台不重新校准 ⇒ 既避开成本校准波动，也不依赖 wall-clock 负载。
+五臂 `sgc_damp2_M1_a20`/`sgc_damp2_M2_a5`/`sgc_damp2_frozen`/
+`sgc_M2`/`mamba`。
+
+**W1 可稳定复现成立**：同一 `(M2_a5, seed=3, 1000 步)` 在
+**两个独立进程并行**各跑一次（故意制造共享 CPU 负载），
+bpc 均为 `2.5665540521132399`、`gate_delta` 均为
+`0.5832443285185709`，36 个 `per_window` 全部逐位一致
+（`dmax=0.0`）⇒ 固定步数口径下负载波动只影响 wall-clock，
+不影响训练结果。上一轮硬约束精确化为**口径依赖结论**，不是能力上限。
+
+**主台全档（3 seeds 全列）**：`M1_a20` 2.5697/2.5529/2.5465、
+`M2_a5` 2.5666/2.5515/2.5586、`frozen` 2.5923/2.6005/2.5621、
+`sgc_M2` 2.6071/2.6099/2.5856、`mamba` 2.5164/2.5327/2.4743。
+
+| 配对 | diff | CI95 | wins |
+|---|---|---|---|
+| `sgc_damp2_M1_a20 − mamba` | **+0.0485** | [+0.0281,+0.0687] | 28/108 |
+| `sgc_damp2_M2_a5 − mamba` | +0.0511 | [+0.0312,+0.0702] | 25/108 |
+| `sgc_M2 − mamba` | +0.0931 | [+0.0738,+0.1127] | 23/108 |
+| `sgc_damp2_frozen − mamba` | +0.0772 | [+0.0579,+0.0965] | 19/108 |
+| `sgc_damp2_M2_a5 − frozen` | **−0.0261** | [−0.0410,−0.0108] | **70/108** |
+
+`sgc_M2−mamba` 复现 +0.0931 与 `BEST_CALIB_AUDIT` 逐位一致
+⇒ 标定口径可信。**+0.0485 是目前最可信的差距读数**：CI 下界
++0.0281 > 0 ⇒ **稳定地未超越**，不是噪声、不是校准波动。
+与 +0.0931 口径不同（机制臂 1000 步 vs `sgc_M2` 773 步配比）
+⇒ 并列登记、不冲抵、不宣称显著收窄。
+
+**W4 训练上学到的对照证据**：`sgc_damp2_frozen` 与可学版逐行一致，
+只把 `z = xp @ w_gate` 乘 0 ⇒ `a_m` 退化为与输入无关的常数极点族，
+`w_gate` 梯度恒零（实测 0.0）、参数账逐位一致（128 参数 / 0.348%）。
+可学版 `M2_a5` 比 frozen **优 0.0261 bpc**、CI95 全负、70/108，
+`w_gate` 训练前后变化范数 **0.5832** ⇒ 收益来自**端到端梯度训练
+学到的输入依赖极点**，不是架构先验或额外参数。这是条件②"可学性"
+在**真实 LM 语料**上第一次有对照证据（此前只在结构化合成任务上）。
+
+**结论**：W1/W3/W4 成立（可稳定复现、0.738× 便宜、训练上学到），
+**W2=False**（`verdict=DENIED`）⇒ 三条件中「可稳定复现」与
+「训练上学到」首次实证成立，「LM 真的超越 Mamba」仍未达成。
+`fixedstep_check` 8 门接入 CI core ⇒ **69 → 70 步**。
+
+**边界**：tiny 形状 d=64/2 层/V=62/`corpus.txt`/纯 numpy 2 线程 CPU；
+不进 200M 主表、不与既有各台冲抵，轴 U/V/W 各台并列不互相冲抵；
+不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/三 job 触发设计；
+失败配置全登记不删、不挑档、不按结果改判据；**不作质量宣称**；
+主判据 `DENIED` 不变；**§9 不撤销**。
+未达成：LM 真的超越 Mamba；20M 参数量级端到端 CPU 训练
+（3vCPU/4.4GB/无 torch 不可达）。剩余只在设备侧：200M/10h 真机
+`--execute`、需 torch/GPU 的 fastpath 预注册臂、带 `workflow` scope
+的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（70/3/4）、`fixedstep_check` 8/8、
+`wallclock_check` 8/8、`damp2_lm_check` 8/8、`vardelay_check` 8/8、
+`complex_gradcheck` 8/8、四项 8/8、`--check` 21/21、
+`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。
