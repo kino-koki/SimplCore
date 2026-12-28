@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 71` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 72` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -89,6 +89,10 @@
 | 累计收窄 96.7% 与轴收敛 | +0.6565 → +0.0215，本机合法轴穷尽 | 部分成立 | `96.7` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
 | 同构 LR 提高反而扩差距 | +0.0586，mamba 受益更多 | 判负 | `+0.0586` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
 | 轴 X/Y 8 门自证入 CI | 71/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/FINAL_ALIGNED_CHECK.json` | 2026-12-28 |
+| 严格逐位等成本首次达成 | wall_ratio 1.0020、每步 0.6916× | 已证·实现级等价 | `1.0019993736901693` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| 两轮独立 seeds 一致判负 | R1 +0.0236、R2 +0.0351，CI 上界均 >0 | 判负 | `0.023587850671312357` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| +0.02 稳定真实机制差距 | 排除算力/标定/校准/seed 噪声，指向 LTV | 判负 | `稳定真实的机制差距` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| 轴 Z 8 门自证入 CI | 72/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/STRICT_EQUAL_CHECK.json` | 2026-12-28 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 

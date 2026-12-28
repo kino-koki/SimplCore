@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-28 19:32:47",
+  "created": "2026-12-28 20:11:29",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 71,
+      "run_steps": 72,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -304,6 +304,10 @@
         {
           "kind": "script",
           "ref": "scripts/final_aligned_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/strict_equal_check.py"
         },
         {
           "kind": "script",
