@@ -347,6 +347,16 @@ class SimplCoreConfig:
     #: 只改初值，不改算子/模块数/参数量；1.0 = 与主干同口径。
     #: 10.0 为采纳默认（§11 三 seed 探路：10 显著优于 1/50/100，后两者判负）。
     sgc_u_pole_expand_readout_gain: float = 10.0
+    #: 极点网格构造规则：'r_shard'（默认，rho0^alpha 的 R 分片，逐位不变）/
+    #: 'log_rho'（按 log 衰减率均匀铺开的多尺度极点，quad 契约不变）。
+    #: 只改构造期极点初值，零新参数/算子/状态；与 §23 的对数网格校准配套。
+    sgc_u_pole_expand_grid: str = "r_shard"
+    #: log_rho 网格的**数学形状轴**（§25）：θ 低频偏置指数（1=均匀，默认）、
+    #: log 衰减率 λ=-logρ 的上下界。只改构造期极点初值，零前向成本，
+    #: 默认值逐位复现 §23 的 log_rho 网格。
+    sgc_u_pole_expand_grid_theta_power: float = 1.0
+    sgc_u_pole_expand_grid_logrho_lo: float = 0.02
+    sgc_u_pole_expand_grid_logrho_hi: float = 5.0
     #: 召回轴共存：原生极点扩维 + 谱同源 product-key 定容表，同一主名 sgc。
     #: 两条轴数学上不冲突（连续 LTI 谱态 / 离散确定性状态转移）；
     #: 与自带表的 sgc_u_expansion_enabled / sgc_h_long_enabled 互斥。
@@ -371,6 +381,18 @@ class SimplCoreConfig:
     #: 门控注入：只在校验门命中时写回内容读出，未命中不注入兜底项。
     #: 确定性时不变规则、无新参数 ⇒ 纯度与三形式对偶不变；探路后定采纳默认。
     sgc_u_pole_recall_gated_only: bool = False
+    #: 稀疏读出投影：把 gated_only 的软门硬化为 (chk>0.5) 命中，并只对命中
+    #: 位置做 out_proj。表计算成本随命中率而非 L 伸缩；关闭时逐位回 §14。
+    #: 与 gated_only 绑定（仅该语义下定义硬门），不引入新参数/新算子。
+    sgc_u_pole_recall_sparse_readout: bool = False
+    #: 复相位读出：每个极点自带读出相位 phi，基函数从
+    #: rho^t sin((t+1)theta) 升级为 rho^t sin((t+1)theta+phi)，即把实系数
+    #: 升级为复系数（共享幅度、逐极点相位的低秩版）。极点集合与状态递推
+    #: 完全不变 ⇒ 严格 LTI、零额外状态、零额外 FFT、流式仍 O(1)。
+    sgc_u_spectral_phase_enabled: bool = False
+    #: 相位初值模式：'golden' 构造期黄金比相位（零可学参数）/ 'quarter'
+    #: 固定 pi/2 / 'zero' 固定 0（逐位不变）/ 'learned' 可学（+K 参数/层）。
+    sgc_u_spectral_phase_init: str = "golden"
     sgc_u_expansion_base_scale: float = 1.0
     #: 端到端可训钩子：符号位对称直通、内容依赖写入门、可学 tag / 压缩码。
     #: 写入门只依赖 (前驱码, 当前码)，不读表状态 ⇒ 三形式一致、不构成 LTV。
@@ -609,6 +631,18 @@ class SimplCoreConfig:
                                  "'none' | 'analytic_l2'")
             if self.sgc_u_expansion_decay_spread < 0:
                 raise ValueError("sgc_u_expansion_decay_spread must be >= 0")
+        if self.sgc_u_spectral_phase_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_u_spectral_phase_* knobs belong to mixer='sgc' only")
+            if self.sgc_h_long_enabled or self.sgc_u_expansion_enabled:
+                raise ValueError(
+                    "sgc_u_spectral_phase_enabled is mutually exclusive with "
+                    "sgc_h_long_enabled / sgc_u_expansion_enabled (those paths "
+                    "do not inherit the native pole-dictionary readout)")
+            if self.sgc_u_spectral_phase_init not in (
+                    "golden", "quarter", "zero", "quad", "learned"):
+                raise ValueError("sgc_u_spectral_phase_init must be "
+                                 "'golden'|'quarter'|'zero'|'quad'|'learned'")
         if self.sgc_u_pole_expand_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_pole_expand_* knobs belong to mixer='sgc' only")
@@ -623,6 +657,25 @@ class SimplCoreConfig:
                 raise ValueError("sgc_u_pole_expand_rank must be >= 1")
             if self.sgc_u_pole_expand_decay_spread < 0:
                 raise ValueError("sgc_u_pole_expand_decay_spread must be >= 0")
+            if self.sgc_u_pole_expand_grid not in ("r_shard", "log_rho"):
+                raise ValueError("sgc_u_pole_expand_grid must be "
+                                 "'r_shard' | 'log_rho'")
+            if (self.sgc_u_pole_expand_grid == "log_rho"
+                    and (self.num_bases * self.sgc_u_pole_expand_rank) % 2):
+                raise ValueError("sgc_u_pole_expand_grid=log_rho requires "
+                                 "even K = num_bases * rank")
+            if self.sgc_u_pole_expand_grid_theta_power < 1.0:
+                raise ValueError("sgc_u_pole_expand_grid_theta_power must be >= 1")
+            if not (0.0 < self.sgc_u_pole_expand_grid_logrho_lo
+                    < self.sgc_u_pole_expand_grid_logrho_hi):
+                raise ValueError("log_rho grid requires "
+                                 "0 < logrho_lo < logrho_hi")
+            if (self.sgc_u_pole_expand_grid != "log_rho"
+                    and (self.sgc_u_pole_expand_grid_theta_power != 1.0
+                         or self.sgc_u_pole_expand_grid_logrho_lo != 0.02
+                         or self.sgc_u_pole_expand_grid_logrho_hi != 5.0)):
+                raise ValueError("grid shape knobs only apply to "
+                                 "sgc_u_pole_expand_grid=log_rho")
         if self.sgc_u_pole_recall_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_pole_recall_* knobs belong to mixer='sgc' only")
@@ -646,6 +699,10 @@ class SimplCoreConfig:
             if self.sgc_u_pole_recall_code_source not in ("spectral", "content"):
                 raise ValueError("sgc_u_pole_recall_code_source must be "
                                  "'spectral' | 'content'")
+            if (self.sgc_u_pole_recall_sparse_readout
+                    and not self.sgc_u_pole_recall_gated_only):
+                raise ValueError("sgc_u_pole_recall_sparse_readout requires "
+                                 "sgc_u_pole_recall_gated_only=True")
         if (self.sgc_u_trapezoid or self.sgc_u_phase or self.sgc_u_mimo_rank > 1) \
                 and self.mixer != "sgc":
             raise ValueError(
@@ -975,6 +1032,12 @@ def analytic_params(cfg: SimplCoreConfig) -> int:
             per += 1                     # read_scale
             if cfg.sgc_u_pole_recall_write_gate:
                 per += 2 * c + 1         # wgate
+        if getattr(cfg, "sgc_u_spectral_phase_enabled", False) \
+                and cfg.sgc_u_spectral_phase_init == "learned":
+            # 只有可学相位计入参数（K 个/层）；'golden'/'quarter'/'zero'
+            # 是构造期 buffer，零参数。K 由极点扩维后的字典规模决定。
+            per += cfg.num_bases * (cfg.sgc_u_pole_expand_rank
+                                    if cfg.sgc_u_pole_expand_enabled else 1)
         return per
 
     per = sgc_per()

@@ -47,7 +47,7 @@ _spec = importlib.util.spec_from_file_location(
 B = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(B)
 
-ARMS = ['rope-attn', 'sgc', 'mamba', 'sgc-h', 'sgc-h-long']
+ARMS = ['rope-attn', 'sgc', 'sgc-pole', 'mamba', 'sgc-h', 'sgc-h-long']
 BLEND = 0.0       # 谱态融合旋钮：真实语料台取 0.1，联想召回台取 0
 LOCAL_K = 0       # SGC 原生短程深度因果卷积：真实语料台取 4，联想召回台取 0
 LOCAL_GAIN = 0.0  # 局部读出增益（两张台各自成立、不得互相冲抵）
@@ -140,7 +140,8 @@ def features(codec, arm_name, win, attn, t0):
     L = win.shape[0]
     if arm_name == 'rope-attn':
         return attn.readouts(codec.E, win)
-    arm = {'sgc': B.SGCArm(), 'mamba': B.MambaArm(),
+    arm = {'sgc': B.SGCArm(), 'sgc-pole': B.PoleExpandedArm(rank=4),
+           'mamba': B.MambaArm(),
            'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN, pole_bank_gain=POLE_GAIN)}[arm_name]
     st = arm.init()
     rs = []
@@ -153,7 +154,8 @@ def features(codec, arm_name, win, attn, t0):
 def state_bytes(arm_name, L, attn):
     if arm_name == 'rope-attn':
         return attn.state_bytes(L)
-    return {'sgc': B.SGCArm(), 'mamba': B.MambaArm(),
+    return {'sgc': B.SGCArm(), 'sgc-pole': B.PoleExpandedArm(rank=4),
+            'mamba': B.MambaArm(),
             'sgc-h': B.HashArm(), 'sgc-h-long': B.CollisionAwareHashArm(gain=12.0, theta=2.0, sgc_blend=BLEND, local_kernel=LOCAL_K, local_decay=0.5, local_gain=LOCAL_GAIN, pole_bank_gain=POLE_GAIN)}[arm_name].state_bytes()
 
 

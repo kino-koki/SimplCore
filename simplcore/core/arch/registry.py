@@ -142,6 +142,8 @@ def _build_sgc(cfg):
         init_mode=getattr(cfg, "sgc_init_mode", "logfreq"),
         rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
         kernel_norm=getattr(cfg, "sgc_kernel_norm", "none"),
+        spectral_phase=bool(getattr(cfg, "sgc_u_spectral_phase_enabled", False)),
+        spectral_phase_init=str(getattr(cfg, "sgc_u_spectral_phase_init", "golden")),
         # fastpath 能力层接线：只接主名 sgc 的 SpectralGlobalConv 一份；
         # 其它旋钮分支（UnifiedSGC / sgc_u_* / sgc_h_long / expanded …）
         # 是不同实现，不传这两个参数，避免静默忽略或 TypeError。
@@ -218,6 +220,8 @@ def _build_sgc_pole_expand(cfg):
             recall_write_gate=bool(getattr(cfg, "sgc_u_pole_recall_write_gate", False)),
             recall_code_source=str(getattr(cfg, "sgc_u_pole_recall_code_source", "content")),
             recall_gated_only=bool(getattr(cfg, "sgc_u_pole_recall_gated_only", False)),
+            recall_sparse_readout=bool(getattr(
+                cfg, "sgc_u_pole_recall_sparse_readout", False)),
             recall_seed=int(getattr(cfg, "sgc_h_seed", 0)))
     return cls(
         dim=cfg.dim,
@@ -239,6 +243,15 @@ def _build_sgc_pole_expand(cfg):
         expansion_rank=int(getattr(cfg, "sgc_u_pole_expand_rank", 4)),
         expansion_decay_spread=float(getattr(cfg, "sgc_u_pole_expand_decay_spread", 1.0)),
         readout_init_gain=float(getattr(cfg, "sgc_u_pole_expand_readout_gain", 1.0)),
+        grid_mode=str(getattr(cfg, "sgc_u_pole_expand_grid", "r_shard")),
+        grid_theta_power=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_theta_power", 1.0)),
+        grid_logrho_lo=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_logrho_lo", 0.02)),
+        grid_logrho_hi=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_logrho_hi", 5.0)),
+        spectral_phase=bool(getattr(cfg, "sgc_u_spectral_phase_enabled", False)),
+        spectral_phase_init=str(getattr(cfg, "sgc_u_spectral_phase_init", "golden")),
         **extra,
     )
 

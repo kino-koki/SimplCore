@@ -1,0 +1,70 @@
+{
+ "protocol": "20M 参数档短预算可行性探路（口径澄清用，不判质量）",
+ "config": {
+  "dim": 512,
+  "num_layers": 5,
+  "num_bases": 16,
+  "vocab_size": 64,
+  "params": 19753125,
+  "probe_steps": 120,
+  "tokens_per_step": 2048,
+  "tokens": 245760,
+  "corpus": "corpus.txt / data/processed/real20m",
+  "seed": 1234,
+  "arms": "§26 全旋钮打满"
+ },
+ "results": {
+  "elapsed_s": 103.28513646125793,
+  "wall_s": null,
+  "tokens_per_s": 2379.4323986993436,
+  "extrapolated_s_for_20m_tokens": 8405.365922953933,
+  "extrapolated_hours_for_20m_tokens": 2.334823867487204,
+  "curves": [
+   {
+    "step": 1,
+    "loss": 4.2655,
+    "tokens": 2048,
+    "elapsed_s": 3.2
+   },
+   {
+    "step": 40,
+    "loss": 2.5075,
+    "tokens": 81920,
+    "elapsed_s": 95.7
+   },
+   {
+    "step": 40,
+    "val_loss": 2.2939,
+    "elapsed_s": 96.3
+   },
+   {
+    "step": 1,
+    "loss": 4.2655,
+    "tokens": 2048,
+    "elapsed_s": 2.7
+   },
+   {
+    "step": 40,
+    "loss": 2.5075,
+    "tokens": 81920,
+    "elapsed_s": 87.7
+   },
+   {
+    "step": 40,
+    "val_loss": 2.2939,
+    "elapsed_s": 88.3
+   }
+  ],
+  "returncode": -9,
+  "worker_killed_by_signal": true,
+  "completed_steps": 40,
+  "stderr_tail": "train: manifest declares 1044 windows of 129, the 133632 tokens on disk give 1035; using the disk value\nval: manifest declares 8 windows of 129, the 1024 tokens on disk give 7; using the disk value\n",
+  "termination_note": "探路进程本身 returncode=-9（SIGKILL，内存压力），与上一轮 DataLoader worker 被 kill 是同一资源边界；只到 step 40，已完成段吞吐可用于量级外推，不冒充 120 步跑完"
+ },
+ "conclusion": "20M 参数档短预算在本环境**未跑完**（内存压力致 SIGKILL / DataLoader worker 被终止），只到 step 40；按已完成段 2379 tok/s 外推 20M tokens 需 2.33 h/臂。主判定因此采用 20M token 预算 + tiny 宽度；20M 参数档规模化真训仍需 GPU、内存与语料预算",
+ "honest_boundaries": [
+  "短预算外推不是实测，不含评估/ckpt/调度开销；",
+  "不判质量、不与 §6 规模化真训混算；",
+  "不宣称规模化质量或跨环境便宜。"
+ ]
+}

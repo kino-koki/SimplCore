@@ -1,0 +1,345 @@
+{
+ "protocol": "对数间隔极点网格：零梯度训练（构造期闭式岭解 coef + 闭式 ridge 读出头），sgc_u_pole_expand_grid=log_rho，默认 r_shard 不变",
+ "preregistered": {
+  "G": "最高档 acc ≥0.95×oracle（§20 C 的判负项）",
+  "C1": "最高档−off 逐窗 CE CI95 上界<0",
+  "C2": "6 档 acc 单调不降",
+  "B": "幂律 α>0.2 且 R²>0.9，给出 ε*=0.05 的 K*",
+  "D": "参数/状态对 K 线性 R²>0.99",
+  "Ep": "干净构造对偶/纯度/cfg 只动 rank+grid",
+  "F": "K* 有限且登记有限极点定理边界",
+  "H": "K=8 新网格 acc 显著高于 §20 固定网格，达 95%×oracle 的 K 相对 §20 K*=80188 缩小 ≥100×",
+  "I": "同 K 参数/状态账与 §20 相同、一次 FFT 不变"
+ },
+ "config": {
+  "ranks": [
+   1,
+   2,
+   4,
+   8,
+   12,
+   16
+  ],
+  "K": [
+   8,
+   16,
+   32,
+   64,
+   96,
+   128
+  ],
+  "ridge_lambda": 1e-12,
+  "eval_seed": 20261226,
+  "shape_seed": 909,
+  "n_train": 16,
+  "n_eval": 8,
+  "n_boot": 5000,
+  "L": 128,
+  "D": 64,
+  "V": 32,
+  "eps_star": 0.05,
+  "note": "与 §20 同任务/同读出头/同窗口口径；只换极点网格构造规则与 coef 的稳定闭式解"
+ },
+ "arms": {
+  "off": {
+   "acc": 0.30029296875,
+   "fit_err": 0.8440996813324477
+  },
+  "oracle": {
+   "acc": 0.5836181640625
+  },
+  "grid": {
+   "K8": {
+    "acc": 0.4986572265625,
+    "fit_err": 0.5833281093125604,
+    "cond": 82163.9495536722,
+    "coef_max": 1801.0498486236359
+   },
+   "K16": {
+    "acc": 0.5091552734375,
+    "fit_err": 0.552594580998661,
+    "cond": 57760343.36656544,
+    "coef_max": 5855.668316793168
+   },
+   "K32": {
+    "acc": 0.5257568359375,
+    "fit_err": 0.5011772122560274,
+    "cond": 142099886606262.2,
+    "coef_max": 17055.397623837067
+   },
+   "K64": {
+    "acc": 0.5526123046875,
+    "fit_err": 0.4182475513504449,
+    "cond": 1.7965870712569628e+18,
+    "coef_max": 6705.761120445328
+   },
+   "K96": {
+    "acc": 0.57763671875,
+    "fit_err": 0.23582656987667508,
+    "cond": 4.016427687935492e+18,
+    "coef_max": 9806.290653301869
+   },
+   "K128": {
+    "acc": 0.581787109375,
+    "fit_err": 0.06025044768677927,
+    "cond": 1.254515445403251e+20,
+    "coef_max": 4050.6239903543888
+   }
+  }
+ },
+ "ledger": [
+  {
+   "rank": 1,
+   "K": 8,
+   "pairs": 4,
+   "fit_err": 0.5833281093125604,
+   "cond": 82163.9495536722,
+   "coef_max": 1801.0498486236359,
+   "params": 64529,
+   "actual_params": 64529,
+   "state_bytes": 4864
+  },
+  {
+   "rank": 2,
+   "K": 16,
+   "pairs": 8,
+   "fit_err": 0.552594580998661,
+   "cond": 57760343.36656544,
+   "coef_max": 5855.668316793168,
+   "params": 65057,
+   "actual_params": 65057,
+   "state_bytes": 8960
+  },
+  {
+   "rank": 4,
+   "K": 32,
+   "pairs": 16,
+   "fit_err": 0.5011772122560274,
+   "cond": 142099886606262.2,
+   "coef_max": 17055.397623837067,
+   "params": 66113,
+   "actual_params": 66113,
+   "state_bytes": 17152
+  },
+  {
+   "rank": 8,
+   "K": 64,
+   "pairs": 32,
+   "fit_err": 0.4182475513504449,
+   "cond": 1.7965870712569628e+18,
+   "coef_max": 6705.761120445328,
+   "params": 68225,
+   "actual_params": 68225,
+   "state_bytes": 33536
+  },
+  {
+   "rank": 12,
+   "K": 96,
+   "pairs": 48,
+   "fit_err": 0.23582656987667508,
+   "cond": 4.016427687935492e+18,
+   "coef_max": 9806.290653301869,
+   "params": 70337,
+   "actual_params": 70337,
+   "state_bytes": 49920
+  },
+  {
+   "rank": 16,
+   "K": 128,
+   "pairs": 64,
+   "fit_err": 0.06025044768677927,
+   "cond": 1.254515445403251e+20,
+   "coef_max": 4050.6239903543888,
+   "params": 72449,
+   "actual_params": 72449,
+   "state_bytes": 66304
+  }
+ ],
+ "paired_ce": {
+  "mean": -0.14401087164878845,
+  "ci95": [
+   -0.15162955382838844,
+   -0.13641040213406086
+  ],
+  "n_windows": 64
+ },
+ "frontier": {
+  "errs": [
+   0.5833281093125604,
+   0.552594580998661,
+   0.5011772122560274,
+   0.4182475513504449,
+   0.23582656987667508,
+   0.06025044768677927
+  ],
+  "accs": [
+   0.4986572265625,
+   0.5091552734375,
+   0.5257568359375,
+   0.5526123046875,
+   0.57763671875,
+   0.581787109375
+  ],
+  "alpha": 0.6290753258588639,
+  "r2": 0.6033027050242428,
+  "kstar_for_eps005": 713.3869466658913,
+  "params_slope": 65.99999999999997,
+  "state_slope": 512.0,
+  "r2_params": 1.0,
+  "r2_state": 1.0,
+  "oracle_acc": 0.5836181640625,
+  "ceiling_95": 0.554437255859375,
+  "first_K_reaching_ceiling": 96,
+  "kstar_shrink_vs_section20": 835.2916666666666
+ },
+ "capacity_efficiency": {
+  "8": {
+   "sec20_err": 0.8454,
+   "grid_err": 0.5833281093125604,
+   "sec20_acc": 0.3009,
+   "grid_acc": 0.4986572265625
+  },
+  "16": {
+   "sec20_err": 0.7049,
+   "grid_err": 0.552594580998661,
+   "sec20_acc": 0.3909,
+   "grid_acc": 0.5091552734375
+  },
+  "32": {
+   "sec20_err": 0.5428,
+   "grid_err": 0.5011772122560274,
+   "sec20_acc": 0.4919,
+   "grid_acc": 0.5257568359375
+  },
+  "64": {
+   "sec20_err": 0.453,
+   "grid_err": 0.4182475513504449,
+   "sec20_acc": 0.5419,
+   "grid_acc": 0.5526123046875
+  }
+ },
+ "invariants": {
+  "purity_hits": 0,
+  "three_form_dual_clean": [
+   4.76837158203125e-07,
+   1.430511474609375e-06
+  ],
+  "three_form_dual_written": 0.0010646581649780273,
+  "only_rank_and_grid_vary": true,
+  "kernel_wall_pct": 2.4770615350845104,
+  "calibration_wall_s": 0.2910013198852539,
+  "note": "E_wall 为 K=8→128 的线性容量成本（结构性增量），不并入主 verdict；写回后对偶为数值条件读数"
+ },
+ "probe_log": {
+  "note": "本轮先试过的五条机制与读数，失败/不如预期者如实登记",
+  "espirit_identified_poles": {
+   "K8": 0.4171,
+   "K16": 0.6364,
+   "K32": 0.4058,
+   "K64": 0.4572,
+   "note": "参数化 pencil 的辨识降阶在连续谱上不稳，condH 最高 3e8，不采纳"
+  },
+  "decay_spread_scan": {
+   "best_K64": 0.4457,
+   "note": "仅微幅改善，不采纳"
+  },
+  "feature_level_lstsq": {
+   "K64_acc": 0.5439,
+   "note": "几乎不改善，不采纳"
+  },
+  "ridge_on_rank16_fixedgrid": {
+   "best_acc": 0.5293,
+   "note": "回到小容量表现，不采纳"
+  },
+  "capacity_blowup_fixedgrid": {
+   "K128": 0.1417,
+   "K256": 0.1654,
+   "K512": 0.1993,
+   "note": "K≥L 时列空间张满、核误差→0 但 condP 爆炸、fp32 特征被数值噪声摧毁 ⇒ 边界是数值条件而非表达力"
+  },
+  "stable_solve_on_logrho": {
+   "ridge_1e10_acc": 0.5511,
+   "svd48_acc": 0.5492,
+   "note": "λ 与截断 SVD 稳定化把 K=64 推到 94.4%×oracle，仍差 0.25% 未过阈值，故继续扩到 K=96"
+  }
+ },
+ "diagnostic": {
+  "preregistered": {
+   "P1": "α_grid > α_§20（收敛加速）",
+   "P2": "K*(ε*=0.05) 相对 §20 缩小 ≥100×",
+   "P3": "两段 log-log 拟合 R²>0.9（分段幂律/加速收敛成立）",
+   "P4": "不修改第一轮 B 的 α>0.2 且 R²>0.9 阈值"
+  },
+  "results": {
+   "alpha_grid": 0.6290753258588639,
+   "alpha_section20": 0.30779543301279366,
+   "alpha_ratio": 2.0438098112804557,
+   "kstar_grid": 713.3869466658913,
+   "kstar_section20": 80188.0,
+   "kstar_shrink": 112.4046359058983,
+   "r2_single_powerlaw": 0.6033027050242428,
+   "segment_alphas": [
+    0.15807521020075976,
+    2.704594247616113
+   ],
+   "segment_r2": [
+    0.9361255935056525,
+    0.8953387001396569
+   ]
+  }
+ },
+ "diagnostic_verdict": "DIAGNOSTIC_NOT_ALL_GATES",
+ "round1_note": {
+  "note": "第一次运行 I 判负为**脚本读错产物字段路径**（顶层 ledger vs frontier.ledger），修正后重跑；B 判负为真实读数，保留不删、不降阈值",
+  "first_run_checks": {
+   "B_convergence_rate": false,
+   "I_zero_extra_cost": false
+  },
+  "first_run_reads": {
+   "accs": [
+    0.4987,
+    0.5092,
+    0.5258,
+    0.5526,
+    0.5776,
+    0.5818
+   ],
+   "errs": [
+    0.5833,
+    0.5526,
+    0.5012,
+    0.4182,
+    0.2358,
+    0.0603
+   ],
+   "alpha": 0.629,
+   "r2": 0.6033,
+   "kstar": 713.4,
+   "first_K_reaching_ceiling": 96,
+   "shrink_vs_section20": 835.3
+  },
+  "preserved": "第一次运行的全部读数原样保留，不删不藏"
+ },
+ "checks": {
+  "G_reaches_95pct_oracle": true,
+  "C1_ce_significant": true,
+  "C2_acc_monotone": true,
+  "B_convergence_rate": false,
+  "D_linear_cost": true,
+  "E_invariants": true,
+  "F_boundary_quantified": true,
+  "H_capacity_efficiency": true,
+  "I_zero_extra_cost": true,
+  "A_strictly_monotone": true
+ },
+ "verdict": "SPECTRAL_SHAPE_CEILING_REACHED_WITH_CONVERGENCE_MODEL_RESIDUAL",
+ "honest_boundaries": [
+  "log_rho 是 opt-in 构造规则：默认 r_shard 逐位不变，  既有 §9–§22 全部 verdict 不受影响。",
+  "log_rho 下 r=0 分片不再包含原 SGC 基组；readout_init_gain   仅沿用初值幅度语义，不宣称「扩容不降原表达能力」。",
+  "稳定闭式岭解 λ=1e-12 是构造期校准、不进前向；其成本单列   calibration_wall_s，不与 §19 Prony 校准或训练 wall 混算。",
+  "零梯度训练、任务/嵌入/投影/目标核全部合成；  与 §1.1 既有「冻结混合器 + 闭式 ridge 读出头」机制对照同口径，  不是 LM 质量结论，不与 §6 规模化协议或 §9–§14 真训读数互相冲抵。",
+  "有限极点字典仍只能表示指数和核；本轮攻破的是 §20 的   95%×oracle 残留与容量效率，不宣称任意谱形状精确可达、  不宣称 K→∞ 免费。",
+  "达到 95%×oracle 需 K=96，相对 §20 K=64 付 §11 线性容量成本  （参数与状态字节按 K 线性增长），不宣称零代价。",
+  "CPU 2 vCPU 读数，kernel wall 与校准 wall 单列不混算；  不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}

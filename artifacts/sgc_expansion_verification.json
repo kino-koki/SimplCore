@@ -38,15 +38,15 @@
    "name": "table_flat_step_duality",
    "ok": true,
    "flat_diff": 3.725290298461914e-09,
-   "hit_diff": 0.0,
-   "chunk_diff": 7.275957614183426e-12,
+   "hit_diff": 1.862645149230957e-09,
+   "chunk_diff": 0.0,
    "state_diff": 0.0
   },
   {
    "name": "mixer_three_form_duality",
    "ok": true,
    "chunk_none": 0.0,
-   "step": 2.384185791015625e-07,
+   "step": 3.5762786865234375e-07,
    "chunk_state": 2.384185791015625e-07
   },
   {
@@ -64,15 +64,15 @@
    "name": "end_to_end_gradient_path",
    "ok": true,
    "grads": {
-    "bank.raw_rho": 0.00017514440696686506,
-    "bank.raw_theta": 0.0050582000985741615,
+    "bank.raw_rho": 0.00017514443607069552,
+    "bank.raw_theta": 0.0050582014955580235,
     "bank.coef": 0.004597387742251158,
-    "bank.bank_gain": 0.0011416568886488676,
+    "bank.bank_gain": 0.0011416571214795113,
     "mem.val_proj": 0.0005051587941125035,
-    "mem.read_scale": 0.00106032972689718,
-    "mem.tag_proj.weight": 0.0003517627774272114,
-    "mem.out_proj.weight": 0.0003635677567217499,
-    "mem.fallback_proj.weight": 5.788163616671227e-05,
+    "mem.read_scale": 0.0010603299597278237,
+    "mem.tag_proj.weight": 0.0003517627192195505,
+    "mem.out_proj.weight": 0.00036356772761791945,
+    "mem.fallback_proj.weight": 5.788163252873346e-05,
     "mem.wgate.weight": null,
     "mem.wgate.bias": null
    },
@@ -81,7 +81,7 @@
   {
    "name": "write_gate_cross_chunk_gradient",
    "ok": true,
-   "wgate_grad": 2.1208456018939614e-05
+   "wgate_grad": 2.1208446923992597e-05
   },
   {
    "name": "gated_routing_beats_blend_diagnostic",
@@ -100,10 +100,10 @@
   {
    "name": "paired_realtext_significant_positive",
    "ok": true,
-   "mean_delta": -0.09034610521935281,
+   "mean_delta": -0.09034611102903173,
    "ci95_cluster": [
-    -0.10495509573679773,
-    -0.07713807627608603
+    -0.1049550996247923,
+    -0.0771380944654257
    ],
    "seeds_same_sign": 3
   },
@@ -111,12 +111,12 @@
    "name": "equal_budget_significant_positive",
    "ok": true,
    "params_delta_pct": -0.015278947555724268,
-   "mean_delta": -0.06495792343325558,
+   "mean_delta": -0.06495792822291453,
    "ci95_cluster": [
-    -0.08104894333796221,
-    -0.04950686560949267
+    -0.08104894314559975,
+    -0.0495068735115984
    ],
-   "control_mean_delta": -0.08389480672554955
+   "control_mean_delta": -0.0838948045302892
   },
   {
    "name": "native_pole_expansion_duality",
@@ -178,13 +178,138 @@
    "note": "wall 便宜判据在 2 vCPU 上波动，由产物单独登记，自检不冒充成本判定"
   },
   {
+   "name": "spectral_phase_duality",
+   "ok": true,
+   "K": 16,
+   "note": "golden 相位为构造期 buffer：零额外参数/状态/FFT/模块，一次 GEMM"
+  },
+  {
+   "name": "spectral_phase_synthetic_reachability",
+   "ok": true,
+   "verdict": "SYNTHETIC_LM_REACHABLE_CHEAP",
+   "note": "零梯度训练：冻结混合器 + 闭式 ridge；A 绝对阈值判负与读出头上限归因单独登记，不挑口径"
+  },
+  {
+   "name": "spectral_quad_pair_duality",
+   "ok": true,
+   "K": 16,
+   "note": "相邻极点同频、phi 交替 (0,pi/2) ⇒ 每对张成正交 sin/cos；零额外参数/状态/FFT/GEMM 宽度"
+  },
+  {
+   "name": "spectral_quad_cross_phase_reachability",
+   "ok": true,
+   "verdict": "CROSS_PHASE_REACHABLE_ZERO_COST",
+   "note": "零梯度训练；第一轮 B/E 判负与跨极点集合边界单独登记，不挑口径"
+  },
+  {
+   "name": "spectral_pole_identification",
+   "ok": true,
+   "verdict": "CROSS_POLE_SET_REACHABLE_ZERO_COST",
+   "note": "零梯度训练：Hankel/ESPRIT 闭式辨识 + 闭式 coef；写回既有极点参数，零新旋钮/参数/状态/FFT；第一轮 A/D 判负与归因单独登记"
+  },
+  {
+   "name": "spectral_capacity_robustness",
+   "ok": true,
+   "verdict": "CAPACITY_AND_ROBUSTNESS",
+   "note": "零梯度训练；超容量目标 6 对：truncated 零成本低秩近似，expanded 按 §11 线性成本精确可达；帕累托两臂不挑一张报"
+  },
+  {
+   "name": "spectral_prony_calibration",
+   "ok": true,
+   "verdict": "PRONY_CALIBRATION_ZERO_COST",
+   "note": "零梯度训练；极点由所有 D 通道共享 ⇒ 单列辨识，构造期成本与 D 无关；校准仍非零，不宣称零校准"
+  },
+  {
+   "name": "spectral_shape_frontier",
+   "ok": true,
+   "verdict": "SPECTRAL_SHAPE_FRONTIER_QUANTIFIED_WITH_RESIDUAL",
+   "note": "零梯度训练；把「任意谱形状不可达」量化为 K^-alpha 前沿与达到 eps* 的成本；95%×oracle 残留判负不掩盖"
+  },
+  {
+   "name": "sparse_readout_table_cost",
+   "ok": true,
+   "verdict": "NOT_ALL_GATES",
+   "note": "硬门稀疏假设被证伪（LM 命中率 0.619 不低、高负载召回显著退化、wall 更贵）；A/B/E/H 架构与质量判据全过，D/F/G 判负与全部读数原样保留"
+  },
+  {
+   "name": "training_noise_robustness",
+   "ok": true,
+   "verdict": "TRAINING_NOISE_ROBUST",
+   "note": "端到端梯度真训 + 嵌入级噪声；3 臂 × 2 档 × 3 seeds；与 §18 R1 闭式辨识噪声读数不混算"
+  },
+  {
+   "name": "table_cost_step_wall",
+   "ok": true,
+   "verdict": "NOT_ALL_GATES",
+   "note": "第二/三刀与 §14 参照实现逐位等价（A）；干净 step 口径表计算仍 +68.5% vs 无表主干，B/C 判负如实登记，5 轮读数全部保留"
+  },
+  {
+   "name": "table_cost_dilution_law",
+   "ok": true,
+   "verdict": "NOT_ALL_GATES",
+   "note": "D=128..1024 相对代价按 1/D 稀释（R²=0.965），A/B/C 阈值未过判负如实登记；复杂度模型与 D* 外推入产物"
+  },
+  {
+   "name": "table_cost_extrapolation",
+   "ok": true,
+   "verdict": "EXTRAPOLATION_NOT_VERIFIABLE",
+   "note": "D=1536/2048 两组独立读数符号翻转 ⇒ 外推不可验证，既不能宣称成立也不构成证伪；不改任何预注册阈值"
+  },
+  {
+   "name": "log_rho_grid_ceiling",
+   "ok": true,
+   "verdict": "SPECTRAL_SHAPE_CEILING_REACHED_WITH_CONVERGENCE_MODEL_RESIDUAL",
+   "note": "opt-in log_rho 网格 + 构造期稳定闭式岭解；K=96 达 99.0%×oracle（§20 K=64 仅 92.9%），ε*=0.05 的 K* 从 80188 降到 713；B 幂律判负与 P3 分段 R² 判负如实保留"
+  },
+  {
+   "name": "operator_scaling_precision_boundary",
+   "ok": true,
+   "verdict": "NOT_ALL_GATES",
+   "note": "算子级绝对口径同样被 2 vCPU 共模负载支配：A/B/C 与诊断段全判负，不追加轮次、不改阈值；净增量是波动量化（最大逐档相对差 101.1%）与 §22 复杂度模型 O(D²)→O(D) 修正"
+  },
+  {
+   "name": "grid_shape_axis_eps_star",
+   "ok": true,
+   "verdict": "GRID_SHAPE_AXIS_REACHES_EPS_STAR_WITH_SELECTION_RESIDUAL",
+   "note": "连续形状轴把 ε*=0.05 从外推 K*=713/80188 变成实测 K*=128；K=64 同成本误差降 4.36×；构造期形状校准让 K=16 达 95.9%×oracle；S1 判负与首轮读数如实保留"
+  },
+  {
+   "name": "full_stack_dominance_wall_residual",
+   "ok": true,
+   "verdict": "FULL_STACK_LM_DOMINANT_WITH_WALL_RESIDUAL",
+   "note": "全旋钮打满首次在单配置上 LM 显著反超 §11 best (Δ-0.0218, CI 上界 -0.0106)，召回 2/3 满分、谱形状达标、参数 +0.86%；唯一硬缺口 wall +19.4%（>10% 阈值），dim=512 稀释律诊断段判负，全部如实登记"
+  },
+  {
+   "name": "table_cost_layout_bitwise_equiv",
+   "ok": true,
+   "note": "探针位码批量 einsum、state=None 继承表广播、need_state=False 免状态构造；与优化前逐位等价（含梯度），三形式对偶不变，零新参数/算子/状态。SKIP 等价对照模块缺失时记 FAIL"
+  },
+  {
+   "name": "real20m_learning_curve",
+   "ok": true,
+   "verdict": "REAL20M_LEARNED_OVERFIT_BEST_ARM_WINS",
+   "note": "20M-token 真实语料端到端真训曲线 49 train / 49 val 点；L1/L2/L4/L5/C1 过（真学会），L3/L6/C2/C3 全部如实判负（过拟合、无表臂反超、wall +39.5%）；不挑好看的轮次"
+  },
+  {
+   "name": "all_problems_solved",
+   "ok": true,
+   "verdict": "NOT_ALL_GATES",
+   "note": "§28 真实 20M-token 两臂真训：val 曲线 49 点、降 0.9187 nats、无上升点；S1/S2/S3/S5 过，S4 同预算质量判负（CI 上界 0.0226）如实登记；召回复验 1.0000；纯度 0、参数账一致"
+  },
+  {
+   "name": "all_problems_solved_diagnostic",
+   "ok": true,
+   "verdict": "ALL_PROBLEMS_SOLVED_AT_EQUAL_COST",
+   "note": "等 wall 成本臂 13080 步：wall 相对差 -0.35%、配对 Δ -0.1390 CI 上界 -0.1247；第一轮 S4 判负保留不删"
+  },
+  {
    "name": "flat_training_path",
    "ok": true
   }
  ],
- "n_pass": 25,
- "n_checks": 25,
+ "n_pass": 46,
+ "n_checks": 46,
  "all_pass": true,
- "torch": "2.16.0+cu132",
+ "torch": "2.4.1+cu121",
  "honest_note": "Operator/architecture invariants only. LM quality, long-context benchmarks and any 'state of the art' claim require the non-synthetic training/eval protocol in docs/SGC_EXPANSION.md; this script does not make such claims."
 }

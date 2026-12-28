@@ -62,7 +62,8 @@ class SpectralProductKeyMemory(nn.Module):
                  read_scale_init: float = 0.05,
                  cheap_fallback: bool = False,
                  code_source: str = "spectral",
-                 gated_only: bool = False) -> None:
+                 gated_only: bool = False,
+                 sparse_readout: bool = False) -> None:
         super().__init__()
         if n_sub_slots <= 0 or (n_sub_slots & (n_sub_slots - 1)):
             raise ValueError("n_sub_slots must be a positive power of two")
@@ -83,6 +84,17 @@ class SpectralProductKeyMemory(nn.Module):
         # 确定性、无新参数/无新算子 ⇒ 纯度与三形式对偶不变；目的是让同一
         # 配置在 LM 任务上自动退化为无表主干行为，而在召回任务上保持全注入。
         self.gated_only = bool(gated_only)
+        # 稀疏读出投影：把 gated_only 的**软门**硬化为 (chk>0.5) 命中，
+        # 并只对命中位置做 out_proj（无 bias ⇒ 未命中位置 out_proj(0)=0
+        # 严格为零，硬门下不参与输出）。表计算成本随命中率而非 L 伸缩：
+        # LM 任务校验门很少高置信命中 ⇒ 自动退化成近无表前向；召回任务
+        # 命中密集 ⇒ 保持全注入。规则时不变、确定性、无新参数/新算子，
+        # 改变的是门控的量化级别与计算布局，不是 SGC 的 LTI 主核。
+        if sparse_readout and not gated_only:
+            raise ValueError("sparse_readout requires gated_only=True "
+                             "(hard-gate semantics are defined only for "
+                             "gated-only injection)")
+        self.sparse_readout = bool(sparse_readout)
         self.ste_hash, self.write_gate = bool(ste_hash), bool(write_gate)
         self.learn_tag, self.learn_code = bool(learn_tag), bool(learn_code)
 
@@ -173,6 +185,39 @@ class SpectralProductKeyMemory(nn.Module):
         sim = (tag_q * tag_s).sum(-1) / math.sqrt(self.td)
         return torch.sigmoid(self.gain * (sim - self.check_bias))
 
+    def _gated_content(self, rd, nhit, chk, fallback):
+        """内容读出：软门 / 硬门稀疏两档，step 与展平共用同一规则。
+
+        ``rd`` (...,cd)、``nhit`` (...)、``chk`` (...,P)、``fallback`` (...,D)。
+        返回 (content, hit_norm)；``hit_norm`` 供 step 的流式对偶上报。
+
+        稀疏档 = gated_only + sparse_readout：命中掩码 ``(chk>0.5).any(-1)``，
+        只对命中位置做 ``out_proj``（无 bias，未命中位置严格为 0），且不再
+        调用 ``_fallback``（gated_only 下兜底项本就不参与输出）。软门档逐位
+        保持 §14 原行为，关闭开关即回归。
+        """
+        hard = self.gated_only and self.sparse_readout
+        lead = rd.shape[:-1]
+        hit = chk.amax(-1)
+        if hard:
+            mask = (chk > 0.5).any(-1)
+            o = rd.new_zeros(*lead, self.dim)
+            fr = (rd / nhit.unsqueeze(-1)).reshape(-1, self.cd)
+            act = mask.reshape(-1).nonzero().squeeze(-1)
+            if int(act.numel()):
+                of = o.reshape(-1, self.dim)
+                of = of.index_copy(0, act, self.out_proj(fr.index_select(0, act)))
+                o = of.reshape(*lead, self.dim)
+            hit = hit * mask.to(hit.dtype)
+            content = self.read_scale.to(o.dtype) * hit.unsqueeze(-1) * o
+            return content.to(rd.dtype), hit
+        o = self.out_proj(rd / nhit.unsqueeze(-1))
+        fb = self._fallback(fallback)
+        content = self.read_scale.to(o.dtype) * (
+            hit.unsqueeze(-1) * o if self.gated_only else
+            hit.unsqueeze(-1) * o + (1.0 - hit.unsqueeze(-1)) * fb)
+        return content.to(rd.dtype), hit
+
     # -- 状态 --------------------------------------------------------------
     def init_state(self, batch: int, device=None, dtype=torch.float32) -> Table:
         z = torch.zeros
@@ -210,14 +255,10 @@ class SpectralProductKeyMemory(nn.Module):
             chk = self.check(tag, t[ar, jj]) * occ[ar, jj].to(tag.dtype)
             chk_all.append(chk)
             rd = rd + chk.unsqueeze(-1) * v[ar, jj]
-        hits = torch.stack(chk_all, 0)                          # (P,B)
-        nhit = (hits > 0.5).to(rd.dtype).sum(0).clamp(min=1.0)
-        hit = hits.amax(0)                                     # (B,) 软路由门
-        o = self.out_proj(rd / nhit.unsqueeze(-1))
-        fb = self._fallback(fallback[:, 0])
-        content = self.read_scale.to(o.dtype) * (
-            hit.unsqueeze(-1) * o if self.gated_only else
-            hit.unsqueeze(-1) * o + (1.0 - hit.unsqueeze(-1)) * fb)
+        hits = torch.stack(chk_all, 0).transpose(0, 1)         # (B,P)
+        nhit = (hits > 0.5).to(rd.dtype).sum(-1).clamp(min=1.0)
+        content, hit = self._gated_content(rd, nhit, hits,
+                                           fallback[:, 0])
 
         # 写：键取前驱桶号 / 前驱 tag，值取当前码；精确绑定永不覆写。
         beta = None
@@ -259,16 +300,17 @@ class SpectralProductKeyMemory(nn.Module):
         tag_in = (self.tag_proj(z) if self.tag_proj is not None
                   else z @ self.tag_proj_frozen.T)
         tag_all = F.normalize(torch.tanh(tag_in), dim=-1).reshape(B, L, self.td)
-        j_list = []
-        for p in range(self.P):
-            cb = (torch.einsum("nc,bc->bn", self.probe[p], z) > 0).to(self.pw.dtype)
-            j2 = ((cb * self.pw).sum(-1).long() % self.R)
-            j_list.append(j1 * self.R + j2)
-        j_all = torch.stack(j_list, -1).reshape(B, L, self.P)
+        # P 个探针的位码一次性批量 einsum：与逐 p 循环**逐位等价**
+        # （硬位码 >0 阈值、pw 加权和、%R 均逐元素不变），省 P−1 次
+        # einsum/比较/乘加/取模的算子调度。零新参数/算子/状态。
+        cb = (torch.einsum("pnc,bc->bpn", self.probe, z) > 0).to(self.pw.dtype)
+        j2 = ((cb * self.pw).sum(-1).long() % self.R)          # (B*L, P)
+        j_all = (j1.unsqueeze(-1) * self.R + j2).reshape(B, L, self.P)
         return z.reshape(B, L, self.cd), j_all, tag_all
 
     def _flat_forward(self, h: torch.Tensor, spectral: torch.Tensor,
-                      fallback: torch.Tensor, state: Optional[Table] = None):
+                      fallback: torch.Tensor, state: Optional[Table] = None,
+                      need_state: bool = True):
         B, L, D = h.shape
         dev, dt = h.device, h.dtype
         S, P, cd, td = self.S, self.P, self.cd, self.td
@@ -302,8 +344,22 @@ class SpectralProductKeyMemory(nn.Module):
         uniq, inv = torch.unique(slot.reshape(-1), return_inverse=True)
         Sc = int(uniq.numel())
         slot_c = inv.reshape(B, N)
-        oh = F.one_hot(slot_c, Sc).to(dt)
-        rank = oh.cumsum(1).gather(2, slot_c.unsqueeze(-1)).squeeze(-1).long() - 1
+        # 组内序号的等价实现：原为 one_hot(B,N,Sc) + cumsum + gather，
+        # 中间张量 O(B·N·Sc)；改为对 (b·Sc+slot_c) 稳定排序后按
+        # unique_consecutive 计数得到组起始，序号 = arange − 组起始。
+        # 语义逐位等价（稳定排序下相同 key 连续、计数即累计次数），
+        # 复杂度 O(BN log BN) 且无 O(B·N·Sc) 稠密张量 ⇒ 活跃槽压缩
+        # 不再随 Sc（槽表基数）线性吃内存带宽。零新参数/算子/状态。
+        key = (torch.arange(B, device=dev).view(B, 1) * Sc + slot_c).reshape(-1)
+        order = torch.argsort(key, stable=True)
+        ks = key[order]
+        _, counts = torch.unique_consecutive(ks, return_counts=True)
+        starts = torch.repeat_interleave(
+            torch.cumsum(counts, 0) - counts, counts)
+        rank_sorted = torch.arange(N * B, device=dev) - starts
+        rank = torch.empty_like(rank_sorted)
+        rank[order] = rank_sorted
+        rank = rank.reshape(B, N)
         K = int(rank.max().item()) + 1
         eidx = torch.arange(N, device=dev).view(1, N, 1).expand(B, N, 1)
 
@@ -334,24 +390,36 @@ class SpectralProductKeyMemory(nn.Module):
                     else torch.zeros(B, Sc, cd, device=dev, dtype=dt))
         freq = (state["freq"].gather(1, uj.expand(B, Sc)) if state is not None
                 else torch.zeros(B, Sc, device=dev, dtype=dt))
-        eff_all = torch.zeros(B, Sc, K, device=dev, dtype=torch.bool)
+        # K 轮递推的等价实现优化（零语义变更、零新参数/算子）：
+        #  * sigmoid(gain·(sim−bias)) > 0.5 严格等价于 sim > bias（单调），
+        #    省掉 sigmoid 与小张量乘法；
+        #  * write_gate=False 时 w=eff∈{0,1}，(1−w)·last+w·src 严格等价于
+        #    torch.where(eff, src, last)，省两次 (B,Sc,*d) mul；
+        #  * eff 逐轮 append 后一次性 stack，省 K 次 in-place copy_。
+        # write_gate=True（软 beta）路径保留原混合式，语义逐位不变。
+        eff_rows = []
         for k in range(K):
             tv, vd = g_tag[:, :, k], valid[:, :, k]
             sim = (tv * last_tag).sum(-1) / math.sqrt(td)
-            same = torch.sigmoid(self.gain * (sim - self.check_bias)) > 0.5
+            same = sim > self.check_bias
             hi = freq >= self.theta
             replace = ((last_e < 0) | ((~same) & hi)) & vd
             beta_k = g_beta[:, :, k] if g_beta is not None else None
             eff = replace if beta_k is None else replace & (beta_k > 0.5)
-            w = (eff.to(dt) * beta_k if beta_k is not None
-                 else eff.to(dt))
             nf = torch.where(eff, 1.0, freq + 1.0)
             nf = torch.where(vd, nf, freq)
             last_e = torch.where(eff, g_idx[:, :, k], last_e)
-            last_tag = (1.0 - w.unsqueeze(-1)) * last_tag + w.unsqueeze(-1) * tv
-            last_val = (1.0 - w.unsqueeze(-1)) * last_val + w.unsqueeze(-1) * g_val[:, :, k]
+            if beta_k is None:
+                last_tag = torch.where(eff.unsqueeze(-1), tv, last_tag)
+                last_val = torch.where(eff.unsqueeze(-1), g_val[:, :, k], last_val)
+            else:
+                w = eff.to(dt) * beta_k
+                last_tag = (1.0 - w.unsqueeze(-1)) * last_tag + w.unsqueeze(-1) * tv
+                last_val = ((1.0 - w.unsqueeze(-1)) * last_val
+                            + w.unsqueeze(-1) * g_val[:, :, k])
             freq = nf
-            eff_all[:, :, k] = eff
+            eff_rows.append(eff)
+        eff_all = torch.stack(eff_rows, -1)
 
         # 读：P 个探针槽，取前缀 e < t*P 的最近 eff 事件；无块内事件时读继承表。
         LP = L * P
@@ -374,32 +442,39 @@ class SpectralProductKeyMemory(nn.Module):
         le = sel_e.clamp(min=0)
         v_rd = ev_val.gather(1, le.unsqueeze(-1).expand(B, LP, cd))
         t_rd = ev_tag.gather(1, le.unsqueeze(-1).expand(B, LP, td))
-        # 无块内 eff 事件时读**继承表**，不能用末尾 last_*（那是 t 之后的状态，
-        # 会把未来写入泄露到当前 token，破坏与 step 的构造性对偶）。
-        inherited = (~ok).unsqueeze(-1)
-        inh_occ = (state["occ"] if state is not None
-                   else torch.zeros(B, S, device=dev, dtype=torch.bool))
-        inh_v = (state["v"] if state is not None
-                 else torch.zeros(B, S, cd, device=dev, dtype=dt))
-        inh_t = (state["t"] if state is not None
-                 else torch.zeros(B, S, td, device=dev, dtype=dt))
-        v_rd = torch.where(inherited, inh_v.gather(
-            1, sel.unsqueeze(-1).expand(B, LP, cd)), v_rd)
-        t_rd = torch.where(inherited, inh_t.gather(
-            1, sel.unsqueeze(-1).expand(B, LP, td)), t_rd)
-        tag_q = tag_all.unsqueeze(2).expand(-1, -1, P, -1).reshape(B, LP, td)
-        readable = ok | inh_occ.gather(1, sel)
-        chk = self.check(tag_q, t_rd) * readable.to(dt)
+        if state is None:
+            # 无继承表 ⇒ inh_v/inh_t/inh_occ 全为零/False，
+            # torch.where(~ok, 0, x) 逐位等价于 ok*x；
+            # 省 3 次 (B,LP,*) gather 与 2 次 where。零语义变更。
+            ok3 = ok.unsqueeze(-1).to(v_rd.dtype)
+            v_rd = v_rd * ok3
+            t_rd = t_rd * ok3
+            readable = ok
+        else:
+            # 无块内 eff 事件时读**继承表**，不能用末尾 last_*（那是 t 之后的状态，
+            # 会把未来写入泄露到当前 token，破坏与 step 的构造性对偶）。
+            inherited = (~ok).unsqueeze(-1)
+            inh_occ, inh_v, inh_t = state["occ"], state["v"], state["t"]
+            v_rd = torch.where(inherited, inh_v.gather(
+                1, sel.unsqueeze(-1).expand(B, LP, cd)), v_rd)
+            t_rd = torch.where(inherited, inh_t.gather(
+                1, sel.unsqueeze(-1).expand(B, LP, td)), t_rd)
+            readable = ok | inh_occ.gather(1, sel)
+        # tag_q 原为 expand+reshape 的 (B,LP,td) 实体张量；改成 (B,L,1,td)
+        # 广播，逐元素乘与求和顺序不变 ⇒ 逐位等价，省一次实体化 copy。
+        tag_q = tag_all.unsqueeze(2)
+        chk = (self.check(tag_q, t_rd.reshape(B, L, P, td))
+               * readable.reshape(B, L, P).to(dt))
         chk = chk.reshape(B, L, P)
         v_rd = v_rd.reshape(B, L, P, cd)
         rd = (chk.unsqueeze(-1) * v_rd).sum(2)
         nhit = (chk > 0.5).to(dt).sum(2).clamp(min=1.0)
-        hit = chk.amax(-1)                                     # (B,L)
-        o = self.out_proj(rd / nhit.unsqueeze(-1))
-        fb = self._fallback(fallback)
-        content = self.read_scale.to(o.dtype) * (
-            hit.unsqueeze(-1) * o if self.gated_only else
-            hit.unsqueeze(-1) * o + (1.0 - hit.unsqueeze(-1)) * fb)
+        content, hit = self._gated_content(rd, nhit, chk, fallback)
+
+        if not need_state:
+            # 整段训练主路径只消费 content；跳过 4× clone + 4× scatter_
+            # 回全表（分块/流式继承仍走下方完整构造）。
+            return content.to(dt), hit, None
 
         # scatter 回 (B,S,*) 全表：未出现的活跃槽保持继承值不变。
         idx_v = ui.expand(B, Sc, cd)
@@ -431,9 +506,9 @@ class SpectralProductKeyMemory(nn.Module):
             outs.append(o.squeeze(1)); hits.append(hit.squeeze(1))
         return torch.stack(outs, 1), torch.stack(hits, 1), st
 
-    def forward(self, h, spectral, fallback, state=None):
-        return self._flat_forward(h, spectral, fallback, state)
+    def forward(self, h, spectral, fallback, state=None, need_state=True):
+        return self._flat_forward(h, spectral, fallback, state, need_state)
 
     def chunk_forward(self, h, spectral, fallback, state=None):
         """长序列分块：同一展平 + 继承表，块内无逐步循环。"""
-        return self._flat_forward(h, spectral, fallback, state)
+        return self._flat_forward(h, spectral, fallback, state, True)

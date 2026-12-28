@@ -168,6 +168,60 @@ class SGCArm(Arm):
         return 2 * M * D * 4
 
 
+class PoleExpandedArm(Arm):
+    """SGC 原生极点字典扩维（LTI 谱态）：把 M 个阻尼振荡基原地扩成 K=M·R 个。
+
+    与 ``SGCArm`` 完全同一套二阶 IIR 递推、同一读出形式，只换极点集合与
+    coef 的形状；无新算子、无输入依赖状态转移、无打分矩阵。rho/theta 与
+    coef 都由 codec 的冻结种子确定性派生（各臂共享同一 codec ⇒ 预算对齐）。
+
+    状态 (2,K,D) 仍是 O(1) 与 L 无关，但比 ``SGCArm`` 大 R 倍——这是
+    「用更多常驻状态换谱容量」，如实计入 state_bytes，不宣称状态免费。
+    """
+
+    name = "sgc-pole"
+    R = 4
+
+    def __init__(self, rank: int = 4):
+        self.R = int(rank)
+        self._cache = None            # arm 生命周期内 codec 固定，极点只派生一次
+
+    def _poles(self, codec):
+        if self._cache is not None:
+            return self._cache
+        K = M * self.R
+        rng = np.random.default_rng(20261226 + self.R)
+        # 多分辨率衰减：每个 replicas 组把 rho 向 1 收紧，形成不同记忆跨度；
+        # theta 用 Golden-ratio 式相位错位避免共轭极点重合。
+        base_rho, base_theta = codec.rho, codec.theta
+        rho, theta, coef = [], [], []
+        for r in range(self.R):
+            spread = 0.5 ** r
+            rho.append(1.0 - (1.0 - base_rho) * spread)
+            theta.append(base_theta * (1.0 + 0.37 * r))
+            coef.append(rng.standard_normal((M, D)).astype(np.float32) / math.sqrt(M))
+        self._cache = (np.concatenate(rho).astype(np.float32),
+                       np.concatenate(theta).astype(np.float32),
+                       np.concatenate(coef, axis=0), K)
+        return self._cache
+
+    def init(self):
+        return np.zeros((2, M * self.R, D), np.float32)
+
+    def step(self, st, x, codec):
+        rho, theta, coef, _ = self._poles(codec)
+        y1, y2 = st[0], st[1]
+        a = (2 * rho * np.cos(theta))[:, None]
+        b = (-(rho ** 2))[:, None]
+        yn = a * y1 + b * y2 + x[None, :]
+        nxt = np.stack([yn, y1])
+        r = (coef * yn).sum(0) / math.sqrt(M * self.R)
+        return r, nxt
+
+    def state_bytes(self):
+        return 2 * M * self.R * D * 4
+
+
 class MambaArm(Arm):
     """Mamba-2/3 风格选择性门控对角 SSM：状态 (M, D)。
 

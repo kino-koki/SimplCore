@@ -28,6 +28,9 @@ THETA_CLAMP_LO = 1e-3
 THETA_CLAMP_HI = math.pi - 1e-3
 
 
+_UNSET = object()
+
+
 def theta_clamp_floor(decay_max: float) -> float:
     """θ 钳制下界：取 min(1e-3, π/decay_max)。
 
@@ -340,6 +343,8 @@ class SpectralGlobalConv(nn.Module):
         fast_proj: bool = False,
         compile_forward: bool = False,
         gate_init_spread: Optional[float] = None,
+        spectral_phase: bool = False,
+        spectral_phase_init: str = "golden",
     ) -> None:
         # 已退役的 opt-in 归一化路由轴（MoK / path_gate / multi_scale）：
         # 实测自由度退回均匀解，A 类零增益，且引入 softmax 归一化权重。
@@ -481,6 +486,53 @@ class SpectralGlobalConv(nn.Module):
         # 全基卷积，初始化幅度不因分组而衰减（仍可学到 one-hot 选择）。
         self.coef = nn.Parameter(torch.randn(num_bases, dim) * 0.02)
 
+        # --- 复相位读出：SGC 数学内部的相位自由度 --------------------------
+        # 原核只用 psi_m[tau] = rho^tau sin((tau+1)theta_m) 的**实系数**叠加，
+        # 每个极点只能调幅度、不能调相位。而同一复极点 rho*e^{i*theta} 的
+        # 实/虚两分量正是 psi 与 psi^c[tau] = rho^tau cos((tau+1)theta)，
+        # 二者张成该频率的任意相位。给每个极点一个相位 phi_m 后：
+        #
+        #   psi_phi[tau] = rho^tau sin((tau+1)theta + phi)
+        #                = cos(phi) psi[tau] + sin(phi) psi^c[tau]
+        #   K[tau,d]     = sum_m coef[m,d] psi_phi[tau]
+        #
+        # 这是把读出系数从实数升级为复数（共享幅度、逐极点相位，低秩版），
+        # 对应 KDA 逐通道衰减带来的频率多样性，但留在 SGC 的 LTI 内部：
+        # 极点集合不变 ⇒ 严格 LTI；基函数数量不变 ⇒ 一次构造 + 一次 GEMM，
+        # 零额外 FFT；状态递推 (y1,y2) 不变 ⇒ 零额外状态、流式仍 O(1)，
+        # 因为 cos 支可由 c[t] = (y[t] cos(theta) - rho y[t-1]) / sin(theta)
+        # 从同一对状态解析得到（二阶递推的二维状态已编码复状态的实虚部）。
+        # 分块自由响应只需把齐次解系数 (A,B) 旋转为
+        # (A cos(phi) + B sin(phi), B cos(phi) - A sin(phi))，无新增 einsum。
+        # 关闭时 phi=0，全路径逐位不变。
+        self.spectral_phase = bool(spectral_phase)
+        self.spectral_phase_init = str(spectral_phase_init)
+        if self.spectral_phase:
+            if self.spectral_phase_init == "learned":
+                self.phase = nn.Parameter(torch.zeros(num_bases))
+            else:
+                if self.spectral_phase_init == "golden":
+                    # 构造期确定的黄金比相位：零可学参数、破共线、覆盖相位环。
+                    idx = torch.arange(num_bases, dtype=torch.float32)
+                    phi = 2.0 * math.pi * ((idx * 0.6180339887498949) % 1.0)
+                elif self.spectral_phase_init == "quarter":
+                    phi = torch.full((num_bases,), math.pi / 2.0)
+                elif self.spectral_phase_init == "zero":
+                    phi = torch.zeros(num_bases)
+                elif self.spectral_phase_init == "quad":
+                    # 共轭正交配对：相邻两极点共享 (rho,theta)，相位差 pi/2。
+                    # 于是每对张成 {sin, cos} 正交二维子空间 ⇒ 字典具备
+                    # **全秩复系数**表达力，可表示任意逐极点相位的谱核；
+                    # 仍是同一组极点、同一份 coef、一次 GEMM、零额外状态/FFT。
+                    phi = torch.zeros(num_bases)
+                    phi[1::2] = math.pi / 2.0
+                else:
+                    raise ValueError("spectral_phase_init must be "
+                                     "'golden'|'quarter'|'zero'|'quad'|'learned'")
+                self.register_buffer("phase", phi, persistent=True)
+                if self.spectral_phase_init == "quad":
+                    self._apply_quad_phase()
+
         # Per-channel instantaneous (diagonal) term; init 1 keeps the block close
         # to identity at the start of training.
         self.feed = nn.Parameter(torch.ones(dim))
@@ -544,6 +596,35 @@ class SpectralGlobalConv(nn.Module):
             state_dict, prefix, local_metadata, strict,
             missing_keys, unexpected_keys, error_msgs)
 
+    def _apply_quad_phase(self) -> None:
+        """共轭正交配对的构造期后处理：相邻两极点共享 (rho, theta)。
+
+        只覆写既有极点参数的**初值**，不改任何形状/算子/参数量：
+        ``rho[2j]=rho[2j+1]``、``theta[2j]=theta[2j+1]``，而 ``phase``
+        已由 ``quad`` 分支设为交替 (0, pi/2)。于是第 2j 个基是
+        ``rho^t sin((t+1)theta)``、第 2j+1 个是 ``rho^t cos((t+1)theta)``，
+        二者正交且同频 ⇒ 每对给出该复极点的完整实/虚两分量。
+
+        与 §15 的区别：golden 是"每极点一个固定相位"（低秩复系数），
+        表达力受限于该相位；quad 是"每对极点张成完整相位平面"（全秩
+        复系数），且条件数为 1。极点集合仍是常数 ⇒ 严格 LTI 不变，
+        ``_tail_state`` / ``step`` / ``_free_response`` 的解析式全部照旧。
+        """
+        with torch.no_grad():
+            rho, theta = self.oscillator_params()
+            K = int(rho.numel())
+            if K % 2:
+                raise ValueError("quad phase requires even num_bases / K")
+            rho_p = rho.reshape(-1, 2)[:, 0].repeat_interleave(2)
+            theta_p = theta.reshape(-1, 2)[:, 0].repeat_interleave(2)
+            if self.rho_param == "logspace":
+                inv_lam = -torch.log(rho_p.clamp(min=1e-12))
+                self.raw_rho_log.copy_(
+                    torch.log(torch.expm1(inv_lam.clamp(min=1e-12))))
+            else:
+                self.raw_rho.copy_(_logit(rho_p))
+            self.raw_theta.copy_(_logit(theta_p / math.pi))
+
     def _psi_l2_inv(self, dtype) -> Optional[torch.Tensor]:
         """每个振荡基在**无限长**序列上能量的倒数平方根，形状 (M,)。
 
@@ -577,15 +658,34 @@ class SpectralGlobalConv(nn.Module):
         rho = rho.to(dtype); theta = theta.to(dtype)
         z = (rho * rho).clamp(max=1.0 - 1e-7)
         c = torch.cos(2.0 * theta)
+        s = torch.sin(2.0 * theta)
         denom = (1.0 - 2.0 * z * c + z * z).clamp_min(1e-12)
-        e2 = 0.5 / (1.0 - z) - 0.5 * (c - z) / denom
+        cp, sp = self._phase_sin_cos(dtype)
+        if cp is None:
+            c2p, s2p = torch.ones_like(c), torch.zeros_like(s)
+        else:
+            c2p = cp * cp - sp * sp                  # cos(2 phi)
+            s2p = 2.0 * cp * sp                     # sin(2 phi)
+        # ||rho^t sin((t+1)theta+phi)||^2 = 1/2/(1-z)
+        #   - 1/2 [cos(2(theta+phi)) - z cos(2 phi)] / denom
+        # phi=0 时退化为原式 (c - z)/denom，逐位不变。
+        cshift = c * c2p - s * s2p
+        e2 = 0.5 / (1.0 - z) - 0.5 * (cshift - z * c2p) / denom
         return torch.rsqrt(e2.clamp_min(1e-8))                       # (M,)
 
-    def _coef_eff(self, dtype) -> torch.Tensor:
+    def _coef_eff(self, dtype, inv=_UNSET) -> torch.Tensor:
         """readout 系数（单核）：归一化因子已吸收，形状 (M,D)。"""
         c = self.coef.to(dtype)
-        inv = self._psi_l2_inv(dtype)
+        if inv is _UNSET:
+            inv = self._psi_l2_inv(dtype)
         return c if inv is None else c * inv.unsqueeze(1)
+
+    def _phase_sin_cos(self, dtype):
+        """(cos(phi), sin(phi))，形状各 (M,)；未开启轴时 (None, None)。"""
+        if not self.spectral_phase:
+            return None, None
+        p = self.phase.to(dtype)
+        return torch.cos(p), torch.sin(p)
 
     def oscillator_params(self) -> Tuple[torch.Tensor, torch.Tensor]:
         """Return (rho, theta), both of shape (M,), with rho in (0,1), theta in (0,pi).
@@ -627,8 +727,15 @@ class SpectralGlobalConv(nn.Module):
         dtype = dtype if dtype is not None else self.coef.dtype
         tau = torch.arange(length, device=device, dtype=dtype).unsqueeze(0)      # (1,L)
         log_rho = torch.log(rho.to(dtype)).unsqueeze(1)                          # (M,1)
-        psi = torch.exp(log_rho * tau) * torch.sin((tau + 1.0) * theta.to(dtype).unsqueeze(1))
-        c = self._coef_eff(dtype)
+        arg = (tau + 1.0) * theta.to(dtype).unsqueeze(1)
+        cp, sp = self._phase_sin_cos(dtype)
+        if cp is not None:
+            # 只把自变量平移 phi，不增加基函数数量：一次构造 + 一次 GEMM。
+            phi = self.phase.to(dtype).unsqueeze(1)
+            arg = arg + phi
+        psi = torch.exp(log_rho * tau) * torch.sin(arg)
+        inv = self._psi_l2_inv(dtype)          # 一次算好，读出侧复用
+        c = self._coef_eff(dtype, inv)
         kernel = c.t() @ psi                                                     # (D, M) @ (M, L)
         return kernel.t().contiguous()                                           # (L, D)
 
@@ -815,6 +922,14 @@ class SpectralGlobalConv(nn.Module):
             sl = self._band_slices[band]
             p, q = p[sl], q[sl]
             a_eff, b_eff = a_eff[:, sl], b_eff[:, sl]
+        # 复相位读出：cos 支齐次解 h^c = p·B − q·A，总响应
+        # cos(phi)h + sin(phi)h^c ⇒ 只需把 (A,B) 做 2×2 旋转，无新增 einsum。
+        cp, sp = self._phase_sin_cos(rd)
+        if cp is not None:
+            if band is not None:
+                cp, sp = cp[sl], sp[sl]
+            cv, sv = cp.view(1, -1, 1), sp.view(1, -1, 1)
+            a_eff, b_eff = a_eff * cv + b_eff * sv, b_eff * cv - a_eff * sv
         coef = self._coef_eff(rd)
         if band is not None:
             coef = coef[self._band_slices[band]]
@@ -1045,10 +1160,21 @@ class SpectralGlobalConv(nn.Module):
         c = torch.sin(theta).to(rd)
 
         um = u.squeeze(1).unsqueeze(1).to(rd)                           # (B,1,D) in rd
-        y_new = a.view(1, M, 1) * state.y1 + b.view(1, M, 1) * state.y2 + c.view(1, M, 1) * um
-        state.y2, state.y1 = state.y1, y_new
+        y_prev = state.y1
+        y_new = a.view(1, M, 1) * y_prev + b.view(1, M, 1) * state.y2 + c.view(1, M, 1) * um
+        state.y2, state.y1 = y_prev, y_new
 
-        nxt = torch.einsum("bmd,md->bd", y_new, self._coef_eff(rd)).unsqueeze(1)
+        cp, sp = self._phase_sin_cos(rd)
+        if cp is None:
+            nxt = torch.einsum("bmd,md->bd", y_new, self._coef_eff(rd)).unsqueeze(1)
+        else:
+            # cos 支状态由同一对 (y_new, y_prev) 解析得到，无新增状态：
+            #   c[t] = (y[t] cos(theta) - rho y[t-1]) / sin(theta)
+            sin_t = torch.sin(theta).to(rd).clamp(min=1e-3)
+            c_new = (y_new * torch.cos(theta).to(rd).view(1, M, 1)
+                     - rho.to(rd).view(1, M, 1) * y_prev) / sin_t.view(1, M, 1)
+            y_phi = (cp.view(1, M, 1) * y_new + sp.view(1, M, 1) * c_new)
+            nxt = torch.einsum("bmd,md->bd", y_phi, self._coef_eff(rd)).unsqueeze(1)
         nxt = nxt.to(u.dtype)                                          # 回到计算精度再混合
         loc, state.conv_buf = depthwise_causal_conv(u, self.local_conv.weight, state.conv_buf)
 

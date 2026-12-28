@@ -51,6 +51,10 @@ class PoleExpandedSGC(SpectralGlobalConv):
                  expansion_rank: int = 4,
                  expansion_decay_spread: float = 1.0,
                  readout_init_gain: float = 1.0,
+                 grid_mode: str = "r_shard",
+                 grid_theta_power: float = 1.0,
+                 grid_logrho_lo: float = 0.02,
+                 grid_logrho_hi: float = 5.0,
                  **kwargs: Any) -> None:
         super().__init__(dim=dim, **kwargs)
         M = int(self.num_bases)
@@ -74,6 +78,42 @@ class PoleExpandedSGC(SpectralGlobalConv):
             rho_k = rho_k.clamp(min=1e-6, max=1.0 - 1e-6).reshape(-1)
             theta_k = theta_k.clamp(self._theta_floor, THETA_CLAMP_HI).reshape(-1)
             K = int(rho_k.numel())
+            if grid_mode == "log_rho":
+                # 对数间隔极点网格（构造期覆盖初值，零新参数/算子/状态）。
+                # r_shard 网格把 rho 由 rho0^alpha 派生，慢衰减侧分布稀疏；
+                # 幂律 / 高斯 / 平滑谱这类连续谱需要「按 log 衰减率均匀铺开」
+                # 的多尺度极点（经典指数和逼近）。这里只按**对**生成
+                # (rho, theta) 后 repeat_interleave(2)，与 quad 的
+                # 「相邻两极点共享 (rho,theta)、相位 0/pi/2」契约天然一致：
+                # 每对张成该复极点的完整 sin/cos 两分量，coef 比例吸收任意
+                # 相位。极点仍是常数 ⇒ 严格 LTI；不引入打分/QKV/位置表。
+                # 默认 r_shard 分支逐位不变，既有全部 verdict 不受影响。
+                if K % 2:
+                    raise ValueError("log_rho grid requires even K = M*R")
+                if not (grid_theta_power >= 1.0
+                        and 0.0 < grid_logrho_lo < grid_logrho_hi):
+                    raise ValueError("invalid log_rho grid shape params")
+                npairs = K // 2
+                # 网格数学形状轴（§25）：两个连续参数，默认值逐位复现
+                # §23 的 log_rho 网格，故既有全部 verdict 不受影响。
+                #  - 衰减率 λ=-log ρ 在 [lo,hi] 上对数均匀铺开；
+                #    hi 越小 ⇒ 极点越靠近单位圆 ⇒ 慢衰减/长记忆覆盖。
+                #  - θ = 0.05 + (π-0.10)·t^power，t=linspace(0,1)；
+                #    power=1 均匀，power>1 把极点压向低频（非振荡衰减）。
+                # 两者都只是**极点集合的构造规则**，不改极点常数性（严格
+                # LTI）、不改 quad 契约、不进前向、零新参数/算子/状态。
+                lam = torch.exp(torch.linspace(math.log(grid_logrho_lo),
+                                               math.log(grid_logrho_hi),
+                                               npairs, dtype=torch.float64))
+                rho_pairs = torch.exp(-lam)
+                t = torch.linspace(0.0, 1.0, npairs, dtype=torch.float64)
+                theta_pairs = 0.05 + (math.pi - 0.10) * t.pow(grid_theta_power)
+                rho_k = rho_pairs.repeat_interleave(2).clamp(
+                    min=1e-6, max=1.0 - 1e-6)
+                theta_k = theta_pairs.repeat_interleave(2).clamp(
+                    self._theta_floor, THETA_CLAMP_HI)
+            elif grid_mode != "r_shard":
+                raise ValueError("grid_mode must be 'r_shard' | 'log_rho'")
 
         # 原地替换极点参数与读出系数（形状即新的字典规模）。
         # rho_param='logspace' 时主干读 raw_rho_log；sigmoid 时读 raw_rho。
@@ -92,7 +132,20 @@ class PoleExpandedSGC(SpectralGlobalConv):
             # 分片经 out_proj（0.02 初始化）会被压到 1/50，用初值增益补偿
             # 该投影压缩。这不改算子/模块数/参数量，只是读出幅度的设计自由度。
             self.coef[M:] *= float(readout_init_gain)
+        if self.spectral_phase:
+            # 字典从 M 扩到 K 后，逐极点相位按 r 分片复制（r=0 分片保留
+            # 原值）。buffer / Parameter 类型不变，参数账不变，不改任何算子。
+            with torch.no_grad():
+                p = self.phase.detach().unsqueeze(0).expand(R, M).reshape(-1).clone()
+            if isinstance(self.phase, nn.Parameter):
+                self.phase = nn.Parameter(p)
+            else:
+                self.register_buffer("phase", p, persistent=True)
         self.num_bases = K
+        if self.spectral_phase and self.spectral_phase_init == "quad":
+            # 扩维**之后**再把 K 个极点按相邻两两配对（rho,theta 同值），
+            # phase 已按 r 分片复制成交替 (0,pi/2)。构造期后处理，零参数。
+            self._apply_quad_phase()
         self._pole_expand_R = R
         self._pole_expand_M = M
 
@@ -130,6 +183,7 @@ class PoleRecallSGC(PoleExpandedSGC):
                  recall_write_gate: bool = False,
                  recall_code_source: str = "spectral",
                  recall_gated_only: bool = False,
+                 recall_sparse_readout: bool = False,
                  recall_seed: int = 0,
                  **kwargs: Any) -> None:
         super().__init__(dim=dim, **kwargs)
@@ -143,7 +197,8 @@ class PoleRecallSGC(PoleExpandedSGC):
             read_scale_init=recall_read_scale,
             cheap_fallback=recall_cheap_fallback,
             code_source=recall_code_source,
-            gated_only=recall_gated_only)
+            gated_only=recall_gated_only,
+            sparse_readout=recall_sparse_readout)
         self._cached_y: torch.Tensor | None = None
 
     # -- 位码谱态缓存 ------------------------------------------------------
@@ -173,7 +228,9 @@ class PoleRecallSGC(PoleExpandedSGC):
     # -- 整段（训练主路径）------------------------------------------------
     def _content_branch(self, h):
         y = self._spectral(h)
-        content, _, _ = self.mem.forward(h, y, y)
+        # 训练整段路径只消费 content；new_st（4× clone + 4× scatter_ 回全表）
+        # 是分块/流式继承所需，整段前向丢弃它不改变任何输出与梯度。
+        content, _, _ = self.mem.forward(h, y, y, need_state=False)
         return content.to(h.dtype)
 
     # -- 分块（长序列训练）------------------------------------------------
