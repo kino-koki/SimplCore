@@ -179,7 +179,8 @@ def delivery_files():
             continue
         if p.name in ex:
             continue
-        if p.suffix in ('.py', '.md', '.json', '.sh', '.ref'):
+        # 阶段三十三：新增 C++ 源码类型；.so 是本地构建产物，不进清单
+        if p.suffix in ('.py', '.md', '.json', '.sh', '.ref', '.cpp', '.h'):
             if p.name.startswith('results30_pushcheck'):
                 continue  # 上轮推送前复核产物，非交付物
             out.append(p.name)

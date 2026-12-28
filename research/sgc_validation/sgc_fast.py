@@ -1,0 +1,101 @@
+"""
+sgc_fast.py —— C++ 同构后端的可选 ctypes 包装（drop-in 加速）。
+
+契约：三个函数与 sgc_core.py 的 numpy 版**同签名、同 dtype、同 shape、同算子**；
+仅是同一 LTI 算子的实现层翻译，不新增算子/状态/参数/门控/路由。
+加载失败或 .so 不存在时 `available=False`，调用方应回退 numpy 版。
+
+构建：./build_fast.sh  （g++ -O3 -ffp-contract=off -fPIC -shared）
+"""
+from __future__ import annotations
+import ctypes as _ct
+from pathlib import Path
+import numpy as np
+
+F32 = np.float32
+C64 = np.complex64
+
+_LIB = Path(__file__).with_name('libsgc_fast.so')
+available = _LIB.exists()
+_lib = None
+if available:
+    try:
+        _lib = _ct.CDLL(str(_LIB))
+        _P = _ct.POINTER(_ct.c_float)
+        _lib.sgc_kernel_recursive.argtypes = [_P, _P, _P, _ct.c_int,
+                                             _ct.c_int, _ct.c_int, _P]
+        _lib.sgc_kernel_recursive.restype = _ct.c_int
+        _lib.sgc_iir_stepwise.argtypes = [_P, _P, _P, _P, _P, _P, _P,
+                                         _ct.c_int, _ct.c_int, _ct.c_int,
+                                         _P, _P, _P]
+        _lib.sgc_iir_stepwise.restype = _ct.c_int
+        _lib.sgc_analytic_energy.argtypes = [_P, _P, _ct.c_int, _P]
+        _lib.sgc_analytic_energy.restype = _ct.c_int
+    except OSError:
+        available = False
+
+
+def _ptr(a):
+    return a.ctypes.data_as(_ct.POINTER(_ct.c_float))
+
+
+def _f32(a):
+    a = np.ascontiguousarray(a, dtype=F32)
+    return a
+
+
+def kernel_recursive(rho, theta, a, L):
+    """同构于 sgc_core.kernel_recursive：返回 (L,D) float32 核。"""
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    rho, theta, a = _f32(rho), _f32(theta), _f32(a)
+    M, D = a.shape
+    out = np.empty((L, D), dtype=F32)
+    rc = _lib.sgc_kernel_recursive(_ptr(rho), _ptr(theta), _ptr(a),
+                                   M, D, L, _ptr(out))
+    if rc != 0:
+        raise ValueError('sgc_kernel_recursive 参数非法')
+    return out
+
+
+def iir_stepwise(x, rho, theta, a, s0=None, gate=None):
+    """同构于 sgc_core.iir_stepwise：返回 (out (L,D) f32, state (M,D) c64)。"""
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    x, rho, theta, a = _f32(x), _f32(rho), _f32(theta), _f32(a)
+    L, D = x.shape
+    M = len(rho)
+    g = _f32(gate) if gate is not None else None
+    if g is not None and g.shape != (L, D):
+        raise ValueError('gate shape 不匹配')
+    sr = np.empty((M, D), dtype=F32)
+    si = np.empty((M, D), dtype=F32)
+    out = np.empty((L, D), dtype=F32)
+    s0r = s0i = None
+    if s0 is not None:
+        s0 = np.ascontiguousarray(s0, dtype=C64)
+        if s0.shape != (M, D):
+            raise ValueError('s0 shape 不匹配')
+        s0r, s0i = _f32(s0.real.copy()), _f32(s0.imag.copy())
+    rc = _lib.sgc_iir_stepwise(
+        _ptr(x), _ptr(rho), _ptr(theta), _ptr(a),
+        _ptr(g) if g is not None else None,
+        _ptr(s0r) if s0r is not None else None,
+        _ptr(s0i) if s0i is not None else None,
+        L, D, M, _ptr(out), _ptr(sr), _ptr(si))
+    if rc != 0:
+        raise ValueError('sgc_iir_stepwise 参数非法')
+    state = (sr + 1j * si).astype(C64)
+    return out, state
+
+
+def analytic_energy(rho, theta):
+    """同构于 sgc_core.analytic_energy：返回 (M,) float32 解析能量。"""
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    rho, theta = _f32(rho), _f32(theta)
+    out = np.empty((len(rho),), dtype=F32)
+    rc = _lib.sgc_analytic_energy(_ptr(rho), _ptr(theta), len(rho), _ptr(out))
+    if rc != 0:
+        raise ValueError('sgc_analytic_energy 参数非法')
+    return out
