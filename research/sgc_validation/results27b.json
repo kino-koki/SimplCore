@@ -1,7 +1,7 @@
 {
   "meta": {
     "note": "第二十七阶段收口：契约修复前后 / 读数不变性元审计 / 图谱 v17",
-    "seconds": 8.690873121000095
+    "seconds": 3.9913184920001186
   },
   "E110_before_after": {
     "before_pass": 6,
@@ -319,6 +319,16 @@
         "status": "NEW_THIS_STAGE"
       },
       {
+        "file": "results27b.json",
+        "status": "NEW_THIS_STAGE"
+      },
+      {
+        "file": "results28.json",
+        "remote_sha": null,
+        "local_sha": "58162f80a6c184b323aeb0d07b3b2f0017dd5027366743c82e9ebe7c6fea853a",
+        "status": "NEW_AFTER_REF"
+      },
+      {
         "file": "results3.json",
         "remote_sha": "fb2ec7035d09babf8c66bad40395ebb412d57aadd9c632194a2451774c7d555a",
         "local_sha": "fb2ec7035d09babf8c66bad40395ebb412d57aadd9c632194a2451774c7d555a",
@@ -366,8 +376,13 @@
     "changed": [],
     "new_this_stage": [
       "results27_after.json",
-      "results27_before.json"
+      "results27_before.json",
+      "results27b.json"
     ],
+    "new_after_ref": [
+      "results28.json"
+    ],
+    "denominator_note": "old 只含基准内文件（IDENTICAL/CHANGED）；NEW_THIS_STAGE 与 NEW_AFTER_REF 均为基准后新增，不进分母；changed=[] 为实质判据",
     "all_unchanged": true,
     "judge_changed": true,
     "judge_note": "judge_realtrain.py 与取自 626ad02 的 judge_realtrain_before.py 哈希不同（预期：本轮修判定器）；而全部 31 份历史 results*.json 哈希逐位一致",
@@ -931,7 +946,7 @@
       "E38": true,
       "judge": true
     },
-    "manifest_files": 102,
+    "manifest_files": 109,
     "boundary": "C8 仍唯一 OPEN；SKIP 不记 FAIL；isolated 项不得冲抵"
   },
   "E113_verdict": {

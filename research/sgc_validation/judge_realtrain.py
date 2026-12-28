@@ -219,15 +219,24 @@ def run(a_obj, b_obj, note=''):
     da, wa, ma = extract(a_obj)
     db, wb, mb = extract(b_obj)
     n = min(len(da), len(db))
-    if n == 0:
+    # E28 F7：ragged 有两条路径 —— extract 的 rows 分支（wb=None）与
+    # paired_per_window_bits 分支（组数相同但某组窗口不等长）。后者此前只
+    # 检查 len(wa)==len(wb)，广播时抛 ValueError；CLI 端到端首次照出。
+    ragged = bool(ma.get('ragged_windows') or mb.get('ragged_windows'))
+    if wa is not None and wb is not None and len(wa) == len(wb):
+        if any(len(np.asarray(x)) != len(np.asarray(y))
+               for x, y in zip(wa, wb)):
+            ragged = True
+            diffs = np.array([])
+        else:
+            diffs = np.concatenate([np.asarray(y) - np.asarray(x)
+                                    for x, y in zip(wa, wb)]).astype(np.float64)
+    elif n == 0:
         diffs = np.array([])
-    elif wa is not None and wb is not None and len(wa) == len(wb):
-        diffs = np.concatenate([np.asarray(y) - np.asarray(x)
-                                for x, y in zip(wa, wb)]).astype(np.float64)
     else:
         diffs = (db[:n] - da[:n]).astype(np.float64)
     p3 = judge_p3(diffs)
-    if ma.get('ragged_windows') or mb.get('ragged_windows'):
+    if ragged:
         # E109 F5：不等长逐窗属口径不可比，明确标注而非静默给结论
         p3 = {'verdict': 'SKIP',
               'reason': '不等长逐窗 → A/B 口径不可比，不得换用 seed 级差',

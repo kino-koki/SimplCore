@@ -80,9 +80,12 @@ def E111():
         rows.append({'file': name, 'remote_sha': ref.get(name),
                      'local_sha': h,
                      'status': 'IDENTICAL' if ref.get(name) == h
-                               else ('MISSING_IN_REF' if name not in ref
+                               else ('NEW_AFTER_REF' if name not in ref
                                      else 'CHANGED')})
-    old = [r for r in rows if r['status'] not in ('NEW_THIS_STAGE',)]
+    # E28 判据修正：基准是 626ad02，基准之后新增的读数文件不该进
+    # 「应与基准逐位一致」的分母（初版把它们算进 old，得到 31/32 的假 FAIL）。
+    # 只判「基准内文件是否被改动」；changed=[] 才是「改判据不改读数」的实质结论。
+    old = [r for r in rows if r['status'] in ('IDENTICAL', 'CHANGED')]
     identical = sum(r['status'] == 'IDENTICAL' for r in old)
     changed = [r['file'] for r in old if r['status'] == 'CHANGED']
     # 判定器本身：确实被改（这正是「改的是判定器/判据，不是读数」）
@@ -111,6 +114,11 @@ def E111():
             'identical': identical, 'changed': changed,
             'new_this_stage': [r['file'] for r in rows
                                if r['status'] == 'NEW_THIS_STAGE'],
+            'new_after_ref': [r['file'] for r in rows
+                              if r['status'] == 'NEW_AFTER_REF'],
+            'denominator_note': 'old 只含基准内文件（IDENTICAL/CHANGED）；'
+                                'NEW_THIS_STAGE 与 NEW_AFTER_REF 均为基准后新增，'
+                                '不进分母；changed=[] 为实质判据',
             'all_unchanged': identical == len(old),
             'judge_changed': judge_hash != judge_ref,
             'judge_note': 'judge_realtrain.py 与取自 626ad02 的 '
