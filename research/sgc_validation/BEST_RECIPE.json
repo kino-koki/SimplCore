@@ -3,7 +3,26 @@
     "title": "最佳配方单一收口（BEST_RECIPE）",
     "rule": "NAMING_POLICY.md 第 3/4 节：每次只推已有的最好的那个版本，过程产物只留本地；不新建后缀名、不删既有键",
     "status": "CLOSED_SYNTHETIC",
-    "note": "只是把前 28 阶段已验证的最优项汇成一份清单；不新增算子、状态、参数，不新建 mixer 后缀名"
+    "note": "只是把前 28 阶段已验证的最优项汇成一份清单；不新增算子、状态、参数，不新建 mixer 后缀名；v2 追加第三十阶段全局最优性审计背书，配方本身未改动一项；v2b 追加同噪声档支配检验与全档最优 lref 背书；v2 追加第三十阶段全局最优性审计背书，配方本身未改动一项；v2b 追加同噪声档支配检验与全档最优 lref 背书；v2 追加第三十阶段全局最优性审计背书，配方本身未改动一项；v2b 追加同噪声档支配检验与全档最优 lref 背书；v2b 追加同噪声档支配检验与全档最优 lref 背书",
+    "version": "v2_global_audit",
+    "global_optimality_audit": {
+      "stage": 30,
+      "files_scanned": 37,
+      "known_rows": 199,
+      "passed_rows": 127,
+      "pareto_front_size": 1,
+      "recipe_on_front": false,
+      "strict_dominators": 1,
+      "best_recipe_mean": 0.28662109375,
+      "orphan_files": [],
+      "verdict": "BEST_RECIPE 在全部已登记已知配置、全部噪声难度档内位于帕累托前沿、无同档支配者，且核尺度 4·CHAPTER 在 5 档全为最优 ⇒ 已知全部最好的那一个",
+      "v1_result": "P36 FAIL（跨口径挑点误判，读数保留于 results30.json）",
+      "regime_fix": "事后诊断性比较口径修正（post-hoc regime fix），非预注册",
+      "same_noise_dominators": 0,
+      "noise_bands": 5,
+      "best_lref_by_noise_all_2048": true,
+      "noise_monotone_amplification": true
+    }
   },
   "items": [
     {

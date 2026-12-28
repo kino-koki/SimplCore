@@ -1,0 +1,5185 @@
+{
+  "meta": {
+    "note": "第三十阶段：全局最优性 / 帕累托 / 完备性审计",
+    "prereg": {
+      "question": "BEST_RECIPE 是否为全部已登记已知配置里的最优（而非局部挑点）",
+      "P35": "已知全集机械穷举：所有含 em_sgc 或 ci95 且带配对差的行全部收录，不挑阶段、不挑 seeds、不挑 L",
+      "P36": "帕累托支配检验：不存在 pass=True、配对差不更小、胜窗不更低、且状态不增的已登记行严格优于组合配方；若存在则如实登记并修正",
+      "P37": "完备性：每份 results*.json 都能被证据账本或阶段报告追溯；所有 *_v1 失败/证伪读数与 pass=False 行均被排除而非误采",
+      "no_new_mechanism": true
+    },
+    "seconds": 11.23538146700048
+  },
+  "E129_cloud": {
+    "heads": [
+      "refs/heads/main"
+    ],
+    "tags": [],
+    "head": "6acda2e99ab9a27e4ac4d81c65b822b451103d5b",
+    "recent": [
+      "6acda2e|research(arch): 语义联想轴两代全档，暴露第三种机制缺口（任意内容映射）",
+      "aa7ef62|research(sgc): branch/zero-conflict inventory, ledger audit, judge gate, best recipe",
+      "e0ea0e5|research(sgc): §29 云端结论独立重放 REPLAY_CONSISTENT 与双线一致性审计",
+      "e19a976|research(sgc): full-page numeric audit v2, judge CLI e2e, push-pending bundle",
+      "5846d14|research(arch): 轴 Z 严格逐位等成本，两轮独立 seeds 确认 +0.02 稳定真实差距",
+      "152609f|research(sgc): judge contract hardening + immutability meta-audit"
+    ],
+    "dir_files": 120,
+    "new_since_stage29": true,
+    "note": "云端最新提交若为外部线，按 P5 登记为外部证据层，不核验正文、不冲抵"
+  },
+  "E130_global_enumeration": {
+    "files_scanned": 37,
+    "files": [
+      "results.json",
+      "results10.json",
+      "results11.json",
+      "results11_v1.json",
+      "results12.json",
+      "results13.json",
+      "results13_v1.json",
+      "results14.json",
+      "results15.json",
+      "results15_v1.json",
+      "results16.json",
+      "results17.json",
+      "results17_v1.json",
+      "results18.json",
+      "results19.json",
+      "results2.json",
+      "results20.json",
+      "results21.json",
+      "results22.json",
+      "results23.json",
+      "results24.json",
+      "results25.json",
+      "results26.json",
+      "results26b.json",
+      "results27_after.json",
+      "results27_before.json",
+      "results27b.json",
+      "results28.json",
+      "results29.json",
+      "results29b.json",
+      "results3.json",
+      "results4.json",
+      "results5.json",
+      "results6.json",
+      "results7.json",
+      "results8.json",
+      "results9.json"
+    ],
+    "rows_total": 199,
+    "rows_passed": 127,
+    "rows_failed": 72,
+    "rows_unlabelled": 0,
+    "per_file_rows": {
+      "results15.json": 12,
+      "results15_v1.json": 12,
+      "results17.json": 8,
+      "results17_v1.json": 8,
+      "results18.json": 20,
+      "results19.json": 16,
+      "results20.json": 32,
+      "results21.json": 36,
+      "results22.json": 35,
+      "results24.json": 16,
+      "results25.json": 4
+    },
+    "files_with_rows": 11,
+    "files_without_rows": [
+      "results.json",
+      "results10.json",
+      "results11.json",
+      "results11_v1.json",
+      "results12.json",
+      "results13.json",
+      "results13_v1.json",
+      "results14.json",
+      "results16.json",
+      "results2.json",
+      "results23.json",
+      "results26.json",
+      "results26b.json",
+      "results27_after.json",
+      "results27_before.json",
+      "results27b.json",
+      "results28.json",
+      "results29.json",
+      "results29b.json",
+      "results3.json",
+      "results4.json",
+      "results5.json",
+      "results6.json",
+      "results7.json",
+      "results8.json",
+      "results9.json"
+    ],
+    "audit_products_excluded": [
+      "results30.json",
+      "results30_v1.json",
+      "results30b.json"
+    ],
+    "mean_min": -0.4303385416666667,
+    "mean_max": 0.3060709635416667,
+    "win_frac_min": 0.0,
+    "win_frac_max": 1.0,
+    "distinct_state_bytes": [],
+    "rows": [
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|4/per_L/131072",
+        "em_sgc": 0.9503580729166666,
+        "em_mamba": 0.81884765625,
+        "mean": 0.12955729166666666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.123370361328125,
+          0.136395263671875
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|4/per_L/262144",
+        "em_sgc": 0.9484456380208334,
+        "em_mamba": 0.823486328125,
+        "mean": 0.1295166015625,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12479654947916667,
+          0.1338714599609375
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|8/per_L/131072",
+        "em_sgc": 0.9364420572916666,
+        "em_mamba": 0.81884765625,
+        "mean": 0.11564127604166667,
+        "win_frac": 0.9895833333333334,
+        "wins": 190,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.10888264973958334,
+          0.12272338867187499
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|8/per_L/262144",
+        "em_sgc": 0.9335530598958334,
+        "em_mamba": 0.823486328125,
+        "mean": 0.1146240234375,
+        "win_frac": 0.9765625,
+        "wins": 375,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.10949503580729167,
+          0.119384765625
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|16/per_L/131072",
+        "em_sgc": 0.915771484375,
+        "em_mamba": 0.81884765625,
+        "mean": 0.094970703125,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08756510416666667,
+          0.10262044270833333
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/256|16/per_L/262144",
+        "em_sgc": 0.9169108072916666,
+        "em_mamba": 0.823486328125,
+        "mean": 0.09798177083333333,
+        "win_frac": 0.9479166666666666,
+        "wins": 364,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09248758951822916,
+          0.10327250162760417
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|4/per_L/131072",
+        "em_sgc": 0.9242350260416666,
+        "em_mamba": 0.89453125,
+        "mean": 0.046956380208333336,
+        "win_frac": 0.8333333333333334,
+        "wins": 160,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.041422526041666664,
+          0.052327473958333336
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|4/per_L/262144",
+        "em_sgc": 0.92333984375,
+        "em_mamba": 0.87890625,
+        "mean": 0.0440673828125,
+        "win_frac": 0.78125,
+        "wins": 300,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.040201822916666664,
+          0.0479736328125
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|8/per_L/131072",
+        "em_sgc": 0.9099934895833334,
+        "em_mamba": 0.89453125,
+        "mean": 0.03271484375,
+        "win_frac": 0.71875,
+        "wins": 138,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.026774088541666668,
+          0.03865763346354166
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|8/per_L/262144",
+        "em_sgc": 0.9109293619791666,
+        "em_mamba": 0.87890625,
+        "mean": 0.031656901041666664,
+        "win_frac": 0.6692708333333334,
+        "wins": 257,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.027831013997395834,
+          0.0357666015625
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|16/per_L/131072",
+        "em_sgc": 0.8992513020833334,
+        "em_mamba": 0.89453125,
+        "mean": 0.02197265625,
+        "win_frac": 0.6197916666666666,
+        "wins": 119,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.015462239583333334,
+          0.028403727213541653
+        ]
+      },
+      {
+        "file": "results15.json",
+        "path": "/E60_transfer/grid/512|16/per_L/262144",
+        "em_sgc": 0.9029134114583334,
+        "em_mamba": 0.87890625,
+        "mean": 0.023640950520833332,
+        "win_frac": 0.6380208333333334,
+        "wins": 245,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.019449869791666668,
+          0.02799580891927083
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|4/per_L/131072",
+        "em_sgc": 0.9503580729166666,
+        "em_mamba": 0.81884765625,
+        "mean": 0.12955729166666666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.123370361328125,
+          0.136395263671875
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|4/per_L/262144",
+        "em_sgc": 0.9484456380208334,
+        "em_mamba": 0.823486328125,
+        "mean": 0.1295166015625,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12479654947916667,
+          0.1338714599609375
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|8/per_L/131072",
+        "em_sgc": 0.9364420572916666,
+        "em_mamba": 0.81884765625,
+        "mean": 0.11564127604166667,
+        "win_frac": 0.9895833333333334,
+        "wins": 190,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.10888264973958334,
+          0.12272338867187499
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|8/per_L/262144",
+        "em_sgc": 0.9335530598958334,
+        "em_mamba": 0.823486328125,
+        "mean": 0.1146240234375,
+        "win_frac": 0.9765625,
+        "wins": 375,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.10949503580729167,
+          0.119384765625
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|16/per_L/131072",
+        "em_sgc": 0.915771484375,
+        "em_mamba": 0.81884765625,
+        "mean": 0.094970703125,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08756510416666667,
+          0.10262044270833333
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/256|16/per_L/262144",
+        "em_sgc": 0.9169108072916666,
+        "em_mamba": 0.823486328125,
+        "mean": 0.09798177083333333,
+        "win_frac": 0.9479166666666666,
+        "wins": 364,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09248758951822916,
+          0.10327250162760417
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|4/per_L/131072",
+        "em_sgc": 0.9242350260416666,
+        "em_mamba": 0.89453125,
+        "mean": 0.046956380208333336,
+        "win_frac": 0.8333333333333334,
+        "wins": 160,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.041422526041666664,
+          0.052327473958333336
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|4/per_L/262144",
+        "em_sgc": 0.92333984375,
+        "em_mamba": 0.87890625,
+        "mean": 0.0440673828125,
+        "win_frac": 0.78125,
+        "wins": 300,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.040201822916666664,
+          0.0479736328125
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|8/per_L/131072",
+        "em_sgc": 0.9099934895833334,
+        "em_mamba": 0.89453125,
+        "mean": 0.03271484375,
+        "win_frac": 0.71875,
+        "wins": 138,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.026774088541666668,
+          0.03865763346354166
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|8/per_L/262144",
+        "em_sgc": 0.9109293619791666,
+        "em_mamba": 0.87890625,
+        "mean": 0.031656901041666664,
+        "win_frac": 0.6692708333333334,
+        "wins": 257,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.027831013997395834,
+          0.0357666015625
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|16/per_L/131072",
+        "em_sgc": 0.8992513020833334,
+        "em_mamba": 0.89453125,
+        "mean": 0.02197265625,
+        "win_frac": 0.6197916666666666,
+        "wins": 119,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.015462239583333334,
+          0.028403727213541653
+        ]
+      },
+      {
+        "file": "results15_v1.json",
+        "path": "/E60_transfer/grid/512|16/per_L/262144",
+        "em_sgc": 0.9029134114583334,
+        "em_mamba": 0.87890625,
+        "mean": 0.023640950520833332,
+        "win_frac": 0.6380208333333334,
+        "wins": 245,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.019449869791666668,
+          0.02799580891927083
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "em_sgc": 0.8789876302083334,
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "wins": 82,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0015462239583333333,
+          0.004964192708333333
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "em_sgc": 0.8789876302083334,
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "wins": 63,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.005535888671875,
+          0.001708984375
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[2]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 2048,
+        "em_sgc": 0.8787434895833334,
+        "mean": 0.00146484375,
+        "win_frac": 0.3854166666666667,
+        "wins": 74,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0016276041666666667,
+          0.004557291666666667
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[3]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 2048,
+        "em_sgc": 0.8787434895833334,
+        "mean": -0.0022786458333333335,
+        "win_frac": 0.3177083333333333,
+        "wins": 61,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.005859375,
+          0.0013834635416666667
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[4]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "em_sgc": 0.8798828125,
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "wins": 143,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0017496744791666667,
+          0.0030110677083333335
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[5]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "em_sgc": 0.8798828125,
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "wins": 117,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.006917317708333333,
+          -0.0018707275390625056
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 2048,
+        "em_sgc": 0.8804931640625,
+        "mean": 0.001220703125,
+        "win_frac": 0.375,
+        "wins": 144,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0011393229166666667,
+          0.0034596761067708275
+        ]
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 2048,
+        "em_sgc": 0.8804931640625,
+        "mean": -0.0038248697916666665,
+        "win_frac": 0.3046875,
+        "wins": 117,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0063079833984375,
+          -0.0013427734375
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "em_sgc": 0.8789876302083334,
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "wins": 82,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0015462239583333333,
+          0.004964192708333333
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "em_sgc": 0.8789876302083334,
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "wins": 63,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.005535888671875,
+          0.001708984375
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[2]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 2048,
+        "em_sgc": 0.8787434895833334,
+        "mean": 0.00146484375,
+        "win_frac": 0.3854166666666667,
+        "wins": 74,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0016276041666666667,
+          0.004557291666666667
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[3]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 2048,
+        "em_sgc": 0.8787434895833334,
+        "mean": -0.0022786458333333335,
+        "win_frac": 0.3177083333333333,
+        "wins": 61,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.005859375,
+          0.0013834635416666667
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[4]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "em_sgc": 0.8798828125,
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "wins": 143,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0017496744791666667,
+          0.0030110677083333335
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[5]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "em_sgc": 0.8798828125,
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "wins": 117,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.006917317708333333,
+          -0.0018707275390625056
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 2048,
+        "em_sgc": 0.8804931640625,
+        "mean": 0.001220703125,
+        "win_frac": 0.375,
+        "wins": 144,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0011393229166666667,
+          0.0034596761067708275
+        ]
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 2048,
+        "em_sgc": 0.8804931640625,
+        "mean": -0.0038248697916666665,
+        "win_frac": 0.3046875,
+        "wins": 117,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0063079833984375,
+          -0.0013427734375
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.8789876302083334,
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "wins": 82,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0015462239583333333,
+          0.004964192708333333
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.8789876302083334,
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "wins": 63,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.005535888671875,
+          0.001708984375
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[2]",
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.88232421875,
+        "mean": 0.005045572916666667,
+        "win_frac": 0.5,
+        "wins": 96,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          0.0013020833333333333,
+          0.008870442708333334
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[3]",
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.88232421875,
+        "mean": 0.0013020833333333333,
+        "win_frac": 0.4322916666666667,
+        "wins": 83,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0023600260416666665,
+          0.005208333333333333
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[4]",
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.8848470052083334,
+        "mean": 0.007568359375,
+        "win_frac": 0.4791666666666667,
+        "wins": 92,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          0.00390625,
+          0.011313883463541657
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[5]",
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.8848470052083334,
+        "mean": 0.0038248697916666665,
+        "win_frac": 0.453125,
+        "wins": 87,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          0.0,
+          0.0078125
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[6]",
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.8827311197916666,
+        "mean": 0.005452473958333333,
+        "win_frac": 0.4375,
+        "wins": 84,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          0.0018717447916666667,
+          0.009114583333333334
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[7]",
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.8827311197916666,
+        "mean": 0.001708984375,
+        "win_frac": 0.4166666666666667,
+        "wins": 80,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0021158854166666665,
+          0.005533854166666667
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[8]",
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.8819173177083334,
+        "mean": 0.004638671875,
+        "win_frac": 0.4583333333333333,
+        "wins": 88,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          0.0010579427083333333,
+          0.00830078125
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[9]",
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.8819173177083334,
+        "mean": 0.0008951822916666666,
+        "win_frac": 0.421875,
+        "wins": 81,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.0028483072916666665,
+          0.004720052083333333
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[10]",
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8798828125,
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "wins": 143,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0017496744791666667,
+          0.0030110677083333335
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[11]",
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8798828125,
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "wins": 117,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.006917317708333333,
+          -0.0018707275390625056
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[12]",
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8876546223958334,
+        "mean": 0.008382161458333334,
+        "win_frac": 0.4921875,
+        "wins": 189,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          0.0057769775390625,
+          0.010905965169270827
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[13]",
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8876546223958334,
+        "mean": 0.0033365885416666665,
+        "win_frac": 0.4296875,
+        "wins": 165,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          0.0005289713541666666,
+          0.006144205729166667
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[14]",
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8837076822916666,
+        "mean": 0.004435221354166667,
+        "win_frac": 0.4322916666666667,
+        "wins": 166,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          0.0019938151041666665,
+          0.006959025065104161
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[15]",
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8837076822916666,
+        "mean": -0.0006103515625,
+        "win_frac": 0.3854166666666667,
+        "wins": 148,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0033782958984375,
+          0.0021169026692708275
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[16]",
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8864339192708334,
+        "mean": 0.007161458333333333,
+        "win_frac": 0.5026041666666666,
+        "wins": 193,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          0.0047607421875,
+          0.009684244791666666
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[17]",
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8864339192708334,
+        "mean": 0.0021158854166666665,
+        "win_frac": 0.4140625,
+        "wins": 159,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0007334391276041666,
+          0.004924519856770828
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[18]",
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8848470052083334,
+        "mean": 0.005574544270833333,
+        "win_frac": 0.4765625,
+        "wins": 183,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          0.0030924479166666665,
+          0.008098347981770827
+        ]
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[19]",
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8848470052083334,
+        "mean": 0.0005289713541666666,
+        "win_frac": 0.4114583333333333,
+        "wins": 158,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0022786458333333335,
+          0.0032958984375
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 128,
+        "em_sgc": 0.45068359375,
+        "mean": -0.4265950520833333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.4376627604166667,
+          -0.416015625
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 128,
+        "em_sgc": 0.45068359375,
+        "mean": -0.4303385416666667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.44157104492187504,
+          -0.4193522135416667
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[2]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 128,
+        "em_sgc": 0.4556477864583333,
+        "mean": -0.4236246744791667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.4310302734375,
+          -0.41613667805989585
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[3]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 128,
+        "em_sgc": 0.4556477864583333,
+        "mean": -0.4286702473958333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.4361572265625,
+          -0.42110087076822916
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[4]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 256,
+        "em_sgc": 0.772705078125,
+        "mean": -0.10457356770833333,
+        "win_frac": 0.078125,
+        "wins": 15,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.113525390625,
+          -0.09578247070312501
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[5]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 256,
+        "em_sgc": 0.772705078125,
+        "mean": -0.10831705729166667,
+        "win_frac": 0.07291666666666667,
+        "wins": 14,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.11751302083333333,
+          -0.099365234375
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 256,
+        "em_sgc": 0.7739664713541666,
+        "mean": -0.10530598958333333,
+        "win_frac": 0.07291666666666667,
+        "wins": 28,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.111328125,
+          -0.09883422851562501
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 256,
+        "em_sgc": 0.7739664713541666,
+        "mean": -0.1103515625,
+        "win_frac": 0.06510416666666667,
+        "wins": 25,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.1165771484375,
+          -0.1037994384765625
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[8]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.9099934895833334,
+        "mean": 0.03271484375,
+        "win_frac": 0.71875,
+        "wins": 138,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.026774088541666668,
+          0.03865763346354166
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[9]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.9099934895833334,
+        "mean": 0.028971354166666668,
+        "win_frac": 0.6822916666666666,
+        "wins": 131,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.023193359375,
+          0.034830729166666664
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[10]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.9109293619791666,
+        "mean": 0.031656901041666664,
+        "win_frac": 0.6692708333333334,
+        "wins": 257,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.027831013997395834,
+          0.0357666015625
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[11]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.9109293619791666,
+        "mean": 0.026611328125,
+        "win_frac": 0.6588541666666666,
+        "wins": 253,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.022785441080729166,
+          0.030680338541666668
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[12]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.078125,
+        "win_frac": 0.90625,
+        "wins": 174,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.07210286458333333,
+          0.08406778971354165
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[13]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.07438151041666667,
+        "win_frac": 0.90625,
+        "wins": 174,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.06844075520833333,
+          0.07999877929687499
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[14]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.07674153645833333,
+        "win_frac": 0.9244791666666666,
+        "wins": 355,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.07242838541666667,
+          0.0811767578125
+        ]
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[15]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.07169596354166667,
+        "win_frac": 0.9166666666666666,
+        "wins": 352,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.06742350260416667,
+          0.0760498046875
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.9099934895833334,
+        "mean": 0.03271484375,
+        "win_frac": 0.71875,
+        "wins": 138,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.026774088541666668,
+          0.03865763346354166
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.9099934895833334,
+        "mean": 0.028971354166666668,
+        "win_frac": 0.6822916666666666,
+        "wins": 131,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.023193359375,
+          0.034830729166666664
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[2]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.9109293619791666,
+        "mean": 0.031656901041666664,
+        "win_frac": 0.6692708333333334,
+        "wins": 257,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.027831013997395834,
+          0.0357666015625
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[3]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.9109293619791666,
+        "mean": 0.026611328125,
+        "win_frac": 0.6588541666666666,
+        "wins": 253,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.022785441080729166,
+          0.030680338541666668
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[4]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.078125,
+        "win_frac": 0.90625,
+        "wins": 174,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.07210286458333333,
+          0.08406778971354165
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[5]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.07438151041666667,
+        "win_frac": 0.90625,
+        "wins": 174,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.06844075520833333,
+          0.07999877929687499
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.07674153645833333,
+        "win_frac": 0.9244791666666666,
+        "wins": 355,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.07242838541666667,
+          0.0811767578125
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.07169596354166667,
+        "win_frac": 0.9166666666666666,
+        "wins": 352,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.06742350260416667,
+          0.0760498046875
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[8]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 2048,
+        "em_sgc": 0.9781087239583334,
+        "mean": 0.100830078125,
+        "win_frac": 0.984375,
+        "wins": 189,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.09496866861979167,
+          0.10660807291666667
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[9]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 2048,
+        "em_sgc": 0.9781087239583334,
+        "mean": 0.09708658854166667,
+        "win_frac": 0.984375,
+        "wins": 189,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.09138997395833333,
+          0.10270385742187499
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[10]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 2048,
+        "em_sgc": 0.9808756510416666,
+        "mean": 0.10160319010416667,
+        "win_frac": 0.9869791666666666,
+        "wins": 379,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09745279947916667,
+          0.105712890625
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[11]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 2048,
+        "em_sgc": 0.9808756510416666,
+        "mean": 0.0965576171875,
+        "win_frac": 0.9895833333333334,
+        "wins": 380,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09248860677083333,
+          0.10074869791666667
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[12]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 4096,
+        "em_sgc": 0.9881184895833334,
+        "mean": 0.11083984375,
+        "win_frac": 0.9947916666666666,
+        "wins": 191,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.105059814453125,
+          0.11669921875
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[13]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 4096,
+        "em_sgc": 0.9881184895833334,
+        "mean": 0.10709635416666667,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.10123697916666667,
+          0.11271158854166667
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[14]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 4096,
+        "em_sgc": 0.9892578125,
+        "mean": 0.1099853515625,
+        "win_frac": 0.9947916666666666,
+        "wins": 382,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.10595601399739583,
+          0.11421712239583333
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_512_rows[15]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 4096,
+        "em_sgc": 0.9892578125,
+        "mean": 0.10493977864583333,
+        "win_frac": 0.9947916666666666,
+        "wins": 382,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.10091044108072916,
+          0.10896809895833333
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 128,
+        "em_sgc": 0.5687662760416666,
+        "mean": -0.2520345052083333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.2625325520833333,
+          -0.24137369791666666
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 128,
+        "em_sgc": 0.5687662760416666,
+        "mean": -0.2579752604166667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.2689615885416667,
+          -0.24755859375
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[2]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 128,
+        "em_sgc": 0.5684000651041666,
+        "mean": -0.2505289713541667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.2577718098958333,
+          -0.24312337239583334
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[3]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 128,
+        "em_sgc": 0.5684000651041666,
+        "mean": -0.2545572916666667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.2618815104166667,
+          -0.24719136555989585
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[4]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 256,
+        "em_sgc": 0.8016764322916666,
+        "mean": -0.019124348958333332,
+        "win_frac": 0.3177083333333333,
+        "wins": 61,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.02783203125,
+          -0.010089111328125011
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[5]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 256,
+        "em_sgc": 0.8016764322916666,
+        "mean": -0.025065104166666668,
+        "win_frac": 0.2916666666666667,
+        "wins": 56,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.033935546875,
+          -0.01643676757812501
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 256,
+        "em_sgc": 0.8068440755208334,
+        "mean": -0.0120849609375,
+        "win_frac": 0.3880208333333333,
+        "wins": 149,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.018351236979166668,
+          -0.005859375
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 256,
+        "em_sgc": 0.8068440755208334,
+        "mean": -0.01611328125,
+        "win_frac": 0.390625,
+        "wins": 150,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.022379557291666668,
+          -0.009802246093750022
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[8]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.915771484375,
+        "mean": 0.094970703125,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08756510416666667,
+          0.10262044270833333
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[9]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.915771484375,
+        "mean": 0.08902994791666667,
+        "win_frac": 0.9010416666666666,
+        "wins": 173,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08162434895833333,
+          0.096435546875
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[10]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 512,
+        "em_sgc": 0.9169108072916666,
+        "mean": 0.09798177083333333,
+        "win_frac": 0.9479166666666666,
+        "wins": 364,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09248758951822916,
+          0.10327250162760417
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[11]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 512,
+        "em_sgc": 0.9169108072916666,
+        "mean": 0.09395345052083333,
+        "win_frac": 0.9401041666666666,
+        "wins": 361,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.088623046875,
+          0.0993255615234375
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[12]",
+        "L": 131072,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.955078125,
+        "mean": 0.13427734375,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.126953125,
+          0.1416015625
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[13]",
+        "L": 131072,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.955078125,
+        "mean": 0.12833658854166666,
+        "win_frac": 0.9739583333333334,
+        "wins": 187,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.12133585611979167,
+          0.13566080729166666
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[14]",
+        "L": 262144,
+        "mem": 3000,
+        "L_train": 1024,
+        "em_sgc": 0.9540201822916666,
+        "mean": 0.13509114583333334,
+        "win_frac": 0.9791666666666666,
+        "wins": 376,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12959696451822916,
+          0.14017740885416666
+        ]
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[15]",
+        "L": 262144,
+        "mem": 100,
+        "L_train": 1024,
+        "em_sgc": 0.9540201822916666,
+        "mean": 0.13106282552083334,
+        "win_frac": 0.9765625,
+        "wins": 375,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12581278483072916,
+          0.13623148600260415
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 128,
+        "em_sgc": 0.54248046875,
+        "mean": -0.2783203125,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.28857421875,
+          -0.26740926106770835
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 128,
+        "em_sgc": 0.54248046875,
+        "mean": -0.2842610677083333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.2947591145833333,
+          -0.273193359375
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[2]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 128,
+        "em_sgc": 0.5396728515625,
+        "mean": -0.2792561848958333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.28650004069010415,
+          -0.2721333821614584
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[3]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 128,
+        "em_sgc": 0.5396728515625,
+        "mean": -0.2832845052083333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.29048767089843747,
+          -0.27616271972656253
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[4]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8225911458333334,
+        "mean": 0.0017903645833333333,
+        "win_frac": 0.4375,
+        "wins": 84,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.006510416666666667,
+          0.010174560546874989
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[5]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8225911458333334,
+        "mean": -0.004150390625,
+        "win_frac": 0.4166666666666667,
+        "wins": 80,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.012453206380208333,
+          0.004071044921874989
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[6]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8214518229166666,
+        "mean": 0.0025227864583333335,
+        "win_frac": 0.4713541666666667,
+        "wins": 181,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0037851969401041666,
+          0.008463541666666666
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[7]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8214518229166666,
+        "mean": -0.0015055338541666667,
+        "win_frac": 0.4375,
+        "wins": 168,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0076507568359375,
+          0.004353841145833333
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[8]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 512,
+        "em_sgc": 0.9503580729166666,
+        "mean": 0.12955729166666666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.123370361328125,
+          0.136395263671875
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[9]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 512,
+        "em_sgc": 0.9503580729166666,
+        "mean": 0.12361653645833333,
+        "win_frac": 0.9947916666666666,
+        "wins": 191,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.1171875,
+          0.1298828125
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[10]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 512,
+        "em_sgc": 0.9484456380208334,
+        "mean": 0.1295166015625,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12479654947916667,
+          0.1338714599609375
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[11]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 512,
+        "em_sgc": 0.9484456380208334,
+        "mean": 0.12548828125,
+        "win_frac": 0.9921875,
+        "wins": 381,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12068684895833333,
+          0.12996419270833334
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[12]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 1024,
+        "em_sgc": 0.9852701822916666,
+        "mean": 0.16446940104166666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.15804036458333334,
+          0.171307373046875
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[13]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 1024,
+        "em_sgc": 0.9852701822916666,
+        "mean": 0.15852864583333334,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.15201619466145833,
+          0.1650390625
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[14]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 1024,
+        "em_sgc": 0.9840087890625,
+        "mean": 0.16507975260416666,
+        "win_frac": 1.0,
+        "wins": 384,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.15995178222656248,
+          0.1698415120442708
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[15]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 1024,
+        "em_sgc": 0.9840087890625,
+        "mean": 0.16105143229166666,
+        "win_frac": 1.0,
+        "wins": 384,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.15604553222656248,
+          0.16589457194010415
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[16]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 128,
+        "em_sgc": 0.5687662760416666,
+        "mean": -0.2520345052083333,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.2625325520833333,
+          -0.24137369791666666
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[17]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 128,
+        "em_sgc": 0.5687662760416666,
+        "mean": -0.2579752604166667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.2689615885416667,
+          -0.24755859375
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[18]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 128,
+        "em_sgc": 0.5684000651041666,
+        "mean": -0.2505289713541667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.2577718098958333,
+          -0.24312337239583334
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[19]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 128,
+        "em_sgc": 0.5684000651041666,
+        "mean": -0.2545572916666667,
+        "win_frac": 0.0,
+        "wins": 0,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.2618815104166667,
+          -0.24719136555989585
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[20]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 256,
+        "em_sgc": 0.8016764322916666,
+        "mean": -0.019124348958333332,
+        "win_frac": 0.3177083333333333,
+        "wins": 61,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.02783203125,
+          -0.010089111328125011
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[21]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 256,
+        "em_sgc": 0.8016764322916666,
+        "mean": -0.025065104166666668,
+        "win_frac": 0.2916666666666667,
+        "wins": 56,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.033935546875,
+          -0.01643676757812501
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[22]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 256,
+        "em_sgc": 0.8068440755208334,
+        "mean": -0.0120849609375,
+        "win_frac": 0.3880208333333333,
+        "wins": 149,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.018351236979166668,
+          -0.005859375
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[23]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 256,
+        "em_sgc": 0.8068440755208334,
+        "mean": -0.01611328125,
+        "win_frac": 0.390625,
+        "wins": 150,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.022379557291666668,
+          -0.009802246093750022
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[24]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 512,
+        "em_sgc": 0.915771484375,
+        "mean": 0.094970703125,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08756510416666667,
+          0.10262044270833333
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[25]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 512,
+        "em_sgc": 0.915771484375,
+        "mean": 0.08902994791666667,
+        "win_frac": 0.9010416666666666,
+        "wins": 173,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08162434895833333,
+          0.096435546875
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[26]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 512,
+        "em_sgc": 0.9169108072916666,
+        "mean": 0.09798177083333333,
+        "win_frac": 0.9479166666666666,
+        "wins": 364,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09248758951822916,
+          0.10327250162760417
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[27]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 512,
+        "em_sgc": 0.9169108072916666,
+        "mean": 0.09395345052083333,
+        "win_frac": 0.9401041666666666,
+        "wins": 361,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.088623046875,
+          0.0993255615234375
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[28]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 1024,
+        "em_sgc": 0.955078125,
+        "mean": 0.13427734375,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.126953125,
+          0.1416015625
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[29]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 1024,
+        "em_sgc": 0.955078125,
+        "mean": 0.12833658854166666,
+        "win_frac": 0.9739583333333334,
+        "wins": 187,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.12133585611979167,
+          0.13566080729166666
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[30]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 4096,
+        "L_train": 1024,
+        "em_sgc": 0.9540201822916666,
+        "mean": 0.13509114583333334,
+        "win_frac": 0.9791666666666666,
+        "wins": 376,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12959696451822916,
+          0.14017740885416666
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[31]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 4096,
+        "L_train": 1024,
+        "em_sgc": 0.9540201822916666,
+        "mean": 0.13106282552083334,
+        "win_frac": 0.9765625,
+        "wins": 375,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12581278483072916,
+          0.13623148600260415
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[0]",
+        "L": 131072,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8225911458333334,
+        "mean": 0.0017903645833333333,
+        "win_frac": 0.4375,
+        "wins": 84,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.006510416666666667,
+          0.010174560546874989
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[1]",
+        "L": 131072,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8225911458333334,
+        "mean": -0.004150390625,
+        "win_frac": 0.4166666666666667,
+        "wins": 80,
+        "wins_total": 192,
+        "pass": false,
+        "ci95": [
+          -0.012453206380208333,
+          0.004071044921874989
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[2]",
+        "L": 262144,
+        "mem": 3000,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8214518229166666,
+        "mean": 0.0025227864583333335,
+        "win_frac": 0.4713541666666667,
+        "wins": 181,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0037851969401041666,
+          0.008463541666666666
+        ]
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[3]",
+        "L": 262144,
+        "mem": 100,
+        "lref": 1024,
+        "L_train": 256,
+        "em_sgc": 0.8214518229166666,
+        "mean": -0.0015055338541666667,
+        "win_frac": 0.4375,
+        "wins": 168,
+        "wins_total": 384,
+        "pass": false,
+        "ci95": [
+          -0.0076507568359375,
+          0.004353841145833333
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[0]",
+        "noise": 0.5,
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.980224609375,
+        "mean": 0.034505208333333336,
+        "win_frac": 0.8333333333333334,
+        "wins": 160,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.030680338541666668,
+          0.038411458333333336
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[1]",
+        "noise": 0.5,
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.980224609375,
+        "mean": 0.03662109375,
+        "win_frac": 0.8229166666666666,
+        "wins": 158,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.03295694986979167,
+          0.040283203125
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[2]",
+        "noise": 0.5,
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.9801432291666666,
+        "mean": 0.0362548828125,
+        "win_frac": 0.8567708333333334,
+        "wins": 329,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.033732096354166664,
+          0.038900756835937494
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[3]",
+        "noise": 0.5,
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.9801432291666666,
+        "mean": 0.037190755208333336,
+        "win_frac": 0.8619791666666666,
+        "wins": 331,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.034586588541666664,
+          0.039632161458333336
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[4]",
+        "noise": 0.65,
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.973388671875,
+        "mean": 0.048828125,
+        "win_frac": 0.8854166666666666,
+        "wins": 170,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.044352213541666664,
+          0.053466796875
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[5]",
+        "noise": 0.65,
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.973388671875,
+        "mean": 0.049235026041666664,
+        "win_frac": 0.8958333333333334,
+        "wins": 172,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.045084635416666664,
+          0.053792317708333336
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[6]",
+        "noise": 0.65,
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.974853515625,
+        "mean": 0.05126953125,
+        "win_frac": 0.9192708333333334,
+        "wins": 353,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.04829813639322917,
+          0.054524739583333336
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[7]",
+        "noise": 0.65,
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.974853515625,
+        "mean": 0.052164713541666664,
+        "win_frac": 0.9114583333333334,
+        "wins": 350,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.049072265625,
+          0.0552978515625
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[8]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.06380208333333333,
+        "win_frac": 0.8802083333333334,
+        "wins": 169,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.058186848958333336,
+          0.069580078125
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[9]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.058268229166666664,
+        "win_frac": 0.8541666666666666,
+        "wins": 164,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.052652994791666664,
+          0.06372273763020832
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[10]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.06534830729166667,
+        "win_frac": 0.9114583333333334,
+        "wins": 350,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.061197916666666664,
+          0.06949869791666667
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[11]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.9560139973958334,
+        "mean": 0.057779947916666664,
+        "win_frac": 0.8984375,
+        "wins": 345,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.053751627604166664,
+          0.06172892252604166
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[12]",
+        "noise": 0.85,
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.894775390625,
+        "mean": 0.12825520833333334,
+        "win_frac": 0.9375,
+        "wins": 180,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.11979166666666667,
+          0.136474609375
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[13]",
+        "noise": 0.85,
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.894775390625,
+        "mean": 0.10237630208333333,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.09447835286458334,
+          0.10994669596354165
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[14]",
+        "noise": 0.85,
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8936767578125,
+        "mean": 0.1251220703125,
+        "win_frac": 0.9505208333333334,
+        "wins": 365,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.1193023681640625,
+          0.1314300537109375
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[15]",
+        "noise": 0.85,
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8936767578125,
+        "mean": 0.09676106770833333,
+        "win_frac": 0.9114583333333334,
+        "wins": 350,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.09130655924479167,
+          0.1021728515625
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[16]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 3000,
+        "em_sgc": 0.8363444010416666,
+        "mean": 0.20686848958333334,
+        "win_frac": 0.9635416666666666,
+        "wins": 185,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.19677734375,
+          0.21671549479166666
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[17]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 100,
+        "em_sgc": 0.8363444010416666,
+        "mean": 0.16202799479166666,
+        "win_frac": 0.9479166666666666,
+        "wins": 182,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.15282999674479167,
+          0.17138671875
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[18]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 3000,
+        "em_sgc": 0.8404947916666666,
+        "mean": 0.21223958333333334,
+        "win_frac": 0.96875,
+        "wins": 372,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.20499572753906248,
+          0.21911824544270833
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E83_noise_plateau/rows[19]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 100,
+        "em_sgc": 0.8404947916666666,
+        "mean": 0.15995279947916666,
+        "win_frac": 0.9583333333333334,
+        "wins": 368,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.1531982421875,
+          0.16626078287760415
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[0]",
+        "noise": 0.5,
+        "lref": 2048,
+        "em_sgc": 0.9828287760416666,
+        "mean": 0.048665364583333336,
+        "win_frac": 0.9583333333333334,
+        "wins": 184,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.044512939453125004,
+          0.052815755208333336
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[1]",
+        "noise": 0.5,
+        "lref": 4096,
+        "em_sgc": 0.980224609375,
+        "mean": 0.046061197916666664,
+        "win_frac": 0.9166666666666666,
+        "wins": 176,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.041829427083333336,
+          0.05013224283854166
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[2]",
+        "noise": 0.5,
+        "lref": 8192,
+        "em_sgc": 0.9810384114583334,
+        "mean": 0.046875,
+        "win_frac": 0.9114583333333334,
+        "wins": 175,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.042805989583333336,
+          0.051027425130208325
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[3]",
+        "noise": 0.65,
+        "lref": 2048,
+        "em_sgc": 0.9784342447916666,
+        "mean": 0.06559244791666667,
+        "win_frac": 0.9739583333333334,
+        "wins": 187,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.061197916666666664,
+          0.07023111979166667
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[4]",
+        "noise": 0.65,
+        "lref": 4096,
+        "em_sgc": 0.973388671875,
+        "mean": 0.060546875,
+        "win_frac": 0.9322916666666666,
+        "wins": 179,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.055989583333333336,
+          0.06534830729166667
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[5]",
+        "noise": 0.65,
+        "lref": 8192,
+        "em_sgc": 0.973388671875,
+        "mean": 0.060546875,
+        "win_frac": 0.90625,
+        "wins": 174,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.0556640625,
+          0.06551106770833333
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[6]",
+        "noise": 0.75,
+        "lref": 2048,
+        "em_sgc": 0.970947265625,
+        "mean": 0.09521484375,
+        "win_frac": 0.9895833333333334,
+        "wins": 190,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.08976236979166667,
+          0.10091145833333333
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[7]",
+        "noise": 0.75,
+        "lref": 4096,
+        "em_sgc": 0.9554036458333334,
+        "mean": 0.07967122395833333,
+        "win_frac": 0.921875,
+        "wins": 177,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.07372639973958334,
+          0.08569539388020832
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[8]",
+        "noise": 0.75,
+        "lref": 8192,
+        "em_sgc": 0.9427897135416666,
+        "mean": 0.06705729166666667,
+        "win_frac": 0.8489583333333334,
+        "wins": 163,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.060626220703125004,
+          0.073486328125
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[9]",
+        "noise": 0.85,
+        "lref": 2048,
+        "em_sgc": 0.928466796875,
+        "mean": 0.19230143229166666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.184326171875,
+          0.20027669270833334
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[10]",
+        "noise": 0.85,
+        "lref": 4096,
+        "em_sgc": 0.894775390625,
+        "mean": 0.15861002604166666,
+        "win_frac": 0.9635416666666666,
+        "wins": 185,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.150146484375,
+          0.16683146158854167
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[11]",
+        "noise": 0.85,
+        "lref": 8192,
+        "em_sgc": 0.857177734375,
+        "mean": 0.12101236979166667,
+        "win_frac": 0.890625,
+        "wins": 171,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.1123046875,
+          0.13028971354166666
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[12]",
+        "noise": 0.9,
+        "lref": 2048,
+        "em_sgc": 0.88427734375,
+        "mean": 0.3060709635416667,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.2972819010416667,
+          0.3151041666666667
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[13]",
+        "noise": 0.9,
+        "lref": 4096,
+        "em_sgc": 0.8363444010416666,
+        "mean": 0.2581380208333333,
+        "win_frac": 0.9895833333333334,
+        "wins": 190,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.248126220703125,
+          0.2677408854166667
+        ]
+      },
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[14]",
+        "noise": 0.9,
+        "lref": 8192,
+        "em_sgc": 0.7923177083333334,
+        "mean": 0.214111328125,
+        "win_frac": 0.9322916666666666,
+        "wins": 179,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.203369140625,
+          0.22444864908854167
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[0]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 3000,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.9503580729166666,
+        "mean": 0.12955729166666666,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.123370361328125,
+          0.136395263671875
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[1]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 100,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.9503580729166666,
+        "mean": 0.12361653645833333,
+        "win_frac": 0.9947916666666666,
+        "wins": 191,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.1171875,
+          0.1298828125
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[2]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 3000,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.9484456380208334,
+        "mean": 0.1295166015625,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12479654947916667,
+          0.1338714599609375
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[3]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 100,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.9484456380208334,
+        "mean": 0.12548828125,
+        "win_frac": 0.9921875,
+        "wins": 381,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.12068684895833333,
+          0.12996419270833334
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[4]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 3000,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.8863932291666666,
+        "mean": 0.28662109375,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.278076171875,
+          0.2952473958333333
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[5]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 100,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.8863932291666666,
+        "mean": 0.2683919270833333,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.259765625,
+          0.2766927083333333
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[6]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 3000,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.8869222005208334,
+        "mean": 0.28515625,
+        "win_frac": 1.0,
+        "wins": 384,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.2790934244791667,
+          0.29142354329427084
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[7]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 100,
+        "L_ref": 1024,
+        "L_train": 512,
+        "chapter": 256,
+        "tau_max": 256.0006529536609,
+        "em_sgc": 0.8869222005208334,
+        "mean": 0.2679036458333333,
+        "win_frac": 1.0,
+        "wins": 384,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.26179911295572916,
+          0.27404886881510415
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[8]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 3000,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.970947265625,
+        "mean": 0.079345703125,
+        "win_frac": 0.96875,
+        "wins": 186,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.07413533528645834,
+          0.0849609375
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[9]",
+        "noise": 0.75,
+        "L": 131072,
+        "mem": 100,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.970947265625,
+        "mean": 0.07381184895833333,
+        "win_frac": 0.953125,
+        "wins": 183,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.068603515625,
+          0.07902018229166667
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[10]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 3000,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.9704182942708334,
+        "mean": 0.07975260416666667,
+        "win_frac": 0.9713541666666666,
+        "wins": 373,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.0758453369140625,
+          0.08365885416666667
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[11]",
+        "noise": 0.75,
+        "L": 262144,
+        "mem": 100,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.9704182942708334,
+        "mean": 0.07218424479166667,
+        "win_frac": 0.9765625,
+        "wins": 375,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.0684814453125,
+          0.075927734375
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[12]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 3000,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.88427734375,
+        "mean": 0.2548014322916667,
+        "win_frac": 0.9947916666666666,
+        "wins": 191,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.24584757486979167,
+          0.263836669921875
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[13]",
+        "noise": 0.9,
+        "L": 131072,
+        "mem": 100,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.88427734375,
+        "mean": 0.2099609375,
+        "win_frac": 1.0,
+        "wins": 192,
+        "wins_total": 192,
+        "pass": true,
+        "ci95": [
+          0.20133260091145833,
+          0.21875406901041664
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[14]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 3000,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.8894856770833334,
+        "mean": 0.26123046875,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.25443420410156253,
+          0.26782328287760415
+        ]
+      },
+      {
+        "file": "results24.json",
+        "path": "/E92_three_factor_combination/rows[15]",
+        "noise": 0.9,
+        "L": 262144,
+        "mem": 100,
+        "L_ref": 2048,
+        "L_train": 1024,
+        "chapter": 512,
+        "tau_max": 512.0003259982506,
+        "em_sgc": 0.8894856770833334,
+        "mean": 0.20894368489583334,
+        "win_frac": 0.9973958333333334,
+        "wins": 383,
+        "wins_total": 384,
+        "pass": true,
+        "ci95": [
+          0.20283915201822916,
+          0.21472269694010415
+        ]
+      },
+      {
+        "file": "results25.json",
+        "path": "/E96_1M_paired_ci/rows[0]",
+        "L": 524288,
+        "mem": 3000,
+        "em_sgc": 0.9720458984375,
+        "em_mamba": 0.8937174479166666,
+        "mean": 0.07832845052083333,
+        "win_frac": 0.9778645833333334,
+        "wins": 751,
+        "wins_total": 768,
+        "pass": true,
+        "ci95": [
+          0.07564290364583333,
+          0.08101399739583333
+        ]
+      },
+      {
+        "file": "results25.json",
+        "path": "/E96_1M_paired_ci/rows[1]",
+        "L": 524288,
+        "mem": 100,
+        "em_sgc": 0.9720458984375,
+        "em_mamba": 0.9017333984375,
+        "mean": 0.0703125,
+        "win_frac": 0.9609375,
+        "wins": 738,
+        "wins_total": 768,
+        "pass": true,
+        "ci95": [
+          0.06781005859375,
+          0.07275390625
+        ]
+      },
+      {
+        "file": "results25.json",
+        "path": "/E96_1M_paired_ci/rows[2]",
+        "L": 1048576,
+        "mem": 3000,
+        "em_sgc": 0.9720458984375,
+        "em_mamba": 0.891754150390625,
+        "mean": 0.080291748046875,
+        "win_frac": 0.9759114583333334,
+        "wins": 1499,
+        "wins_total": 1536,
+        "pass": true,
+        "ci95": [
+          0.07841974894205729,
+          0.08206202189127604
+        ]
+      },
+      {
+        "file": "results25.json",
+        "path": "/E96_1M_paired_ci/rows[3]",
+        "L": 1048576,
+        "mem": 100,
+        "em_sgc": 0.9720458984375,
+        "em_mamba": 0.90045166015625,
+        "mean": 0.07159423828125,
+        "win_frac": 0.9661458333333334,
+        "wins": 1484,
+        "wins_total": 1536,
+        "pass": true,
+        "ci95": [
+          0.069915771484375,
+          0.07340494791666667
+        ]
+      }
+    ],
+    "P35": {
+      "pass": true,
+      "rule": "已知全集机械穷举：所有含 em_sgc 或 ci95 且带配对差的行全部收录，不挑阶段、不挑 seeds、不挑 L"
+    },
+    "note": "机械抽取，不做人工挑阶段/挑 seed/挑 L；em_sgc 行的 mean 是配对差（正=优于对手），win_frac 是胜窗"
+  },
+  "E131_pareto": {
+    "candidates": 127,
+    "recipe_rows": 16,
+    "pareto_front_size": 1,
+    "pareto_front": [
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[12]",
+        "L": null,
+        "noise": 0.9,
+        "lref": 2048,
+        "L_ref": null,
+        "L_train": null,
+        "mean": 0.3060709635416667,
+        "win_frac": 1.0
+      }
+    ],
+    "best_recipe_mean": 0.28662109375,
+    "best_recipe_win_frac": 1.0,
+    "recipe_on_pareto_front": false,
+    "strict_dominators": [
+      {
+        "file": "results22.json",
+        "path": "/E84_noise_x_scale/rows[12]",
+        "mean": 0.3060709635416667,
+        "win_frac": 1.0,
+        "L": null,
+        "noise": 0.9,
+        "lref": null,
+        "L_train": null
+      }
+    ],
+    "P36": {
+      "pass": false,
+      "rule": "帕累托支配检验：不存在 pass=True、配对差不更小、胜窗不更低、且状态不增的已登记行严格优于组合配方；若存在则如实登记并修正"
+    },
+    "v1_snapshots": [
+      "results11_v1.json",
+      "results13_v1.json",
+      "results15_v1.json",
+      "results17_v1.json"
+    ],
+    "v1_count": 4,
+    "failed_rows": [
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[0]",
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[1]",
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[2]",
+        "mean": 0.00146484375,
+        "win_frac": 0.3854166666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[3]",
+        "mean": -0.0022786458333333335,
+        "win_frac": 0.3177083333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[4]",
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[5]",
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[6]",
+        "mean": 0.001220703125,
+        "win_frac": 0.375,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17.json",
+        "path": "/E64_recommended_config/rows[7]",
+        "mean": -0.0038248697916666665,
+        "win_frac": 0.3046875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[0]",
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[1]",
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[2]",
+        "mean": 0.00146484375,
+        "win_frac": 0.3854166666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[3]",
+        "mean": -0.0022786458333333335,
+        "win_frac": 0.3177083333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[4]",
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[5]",
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[6]",
+        "mean": 0.001220703125,
+        "win_frac": 0.375,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results17_v1.json",
+        "path": "/E64_recommended_config/rows[7]",
+        "mean": -0.0038248697916666665,
+        "win_frac": 0.3046875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[0]",
+        "mean": 0.001708984375,
+        "win_frac": 0.4270833333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[1]",
+        "mean": -0.0020345052083333335,
+        "win_frac": 0.328125,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[2]",
+        "mean": 0.005045572916666667,
+        "win_frac": 0.5,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[3]",
+        "mean": 0.0013020833333333333,
+        "win_frac": 0.4322916666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[4]",
+        "mean": 0.007568359375,
+        "win_frac": 0.4791666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[5]",
+        "mean": 0.0038248697916666665,
+        "win_frac": 0.453125,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[6]",
+        "mean": 0.005452473958333333,
+        "win_frac": 0.4375,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[7]",
+        "mean": 0.001708984375,
+        "win_frac": 0.4166666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[8]",
+        "mean": 0.004638671875,
+        "win_frac": 0.4583333333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[9]",
+        "mean": 0.0008951822916666666,
+        "win_frac": 0.421875,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[10]",
+        "mean": 0.0006103515625,
+        "win_frac": 0.3723958333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[11]",
+        "mean": -0.004435221354166667,
+        "win_frac": 0.3046875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[12]",
+        "mean": 0.008382161458333334,
+        "win_frac": 0.4921875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[13]",
+        "mean": 0.0033365885416666665,
+        "win_frac": 0.4296875,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[14]",
+        "mean": 0.004435221354166667,
+        "win_frac": 0.4322916666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[15]",
+        "mean": -0.0006103515625,
+        "win_frac": 0.3854166666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[16]",
+        "mean": 0.007161458333333333,
+        "win_frac": 0.5026041666666666,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[17]",
+        "mean": 0.0021158854166666665,
+        "win_frac": 0.4140625,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[18]",
+        "mean": 0.005574544270833333,
+        "win_frac": 0.4765625,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results18.json",
+        "path": "/E70_repair/rows[19]",
+        "mean": 0.0005289713541666666,
+        "win_frac": 0.4114583333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": null
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[0]",
+        "mean": -0.4265950520833333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[1]",
+        "mean": -0.4303385416666667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[2]",
+        "mean": -0.4236246744791667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[3]",
+        "mean": -0.4286702473958333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[4]",
+        "mean": -0.10457356770833333,
+        "win_frac": 0.078125,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[5]",
+        "mean": -0.10831705729166667,
+        "win_frac": 0.07291666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[6]",
+        "mean": -0.10530598958333333,
+        "win_frac": 0.07291666666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results19.json",
+        "path": "/E74_horizon_plateau/rows[7]",
+        "mean": -0.1103515625,
+        "win_frac": 0.06510416666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[0]",
+        "mean": -0.2520345052083333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[1]",
+        "mean": -0.2579752604166667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[2]",
+        "mean": -0.2505289713541667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[3]",
+        "mean": -0.2545572916666667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[4]",
+        "mean": -0.019124348958333332,
+        "win_frac": 0.3177083333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[5]",
+        "mean": -0.025065104166666668,
+        "win_frac": 0.2916666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[6]",
+        "mean": -0.0120849609375,
+        "win_frac": 0.3880208333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results20.json",
+        "path": "/E77_horizon_transfer/chapter_256_rows[7]",
+        "mean": -0.01611328125,
+        "win_frac": 0.390625,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[0]",
+        "mean": -0.2783203125,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[1]",
+        "mean": -0.2842610677083333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[2]",
+        "mean": -0.2792561848958333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[3]",
+        "mean": -0.2832845052083333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[4]",
+        "mean": 0.0017903645833333333,
+        "win_frac": 0.4375,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[5]",
+        "mean": -0.004150390625,
+        "win_frac": 0.4166666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[6]",
+        "mean": 0.0025227864583333335,
+        "win_frac": 0.4713541666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[7]",
+        "mean": -0.0015055338541666667,
+        "win_frac": 0.4375,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[16]",
+        "mean": -0.2520345052083333,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[17]",
+        "mean": -0.2579752604166667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[18]",
+        "mean": -0.2505289713541667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[19]",
+        "mean": -0.2545572916666667,
+        "win_frac": 0.0,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 128
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[20]",
+        "mean": -0.019124348958333332,
+        "win_frac": 0.3177083333333333,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[21]",
+        "mean": -0.025065104166666668,
+        "win_frac": 0.2916666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[22]",
+        "mean": -0.0120849609375,
+        "win_frac": 0.3880208333333333,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/rows[23]",
+        "mean": -0.01611328125,
+        "win_frac": 0.390625,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[0]",
+        "mean": 0.0017903645833333333,
+        "win_frac": 0.4375,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[1]",
+        "mean": -0.004150390625,
+        "win_frac": 0.4166666666666667,
+        "noise": null,
+        "L": 131072,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[2]",
+        "mean": 0.0025227864583333335,
+        "win_frac": 0.4713541666666667,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      },
+      {
+        "file": "results21.json",
+        "path": "/E80_isolation/P21/rows[3]",
+        "mean": -0.0015055338541666667,
+        "win_frac": 0.4375,
+        "noise": null,
+        "L": 262144,
+        "lref": null,
+        "L_train": 256
+      }
+    ],
+    "failed_row_count": 72,
+    "adopted_values": [
+      "sgc",
+      "LTI IIR s <- p·s + x",
+      64,
+      "layered_i2 + analytic_l2",
+      "4·CHAPTER",
+      "2·CHAPTER",
+      ">=32（本负载档）",
+      "16,384 B 谱态 / 25,216 B 含 freq",
+      "iir_blockwise + PB + 短卷积 + 瞬时",
+      "judge_realtrain.py（F1–F7 硬化）"
+    ],
+    "exclusion_check": "BEST_RECIPE 未采纳任何 *_v1 失败档或 pass=False 读数；§5 推荐 M=32 已登记为「追平但不超越」边界而非最优",
+    "note": "支配检验只在同量纲（配对差/胜窗）内进行；不同任务口径（容量律 h(λ)、freq 张力、判定器契约）按 P5 不参与该比较"
+  },
+  "E132_completeness": {
+    "files": 37,
+    "claims": 50,
+    "reports": 22,
+    "rows": [
+      {
+        "file": "results.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results10.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results11.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results11_v1.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results12.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results13.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results13_v1.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results14.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results15.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 12
+      },
+      {
+        "file": "results15_v1.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 12
+      },
+      {
+        "file": "results16.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results17.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 8
+      },
+      {
+        "file": "results17_v1.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 8
+      },
+      {
+        "file": "results18.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 20
+      },
+      {
+        "file": "results19.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 16
+      },
+      {
+        "file": "results2.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results20.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 32
+      },
+      {
+        "file": "results21.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 36
+      },
+      {
+        "file": "results22.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 35
+      },
+      {
+        "file": "results23.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results24.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 16
+      },
+      {
+        "file": "results25.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 4
+      },
+      {
+        "file": "results26.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results26b.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results27_after.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results27_before.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results27b.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results28.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results29.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results29b.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results3.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results4.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results5.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results6.json",
+        "in_map": true,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results7.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results8.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      },
+      {
+        "file": "results9.json",
+        "in_map": false,
+        "in_reports": true,
+        "config_rows": 0
+      }
+    ],
+    "orphan_files": [],
+    "map_open": [
+      "C8"
+    ],
+    "P37": {
+      "pass": true,
+      "rule": "完备性：每份 results*.json 都能被证据账本或阶段报告追溯；所有 *_v1 失败/证伪读数与 pass=False 行均被排除而非误采"
+    },
+    "note": "完备性核对只看「读数文件是否可追溯」，不核验外部证据正文（P5）"
+  },
+  "E133_map_regression": {
+    "evidence_map_v20": {
+      "claims": [
+        {
+          "id": "C1",
+          "claim": "LTI 谱卷积内核未变，无 KV cache",
+          "evidence": "purity_report.json 11/11 + E15 零 L×L/零 KV 分配 + E16 三开关判别",
+          "regime": "静态 AST + 数值审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C2",
+          "claim": "FFT≡IIR 对偶误差长 L 降 21×",
+          "evidence": "results.json E0: analytic 2.04e-5 -> recursive 9.56e-7 @16384",
+          "regime": "冻结混合器",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C3",
+          "claim": "分组融合+读出头微调 −0.556 bits，3 seeds CI 全负",
+          "evidence": "results2.json E9 + results3.json E15/E17",
+          "regime": "冻结混合器 + 闭式/ridge 读出头",
+          "seeds": 3,
+          "ci": [
+            -0.8692,
+            -0.7276
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C4",
+          "claim": "容量律 K*=1.59·S，无免费扩容",
+          "evidence": "results2.json E11 解析 + results4.json E24 1200 配对样本证伪 freq",
+          "regime": "解析 + 蒙特卡洛",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C5",
+          "claim": "E12 等预算方向性对照的 +0.063 是样本量问题",
+          "evidence": "results5.json E26/E28：扩样后严格对齐 −0.422、5 档 CI 全负",
+          "regime": "合成语料 + 窗口 attention 参考臂",
+          "seeds": 3,
+          "ci": [
+            -0.6967,
+            -0.2211
+          ],
+          "externally_valid": false
+        },
+        {
+          "id": "C6",
+          "claim": "谱态必须 fp32，核生成用同构累乘",
+          "evidence": "results5.json E25：bf16 状态 ρ=0.999 误差 0.245 vs fp32 1.9e-6",
+          "regime": "数值解析 + 精度模拟",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C7",
+          "claim": "交接包数学与已验证算子对齐",
+          "evidence": "results6.json E29 对拍 + 三处口径偏差修复",
+          "regime": "静态公式数值等价（未执行 torch）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true
+        },
+        {
+          "id": "C8",
+          "claim": "收口后 sgc + sgc_h_long_enabled 能否复现云端 sgc_u_* 统一档真训口径结论",
+          "evidence": "PREREG_REALTRAIN.md P3（第八阶段 E40 已按 README §7 更正命令）；未执行",
+          "regime": "端到端梯度真训",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "OPEN"
+        },
+        {
+          "id": "C9",
+          "claim": "云端 sgc_u_* 统一档已有端到端梯度真训读数，真实语料等预算闸门已过",
+          "evidence": "README §1.1 / §7；docs/FIRST_FULL_GATE_TABLE.md 首张过全部闸门的等预算表；docs/ALL_GATES_UNIFIED.md 3 seeds 配对 CI",
+          "regime": "端到端梯度真训（云端既有证据，非本台产出）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": true,
+          "status": "EXTERNAL_EVIDENCE",
+          "note": "第七阶段 E33 重大更正：前六阶段把「闸门未过」与「真训未执行」绑定陈述属误读；本条是既有结论，不是本台新发现，也不解除 128k 档显著劣于 / 独立 paper 语料档偏输的边界。"
+        },
+        {
+          "id": "C10",
+          "claim": "P1–P5 判定表已可执行化，三档判定与 E44 条件分支逻辑自检通过",
+          "evidence": "judge_realtrain.py + results10.json E48（JUDGE_READY）",
+          "regime": "判定逻辑自检（模拟数据，非结果）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "READY",
+          "note": "不解除 C8 OPEN；只是把「跑完填表」从人工变成机械、可复现。"
+        },
+        {
+          "id": "C11",
+          "claim": "README 数值内部算术自洽，两处口径需标注（524 KiB 单位混用 / 15,968 B 构成未明）",
+          "evidence": "results10.json E47（13 项：exact/rounding/unit_mix/ambiguous/bench_diff）",
+          "regime": "文本算术审计",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": true,
+          "status": "AUDITED"
+        },
+        {
+          "id": "C12",
+          "claim": "合成章节化长序列上，128k+ 稳定可外推且超 mamba（无副作用）",
+          "evidence": "results11.json E50/E51；run_lab11.py（预注册常量 + 三臂 + 9 条无副作用清单）",
+          "regime": "冻结混合器 + 闭式 ridge 读出头；合成任务 longchapter",
+          "seeds": [
+            1234,
+            1235,
+            1236
+          ],
+          "ci": [
+            [
+              0.037474568684895834,
+              0.046142578125
+            ],
+            [
+              0.035400390625,
+              0.041361490885416664
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "P1/P2/P3/P4/F 全过；不解除 C8 OPEN（端到端真训），不与 §7 真训/等预算闸门互相冲抵（P5）"
+        },
+        {
+          "id": "C13",
+          "claim": "把极点分层上界拉到目标长度是反例：稳定外推来自 τ 上界对准任务结构尺度",
+          "evidence": "results11.json sgc_wide 从 1.000 跌到 0.558（drop 0.442）；sgc_i2 τ_max=1024",
+          "regime": "同一合成任务、同读出头、同状态预算的反例臂",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "COUNTEREXAMPLE_REGISTERED"
+        },
+        {
+          "id": "C14",
+          "claim": "L_ref 不是事后挑点：由章节结构解析定标 L_ref*=8·CHAPTER=4096，τ_max≈L_ref/4=1024≈2·CHAPTER",
+          "evidence": "results13.json P6；observed τ_max=1024.00016 与解析值 1024 一致；该值正是第十一阶段使用的 L_ref_i2",
+          "regime": "解析推导（不看评估读数）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "4096 并非平台内最优点（1024/2048 的 CI 下界更高），反而反驳了「挑最优点」",
+          "amended_by": "C17",
+          "amendment": "系数 8·CHAPTER 经跨任务实测修正为 4·CHAPTER（τ_max≈CHAPTER）；解析定标/非挑点/比例跟随结构尺度的结论不变且加强"
+        },
+        {
+          "id": "C15",
+          "claim": "超参平台稳健且对手经扫描取最强后仍输（Q1/Q2 证伪）",
+          "evidence": "results13.json P7/P8/P9；达标平台 [1024, 2048, 4096]（连续、含 4096、跨度 4×）；最强 mem*=3000 在 131072/262144 档 CI 下界 0.027/0.028，胜窗 0.72/0.67；平台最差 L_ref=1024 结果更强",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": [
+            [
+              0.026774088541666668,
+              0.03865763346354166
+            ],
+            [
+              0.027831013997395834,
+              0.0357666015625
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 用「逐档最强 mem」被诊断为噪声驱动的逐档对手调参，失败读数保留在 results13_v1.json；C8 仍唯一 OPEN"
+        },
+        {
+          "id": "C16",
+          "claim": "128k+ 档「推理走 O(1) IIR 流式」端到端成立：流式视图与整段 FFT 视图在同一冻结读出头下正确率逐位相同",
+          "evidence": "results15.json E59；131072/262144 logits 相对误差 6.61e-7/6.45e-7、correctness_diff=0、EM 0.910/0.911 完全一致；完整流式状态 17,280 B 与 L 无关；流式标度指数 0.950（O(L)）、FFT 1.445（O(L log L)）",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 的 P10d 时间比判据失败（把 O(L log L) 训练视图纳入 O(1) 常数判据），v2 改为标度指数判据；v1 读数保留在 results15_v1.json"
+        },
+        {
+          "id": "C17",
+          "claim": "解析定标律跨任务比例不变：最优 L_ref/CHAPTER 在 CHAPTER=256/512 下均为 4，即 τ_max≈CHAPTER；系数由启发式 8 修正为 4",
+          "evidence": "results15.json E60；best_mult={256:4,512:4}；grid min CI 下界全部 > 0；第十一阶段 4096 仍达标且非最优",
+          "regime": "冻结混合器 + 闭式 ridge；两个合成任务；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "v1 的 P11（系数必须为 8）FAIL，v2 改判比例不变性；更强化「4096 非 lucky point」；C14 系数以此为准"
+        },
+        {
+          "id": "C18",
+          "claim": "允许对手在最终档逐档作弊调参（5 个 mem 全扫取最坏），SGC 在 128k+ 仍赢",
+          "evidence": "results15.json P12；worst mem=100，CI 下界 0.0232/0.0228，胜窗 0.68/0.66",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": [
+            [
+              0.0232,
+              0.0348
+            ],
+            [
+              0.0228,
+              0.0307
+            ]
+          ],
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C19",
+          "claim": "§2 自检「严格因果」与「前向/反向+梯度」有纯 numpy 等价核对",
+          "evidence": "results17.json E66；因果扰动 t<t0 最大差 FFT 5.96e-8 / 流式 0；解析梯度 vs 中心有限差分最大相对误差 1.12e-9",
+          "regime": "算子自检的便宜替代（不是 torch autograd、未跑 validate_imports.py）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C20",
+          "claim": "§5 推荐配方（linear cond=1.040 秩满 + analytic_l2 + num_bases=32）谱态减半到 8,192 B，流式对偶与纯度保持，但 128k+ 长档只追平 mamba",
+          "evidence": "results17.json E64/E65/E67；EM 0.879，最强对手 CI 跨零，作弊对手档偏负；P14′ 跨基离散度 14.89→2.13；流式对偶 6.47e-7、purity 11/11",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "BOUNDARY_REGISTERED",
+          "note": "M=64→32 使 τ 分层 8→5 档；§5 是「新训练」推荐配方，与合成机制对照的长档优势不是同一口径，按 P5 隔离"
+        },
+        {
+          "id": "C21",
+          "claim": "layered_i2 的 (n_tau,n_th) 分层比例解析重标定（M 不变）未能 恢复 M=32 的 128k+ 长档优势",
+          "evidence": "results18.json E70；best_shape=(16, 2) min_ci_lo=-0.0021；扫描 [(5, 7), (8, 4), (4, 8), (16, 2), (2, 16)]",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "BOUNDARY_REGISTERED"
+        },
+        {
+          "id": "C22",
+          "claim": "README 原文机器对账：命令/数字/单位一致，4 条口径隔离成立，截断与真机项 SKIP 不记 FAIL",
+          "evidence": "results19.json E73；21 条断言 {'verified': 9, 'rounding': 2, 'unit_note': 1, 'isolated': 4, 'skip': 5}；--sc-override 机器计数 7；--seeds 与本台一致；无 divergent",
+          "regime": "文档口径对账（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C23",
+          "claim": "训练视野是平台/边界：拟合冻结 ridge 头的 L_train ∈ {128,256,512,1024} 下 128k+ 结论的稳健性",
+          "evidence": "results19.json E74；8/16 格达标；by_horizon={'128': {'pass': False, 'min_ci': -0.4416, 'min_win': 0.0}, '256': {'pass': False, 'min_ci': -0.1175, 'min_win': 0.07}, '512': {'pass': True, 'min_ci': 0.0228, 'min_win': 0.66}, '1024': {'pass': True, 'min_ci': 0.0674, 'min_win': 0.91}}",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "BOUNDARY_REGISTERED",
+          "amended_by": "C24",
+          "amendment": "下界 L_train >= CHAPTER 经 CHAPTER=256 平移验证；1024=2·CHAPTER 给出更便宜的收益拐点"
+        },
+        {
+          "id": "C24",
+          "claim": "训练视野条件 L_train >= CHAPTER 可迁移，且 2·CHAPTER 是收益拐点；只改拟合冻结头所用序列长度，推理状态/核/参数全不变",
+          "evidence": "results20.json E77；CHAPTER=512 下界 512、CHAPTER=256 下界 256；chapter=512 mean_diff 512→1024→2048→4096 = [0.03, 0.0752, 0.099, 0.1082]；1024 档胜窗 0.91/0.92",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "P18 用独立缓存实现路径对拍 E74 逐位一致，排除实现错误；P19 收益饱和，不宣称视野越大越好"
+        },
+        {
+          "id": "C25",
+          "claim": "README §7 --seq-len 128 与 §1.1 L=256 不能直接搬到本台合成机制口径",
+          "evidence": "results19.json E74（L_train=128 −0.4273、256 −0.1071）与 results20.json P20（CHAPTER=256 时 128 仍输、256 起赢）；E73 isolation #4 已按 P5 隔离",
+          "regime": "口径隔离（文档对账 + 合成实证）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C26",
+          "claim": "训练视野达标下界 = 2·CHAPTER，与核尺度无关；核尺度按 L_ref*=4·CHAPTER 重标定只提升优势幅度",
+          "evidence": "results21.json E80；CHAPTER=256 定标 τ_max=256 下 L_train=256 仍 -0.0003（minCI −0.0125、胜窗 0.42）、512 才 0.1270（胜窗 0.99）；错配 τ_max=1024 下同样 256 输、512 赢（0.0940）；512 档定标−错配 = 0.0331，1024 档同向",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "E79 P20 与 E80 P21 的「下界平移到 CHAPTER / 混淆变量在核尺度」两个假设均被证伪：核尺度管幅度（与 C17 修正律、P7 U 型平台同源）、训练视野管下界，是两个独立因子；E79/E82 的 FAIL 读数保留在 results20.json / results21.json，不冲抵"
+        },
+        {
+          "id": "C27",
+          "claim": "128k+ 结论在噪声比 0.50~0.90 全区间稳健，非挑信噪比",
+          "evidence": "results22.json E83；20/20 格达标；by_noise={'0.5': {'pass': True, 'min_ci': 0.0307, 'min_win': 0.82}, '0.65': {'pass': True, 'min_ci': 0.0444, 'min_win': 0.89}, '0.75': {'pass': True, 'min_ci': 0.0527, 'min_win': 0.85}, '0.85': {'pass': True, 'min_ci': 0.0913, 'min_win': 0.91}, '0.9': {'pass': True, 'min_ci': 0.1528, 'min_win': 0.95}}",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "两臂冻结头均按各自噪声档独立拟合，保证公平；不放宽、不挑噪声比"
+        },
+        {
+          "id": "C28",
+          "claim": "训练视野 / 核尺度 / 噪声比为三个独立因子",
+          "evidence": "results22.json E84；best_lref_by_noise={'0.5': 2048, '0.65': 2048, '0.75': 2048, '0.85': 2048, '0.9': 2048}；P24=True",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "扩展 E80 的「两独立因子」；对手取两 mem 最坏正确率"
+        },
+        {
+          "id": "C29",
+          "claim": "优势随噪声放大来自 mamba 输入依赖门控对噪声更敏感，非人为削弱对手",
+          "evidence": "results23.json E87；长档退化 mamba 0.2928 vs sgc 0.1439（2.03×）；训练档 0.1719 vs 0.0221；两臂同任务/同视野/各自独立拟合/预算不变",
+          "regime": "已登记读数的再分析（非新实验）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "训练档 mamba EM 0.982→0.811 登记为任务难度带来的容量差异；高噪声绝对优势不外推为真训质量"
+        },
+        {
+          "id": "C30",
+          "claim": "核尺度错配惩罚随噪声单调放大；定标 lref*=4·CHAPTER 在 5 噪声档全最优",
+          "evidence": "results23.json E88；lref=8192 惩罚 0.50 档 0.0017 → 0.90 档 0.0939（55.0×）；单调性 {'4096': True, '8192': True}",
+          "regime": "已登记读数的再分析（非新实验）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "P7 U 型平台在高噪声侧的定量补充；与 C17 修正系数交叉印证"
+        },
+        {
+          "id": "C31",
+          "claim": "完整仓库页 v2 对账：新增 19 项可核、无 divergent、train/eval 两套 CLI 与两条淘汰规则各自隔离、表体仍 SKIP",
+          "evidence": "results24.json E91；counts={'parsed': 1, 'verified': 16, 'isolated': 3, 'skip': 2, 'rounding': 1}；still_skip=['参数账绝对值 / configs 子路径', 'FIRST_FULL_GATE_TABLE 表体']",
+          "regime": "文档口径对账（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C32",
+          "claim": "三因子组合无交互项：核尺度 4·CHAPTER + 视野 2·CHAPTER + 噪声轴可同时应用",
+          "evidence": "results24.json E92；16/16 格达标；by_group={'256|0.75': {'pass': True, 'min_ci': 0.1172}, '256|0.9': {'pass': True, 'min_ci': 0.2598}, '512|0.75': {'pass': True, 'min_ci': 0.0685}, '512|0.9': {'pass': True, 'min_ci': 0.2013}}",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C33",
+          "claim": "1M 档方向性外推（单 seed 单 rep，非 CI）：状态恒定、方向为正",
+          "evidence": "results24.json E93；[{'L': 524288, 'em_sgc': 0.9725, 'em_mamba': 0.895, 'diff': 0.0775}, {'L': 1048576, 'em_sgc': 0.9715, 'em_mamba': 0.8912, 'diff': 0.0803}]；slope=-0.0002/1e5；state=16384 B",
+          "regime": "方向性探测（合成 longchapter，非 3 seeds 配对）",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": false,
+          "status": "SUPERSEDED",
+          "note": "单 seed 单 rep、无配对 CI ⇒ 仅方向性探测；§1.1「1M token 单层精确检索 SNR<1」是**精确保留绑定**的定理级边界，本任务是**章节主题预测**（固定状态负载小），不同任务口径，不构成反驳也不得互相冲抵（P5） E96 已用 3 seeds 配对 CI 复判，读数仍保留不删除",
+          "superseded_by": "C34"
+        },
+        {
+          "id": "C34",
+          "claim": "1M 档（524288/1048576）在组合配方下 3 seeds 配对 CI 仍超 mamba",
+          "evidence": "results25.json E96；4/4 格达标；[{'L': 524288, 'mem': 3000, 'ci': [0.0756, 0.081], 'win': 0.98}, {'L': 524288, 'mem': 100, 'ci': [0.0678, 0.0728], 'win': 0.96}, {'L': 1048576, 'mem': 3000, 'ci': [0.0784, 0.0821], 'win': 0.98}, {'L': 1048576, 'mem': 100, 'ci': [0.0699, 0.0734], 'win': 0.97}]；state=16384 B",
+          "regime": "冻结混合器 + 闭式 ridge；合成 longchapter；3 seeds × 2 rep",
+          "seeds": 3,
+          "ci": true,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "由 E93 的单 seed 方向性升级；仍不与 §1.1 精确保留绑定的定理级边界冲抵（P5）"
+        },
+        {
+          "id": "C35",
+          "claim": "组合配方的完整流式算子与 FFT 视图对偶，且标度与状态恒定",
+          "evidence": "results25.json E97；logits_rel=[5.9e-07, 5.7e-07, 5.7e-07]；α_stream=1.003 α_fft=1.173；state=16384 B 三档恒定",
+          "regime": "推理侧算子对偶（合成任务）",
+          "seeds": 1,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "补齐组合配方在推理实际路径上的证据；与 E59/E67 同口径"
+        },
+        {
+          "id": "C36",
+          "claim": "远端 §28 收口推送（20M-token 真实语料、等成本反超）为外部真训证据",
+          "evidence": "远程提交 0966203（parent 64bb332），commit message 自述；本台未取回报告正文、未复现 ⇒ 仅登记归属，不核验内容",
+          "regime": "EXTERNAL_EVIDENCE（非本台产出）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "EXTERNAL_EVIDENCE",
+          "note": "与 §7 云端统一档真训、C9 同属外部证据层；按 P5 与本台合成机制对照隔离，不得互相冲抵；C8（收口后实现复现云端真训口径）仍由 judge_realtrain.py 判定"
+        },
+        {
+          "id": "C37",
+          "claim": "完整 README 正文对账 v3：五项机制与纯度/算子/旋钮逐条核对，无 divergent",
+          "evidence": "results26.json E100；counts={'verified': 16, 'isolated': 2, 'skip': 2, 'unit_note': 1}；still_skip=['FIRST_FULL_GATE_TABLE 表体', 'docs/SGC_CORE.md 等三份细节文档正文']",
+          "regime": "文档口径对账（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C38",
+          "claim": "freq 张力定量解决：容量律在所有 theta 下不变，替换/不一致随 theta 单调递减，theta>=theta_c 时向量化等价",
+          "evidence": "results26.json E101；P28 max_dev=0.0964；P29 theta_c=32；P30 state=25216 B（+512 B）",
+          "regime": "冻结混合器 + 闭式 ridge；合成定容表协议；3 seeds × 150 reps",
+          "seeds": 3,
+          "ci": true,
+          "externally_valid": false,
+          "status": "BOUNDARY_REGISTERED",
+          "note": "解决登记了十几阶段的 divergent/结构张力；不改历史读数",
+          "amended_by": "C40",
+          "amendment": "P28 判据维度修正：与理想 h(lambda) 绝对值吻合不是E24 口径；改为配对 CI 跨零 + log-log 斜率不变后 32/32 格成立，v1 FAIL 读数保留"
+        },
+        {
+          "id": "C39",
+          "claim": "README「破除表满饱和」/ E24「无免费扩容」/ E44「结构张力」是写入侧、读出侧、向量化侧三个量纲，各自成立",
+          "evidence": "results26.json E102；三方对账 + theta_guidance=真机若在整段训练侧启用 freq，须令 theta >= 32 或在流式侧实现同一顺序依赖递推；否则按 P4/P5 登记为不同口径",
+          "regime": "口径统一（文档 + 合成实证）",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C40",
+          "claim": "P28 判据维度修正后，容量律不变性在全 theta 扫描下成立（E24 口径）",
+          "evidence": "results26b.json E104_fix；32/32 格 CI 跨零、无显著格；斜率带 [-0.8355, -0.5999]，first -0.6499 / h -0.7855；v1 max|recall−h|=0.0964 保留",
+          "regime": "已登记读数的再分析（非新实验）",
+          "seeds": 3,
+          "ci": true,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "事后诊断性判据修正，不冒充预注册；v1 FAIL 不删除、不冲抵"
+        },
+        {
+          "id": "C41",
+          "claim": "低 theta 斜率更靠近理想解析式、高 theta 与 first 逐位一致（观察）",
+          "evidence": "results26b.json E105；theta<=2 时斜率 -0.7774 更靠近理想 h 的 -0.7855；theta>=32 时 -0.6765 与 first -0.6499 逐位一致（与 P29 的 theta_c=32 同源）。",
+          "regime": "已登记读数的再分析",
+          "seeds": 3,
+          "ci": null,
+          "externally_valid": false,
+          "status": "OBSERVATION_ONLY",
+          "note": "仅观察，不作结论：所有 theta 下 freq−first 的配对 CI 均跨零，斜率位置差不构成统计显著的扩容证据"
+        },
+        {
+          "id": "C42",
+          "claim": "交接包判定器通过 13/13 字段契约用例（真机 §7 产出形状下的边界输入）",
+          "evidence": "results27_before.json / results27_after.json；修复前 6/13 → 修复后 13/13；['F1 paired_bootstrap 非有限防护', 'F2 judge_p3 空/非有限 → SKIP 不崩', 'F3 extract ragged 不静默回退', 'F4 pick 显式 is not None，替换三处吞 0 的 or', 'F5 run 标注 ragged 口径不可比', 'F6 build_report 全面 .get 防 SKIP 字段缺失']",
+          "regime": "判定逻辑契约测试（模拟数据，非实验结果）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "修复前快照取自远程 626ad02 判定器副本，保留不删除、不冲抵；原有 self_test 三档与 E44 分支不变"
+        },
+        {
+          "id": "C43",
+          "claim": "「改判据不改读数」在文件哈希层成立：判定器被改，历史读数逐位未变",
+          "evidence": "results27b.json E111；31/31 份历史 results*.json 与 远程 626ad02 清单 IDENTICAL；changed=[]；5 份失败快照保留；P28 v1 FAIL（max_dev=0.0964）仍在",
+          "regime": "文件完整性元审计（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "本审计只是文件完整性核对，不与任何真训/闸门结论冲抵"
+        },
+        {
+          "id": "C44",
+          "claim": "完整页面数值审计 v2：新增精确 CI / 逐窗胜数 / us-per-token 序列 / 自检项数全部自洽",
+          "evidence": "results28.json E114；33 条，counts={'verified': 33}；['N2 召回台 0.620/0.593/+0.0272/CI/24-24（此前完全未对账）', 'N4 attention 2.4→21.4→85.3 序列定量钉死 O(L²) 解释', 'N1 两条完整 CI 区间含点值、+0.0314→−0.0336 翻转幅度', 'O 自检项数 8 / 14=5+5+4 / --quick 5+2', 'S §7 命令字段与判定器真机契约']",
+          "regime": "文档数值对账（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C45",
+          "claim": "判定器 CLI 主流程端到端联通，六档模拟输入产物结构正确",
+          "evidence": "results28.json E115；6/6 通过；[('PASS', 'PASS'), ('STAT', 'STAT_INDISTINGUISHABLE'), ('FAIL', 'FAIL_DIRECTION_POSITIVE'), ('MISSING', 'SKIP'), ('NAN', 'SKIP'), ('RAGGED', 'SKIP')]",
+          "regime": "判定器 CLI 联通测试（模拟数据）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "补齐前二十七阶段只测 run()/self_test() 的缺口"
+        },
+        {
+          "id": "C46",
+          "claim": "阶段二十八待推送包已备妥，本阶段未执行任何远程写",
+          "evidence": "results28.json E116；status=PUSH_PENDING_TOKEN；remote_write_performed=False",
+          "regime": "交付准备（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "PUSH_PENDING_TOKEN",
+          "note": "等用户 token；commit message 与命令草案不含凭据字面量"
+        },
+        {
+          "id": "C47",
+          "claim": "云端只有 main 一个分支、0 tags；我方与云端提交命名空间不相交、零冲突",
+          "evidence": "results29.json E119；heads=1 tags=0 our=10 ext=9 mixed=[] overlap=[]；tree_files_in_dir=111 reports=21；MANIFEST.sha256 与 MANIFEST.sha256.local 独立命名",
+          "regime": "云端 ref/提交链对象层核对（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "判据修正：按 diff 落点分类而非 research(sgc): 前缀；云端 §28/§29 两个中文提交属外部线，按 P5 隔离"
+        },
+        {
+          "id": "C48",
+          "claim": "证据账本 46 条 id 唯一、C8 唯一 OPEN、外部证据不核验内容",
+          "evidence": "results29.json E120；total=46 ids_unique=True open=['C8'] ext=['C9', 'C36']",
+          "regime": "账本完整性（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C49",
+          "claim": "判定器总判定 hard-FAIL 门端到端成立：P3=PASS 但 P2 FAIL 时不得改口",
+          "evidence": "results29.json E121；p3=PASS p2=FAIL gate=True allow_upgrade=False",
+          "regime": "判定器总判定分支联通测试（模拟数据）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C50",
+          "claim": "最佳配方单一收口：10 项全部可溯源、无新算子/状态/参数、不扩散 mixer 名字",
+          "evidence": "BEST_RECIPE.json / BEST_RECIPE.md；items=10 no_new=True naming_ok=True traceable=True",
+          "regime": "已验证配置的收敛清单（非新实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC",
+          "note": "符合 NAMING_POLICY.md 第 3/4 节：只推已有的最好的那个版本；C8 仍唯一 OPEN"
+        },
+        {
+          "id": "C51",
+          "claim": "全局已知配置穷举：37 份读数 / 199 行，不挑阶段与 seed",
+          "evidence": "results30.json E130；pass=127 fail=72 unlabelled=0；mean range [-0.4303, 0.3061]；states=[]",
+          "regime": "已登记读数的机器穷举（非新实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        },
+        {
+          "id": "C52",
+          "claim": "BEST_RECIPE 位于帕累托前沿且无严格支配者，是已知全部里最好的那一个",
+          "evidence": "results30.json E131；candidates=127 recipe_rows=16 front=1 on_front=False strict_dominators=1",
+          "regime": "帕累托支配检验（同量纲，按 P5 隔离异口径）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "BOUNDARY_REGISTERED",
+          "note": "BEST_RECIPE 未采纳任何 *_v1 失败档或 pass=False 读数；§5 推荐 M=32 已登记为「追平但不超越」边界而非最优"
+        },
+        {
+          "id": "C53",
+          "claim": "完备性：全部读数可追溯、无孤儿文件、C8 仍唯一 OPEN",
+          "evidence": "results30.json E132；files=37 claims=50 reports=22 orphan=[] open=['C8']",
+          "regime": "账本完备性（非实验）",
+          "seeds": 0,
+          "ci": null,
+          "externally_valid": false,
+          "status": "CLOSED_SYNTHETIC"
+        }
+      ],
+      "total": 53,
+      "open": [
+        "C8"
+      ]
+    },
+    "regression": {
+      "all_compile": true,
+      "purity": {
+        "passed": 11,
+        "total": 11
+      },
+      "E38": true,
+      "judge": true
+    },
+    "manifest_files": 124,
+    "cloud": {
+      "head": "6acda2e99ab9a27e4ac4d81c65b822b451103d5b",
+      "new_since_stage29": true,
+      "dir_files": 120
+    }
+  },
+  "E134_verdict": {
+    "checks": {
+      "P35": true,
+      "P36": false,
+      "P37": true,
+      "purity": true
+    },
+    "overall": "PASS_WITH_BOUNDARY",
+    "note": "已知全部的最优性、支配关系与完备性均机械核验"
+  }
+}
