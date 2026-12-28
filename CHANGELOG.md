@@ -11126,3 +11126,68 @@ validate_imports 8/8、verify_pipeline --quick 5 PASS + 2 SKIP、
 重放是同 seed 确定性配方，CPU 浮点/调度差异不保证逐位；`runs/` 不入库
 ⇒ 云端可重放性依赖配方与产物自洽，本审计不改云端 artifacts；
 不是 §6 规模化协议，不宣称超越任何基线、SOTA 或跨环境便宜。
+
+## 语义联想轴：未超越，暴露第三种机制缺口（2026-12-28）
+
+详见 `docs/SEMANTIC_ASSOC_AUDIT.md`，证据
+`docs/SEMANTIC_ASSOC_EVIDENCE.json`、`docs/SEMANTIC_ASSOC_CHECK.json`（8/8）；
+复现 `scripts/semantic_assoc_axis.py`、`semantic_assoc_v2.py`、
+`semantic_assoc_check.py`。
+
+**为什么有这条轴**：既有轴 T~Z 全部只测 `corpus.txt` 字符级 LM 的
+bpc128，**从不测语义联想**；条件②/`variable_delay_learnability` 是
+`value=9+key` 恒等映射的可变延迟召回，MQAR 是键值召回，均非任意
+联想映射。本轴要求学写死的任意 `cue→关联概念置换`，并在**干扰 cue**
+（≠真 cue、其关联 target 也在词表）存在时召回正确关联项，只在 TRIG
+位置预测；delay 固定，不混入可变时间尺度轴口径。
+
+**v1 天花板效应（读数全保留）**：V=40/K=12/3 干扰 cue/delay=4、
+`mamba=809`、`sgc=1170` 步。`S1/S2/S4` 过、`S3` 两轮 False、
+`S5=False`：两臂把联想召回到 bpc **0.0001~0.014**（均匀基线 5.322），
+差值 +0.0014/+0.0043 只是数值残差、**不是架构差异**；
+`wall_ratio=1.0387`、`per_step_ratio=0.7182` 如实登记。
+⇒ v1 **既不是超越也不是判负，是台子无分辨力**，全部读数并列保留、
+不删、不冲抵。
+
+**v2 新预注册（非按结果改判据）**：目的仅让两臂离开天花板。
+K 12→18（映射 `rng(20261229).permutation(18)`，非恒等 17/18）、
+干扰 cue 3→5、delay 4→6、预算减半（`mamba=405`、`sgc=564`，
+用 v1 入库 `per_step_ratio=0.7182` 推导）、V 40→62（均匀基线
+5.954）。`R1=True`（干扰≠真 cue 1.0、`max|p−1/K|=0.0025`）、
+`R2=True`（seed=3 两臂 4.1617/1.2200，均落在 (0.5,4.5)）、
+`R4=True`（两代 `dmax=0.0`）。
+
+| 轮 | `sgc−mamba` | CI95 | wins |
+|---|---|---|---|
+| R1（3/4/5） | **+1.1736** | [+0.9349,+1.4274] | **6/108** |
+| R2（6/7/8） | **+1.2829** | [+1.0183,+1.5482] | **6/108** |
+
+机制臂 **6 个 seeds 全部卡在 4.1380~4.1703**（方差极小），只学到
+target 集合/位置先验，**学不会任意 cue→assoc 置换**；
+Mamba 有 **3/6 seeds 突破到 0.9421~1.2200**（学会联想），其余
+3 个也在 3.73~3.99 略优 ⇒ LTV 输入依赖状态转移能做**内容寻址的
+选择性写入/召回**，输入依赖阻尼极点族不能。Mamba 并非全赢
+（0.94~3.99 方差大），但两轮 CI 下界 +0.93/+1.02、机制臂只赢
+6/108 ⇒ **负向结论稳定**。`R3` 两轮均 False、`verdict=DENIED`。
+
+**全轴意义：第三种机制缺口**。条件②/轴 N 是「可变时间尺度」
+（LTI 不能切换 ρ），LM 台（轴 Z）是「+0.02 稳定真实差距」，
+语义联想是「**任意内容映射 / 不能内容寻址**」，量级 **1.17~1.28
+bpc，比 LM 台大两个数量级**。三者并列、不冲抵、不互相解释。
+说明「全轴」评估不是把 LM 差距再磨小，而是暴露此前根本没测到的
+能力维度；单看 bpc128 会高估机制臂的通用性。
+`semantic_assoc_check` 8 门接入 CI core ⇒ **72 → 73 步**。
+
+**边界**：tiny 合成语义联想探针 / 固定步数端到端梯度真训；不进
+200M 主表、不与既有各台及 v1/v2 互相冲抵；**不改 LM 主表 DENIED**；
+失败配置全登记不删、不挑档、不按结果改判据；**不作质量宣称**；
+**§9 不撤销**。未达成：语义联想轴超越 Mamba、LM 主表超越 Mamba、
+20M 参数量级端到端 CPU 训练（3vCPU/4.4GB/无 torch 不可达）。
+剩余只在设备侧：200M/10h 真机 `--execute`、需 torch/GPU 的
+fastpath 预注册臂、带 `workflow` scope 的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（73/3/4）、`semantic_assoc_check` 8/8、
+`strict_equal_check` 8/8、其余自证全 8/8、`--check` 21/21、
+`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

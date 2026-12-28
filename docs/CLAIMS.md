@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 72` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 73` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -93,6 +93,11 @@
 | 两轮独立 seeds 一致判负 | R1 +0.0236、R2 +0.0351，CI 上界均 >0 | 判负 | `0.023587850671312357` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
 | +0.02 稳定真实机制差距 | 排除算力/标定/校准/seed 噪声，指向 LTV | 判负 | `稳定真实的机制差距` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
 | 轴 Z 8 门自证入 CI | 72/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/STRICT_EQUAL_CHECK.json` | 2026-12-28 |
+| 语义联想轴 v1 天花板效应 | 两臂 bpc≈0，S3/S5 False，读数全保留 | 判负 | `0.0008098502173499507` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想轴 v2 两轮一致落后 Mamba | +1.1736 / +1.2829 bpc，wins 6/108 | 判负 | `1.1736` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 第三种机制缺口：任意内容映射 | 机制臂学不会任意联想置换，Mamba 可内容寻址 | 判负 | `第三种机制缺口` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想轴离开天花板 | v2 R1/R2/R4 过，seed3 两臂 4.1617/1.2200 | 已证·tiny 真训 | `4.161737535681195` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想 8 门自证入 CI | 73/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/SEMANTIC_ASSOC_CHECK.json` | 2026-12-28 |
 
 ## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
 
