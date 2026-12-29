@@ -57,5 +57,13 @@
   "stage36_note": "阶段三十六：C++ 后端仅 L=0 空序列边界契约修复；并发/顺序逐位一致；云端 §31 的 9 个 diff 全在验证目录外",
   "stage37_note": "阶段三十七：交付后端 5 个导出（新增 sgc_kernel_weights / sgc_local_conv）；3 个判负候选留痕不交付；性能读数由 bench37.py 独立进程产生",
   "stage38_note": "阶段三十八：三调用点全采纳 C++；C++ 源码零改动，仅包装负 L 文案修复；独立子进程端到端墙钟 2.13-6.36x",
-  "stage39_note": "阶段三十九：五子轮连续迭代；C++ 源码与包装零改动；内存台架须由 bash 独立先跑；云端 9be738a 为外部证据层"
+  "stage39_note": "阶段三十九：五子轮连续迭代；C++ 源码与包装零改动；内存台架须由 bash 独立先跑；云端 9be738a 为外部证据层",
+  "stage39_restore_note": {
+    "issue": "子轮D 为测性能重复性连跑 3 次 bench38.py，最后一次覆盖了本地 results38_bench.json，而远程仍是阶段三十八报告引用的版本 ⇒ 推送后全量复核出现 1 个 hash 不一致",
+    "classification": "本地实验产物覆盖已交付读数（测量流程缺陷，非代码/结论缺陷）",
+    "fix": "从远程 head 的 git tree 恢复 results38_bench.json 原字节，重算清单；子轮D 的 3 次重复读数已完整登记在 results39.json E193，不需要落盘覆盖",
+    "restored_sha": "c10c650b1ceaab03053c985ff20513a1d6656489e92cb5ed27cd59263fa2234a",
+    "series": "第四处测量流程修正（承接 CPU 负载 / dlopen 缓存 / ru_maxrss 基线）",
+    "no_reading_changed": true
+  }
 }
