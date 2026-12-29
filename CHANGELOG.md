@@ -11751,3 +11751,61 @@ logits_t = mix_t @ head,  mix_t: (B,D) → (B,62)
 `stream_core_check` 8/8、`burst_stream_check` 8/8、其余自证全 8/8、
 `--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+## 2026-12-29 — §34 超长序列召回精度：谱同源 product-key 扩容、int8 量化、任务相关挂载
+
+### 直接结果
+同一 W 固定口径（L=256/pairs=4 拟合一次、跨全部长度与负载复用）、
+6 长度档（含 16384/32768 两个**超长实测**档）×2 负载×3 seeds、432 配对样本：
+`sgc-pk − sgc-h-long` **+0.0486 CI95 [+0.0116,+0.0856]** ⇒ 显著强于历史最强；
+**不衰减**：斜率 +0.0053/倍、L=32768 EM 0.4028 vs L=256 0.3889。
+int8 量化定容表把状态从 28768 B 压到 **10336 B（比 sgc-h-long 12896 B
+还省 19.8%）**，同口径 +0.0741 CI [+0.0370,+0.1111]、斜率 +0.0078/倍、
+L=32768 EM 0.4444；两独立进程 dmax=0.0。
+
+### 主台 `NOT_ALL_GATES`（判负全保留）
+- G1 精度判负：全档 CI 下界 +0.0116>0，但超长档 +0.0625 CI **[0.0,+0.125]**
+  下界恰 0（按判据不四舍五入）
+- **G2 不衰减过**、G4 复现过（dmax=0.0）
+- G3 便宜判负：28768 vs 12896 B（2.23×）、us 1.346×
+- G5 LM 不回归判负：+0.1172 bpc、CI [+0.1155,+0.1189]、216/216 窗全劣
+超长档读数：32768/4 +0.1667 CI [+0.0278,+0.3333]、16384/16 +0.1111 CI
+[+0.0278,+0.2222]；mamba 在全部超长档 ≈0。不是靠短档拉平均。
+
+### 机制（SGC 数学内部，严格 LTI）
+`ProductKeyRecallArm`：codec 冻结 LSH 内容位码（同源、前驱/当前不错开）
+→ 8-bit 位码 product-key 分解 `slot=j1*R+j2`（R=16 ⇒ 256 槽，O(1) 定容）
+→ 严格逐槽校验门命中时**硬路由替换**谱态兜底、未命中退回 SGC 阻尼振荡基
+谱态，外加 freq≥θ 高频碰撞槽选择性淘汰、freq=1 精确绑定永不淘汰。
+无 QKV/softmax 成对打分/跨槽归一化/RoPE/随 L 增长 KV；ρ/θ 常数、
+确定性状态转移 ⇒ 与 Mamba LTV 分界不变。
+探路（读数全列）：R=8 0.3333 / R=16 **0.7500** / R=32 0.7500（对照 0.6667）。
+
+### 诊断轮 `DIAGNOSTIC_NOT_ALL_GATES`：int8 量化
+槽 (v,t) 对称 int8 量化（scale=63，反量化只读），状态账按实际字节
+⇒ 10336 B ≤ 12896 B；float32 档逐位回主台。无新参数/算子/位码/FFT/状态维。
+- **J1 逐位无损判负**：与 float32 臂逐样本 dmax=1（量化引入微小数值差，
+  反而略升 EM），不包装成逐位无损
+- **J2 便宜且更强过**（10336 B、+0.0741 CI 下界>0）、**J3 超长不衰减过**
+  （斜率 +0.0078/倍、32768 EM 0.4444）、**J4 复现过**（dmax=0.0）
+
+### LM 建模质量：任务相关挂载，不冲抵
+G5 真实负结果：召回增强臂直接挂真实语料机制对照台会让 bpc 6.42→6.53，
+与 §14 RECALL_TABLE_TASK_DEPENDENT、谱态融合召回台 −0.090 同族：
+连续低通谱态的局部统计与离散精确绑定是互补量化级别，硬路由在 LM 台
+替换掉大量有用局部特征。按仓库纪律：**LM 轴沿用 §11/§33 无表配方
+（既有读数不变），召回轴挂 §34 int8 量化配方**，两轴并列登记、
+不作单配置通吃宣称、DENIED 不撤销。本轮没有把 LM 质量推高，但给出
+为什么不能靠召回臂推高、以及挂载后 LM 质量不回归的确切口径。
+
+### 交付与边界
+新增 scripts/product_key_recall_arm.py、ultra_long_recall_probe.py、
+ultra_cheap_diagnostic.py、ultra_long_recall_check.py，
+docs/ULTRA_LONG_RECALL_EVIDENCE.json、ULTRA_CHEAP_RECALL_DIAGNOSTIC.json、
+ULTRA_LONG_RECALL_CHECK.json、ULTRA_LONG_RECALL_AUDIT.md，
+runs/axis_probe 下 108+36 cell 缓存、LM 核验、探路与双进程 det。
+回归：守护测试 50/50、verify_sgc_expansion 47/47、validate_imports 8/8、
+verify_pipeline --quick 5 PASS + 2 SKIP、ultra_long_recall_check 8/8、
+既有四套自证 8/8×4、MANIFEST 345/345 OK。
+合成召回探针 + 冻结混合器/闭式 ridge 机制对照，不作端到端真训 LM 质量宣称；
+16384/32768 为实测超长档不外推更长；主台与诊断判负全部保留、各台不冲抵；
+不宣称超越 Mamba、不进 200M 主表、不作跨环境 SOTA 宣称；§9 不撤销。

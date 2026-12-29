@@ -1,0 +1,32 @@
+{
+  "phase": "determinism",
+  "tag": "A",
+  "config": {
+    "R": 16,
+    "L": 4096,
+    "pairs": 4,
+    "seed": 1
+  },
+  "result": {
+    "L": 4096,
+    "pairs": 4,
+    "seed": 1,
+    "em": 0.9166666666666666,
+    "per_sample": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "us_per_token": 40.87,
+    "state_bytes": 28768
+  }
+}
