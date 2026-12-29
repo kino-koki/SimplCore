@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 73` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 74` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -125,6 +125,12 @@
 GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §4 的
 端到端 ≈1.27× 是否被压下去，全部是 `NOT_EXECUTED`。
 接线已完成、命令已就绪，见 `docs/FASTPATH_WIRING.md`。
+| 逐通道输入依赖极点轴 | 跨通道解耦首次实现，短训等成本判负 | 判负 | `B1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 长训严格等成本首个负向 mean | −0.0162，36 窗检验力不足（判负保留不撤销） | 判负 | `D1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 两轮独立 seeds 稳定证伪 | R1 +0.0265、R2 +0.0299，CI 下界均 >0 | 判负 | `0.026462263475966533` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 稳定翻盘所需效应量 ≥0.0484 | 两轮独立吻合，超观测上限 2.36 倍 | 判负 | `2.363389143946276` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 门 lr 标定判负 | scale=1.0 已最优，优化动态解释排除 | 判负 | `F1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 翻盘条件 8 门自证入 CI | 74/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/TURNAROUND_CHECK.json` | 2026-12-28 |
 
 ## 边界
 

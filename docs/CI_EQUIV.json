@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-28 20:44:11",
+  "created": "2026-12-29 19:38:44",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 73,
+      "run_steps": 74,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -308,6 +308,10 @@
         {
           "kind": "script",
           "ref": "scripts/strict_equal_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/turnaround_check.py"
         },
         {
           "kind": "script",
