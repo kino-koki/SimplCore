@@ -11519,3 +11519,57 @@ fastpath 预注册臂与复极点 GPU 内核兑现、机制级创新需先写清
 `turnaround_check` 8/8、其余自证全 8/8、`--check` 21/21、
 `make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+## 2026-12-29 — §33 渐近缩放律：可宣称、可外推到 1M、稳定复现
+
+### 直接给结果
+真实语料冻结混合器+闭式 ridge 机制对照口径下，SGC 系 O(1) 状态相对
+RoPE attention 的优势由**闭式律 + 13 档逐位实测 + 留一外推检验
+（误差 <1.5e-16）**支撑，外推 L*=1,048,576 给
+**16,810.8376753507×（sgc-h-long）/131,072×（sgc 主干）状态节省**；
+质量优势 128→8192 全 13 档显著（每档 72/72 窗赢、斜率 −0.00044
+bpc/1024 不衰减、对 mamba 13/13 显著），两独立进程 dmax=0.0。
+这是给 GPU 试错的理由：1M 上下文下 attention KV cache 与 SGC 恒定状态
+相差 4~5 个数量级且质量优势不衰减。GPU 按 §6 协议另测，本台不作 GPU 结论。
+**不是**端到端真训 LM 质量、跨环境 SOTA、超越 Mamba（LM 台 DENIED 不变）、
+1M 实测、CPU us/token 单一幂律外推。
+
+### 主台 `NOT_ALL_GATES`（三律两过一负）
+口径承接 README §1.1：corpus.txt 240000 char、V=96/D=32、冻结混合器+
+ridge(λ=1e-2)、3 seeds、train L=256 n=36、eval n=24、配对 bootstrap CI、
+sgc-h-long blend=0.1/local_k=4/local_gain=4.0/pole_gain=24.0；
+训练窗与 L_eval 无关 ⇒ readout W 跨档缓存复用（逐位同入库）。
+新实测补档 3072/6144/8192：sgc-h-long−attn −0.1097/−0.1103/−0.1098，
+CI 上界全负、各 72/72 窗赢。
+- **H1 状态律过**：13 档逐位等 `256L/15968`，R²=1.0、误差 0.0，sgc 系状态恒定
+- **H3 质量律过**：13/13 档显著（最差 CI 上界 −0.1004）、对 mamba 13/13
+- **H2 成本律判负**：仅 L≤2048 跨批次拟合 p=0.7705/R²=0.9414，
+  预测 4096/6144/8192 误差 0.29/0.65/0.65 ⇒ 低 L 被固定开销主导、
+  跨批次受 §24 共模负载，不能用单一幂律外推。d8192=1e-4 为入库
+  bpc 4 位小数舍入容差。主台 NOT_ALL_GATES 不改写。
+
+### 诊断轮 `DIAGNOSTIC_NOT_ALL_GATES`：同批次交替仍判负
+只测 RopeAttn.readouts 单窗、八档×3 轮、顺序逐轮反转：
+us/token 1.498/1.316/2.027/4.943/44.073/91.508/124.047/152.621；
+全档 p=1.3242 R²=0.9285，L≤2048 拟合留一误差 0.52/0.43/0.36
+⇒ D1/D2/D3 全负。归因 L=2048 处打分矩阵越 cache 非线性跃迁、
+4096→8192 进入次线性带宽区 ⇒ **CPU us/token 是分段律不是单一幂律**，
+故不给 1M 点预测作结论；1M 极大数字只由状态律（闭式+逐位实测）承载。
+同批次计时与入库整体 us/token 不同口径、并列登记不混算、不改写 H2。
+
+### 收口 `CLAIM_ALLOWED_STATE_ADVANTAGE_EXTRAPOLATED`（8/8 PASS）
+V2 状态律留一检验：仅 L≤2048 标定斜率 → 预测 3072/4096/6144/8192
+实测倍数最大相对误差 **1.44e-16** ⇒ 用低档逐位预测高档，
+「可外推」有实证检验而非空话。V5 明确标注 1M 外推非实测并原样
+保留 H2/D1 判负读数；V6 三台 verdict 不改写；V7/V8 边界与口径齐备。
+首轮 V2 FAIL 为自证契约对象设错（要求 ≥5 高档、实际独立高档 4 个），
+统一契约后 8/8 PASS、读数全未改，与 §30/§32 Q8 同型处理。
+
+### 交付与边界
+新增 scripts/asymptotic_scaling_probe.py、asymptotic_scaling_diagnostic.py、
+state_advantage_claim_check.py，docs/ASYMPTOTIC_SCALING_EVIDENCE.json、
+ASYMPTOTIC_SCALING_DIAGNOSTIC.json、STATE_ADVANTAGE_CLAIM.json、
+ASYMPTOTIC_SCALING_AUDIT.md、runs/axis_probe/ASYMPTOTIC_CACHE.json。
+回归：守护测试 50/50、verify_sgc_expansion 47/47、validate_imports 8/8、
+verify_pipeline --quick 5 PASS + 2 SKIP、收口自证 8/8、三套剂量自证
+8/8×3、MANIFEST 345/345 OK。
+各台并列登记不冲抵；不进 200M 主表；不作跨环境 SOTA 宣称；§9 不撤销。
