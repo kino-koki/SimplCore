@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "title": "SimplCore 全面最优栈（整合层机读版）",
+    "purpose": "把 145 个提交中已验证的唯一最优实现、正面能力层、证据链与诚实边界收成一套可查结构；不新增架构、不改判负结论",
+    "policy": "NAMING_POLICY.md §3/§4：每次只推已有的最好版本，改进原地改这一份，历史资产只读保留",
+    "generated_by": "integration layer (local)",
+    "sources": [
+      "GitHub API: 145 commits, 145 git trees, per-commit patches",
+      "落地快照逐文件 SHA-256 复算",
+      "README.md / CLAIM_STATUS.md / docs/CLAIMS.md / research/sgc_validation/INDEX.md"
+    ]
+  },
+  "base": {
+    "remote_head": "e0e79cb716",
+    "head_date": "2026-12-29T13:23:00Z",
+    "default_branch": "main",
+    "protected": true,
+    "head_files": 2438,
+    "root_manifest_entries": 345,
+    "root_manifest_mismatch": 0,
+    "local_replacement": "远端 main 最新快照完整落地，替换本地全部旧版本（前提：本地已提交）"
+  },
+  "recipe": {
+    "source": "research/sgc_validation/BEST_RECIPE.md",
+    "machine": "research/sgc_validation/BEST_RECIPE.json",
+    "version": "v2_global_audit",
+    "status": "CLOSED_SYNTHETIC",
+    "items": 10,
+    "audit": "第三十阶段全局最优性审计：37 份读数 / 199 行配置 / 127 行 pass，帕累托前沿 1 行，组合配方无同档支配者；配方 10 项一项未改"
+  },
+  "main_architecture": {
+    "mixer": "sgc",
+    "long_context": "sgc_h_long_enabled=true（原地融入，非后缀名）",
+    "state_transition": "LTI IIR s <- p·s + x（未改动）",
+    "purity_guard": "11/11"
+  },
+  "best_variant_groups": [
+    {"group": "mixer 主名", "best": "sgc"},
+    {"group": "可变时间尺度可学性诊断台", "best": "scripts/variable_delay_learnability_v2.py"},
+    {"group": "POLE_BANK 实极点基组读出", "best": "sgc_fast.pole_bank_iir", "speedup_median": "12.42x"},
+    {"group": "C++ 同构后端", "best": "sgc_fast.cpp + sgc_fast.py", "exports": 8},
+    {"group": "同构累乘核缓存", "best": "sgc_fast.kernel_cache", "speedup_median": "5.35x"},
+    {"group": "Mamba 对照臂 LTV 递推", "best": "sgc_fast.selective_scan", "speedup_median": "1.18x"},
+    {"group": "新增交付产物", "best": "语义名，零编号"}
+  ],
+  "cpp_exports": [
+    "sgc_analytic_energy", "sgc_iir_stepwise", "sgc_kernel_cache",
+    "sgc_kernel_recursive", "sgc_kernel_weights", "sgc_local_conv",
+    "sgc_pole_bank_iir", "sgc_selective_scan"
+  ],
+  "capability_layers": [
+    {
+      "name": "C++ 同构后端 / 全采纳路径",
+      "status": "POSITIVE",
+      "evidence": [
+        "research/sgc_validation/sgc_fast.cpp",
+        "research/sgc_validation/sgc_fast.py",
+        "research/sgc_validation/OPTIMIZE_MORE.md",
+        "research/sgc_validation/CONTRACT_COVERAGE.md"
+      ],
+      "headline": "能力逐位等价、免费加速；8 导出原地扩展，未另存 v2"
+    },
+    {
+      "name": "流式三连：融合 IIR / 统一流式核 / 并发服务",
+      "status": "POSITIVE",
+      "evidence": [
+        "docs/BURST_STREAM_AUDIT.md",
+        "docs/STREAM_CORE_AUDIT.md",
+        "docs/CONCURRENT_SERVING_AUDIT.md",
+        "scripts/sgc_concurrent_serving.py"
+      ],
+      "headline": "状态 36→20（−44%）；LTI 对偶 3.6e-15；首次 LTV 流式 8 状态；B=1→64 每会话成本 9.3× 摊薄（LTV 11.0×）；热迁移逐位一致"
+    },
+    {
+      "name": "§33 渐近缩放律",
+      "status": "POSITIVE",
+      "evidence": [
+        "docs/ASYMPTOTIC_SCALING_AUDIT.md",
+        "docs/ASYMPTOTIC_SCALING_EVIDENCE.json",
+        "docs/ASYMPTOTIC_SCALING_DIAGNOSTIC.json"
+      ],
+      "headline": "可宣称、可外推到 1M、稳定复现"
+    },
+    {
+      "name": "§34 超长序列召回：product-key / int8 量化定容表",
+      "status": "POSITIVE_TASK_DEPENDENT",
+      "evidence": [
+        "docs/ULTRA_LONG_RECALL_AUDIT.md",
+        "docs/ULTRA_LONG_RECALL_EVIDENCE.json",
+        "docs/ULTRA_CHEAP_RECALL_DIAGNOSTIC.json",
+        "scripts/product_key_recall_arm.py",
+        "scripts/ultra_long_recall_check.py"
+      ],
+      "headline": "sgc-pk +0.0486 CI95[+0.0116,+0.0856]；int8 状态 10336 B（省 19.8%）、+0.0741 CI[+0.0370,+0.1111]、J2/J3/J4 过、dmax=0.0",
+      "main_verdict": "NOT_ALL_GATES",
+      "diagnostic_verdict": "DIAGNOSTIC_NOT_ALL_GATES"
+    },
+    {
+      "name": "等算力标定 / 纯度守卫",
+      "status": "POSITIVE_WITH_DENIAL",
+      "evidence": ["docs/BEST_CALIB_AUDIT.md", "docs/CLAIMS.md"],
+      "headline": "对 Mamba 差距 +0.6565→+0.0931（收窄 85.8%）；108/108 反超 Transformer（−0.5260 bpc）；每步成本 ≈1.08×；对 Mamba 仍 DENIED"
+    }
+  ],
+  "task_axes": {
+    "LM": "§11/§33 无表配方（bpc 6.4165 等既有读数不变）",
+    "recall": "§34 int8 product-key 配方（任务相关挂载，不冲抵）",
+    "LM_regression_if_recall_mounted": "+0.1172 bpc（G5 真负结果，216/216 窗全劣）"
+  },
+  "coverage_incident": {
+    "commit": "6a3ec0e958",
+    "record": "research/sgc_validation/DELIVERY_CHECK.json: stage39_restore_note",
+    "issue": "子轮 D 连跑 3 次 bench38.py 覆盖本地 results38_bench.json，推送后 1 个 hash 不一致",
+    "classification": "本地实验产物覆盖已交付读数（测量流程缺陷，非代码/结论缺陷）",
+    "fix": "从远程 git tree 恢复原字节并重算清单；重复读数登记在 results39.json E193",
+    "no_reading_changed": true,
+    "status": "RESOLVED"
+  },
+  "chaos_ledger": {
+    "commits": 145,
+    "span": "2026-12-15T15:04:11Z -> 2026-12-29T13:23:00Z",
+    "ever_existing_paths": 2472,
+    "removed_paths": 34,
+    "removed_note": "全部止于 12-15 首批三分支归一与纯度裁决，属旧 mixer 分支归档，非突破丢失",
+    "rollback_recurrence": [
+      "simplcore/core/model/config.py (096d5ec3 <-> d7a4385b 两轮来回)",
+      "simplcore/core/arch/sgc_h_long.py (97b30c92 <-> 8d87f0ff 两轮来回)",
+      "simplcore/core/training/trainer.py (e3d7a8e0 <-> 988ef00f 完整来回)",
+      "scripts/np_autograd.py (500ec5e3 <-> dc962fb3 反复四次)"
+    ],
+    "sync_churn": {"CHANGELOG.md": 88, "MANIFEST.sha256": 81, "README.md": 74, "docs/PRODUCTION_READINESS.json": 62},
+    "duplicate_append": "research/sgc_validation/BEST_RECIPE.json meta.note 同一组 v2/v2b 背书句重复 4 次"
+  },
+  "stale_ledgers": [
+    {"file": "research/sgc_validation/INDEX.md", "claims_head": "fe3e9637f0", "claims_files": 127, "reports_through": "第三十九阶段"},
+    {"file": "research/sgc_validation/HEAD_SNAPSHOT.json", "claims_head": "cabcafa740", "claims_files": 193},
+    {"file": "research/sgc_validation/DELIVERY_CHECK.json", "claims_head": "fe3e9637f0", "claims_files": 127, "note": "文件内 historical_note 已声明代表历史快照"},
+    {"file": "research/sgc_validation/BEST_VARIANT.json", "claims_cpp_exports": 6, "actual": 8}
+  ],
+  "boundaries": [
+    "同算力对 Mamba 仍 DENIED；不宣称超越 Mamba / 跨环境 SOTA",
+    "200M/10h 真机实验与 GPU 内核收益 NOT_EXECUTED，仅 --check 静态自证",
+    "端到端梯度真训 LM 质量、350m/1b/3b 与标准评测集空白",
+    "门禁 100% != 整体生产可用度 100%；README §9 诚实边界不撤销",
+    "DENIED 主判据、NOT_ALL_GATES、DIAGNOSTIC_NOT_ALL_GATES 全部保留"
+  ],
+  "integration_files": [
+    "INTEGRATION/OPTIMAL_VERSION.md",
+    "INTEGRATION/INTEGRATION_AUDIT.md",
+    "INTEGRATION/OPTIMAL_STACK.json",
+    "INTEGRATION/verify_integration.py"
+  ],
+  "unchanged_existing_files": true
+}

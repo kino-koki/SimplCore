@@ -1,0 +1,112 @@
+# 多轮联合开发的混乱、覆盖与「突破埋没」实证审计
+
+> 方法：对 `main` 全量 **145 个提交**（2026-12-15 15:04 → 2026-12-29 13:23）
+> 逐提交取 git tree（145 棵，无截断）与变更补丁，重建每个路径的历史
+> blob 序列；对核心实现文件逐 blob 取内容比对；最后用落地快照逐条复算
+> `MANIFEST.sha256`。结论只陈述这些证据支持的内容。
+> 配套：[`OPTIMAL_VERSION.md`](OPTIMAL_VERSION.md)、
+> [`OPTIMAL_STACK.json`](OPTIMAL_STACK.json)。
+
+## 1. 混乱确实存在（机械证据）
+
+**规模**：14 天 145 提交；**2472** 个路径曾出现，当前 HEAD 有
+**2438** 个，`MANIFEST.sha256` **345/345 条零失配**。
+同步类文件被反复重写：`CHANGELOG.md` 88 次、`MANIFEST.sha256` 81 次、
+`README.md` 74 次、`docs/PRODUCTION_READINESS.json` 62 次、
+`scripts/production_readiness_gate.py` 48 次。
+
+**核心实现的版本来回翻转**（同一 blob 消失后又出现，典型的多线并行
+互相覆盖）：
+
+| 文件 | 版本变化 | 往返特征 |
+|---|---|---|
+| `simplcore/core/model/config.py` | 11 次 / 9 个 blob | `096d5ec3 ↔ d7a4385b` 各出现两次 |
+| `simplcore/core/arch/sgc_h_long.py` | 7 次 / 5 个 blob | `97b30c92 ↔ 8d87f0ff` 各出现两次 |
+| `simplcore/core/training/trainer.py` | 4 次 / 2 个 blob | `e3d7a8e0 ↔ 988ef00f` 完整来回 |
+| `scripts/np_autograd.py` | 8 次 / 4 个 blob | `500ec5e3 ↔ dc962fb3` 反复四次 |
+| `simplcore/core/arch/registry.py` | 8 个 blob | 随三分支归一分批移除旧构造器 |
+
+**收口文件自身的重复追加**：`research/sgc_validation/BEST_RECIPE.json`
+的 `meta.note` 里「v2 追加第三十阶段全局最优性审计背书…；v2b 追加同噪声档…」
+这组句子被**重复追加 4 次**（第三十阶段 `fe3e9637f0` 起留在 HEAD），
+是多轮追加未去重的直接痕迹。
+
+## 2. 一次真实的覆盖事件（已修复，非结论缺陷）
+
+`6a3ec0e958`（12-29 12:05，紧跟 `2c6c6e4802` 多轮迭代之后）
+`research/sgc_validation/DELIVERY_CHECK.json` 的 `stage39_restore_note`：
+
+- 起因：第三十九阶段子轮 D 为测性能重复性连跑 3 次 `bench38.py`，
+  最后一次**覆盖了本地 `results38_bench.json`**，而远程仍是阶段三十八
+  报告引用的版本 ⇒ 推送后全量复核出现 **1 个 hash 不一致**；
+- 分类：「本地实验产物覆盖已交付读数（测量流程缺陷，非代码/结论缺陷）」；
+- 处置：从远程 head 的 git tree 恢复原字节（`c10c650b…`）、重算清单与
+  `HEAD_SNAPSHOT.json`；3 次重复读数完整登记在 `results39.json` E193，
+  **`no_reading_changed: true`**。
+
+这是全历史中唯一有明文记录的「覆盖」事故，且已闭环；其性质是
+**测量产物被覆盖**，不是某个实现或突破被删掉。
+
+## 3. 34 个消失文件：有意裁决，不是埋没
+
+曾出现但 HEAD 不存在的 34 个路径，**最后出现时间全部是 12-15**，
+即首个根提交 `8b2211354f`（`chore(history): trim to single-root commit`）
+之后、`aa0d6046c4`（三分支归一 + `sgc-h-long` 提升主架构）清理的一批：
+`simplcore/moa/*`（路由/仲裁器/编排器）、
+`simplcore/core/arch/{bsgc,content_addressed,delta,evolution_mixer,gated_carry,self_rewrite_wiring,snn_sgc,srf,writable_address}.py`、
+`compat/attention_compatible_mixer*.py`、`configs/legacy/*`
+及对应测试与旧证据文档。
+
+对 `registry.py` 的逐 blob 比对显示，被移除的
+`_build_sgc_bind/_build_sgc_d/_build_sgc_routed/_build_snn_sgc/_build_srf`
+与 16 个 `sgc_*` 旧旋钮，正是这批旧 mixer 分支的构造器；按
+`README.md` §1.1 与 `NAMING_POLICY.md` 的纯度守卫，它们是**被裁决的
+旧架构分支**（历史资产在 `atlas/` 与 `Simpl-Cloud/` 只读保留），
+不是「被埋没的突破」。核心 py 的其余全部历史 `def` / `class` /
+`sgc_*` 旋钮在 HEAD 中都能找到，**无功能性回退丢失**。
+
+## 4. 真正被「埋没」的是收口层，不是代码
+
+当前实际：`head=e0e79cb716`、验证目录 **199 文件**、
+`sgc_fast.cpp` **8 个导出**、报告已到第四十二轮与 §34。
+但读者按仓库自己的入口看到的是：
+
+| 收口文件 | 记录的「最新」 | 实际 |
+|---|---|---|
+| `research/sgc_validation/INDEX.md` | 远程 head `fe3e9637f0`、127 文件、报告表止于第三十九阶段 | `e0e79cb716`、199 文件、另有 §33/§34/流式/服务 |
+| `HEAD_SNAPSHOT.json` | head `cabcafa740`、193 文件 | `e0e79cb716`、199 文件 |
+| `DELIVERY_CHECK.json` | `remote_head=fe3e9637f0`、127 文件 | 同上（文件内 `historical_note` 已声明是历史快照） |
+| `BEST_RECIPE.json` | `version=v2_global_audit`（第三十阶段） | 之后 §31~§34 的正向能力未入配方 |
+| `BEST_VARIANT.json` | 「C++ 同构后端 6 导出」 | 实际 8 导出（`e2012566b9` 追加 2 个） |
+
+后果：**§33 渐近缩放律、§34 product-key/int8 召回、流式三连、
+并发服务、C++ 第 6~8 导出**这些正面成果只在 `CHANGELOG.md` 追加段与
+散落的 `docs/*_AUDIT.md` 里，主索引、最佳配方、最佳变体、快照均滞后，
+按索引读会误以为最优版本停在 12-28。这才是「多轮联合开发导致混乱、
+突破被埋没」的真实机制：**导航/口径层滞后于代码层**。
+
+## 5. 「被判负台遮蔽」的正向读数（口径隔离，非丢失）
+
+`docs/ULTRA_LONG_RECALL_AUDIT.md` §34：int8 量化定容表把状态从
+28768 B 压到 **10336 B（比 sgc-h-long 省 19.8%）**，同口径
+`int8 − sgc-h-long` **+0.0741 CI [+0.0370,+0.1111]**，斜率
++0.0078/倍、L=32768 EM 0.4444、J2/J3/J4 全过、dmax=0.0；
+但主台 `NOT_ALL_GATES`（G1 超长档 CI 下界恰 0、G3 贵 2.23×、
+G5 挂 LM 台 +0.1172 bpc）与诊断 `DIAGNOSTIC_NOT_ALL_GATES`（J1 非逐位无损）
+都如实判负，按「任务相关旋钮、两台各自成立、不冲抵」纪律只作
+**召回轴挂载**，不进主配方、不作单配置通吃宣称。
+这是刻意且正确的口径隔离，但确实让强正向读数不易一眼看见，
+故在 `OPTIMAL_VERSION.md` §3/§4 并列列出。
+
+## 6. 处置与待确认动作
+
+本整合层已做：唯一入口 `OPTIMAL_VERSION.md`、机读栈
+`OPTIMAL_STACK.json`、自检 `verify_integration.py`、本审计；
+**零改动既有文件字节**，因此不破坏 `MANIFEST.sha256` / `MANIFEST.sha256.local`
+背书链，也不回填历史快照（回填会触发写循环，文件内已有说明）。
+
+如要把收口层同步到当前 head（属推送级动作，需确认后执行）：
+更新 `INDEX.md` / `BEST_RECIPE.json` / `BEST_VARIANT.json` 的当前指向、
+把 `meta.note` 去重，并同步重算 `MANIFEST.sha256` 与
+`MANIFEST.sha256.local` 的对应哈希；判负结论、`DENIED` 主判据、
+`NOT_ALL_GATES`、README §9 边界一律不动。
