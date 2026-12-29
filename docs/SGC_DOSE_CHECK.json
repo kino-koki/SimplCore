@@ -1,0 +1,108 @@
+{
+  "generated_by": "scripts/sgc_dose_check.py",
+  "created": "2026-12-29 20:13:40",
+  "verdict": "PASS",
+  "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true,
+    "Q7": true,
+    "Q8": true
+  },
+  "detail": {
+    "Q1": {
+      "main": true,
+      "layer": true,
+      "ecf": true
+    },
+    "Q2": {
+      "steps": {
+        "sgc": 1172,
+        "mamba": 809
+      },
+      "n_main": 12,
+      "n_layer": 18,
+      "n_ecf": 3
+    },
+    "Q3": {
+      "main": {
+        "lam1_vs_sgc_baseline": 0.0
+      },
+      "layer": {
+        "d11_vs_sgc_baseline": 0.0
+      }
+    },
+    "Q4": {
+      "verdict": "NOT_ALL_GATES",
+      "checks": {
+        "S1_dominant": false,
+        "S2_endpoint_duality": true,
+        "S3_cheap": true,
+        "S4_length_extrapolation": false,
+        "S5_step_scaling": false,
+        "S6_determinism": true,
+        "S7_all": false
+      },
+      "best": 0.75
+    },
+    "Q5": {
+      "length": {
+        "128": 2.5224302198154906,
+        "256": 2.502891084288857,
+        "512": 2.4932768131925265
+      },
+      "step_diffs": {
+        "400": 0.34532997494813694,
+        "809": 0.10746866665368057,
+        "1172": 0.003164353880758074
+      },
+      "iir_dmax": 1.1518563880485999e-14
+    },
+    "Q6": {
+      "layer_best": "0.75,1.0",
+      "layer_gap": {
+        "diff": 0.009605195909630495,
+        "ci95": [
+          -0.009327910194925449,
+          0.02838453141976719
+        ],
+        "wins": 47,
+        "windows": 108
+      },
+      "ecf_gap": {
+        "diff": 0.07029924792303179,
+        "ci95": [
+          0.05076961833813628,
+          0.0899397762302533
+        ],
+        "wins": 21,
+        "windows": 108
+      },
+      "ecf_wall_ratio": 0.9945584615063543
+    },
+    "Q7": {
+      "dmax": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n_params": {
+        "0.5": 36896,
+        "0.75": 36896,
+        "1.0": 36896,
+        "1.25": 36896
+      }
+    },
+    "Q8": {
+      "boundaries": 12
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；三台判负如实登记，CPU 受控口径不是 GPU 或标准基准 SOTA 宣称",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}
