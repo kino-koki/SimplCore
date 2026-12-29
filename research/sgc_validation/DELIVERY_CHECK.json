@@ -53,5 +53,6 @@
   "stage34_note": "阶段三十四：干净重建 .so 逐位可复现；任务级等价 9/9；云端 95ca077 的 7 个 diff 全在验证目录外",
   "historical_snapshot": true,
   "historical_snapshot_note": "本文件是阶段三十一/三十二的交付一致性历史快照；当前 head 的逐位核对见 HEAD_SNAPSHOT.json（由 git tree 机械重算）。P39 判据与 126/126 结论属该历史口径，不随 head 前进自动失效，也不冒充当前口径",
-  "stage35_note": "阶段三十五：本文件已标 historical_snapshot=true；当前 head 的机制快照见 HEAD_SNAPSHOT.json，不回填旧字段"
+  "stage35_note": "阶段三十五：本文件已标 historical_snapshot=true；当前 head 的机制快照见 HEAD_SNAPSHOT.json，不回填旧字段",
+  "stage36_note": "阶段三十六：C++ 后端仅 L=0 空序列边界契约修复；并发/顺序逐位一致；云端 §31 的 9 个 diff 全在验证目录外"
 }

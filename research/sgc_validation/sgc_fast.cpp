@@ -84,7 +84,10 @@ extern "C" {
  *   out[l,d] = Re( sum_m a[m,d] * z_m^l ),  z <- z*p 逐步累乘 */
 int sgc_kernel_recursive(const float *rho, const float *theta, const float *a,
                          int M, int D, int L, float *out) {
-    if (!rho || !theta || !a || !out || M <= 0 || D <= 0 || L <= 0) return -1;
+    // 阶段三十六契约修复：L==0 是合法空序列（numpy 版返回 (0,D) 空输出 +
+    // 零/给定初态）。初版写 `L <= 0` 使 C++ 臂在 L=0 报错，构成契约不一致；
+    // 现允许 L==0（循环 0 次、out 不写），M/D<=0 仍非法（make_poles 保证 M>=1）。
+    if (!rho || !theta || !a || !out || M <= 0 || D <= 0 || L < 0) return -1;
     float *pr = new float[M], *pi = new float[M];
     float *zr = new float[M], *zi = new float[M];
     float *v = new float[M];
@@ -117,7 +120,7 @@ int sgc_iir_stepwise(const float *x, const float *rho, const float *theta,
                      int L, int D, int M, float *out,
                      float *s_re, float *s_im) {
     if (!x || !rho || !theta || !a || !out || !s_re || !s_im) return -1;
-    if (L <= 0 || D <= 0 || M <= 0) return -1;
+    if (L < 0 || D <= 0 || M <= 0) return -1;   // L==0 合法空序列，见上文契约修复
     const int64_t MD = static_cast<int64_t>(M) * D;
     float *pr = new float[M], *pi = new float[M];
     float *v = new float[M];
