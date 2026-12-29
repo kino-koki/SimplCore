@@ -1,0 +1,80 @@
+{
+  "meta": "独立干净进程 + 交错 ABBA x5；wall clock，不改变任何算子",
+  "protocol": "ABBA x5，median ratio 主读数，min ratio 辅助",
+  "rows": [
+    {
+      "L": 512,
+      "D": 8,
+      "features_speedup": 6.099078433019067,
+      "features_min_ratio": 6.533148808996334,
+      "features_numpy_s": 0.006362704999901325,
+      "features_fast_s": 0.001043224000113696,
+      "fft_view_speedup": 9.684796343014,
+      "fft_view_min_ratio": 10.506144098580906
+    },
+    {
+      "L": 2048,
+      "D": 8,
+      "features_speedup": 6.3652185135330654,
+      "features_min_ratio": 6.289204810441619,
+      "features_numpy_s": 0.02295954050009641,
+      "features_fast_s": 0.0036070310000013706,
+      "fft_view_speedup": 9.056058842079553,
+      "fft_view_min_ratio": 9.64224509862253
+    },
+    {
+      "L": 4096,
+      "D": 32,
+      "features_speedup": 2.1334922011249584,
+      "features_min_ratio": 2.145243579806114,
+      "features_numpy_s": 0.06766336700002284,
+      "features_fast_s": 0.031714841499933755,
+      "fft_view_speedup": 2.6982597472170466,
+      "fft_view_min_ratio": 2.6809847326635943
+    },
+    {
+      "L": 16384,
+      "D": 8,
+      "features_speedup": 5.2485010541966295,
+      "features_min_ratio": 5.183376767573099,
+      "features_numpy_s": 0.1947491035002713,
+      "features_fast_s": 0.03710566150016348,
+      "fft_view_speedup": 5.618696795236913,
+      "fft_view_min_ratio": 5.662803289701491
+    },
+    {
+      "L": 65536,
+      "D": 8,
+      "features_speedup": 5.0366531286756375,
+      "features_min_ratio": 5.8168154528559715,
+      "features_numpy_s": 0.7937598265000361,
+      "features_fast_s": 0.15759668299983787,
+      "fft_view_speedup": 5.034500473148707,
+      "fft_view_min_ratio": 4.885310339874971
+    }
+  ],
+  "mins": {
+    "features": 2.1334922011249584,
+    "fft_view": 2.6982597472170466
+  },
+  "medians": {
+    "features": 5.2485010541966295,
+    "fft_view": 5.618696795236913
+  },
+  "summary": {
+    "mins": {
+      "features": 2.1334922011249584,
+      "fft_view": 2.6982597472170466
+    },
+    "medians": {
+      "features": 5.2485010541966295,
+      "fft_view": 5.618696795236913
+    },
+    "max_features_speedup": 6.3652185135330654
+  },
+  "P69_perf": {
+    "pass": true,
+    "rule": "全采纳组合路径不降（>=1.0x），FFT 视图 >=0.95x；如实登记稀释，不虚报",
+    "note": "common_features 的 fft_pole_bank 主导项未 C++ 化，端到端加速必然被稀释；这是能力的代价，不是缺陷"
+  }
+}

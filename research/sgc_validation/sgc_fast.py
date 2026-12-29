@@ -52,12 +52,21 @@ def _f32(a):
     return a
 
 
+def _check_L(L):
+    """阶段三十八契约修复：负 L 在 np.empty 预分配前统一报错文案，
+    与其余 drop-in 的 'sgc_* 参数非法' 保持一致（避免 numpy 原生
+    'negative dimensions are not allowed' 泄漏到包装层）。"""
+    if L < 0:
+        raise ValueError('sgc_kernel_weights 参数非法')
+
+
 def kernel_recursive(rho, theta, a, L):
     """同构于 sgc_core.kernel_recursive：返回 (L,D) float32 核。"""
     if not available:
         raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
     rho, theta, a = _f32(rho), _f32(theta), _f32(a)
     M, D = a.shape
+    _check_L(L)
     out = np.empty((L, D), dtype=F32)
     rc = _lib.sgc_kernel_recursive(_ptr(rho), _ptr(theta), _ptr(a),
                                    M, D, L, _ptr(out))
@@ -115,6 +124,7 @@ def kernel_weights(rho, theta, L):
         raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
     rho, theta = _f32(rho), _f32(theta)
     M = len(rho)
+    _check_L(L)
     w = np.empty((L, M), dtype=F32)
     rc = _lib.sgc_kernel_weights(_ptr(rho), _ptr(theta), M, L, _ptr(w))
     if rc != 0:
