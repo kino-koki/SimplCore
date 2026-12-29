@@ -11623,3 +11623,66 @@ Transformer KV cache 解析对照 L=128 为 262144 B、L=65536 为
 `claims_index_check` 8/8、其余自证全 8/8、`--check` 21/21、
 `make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+
+## 正面能力续作：统一 SGC 流式核（训练权重导出 + LTI/LTV 双模式）（2026-12-29）
+
+**本轮全部是正面能力，无判负轴、无新负面证据。**
+详见 `docs/STREAM_CORE_AUDIT.md`，证据 `docs/STREAM_CORE.json`、
+`docs/STREAM_CORE_CHECK.json`（8/8）；复现
+`scripts/sgc_stream_core.py`、`scripts/stream_core_check.py`。
+
+上一轮的融合 IIR 流式解码器是独立白盒探针、核参数硬编码。本轮把它
+**落地成从训练侧真实派生函数导出的统一流式核**，并补上此前流式侧
+完全空白的 **LTV 输入依赖极点流式形式**。
+
+**修正一处真实不一致（工程改进）**：训练侧 `_pole_kernel` 是
+`h_k[n]=(1−ρ_k)·ρ_kⁿ`、`_pole_bank` 的 `w=w/w.sum()`；上一轮探针
+用的是裸 `ρⁿ` 与未归一化 w。本轮 `export_from_cfg` 直接复用训练侧
+同名派生公式，使流式核与 `_mix_sgc_fft_fused` 的 `H_all` 逐位同源
+（Q1 maxdiff **0.0**，w.sum=1.0）。
+
+**两种流式形式**（都 O(1) 状态、无 QKV/softmax/RoPE/KV cache）：
+- **LTI**：`y_t=a·y_{t−1}+b·y_{t−2}+u_t`（a=2ρcosθ, b=−ρ²）、
+  `hk2_t=y_{t−1}` 零额外状态、`p_t=ρ_p·p_{t−1}+(1−ρ_p)·u_t`，
+  状态 **2M+K=20**（10240 B）。流式↔并行融合核 **3.553e-15**、
+  `hk2≡y1[t−1]` **4.441e-15**。
+- **LTV（首次接到流式侧）**：并行侧 `Λ=exp(cumsum(log a))`、
+  `h=Λ·cumsum(u/Λ)`；恒等式
+  `Λ_t(S_{t−1}+u_t/Λ_t)=a_t·Λ_{t−1}S_{t−1}+u_t=a_t h_{t−1}+u_t`
+  ⇒ **流式 `h_t=a_t·h_{t−1}+u_t`**，无对数域下溢、无 log L 轮 scan、
+  状态仅 **M·d=8**（4096 B，比 LTI 更少）。与 Mamba selective SSM 的
+  `h_t=Ā_t h_{t−1}+B̄_t x_t` 同构，但仍落在谱核族（一阶极点并联）内。
+  对**显式 cumsum 形式**白盒对偶 **1.454e-14**（另与递推形式 0.0），
+  避免两边同一实现的循环论证。
+
+**Q4/Q6 长流式爆压**（两模式，L=128…65536，d=64）：状态恒定
+LTI 10240 B / LTV 4096 B；`ms/token` 0.02715~0.02737（波动
+**1.008×**）；`finite=True`、`max|state|` ≤5.07 有界不发散。
+**Q5 跨实例迁移**：10240/4096 B blob → 新实例重放 2048 token，
+两模式 maxdiff 均 **0.0**。
+
+**方法学修正（判据原样未改、两轮并列登记不挑档）**：首次运行短段
+冷启动致 `ms/token` 波动 1.43× 超 1.35× 判据；加 4096-token 预热段
+消除 CPU 频率/页错误效应后正式测量。首轮（无预热）读数完整保留在
+`burst_first_pass_no_warmup`；有趣的是首轮重跑本身也只有 1.12×
+波动 ⇒ 与「共享 CPU 微基准不可靠」的方法学发现同构，进一步坐实。
+**判据原样未改、不挑好看的档。**
+
+`stream_core_check` 8 门接入 CI core ⇒ **76 → 77 步**。
+
+**与既有各台不冲抵**：纯前向能力自证，不训练、不测 GPU 吞吐、
+不改任何质量读数；不挑战也不改写主判据 `DENIED`、
++0.02 稳定真实 LTV 机制差距、稳定翻盘需 ≥0.0484 bpc 等结论；
+不作 LM 质量宣称。上一轮正面补丁（状态 −44%、KV cache 13107×）
+继续有效。
+
+**边界**：tiny 形状 d=64；不进 200M 主表、不与既有各台冲抵，
+轴 T~AF 各台并列；不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/
+三 job 触发设计；失败配置全登记不删、不挑档、不按结果改判据；
+**§9 不撤销**。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（77/3/4）、`stream_core_check` 8/8、
+`burst_stream_check` 8/8、`claims_index_check` 8/8、其余自证全 8/8、
+`--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

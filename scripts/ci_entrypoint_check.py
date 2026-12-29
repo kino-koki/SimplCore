@@ -8,7 +8,7 @@
   W1  deploy/ci/ci.yml 是合法 YAML 且含 core/package/full 三 job
   W2  .github/workflows/ci.yml 本地安装产物与源资产逐位一致（sha256）
   W3  .gitignore 明确忽略该路径（本地安装产物不入库的仓库设计）
-  W4  check_ci_equiv.build() 通过：76/3/4 条 run 命令全部被认领
+  W4  check_ci_equiv.build() 通过：77/3/4 条 run 命令全部被认领
   W5  pytest.ini 与 simplcore/core/tests 存在（标准测试入口已具备）
   W6  证据文件记录 token scopes 只有 repo、无 workflow
   W7  六组对照实验齐备且结论自洽：仅 .github/workflows/*.yml 被 404 拦截
@@ -63,7 +63,7 @@ def main():
         eq = check_ci_equiv.build()
         steps = {k: v["run_steps"] for k, v in eq["jobs"].items()}
         g["W4"] = bool(eq["all_run_commands_claimed"] and eq["install_ci_guarded"]
-                       and steps == {"core": 76, "package": 3, "full": 4})
+                       and steps == {"core": 77, "package": 3, "full": 4})
         detail["W4"] = dict(run_steps=steps, all_claimed=eq["all_run_commands_claimed"])
     except Exception as e:
         g["W4"] = False; detail["W4"] = dict(error=str(e)[:200])

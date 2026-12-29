@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-29 20:48:37",
+  "created": "2026-12-29 20:56:20",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 76,
+      "run_steps": 77,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -320,6 +320,10 @@
         {
           "kind": "script",
           "ref": "scripts/burst_stream_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/stream_core_check.py"
         },
         {
           "kind": "script",

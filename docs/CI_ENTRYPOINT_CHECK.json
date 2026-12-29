@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/ci_entrypoint_check.py",
-  "created": "2026-12-29 20:48:37",
+  "created": "2026-12-29 20:57:12",
   "verdict": "PASS",
   "gates": {
     "W1": true,
@@ -33,8 +33,8 @@
       }
     },
     "W2": {
-      "source_sha": "97088f5a16977e755a5a554be47a2f040986e232bcf5a13ec4355ddf94438fb8",
-      "installed_sha": "97088f5a16977e755a5a554be47a2f040986e232bcf5a13ec4355ddf94438fb8"
+      "source_sha": "40ebf01020115d5f87754f15dfe7b179fb091487730786a8acc2851de633b851",
+      "installed_sha": "40ebf01020115d5f87754f15dfe7b179fb091487730786a8acc2851de633b851"
     },
     "W3": {
       "rule": ".github/workflows/ci.yml",
@@ -42,7 +42,7 @@
     },
     "W4": {
       "run_steps": {
-        "core": 76,
+        "core": 77,
         "package": 3,
         "full": 4
       },

@@ -19,6 +19,7 @@
 > ⑤ 干净 checkout 复现全套 224/224，抓出并修复一处真实 CI 断裂（W2 在干净环境 FAIL），见 `docs/FRESH_CHECKOUT_AUDIT.md`。
 > ⑥~⑯ 十一轮判负轴条目已归档至 [`docs/AXIS_ARCHIVE_INDEX.md`](docs/AXIS_ARCHIVE_INDEX.md)（原文全留、不冲抵、不撤销）；主判据 `DENIED` 与 §9 边界不变。
 > **正面能力补丁：融合 IIR 流式解码器** —— 状态 36→20（−44%）、10240 B 对 L 常数、并行↔流式逐位对偶 1.6e-14、L=65536 长流式吞吐稳定（0.018 ms/token）与数值不发散、跨实例状态迁移 2048 token 逐位一致、KV cache 对照 128→65536 达 13107×；7 门自证 `PASS`，见 `docs/BURST_STREAM_AUDIT.md`。
+> **统一 SGC 流式核（正面能力续作）**：从训练侧真实派生函数导出 ρ/θ/gain/pole/w（修正 (1−ρ) 归一与 w/w.sum() 不一致）；LTI 融合 IIR（20 状态）与并行核逐位对偶 3.6e-15；**LTV 输入依赖极点流式首次实现** `h_t=a_t·h_{t−1}+u_t`，8 状态 4096 B、无 scan 无下溢、显式 cumsum 对偶 1.5e-14；L=65536 双模式爆流吞吐波动 1.008×、状态常数、双模式跨实例迁移逐位一致。7 门 `PASS`，见 `docs/STREAM_CORE_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：
