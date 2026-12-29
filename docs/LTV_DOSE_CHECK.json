@@ -1,0 +1,106 @@
+{
+  "generated_by": "scripts/ltv_dose_check.py",
+  "created": "2026-12-29 18:45:48",
+  "verdict": "PASS",
+  "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true,
+    "Q7": true,
+    "Q8": true
+  },
+  "detail": {
+    "Q1": {
+      "main": true,
+      "diag": true
+    },
+    "Q2": {
+      "lambdas": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "steps": 809,
+      "n_main": 15,
+      "n_diag": 4
+    },
+    "Q3": {
+      "lam1_vs_mamba": 0.0,
+      "lam0_vs_lti_ch": 0.0
+    },
+    "Q4": {
+      "verdict": "NOT_ALL_GATES",
+      "checks": {
+        "C1_endpoint_duality": true,
+        "C2_dose_monotone": false,
+        "C3_threshold": false,
+        "C4_cost_frontier": true,
+        "C5_determinism": true,
+        "C6_all": false
+      },
+      "monotonicity": {
+        "bpc_steps": 3,
+        "gap_steps": 3,
+        "of": 4
+      }
+    },
+    "Q5": {
+      "threshold": 0.5,
+      "plateau": [
+        0.5
+      ],
+      "gap05": {
+        "diff": 0.010958803126505035,
+        "ci95": [
+          -0.006343965971718213,
+          0.028630719767899583
+        ],
+        "wins": 49,
+        "windows": 108
+      }
+    },
+    "Q6": {
+      "saving": 0.22285890749382375,
+      "per_step": {
+        "0.0": 0.022649,
+        "0.25": 0.028995,
+        "0.5": 0.030009,
+        "0.75": 0.030839,
+        "1.0": 0.029144
+      },
+      "n_params": {
+        "0.0": 36768,
+        "0.25": 36768,
+        "0.5": 36768,
+        "0.75": 36768,
+        "1.0": 36768
+      },
+      "dmax": 0.0
+    },
+    "Q7": {
+      "checks": {
+        "D1_peak_attributed": true,
+        "D2_smooth_high_end": true,
+        "D3_plateau_located": true
+      },
+      "peak": "NOT_DISTINGUISHABLE",
+      "smooth": {
+        "l0625": true,
+        "l0875": true
+      }
+    },
+    "Q8": {
+      "boundaries": 7
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；主台判负不改写、不作超越宣称",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}
