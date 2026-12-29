@@ -9,7 +9,7 @@
 3. [`judge_realtrain.py`](judge_realtrain.py) —— 判定器（F1–F7 硬化，契约 13/13、CLI 六档、总判定 hard-FAIL 门）；
 4. [`DELIVERY_CHECK.json`](DELIVERY_CHECK.json) —— 远程/本地逐位一致性背书。
 
-## 阶段报告（27 份）
+## 阶段报告（28 份）
 
 | 报告 | 一句话 |
 |---|---|
@@ -43,6 +43,8 @@
 | [`SimplCore_第三十三阶段_C++同构后端_能力等价与免费加速.md`](SimplCore_第三十三阶段_C++同构后端_能力等价与免费加速.md) | 第三十三阶段：C++ 同构后端 —— 能力完全相同，性能白得 |
 
 | [`SimplCore_第三十四阶段_干净重建_任务级等价_云端最新对账.md`](SimplCore_第三十四阶段_干净重建_任务级等价_云端最新对账.md) | 第三十四阶段：干净重建、任务级等价与云端最新对账 |
+
+| [`SimplCore_第三十五阶段_页面数值审计_编译稳健性_图谱闭合_快照时效.md`](SimplCore_第三十五阶段_页面数值审计_编译稳健性_图谱闭合_快照时效.md) | 第三十五阶段：页面数值审计、编译稳健性、图谱闭合与快照时效 |
 
 ## 原始读数（42 份）
 
@@ -120,3 +122,5 @@ python purity_guard.py
 - 等价判据与加速读数见 [`results33.json`](results33.json)；不改 `sgc_core.py`、判定器、预注册与 BEST_RECIPE。
 
 - `results34.json`（干净重建 / 任务级等价 / 云端最新对账读数）；C++ 后端任务级等价见第三十四阶段报告
+
+- `HEAD_SNAPSHOT.json`（当前 head 的交付快照，由 git tree 机械重算）；`EVIDENCE_MAP_V26.json`（图谱 v26，补齐 status 字段）；`results35.json`（第三十五阶段读数）

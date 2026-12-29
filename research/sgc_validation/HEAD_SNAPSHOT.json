@@ -1,0 +1,28 @@
+{
+  "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
+  "head": "22386623ccbf67ad1f3a3c9021d55454c505a19d",
+  "remote_files": 149,
+  "manifest_entries": 154,
+  "stable_files": 146,
+  "pending_M": [
+    "DELIVERY_CHECK.json",
+    "INDEX.md",
+    "MANIFEST.sha256.local"
+  ],
+  "new_A_files": [
+    "COMMIT_MESSAGE_STAGE35.md",
+    "EVIDENCE_MAP_V26.json",
+    "HEAD_SNAPSHOT.json",
+    "SimplCore_第三十五阶段_页面数值审计_编译稳健性_图谱闭合_快照时效.md",
+    "results35.json",
+    "run_lab35.py"
+  ],
+  "new_A_count": 6,
+  "byte_identical": 146,
+  "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
+  "diff": [],
+  "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
+  "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是阶段三十一/三十二历史快照，不代表当前 head；旧字段不回填以免写循环",
+  "note": "推送后由全量 cat-file --batch 复核接手（预计 149 -> 155 文件）",
+  "generated_by": "run_lab35.py:E168 + final pre-push refresh"
+}

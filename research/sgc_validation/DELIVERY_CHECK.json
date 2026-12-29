@@ -50,5 +50,8 @@
   "stage32_note": "本阶段新增 A 类文件不在此快照分母内，推送后由下一轮 E146 复核，与阶段三十一的推送后复核同款",
   "manifest_self_endorsement": "由远程 head 的 git tree 直接背书（E146 信任根）；本文件不回填清单 sha，避免写循环",
   "stage33_note": "阶段三十三新增 .cpp 后缀类型；libsgc_fast.so 属本地平台产物不进清单，由 build_fast.sh 一键重建；清单自身 sha 由 git tree 背书（E146）",
-  "stage34_note": "阶段三十四：干净重建 .so 逐位可复现；任务级等价 9/9；云端 95ca077 的 7 个 diff 全在验证目录外"
+  "stage34_note": "阶段三十四：干净重建 .so 逐位可复现；任务级等价 9/9；云端 95ca077 的 7 个 diff 全在验证目录外",
+  "historical_snapshot": true,
+  "historical_snapshot_note": "本文件是阶段三十一/三十二的交付一致性历史快照；当前 head 的逐位核对见 HEAD_SNAPSHOT.json（由 git tree 机械重算）。P39 判据与 126/126 结论属该历史口径，不随 head 前进自动失效，也不冒充当前口径",
+  "stage35_note": "阶段三十五：本文件已标 historical_snapshot=true；当前 head 的机制快照见 HEAD_SNAPSHOT.json，不回填旧字段"
 }
