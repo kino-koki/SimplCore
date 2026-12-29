@@ -11809,3 +11809,62 @@ verify_pipeline --quick 5 PASS + 2 SKIP、ultra_long_recall_check 8/8、
 合成召回探针 + 冻结混合器/闭式 ridge 机制对照，不作端到端真训 LM 质量宣称；
 16384/32768 为实测超长档不外推更长；主台与诊断判负全部保留、各台不冲抵；
 不宣称超越 Mamba、不进 200M 主表、不作跨环境 SOTA 宣称；§9 不撤销。
+
+## 2026-12-29 — §35 自己选的最优一刀：门控相加注入，LM 不掉点、无 softmax、纯度不重写
+
+### 为什么选这一刀
+部分 LTV 化：§31/§32 剂量与层间异质定价已做、严格交替等算力 +0.0703
+判负、8 条合法轴穷尽 ⇒ 零信息量。§6 规模化真训：本机 2 vCPU/无 GPU、
+协议 NOT_EXECUTED ⇒ 本回合不可做。选 `spectral_product_memory.py` 已有但
+从未在本台验证的 `gated_only`（命中才写回、未命中不注入任何兜底项）：
+不引入 softmax、不动 LTV 纯度契约、CPU 可跑、可与 §34 召回增强对偶。
+
+### 结果 `GATED_INJECTION_OPTIMAL_LM_SAFE`（U1~U5 全过）
+机制：`r = r_base + 1.0·r_inject`。r_base = §33 LM 主干读出
+（sgc_blend=0.1/local_kernel=4/pole_bank_gain=24/严格校验门/高频碰撞淘汰）；
+r_inject = §34 谱同源 product-key 定容表（R=16 ⇒ 256 槽、int8）的门控读出，
+逐槽 chk>0.5 命中 ⇒ val_projᵀ·(命中槽值和/常数)，未命中 ⇒ 0。
+**命中才注入、不替换主干、不与谱态凸组合、无兜底项** ⇒ LM 台校验门稀疏
+命中自动退化为无表主干，召回台命中密集保持全注入。
+
+- **U1 LM 不回归**：三档 pooled `sgc-u−sgc-h-long` **+0.00119 bpc**
+  CI [+0.00111,+0.00127]、216 窗 ⇒ 相对 §34 G5 的 +0.1172 **收窄 99.0%**
+- **U2 最优注入形式**（同一 LM 台、同一 ridge 预算 D=32、216 配对窗）：
+  base 6.4156 / **add 6.4168** / dual 6.4540 / replace 6.5590；
+  add−dual **−0.0372** CI [−0.0386,−0.0360]、add−replace **−0.1422**
+  CI [−0.1454,−0.1389] ⇒ 显著优于拼接与硬路由替换；replace 6.5590 与
+  §34 G5 的 6.5303 同族 ⇒ 受控对照复现既有负结果
+- **U3 单配置**：两台同一 `UnifiedPKArm`/R=16/gain=1.0/int8，
+  状态 **26304 B** 全档逐位恒定、与 L 无关
+- **U4 稳定复现**：两独立进程 dmax=0.0
+- **U5 纯度**：AST 核验 banned_hits=[]、has_softmax/has_qkv/
+  has_pairwise_score 全 False；常数「命中数」归一非跨槽归一化权重；
+  ρ/θ 常数、确定性 scatter/gather ⇒ 严格 LTI，契约不重写
+
+### 探路（读数全列）
+inject_gain 0.5/1/2/4 → LM Δ +0.0006/+0.0013/+0.0032/+0.0076
+（单调变差）；取单位增益 1.0 产物前写死，不做任务相关调参。
+
+### 如实判负：单配置通吃在召回台不成立（U6）
+同一统一臂放 §34 超长召回台：pooled **−0.3102** CI [−0.3565,−0.2662]、
+wins 7/432；超长档 −0.2917、wins 3/144；us ≈110（§34 配置 ≈37 的 3×）、
+状态 26304 vs 10336 B。根因与 §34 任务相关旋钮负结果同族
+（sgc_blend/local_kernel/pole_bank_gain 在召回台分别 −0.090/−0.35/−0.389
+已证伪）。全档读数、探路读数、失败档全登记、不删、不改阈值。
+⇒ 门控注入统一了「LM 主干 + 召回表」的挂载形式，但召回精度按仓库
+「任务相关旋钮、两台各自成立、不冲抵」纪律仍由 §34 int8 配置承载；
+**不宣称单配置通吃**。
+
+### 交付与边界
+新增 scripts/unified_pk_arm.py、unified_single_config_probe.py、
+unified_single_config_check.py，docs/UNIFIED_SINGLE_CONFIG_EVIDENCE.json、
+UNIFIED_SINGLE_CONFIG_CHECK.json、UNIFIED_SINGLE_CONFIG_AUDIT.md，
+runs/axis_probe/UNIFIED_PROBE.json、UNIFIED_CACHE.json、UNIFIED_DET_A/B.json。
+首轮自证 Q8 FAIL 为术语契约缺陷（「不互相冲抵」vs「不冲抵」），非实验判负，
+统一后 8/8 PASS、读数全未改（与 §30/§32 Q8 同型）。
+回归：守护测试 50/50、verify_sgc_expansion 47/47、validate_imports 8/8、
+verify_pipeline --quick 5 PASS + 2 SKIP、本台自证 8/8、既有五套自证
+8/8×5、check_ci_equiv --check PASS、MANIFEST 345/345 OK。
+机制对照口径，不作端到端梯度真训 LM 质量宣称；各台不冲抵、
+不宣称超越 Mamba（LM 台 DENIED 不变）、不进 200M 主表、
+不作跨环境 SOTA 宣称；§9 不撤销。

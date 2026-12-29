@@ -40,7 +40,8 @@ class ProductKeyRecallArm(B.Arm):
     name = "sgc-pk"
 
     def __init__(self, R=8, probes=2, gain=12.0, theta=2.0,
-                 hash_seed=4242, store_dtype="float32", quant_scale=63.0):
+                 hash_seed=4242, store_dtype="float32", quant_scale=63.0,
+                 inject_only=False):
         self.R = int(R)
         self.S = self.R * self.R
         self.P = int(probes)
@@ -54,6 +55,10 @@ class ProductKeyRecallArm(B.Arm):
             raise ValueError("store_dtype must be float32 | int8")
         self.store_dtype = store_dtype
         self.qscale = float(quant_scale)
+        # inject_only=True：step 只返回「命中才非 0」的门控表读出，
+        # 供 §35 统一臂把它作为残差注入到 LM 主干（不替换、不凸组合）。
+        # 默认 False 逐位等于 §34 主台/诊断台读数。
+        self.inject_only = bool(inject_only)
 
     def _slots(self, z, codec):
         """product-key 分解：SGC 同源内容位码（冻结 LSH）拆成 (j1,j2)。
@@ -114,7 +119,13 @@ class ProductKeyRecallArm(B.Arm):
                 outs += chk * v_s
                 nh += 1
         if nh > 0:
-            r = codec.val_proj.T @ (outs / nh)           # 硬路由：替换
+            r_tab = codec.val_proj.T @ (outs / nh)
+        else:
+            r_tab = np.zeros(D, np.float32)
+        if self.inject_only:
+            r = r_tab                                     # 门控注入：命中才非 0
+        elif nh > 0:
+            r = r_tab                                     # 硬路由：替换
         else:
             r = r_spec                                    # 未命中：平滑退回谱态
 
