@@ -1,0 +1,72 @@
+{
+  "generated_by": "scripts/complex_pole_check.py",
+  "created": "2026-12-29 20:37:39",
+  "verdict": "PASS",
+  "gates": {
+    "H1": true,
+    "H2": true,
+    "H3": true,
+    "H4": true,
+    "H5": true,
+    "H6": true,
+    "H7": true,
+    "H8": true
+  },
+  "detail": {
+    "H1": {
+      "sections": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "H2": {
+      "first": 3.00513979242191,
+      "corrected": {
+        "complex_tri": 1.236,
+        "complex_cumsum": 0.888
+      }
+    },
+    "H3": {
+      "worst": [
+        1.153e-09,
+        1.813e-09
+      ]
+    },
+    "H4": {
+      "bpc_diff": 7.700506898800086e-13,
+      "per_window_max": 6.773248628633155e-12
+    },
+    "H5": {
+      "G1": false,
+      "G2": true
+    },
+    "H6": {
+      "wall_ratios": {
+        "AF1": 1.8234774969700422,
+        "AF2": 2.6055767494448467,
+        "AF3": 2.5997893264139127,
+        "AF4": 2.4641082162698575
+      },
+      "eligible": []
+    },
+    "H7": {
+      "bpc": [
+        2.2948003181278267,
+        2.3312,
+        2.3533,
+        2.3597
+      ]
+    },
+    "H8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；自证不是质量宣称",
+  "boundaries": [
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

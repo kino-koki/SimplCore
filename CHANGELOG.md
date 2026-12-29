@@ -11440,3 +11440,82 @@ MANIFEST 345/345 OK。
 tiny 形状 d=64/2 层/V=62/corpus.txt/纯 numpy 2 线程 CPU，不进 200M
 主表；各台并列登记不冲抵、不作跨环境 SOTA 宣称；README §9 不撤销。
 GPU 交接按 §6 协议另测，本台只给 CPU 侧判据、不作 GPU 结论。
+
+## 轴 AF：复极点联合调制被排除——最合法的机制级创新也不便宜、不更强（2026-12-29）
+
+详见 `docs/COMPLEX_POLE_AUDIT.md`，证据
+`docs/COMPLEX_POLE_EVIDENCE.json`、`docs/COMPLEX_POLE_CHECK.json`（8/8）；
+复现 `scripts/complex_pole_bench.py`、`complex_impl_compare.py`、
+`complex_pole_lm_probe.py`、`complex_pole_check.py`。
+
+**动机**：上一轮给出的唯一本机内路径是「机制级创新并先写清允许放弃
+哪些 SGC 本质属性」。本轮取**最保守**一条：只放弃「θ 固定」。
+阻尼振荡基本来就是复极点 `ρ·e^{iθ}`，让 ρ 与 θ **同时逐通道输入依赖**；
+不引入 QKV/softmax 成对打分/RoPE/位置表/KV cache，
+O(1) 状态、对数域 cumsum 并行 + IIR 流式推理全部守住。
+
+**真空白**：P/P′=实数阻尼(θ固定)、P″=相位(模长固定)、
+轴 AA=实数阻尼逐通道、damp2/lti/phase=单标量门且 θ/ρ 二选一；
+**模长与相位同时、逐通道输入依赖的复极点从未实现**。
+`s=tanh(b_m+amp_r·z)`、`r=0.5+Δr·s`、
+`θ=θ_scale·θ0_m+amp_th·Δθ·s`、`a=r·exp(iθ)`、`Λ=exp(cumsum(log a))`、
+`h=Λ·cumsum(u/Λ)` 取实部。**零新增参数**：与轴 AA 共用 `(d,)` 门 g，
+`amp_r/amp_th/θ_scale` 为标量超参不进参数账。
+
+**前置微基准两次并列登记、不挑档**：首轮
+`COMPLEX_POLE_BENCH.json` θ 幅度=0 时固定相位偏置 th0≠0 致对偶失败
+（设计缺陷）、复数 cumsum 相对实数 tri@ 慢 3.005×（该轮实数 20.40ms
+异常快）；修 `θ=θ_scale·th0+amp_th·Δθ·tanh(b_r+amp_r·z)` 后
+对偶 fwd 2.176e-14 / grad 2.984e-13、tri vs cumsum fwd 0.0、
+`finite_diff_gradcheck` 1.153e-09/1.813e-09、速度 real 46.10ms /
+complex_tri 57.00ms(1.236×) / complex_cumsum 40.95ms(**0.888×**)。
+⇒ **共享 CPU 微基准不可靠**：首轮 3.005× 慢、次轮 0.888× 快，
+端到端真训实测 **1.823~2.606× 慢**；每步成本必须以端到端真训实测为准，
+与轴 Y 成本校准波动同构。采用对偶/gradcheck 通过的 cumsum 路径。
+
+**口径**（完全继承轴 AD 严格等成本，产物前固定）：`4991/4854` 步、
+`lr=1e-2`、warmup=20% steps、cosine 到 steps、两臂同构、
+`mamba_parallel_scan=True`、`corpus.txt` 端到端梯度真训、
+`eval_windows(36,128,12345)`、严格串行、seed=3；mamba 读数复用入库
+`LONGRUN_FORMAL_CACHE.json` 的 `mamba/3`。四档产物前固定不加档。
+
+| 档 | 配置 | bpc | `−mamba` | CI95 | wins | wall_ratio |
+|---|---|---|---|---|---|---|
+| AF1 | (20.0, 0.0, 0.0) 对偶基线 | **2.2948** | −0.0162 | [−0.0538,+0.0206] | 16/36 | 1.823 |
+| AF2 | (20.0, 0.6, 1.0) | 2.3312 | +0.0202 | [−0.0130,+0.0537] | 15/36 | 2.606 |
+| AF3 | (20.0, 1.2, 1.0) | 2.3533 | +0.0423 | [+0.0109,+0.0741] | 11/36 | 2.600 |
+| AF4 | (5.0, 1.2, 1.0) 相位主导 | 2.3597 | +0.0487 | [+0.0042,+0.0956] | 11/36 | 2.464 |
+
+`G1=False`（无 36 窗 CI 上界<0 且 wins>18/36 的档）、**不上正式台**；
+`G2=True`（AF1 与轴 AD `pc_M2_a20/3` bpc 差 7.701e-13、
+per_window 6.773e-12 ⇒ 实现正确、逐位回退）；
+**严格等成本档为空**（wall_ratio 全部远超 [0.97,1.03]），
+按 G3 全部只作方向性探路、不进正式判定、不宣称等成本。
+
+**归因**：机制侧相位调制 0→1.2 使 bpc **单调变差**
+2.2948→2.3312→2.3533→2.3597 ⇒ LM 语料最优时间尺度近乎固定，
+输入依赖相位调制不提供表达力红利反成优化负担（与条件②/轴 W 的
+「训练上学到」只在结构化任务成立、轴 T 搬上 LM 未复现同构）。
+成本侧 numpy 下 BLAS 实数 GEMM 最优，复数逐元素 cumsum/除法/exp/log
+在完整 tape 里开销 1.8~2.6×；与 README §1「训练走 FFT」、轴 E、
+cumsum 兑现、分组融合同构 ⇒ **理论性质成立但常数/吞吐优势需 GPU 内核**。
+
+**与结构界限的关系**：上一轮「稳定翻盘需 ≥0.0484 bpc、超已观测上限
+0.0205 的 2.36 倍」不被挑战；本轴不仅没缩小效应量差距，还额外排除
+最合法的一条机制级创新路径。轴 AD `E1/E2=False`、轴 AE `F1=False`
+保留不撤销。`complex_pole_check` 8 门接入 CI core ⇒ **74 → 75 步**。
+
+**边界**：tiny 形状 d=64/2 层/V=62/`corpus.txt`/纯 numpy 2 线程 CPU；
+不进 200M 主表、不与既有各台冲抵，轴 T~AF 各台并列不互相冲抵；
+不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/三 job 触发设计；
+失败配置全登记不删、不挑档、不按结果改判据；微基准两次并列登记；
+**不作质量宣称**；主判据 `DENIED` 不变；**§9 不撤销**。
+仅剩路径全在本机之外：200M/10h 真机 `--execute`、需 torch/GPU 的
+fastpath 预注册臂与复极点 GPU 内核兑现、机制级创新需先写清允许放弃
+哪些 SGC 本质属性与界限重画、带 `workflow` scope 的 CI 启用。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（75/3/4）、`complex_pole_check` 8/8、
+`turnaround_check` 8/8、其余自证全 8/8、`--check` 21/21、
+`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。
