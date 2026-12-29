@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 77` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 78` | `docs/CI_EQUIV.json` | 2026-12-27 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -149,6 +149,13 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | L=65536 双模式爆流 | 吞吐波动 1.008×、状态常数、数值有界 | 已证·实现级等价 | `0.02737` | `docs/STREAM_CORE.json` | 2026-12-29 |
 | 双模式跨实例状态迁移 | 2048 token 逐位一致（lti/ltv 均 0.0） | 已证·实现级等价 | `0.0` | `docs/STREAM_CORE.json` | 2026-12-29 |
 | 统一流式核 8 门自证入 CI | 77/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/STREAM_CORE_CHECK.json` | 2026-12-29 |
+| 并发流式服务回路通路等价 | 单路 logits ↔ 全量并行核重算 | 已证·实现级等价 | `3.1086244689504383e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 并发无交叉污染 | 8 路并发 ↔ 单跑状态+logits 逐位一致 | 已证·实现级等价 | `3.552713678800501e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 向量化爆流摊薄 | B=1→64 每会话每 token 0.024404→0.002619 ms | 已证·实现级等价 | `0.002619` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 64 路 × 4096 长爆流 | 状态恒定、finite、0.16375 ms/步 | 已证·实现级等价 | `0.16375` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 任意会话热迁移 | 10240/4096 B blob → 新实例 512 token 逐位一致 | 已证·实现级等价 | `1.5543122344752192e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 64 路 KV cache 对照 | L=65536 时 8589934592 B vs SGC 655360 B | 已证·实现级等价 | `8589934592` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 并发服务 8 门自证入 CI | 78/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/CONCURRENT_SERVING_CHECK.json` | 2026-12-29 |
 
 ## 边界
 

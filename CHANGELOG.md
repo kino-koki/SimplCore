@@ -11686,3 +11686,68 @@ LTI 10240 B / LTV 4096 B；`ms/token` 0.02715~0.02737（波动
 `burst_stream_check` 8/8、`claims_index_check` 8/8、其余自证全 8/8、
 `--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
 门禁 100% ≠ 整体生产可用度 100%。
+
+## 正面能力续作：并发流式服务回路（向量化爆流 + 任意时刻热迁移）（2026-12-29）
+
+**本轮全部是正面能力，无判负轴、无新负面证据、不作 LM 质量宣称。**
+详见 `docs/CONCURRENT_SERVING_AUDIT.md`，证据
+`docs/CONCURRENT_SERVING.json`、`docs/CONCURRENT_SERVING_CHECK.json`（8/8）；
+复现 `scripts/sgc_concurrent_serving.py`、
+`scripts/concurrent_serving_check.py`。
+
+前两轮把流式核做到算子级（融合 IIR 20 状态、统一权重导出、
+LTI/LTV 双模式）。本轮抬到**部署级**：B 路会话共享一次
+`(M,B,D)` 向量化状态推进，任意时刻可序列化/恢复单路状态，
+输出 logits 与全量并行核重算逐位一致。
+
+```
+LTI: new = A·y1 + B·y2 + u_t,  p = ρ_p·p + (1−ρ_p)·u_t
+LTV: h_t = a_t·h_{t−1} + u_t          （a_t 由每路自己的 z_t 派生）
+logits_t = mix_t @ head,  mix_t: (B,D) → (B,62)
+```
+
+常数 ρ/θ 或输入依赖极点 `a_t` 均落在谱核族内；无 QKV/softmax
+成对打分/RoPE/位置表/KV cache；共享线性读出头 `(D,62)` 零新增算子；
+权重由训练侧同名函数导出（沿用 `sgc_stream_core.export_from_cfg`）。
+
+**7 门 PASS**：
+- **R1 通路等价**：单路流式 ↔ 全量并行核重算 LTI **3.109e-15**、
+  LTV **9.655e-15**（用 `parallel_kernel`+`conv_parallel` 或
+  `ltv_parallel_cumsum` 显式 cumsum 白盒对偶，非同一实现的循环论证）。
+- **R2 无交叉污染**：8 路并发 ↔ 单跑，状态+logits LTI 3.553e-15 /
+  LTV 1.110e-15。
+- **R3 向量化爆流**：B∈{1,8,32,64}，每会话每 token 成本
+  LTI **0.024404→0.002619 ms（9.3× 摊薄）**、
+  LTV **0.013426→0.001219 ms（11.0×）**；整批每步仅
+  0.024→0.16 ms，无 Python 逐会话循环。
+- **R4 长爆流**：64 路 × 4096 token（共 262144 token），
+  LTI 0.16375 ms/步、LTV 0.07981 ms/步，状态字节起止一致
+  （655360/262144 B）、`finite=True`、`max|logit|` 有界。
+- **R5 热迁移**：10240/4096 B blob → 新实例重放 512 token，
+  3.553e-15 / 1.554e-15 ⇒ 负载均衡/故障转移/跨可用区会话搬迁可用。
+- **R6 便宜**：64 路状态 655360 B 常数；KV cache 解析式在
+  L=65536 时 **8589934592 B**（13107×），128→65536 比值 512 精确成立。
+- **R7 纪律**：全档全列、两轮并列登记不挑档、判据原样未改、
+  不冲抵既有各台、§9 不撤销。
+
+**方法学**：首轮无预热读数完整保留在
+`throughput_first_pass_no_warmup`；加 512-token 预热段消除冷启动
+效应后正式测量，判据原样未改，与「共享 CPU 微基准不可靠」同构。
+
+`concurrent_serving_check` 8 门接入 CI core ⇒ **77 → 78 步**。
+
+**与既有各台不冲抵**：纯前向服务回路能力自证，不训练、不测 GPU 吞吐、
+不改任何质量读数；共享线性读出头只用于通路等价验证，不代表生成质量；
+不挑战也不改写主判据 `DENIED`、+0.02 稳定真实 LTV 机制差距、
+稳定翻盘需 ≥0.0484 bpc 等结论；前两轮正面补丁继续有效。
+
+**边界**：tiny 形状 d=64 / V=62；不进 200M 主表、不与既有各台冲抵，
+轴 T~AF 各台并列；不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/
+三 job 触发设计；失败配置全登记不删、不挑档、不按结果改判据；
+**§9 不撤销**。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（78/3/4）、`concurrent_serving_check` 8/8、
+`stream_core_check` 8/8、`burst_stream_check` 8/8、其余自证全 8/8、
+`--check` 21/21、`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

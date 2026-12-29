@@ -155,7 +155,7 @@ def build() -> dict:
     # 新增自证/诊断脚本必须被 core 只读复跑认领（防止「加了自证、CI 没跟上」）
     NEW_SELFCHECKS = ("claims_index_check", "fastpath_wiring_check",
                       "ci_entrypoint_check", "ltv_expressivity_probe",
-                      "fresh_checkout_check", "complex_gradcheck", "vardelay_check", "damp2_lm_check", "wallclock_check", "fixedstep_check", "final_aligned_check", "strict_equal_check", "semantic_assoc_check", "turnaround_check", "complex_pole_check", "burst_stream_check", "stream_core_check")
+                      "fresh_checkout_check", "complex_gradcheck", "vardelay_check", "damp2_lm_check", "wallclock_check", "fixedstep_check", "final_aligned_check", "strict_equal_check", "semantic_assoc_check", "turnaround_check", "complex_pole_check", "burst_stream_check", "stream_core_check", "concurrent_serving_check")
     for kw in NEW_SELFCHECKS:
         assert any(c["kind"] == "script" and kw in c["ref"]
                    for c in jobs["core"]["claims"]), f"core 未覆盖 {kw} 静态复跑"
