@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-29 20:32:53",
+  "created": "2026-12-29 20:48:37",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 75,
+      "run_steps": 76,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -316,6 +316,10 @@
         {
           "kind": "script",
           "ref": "scripts/complex_pole_check.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/burst_stream_check.py"
         },
         {
           "kind": "script",

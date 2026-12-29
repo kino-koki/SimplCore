@@ -11573,3 +11573,53 @@ ASYMPTOTIC_SCALING_AUDIT.md、runs/axis_probe/ASYMPTOTIC_CACHE.json。
 verify_pipeline --quick 5 PASS + 2 SKIP、收口自证 8/8、三套剂量自证
 8/8×3、MANIFEST 345/345 OK。
 各台并列登记不冲抵；不进 200M 主表；不作跨环境 SOTA 宣称；§9 不撤销。
+
+## 补丁：融合 IIR 流式解码器——便宜 + 强 + 稳定爆流能力（2026-12-29）
+
+**本补丁不含任何判负轴、不新增负面证据、不作 LM 质量宣称。**
+详见 `docs/BURST_STREAM_AUDIT.md`，证据 `docs/BURST_STREAM.json`、
+`docs/BURST_STREAM_CHECK.json`（8/8）；复现
+`scripts/sgc_burst_stream.py`、`scripts/burst_stream_check.py`。
+
+把训练侧已成立的**谱核线性融合**接到推理侧 **O(1) 流式路径**：
+`h[n]=ρⁿ·sin((n+1)θ)/sinθ`、`a=2ρcosθ`、`b=−ρ²`、
+`y_t=a·y_{t−1}+b·y_{t−2}+u_t`（M=8 个二阶复极点核）、
+`hk2_t=y_{t−1}`（**零额外状态**）、
+`p_t=ρ_p·p_{t−1}+u_t`（K=4 实极点）、
+`hs_t=Σ coef_m·g_m·y_m,t`、`hp_t=Σ w_p·p_p,t`（gain/权重吸收进读出）。
+常数 ρ/θ ⇒ LTI；无 QKV/softmax 成对打分/RoPE/位置表/KV cache；
+状态与 L 无关；对数域并行训练与二阶 IIR 流式推理严格对偶；零新增参数。
+
+**7 门 PASS**：并行↔流式对偶 **1.554e-14**；`hk2 ≡ y1[t−1]` 对偶
+**1.510e-14**；状态 **36→20（−44%）**、18432→**10240 B** 且对 L 常数；
+六个长度（128…65536）`ms/token` 0.0175~0.0196（波动 1.12×）、
+`finite=True`、`max|state|` ≤21.6 不发散；跨实例状态迁移
+10240 B blob → 新实例重放 2048 token **maxdiff=0.0**；
+Transformer KV cache 解析对照 L=128 为 262144 B、L=65536 为
+**134217728 B**（13107× SGC），128→65536 比值 512 精确成立。
+
+**这是融合轴在推理侧的对应物**：训练侧把两次 conv 合一次，
+流式侧把两遍二阶递推合一遍（`hk2` 复用 `y_{t−1}`），
+状态数与每 token 乘加同时降 44%。
+
+**与既有各台不冲抵**：纯前向能力自证，不训练、不测 GPU 吞吐、
+不改任何质量读数；不挑战也不改写主判据 `DENIED`、
++0.02 稳定真实 LTV 机制差距、稳定翻盘需 ≥0.0484 bpc 等结论；
+反超 Transformer 与最优标定收窄 85.8% 属既有正面读数，不算新宣称。
+
+**信息架构补丁**：`README.md` 首屏 ⑥~⑯ 十一轮判负轴条目**降级归档**
+到 `docs/AXIS_ARCHIVE_INDEX.md`，**原文完整保留、不删除、不改写、
+不冲抵**，`docs/CLAIMS.md` 状态表与 CHANGELOG 各章节继续有效；
+首屏只留口径边界、已成立的正面结论与本能力入口。
+`burst_stream_check` 8 门接入 CI core ⇒ **75 → 76 步**。
+
+**边界**：纯前向能力自证、不作 LM 质量宣称；tiny 形状 d=64；
+不进 200M 主表、不与既有各台冲抵，轴 T~AF 各台并列；
+不修改门禁判据/`EXPECTED_GATES`/`.gitignore`/三 job 触发设计；
+失败配置全登记不删、不挑档、不按结果改判据；**§9 不撤销**。
+
+回归：`production_readiness_gate.py` **224/224 PASS**、
+`check_ci_equiv --check`（76/3/4）、`burst_stream_check` 8/8、
+`claims_index_check` 8/8、其余自证全 8/8、`--check` 21/21、
+`make deliverables` PASS、全清单 345 条 SHA-256 零失配。
+门禁 100% ≠ 整体生产可用度 100%。

@@ -17,16 +17,8 @@
 > 远端启用需带 `workflow` scope 的 token，六组对照实验实证
 > Git Data API 也不能绕过，见 `docs/CI_WORKFLOW_SCOPE_AUDIT.md`。
 > ⑤ 干净 checkout 复现全套 224/224，抓出并修复一处真实 CI 断裂（W2 在干净环境 FAIL），见 `docs/FRESH_CHECKOUT_AUDIT.md`。
-> ⑥ 机制级 LTV 化三代轴 tiny 台全判负，便宜由融合+基组向下达成（≈1.08×），见 `docs/MECHANISM_CEILING_AUDIT.md`。
-> ⑦ core 复数梯度修复（实数逐位不变）、P″ 首个有效读数 0.955× Mamba，同算力证「便宜换不到质量」，见 `docs/COMPLEX_GRAD_FIX_AUDIT.md`。
-> ⑧ 条件②通关：端到端梯度训练下等核数 `damp2−lti` **+0.3648**、每步 0.621×；属可学性诊断**不是 LM 质量宣称**，主判据仍 `DENIED`，见 `docs/VARDELAY_LEARNABILITY_AUDIT.md`。
-> ⑨ 轴 T 把条件②机制搬上 LM：探路 `T1=False`（−0.0230）、正式复核 `sgc_damp2−mamba` **+0.0776**（F1/F2 均 False ⇒ `DENIED`）；诊断台 +0.0259 因成本校准波动（1110 vs 953 步）**未复现**，不挑好看的档。反超 Transformer −0.5416 / 108 全赢、每步 0.867× 成立，见 `docs/DAMP2_LM_AUDIT.md`。
-> ⑩ 轴 U/V 固定 wall-clock 端到端 CPU 真训（20 分钟量级每臂）：差距 +0.1176→+0.0066（CI 跨 0）渐近饱和，**仍未超越 Mamba**；共享 CPU 负载致同预算步数 11347 vs 19908（差 75%）⇒ 稳定复现有硬约束，见 `docs/WALLCLOCK_LM_AUDIT.md`。
-> ⑪ 轴 W 固定步数确定性复现：两独立并行进程逐位一致（dmax=0.0）⇒ **可稳定复现成立**；端到端训练学到输入依赖极点（可学版 − frozen −0.0261、70/108）、0.738× 成本；但稳定口径下 `−mamba` 仍 **+0.0485**（CI 下界 >0）⇒ 超越 Mamba 未达成，主判据 `DENIED`，见 `docs/FIXEDSTEP_REPRO_AUDIT.md`。
-> ⑫ 轴 X/Y 终局：独立门轴判负；成本完全对齐（1096 vs 809 步、wall_ratio 0.935）后 `−mamba` **+0.0215** [+0.0023,+0.0413] 43/108，累计收窄 **96.7%**，仍未超越、主判据 `DENIED`；确定性复现保持（dmax=0.0），本机合法轴穷尽，见 `docs/FINAL_ALIGNED_AUDIT.md`。
-> ⑬ 轴 Z 收口：严格逐位等成本（wall_ratio 1.0020）后两轮独立 seeds 一致判负（R1 +0.0236、R2 +0.0351，CI 上界均 >0）⇒ **+0.02 是稳定真实的 LTV 机制差距**，不再归因于算力/标定/校准/seed 噪声；确定性复现保持（dmax=0.0），主判据 `DENIED`，见 `docs/STRICT_EQUAL_AUDIT.md`。
-> ⑭ 语义联想轴：全轴第一次构造任意联想映射+抗干扰探针直接对照 Mamba。v1 天花板无分辨力（读数保留）；v2 新预注册产生分辨力后两轮独立 seeds 一致显示 `sgc−mamba` **+1.1736/+1.2829 bpc、6/108**，暴露**第三种机制缺口**（任意内容映射/内容寻址），比 LM 台大两个数量级；主判据 `DENIED`，见 `docs/SEMANTIC_ASSOC_AUDIT.md`。
-> ⑮ 翻盘条件收口：轴 AA~AE 穷尽，两轮独立 seeds 稳定证伪 LM 超 Mamba（R1 +0.0265、R2 +0.0299，CI 下界均 >0）；稳定翻盘需 ≥0.0484 bpc 改善，而已观测机制收益上限仅 0.0205（且多拿 61.4% 算力）⇒ 门槛为上限 **2.36 倍**，属结构界限而非旋钮问题。可稳定复现/便宜高效/SGC 本质/端到端 CPU 训练上学到均已达成；主判据 `DENIED`，见 `docs/TURNAROUND_AUDIT.md`。　⑯ 轴 AF 复极点联合调制（最保守的机制级创新：只放弃 θ 固定、零新增参数）：AF1 逐位对偶证明实现正确（7.7e-13），但相位调制 0→1.2 使 bpc 单调变差 2.2948→2.3597，且端到端每步成本 1.8~2.6× ⇒ `G1=False`、严格等成本档为空、不上正式台；微基准两次并列登记暴露共享 CPU 读数不可靠。主判据 `DENIED`，见 `docs/COMPLEX_POLE_AUDIT.md`。
+> ⑥~⑯ 十一轮判负轴条目已归档至 [`docs/AXIS_ARCHIVE_INDEX.md`](docs/AXIS_ARCHIVE_INDEX.md)（原文全留、不冲抵、不撤销）；主判据 `DENIED` 与 §9 边界不变。
+> **正面能力补丁：融合 IIR 流式解码器** —— 状态 36→20（−44%）、10240 B 对 L 常数、并行↔流式逐位对偶 1.6e-14、L=65536 长流式吞吐稳定（0.018 ms/token）与数值不发散、跨实例状态迁移 2048 token 逐位一致、KV cache 对照 128→65536 达 13107×；7 门自证 `PASS`，见 `docs/BURST_STREAM_AUDIT.md`。
 > 本索引块只做导航，不改动下方任何口径、读数与门禁关键词。
 
 纯谱卷积（SGC, SpectralGlobalConv）序列架构的研究实现。**没有注意力算子**：
