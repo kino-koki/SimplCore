@@ -9,7 +9,7 @@
 3. [`judge_realtrain.py`](judge_realtrain.py) —— 判定器（F1–F7 硬化，契约 13/13、CLI 六档、总判定 hard-FAIL 门）；
 4. [`DELIVERY_CHECK.json`](DELIVERY_CHECK.json) —— 远程/本地逐位一致性背书。
 
-## 阶段报告（26 份）
+## 阶段报告（27 份）
 
 | 报告 | 一句话 |
 |---|---|
@@ -41,6 +41,8 @@
 | [`SimplCore_第三十二阶段_信任根_契约覆盖_反向引用_真机待验项.md`](SimplCore_第三十二阶段_信任根_契约覆盖_反向引用_真机待验项.md) | 第三十二阶段：信任根、契约覆盖、反向引用与真机待验项 |
 
 | [`SimplCore_第三十三阶段_C++同构后端_能力等价与免费加速.md`](SimplCore_第三十三阶段_C++同构后端_能力等价与免费加速.md) | 第三十三阶段：C++ 同构后端 —— 能力完全相同，性能白得 |
+
+| [`SimplCore_第三十四阶段_干净重建_任务级等价_云端最新对账.md`](SimplCore_第三十四阶段_干净重建_任务级等价_云端最新对账.md) | 第三十四阶段：干净重建、任务级等价与云端最新对账 |
 
 ## 原始读数（42 份）
 
@@ -116,3 +118,5 @@ python purity_guard.py
 - [`sgc_fast.cpp`](sgc_fast.cpp) / [`sgc_fast.py`](sgc_fast.py) / [`build_fast.sh`](build_fast.sh)：三个热点的同构 C++ 实现与 ctypes 包装；
 - `libsgc_fast.so` 属本地平台产物，不进 git，由 `./build_fast.sh` 一键重建；
 - 等价判据与加速读数见 [`results33.json`](results33.json)；不改 `sgc_core.py`、判定器、预注册与 BEST_RECIPE。
+
+- `results34.json`（干净重建 / 任务级等价 / 云端最新对账读数）；C++ 后端任务级等价见第三十四阶段报告
