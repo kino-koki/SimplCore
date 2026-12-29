@@ -19,7 +19,8 @@
  *   阶段三十三：sgc_kernel_recursive / sgc_iir_stepwise / sgc_analytic_energy
  *   阶段三十七：sgc_kernel_weights / sgc_local_conv
  *   阶段四十一：sgc_pole_bank_iir
- *   （六个导出同为「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由；
+ *   阶段四十二：sgc_kernel_cache / sgc_selective_scan
+ *   （八个导出同为「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由；
  *     另外两个候选判负回退，见下方注释与 results37.json E179）
  *
  * 编译：g++ -O3 -ffp-contract=off -fPIC -shared -o libsgc_fast.so sgc_fast.cpp
@@ -82,15 +83,12 @@ static inline void make_p(int m, const float *rho, const float *theta,
     pi = static_cast<float>(r * std::sin(t));
 }
 
-extern "C" {
-
-/* 同构于 sgc_core.kernel_recursive：
- *   out[l,d] = Re( sum_m a[m,d] * z_m^l ),  z <- z*p 逐步累乘 */
-int sgc_kernel_recursive(const float *rho, const float *theta, const float *a,
-                         int M, int D, int L, float *out) {
-    // 阶段三十六契约修复：L==0 是合法空序列（numpy 版返回 (0,D) 空输出 +
-    // 零/给定初态）。初版写 `L <= 0` 使 C++ 臂在 L=0 报错，构成契约不一致；
-    // 现允许 L==0（循环 0 次、out 不写），M/D<=0 仍非法（make_poles 保证 M>=1）。
+/* 同构累乘核的公共实现（阶段四十二抽出，供单组导出与三组缓存导出共用）：
+ *   out[l,d] = Re( sum_m a[m,d] * z_m^l ),  z <- z*p 逐步累乘。
+ * 与 sgc_core.kernel_recursive / run_lab11.sgc_kernels 是同一算子；
+ * 抽出后单组导出的浮点路径一字未变（回归逐位复验）。 */
+static int kernel_into(const float *rho, const float *theta, const float *a,
+                       int M, int D, int L, float *out) {
     if (!rho || !theta || !a || !out || M <= 0 || D <= 0 || L < 0) return -1;
     float *pr = new float[M], *pi = new float[M];
     float *zr = new float[M], *zi = new float[M];
@@ -113,6 +111,18 @@ int sgc_kernel_recursive(const float *rho, const float *theta, const float *a,
     }
     delete[] pr; delete[] pi; delete[] zr; delete[] zi; delete[] v;
     return 0;
+}
+
+extern "C" {
+
+/* 同构于 sgc_core.kernel_recursive：
+ *   out[l,d] = Re( sum_m a[m,d] * z_m^l ),  z <- z*p 逐步累乘 */
+int sgc_kernel_recursive(const float *rho, const float *theta, const float *a,
+                         int M, int D, int L, float *out) {
+    // 阶段三十六契约修复：L==0 是合法空序列（numpy 版返回 (0,D) 空输出 +
+    // 零/给定初态）。初版写 `L <= 0` 使 C++ 臂在 L=0 报错，构成契约不一致；
+    // 现允许 L==0（循环 0 次、out 不写），M/D<=0 仍非法（make_poles 保证 M>=1）。
+    return kernel_into(rho, theta, a, M, D, L, out);
 }
 
 /* 同构于 sgc_core.iir_stepwise：
@@ -264,6 +274,103 @@ int sgc_pole_bank_iir(const float *x, int L, int D,
         }
     }
     delete[] y;
+    return 0;
+}
+
+/* ---------------------------------------------------------------- 阶段四十二：更多急需补救模块
+ * 两个新导出都是「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由。
+ * 候选来自 cProfile/墙钟实测：sgc_kernels 6.07s（Lmax=262144 次 Python
+ * 循环 + 小数组操作）是剩余最大单点；selective_forward 是 Mamba 对照臂
+ * 的 LTV 逐步递推（numba njit 实现），本导出是它的 C++ 同构对照。
+ */
+
+/* 同构于 run_lab11.sgc_kernels：一次生成三组同构累乘核缓存
+ *   all  = 全部 M 个极点；fast = fast_mask 为真的子集；slow = 其余子集。
+ * 三组各自走 kernel_into（与单组导出同一浮点路径），省掉 Lmax 次
+ * Python 循环、每次的 complex64 小数组分配与 np.real(sum) 调用。
+ * fast_mask 为 (M,) uint8；a 为 (M,D) f32；三组输出均为 (L,D) f32。
+ */
+int sgc_kernel_cache(const float *rho, const float *theta, const float *a,
+                     const unsigned char *fast_mask, int M, int D, int L,
+                     float *out_all, float *out_fast, float *out_slow) {
+    if (!rho || !theta || !a || !fast_mask || !out_all || !out_fast ||
+        !out_slow || M <= 0 || D <= 0 || L < 0) return -1;
+    if (kernel_into(rho, theta, a, M, D, L, out_all)) return -1;
+    float *rf = new float[M], *tf = new float[M];
+    float *rs = new float[M], *ts = new float[M];
+    float *af = new float[static_cast<int64_t>(M) * D];
+    float *as = new float[static_cast<int64_t>(M) * D];
+    int nf = 0, ns = 0;
+    for (int m = 0; m < M; ++m) {
+        const float *arow = a + static_cast<int64_t>(m) * D;
+        if (fast_mask[m]) {
+            rf[nf] = rho[m]; tf[nf] = theta[m];
+            for (int d = 0; d < D; ++d) af[static_cast<int64_t>(nf) * D + d] = arow[d];
+            ++nf;
+        } else {
+            rs[ns] = rho[m]; ts[ns] = theta[m];
+            for (int d = 0; d < D; ++d) as[static_cast<int64_t>(ns) * D + d] = arow[d];
+            ++ns;
+        }
+    }
+    const int64_t LD = static_cast<int64_t>(L) * D;
+    int rc = 0;
+    if (nf > 0) {
+        rc |= kernel_into(rf, tf, af, nf, D, L, out_fast);
+    } else {
+        for (int64_t i = 0; i < LD; ++i) out_fast[i] = 0.0f;
+    }
+    if (ns > 0) {
+        rc |= kernel_into(rs, ts, as, ns, D, L, out_slow);
+    } else {
+        for (int64_t i = 0; i < LD; ++i) out_slow[i] = 0.0f;
+    }
+    delete[] rf; delete[] tf; delete[] rs; delete[] ts;
+    delete[] af; delete[] as;
+    return rc;
+}
+
+/* 同构于 run_lab11.selective_forward（numba njit 的 C++ 同构对照）：
+ *   z_t = bias + x_t @ Wdelta        (float64 累加)
+ *   alpha_t = sigmoid(z_t)           (输入依赖 ⇒ LTV)
+ *   s[m,d] = alpha[m]*s[m,d] + (1-alpha[m])*x[t,d]
+ *   out[t,d] = float32( sum_m Cmat[m,d]*s[m,d] )
+ * 状态 (M,D) float64，与 SGC 谱态同形同预算；无 FFT 等价、无新算子。
+ * 与 numba fastmath 版的末位差按已登记对偶阈值 <4e-5 验收。
+ */
+int sgc_selective_scan(const float *x, const float *Cmat, const float *Wdelta,
+                       const double *bias, int L, int D, int M, float *out) {
+    if (!x || !Cmat || !Wdelta || !bias || !out || L < 0 || D <= 0 || M <= 0) return -1;
+    const int64_t MD = static_cast<int64_t>(M) * D;
+    double *s = new double[MD]();          // 零初态，与 numba 版一致
+    double *z = new double[M];
+    double *alpha = new double[M];
+    for (int t = 0; t < L; ++t) {
+        const float *xt = x + static_cast<int64_t>(t) * D;
+        for (int m = 0; m < M; ++m) z[m] = bias[m];
+        for (int d = 0; d < D; ++d) {
+            const float xv = xt[d];
+            if (xv == 0.0f) continue;
+            const float *wd = Wdelta + static_cast<int64_t>(d) * M;
+            for (int m = 0; m < M; ++m) z[m] += static_cast<double>(xv) * wd[m];
+        }
+        for (int m = 0; m < M; ++m) alpha[m] = 1.0 / (1.0 + std::exp(-z[m]));
+        for (int m = 0; m < M; ++m) {
+            const double am = alpha[m], cm = 1.0 - am;
+            for (int d = 0; d < D; ++d) {
+                const int64_t k = static_cast<int64_t>(m) * D + d;
+                s[k] = am * s[k] + cm * static_cast<double>(xt[d]);
+            }
+        }
+        for (int d = 0; d < D; ++d) {
+            double acc = 0.0;
+            for (int m = 0; m < M; ++m)
+                acc += static_cast<double>(Cmat[static_cast<int64_t>(m) * D + d]) *
+                       s[static_cast<int64_t>(m) * D + d];
+            out[static_cast<int64_t>(t) * D + d] = static_cast<float>(acc);
+        }
+    }
+    delete[] s; delete[] z; delete[] alpha;
     return 0;
 }
 

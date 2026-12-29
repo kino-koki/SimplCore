@@ -1,0 +1,115 @@
+{
+  "meta": "独立干净进程 + 交错 ABBA x5；wall clock，不改变任何算子",
+  "protocol": "ABBA x5，median ratio 主读数，min ratio 与 worst_case (min A / max B) 辅助；判负档如实登记",
+  "kernel_cache": [
+    {
+      "L": 4096,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 0.08913585200002672,
+      "cpp_median_s": 0.014567433000024721,
+      "median_speedup": 6.118844136772447,
+      "min_speedup": 6.014095051473767,
+      "worst_case_ratio": 4.842231957657546,
+      "duality_diff": 2.980232238769531e-07,
+      "duality_ok": true,
+      "groups_bitwise_vs_single": true
+    },
+    {
+      "L": 65536,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 1.4216754049999736,
+      "cpp_median_s": 0.26129690350001056,
+      "median_speedup": 5.440842910715611,
+      "min_speedup": 5.505452862399884,
+      "worst_case_ratio": 4.158426028892685,
+      "duality_diff": 2.980232238769531e-07,
+      "duality_ok": true,
+      "groups_bitwise_vs_single": true
+    },
+    {
+      "L": 262144,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 6.0911758844999895,
+      "cpp_median_s": 1.4748488044999704,
+      "median_speedup": 4.130034120050109,
+      "min_speedup": 5.597463768099625,
+      "worst_case_ratio": 3.604347361927363,
+      "duality_diff": 2.980232238769531e-07,
+      "duality_ok": true,
+      "groups_bitwise_vs_single": true
+    }
+  ],
+  "selective_scan": [
+    {
+      "L": 512,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 0.0017291509999495247,
+      "cpp_median_s": 0.0014690739999423386,
+      "median_speedup": 1.1770346490492611,
+      "min_speedup": 1.1676953568196453,
+      "worst_case_ratio": 1.0120822899255504,
+      "duality_diff": 3.725290298461914e-09,
+      "duality_ok": true
+    },
+    {
+      "L": 4096,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 0.013388953999992736,
+      "cpp_median_s": 0.011101887500103658,
+      "median_speedup": 1.206006996546103,
+      "min_speedup": 1.2073924478366367,
+      "worst_case_ratio": 1.1068161318468548,
+      "duality_diff": 7.450580596923828e-09,
+      "duality_ok": true
+    },
+    {
+      "L": 16384,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 0.0542706780000799,
+      "cpp_median_s": 0.04570706050003537,
+      "median_speedup": 1.187358745155749,
+      "min_speedup": 1.2097515037612852,
+      "worst_case_ratio": 0.9230724026089141,
+      "duality_diff": 7.450580596923828e-09,
+      "duality_ok": true
+    },
+    {
+      "L": 65536,
+      "D": 32,
+      "M": 64,
+      "numpy_median_s": 0.22587013750001006,
+      "cpp_median_s": 0.2039234700000634,
+      "median_speedup": 1.10762207753693,
+      "min_speedup": 1.184630839667463,
+      "worst_case_ratio": 0.8229283498339961,
+      "duality_diff": 7.450580596923828e-09,
+      "duality_ok": true
+    }
+  ],
+  "summary": {
+    "kernel_cache_min": 4.130034120050109,
+    "kernel_cache_median": 5.440842910715611,
+    "selective_scan_min": 1.10762207753693,
+    "selective_scan_median": 1.182196697102505,
+    "all_min": 1.10762207753693,
+    "all_median": 1.206006996546103,
+    "kernel_cache_duality_max": 2.980232238769531e-07,
+    "selective_scan_duality_max": 7.450580596923828e-09,
+    "negative_cells": []
+  },
+  "P_equiv": {
+    "pass": true,
+    "rule": "全部档对偶差 <4e-5；三组缓存与单组导出逐位一致"
+  },
+  "P_speed": {
+    "pass": true,
+    "rule": "kernel_cache 全档 >=2x 且中位 >=3x；selective_scan 全档 >=1x（对照臂保守判据）"
+  },
+  "note": "kernel_cache 加速来自消除 Lmax 次 Python 循环与每次的 complex64 小数组分配；selective_scan 是 numba 同构对照，加速较薄如实登记，不拿单档倍数冒充端到端倍数。渐近复杂度不变，只降常数与内存。"
+}

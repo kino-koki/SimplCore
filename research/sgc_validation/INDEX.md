@@ -155,3 +155,15 @@ python purity_guard.py
 | [`results_naming_audit.json`](results_naming_audit.json) / [`results_pole_bank_iir.json`](results_pole_bank_iir.json) | 审计读数 / 性能读数 |
 
 本轮新增产物一律语义名；既有编号资产按 `NAMING_POLICY.md` §3.3 只读保留。
+
+## 第四十二轮：C++ 重写更多急需补救模块（语义名收口）
+
+| 文件 | 职责 |
+|---|---|
+| [`OPTIMIZE_MORE.md`](OPTIMIZE_MORE.md) | 候选实测选择、两模块等价/性能/能力不降验收报告 |
+| [`optimize_more.py`](optimize_more.py) | 主验收台（E214–E220） |
+| [`selective_scan_bench.py`](selective_scan_bench.py) | 独立干净进程 ABBA 墙钟台架 |
+| [`results_optimize_more.json`](results_optimize_more.json) / [`results_kernel_and_selective.json`](results_kernel_and_selective.json) | 验收读数 / 性能读数 |
+| [`COMMIT_MESSAGE_OPTIMIZE_MORE.md`](COMMIT_MESSAGE_OPTIMIZE_MORE.md) | 本轮提交草案 |
+
+新增产物一律语义名；`sgc_fast.cpp` / `sgc_fast.py` 原地改这一份，未另存 v2 副本。

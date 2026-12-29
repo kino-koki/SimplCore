@@ -1,8 +1,9 @@
 """
 sgc_fast.py —— C++ 同构后端的可选 ctypes 包装（drop-in 加速）。
 
-契约：六个函数与 numpy 版**同签名、同 dtype、同 shape、同算子**
-（阶段三十三 3 个 + 阶段三十七 2 个 + 阶段四十一 1 个，另有 2 个候选判负回退）；
+契约：八个函数与 numpy 版**同签名、同 dtype、同 shape、同算子**
+（阶段三十三 3 个 + 阶段三十七 2 个 + 阶段四十一 1 个 + 阶段四十二 2 个，
+ 另有 2 个候选判负回退）；
 仅是同一 LTI 算子的实现层翻译，不新增算子/状态/参数/门控/路由。
 加载失败或 .so 不存在时 `available=False`，调用方应回退 numpy 版。
 
@@ -41,6 +42,14 @@ if available:
         _lib.sgc_pole_bank_iir.argtypes = [_P, _ct.c_int, _ct.c_int,
                                           _P, _ct.c_int, _P]
         _lib.sgc_pole_bank_iir.restype = _ct.c_int
+        _U8 = _ct.POINTER(_ct.c_ubyte)
+        _D64 = _ct.POINTER(_ct.c_double)
+        _lib.sgc_kernel_cache.argtypes = [_P, _P, _P, _U8, _ct.c_int,
+                                         _ct.c_int, _ct.c_int, _P, _P, _P]
+        _lib.sgc_kernel_cache.restype = _ct.c_int
+        _lib.sgc_selective_scan.argtypes = [_P, _P, _P, _D64, _ct.c_int,
+                                           _ct.c_int, _ct.c_int, _P]
+        _lib.sgc_selective_scan.restype = _ct.c_int
 
     except OSError:
         available = False
@@ -174,5 +183,51 @@ def pole_bank_iir(x, rho):
     rc = _lib.sgc_pole_bank_iir(_ptr(x), L, D, _ptr(rho), P, _ptr(out))
     if rc != 0:
         raise ValueError('sgc_pole_bank_iir 参数非法')
+    return out
+
+
+def kernel_cache(rho, theta, a, fast_mask, L):
+    """同构于 run_lab11.sgc_kernels：一次返回三组 (L,D) f32 同构累乘核缓存。
+
+    fast_mask 为 (M,) bool；三组分别是 all / fast 子集 / slow 子集，
+    浮点路径与 kernel_recursive 完全相同（共用 C++ helper）。
+    """
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    rho, theta, a = _f32(rho), _f32(theta), _f32(a)
+    M, D = a.shape
+    mask = np.ascontiguousarray(fast_mask, dtype=np.uint8)
+    if mask.shape != (M,):
+        raise ValueError('fast_mask shape 不匹配')
+    _check_L(L)
+    outs = [np.empty((L, D), dtype=F32) for _ in range(3)]
+    rc = _lib.sgc_kernel_cache(_ptr(rho), _ptr(theta), _ptr(a),
+                               mask.ctypes.data_as(_ct.POINTER(_ct.c_ubyte)),
+                               M, D, L, _ptr(outs[0]), _ptr(outs[1]), _ptr(outs[2]))
+    if rc != 0:
+        raise ValueError('sgc_kernel_cache 参数非法')
+    return {'all': outs[0], 'fast': outs[1], 'slow': outs[2]}
+
+
+def selective_scan(x, Cmat, Wdelta, bias):
+    """同构于 run_lab11.selective_forward（numba njit 版）的 C++ 对照实现。
+
+    输入依赖 α_t ⇒ LTV，状态 (M,D) float64，与 SGC 谱态同形同预算；
+    返回 (L,D) f32。不新增算子/状态/参数。
+    """
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    x, Cmat, Wdelta = _f32(x), _f32(Cmat), _f32(Wdelta)
+    bias = np.ascontiguousarray(bias, dtype=np.float64)
+    L, D = x.shape
+    M = Cmat.shape[0]
+    if Wdelta.shape != (D, M) or bias.shape != (M,):
+        raise ValueError('sgc_selective_scan 参数 shape 不匹配')
+    out = np.empty((L, D), dtype=F32)
+    rc = _lib.sgc_selective_scan(_ptr(x), _ptr(Cmat), _ptr(Wdelta),
+                                 bias.ctypes.data_as(_ct.POINTER(_ct.c_double)),
+                                 L, D, M, _ptr(out))
+    if rc != 0:
+        raise ValueError('sgc_selective_scan 参数非法')
     return out
 

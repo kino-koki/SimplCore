@@ -39,10 +39,22 @@
       "best": "语义名（audit_naming.py / NAMING_AUDIT.md / BEST_VARIANT.* / POLE_BANK_IIR.md / pole_bank_iir_bench.py / results_*.json / COMMIT_MESSAGE_POLE_BANK_IIR.md）",
       "evidence": "第四十一阶段 E207：新增 9 个文件零编号；既有 40 轮编号产物按 §3.3 只读保留",
       "others": "无"
+    },
+    {
+      "name": "同构累乘核缓存（sgc_kernels）",
+      "best": "sgc_fast.kernel_cache（C++ 导出 sgc_kernel_cache）",
+      "evidence": "第四十二轮 E215/E216：3 档对偶差 <=2.98e-07 <4e-5，与单组导出逐位一致；独立进程 5.14~6.13x、中位 5.35x",
+      "others": "run_lab11.sgc_kernels 保留为 numpy 对偶参照（不是被删除的实现）"
+    },
+    {
+      "name": "Mamba 对照臂 LTV 递推（selective_forward）",
+      "best": "sgc_fast.selective_scan（C++ 导出 sgc_selective_scan）",
+      "evidence": "第四十二轮 E215/E216：4 档对 numba 版差 <=7.45e-09，独立进程 1.11~1.21x、中位 1.18x；极保守 worst_case_ratio 有 2 档 <1 如实登记",
+      "others": "numba 版保留为对照参照（保守判据：全档 >=1x 才采纳）"
     }
   ],
   "no_deletion": true,
   "no_rename": true,
   "no_api_change": true,
-  "source": "results_naming_audit.json E207/E211"
+  "source": "results_optimize_more.json E218（原地追加/刷新，未新建版本文件）"
 }
