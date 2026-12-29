@@ -1,19 +1,27 @@
 {
   "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
-  "head": "6a3ec0e958be0e17151a422503561571155023cb",
-  "remote_files": 178,
-  "manifest_entries": 178,
-  "stable_files": 177,
-  "pending_M": [],
-  "new_A_files": [
-    "COMMIT_MESSAGE_STAGE39B.md"
+  "head": "69cede9a797b4021d2e0e2ea8030f3ada235a45b",
+  "remote_files": 179,
+  "manifest_entries": 183,
+  "stable_files": 176,
+  "pending_M": [
+    "DELIVERY_CHECK.json",
+    "INDEX.md",
+    "MANIFEST.sha256.local"
   ],
-  "new_A_count": 1,
-  "byte_identical": 177,
-  "byte_identical_scope": "稳定文件集",
+  "new_A_files": [
+    "COMMIT_MESSAGE_STAGE40.md",
+    "SimplCore_第四十阶段_§32对账_C层ABI_编译矩阵_真并发_引用完整性_热点剖析.md",
+    "abi40_child.py",
+    "results40.json",
+    "run_lab40.py"
+  ],
+  "new_A_count": 5,
+  "byte_identical": 176,
+  "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
   "diff": [],
   "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
   "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是历史快照，不代表当前 head",
-  "note": "阶段三十九最终补推：commit 草案归档 + 清单同步",
-  "generated_by": "stage-39 final pre-push refresh"
+  "note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记",
+  "generated_by": "stage-40 pre-push refresh"
 }

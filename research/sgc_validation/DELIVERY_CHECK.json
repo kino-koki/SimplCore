@@ -65,5 +65,6 @@
     "restored_sha": "c10c650b1ceaab03053c985ff20513a1d6656489e92cb5ed27cd59263fa2234a",
     "series": "第四处测量流程修正（承接 CPU 负载 / dlopen 缓存 / ru_maxrss 基线）",
     "no_reading_changed": true
-  }
+  },
+  "stage40_note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记；越界探针独立子进程隔离"
 }
