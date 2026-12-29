@@ -1,0 +1,86 @@
+{
+  "meta": "独立干净进程 + 交错 ABBA；wall clock，不改变任何算子",
+  "protocol": "ABBA x5 rounds，median ratio 为主读数，min ratio 辅助",
+  "rows": [
+    {
+      "L": 2048,
+      "D": 32,
+      "kernel_speedup": 2.16944973208614,
+      "local_conv_speedup": 1.650964472496507,
+      "analytic_fft_path_speedup": 1.382474255223032,
+      "common_features_speedup": 1.0562638296376363,
+      "min_ratio_checks": {
+        "kernel": 1.9190236209223361,
+        "local_conv": 1.6807238518142351,
+        "analytic_fft": 1.4572989972668806,
+        "common_features": 1.0304489585559693
+      },
+      "absolute_s": {
+        "kernel_numpy": 0.005846384999813381,
+        "kernel_cpp": 0.0026948700001412362,
+        "loc_numpy": 7.869899991419516e-05,
+        "loc_cpp": 4.766849997395184e-05
+      }
+    },
+    {
+      "L": 8192,
+      "D": 32,
+      "kernel_speedup": 2.0243239394942143,
+      "local_conv_speedup": 1.5509171034113758,
+      "analytic_fft_path_speedup": 1.3077122610448753,
+      "common_features_speedup": 1.0228660636515856,
+      "min_ratio_checks": {
+        "kernel": 2.228384029833179,
+        "local_conv": 1.5984345479220814,
+        "analytic_fft": 1.172595554822063,
+        "common_features": 1.0534198013626885
+      },
+      "absolute_s": {
+        "kernel_numpy": 0.027062916499971834,
+        "kernel_cpp": 0.013368866500059085,
+        "loc_numpy": 0.00030393399993045023,
+        "loc_cpp": 0.0001959704998171219
+      }
+    },
+    {
+      "L": 32768,
+      "D": 8,
+      "kernel_speedup": 2.0763896814716927,
+      "local_conv_speedup": 1.083486228036264,
+      "analytic_fft_path_speedup": 1.8664179749781427,
+      "common_features_speedup": 1.0217505126827204,
+      "min_ratio_checks": {
+        "kernel": 2.3463204492140424,
+        "local_conv": 1.0131322166480279,
+        "analytic_fft": 1.9958764247968894,
+        "common_features": 1.0204424352476023
+      },
+      "absolute_s": {
+        "kernel_numpy": 0.1701494004998949,
+        "kernel_cpp": 0.08194483049987866,
+        "loc_numpy": 0.00032892799981709686,
+        "loc_cpp": 0.00030358300023181073
+      }
+    },
+    {
+      "L": 32768,
+      "D": 32,
+      "kernel_speedup": 2.121950188438014,
+      "local_conv_speedup": 1.8442379961910604,
+      "analytic_fft_path_speedup": 1.1991498503841966,
+      "common_features_speedup": 1.0227879124589723,
+      "min_ratio_checks": {
+        "kernel": 2.3628918546455187,
+        "local_conv": 2.1391329204135636,
+        "analytic_fft": 1.4003312226816231,
+        "common_features": 1.0213466131387186
+      },
+      "absolute_s": {
+        "kernel_numpy": 0.15065994449992104,
+        "kernel_cpp": 0.07100069799980702,
+        "loc_numpy": 0.0017593385000509443,
+        "loc_cpp": 0.0009539650000078836
+      }
+    }
+  ]
+}

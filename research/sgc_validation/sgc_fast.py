@@ -1,7 +1,8 @@
 """
 sgc_fast.py —— C++ 同构后端的可选 ctypes 包装（drop-in 加速）。
 
-契约：三个函数与 sgc_core.py 的 numpy 版**同签名、同 dtype、同 shape、同算子**；
+契约：五个函数与 numpy 版**同签名、同 dtype、同 shape、同算子**
+（阶段三十三 3 个 + 阶段三十七 2 个，另有 2 个候选判负回退）；
 仅是同一 LTI 算子的实现层翻译，不新增算子/状态/参数/门控/路由。
 加载失败或 .so 不存在时 `available=False`，调用方应回退 numpy 版。
 
@@ -31,6 +32,13 @@ if available:
         _lib.sgc_iir_stepwise.restype = _ct.c_int
         _lib.sgc_analytic_energy.argtypes = [_P, _P, _ct.c_int, _P]
         _lib.sgc_analytic_energy.restype = _ct.c_int
+        _lib.sgc_kernel_weights.argtypes = [_P, _P, _ct.c_int,
+                                            _ct.c_int, _P]
+        _lib.sgc_kernel_weights.restype = _ct.c_int
+        _lib.sgc_local_conv.argtypes = [_P, _ct.c_int, _ct.c_int,
+                                       _ct.c_int, _P]
+        _lib.sgc_local_conv.restype = _ct.c_int
+
     except OSError:
         available = False
 
@@ -99,3 +107,38 @@ def analytic_energy(rho, theta):
     if rc != 0:
         raise ValueError('sgc_analytic_energy 参数非法')
     return out
+
+
+def kernel_weights(rho, theta, L):
+    """同构于 sgc_core.kernel 的权重生成层：返回 (L,M) f32。"""
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    rho, theta = _f32(rho), _f32(theta)
+    M = len(rho)
+    w = np.empty((L, M), dtype=F32)
+    rc = _lib.sgc_kernel_weights(_ptr(rho), _ptr(theta), M, L, _ptr(w))
+    if rc != 0:
+        raise ValueError('sgc_kernel_weights 参数非法')
+    return w
+
+
+def kernel_analytic(rho, theta, a, L):
+    """同构于 sgc_core.kernel（kernel_mode='analytic' 对照臂）：返回 (L,D) f32 核。
+
+    权重生成层走 C++（省 3 个大临时），matmul 仍走 BLAS ⇒ 与 numpy 版逐位一致。
+    """
+    return (kernel_weights(rho, theta, L) @ np.asarray(a, dtype=F32)).astype(F32)
+
+
+def local_conv(x, k=4):
+    """同构于 run_lab.local_conv：返回 (L,D) f32 短程因果卷积。"""
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    x = _f32(x)
+    L, D = x.shape
+    out = np.empty((L, D), dtype=F32)
+    rc = _lib.sgc_local_conv(_ptr(x), L, D, k, _ptr(out))
+    if rc != 0:
+        raise ValueError('sgc_local_conv 参数非法')
+    return out
+

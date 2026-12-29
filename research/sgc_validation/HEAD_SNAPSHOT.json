@@ -1,27 +1,30 @@
 {
   "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
-  "head": "d436e6d68b758f4816b3a907a766978c0d3ce0e5",
-  "remote_files": 155,
-  "manifest_entries": 158,
-  "stable_files": 151,
+  "head": "a5979308e4af747d95572e49a9e5466c5ea822c1",
+  "remote_files": 159,
+  "manifest_entries": 164,
+  "stable_files": 154,
   "pending_M": [
     "DELIVERY_CHECK.json",
     "INDEX.md",
     "MANIFEST.sha256.local",
-    "sgc_fast.cpp"
+    "sgc_fast.cpp",
+    "sgc_fast.py"
   ],
   "new_A_files": [
-    "COMMIT_MESSAGE_STAGE36.md",
-    "SimplCore_第三十六阶段_§31对账_编译标准_并发契约_长程等价.md",
-    "results36.json",
-    "run_lab36.py"
+    "COMMIT_MESSAGE_STAGE37.md",
+    "SimplCore_第三十七阶段_更多C++化_能力不降_性能白得_新问题探查.md",
+    "bench37.py",
+    "results37.json",
+    "results37_bench.json",
+    "run_lab37.py"
   ],
-  "new_A_count": 4,
-  "byte_identical": 151,
+  "new_A_count": 6,
+  "byte_identical": 154,
   "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
   "diff": [],
   "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
   "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是阶段三十一/三十二历史快照，不代表当前 head；旧字段不回填以免写循环",
-  "note": "阶段三十六含首次 C++ 源码修改（L=0 边界契约）；推送后由全量 cat-file --batch 复核接手",
-  "generated_by": "run_lab35.py:E168 + stage-36 pre-push refresh"
+  "note": "阶段三十七：交付后端 5 个导出；性能读数由 bench37.py 独立进程产生；推送后由全量 cat-file --batch 复核接手",
+  "generated_by": "run_lab35.py:E168 + stage-37 pre-push refresh"
 }

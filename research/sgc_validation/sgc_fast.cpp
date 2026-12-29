@@ -16,7 +16,10 @@
  * 目的是让 C 版与 numpy 版**逐位或近逐位一致**，而不是引入新的数值方法。
  *
  * 导出（extern "C"，ctypes 可加载）：
- *   sgc_kernel_recursive / sgc_iir_stepwise / sgc_analytic_energy
+ *   阶段三十三：sgc_kernel_recursive / sgc_iir_stepwise / sgc_analytic_energy
+ *   阶段三十七：sgc_kernel_weights / sgc_local_conv
+ *   （五个导出同为「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由；
+ *     另外两个候选判负回退，见下方注释与 results37.json E179）
  *
  * 编译：g++ -O3 -ffp-contract=off -fPIC -shared -o libsgc_fast.so sgc_fast.cpp
  * 仅依赖 C++ 标准库与 libm；不依赖 numpy / torch / BLAS / GPU。
@@ -153,6 +156,73 @@ int sgc_iir_stepwise(const float *x, const float *rho, const float *theta,
     delete[] pr; delete[] pi; delete[] v;
     return 0;
 }
+
+/* ---------------------------------------------------------------- 阶段三十七：更多热点 C++ 化
+ * 三个新导出都是「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由。
+ * 与既有导出共用 make_p / cmul / pairwise_real，编译 flags 不变。
+ */
+
+/* 同构于 sgc_core.kernel 的**权重生成层**（kernel_mode='analytic' 对照臂）：
+ *   damp = exp(l*log(rho_m))、phase = cos(l*theta_m)（皆 double），
+ *   w[l,m] = (float32)(damp*phase)（float64 乘积后单次 cast，对齐 numpy astype）。
+ * 只输出 (L,M) float32 权重；k = w @ a 仍由 BLAS 做（不重写 BLAS，
+ * 保持与 numpy 版**逐位一致**）。省掉 numpy 版两个 (L,M) float64 大临时、
+ * 一次 float64 乘与一次 astype 拷贝 —— 这三项实测占 kernel 的 62%~100%。
+ * 阶段三十七判据修正：初版把 matmul 也搬进 C++ 三重循环，D=32 档 0.53x
+ * 判负（BLAS sgemm 的 SIMD/分块远快于 naive 循环）；改为只 C++ 化真正
+ * 昂贵且可逐位对齐的权重生成层，读数见 results37.json E179/E180。 */
+int sgc_kernel_weights(const float *rho, const float *theta,
+                       int M, int L, float *w) {
+    if (!rho || !theta || !w || M <= 0 || L < 0) return -1;
+    double *lr = new double[M], *lth = new double[M];
+    for (int m = 0; m < M; ++m) {
+        lr[m] = std::log(static_cast<double>(rho[m]));
+        lth[m] = static_cast<double>(theta[m]);
+    }
+    for (int l = 0; l < L; ++l) {
+        const double dl = static_cast<double>(l);
+        for (int m = 0; m < M; ++m)
+            w[static_cast<int64_t>(l) * M + m] =
+                static_cast<float>(std::exp(dl * lr[m]) * std::cos(dl * lth[m]));
+    }
+    delete[] lr; delete[] lth;
+    return 0;
+}
+
+/* 同构于 run_lab.local_conv（k=4 固定短程因果卷积）：
+ *   w[j]=0.5^j (float32); w /= w.sum();
+ *   out[j:] += w[j] * x[:L-j]  （按 j=0..k-1 顺序，乘与加分别舍入）
+ * 把 4 次 Python 循环 + 4 个 (L,D) 临时数组融合成单次遍历。 */
+int sgc_local_conv(const float *x, int L, int D, int k, float *out) {
+    if (!x || !out || L < 0 || D <= 0 || k <= 0) return -1;
+    float *w = new float[k];
+    float sum = 0.0f, cur = 1.0f;
+    for (int j = 0; j < k; ++j) { w[j] = cur; sum += cur; cur *= 0.5f; }
+    for (int j = 0; j < k; ++j) w[j] = w[j] / sum;
+    for (int64_t t = 0; t < static_cast<int64_t>(L) * D; ++t)
+        out[t] = 0.0f;
+    for (int j = 0; j < k; ++j) {
+        const float wj = w[j];
+        for (int64_t l = j; l < L; ++l) {
+            const int64_t base = l * D;
+            const int64_t src = (l - j) * D;
+            for (int d = 0; d < D; ++d)
+                out[base + d] += wj * x[src + d];
+        }
+    }
+    delete[] w;
+    return 0;
+}
+
+/* 阶段三十七三个**判负回退**的候选（不交付降性能/不等价的代码）：
+ *   sgc_block_matrices（_block_matrices 的 complex128 exp/log）：逐位一致但
+ *     0.8~0.9x，ctypes + 6 个平面分配 > numpy 收益；
+ *   sgc_sigmoid（gate 的 exp+除融合）：numpy SIMD expf 更快、且 libm expf
+ *     与 numpy ufunc 末位不同 ⇒ 非逐位一致且 0.3~0.7x；
+ *   sgc_kernel_analytic 首版（把 BLAS matmul 也搬成 C++ 三重循环）：
+ *     D=32 档 0.53x ⇒ 改为只 C++ 化权重生成层，matmul 交回 BLAS。
+ * 源码片段与实测读数保留在 results37.json E179（失败配置不删不藏）。
+ */
 
 /* 同构于 sgc_core.analytic_energy（解析 L2 归一化，double 中间 + 末尾 float32） */
 int sgc_analytic_energy(const float *rho, const float *theta, int M, float *out) {

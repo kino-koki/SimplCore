@@ -128,3 +128,5 @@ python purity_guard.py
 - `HEAD_SNAPSHOT.json`（当前 head 的交付快照，由 git tree 机械重算）；`EVIDENCE_MAP_V26.json`（图谱 v26，补齐 status 字段）；`results35.json`（第三十五阶段读数）
 
 - `results36.json`（§31 对账 / 编译标准 / 并发与错误契约 / 长程等价读数）；C++ 边界契约修复见第三十六阶段报告
+
+- `results37.json`（更多热点 C++ 化 / 等价 / 性能 / 新问题探查读数）；5 个导出与 2 个判负候选见第三十七阶段报告
