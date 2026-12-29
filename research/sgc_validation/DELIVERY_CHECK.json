@@ -56,5 +56,6 @@
   "stage35_note": "阶段三十五：本文件已标 historical_snapshot=true；当前 head 的机制快照见 HEAD_SNAPSHOT.json，不回填旧字段",
   "stage36_note": "阶段三十六：C++ 后端仅 L=0 空序列边界契约修复；并发/顺序逐位一致；云端 §31 的 9 个 diff 全在验证目录外",
   "stage37_note": "阶段三十七：交付后端 5 个导出（新增 sgc_kernel_weights / sgc_local_conv）；3 个判负候选留痕不交付；性能读数由 bench37.py 独立进程产生",
-  "stage38_note": "阶段三十八：三调用点全采纳 C++；C++ 源码零改动，仅包装负 L 文案修复；独立子进程端到端墙钟 2.13-6.36x"
+  "stage38_note": "阶段三十八：三调用点全采纳 C++；C++ 源码零改动，仅包装负 L 文案修复；独立子进程端到端墙钟 2.13-6.36x",
+  "stage39_note": "阶段三十九：五子轮连续迭代；C++ 源码与包装零改动；内存台架须由 bash 独立先跑；云端 9be738a 为外部证据层"
 }

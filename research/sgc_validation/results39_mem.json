@@ -1,0 +1,143 @@
+{
+  "meta": "由 bash 直接启动的独立进程链；探针经 bash 中间层；ru_maxrss 峰值，单位 KB",
+  "rows": [
+    {
+      "arm": "numpy_kernel",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16312,
+      "peak_K": 23288,
+      "delta_K": 6976
+    },
+    {
+      "arm": "cpp_kernel",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16184,
+      "peak_K": 18480,
+      "delta_K": 2296
+    },
+    {
+      "arm": "numpy_iir",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16316,
+      "peak_K": 16316,
+      "delta_K": 0
+    },
+    {
+      "arm": "cpp_iir",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16076,
+      "peak_K": 16076,
+      "delta_K": 0
+    },
+    {
+      "arm": "numpy_loc",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16316,
+      "peak_K": 16316,
+      "delta_K": 0
+    },
+    {
+      "arm": "cpp_loc",
+      "L": 4096,
+      "D": 32,
+      "base_K": 16316,
+      "peak_K": 16316,
+      "delta_K": 0
+    },
+    {
+      "arm": "numpy_kernel",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17724,
+      "peak_K": 81400,
+      "delta_K": 63676
+    },
+    {
+      "arm": "cpp_kernel",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17716,
+      "peak_K": 33324,
+      "delta_K": 15608
+    },
+    {
+      "arm": "numpy_iir",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17724,
+      "peak_K": 17724,
+      "delta_K": 0
+    },
+    {
+      "arm": "cpp_iir",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17604,
+      "peak_K": 17604,
+      "delta_K": 0
+    },
+    {
+      "arm": "numpy_loc",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17852,
+      "peak_K": 17852,
+      "delta_K": 0
+    },
+    {
+      "arm": "cpp_loc",
+      "L": 32768,
+      "D": 8,
+      "base_K": 17848,
+      "peak_K": 17848,
+      "delta_K": 0
+    }
+  ],
+  "kernel_memory_ratio": {
+    "4096_32_kernel_np_over_cpp": 3.038327526132404,
+    "32768_8_kernel_np_over_cpp": 4.079702716555612
+  },
+  "leak_probe": {
+    "base_K": 13952,
+    "end_K": 15616,
+    "total_delta_K": 1664,
+    "segments": [
+      {
+        "calls": 500,
+        "rss_K": 15488,
+        "segment_delta_K": 1536
+      },
+      {
+        "calls": 1000,
+        "rss_K": 15616,
+        "segment_delta_K": 128
+      },
+      {
+        "calls": 2000,
+        "rss_K": 15616,
+        "segment_delta_K": 0
+      },
+      {
+        "calls": 4000,
+        "rss_K": 15616,
+        "segment_delta_K": 0
+      }
+    ],
+    "tail_segment_deltas": [
+      128,
+      0,
+      0
+    ],
+    "saturating": true,
+    "no_leak": true
+  },
+  "P76": {
+    "pass": true,
+    "rule": "cpp_kernel 峰值显著低于 numpy_kernel；4000 轮分段增量饱和 ⇒ 无泄漏"
+  }
+}
