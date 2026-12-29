@@ -1,20 +1,19 @@
 {
   "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
-  "head": "2c6c6e4802c1cbc8c7bc69580d74865126176515",
+  "head": "6a3ec0e958be0e17151a422503561571155023cb",
   "remote_files": 178,
-  "manifest_entries": 177,
-  "stable_files": 176,
-  "pending_M": [
-    "DELIVERY_CHECK.json",
-    "MANIFEST.sha256.local"
+  "manifest_entries": 178,
+  "stable_files": 177,
+  "pending_M": [],
+  "new_A_files": [
+    "COMMIT_MESSAGE_STAGE39B.md"
   ],
-  "new_A_files": [],
-  "new_A_count": 0,
-  "byte_identical": 176,
-  "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
+  "new_A_count": 1,
+  "byte_identical": 177,
+  "byte_identical_scope": "稳定文件集",
   "diff": [],
   "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
-  "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是阶段三十一/三十二历史快照，不代表当前 head；旧字段不回填以免写循环",
-  "note": "阶段三十九补推：恢复被覆盖的 results38_bench.json 后同步清单与快照",
-  "generated_by": "stage-39 restore + pre-push refresh"
+  "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是历史快照，不代表当前 head",
+  "note": "阶段三十九最终补推：commit 草案归档 + 清单同步",
+  "generated_by": "stage-39 final pre-push refresh"
 }
