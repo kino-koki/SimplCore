@@ -1,8 +1,8 @@
 """
 sgc_fast.py —— C++ 同构后端的可选 ctypes 包装（drop-in 加速）。
 
-契约：五个函数与 numpy 版**同签名、同 dtype、同 shape、同算子**
-（阶段三十三 3 个 + 阶段三十七 2 个，另有 2 个候选判负回退）；
+契约：六个函数与 numpy 版**同签名、同 dtype、同 shape、同算子**
+（阶段三十三 3 个 + 阶段三十七 2 个 + 阶段四十一 1 个，另有 2 个候选判负回退）；
 仅是同一 LTI 算子的实现层翻译，不新增算子/状态/参数/门控/路由。
 加载失败或 .so 不存在时 `available=False`，调用方应回退 numpy 版。
 
@@ -38,6 +38,9 @@ if available:
         _lib.sgc_local_conv.argtypes = [_P, _ct.c_int, _ct.c_int,
                                        _ct.c_int, _P]
         _lib.sgc_local_conv.restype = _ct.c_int
+        _lib.sgc_pole_bank_iir.argtypes = [_P, _ct.c_int, _ct.c_int,
+                                          _P, _ct.c_int, _P]
+        _lib.sgc_pole_bank_iir.restype = _ct.c_int
 
     except OSError:
         available = False
@@ -150,5 +153,26 @@ def local_conv(x, k=4):
     rc = _lib.sgc_local_conv(_ptr(x), L, D, k, _ptr(out))
     if rc != 0:
         raise ValueError('sgc_local_conv 参数非法')
+    return out
+
+
+def pole_bank_iir(x, rho):
+    """同构于 run_lab11.fft_pole_bank 的 **IIR 视图**：返回 (L, P*D) f32。
+
+    rho 为 POLE_BANK=(0, 0.5, 0.9, 0.99) 这类常数实极点；同一 LTI 算子的
+    O(1) 流式递推 y[t] = r*y[t-1] + (1-r)*x[t]，不重写 pocketfft。
+    与 FFT 视图的差属于已登记的 FFT≡IIR 对偶误差（<4e-5）。
+    """
+    if not available:
+        raise RuntimeError('libsgc_fast.so 未构建：先运行 ./build_fast.sh')
+    x, rho = _f32(x), _f32(np.asarray(rho))
+    L, D = x.shape
+    P = len(rho)
+    if L < 0 or D <= 0 or P <= 0:
+        raise ValueError('sgc_pole_bank_iir 参数非法')
+    out = np.empty((L, P * D), dtype=F32)
+    rc = _lib.sgc_pole_bank_iir(_ptr(x), L, D, _ptr(rho), P, _ptr(out))
+    if rc != 0:
+        raise ValueError('sgc_pole_bank_iir 参数非法')
     return out
 

@@ -1,27 +1,33 @@
 {
   "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
-  "head": "69cede9a797b4021d2e0e2ea8030f3ada235a45b",
-  "remote_files": 179,
-  "manifest_entries": 183,
-  "stable_files": 176,
+  "head": "b382d8a0e22e248c3adf09e97dcb46c35681abb3",
+  "remote_files": 184,
+  "manifest_entries": 192,
+  "stable_files": 179,
   "pending_M": [
     "DELIVERY_CHECK.json",
     "INDEX.md",
-    "MANIFEST.sha256.local"
+    "MANIFEST.sha256.local",
+    "sgc_fast.cpp",
+    "sgc_fast.py"
   ],
   "new_A_files": [
-    "COMMIT_MESSAGE_STAGE40.md",
-    "SimplCore_第四十阶段_§32对账_C层ABI_编译矩阵_真并发_引用完整性_热点剖析.md",
-    "abi40_child.py",
-    "results40.json",
-    "run_lab40.py"
+    "BEST_VARIANT.json",
+    "BEST_VARIANT.md",
+    "COMMIT_MESSAGE_POLE_BANK_IIR.md",
+    "NAMING_AUDIT.md",
+    "POLE_BANK_IIR.md",
+    "audit_naming.py",
+    "pole_bank_iir_bench.py",
+    "results_naming_audit.json",
+    "results_pole_bank_iir.json"
   ],
-  "new_A_count": 5,
-  "byte_identical": 176,
+  "new_A_count": 9,
+  "byte_identical": 179,
   "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
   "diff": [],
   "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
   "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是历史快照，不代表当前 head",
-  "note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记",
-  "generated_by": "stage-40 pre-push refresh"
+  "note": "第四十一阶段：全仓命名审计 + POLE_BANK IIR 底层算子优化 + BEST_VARIANT 单一收口；新增产物零编号",
+  "generated_by": "stage-41 pre-push refresh"
 }

@@ -142,3 +142,16 @@ python purity_guard.py
 - `results39.json`（连续多轮迭代：极端边界 / 128k+ / 多进程 / 峰值内存 / 回归）；C++ 源码与包装本轮零改动
 
 - `results40.json`（§32 对账 / C 层 ABI 契约 / 20 档编译矩阵 / 真并发 / 交付引用完整性 / cProfile 热点）；`abi40_child.py` 为越界探针独立子进程
+
+## 第四十一阶段：命名审计与底层算子优化（语义名收口）
+
+| 文件 | 职责 |
+|---|---|
+| [`NAMING_AUDIT.md`](NAMING_AUDIT.md) | 全仓 2376 文件 / 323 字母+数字组合的政策口径分类与选优结论 |
+| [`BEST_VARIANT.json`](BEST_VARIANT.json) / [`BEST_VARIANT.md`](BEST_VARIANT.md) | 真实最优版本单一收口（机读 + 摘要） |
+| [`POLE_BANK_IIR.md`](POLE_BANK_IIR.md) | POLE_BANK 的 O(1) IIR 视图底层算子优化说明 |
+| [`audit_naming.py`](audit_naming.py) | 全仓命名审计 + 验收台（E207–E213） |
+| [`pole_bank_iir_bench.py`](pole_bank_iir_bench.py) | 独立干净进程墙钟台架 |
+| [`results_naming_audit.json`](results_naming_audit.json) / [`results_pole_bank_iir.json`](results_pole_bank_iir.json) | 审计读数 / 性能读数 |
+
+本轮新增产物一律语义名；既有编号资产按 `NAMING_POLICY.md` §3.3 只读保留。

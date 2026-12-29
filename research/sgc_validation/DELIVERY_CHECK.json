@@ -66,5 +66,6 @@
     "series": "第四处测量流程修正（承接 CPU 负载 / dlopen 缓存 / ru_maxrss 基线）",
     "no_reading_changed": true
   },
-  "stage40_note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记；越界探针独立子进程隔离"
+  "stage40_note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记；越界探针独立子进程隔离",
+  "stage41_note": "第四十一阶段：全仓命名审计 + POLE_BANK IIR 底层算子优化 + BEST_VARIANT 单一收口；新增产物零编号；C++ 源码/包装原地改这一份"
 }

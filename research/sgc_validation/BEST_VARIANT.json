@@ -1,0 +1,48 @@
+{
+  "meta": "真实最优版本单一收口（语义名，不带轮次编号）。依据 NAMING_POLICY.md §3『每次推送只推已有的最好的那个版本』与 §3.3『既有历史资产只读保留』；只做选优指向，不删除、不改名、不改公共 API。",
+  "policy_check": {
+    "section_1": "禁止字母+数字迭代命名：本文件及本轮新增产物一律语义名",
+    "section_3": "同一职责在仓库里只能有一份实现；改进是原地改这一份",
+    "section_3_3": "既有带编号的历史资产只读保留，不改写、不新增同类",
+    "section_4": "既有公共 API、旧路径、state_dict 键一律保留"
+  },
+  "selection_rule": "对每个『去掉编号后仍指向同一职责』的活跃并行组，取仓库已登记证据中通关/被引用的那一版为唯一最优；其余版本标注 SUPERSEDED_EVIDENCE 并只读保留（失败配置不删不藏）。不新造实验结论。",
+  "groups": [
+    {
+      "name": "mixer 主名",
+      "best": "sgc",
+      "evidence": "README §1.1 三分支归一；sgc-h / sgc-h-long 降为兼容别名，sgc_u_* 为旋钮而非后缀名",
+      "others": "兼容别名只读保留（SGC_FAMILY status=alias）"
+    },
+    {
+      "name": "条件② 可变时间尺度可学性诊断台",
+      "best": "scripts/variable_delay_learnability_v2.py",
+      "evidence": "v2 自述『修复实现缺陷 + 等核数对照（新预注册，与 v1 不冲抵）』，W1-W5 通关；README ⑧ 与 docs/VARDELAY_LEARNABILITY_AUDIT.md 引用其 +0.3648 / 0.621× 读数",
+      "others": "scripts/variable_delay_learnability.py 标 SUPERSEDED_EVIDENCE，只读保留（v1 两处已登记口径/实现问题：masked_loss 用 softmax().log() 致 NaN、核数不等）",
+      "note": "全仓唯一严格满足 §1 判断口径的活跃同职责并行副本"
+    },
+    {
+      "name": "POLE_BANK 固定实极点基组读出",
+      "best": "sgc_fast.pole_bank_iir（C++ 导出 sgc_pole_bank_iir）",
+      "evidence": "第四十一阶段 E208/E209：6 档对偶差 <=9.54e-7 <4e-5，独立进程全档 >=7.99x、中位 12.42x，状态 4·D 恒定；与 README §1.1『O(1) 每步』一致",
+      "others": "run_lab11.fft_pole_bank 保留为 FFT 视图对偶参照（不是被删除的实现）",
+      "note": "不是重写 FFT，是同一 LTI 算子的 IIR 视图"
+    },
+    {
+      "name": "C++ 同构后端",
+      "best": "sgc_fast.cpp + sgc_fast.py（6 导出）",
+      "evidence": "§3.2 原地改原文件：本轮在既有源码与包装上追加第 6 个导出，未另存 sgc_fast_v2",
+      "others": "阶段三十七两个判负候选（block_matrices / sigmoid 融合）登记在 results37.json E179，不交付"
+    },
+    {
+      "name": "本轮新增交付产物",
+      "best": "语义名（audit_naming.py / NAMING_AUDIT.md / BEST_VARIANT.* / POLE_BANK_IIR.md / pole_bank_iir_bench.py / results_*.json / COMMIT_MESSAGE_POLE_BANK_IIR.md）",
+      "evidence": "第四十一阶段 E207：新增 9 个文件零编号；既有 40 轮编号产物按 §3.3 只读保留",
+      "others": "无"
+    }
+  ],
+  "no_deletion": true,
+  "no_rename": true,
+  "no_api_change": true,
+  "source": "results_naming_audit.json E207/E211"
+}

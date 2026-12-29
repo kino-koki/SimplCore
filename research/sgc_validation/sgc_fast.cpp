@@ -18,7 +18,8 @@
  * 导出（extern "C"，ctypes 可加载）：
  *   阶段三十三：sgc_kernel_recursive / sgc_iir_stepwise / sgc_analytic_energy
  *   阶段三十七：sgc_kernel_weights / sgc_local_conv
- *   （五个导出同为「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由；
+ *   阶段四十一：sgc_pole_bank_iir
+ *   （六个导出同为「同一算子的实现层翻译」，不新增算子/状态/参数/门控/路由；
  *     另外两个候选判负回退，见下方注释与 results37.json E179）
  *
  * 编译：g++ -O3 -ffp-contract=off -fPIC -shared -o libsgc_fast.so sgc_fast.cpp
@@ -223,6 +224,48 @@ int sgc_local_conv(const float *x, int L, int D, int k, float *out) {
  *     D=32 档 0.53x ⇒ 改为只 C++ 化权重生成层，matmul 交回 BLAS。
  * 源码片段与实测读数保留在 results37.json E179（失败配置不删不藏）。
  */
+
+/* ---------------------------------------------------------------- 阶段四十一：底层算子优化
+ * POLE_BANK 的 IIR 视图（不是「重写 FFT」）。
+ *
+ * run_lab11.fft_pole_bank 用 4 次 rfft/irfft 计算固定实极点基组：
+ *   K_j = rfft(((1-r_j) * r_j^l).astype(float32), n=2L)
+ *   out[:, j*D:(j+1)*D] = irfft(X * K_j[:,None], n=n, axis=0)[:L]
+ * 这正是 README §1.1 登记的「固定实极点基组读出」POLE_BANK=(0,0.5,0.9,0.99)
+ * 的**同一 LTI 算子的 IIR 视图**（ρ 全常数 ⇒ LTI，O(1) 每步、状态 4·D 与 L 无关）：
+ *   y_j[t] = r_j * y_j[t-1] + (1-r_j) * x[t],   y_j[-1] = 0
+ * ρ=0 退化成逐通道瞬时项（与 fft 版逐位一致）。
+ *
+ * 阶段三十七 E187 曾把 fft_pole_bank 判为 DO_NOT_REWRITE，理由是
+ * 「不重写 pocketfft」——本导出**不重写 FFT**，而是换用算子自身的
+ * IIR 视图，等价性由 README §1.1 与阶段三十八 E59 的 FFT≡IIR 对偶
+ * 口径背书（阈值 <4e-5）。两条结论不冲突：E187 否定的是「用 C++
+ * 重绘 DFT」，本轮采纳的是「用已登记的流式递推替换 FFT 卷积」。
+ *
+ * 省掉 4 次 rfft + 4 次 irfft + 4 个 (2L,D) complex128 大临时与
+ * (L,D) 核权重临时；渐近复杂度 O(L·P·D) 不变，只降常数与内存。
+ */
+int sgc_pole_bank_iir(const float *x, int L, int D,
+                      const float *rho, int P, float *out) {
+    if (!x || !rho || !out || L < 0 || D <= 0 || P <= 0) return -1;
+    const int64_t PD = static_cast<int64_t>(P) * D;
+    float *y = new float[D];
+    for (int j = 0; j < P; ++j) {
+        const float r = rho[j];
+        const float c = 1.0f - r;
+        for (int d = 0; d < D; ++d) y[d] = 0.0f;
+        for (int64_t t = 0; t < L; ++t) {
+            const float *xt = x + t * D;
+            float *ot = out + t * PD + static_cast<int64_t>(j) * D;
+            for (int d = 0; d < D; ++d) {
+                y[d] = r * y[d] + c * xt[d];   // float32 乘加，与 numpy 同序
+                ot[d] = y[d];
+            }
+        }
+    }
+    delete[] y;
+    return 0;
+}
 
 /* 同构于 sgc_core.analytic_energy（解析 L2 归一化，double 中间 + 末尾 float32） */
 int sgc_analytic_energy(const float *rho, const float *theta, int M, float *out) {

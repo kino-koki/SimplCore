@@ -1,0 +1,77 @@
+{
+  "meta": "独立干净进程 + 交错 ABBA x5；wall clock，不改变任何算子",
+  "protocol": "ABBA x5，median ratio 主读数，min ratio 辅助",
+  "rows": [
+    {
+      "L": 512,
+      "D": 8,
+      "fft_median_s": 0.0002741994999269082,
+      "iir_median_s": 3.4315000448259525e-05,
+      "median_speedup": 7.9906599546850865,
+      "min_speedup": 10.378306674038638,
+      "duality_diff": 4.76837158203125e-07,
+      "duality_ok": true
+    },
+    {
+      "L": 4096,
+      "D": 32,
+      "fft_median_s": 0.011192690499683522,
+      "iir_median_s": 0.0011977210001532512,
+      "median_speedup": 9.344989774957098,
+      "min_speedup": 57.255935999070516,
+      "duality_diff": 4.76837158203125e-07,
+      "duality_ok": true
+    },
+    {
+      "L": 16384,
+      "D": 8,
+      "fft_median_s": 0.010252314999888767,
+      "iir_median_s": 0.00041482650021862355,
+      "median_speedup": 24.71470601440735,
+      "min_speedup": 28.070752454519337,
+      "duality_diff": 5.066394805908203e-07,
+      "duality_ok": true
+    },
+    {
+      "L": 65536,
+      "D": 8,
+      "fft_median_s": 0.07123451849975027,
+      "iir_median_s": 0.0058598400000846596,
+      "median_speedup": 12.15639309242592,
+      "min_speedup": 44.5239310888494,
+      "duality_diff": 5.364418029785156e-07,
+      "duality_ok": true
+    },
+    {
+      "L": 131072,
+      "D": 8,
+      "fft_median_s": 0.1592018655001084,
+      "iir_median_s": 0.011821649000012258,
+      "median_speedup": 13.466976180729382,
+      "min_speedup": 44.99185535719834,
+      "duality_diff": 9.5367431640625e-07,
+      "duality_ok": true
+    },
+    {
+      "L": 262144,
+      "D": 8,
+      "fft_median_s": 0.5609730010005478,
+      "iir_median_s": 0.04425068550017386,
+      "median_speedup": 12.67715956622511,
+      "min_speedup": 13.1590081450774,
+      "duality_diff": 7.152557373046875e-07,
+      "duality_ok": true
+    }
+  ],
+  "summary": {
+    "min_speedup": 7.9906599546850865,
+    "median_speedup": 12.416776329325515,
+    "max_speedup": 24.71470601440735,
+    "duality_max": 9.5367431640625e-07
+  },
+  "P87": {
+    "pass": true,
+    "rule": "全档 >=2x，中位 >=10x，对偶差 <4e-5；如实登记稀释与反例"
+  },
+  "note": "加速来自省掉 4 次 rfft + 4 次 irfft 与 (2L,D) complex128 大临时；渐近复杂度 O(L·P·D) 不变，只降常数与内存。D=32 档加速较低如实登记；不拿单档倍数冒充端到端倍数"
+}
