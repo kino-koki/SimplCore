@@ -255,7 +255,32 @@ check("极大值外推证据齐备且证伪如实", ex_ok,
       f"10 项判定 {sum(ex.get('checks', {}).values())}/{len(ex.get('checks', {}))}；"
       f"证伪={fals.get('result', '')[:24]}；新路={fals.get('new_route', '')}")
 
-# 18. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 18. 1M 实测 / 流式续跑 / 3 seeds 共模：补实上一轮两处缺口
+us_path = os.path.join(ROOT, "INTEGRATION", "ULTIMATE_SCALE_EVIDENCE.json")
+us = json.load(open(us_path, encoding="utf-8")) if os.path.isfile(us_path) else {}
+mil = us.get("million", {}); sd = us.get("seeds", {})
+us_ok = (
+    all(os.path.isfile(os.path.join(ROOT, p)) for p in (
+        "INTEGRATION/ULTIMATE_SCALE.md", "INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json",
+        "INTEGRATION/ultimate_scale.py"))
+    and us.get("verdict") == "ULTIMATE_SCALE_CONFIRMED"
+    and all(us.get("checks", {}).values()) and len(us.get("checks", {})) >= 11
+    and mil.get("L", 0) >= 1048576
+    and mil.get("resume_max_abs") == 0.0
+    and mil.get("python_dual_max_abs", 1.0) < 4e-5
+    and mil.get("state_size_bytes_cpp") > 0
+    and abs(mil.get("state_size_bytes_cpp", 0) - mil.get("state_logical_bytes", 0)) <= 256
+    and mil.get("tiled") is True
+    and len(sd.get("seeds", [])) == 3
+    and all(v["ci_all_positive"] for v in sd.get("aggregate", {}).values())
+    and sd.get("sat_width", 1.0) <= 0.01
+)
+check("1M 实测与续跑/多 seed 共模证据齐备", us_ok,
+      f"L={mil.get('L')}；resume 逐位 {mil.get('resume_max_abs')}；"
+      f"对偶 {mil.get('python_dual_max_abs')}；加速 {mil.get('speedup_vs_python_quality')}×；"
+      f"seeds {len(sd.get('seeds', []))}；饱和宽度 {sd.get('sat_width')}")
+
+# 19. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

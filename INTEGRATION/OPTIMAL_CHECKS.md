@@ -5,7 +5,7 @@
 > python INTEGRATION/run_optimal_checks.py
 > python INTEGRATION/run_optimal_checks.py --json /path/result.json
 > ```
-> 结果：**PASS 26 / SKIP 2 / FAIL 0**（28 项，含革命性迭代与极大值外推台架），恢复 22 个被写回文件、
+> 结果：**PASS 28 / SKIP 2 / FAIL 0**（30 项，含革命/外推/1M/3seeds 台架），恢复 22 个被写回文件、
 > 清理 7 个运行期新增文件，工作区干净，退出码 0。
 > 相关：[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md)、
 > [`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md) §10。
@@ -24,8 +24,10 @@
 | `scripts/validate_imports.py --quick` | 1 | 需 torch，记 SKIP |
 | `INTEGRATION/adaptive_optimal.py` 革命性迭代台架 | 1 | PASS（逐位对偶 + 帕累托支配） |
 | `INTEGRATION/extreme_extrapolation.py --quick` 极大值外推台架 | 1 | PASS（10/10 判定） |
+| `INTEGRATION/ultimate_scale.py --phase million --no-python-dual` | 1 | PASS（1M 实测 + 续跑逐位） |
+| `INTEGRATION/ultimate_scale.py --phase seeds` | 1 | PASS（3 seeds CI 全正） |
 | `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 16/16 PASS |
-| **合计** | **28** | **26 PASS / 2 SKIP / 0 FAIL** |
+| **合计** | **30** | **28 PASS / 2 SKIP / 0 FAIL** |
 
 判据沿用仓库纪律：**缺料记 SKIP 不记 FAIL**，并打印原因
 （本环境无 `torch`，与 `CI_WORKFLOW_SCOPE_AUDIT` 的 `--check` 静态自证
@@ -126,8 +128,8 @@ tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`*
 在 (bpc, us/token) 平面支配全部 4 个对照臂。详见
 [`REVOLUTION.md`](REVOLUTION.md) 与
 [`REVOLUTION_EVIDENCE.json`](REVOLUTION_EVIDENCE.json)。
-默认 28 项 **26 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 30 项
-**28 PASS / 2 SKIP / 0 FAIL**。
+默认 30 项 **28 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 32 项
+**30 PASS / 2 SKIP / 0 FAIL**。
 
 ## 7. 第八轮：极大值外推台架纳入默认验收
 
@@ -145,3 +147,13 @@ tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`*
 
 `--smoke` 防回归模式（约 9s）明确标注 `statistical_power_insufficient`，
 把 bpc 统计判据延迟到完整证据背书，不伪判。
+
+## 8. 第九轮：1M 实测与 3 seeds 进入默认验收
+
+新增两项：`ultimate_scale.py --phase million --no-python-dual`（约 5s）
+机械核验 **L=1048576 实跑 + 16 段状态续跑逐位相同**；
+`--phase seeds`（约 9s）核验 **3 seeds 共模校正 + bootstrap CI 全正**。
+完整的 1M Python 逐位对偶需约 130s，由
+[`ULTIMATE_SCALE_EVIDENCE.json`](ULTIMATE_SCALE_EVIDENCE.json) 背书，
+guard 模式把这两项列入 `deferred_checks`，**不伪判、不记 PASS**。
+报告见 [`ULTIMATE_SCALE.md`](ULTIMATE_SCALE.md)。

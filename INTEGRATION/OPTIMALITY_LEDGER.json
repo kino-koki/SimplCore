@@ -9,7 +9,7 @@
       "不新增质量宣称",
       "不回填历史快照"
     ],
-    "note": "历史既有配置里「最便宜+最优秀」不可同时成立；本轮以革命性迭代（质量臂 C++ 同构实现层翻译）创造了同时成立的新配置，见 revolution_resolution；第八轮经严格证伪后选新路，验证革命可外推到极大值"
+    "note": "历史既有配置里「最便宜+最优秀」不可同时成立；本轮以革命性迭代（质量臂 C++ 同构实现层翻译）创造了同时成立的新配置，见 revolution_resolution；第八轮经严格证伪后选新路，验证革命可外推到极大值；第九轮把闭式 1M 外推补成实测，并把单 seed 补成 3 seeds CI"
   },
   "cheapest_and_best": {
     "question": "是否存在一个配置同时在质量、时间成本、状态成本三轴上全局最优？",
@@ -176,5 +176,18 @@
     "closed_form": "O(1) 每 token 2496 运算 / O(1) 状态 15968 B vs attention O(L^2)/O(L)；状态比 ∝ L",
     "final_verdict": "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME",
     "boundary": "wall-clock 绝对时间不外推；cost_law good=0 判负不改写；tiled_eval 已登记；DENIED 等边界不撤销"
+  },
+  "ultimate_scale": {
+    "report": "INTEGRATION/ULTIMATE_SCALE.md",
+    "evidence": "INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json",
+    "measured_L": 1048576,
+    "dual_max_abs": 1.0728836059570312e-05,
+    "speedup": 97.2,
+    "resume": "16 段续跑与一次连续处理逐位一致（0.0），O(1) 常驻状态 ⇒ 可流式无限长",
+    "seeds": 3,
+    "sat_width": 0.00116,
+    "ci_all_positive": true,
+    "final_verdict": "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME_MEASURED_AT_1M",
+    "boundary": "L=1M 周期平铺 tiled=true；wall-clock 绝对时间不外推；L=1G 仍闭式；状态轴不宣称最优；DENIED 等边界不撤销"
   }
 }

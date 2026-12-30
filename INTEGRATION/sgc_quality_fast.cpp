@@ -56,10 +56,12 @@ static void sgc_quality_window(
     int L, int V,
     float gain, float theta_thr, float sgc_blend,
     float local_gain, float local_decay, float pole_bank_gain,
-    float *out                /* L*D */
+    float *out,               /* L*D */
+    State *st_ref             /* 非空时复用/回写状态，实现流式续跑 */
 ) {
-    State st;
-    std::memset(&st, 0, sizeof(st));
+    State local;
+    State &st = st_ref ? *st_ref : local;
+    if (!st_ref) std::memset(&local, 0, sizeof(local));
 
     /* 预计算 SGC 递推系数（与 numpy 的 float32 表达式同构） */
     float a[M], b[M];
@@ -201,7 +203,7 @@ extern "C" void sgc_quality_batch(
                            ids_all + (size_t)w * L, L, V,
                            gain, theta_thr, sgc_blend,
                            local_gain, local_decay, pole_bank_gain,
-                           out_all + (size_t)w * L * D);
+                           out_all + (size_t)w * L * D, nullptr);
     }
 }
 
@@ -216,5 +218,27 @@ extern "C" void sgc_quality_sequence(
 ) {
     sgc_quality_window(E, val_proj, tag_proj, probe, rho, theta, coef,
                        ids, L, V, gain, theta_thr, sgc_blend,
-                       local_gain, local_decay, pole_bank_gain, out);
+                       local_gain, local_decay, pole_bank_gain, out, nullptr);
+}
+
+/* ---- 流式续跑导出 ---------------------------------------------------------
+ * 同一 State 布局、同一算子、同一循环，只是把状态的所有权交给调用方：
+ * 一次连续处理 L 与分 K 段续跑必须逐位一致，且状态缓冲大小与 L 无关。
+ * 这是「O(1) 常驻状态 ⇒ 可流式无限长」的机械证据，不新增任何算子/状态/
+ * 参数/门控/路由；状态内容仍是 CollisionAwareHashArm.step 的同一组变量。
+ */
+extern "C" int sgc_quality_state_size() { return (int)sizeof(State); }
+
+extern "C" void sgc_quality_resume(
+    const float *E, const float *val_proj, const float *tag_proj,
+    const float *probe, const float *rho, const float *theta, const float *coef,
+    const long long *ids, int L, int V,
+    float gain, float theta_thr, float sgc_blend,
+    float local_gain, float local_decay, float pole_bank_gain,
+    void *state_buf, float *out
+) {
+    sgc_quality_window(E, val_proj, tag_proj, probe, rho, theta, coef,
+                       ids, L, V, gain, theta_thr, sgc_blend,
+                       local_gain, local_decay, pole_bank_gain, out,
+                       (State *)state_buf);
 }

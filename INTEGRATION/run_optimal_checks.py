@@ -50,6 +50,11 @@ READ_ONLY = [
      "adaptive_optimal（革命性迭代：单一配置最优秀+最便宜）"),
     (["python3", "INTEGRATION/extreme_extrapolation.py", "--quick"],
      "extreme_extrapolation --quick（极大值外推，同统计力度）"),
+    (["python3", "INTEGRATION/ultimate_scale.py", "--phase", "million",
+      "--no-python-dual"],
+     "ultimate_scale million guard（1M 实测 + 16 段续跑逐位对偶）"),
+    (["python3", "INTEGRATION/ultimate_scale.py", "--phase", "seeds"],
+     "ultimate_scale seeds（3 seeds 共模校正 + bootstrap CI）"),
 ]
 
 SKIP_MARKERS = ("ModuleNotFoundError", "No module named", "ImportError", "NOT_EXECUTED")

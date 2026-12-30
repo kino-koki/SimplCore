@@ -95,7 +95,7 @@ tiled_eval_disclosed                 PASS
 ```
 `verdict: EXTRAPOLATION_CONFIRMED`。
 
-### 闭式外推（明确标注不是实测）
+### 闭式外推（L=1M 已由第九轮实测补实，见 `ULTIMATE_SCALE.md`；L=1G 仍为闭式性质外推）
 
 | L | C++ 状态 | attention 状态 | 状态比 | attention 打分矩阵 |
 |---:|---:|---:|---:|---:|

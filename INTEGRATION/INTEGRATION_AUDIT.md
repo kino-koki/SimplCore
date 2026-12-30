@@ -376,3 +376,45 @@ L≥65536 用确定性周期平铺（语料仅 240000 tokens），
 `statistical_power_insufficient`，bpc 统计判据延迟到完整证据背书，
 不伪判；自检新增「极大值外推证据齐备且证伪如实」核验；
 推送后由 `--tree` 全量比对背书。
+
+## 14. 第九轮：把「闭式外推」补成 1M 实测，把单 seed 补成 3 seeds CI
+
+「继续」这一轮不做新宣称，而是补实第八轮报告自己标注的两处缺口：
+`EXTRAPOLATION_PROOF.md` §3 的「闭式外推 1M/1G 非实测」，
+以及共模诊断只有单 seed、`--smoke` 标注 `statistical_power_insufficient`。
+完整报告 [`ULTIMATE_SCALE.md`](ULTIMATE_SCALE.md)、合并证据
+[`ULTIMATE_SCALE_EVIDENCE.json`](ULTIMATE_SCALE_EVIDENCE.json)、台架
+[`ultimate_scale.py`](ultimate_scale.py)，**11/11 判定全过**。
+
+**1M 实跑**：L=1048576 单窗口，C++ 质量臂 **1.345 s**（1.2827 us/token），
+Python 质量臂 **130.771 s**，加速 **97.2×**；特征矩阵逐位对偶
+**1.073e-05 < 4e-5**；常驻状态 C++ `sizeof(State)` = **16040 B**
+（Python 逻辑读数 15968 B，差 72 B 为布局/计数口径，如实登记）；
+attention 的 O(L²) 打分矩阵需 4.398e12 B，不可执行。
+
+**流式续跑（构造性证据）**：给 C++ 内核加 `sgc_quality_resume` /
+`sgc_quality_state_size`——同一 State 布局、同一算子、同一循环，
+只把状态所有权交给调用方（`no_new_mechanism`）。1M 切成
+**16 段 × 65536** 用同一状态缓冲连续续跑，逐段与一次连续处理比对
+`resume_max_abs = 0.0`（**逐位完全相同**），耗时 1.325 s 与一次调用同量级。
+⇒ 段数可任意增加、常驻状态恒为 16040 B，这是「状态 O(1) ⇒ 可流式无限长」
+的直接构造性证据，不依赖计时外推。
+
+**3 seeds 共模校正**：3 个独立 codec（3000/3001/3002）× 5 长度档、
+`n_train=12/n_eval=2`、逐窗配对 bootstrap。所有档 **CI 下界全 >0**、
+优势从不转负、**6/6 窗全赢**；L≥8192 跨 seed 饱和宽度 **0.00116**
+（优势 0.1405 → 0.1057）。⇒ 第八轮「共模 + 相对优势饱和」诊断不是单 seed 偶然。
+
+**边界**：L=1M 用确定性周期平铺（语料 240000 tokens），`tiled=true`
+逐档登记，不作 1M 真实语料多样性宣称；wall-clock 绝对时间不外推，
+`cost_law good=0` 判负不改写，L=1G 仍只作闭式性质外推；
+状态轴仍 16040/15968 B，不宣称最优；机制对照台非端到端梯度真训 LM，
+`DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 全不撤销；
+`resume` 只是实现层翻译延伸，既有 2469 路径字节零改动，
+`.so` 编译到仓库外不入库。
+
+**固化**：验收台默认纳入 `million guard`（约 5s）与 `seeds`（约 9s）；
+guard 模式把 Python 逐位对偶与加速比两项列为 `deferred_checks`
+延迟到完整证据背书（约 130s），不伪判、不记 PASS；自检新增
+「1M 实测与续跑/多 seed 共模证据齐备」核验；推送后由 `--tree`
+全量比对背书。
