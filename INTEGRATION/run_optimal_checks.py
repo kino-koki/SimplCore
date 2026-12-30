@@ -17,7 +17,7 @@
 2. 按需做一次**纯本地** ``.github/workflows/ci.yml`` 安装（让
    ``ci_entrypoint_check`` 的 W2 成立，对应 ``CI_WORKFLOW_SCOPE_AUDIT.md``
    的「资产本机 100% 就绪」），该安装产物被 .gitignore 忽略、不推送；
-3. 串跑全部自证与只读复核；
+3. 串跑全部自证、只读复核与革命性迭代台架（自动编译 .so 到仓库外）；
 4. ``finally`` 恢复所有被改动字节、删除所有新增文件，工作区回到原状；
 5. 恢复后再跑一次 ``INTEGRATION/verify_integration.py`` 作为终检。
 
@@ -46,6 +46,8 @@ SELF_CHECKS = sorted(
 READ_ONLY = [
     (["python3", "scripts/check_ci_equiv.py", "--check"], "check_ci_equiv --check"),
     (["python3", "scripts/validate_imports.py", "--quick"], "validate_imports --quick"),
+    (["python3", "INTEGRATION/adaptive_optimal.py"],
+     "adaptive_optimal（革命性迭代：单一配置最优秀+最便宜）"),
 ]
 
 SKIP_MARKERS = ("ModuleNotFoundError", "No module named", "ImportError", "NOT_EXECUTED")

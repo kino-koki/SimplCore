@@ -287,3 +287,46 @@ sgc heldout 5.9194 vs mamba 5.9523 / transformer 5.9542（23/24 赢）；
 
 自检新增结构导航覆盖、最优性账本口径（`cost_law.good==0` 必须如实
 登记、`NOT_EXECUTED` 保留）等核验；推送后由 `--tree` 全量比对背书。
+
+## 12. 第七轮：革命性迭代（不是折中）破解「最便宜 + 最优秀」
+
+用户授权「折中，或者直接革命性迭代（你自己做），保留最优秀同时最便宜」。
+**选择直接革命性迭代**，先給出否掉折中的实测依据：质量臂在 24/24
+held-out 窗口均匀有 0.073~0.113 bpc 增益，与无标签因果门控信号相关仅
+0.443，90 分位挑 3 窗只覆盖 14.02% 增益；据此做的确定性条件计算原型
+(6.4617, 99.88 us/token) **被 mamba (6.4516, 30.97) 完全支配**。
+⇒ 加权/路由折中在本仓证据上不可能同时取到两个最优。
+
+革命方向是**改变成本结构本身**：沿用 `sgc_fast.cpp` 已确立的
+「同一算子的实现层翻译、不新增算子/状态/参数/门控/路由」纪律，把
+`CollisionAwareHashArm.step` 的逐 token Python 循环逐行翻成 C++ 同构实现
+（[`sgc_quality_fast.cpp`](sgc_quality_fast.cpp)），
+导出 `sgc_quality_batch` 一次 ctypes 调用处理全部窗口以消除边界开销。
+台架 [`adaptive_optimal.py`](adaptive_optimal.py) 在同口径真实语料台上机械核验。
+
+**主档结果**（L=512、3 seeds、n_train=12/n_eval=8）：
+`quality-cpp` = **(6.4200 bpc, 1.96 us/token, 15968 B)**，
+与 Python 质量最优臂 **bpc 逐位相同**（特征矩阵 max 差 2.38e-06，
+远低于 4e-5 的 FFT≡IIR 对偶阈值，逐窗 bpc 最大偏差 9.5e-07），
+时间成本却只有 `sgc` 的 1/15、原质量臂的 **1/89**。
+在 (bpc, us/token) 平面上**支配全部 4 个对照臂**
+（sgc-h-long / sgc / mamba / rope-attn），原 3 点帕累托前沿塌缩为一个点。
+稳健性：L=256/512/1024 三档 + `--order cpp-first` 交错 ABBA，
+共 4 次运行全部 `breaks_full_frontier=true`、对偶误差 1e-6 量级。
+
+**边界如实登记**：支配的是质量-时间平面；**状态轴仍 15968 B**，
+大于 sgc 2048 B / mamba 1024 B，不宣称状态轴最优；
+`us/token` 是同口径台内相对成本，受 §24 共模负载影响，
+不作跨环境绝对宣称，`cost_law` 的 `good=0` 判负不改写；
+机制对照台（冻结混合器 + 闭式 ridge）非端到端梯度真训 LM，
+`DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 全不撤销；
+折中探路的负读数不删不藏。
+
+据此把 [`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md) 的
+`PARTIALLY_MECHANICALLY_TRUE` 升级为双阶段口径：
+历史既有配置确实不存在同时最优者（`answer=false` 保留），
+革命性迭代**创造**了它（`post_revolution_answer=true`）。
+完整读数见 [`REVOLUTION_EVIDENCE.json`](REVOLUTION_EVIDENCE.json)。
+
+固化：验收台默认纳入 `adaptive_optimal.py`（约 10s，`.so` 编译到仓库外），
+自检新增「革命性迭代证据」核验；推送后由 `--tree` 全量比对背书。

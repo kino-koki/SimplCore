@@ -192,12 +192,40 @@ ledger_ok = (
     and axes.get("cost_law 成本律") is False
     and "NOT_EXECUTED" in led.get("real_training", {}).get("boundary", "")
     and os.path.isfile(os.path.join(ROOT, "INTEGRATION", "QUICK_START.md"))
+    and led.get("meta", {}).get("verdict") == "RESOLVED_BY_REVOLUTION"
+    and led.get("cheapest_and_best", {}).get("post_revolution_answer") is True
 )
 check("最优性账本口径未被误读", ledger_ok,
-      f"帕累托前沿 {led.get('cheapest_and_best', {}).get('same_protocol_table', {}).get('pareto_front_size')} 点；"
-      f"状态/质量/成本律 = {axes.get('state_law 状态律')}/{axes.get('quality_law 质量律')}/{axes.get('cost_law 成本律')}；NOT_EXECUTED 保留")
+      f"历史前沿 {led.get('cheapest_and_best', {}).get('same_protocol_table', {}).get('pareto_front_size')} 点；"
+      f"状态/质量/成本律 = {axes.get('state_law 状态律')}/{axes.get('quality_law 质量律')}/{axes.get('cost_law 成本律')}；"
+      f"NOT_EXECUTED 保留；革命性迭代已登记")
 
-# 16. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 16. 革命性迭代证据：单一配置同时最优秀+最便宜（实测、逐位对偶、多档稳健）
+ev_path = os.path.join(ROOT, "INTEGRATION", "REVOLUTION_EVIDENCE.json")
+ev = json.load(open(ev_path, encoding="utf-8")) if os.path.isfile(ev_path) else {}
+rev_files = ("INTEGRATION/REVOLUTION.md", "INTEGRATION/REVOLUTION_EVIDENCE.json",
+             "INTEGRATION/sgc_quality_fast.cpp", "INTEGRATION/adaptive_optimal.py")
+rev_path = os.path.join(ROOT, "INTEGRATION", "REVOLUTION.md")
+rev_text = ""
+if os.path.isfile(rev_path):
+    with open(rev_path, encoding="utf-8") as f:
+        rev_text = f.read()
+rev_ok = (
+    all(os.path.isfile(os.path.join(ROOT, p)) for p in rev_files)
+    and ev.get("pareto", {}).get("verdict") == "SINGLE_CONFIG_BOTH_BEST_AND_CHEAPEST"
+    and ev.get("pareto", {}).get("breaks_full_frontier") is True
+    and len(ev.get("pareto", {}).get("dominates", [])) >= 4
+    and ev.get("dual_max_abs", 1.0) < 4e-5
+    and ev.get("all_runs_frontier_breaking") is True
+    and len(ev.get("robustness", {})) >= 3
+    and "状态轴仍" in rev_text and "15968 B" in rev_text
+    and "不宣称状态轴最优" in rev_text
+)
+check("革命性迭代证据齐备且边界如实", rev_ok,
+      f"point={ev.get('pareto', {}).get('point')}；逐位对偶 {ev.get('dual_max_abs')}；"
+      f"稳健复跑 {len(ev.get('robustness', {}))} 次；加速 {ev.get('speedup_vs_python_quality')}×")
+
+# 17. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

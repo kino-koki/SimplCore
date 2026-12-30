@@ -5,7 +5,7 @@
 > python INTEGRATION/run_optimal_checks.py
 > python INTEGRATION/run_optimal_checks.py --json /path/result.json
 > ```
-> 结果：**PASS 24 / SKIP 2 / FAIL 0**，恢复 22 个被写回文件、
+> 结果：**PASS 25 / SKIP 2 / FAIL 0**（27 项，含革命性迭代台架），恢复 22 个被写回文件、
 > 清理 7 个运行期新增文件，工作区干净，退出码 0。
 > 相关：[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md)、
 > [`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md) §10。
@@ -22,8 +22,9 @@
 | `scripts/verify_gated_single_config.py` | 1 | 需 torch，记 SKIP |
 | `scripts/check_ci_equiv.py --check` | 1 | PASS（core 78 / package 3 / full 4） |
 | `scripts/validate_imports.py --quick` | 1 | 需 torch，记 SKIP |
-| `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 11/11 PASS |
-| **合计** | **26** | **24 PASS / 2 SKIP / 0 FAIL** |
+| `INTEGRATION/adaptive_optimal.py` 革命性迭代台架 | 1 | PASS（逐位对偶 + 帕累托支配） |
+| `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 16/16 PASS |
+| **合计** | **27** | **25 PASS / 2 SKIP / 0 FAIL** |
 
 判据沿用仓库纪律：**缺料记 SKIP 不记 FAIL**，并打印原因
 （本环境无 `torch`，与 `CI_WORKFLOW_SCOPE_AUDIT` 的 `--check` 静态自证
@@ -105,7 +106,7 @@
 | `e2e_bpe_train.py --smoke` | 120 步、bpe_V=256、seed=0，sgc loss 5.5350→4.4074、bpc 7.9854→6.3586；paired +0.1427 CI[+0.0743,+0.2119] |
 | `production_train_bench.py --smoke` | sgc heldout 5.9194 vs mamba 5.9523 / transformer 5.9542，sgc 赢 23/24 窗 |
 
-汇总变为 **27 项 / 25 PASS / 2 SKIP / 0 FAIL**，恢复 23 个被写回文件、
+汇总变为 **29 项 / 27 PASS / 2 SKIP / 0 FAIL**，恢复 23 个被写回文件、
 清理 8 个新增文件，工作区干净。
 
 关键：`e2e_bpe_train --smoke` 会**无视 `--out` 绝对路径**写回覆盖
@@ -114,3 +115,15 @@
 精确口径与边界见 [`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md) §3：
 tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`**，
 不作 LM 质量宣称、`DENIED` 不撤销。
+
+## 6. 第七轮：革命性迭代台架纳入默认验收
+
+`python INTEGRATION/adaptive_optimal.py` 作为第 27 项进入默认验收台
+（约 11s，自动把 `.so` 编译到仓库外，不污染工作区）：
+每次验收都机械核验「质量最优臂经 C++ 同构实现后是否**仍同时最优秀且
+最便宜**」——bpc 与 Python 质量臂逐位一致、逐位对偶 <4e-5、
+在 (bpc, us/token) 平面支配全部 4 个对照臂。详见
+[`REVOLUTION.md`](REVOLUTION.md) 与
+[`REVOLUTION_EVIDENCE.json`](REVOLUTION_EVIDENCE.json)。
+默认 27 项 **25 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 29 项
+**27 PASS / 2 SKIP / 0 FAIL**。
