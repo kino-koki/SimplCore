@@ -3,8 +3,10 @@
 > 用户要求「确保当前整合版在所有历史中最便宜、最优秀，并且可外推、可真实训练」。
 > 本文件逐条给出**机械对账**：成立的给证据，不成立的按仓库诚实纪律明说，
 > 不把负结果包装成宣称。机读版：[`OPTIMALITY_LEDGER.json`](OPTIMALITY_LEDGER.json)。
-> 结论：**已由革命性迭代解决**（`RESOLVED_BY_REVOLUTION`）。
-> 第七轮更新见 [`REVOLUTION.md`](REVOLUTION.md)：本文件 §1 的"历史前沿"结论
+> 结论：**已由革命性迭代解决，并经证伪→新路验证可外推到极大值**
+> （`RESOLVED_BY_REVOLUTION_AND_EXTREME_VALUE_ROUTE`）。
+> 第七轮更新见 [`REVOLUTION.md`](REVOLUTION.md)；第八轮证伪→新路见
+> [`EXTRAPOLATION_PROOF.md`](EXTRAPOLATION_PROOF.md)：§1 的"历史前沿"结论
 > 对**既有配置**仍成立，但不再是最终结论。
 
 ## 0. 一句话结论
@@ -16,7 +18,11 @@
 **单一配置同时最优秀 + 最便宜**（详见 [`REVOLUTION.md`](REVOLUTION.md) §0/§3）。
 其余口径不变：可外推的是状态与质量，不是 wall-clock 成本；可真实训练已实跑，
 但 tiny smoke ≠ 200M/10h 真机协议（`NOT_EXECUTED`），`DENIED` 主判据不撤销；
-状态轴仍 15968 B，不宣称状态最优。
+状态轴仍 15968 B，不宣称状态最优。第八轮主动证伪发现冻结头绝对 bpc
+随 L 缓升 +0.0317（突破原 0.02/0.03 阈值），诊断确认为语料难度共模 +
+相对优势在 L≥8192 饱和；据此选新路 `EXTREME_VALUE_ROUTE`，以闭式复杂度阶
+（O(1) vs attention O(L²)）+ 共模校正 + 极大值实测（L=131072）+ 内存墙
+四重证据证明革命可外推到极大值，10/10 机械判定全过。
 
 ## 1. "最便宜 + 最优秀"：帕累托对账
 

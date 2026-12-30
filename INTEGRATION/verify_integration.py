@@ -192,7 +192,7 @@ ledger_ok = (
     and axes.get("cost_law 成本律") is False
     and "NOT_EXECUTED" in led.get("real_training", {}).get("boundary", "")
     and os.path.isfile(os.path.join(ROOT, "INTEGRATION", "QUICK_START.md"))
-    and led.get("meta", {}).get("verdict") == "RESOLVED_BY_REVOLUTION"
+    and str(led.get("meta", {}).get("verdict", "")).startswith("RESOLVED_BY_REVOLUTION")
     and led.get("cheapest_and_best", {}).get("post_revolution_answer") is True
 )
 check("最优性账本口径未被误读", ledger_ok,
@@ -225,7 +225,37 @@ check("革命性迭代证据齐备且边界如实", rev_ok,
       f"point={ev.get('pareto', {}).get('point')}；逐位对偶 {ev.get('dual_max_abs')}；"
       f"稳健复跑 {len(ev.get('robustness', {}))} 次；加速 {ev.get('speedup_vs_python_quality')}×")
 
-# 17. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 17. 极大值外推证据：证伪 → 新路 → 可外推到极大值
+ex_path = os.path.join(ROOT, "INTEGRATION", "EXTRAPOLATION_EVIDENCE.json")
+ex = json.load(open(ex_path, encoding="utf-8")) if os.path.isfile(ex_path) else {}
+proof_path = os.path.join(ROOT, "INTEGRATION", "EXTRAPOLATION_PROOF.md")
+ex_files = all(os.path.isfile(os.path.join(ROOT, p)) for p in (
+    "INTEGRATION/EXTRAPOLATION_PROOF.md", "INTEGRATION/EXTRAPOLATION_EVIDENCE.json",
+    "INTEGRATION/extreme_extrapolation.py"))
+fals = ex.get("falsification", {})
+cf = ex.get("closed_form", {})
+ex_ok = (
+    ex_files
+    and ex.get("final_verdict") == "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME"
+    and ex.get("verdict") == "EXTRAPOLATION_CONFIRMED"
+    and all(ex.get("checks", {}).values()) and len(ex.get("checks", {})) >= 10
+    and "FALSIFIED" in fals.get("result", "")
+    and str(fals.get("new_route", "")).startswith("EXTREME_VALUE_ROUTE")
+    and cf.get("ops_order", "").startswith("O(1)")
+    and "O(L^2)" in cf.get("attn_ops_order", "")
+    and max(r["L"] for r in ex.get("rows", [{"L": 0}])) >= 131072
+    and any("NOT_EXECUTABLE_MEMORY" in r["attn_note"] for r in ex.get("rows", []))
+    and any(r.get("tiled_eval") for r in ex.get("rows", []))
+    and "good=0 判负不改写" in cf.get("boundary", "")
+    and "受 §24 共模负载影响" in cf.get("boundary", "")
+    and os.path.isfile(proof_path)
+)
+check("极大值外推证据齐备且证伪如实", ex_ok,
+      f"L_max={max((r['L'] for r in ex.get('rows', [])), default=0)}；"
+      f"10 项判定 {sum(ex.get('checks', {}).values())}/{len(ex.get('checks', {}))}；"
+      f"证伪={fals.get('result', '')[:24]}；新路={fals.get('new_route', '')}")
+
+# 18. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

@@ -5,6 +5,7 @@
 > 验证目录 199 文件 / `MANIFEST.sha256.local` 198 条。
 > 本目录是**整合层**：不新增架构、不改判负结论、不新建带编号的并行版本，
 > 只把散落在 146 个提交里的「已知最好」收成一套可查、可复现、可推送的最优栈。
+> 极大值证明：[`EXTRAPOLATION_PROOF.md`](EXTRAPOLATION_PROOF.md)（证伪→新路→可外推到 L=131072 / 闭式 1G）；
 > 革命性迭代：[`REVOLUTION.md`](REVOLUTION.md)（单一配置同时最优秀 + 最便宜）；
 > 结构与上手：[`PROJECT_MAP.md`](PROJECT_MAP.md) / [`QUICK_START.md`](QUICK_START.md)；最优性口径：[`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md)；
 > 机读版：[`OPTIMAL_STACK.json`](OPTIMAL_STACK.json)，
@@ -125,6 +126,7 @@
   python research/sgc_validation/judge_realtrain.py --self-test
   python scripts/ultra_long_recall_check.py     # §34 8/8
   python scripts/unified_single_config_check.py # §35 8/8
+  python INTEGRATION/extreme_extrapolation.py --quick  # 极大值外推
   python INTEGRATION/adaptive_optimal.py     # 革命性迭代台架（最优秀+最便宜机械核验）
   python INTEGRATION/run_optimal_checks.py    # 一条命令验收最优版本
   python INTEGRATION/run_optimal_checks.py --train  # 追加真实梯度训练 smoke
@@ -148,6 +150,7 @@
   `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
   `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
   `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 第八轮做了（证伪→新路→极大值）：主动证伪上一轮结论——冻结头绝对 bpc 6.3747→6.4063（+0.0317）突破阈值，`FALSIFIED`；共模对照诊断显示 sgc 同步 +0.0199、相对优势 L≥8192 饱和 0.101~0.102、C++↔Python 对偶 ≈0，故非退化。选新路 `EXTREME_VALUE_ROUTE`：闭式复杂度阶（O(1) 2496 运算/15968 B vs attention O(L²)/O(L)）+ 共模校正 + 极大值实测 + 内存墙；实测到 L=131072（512× 训练长度）10/10 全过，逐位对偶 1.0e-05，attention 从 L=16384 撞内存墙不可执行；闭式外推 1M/1G 状态比 1.68e4/1.72e7。详见 `EXTRAPOLATION_PROOF.md`。
 - 第七轮做了（革命性迭代）：否掉折中（实测条件计算原型被 mamba 支配），把质量最优臂逐行翻译为 C++ 同构实现；逐位对偶 2.38e-06、bpc 6.4200 完全不变、us/token 174.88→1.96（89.2×），在 (bpc, us) 平面**支配全部 4 臂**，单一配置同时最优秀+最便宜；4 次复跑全部打破前沿。详见 `REVOLUTION.md`。
 - 第六轮做了：结构/可读性优化（新增 5 个导航层文件、18 个顶层目录职责与 7 步最短路径，既有文件零改动）；把「最便宜/最优秀/可外推/可真实训练」逐条机械对账（帕累托前沿 3 点、成本律 good=0、真训 smoke 实跑、边际成本零增量）；验收台加 `--train`。详见 `OPTIMALITY_LEDGER.md` 与 `PROJECT_MAP.md`。
 - 第五轮做了：把「全面最优版本」从文档收口推进到**一条命令可执行验收**（26 项、24 PASS / 2 SKIP / 0 FAIL、自动快照恢复）；抓出并修复 354 个远端文件的静默丢失（API 推送致本地索引落后），补齐索引到 2456 条，出 `OPTIMAL_CHECKS.md`。

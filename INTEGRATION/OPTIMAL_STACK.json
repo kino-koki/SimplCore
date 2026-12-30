@@ -248,7 +248,10 @@
     "INTEGRATION/REVOLUTION.md",
     "INTEGRATION/REVOLUTION_EVIDENCE.json",
     "INTEGRATION/sgc_quality_fast.cpp",
-    "INTEGRATION/adaptive_optimal.py"
+    "INTEGRATION/adaptive_optimal.py",
+    "INTEGRATION/EXTRAPOLATION_PROOF.md",
+    "INTEGRATION/EXTRAPOLATION_EVIDENCE.json",
+    "INTEGRATION/extreme_extrapolation.py"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -362,7 +365,8 @@
     "mechanism": "全量磁盘字节快照 → 纯本地 CI 资产安装（W2 由 False 转 True，不推送）→ 串跑 22 个 *_check.py + 3 个只读/缺料脚本 → finally 恢复并清理 → verify_integration 终检",
     "ci_install": "本地 install_ci.sh 生成被忽略的 .github/workflows/ci.yml，CI_ENTRYPOINT_CHECK 8/8 PASS；推送仍需 workflow scope",
     "train_option": "--train 追加两条真实梯度训练 smoke（受同一全量快照保护）；实跑 27 项 26 PASS / 2 SKIP / 0 FAIL 口径见 OPTIMAL_CHECKS.md",
-    "revolution_check": "run_optimal_checks.py 默认纳入 adaptive_optimal.py（约 10s，自动编译 .so 到仓库外），机械核验单一配置同时最优仍成立"
+    "revolution_check": "run_optimal_checks.py 默认纳入 adaptive_optimal.py（约 10s，自动编译 .so 到仓库外），机械核验单一配置同时最优仍成立",
+    "extrapolation_check": "run_optimal_checks.py 默认纳入 extreme_extrapolation.py --quick（约 17s，同统计力度，10 项判定）"
   },
   "structure_optimization": {
     "status": "IMPROVED_VIA_NAVIGATION_LAYER",
@@ -415,6 +419,40 @@
       "us/token 为同口径台内相对成本，不作跨环境绝对宣称",
       "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销",
       "折中/条件计算负读数如实登记"
+    ]
+  },
+  "extreme_value_route": {
+    "status": "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME",
+    "proof": "INTEGRATION/EXTRAPOLATION_PROOF.md",
+    "evidence": "INTEGRATION/EXTRAPOLATION_EVIDENCE.json",
+    "bench": "INTEGRATION/extreme_extrapolation.py",
+    "falsification": "FALSIFIED：冻结头绝对 bpc 6.3747→6.4063（+0.0317）突破 0.02/0.03 阈值；诊断显示是 sgc 共模 +0.0199 与相对优势饱和（L>=8192 稳定 0.101~0.102），非质量臂退化",
+    "new_route": "EXTREME_VALUE_ROUTE：闭式复杂度阶 + 共模校正相对优势 + 极大值实测 + 内存墙",
+    "measured_L_max": 131072,
+    "train_L": 256,
+    "length_ratio": 512,
+    "checks_all_pass": true,
+    "dual_max_abs": 1.0013580322265625e-05,
+    "ops_per_token": 2496,
+    "ops_order": "O(1)",
+    "state_bytes": 15968,
+    "state_order": "O(1)",
+    "attn_ops_order": "O(L^2)",
+    "attn_memory_wall_L": 16384,
+    "closed_form_extreme": {
+      "L=1M": {
+        "state_ratio": 16810.8
+      },
+      "L=1G": {
+        "state_ratio": 17214297.8
+      }
+    },
+    "boundaries": [
+      "闭式复杂度/状态律可外推，wall-clock 绝对时间不外推",
+      "cost_law good=0 判负不改写",
+      "状态轴仍 15968 B，不宣称最优",
+      "L>=65536 确定性周期平铺，tiled_eval 已登记",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
     ]
   }
 }

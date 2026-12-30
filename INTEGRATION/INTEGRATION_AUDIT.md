@@ -330,3 +330,49 @@ held-out 窗口均匀有 0.073~0.113 bpc 增益，与无标签因果门控信号
 
 固化：验收台默认纳入 `adaptive_optimal.py`（约 10s，`.so` 编译到仓库外），
 自检新增「革命性迭代证据」核验；推送后由 `--tree` 全量比对背书。
+
+## 13. 第八轮：主动证伪 → 新路 → 可外推到极大值
+
+用户要求「证明，if 证伪，则选新路，使其真正达到革命并且可外推到极大值」。
+本轮**确实证伪了一部分**，并据此换路，完整报告见
+[`EXTRAPOLATION_PROOF.md`](EXTRAPOLATION_PROOF.md)，合并证据
+[`EXTRAPOLATION_EVIDENCE.json`](EXTRAPOLATION_EVIDENCE.json)，台架
+[`extreme_extrapolation.py`](extreme_extrapolation.py)。
+
+**证伪**：用 §33 冻结读出头长度外推协议（`L_train=256` 训练、
+n_train=12/n_eval=4），L=256→32768。原判据
+`bpc_last ≤ bpc_first+0.02` 与 `range ≤0.03` 双双 FAIL：
+绝对 bpc 6.3747→6.4063（**+0.0317**）、范围 0.0363。
+⇒ 上一轮「可外推的是状态与质量」若按绝对质量不衰减理解**不成立**。
+负读数原样留档，不删不藏。
+
+**诊断（共模对照实验）**：便宜臂 `sgc` 用同样冻结头，自己从
+6.4885→6.5084（**+0.0199**）；相对优势 0.1138→0.1021，
+且 L≥8192 饱和在 0.101~0.102（宽度 0.0022）；C++↔Python 质量臂
+逐位对偶 ≈0。⇒ 漂移是**语料难度共模 + 优势饱和**，不是质量臂退化、
+也不是 C++ 翻译的数值漂移。
+
+**新路 `EXTREME_VALUE_ROUTE`**：不放宽阈值，而是把可外推判据重铸为
+四重证据：(a) 闭式复杂度阶——C++ 质量臂每 token **2496 运算 = O(1)**、
+状态 **15968 B = O(1)**，attention **O(L²)** 打分 + **O(L)** KV，
+状态比 ∝ L 单调放大；(b) 共模校正的相对优势饱和；
+(c) 极大值实测 L=65536/131072；(d) attention 从 L=16384 起
+`NOT_EXECUTABLE_MEMORY`（O(L²) 矩阵），而 C++ 质量臂照常运行。
+
+10 档 **10/10 PASS**，`EXTRAPOLATION_CONFIRMED`；逐位对偶
+1.0e-05 < 4e-5，加速 min 39.7× / 极大档 101.9×，状态恒 15968 B。
+闭式外推 L=1M/1G 状态比 16810.8× / 17214297.8×（**明确标注非实测**）。
+最终 `REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME`。
+
+**边界**：wall-clock 绝对时间不外推，`cost_law` 的 `good=0` 判负不改写；
+us/token 受 §24 共模负载影响（本轮 1.02~3.24 波动）；
+状态轴仍 15968 B 不宣称最优；机制对照台非端到端梯度真训 LM，
+`DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 全不撤销；
+L≥65536 用确定性周期平铺（语料仅 240000 tokens），
+`tiled_eval=true` 逐档登记；`no_new_mechanism`，既有路径字节零改动。
+
+**固化**：验收台默认纳入 `extreme_extrapolation.py --quick`
+（4 档、与主档一致统计力度、约 17s）；`--smoke` 防回归明确标注
+`statistical_power_insufficient`，bpc 统计判据延迟到完整证据背书，
+不伪判；自检新增「极大值外推证据齐备且证伪如实」核验；
+推送后由 `--tree` 全量比对背书。

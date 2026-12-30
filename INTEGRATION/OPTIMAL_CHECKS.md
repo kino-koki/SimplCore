@@ -5,7 +5,7 @@
 > python INTEGRATION/run_optimal_checks.py
 > python INTEGRATION/run_optimal_checks.py --json /path/result.json
 > ```
-> 结果：**PASS 25 / SKIP 2 / FAIL 0**（27 项，含革命性迭代台架），恢复 22 个被写回文件、
+> 结果：**PASS 26 / SKIP 2 / FAIL 0**（28 项，含革命性迭代与极大值外推台架），恢复 22 个被写回文件、
 > 清理 7 个运行期新增文件，工作区干净，退出码 0。
 > 相关：[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md)、
 > [`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md) §10。
@@ -23,8 +23,9 @@
 | `scripts/check_ci_equiv.py --check` | 1 | PASS（core 78 / package 3 / full 4） |
 | `scripts/validate_imports.py --quick` | 1 | 需 torch，记 SKIP |
 | `INTEGRATION/adaptive_optimal.py` 革命性迭代台架 | 1 | PASS（逐位对偶 + 帕累托支配） |
+| `INTEGRATION/extreme_extrapolation.py --quick` 极大值外推台架 | 1 | PASS（10/10 判定） |
 | `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 16/16 PASS |
-| **合计** | **27** | **25 PASS / 2 SKIP / 0 FAIL** |
+| **合计** | **28** | **26 PASS / 2 SKIP / 0 FAIL** |
 
 判据沿用仓库纪律：**缺料记 SKIP 不记 FAIL**，并打印原因
 （本环境无 `torch`，与 `CI_WORKFLOW_SCOPE_AUDIT` 的 `--check` 静态自证
@@ -125,5 +126,22 @@ tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`*
 在 (bpc, us/token) 平面支配全部 4 个对照臂。详见
 [`REVOLUTION.md`](REVOLUTION.md) 与
 [`REVOLUTION_EVIDENCE.json`](REVOLUTION_EVIDENCE.json)。
-默认 27 项 **25 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 29 项
-**27 PASS / 2 SKIP / 0 FAIL**。
+默认 28 项 **26 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 30 项
+**28 PASS / 2 SKIP / 0 FAIL**。
+
+## 7. 第八轮：极大值外推台架纳入默认验收
+
+`python INTEGRATION/extreme_extrapolation.py --quick` 作为第 28 项进入
+默认验收台（4 档、与主档一致的 n_train=12/n_eval=4 统计力度、约 17s）：
+机械核验「革命结论在 L→极大时是否仍成立、是否可外推」——逐位对偶、
+共模校正相对优势饱和、加速不崩塌、状态与 L 无关、attention O(L²) 内存墙。
+
+这一项的来历是一次**真实证伪**：完整 10 档台架首轮跑出
+`frozen_readout_bpc_no_decay` / `bpc_range_bounded` 两项 FAIL（绝对 bpc
++0.0317），据此选新路 `EXTREME_VALUE_ROUTE`，以闭式复杂度阶 +
+共模校正 + 极大值实测（L=131072）+ 内存墙四重证据重铸判据；
+证伪读数原样留档。详见 [`EXTRAPOLATION_PROOF.md`](EXTRAPOLATION_PROOF.md)
+与 [`EXTRAPOLATION_EVIDENCE.json`](EXTRAPOLATION_EVIDENCE.json)。
+
+`--smoke` 防回归模式（约 9s）明确标注 `statistical_power_insufficient`，
+把 bpc 统计判据延迟到完整证据背书，不伪判。

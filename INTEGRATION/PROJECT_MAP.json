@@ -7,7 +7,7 @@
     "total_files": 2457,
     "top_level_dirs": 18,
     "root_files": 48,
-    "base_tree_note": "meta.total_files=2457 是导航层优化前的基底 tree；INTEGRATION.files=18 为本轮革命性迭代后的当前值，最新文件数见 OPTIMAL_STACK.json / 远端 tree 快照"
+    "base_tree_note": "meta.total_files=2457 是导航层优化前的基底 tree；INTEGRATION.files=21 为当前值，最新文件数见 OPTIMAL_STACK.json / 远端 tree 快照"
   },
   "reading_path": [
     "README.md §1 / §1.1 / §2 / §9（架构一句话、唯一主名、自检、诚实边界）",
@@ -120,7 +120,7 @@
     },
     {
       "dir": "INTEGRATION",
-      "files": 18,
+      "files": 21,
       "role": "整合层：唯一收口入口、最优栈、审计、自检、可执行验收台、结构导航",
       "entry": "INTEGRATION/OPTIMAL_VERSION.md",
       "kind": "integration"

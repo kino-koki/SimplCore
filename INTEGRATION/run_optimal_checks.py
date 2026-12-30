@@ -48,6 +48,8 @@ READ_ONLY = [
     (["python3", "scripts/validate_imports.py", "--quick"], "validate_imports --quick"),
     (["python3", "INTEGRATION/adaptive_optimal.py"],
      "adaptive_optimal（革命性迭代：单一配置最优秀+最便宜）"),
+    (["python3", "INTEGRATION/extreme_extrapolation.py", "--quick"],
+     "extreme_extrapolation --quick（极大值外推，同统计力度）"),
 ]
 
 SKIP_MARKERS = ("ModuleNotFoundError", "No module named", "ImportError", "NOT_EXECUTED")
