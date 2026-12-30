@@ -140,3 +140,30 @@ AST 纯度零命中。但 **U6 如实判负**：同一统一臂在 §34 超长�
 更新为「§33 主干 + §35 门控相加注入」，并保留两轴并列、不冲抵。
 
 详见 [`SYNC_REPORT.md`](SYNC_REPORT.md)。
+
+## 8. 第三轮：推送后全量复核与实跑复现的覆盖事件
+
+以 `fa9296cfe1` 的远端 git tree 为信任根机械重算：验证目录 199 文件、
+`MANIFEST.sha256.local` 198 条（自身排除）、**198/198 stable**、
+不一致 0、未背书 0、new_A 0、`diff=[]`、根清单 345/345、
+远端 tree vs 工作区 0 差异 ⇒ 上轮 5 个 `pending_M` 全部落地，背书链闭合。
+按仓库惯例用 [`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md) 独立背书当前 head，
+**不回填** `HEAD_SNAPSHOT.json` 的推送前字段（避免写循环）。
+
+实跑自证：`ultra_long_recall_check` 8/8、`unified_single_config_check` 8/8、
+`check_ci_equiv --check` PASS、整合层自检 11/11；
+`validate_imports --quick` 因无 `torch` 记 **SKIP**（仓库纪律：缺料不记 FAIL）。
+
+**实跑中复现了一次同型覆盖**：两个 `*_check.py` 写回自己的
+`docs/*_CHECK.json`，把 2590 B / 3049 B 的已交付读数覆盖成含本机环境字段的
+版本，与远端 git tree 出现 2 处字节差异；Q1–Q8 判据读数未变。已从远端
+git tree 恢复原字节，恢复后零差异、清单零失配、工作区干净。
+这与 §2 的 `stage39_restore_note` 完全同型，说明「本地实验产物覆盖已交付
+读数」是多轮联合开发的**结构性风险**而非偶发事故，也印证了整合层增加
+机械化防覆盖核验的必要性。
+
+据此原地增强 [`verify_integration.py`](verify_integration.py)：新增
+「验证目录双向覆盖」「工作区干净」「`--tree` 远端 git tree 比对」三项，
+不新建并行副本（符合 `NAMING_POLICY.md` §3）。详见
+[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md) 与
+[`OPTIMAL_STACK.json`](OPTIMAL_STACK.json) 的 `post_push_verification`。

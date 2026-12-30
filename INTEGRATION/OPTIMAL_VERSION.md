@@ -107,7 +107,8 @@
   python research/sgc_validation/judge_realtrain.py --self-test
   python scripts/ultra_long_recall_check.py     # §34 8/8
   python scripts/unified_single_config_check.py # §35 8/8
-  python INTEGRATION/verify_integration.py     # 整合层自检
+  python INTEGRATION/verify_integration.py     # 整合层自检（10/10）
+  python INTEGRATION/verify_integration.py --tree <远端 tree 快照.json>  # 推送后全量复核（11/11）
   ```
 
 ## 6. 边界（照旧，不撤销）
@@ -122,10 +123,11 @@
 
 - 做了：新增唯一入口 `OPTIMAL_VERSION.md`、机读栈 `OPTIMAL_STACK.json`、
   实证审计 `INTEGRATION_AUDIT.md`、自检 `verify_integration.py`、
-  同步报告 `SYNC_REPORT.md`；并在第二轮同步收口层——
+  同步报告 `SYNC_REPORT.md`、推送后全量复核 `POST_PUSH_VERIFY.md`；并在第二轮同步收口层——
   `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
   `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
   `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 第三轮做了：以远端 git tree 为信任根的推送后全量复核（198/198 stable、0 差异、根清单 345/345），实跑 4 套自证并恢复 2 份被自证写回覆盖的已交付读数，把双向覆盖 / 工作区干净 / `--tree` 比对固化进自检脚本。
 - 没做：不改任何判负台与读数、不回填 `DELIVERY_CHECK.json` 的历史快照字段、
   不新建带轮次编号的并行版本、不改 `BEST_RECIPE` 配方 10 项、
   不撤销 `DENIED` / `NOT_ALL_GATES` / README §9 边界。

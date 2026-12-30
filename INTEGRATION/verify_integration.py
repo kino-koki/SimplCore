@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """整合层自检：校验最优栈引用的证据、收口层同步状态与两份清单的逐位哈希。
 
-用法：python INTEGRATION/verify_integration.py   （在仓库根目录运行）
+用法：
+  python INTEGRATION/verify_integration.py            # 纯本地只读核验
+  python INTEGRATION/verify_integration.py --tree X   # 追加：与远端 git tree 快照比对
+                                                    # X 为 {"head":..,"blobs":{路径:git blob sha}} JSON
 只做只读核验，不改动任何文件、不回填历史快照。
 """
 import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,6 +108,34 @@ check("最优栈字段与整合层文件完整",
       len(s["best_variant_groups"]) >= 7 and len(s["capability_layers"]) >= 6
       and len(s["boundaries"]) >= 5 and files_ok,
       f"变体组 {len(s['best_variant_groups'])} / 能力层 {len(s['capability_layers'])} / 边界 {len(s['boundaries'])} / 文件 {len(s['integration_files'])}")
+
+# 9. 验证目录「文件 ↔ 清单」双向覆盖（防自证脚本写回覆盖已交付读数）
+actual = {e.name for e in os.scandir(V) if e.is_file()}
+unlisted = sorted(actual - set(man) - {"MANIFEST.sha256.local"})
+check("验证目录文件全部有哈希背书", not unlisted and len(actual) == s["base"]["validation_files"],
+      f"实际 {len(actual)} 文件 / 清单 {len(man)} 条，未背书 {len(unlisted)}: {unlisted[:5]}")
+
+# 10. 工作区干净（相对本地 git HEAD）：任何未提交变化都会破坏推送后一致性
+try:
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
+                           capture_output=True, text=True, timeout=30).stdout.strip()
+    git_ok, git_detail = not dirty, (dirty.splitlines()[:3] if dirty else "(clean)")
+except Exception as e:
+    git_ok, git_detail = False, f"git 不可用：{e}"
+check("工作区无未提交变化", git_ok, str(git_detail))
+
+# 11. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+if "--tree" in sys.argv:
+    i = sys.argv.index("--tree")
+    if i + 1 < len(sys.argv):
+        with open(sys.argv[i + 1], encoding="utf-8") as f:
+            snap_tree = json.load(f)
+        tbad = [p for p, g in snap_tree["blobs"].items()
+                if not os.path.isfile(os.path.join(ROOT, p))
+                or hashlib.sha1(b"blob " + str(os.path.getsize(os.path.join(ROOT, p))).encode()
+                               + b"\0" + open(os.path.join(ROOT, p), "rb").read()).hexdigest() != g]
+        check("远端 git tree 与工作区逐位一致", not tbad,
+              f"{len(snap_tree['blobs'])} 文件，差异 {len(tbad)}: {tbad[:5]}")
 
 failed = [c for c in checks if not c[1]]
 for name, ok, detail in checks:

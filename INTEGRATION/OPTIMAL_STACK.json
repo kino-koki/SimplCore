@@ -219,7 +219,30 @@
     "INTEGRATION/INTEGRATION_AUDIT.md",
     "INTEGRATION/OPTIMAL_STACK.json",
     "INTEGRATION/SYNC_REPORT.md",
-    "INTEGRATION/verify_integration.py"
+    "INTEGRATION/verify_integration.py",
+    "INTEGRATION/POST_PUSH_VERIFY.md"
   ],
-  "unchanged_existing_files": false
+  "unchanged_existing_files": false,
+  "post_push_verification": {
+    "status": "CLOSED",
+    "verified_head": "fa9296cfe1",
+    "trust_root": "远端 git tree → MANIFEST.sha256.local → 交付文件；DELIVERY_CHECK 背书清单自身；INDEX 只导航",
+    "stable": "198/198",
+    "mismatch": 0,
+    "unlisted": 0,
+    "new_A": 0,
+    "diff": [],
+    "root_manifest": "345/345 OK",
+    "local_manifest": "198/198 OK",
+    "tree_vs_workspace_diff": 0,
+    "live_selfchecks": {
+      "ultra_long_recall_check": "8/8 PASS",
+      "unified_single_config_check": "8/8 PASS",
+      "check_ci_equiv --check": "PASS (core 78 / package 3 / full 4)",
+      "verify_integration": "11/11 PASS (含 --tree 比对)",
+      "validate_imports --quick": "SKIP（无 torch，缺料记 SKIP 不记 FAIL）"
+    },
+    "overwrite_reproduced": "两个 *_check.py 写回覆盖 2 份 docs/*_CHECK.json，已从远端 git tree 恢复原字节（2590/3049 B），读数未变、清单未扰动；与 §39 stage39_restore_note 同型",
+    "report": "INTEGRATION/POST_PUSH_VERIFY.md"
+  }
 }
