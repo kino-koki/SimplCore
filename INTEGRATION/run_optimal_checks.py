@@ -55,6 +55,8 @@ READ_ONLY = [
      "ultimate_scale million guard（1M 实测 + 16 段续跑逐位对偶）"),
     (["python3", "INTEGRATION/ultimate_scale.py", "--phase", "seeds"],
      "ultimate_scale seeds（3 seeds 共模校正 + bootstrap CI）"),
+    (["python3", "INTEGRATION/streaming_infinity.py", "--quick"],
+     "streaming_infinity --quick（非均匀分段 + 状态持久化 guard）"),
 ]
 
 SKIP_MARKERS = ("ModuleNotFoundError", "No module named", "ImportError", "NOT_EXECUTED")

@@ -280,7 +280,34 @@ check("1M 实测与续跑/多 seed 共模证据齐备", us_ok,
       f"对偶 {mil.get('python_dual_max_abs')}；加速 {mil.get('speedup_vs_python_quality')}×；"
       f"seeds {len(sd.get('seeds', []))}；饱和宽度 {sd.get('sat_width')}")
 
-# 19. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 19. 流式无限长：4M 非均匀分段无关 + 状态可持久化 + 累计误差饱和
+si_path = os.path.join(ROOT, "INTEGRATION", "STREAMING_INFINITY_EVIDENCE.json")
+si = json.load(open(si_path, encoding="utf-8")) if os.path.isfile(si_path) else {}
+main_si = si.get("main", {})
+tail = main_si.get("tail_from_accumulated_state", {})
+si_ok = (
+    all(os.path.isfile(os.path.join(ROOT, p)) for p in (
+        "INTEGRATION/STREAMING_INFINITY.md",
+        "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
+        "INTEGRATION/streaming_infinity.py"))
+    and si.get("verdict") == "STREAMING_INFINITY_CONFIRMED"
+    and all(si.get("checks", {}).values()) and len(si.get("checks", {})) >= 11
+    and main_si.get("L", 0) >= 4194304
+    and main_si.get("max_abs_vs_reference") == 0.0
+    and main_si.get("max_abs_after_restore") == 0.0
+    and tail.get("persist_max_abs") == 0.0
+    and main_si.get("state_size_bytes", 0) > 0
+    and main_si.get("fine_segments_per_block", {}).get("total", 0) >= 500
+    and main_si.get("dual_ratio", 99.0) <= 2.0
+    and "falsification_log" in si
+    and si.get("quick_guard", {}).get("deferred_checks") == ["length_beyond_1M"]
+)
+check("流式无限长证据齐备且证伪留痕", si_ok,
+      f"L={main_si.get('L')}；非均匀细段 {main_si.get('fine_segments_per_block', {}).get('total')}；"
+      f"分段/中途/累计持久化 0/0/{tail.get('persist_max_abs')}；"
+      f"累计误差比 {main_si.get('dual_ratio')}（长度 ×{main_si.get('len_ratio')}）")
+
+# 20. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

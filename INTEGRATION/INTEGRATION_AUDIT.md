@@ -418,3 +418,46 @@ guard 模式把 Python 逐位对偶与加速比两项列为 `deferred_checks`
 延迟到完整证据背书（约 130s），不伪判、不记 PASS；自检新增
 「1M 实测与续跑/多 seed 共模证据齐备」核验；推送后由 `--tree`
 全量比对背书。
+
+## 15. 第十轮：流式无限长（4M 非均匀分段 + 状态可持久化）
+
+第九轮证明 1M 切 16 段续跑与一次连续处理逐位相同。本轮「继续」把它推到
+极限，主动问三个更严的问题。完整报告
+[`STREAMING_INFINITY.md`](STREAMING_INFINITY.md)、合并证据
+[`STREAMING_INFINITY_EVIDENCE.json`](STREAMING_INFINITY_EVIDENCE.json)、
+台架 [`streaming_infinity.py`](streaming_infinity.py)，**11/11 全过**。
+
+**Q1 分段方案无关**：同一 L=4194304 序列，参考链 64 块 × 65536 粗段，
+对照链块内用确定性非均匀段长（1024~8192）合计 **931 段**，两条独立状态链
+同时推进、逐块对齐，`max_abs_vs_reference = 0.0`（64 块无一例外）。
+特征 `max|r|` 10.4461~11.0213，全程 finite。
+
+**Q2 状态可持久化**：`sgc_quality_state_size()` 恒 **16040 B**；
+第 32 块边界序列化 `bytes(st_A.raw)` 后从 bytes 恢复继续，
+`max_abs_after_restore = 0.0`；4M 累计状态上先快照再分别推进原状态与
+恢复状态续跑 8192 token，`persist_max_abs = 0.0`，累计状态 `max|r|`
+10.146 同量级。⇒ 状态只是定长字节块，落盘/跨进程恢复无损，
+**无限长不依赖单进程内存**；`no_new_mechanism`，内核循环体本轮未改一行。
+
+**Q3 误差饱和**：已有累计对偶 32768→1M 长度 **×32**、误差 **×1.0714**
+（1.0014e-05→1.0729e-05），判为饱和而非线性放大；本轮零状态短窗
+局部对偶 5.96e-06 登记为**局部**读数，不冒充 4M 累计对偶。
+
+**抓到并修正一次台架设计错误（如实留痕）**：首次 quick 档
+`persist_on_accumulated_state` FAIL（0.00351721），成因是
+**先用参考状态续跑 tail 再序列化**，拿到的是已推进状态、两分支起点不同；
+修法为先快照 `raw_before_tail` 再分别推进。修正后 quick 与正式 4M 档
+均为 0.0。这是台架设计错误、**非内核数值问题**，错误读数/成因/修法写入
+`falsification_log`，不删不藏。
+
+**边界**：4M 确定性周期平铺（语料 240000 tokens），`tiled=true` 登记；
+wall-clock 绝对时间不外推（两条状态链并行使 2.464 us/token 高于单次 1M
+的 1.283），`cost_law good=0` 判负不改写，L=1G 仍闭式；状态轴
+16040/15968 B 不宣称最优；attention 在 4M 的 O(L²) 矩阵需 7.037e13 B
+不可执行；机制对照台非端到端梯度真训 LM，`DENIED` / `NOT_ALL_GATES` /
+§35 U6 / README §9 全不撤销；既有路径字节零改动，历史 sha 不回填；
+quick guard 把 `length_beyond_1M` 列入 `deferred_checks`，不伪判。
+
+**固化**：验收台默认纳入 `streaming_infinity.py --quick`（约 3s）；
+自检新增「流式无限长证据齐备且证伪留痕」核验；推送后由 `--tree`
+全量比对背书。

@@ -25,6 +25,8 @@
 四重证据证明革命可外推到极大值，10/10 机械判定全过。第九轮再把其中「闭式 1M 非实测」补成
 L=1048576 实跑（97.2×、对偶 1.073e-05）、并以 16 段续跑逐位相同与 3 seeds CI
 全正补实统计力度，见 [`ULTIMATE_SCALE.md`](ULTIMATE_SCALE.md)。
+第十轮把流式续跑推到 4M 非均匀分段与状态可持久化，见
+[`STREAMING_INFINITY.md`](STREAMING_INFINITY.md)。
 
 ## 1. "最便宜 + 最优秀"：帕累托对账
 

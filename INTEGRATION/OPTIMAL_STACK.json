@@ -254,7 +254,10 @@
     "INTEGRATION/extreme_extrapolation.py",
     "INTEGRATION/ULTIMATE_SCALE.md",
     "INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json",
-    "INTEGRATION/ultimate_scale.py"
+    "INTEGRATION/ultimate_scale.py",
+    "INTEGRATION/STREAMING_INFINITY.md",
+    "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
+    "INTEGRATION/streaming_infinity.py"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -370,7 +373,8 @@
     "train_option": "--train 追加两条真实梯度训练 smoke（受同一全量快照保护）；实跑 27 项 26 PASS / 2 SKIP / 0 FAIL 口径见 OPTIMAL_CHECKS.md",
     "revolution_check": "run_optimal_checks.py 默认纳入 adaptive_optimal.py（约 10s，自动编译 .so 到仓库外），机械核验单一配置同时最优仍成立",
     "extrapolation_check": "run_optimal_checks.py 默认纳入 extreme_extrapolation.py --quick（约 17s，同统计力度，10 项判定）",
-    "ultimate_scale": "run_optimal_checks.py 默认纳入 million guard（约 5s）与 seeds（约 9s）；完整 1M Python 对偶约 130s，由 ULTIMATE_SCALE_EVIDENCE.json 背书"
+    "ultimate_scale": "run_optimal_checks.py 默认纳入 million guard（约 5s）与 seeds（约 9s）；完整 1M Python 对偶约 130s，由 ULTIMATE_SCALE_EVIDENCE.json 背书",
+    "streaming": "run_optimal_checks.py 默认纳入 streaming_infinity.py --quick（约 3s）；正式 4M 档约 13s，由 STREAMING_INFINITY_EVIDENCE.json 背书"
   },
   "structure_optimization": {
     "status": "IMPROVED_VIA_NAVIGATION_LAYER",
@@ -485,6 +489,32 @@
       "L=1M 确定性周期平铺，tiled=true",
       "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
       "状态轴不宣称最优",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
+    ]
+  },
+  "streaming_infinity": {
+    "status": "STREAMING_INFINITY_CONFIRMED",
+    "report": "INTEGRATION/STREAMING_INFINITY.md",
+    "evidence": "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
+    "bench": "INTEGRATION/streaming_infinity.py",
+    "measured_L": 4194304,
+    "coarse_segments": 64,
+    "fine_nonuniform_segments": 931,
+    "segmentation_max_abs": 0.0,
+    "persist_after_restore_max_abs": 0.0,
+    "persist_on_accumulated_state_max_abs": 0.0,
+    "state_size_bytes": 16040,
+    "cumulative_dual_ratio": 1.0714,
+    "len_ratio": 32,
+    "local_dual": 5.9604644775390625e-06,
+    "falsification_log": "台架设计错误（先推进再序列化）已抓到、修正并留痕，内核未改",
+    "checks": "11/11 PASS",
+    "no_new_mechanism": true,
+    "boundaries": [
+      "4M 周期平铺 tiled=true",
+      "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
+      "状态轴不宣称最优",
+      "局部对偶不冒充累计对偶",
       "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
     ]
   }

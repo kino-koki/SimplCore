@@ -5,7 +5,7 @@
 > python INTEGRATION/run_optimal_checks.py
 > python INTEGRATION/run_optimal_checks.py --json /path/result.json
 > ```
-> 结果：**PASS 28 / SKIP 2 / FAIL 0**（30 项，含革命/外推/1M/3seeds 台架），恢复 22 个被写回文件、
+> 结果：**PASS 29 / SKIP 2 / FAIL 0**（31 项，含革命/外推/1M/3seeds/流式台架），恢复 22 个被写回文件、
 > 清理 7 个运行期新增文件，工作区干净，退出码 0。
 > 相关：[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md)、
 > [`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md) §10。
@@ -26,8 +26,9 @@
 | `INTEGRATION/extreme_extrapolation.py --quick` 极大值外推台架 | 1 | PASS（10/10 判定） |
 | `INTEGRATION/ultimate_scale.py --phase million --no-python-dual` | 1 | PASS（1M 实测 + 续跑逐位） |
 | `INTEGRATION/ultimate_scale.py --phase seeds` | 1 | PASS（3 seeds CI 全正） |
+| `INTEGRATION/streaming_infinity.py --quick` | 1 | PASS（非均匀分段 + 状态持久化） |
 | `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 16/16 PASS |
-| **合计** | **30** | **28 PASS / 2 SKIP / 0 FAIL** |
+| **合计** | **31** | **29 PASS / 2 SKIP / 0 FAIL** |
 
 判据沿用仓库纪律：**缺料记 SKIP 不记 FAIL**，并打印原因
 （本环境无 `torch`，与 `CI_WORKFLOW_SCOPE_AUDIT` 的 `--check` 静态自证
@@ -128,8 +129,8 @@ tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`*
 在 (bpc, us/token) 平面支配全部 4 个对照臂。详见
 [`REVOLUTION.md`](REVOLUTION.md) 与
 [`REVOLUTION_EVIDENCE.json`](REVOLUTION_EVIDENCE.json)。
-默认 30 项 **28 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 32 项
-**30 PASS / 2 SKIP / 0 FAIL**。
+默认 31 项 **29 PASS / 2 SKIP / 0 FAIL**；加 `--train` 为 33 项
+**31 PASS / 2 SKIP / 0 FAIL**。
 
 ## 7. 第八轮：极大值外推台架纳入默认验收
 
@@ -157,3 +158,14 @@ tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`*
 [`ULTIMATE_SCALE_EVIDENCE.json`](ULTIMATE_SCALE_EVIDENCE.json) 背书，
 guard 模式把这两项列入 `deferred_checks`，**不伪判、不记 PASS**。
 报告见 [`ULTIMATE_SCALE.md`](ULTIMATE_SCALE.md)。
+
+## 9. 第十轮：流式无限长 guard 进入默认验收
+
+新增 `streaming_infinity.py --quick`（约 3s）：机械核验两条独立状态链
+（64 粗段 vs 块内非均匀细段）逐块逐位一致、中途状态序列化恢复无损。
+正式 **4M / 931 非均匀段**档约 13s，由
+[`STREAMING_INFINITY_EVIDENCE.json`](STREAMING_INFINITY_EVIDENCE.json)
+背书；quick 档把 `length_beyond_1M` 列入 `deferred_checks`，
+**不伪判、不记 PASS**。报告见
+[`STREAMING_INFINITY.md`](STREAMING_INFINITY.md)，其中 §4 如实记录
+一次台架设计错误（先推进再序列化）的抓到、修正与留痕。
