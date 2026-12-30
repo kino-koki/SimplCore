@@ -237,7 +237,9 @@
     "INTEGRATION/SYNC_REPORT.md",
     "INTEGRATION/verify_integration.py",
     "INTEGRATION/POST_PUSH_VERIFY.md",
-    "INTEGRATION/COVERAGE_COMPLETENESS.md"
+    "INTEGRATION/COVERAGE_COMPLETENESS.md",
+    "INTEGRATION/run_optimal_checks.py",
+    "INTEGRATION/OPTIMAL_CHECKS.md"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -315,5 +317,40 @@
     "C_count": 47,
     "C_index": "docs/AXIS_ARCHIVE_INDEX.md",
     "discipline": "不改任何既有报告字节、不动 167 段 CHANGELOG、不改判负结论、不新增质量宣称、不回填历史快照"
+  },
+  "silent_loss_incident": {
+    "status": "RESOLVED",
+    "discovered_in": "可执行验收台首轮自证探测",
+    "symptom": "远端 tree 2455 文件，磁盘仅 2102、本地 git 索引 2101 ⇒ 354 个远端文件静默消失；claims_index_check / sgc_dose_check / verify_integration 出现 3 个假 FAIL",
+    "root_cause": "前几轮经 GitHub Data API 推送 commit 而未推进本地 git HEAD，索引停留在旧 tree；索引外文件不受 git status 看管；早期探测脚本用 git ls-files（默认 quotepath 转义中文路径）做快照，索引外文件既未快照又被当作新增清理且无法恢复",
+    "affected_examples": [
+      "docs/CI_EQUIV.json",
+      "research/sgc_validation/sgc_fast.cpp",
+      "research/axis_sweep/selected/*"
+    ],
+    "fix": [
+      "从远端 git tree 逐 blob 恢复 354 文件并校验 git blob sha",
+      "git add -f -A 补齐本地索引至 2456 条并本地对齐提交",
+      "验收台快照改为全量磁盘实态，不再依赖 git 索引",
+      "verify_integration 新增索引不落后与脚本可编译核验"
+    ],
+    "lesson": "git status 干净不等于远端文件齐全；只有 --tree 远端 git tree 全量比对能抓到索引外静默丢失",
+    "no_reading_changed": true
+  },
+  "executable_verification": {
+    "status": "GREEN",
+    "entry": "INTEGRATION/run_optimal_checks.py",
+    "command": "python INTEGRATION/run_optimal_checks.py",
+    "report": "INTEGRATION/OPTIMAL_CHECKS.md",
+    "checks": 26,
+    "PASS": 24,
+    "SKIP": 2,
+    "FAIL": 0,
+    "skip_reason": "无 torch：scripts/verify_gated_single_config.py、scripts/validate_imports.py --quick（缺料记 SKIP 不记 FAIL）",
+    "restored": 22,
+    "removed_new": 7,
+    "clean_workspace": true,
+    "mechanism": "全量磁盘字节快照 → 纯本地 CI 资产安装（W2 由 False 转 True，不推送）→ 串跑 22 个 *_check.py + 3 个只读/缺料脚本 → finally 恢复并清理 → verify_integration 终检",
+    "ci_install": "本地 install_ci.sh 生成被忽略的 .github/workflows/ci.yml，CI_ENTRYPOINT_CHECK 8/8 PASS；推送仍需 workflow scope"
   }
 }

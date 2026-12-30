@@ -1,0 +1,96 @@
+# 一条命令验收最优版本（含一次静默丢失事件的发现与修复）
+
+> 入口：[`run_optimal_checks.py`](run_optimal_checks.py)
+> ```
+> python INTEGRATION/run_optimal_checks.py
+> python INTEGRATION/run_optimal_checks.py --json /path/result.json
+> ```
+> 结果：**PASS 24 / SKIP 2 / FAIL 0**，恢复 22 个被写回文件、
+> 清理 7 个运行期新增文件，工作区干净，退出码 0。
+> 相关：[`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md)、
+> [`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md) §10。
+
+## 1. 为什么需要一条命令
+
+前几轮的「全面最优版本」是**文档收口**：最优栈、证据链、清单、
+判负边界都能查，但要验证「这套版本现在还是不是好的」得手工跑一串脚本。
+本轮把它做成可执行入口，串跑：
+
+| 组 | 数量 | 说明 |
+|---|---|---|
+| `scripts/*_check.py` 自证 | 22 | 读证据 JSON → 机械核验 → 写回 `docs/*_CHECK.json` |
+| `scripts/verify_gated_single_config.py` | 1 | 需 torch，记 SKIP |
+| `scripts/check_ci_equiv.py --check` | 1 | PASS（core 78 / package 3 / full 4） |
+| `scripts/validate_imports.py --quick` | 1 | 需 torch，记 SKIP |
+| `INTEGRATION/verify_integration.py` 恢复后终检 | 1 | 11/11 PASS |
+| **合计** | **26** | **24 PASS / 2 SKIP / 0 FAIL** |
+
+判据沿用仓库纪律：**缺料记 SKIP 不记 FAIL**，并打印原因
+（本环境无 `torch`，与 `CI_WORKFLOW_SCOPE_AUDIT` 的 `--check` 静态自证
+口径一致，不作质量宣称）。
+
+## 2. 快照/恢复机制（把结构性风险变成解决方案）
+
+仓库 22 个 `*_check.py` 都会把结果**写回自己的 `docs/*_CHECK.json`**，
+直接串跑会覆盖已交付读数（`POST_PUSH_VERIFY.md` §3 已实跑复现过）。
+验收台的做法：
+
+1. 运行前把**工作区磁盘上全部文件**逐字节快照进内存（**不用**
+   `git ls-files`，理由见 §3）；
+2. 做一次**纯本地** `.github/workflows/ci.yml` 安装，让
+   `ci_entrypoint_check` 的 W2 成立——这一步**兑现了**
+   `CI_WORKFLOW_SCOPE_AUDIT.md` 登记的「资产与测试入口在本机已 100% 就绪」：
+   `CI_ENTRYPOINT_CHECK` 从上一轮的 8 门里 W2=False 变成 **W8/8 PASS**。
+   安装产物被 .gitignore 忽略、不推送（推送需 `workflow` scope）；
+3. 串跑全部自证与只读复核；
+4. `finally` 恢复所有被改动/删除的字节、删除全部运行期新增文件
+   （含 `.github/workflows/ci.yml` 与 6 个 `__pycache__` 产物）；
+5. 恢复后再跑 `verify_integration.py` 作为终检，工作区必须干净。
+
+默认不写任何文件；只有 `--json` 才显式导出机读结果。
+
+## 3. 本轮抓到的静默丢失（比覆盖更隐蔽）
+
+第一次做自证探测时发现：远端 tree 有 **2455** 个文件，磁盘只剩
+**2102** 个，本地 git 索引 **2101** 个 —— **354 个远端文件静默消失**，
+其中包括 `docs/CI_EQUIV.json`、
+`research/sgc_validation/sgc_fast.cpp`、`research/axis_sweep/selected/*`
+等。后果立刻显形：`claims_index_check` 报 `FileNotFoundError: CI_EQUIV.json`、
+`sgc_dose_check` 报 `Q5=False` 断言失败、`verify_integration` 终检找不到
+`sgc_fast.cpp` —— 全是**假 FAIL**，读数与判据本身没坏。
+
+根因链条（又一条「多轮联合开发导致混乱」的实证）：
+
+- 前几轮推送走 GitHub Data API 直接建 commit + 更新 ref，**本地 git HEAD
+  没有跟着前进**；本地索引停留在旧 tree（2101 条），而工作区文件是按
+  远端 tree 逐 blob 落地的（2455 个）；
+- 索引外文件不受 `git status` 看管，`.gitignore` 也让它们不显示为未跟踪；
+- 早期探测脚本用 `git ls-files` 做快照，且默认 `core.quotepath=true`
+  把 271 个中文路径输出成八进制转义串 ⇒ 这些路径既没进快照、又在
+  「删除运行期新增文件」的差集里被清掉，且**无法恢复**；
+- 于是「本地实验产物覆盖已交付读数」（§39 / `POST_PUSH_VERIFY` §3）
+  升级成了更危险的变体：**索引外交付文件被静默删除且 git 看不见**。
+
+**修复**：
+
+1. 从远端 git tree 逐 blob 恢复 354 个文件，逐字节校验 git blob sha；
+2. `git add -f -A` 把本地索引补齐到 **2456** 条（远端 2455 + 新验收台），
+   并做本地对齐提交；`git status` 干净，工作区与远端 tree 零差异；
+3. 验收台快照改为**全量磁盘实态**，彻底不依赖 git 索引；
+4. `verify_integration.py` 新增「本地 git 索引不落后于基底」与
+   「整合层脚本可编译」两项核验，把教训固化进自检。
+
+这也再次说明为什么 `--tree <远端 tree 快照>` 模式是必需的：
+`git status` 干净**不等于**远端文件齐全，只有以远端 git tree 为信任根的
+全量比对才能抓到这类丢失。
+
+## 4. 纪律与边界
+
+- SKIP 的两项均为环境缺料（无 `torch`），按仓库「缺料记 SKIP、不记 FAIL」
+  登记，不伪装成通过、也不改判负结论；
+- CI 本地安装只在本机生成被忽略的产物，**不推送、不启用远端 Actions**，
+  与 `CI_WORKFLOW_SCOPE_AUDIT.md` 的六组对照实验结论不冲突；
+- 不改任何判负台读数、`BEST_RECIPE` 配方 10 项、`DELIVERY_CHECK.json`
+  历史快照字段、`DENIED` / `NOT_ALL_GATES` / `DIAGNOSTIC_NOT_ALL_GATES` /
+  §35 U6 / README §9 边界；
+- 验收台自身不产生交付物（除显式 `--json`），不构成新的自指写循环。

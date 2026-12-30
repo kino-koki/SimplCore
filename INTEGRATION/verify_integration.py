@@ -141,7 +141,30 @@ check("覆盖完备性清单路径齐备",
       and ec.get("C_count", 0) > 0,
       f"A/B/B2 = {len(groups['A'])}/{len(groups['B'])}/{len(groups['B2'])}，C={ec.get('C_count')}，缺 {len(absent)}: {absent[:5]}")
 
-# 12. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 12. 本地 git 索引不落后于基底（防 API 推送后索引外文件静默丢失）
+try:
+    idx = subprocess.run(["git", "-c", "core.quotepath=false", "-C", ROOT, "ls-files"],
+                         capture_output=True, text=True, timeout=180).stdout.splitlines()
+    idx_ok = len(idx) >= s["base"]["head_files"]
+    idx_detail = f"索引 {len(idx)} 条 / 基底 {s['base']['head_files']} 文件"
+except Exception as e:
+    idx_ok, idx_detail = False, f"git 不可用：{e}"
+check("本地索引不落后于基底", idx_ok, idx_detail)
+
+# 13. 整合层脚本可编译（用内置 compile，不生成 __pycache__）
+bad_py = []
+for p in s["integration_files"]:
+    if not p.endswith(".py"):
+        continue
+    fp = os.path.join(ROOT, p)
+    try:
+        with open(fp, encoding="utf-8") as f:
+            compile(f.read(), p, "exec")
+    except (OSError, SyntaxError) as e:
+        bad_py.append((p, str(e)[:80]))
+check("整合层脚本可编译", not bad_py, f"{sum(1 for p in s['integration_files'] if p.endswith('.py'))} 个，失败 {bad_py}")
+
+# 14. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

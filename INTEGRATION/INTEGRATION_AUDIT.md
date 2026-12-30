@@ -204,3 +204,41 @@ L=4096 状态 65.7× 差距且随 L 无关——README §1.1 最重要的质量�
 不改任何既有报告字节、不动 167 段 CHANGELOG、不改 `BEST_RECIPE`
 配方 10 项、不新增质量宣称、不回填历史快照、不建带轮次编号的副本。
 自检新增覆盖完备性核验，推送后由远端 git tree 全量复核背书。
+
+## 10. 第五轮：可执行验收台与 354 个文件的静默丢失
+
+把「全面最优版本」从文档收口推进到 [`run_optimal_checks.py`](run_optimal_checks.py)：
+一条命令串跑 22 个 `scripts/*_check.py` 自证 + 3 个只读/缺料脚本 +
+`verify_integration` 终检，共 **26 项、24 PASS / 2 SKIP / 0 FAIL**
+（两项 SKIP 均为无 `torch`，按仓库「缺料记 SKIP 不记 FAIL」登记）。
+运行前做全量磁盘字节快照，按需做一次**纯本地** CI 资产安装让
+`CI_ENTRYPOINT_CHECK` 的 W2 由 False 转 True（兑现
+`CI_WORKFLOW_SCOPE_AUDIT.md` 的「本机 100% 就绪」，不推送），
+`finally` 恢复 22 个被写回文件、清理 7 个新增文件，
+恢复后终检工作区干净。详见 [`OPTIMAL_CHECKS.md`](OPTIMAL_CHECKS.md)。
+
+**本轮抓到比覆盖更隐蔽的事故**：远端 tree 2455 文件，磁盘只剩 2102、
+本地 git 索引 2101 ⇒ **354 个远端文件静默消失**，含
+`docs/CI_EQUIV.json`、`research/sgc_validation/sgc_fast.cpp`、
+`research/axis_sweep/selected/*`。后果是 3 个**假 FAIL**
+（`claims_index_check` 缺 CI_EQUIV.json、`sgc_dose_check` Q5=False、
+终检找不到 sgc_fast.cpp），读数与判据本身没坏。
+
+根因链条：前几轮经 GitHub Data API 直接建 commit + 更新 ref，
+**本地 git HEAD 没有跟着前进**，索引停留在旧 tree；索引外文件不受
+`git status` 看管；早期探测脚本用 `git ls-files` 做快照且默认
+`core.quotepath=true` 把 271 个中文路径输出成八进制转义串，
+这些文件既没进快照、又在「删除运行期新增」的差集里被清掉且无法恢复。
+这是 §2 覆盖事件、`POST_PUSH_VERIFY.md` §3 同型复现之后的**升级变体**：
+从「本地实验产物覆盖已交付读数」变成「索引外交付文件被静默删除且 git 看不见」。
+
+**修复**：从远端 git tree 逐 blob 恢复 354 个文件并逐字节校验 sha；
+`git add -f -A` 补齐本地索引至 2456 条并本地对齐提交；
+验收台快照改为全量磁盘实态、不再依赖 `git ls-files`；
+`verify_integration.py` 新增「本地 git 索引不落后于基底」与
+「整合层脚本可编译」两项核验。**git status 干净不等于远端文件齐全**，
+只有 `--tree` 远端 git tree 全量比对能抓到这类丢失——这条纪律至此闭环。
+
+不改判负台读数、`BEST_RECIPE` 配方 10 项、历史快照字段、
+`DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 边界；
+验收台默认不产生交付物，不构成新的自指写循环。
