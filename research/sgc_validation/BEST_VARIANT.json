@@ -30,8 +30,8 @@
     },
     {
       "name": "C++ 同构后端",
-      "best": "sgc_fast.cpp + sgc_fast.py（6 导出）",
-      "evidence": "§3.2 原地改原文件：本轮在既有源码与包装上追加第 6 个导出，未另存 sgc_fast_v2",
+      "best": "sgc_fast.cpp + sgc_fast.py（8 导出）",
+      "evidence": "§3.2 原地改原文件：第四十二轮 e2012566b9 再追加 sgc_kernel_cache / sgc_selective_scan，累计 8 导出（能力逐位等价），未另存 sgc_fast_v2",
       "others": "阶段三十七两个判负候选（block_matrices / sigmoid 融合）登记在 results37.json E179，不交付"
     },
     {
@@ -56,5 +56,6 @@
   "no_deletion": true,
   "no_rename": true,
   "no_api_change": true,
-  "source": "results_optimize_more.json E218（原地追加/刷新，未新建版本文件）"
+  "sync": {"head": "36da7dab62dab13d67f89450100bf991227414d0", "action": "C++ 同构后端组指向更新为 8 导出；其余选优结论、policy_check 与既有键全部保留", "note": "整合层 INTEGRATION/OPTIMAL_VERSION.md 为唯一收口入口"},
+"source": "results_optimize_more.json E218（原地追加/刷新，未新建版本文件）"
 }

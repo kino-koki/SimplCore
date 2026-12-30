@@ -1,18 +1,21 @@
 # 全面最优版本（唯一收口入口）
 
-> 基底：远端 `main` = `e0e79cb716`（2026-12-29 13:23），2438 个文件，
-> 根目录 `MANIFEST.sha256` 345 条逐位零失配。本目录是**整合层**：
-> 不新增架构、不改判负结论、不新建带编号的并行版本，只把散落在
-> 145 个提交里的「已知最好」收成一套可查、可复现、可推送的最优栈。
+> 基底：远端 `main` = `36da7dab62`（§35 自选最优，2026-12-29 14:06），
+> 2452 个文件，根目录 `MANIFEST.sha256` 345 条逐位零失配，
+> 验证目录 199 文件 / `MANIFEST.sha256.local` 198 条。
+> 本目录是**整合层**：不新增架构、不改判负结论、不新建带编号的并行版本，
+> 只把散落在 146 个提交里的「已知最好」收成一套可查、可复现、可推送的最优栈。
 > 机读版：[`OPTIMAL_STACK.json`](OPTIMAL_STACK.json)，
-> 审计依据：[`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md)。
+> 审计依据：[`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md)，
+> 同步记录：[`SYNC_REPORT.md`](SYNC_REPORT.md)。
 
 ## 0. 一句话结论
 
 **最优版本就是当前 `main` 的这份快照 + 本整合层的收口**：核心实现与全部
-正面能力都在 HEAD 里，没有整段突破被覆盖丢失；真正的问题是
+正面能力都在 HEAD 里，没有整段突破被覆盖丢失；原先的问题是
 **收口/导航层滞后**（索引、快照、最佳配方、最佳变体停在旧 head），
-加上**一次已修复的测量产物覆盖事件**。本文件把这些成果重新串成一套栈。
+加上**一次已修复的测量产物覆盖事件**。收口层现已同步到当前 head，
+并把云端并行追加的 §35 门控相加注入纳入最优栈。
 
 ## 1. 唯一主架构与最佳配方
 
@@ -25,7 +28,7 @@
   `L_train=2·CHAPTER`、`theta>=32`、`iir_blockwise + PB + 短卷积 + 瞬时`、
   `judge_realtrain.py` 等）经第三十阶段全局最优性审计：
   37 份读数 / 199 行配置、帕累托前沿 1 行、组合配方未被任何已知配置支配，
-  **配方 10 项一项未改**。
+  **配方 10 项一项未改**（本轮仅去重重复追加的背书句、追加上层同步字段）。
 
 ## 2. 唯一最优变体栈（[`BEST_VARIANT.json`](../research/sgc_validation/BEST_VARIANT.json)）
 
@@ -34,7 +37,7 @@
 | mixer 主名 | `sgc` |
 | 可变时间尺度可学性诊断台 | `scripts/variable_delay_learnability_v2.py` |
 | POLE_BANK 实极点基组读出 | `sgc_fast.pole_bank_iir`（C++ 导出，中位 12.42×） |
-| C++ 同构后端 | `sgc_fast.cpp` + `sgc_fast.py`（原地扩至 8 导出） |
+| C++ 同构后端 | `sgc_fast.cpp` + `sgc_fast.py`（原地扩至 **8 导出**） |
 | 同构累乘核缓存 | `sgc_fast.kernel_cache`（中位 5.35×） |
 | Mamba 对照臂 LTV 递推 | `sgc_fast.selective_scan`（中位 1.18×） |
 | 本轮新增交付 | 一律语义名，零编号 |
@@ -62,7 +65,13 @@
    L=16384/32768 实测不衰减；int8 量化定容表状态
    28768 B → **10336 B（比 sgc-h-long 省 19.8%）**，同口径
    **+0.0741 CI [+0.0370,+0.1111]**、J2/J3/J4 全过、dmax=0.0。
-5. **等算力标定与纯度守卫**：`docs/BEST_CALIB_AUDIT.md` 对 Mamba 差距
+5. **§35 自选最优：门控相加注入**（`docs/UNIFIED_SINGLE_CONFIG_AUDIT.md`）：
+   把 §34 G5 的 +0.1172 bpc 掉点收窄到 **+0.00119 bpc（99.0%）**，
+   受控对照四形式里 `add` 唯一不掉 LM 质量（`dual` −0.0372、
+   `replace` −0.1422 显著劣）；U1~U5 全过、单配置状态 26304 B 恒定、
+   dmax=0.0、AST 纯度零命中、无 softmax。**统一的是挂载形式，
+   不是单配置通吃**（U6 召回台判负见 §4）。
+6. **等算力标定与纯度守卫**：`docs/BEST_CALIB_AUDIT.md` 对 Mamba 差距
    +0.6565→+0.4003→+0.1152→**+0.0931**（累计收窄 85.8%），
    108/108 全赢反超 Transformer（−0.5260 bpc），每步成本 ≈1.08×；
    purity_guard 11/11。
@@ -71,25 +80,33 @@
 
 | 轴 | 配方 | 读数 |
 |---|---|---|
-| LM 建模质量轴 | §11/§33 无表配方 | bpc 6.4165 等既有读数不变 |
-| 联想召回轴 | §34 int8 product-key 配方 | 10336 B、+0.0741 显著更强、不衰减 |
+| LM 建模质量轴 | §33 LM 主干 + §35 门控相加注入（命中才写回、未命中不注入兜底项） | +0.00119 bpc，216 窗，远低于 +0.02 门槛 |
+| 召回精度轴 | §34 int8 product-key 定容表（任务相关配置） | 10336 B、+0.0741 显著更强、不衰减 |
 
-把召回臂直接挂 LM 台会 +0.1172 bpc（G5 真负结果，216/216 窗全劣）；
-**连续低通谱态与离散精确绑定是互补量化级别**，按仓库纪律两轴并列登记，
-不作单配置通吃宣称。`DENIED` 主判据与 `NOT_ALL_GATES` 全部保留。
+把召回臂**硬路由替换**挂 LM 台会 +0.1172 bpc（§34 G5 真负结果，
+216/216 窗全劣）；换成门控相加注入后几乎逐位不掉点。反过来，
+把同一统一臂直接放 §34 超长召回台：**−0.3102 CI [−0.3565,−0.2662]、
+7/432 胜、状态 26304 B、us/token ≈3×**（§35 U6 如实判负），
+根因是 LM 台的 `sgc_blend=0.1` / `local_kernel=4` / `pole_bank_gain=24`
+在召回台分别已证伪。**连续低通谱态与离散精确绑定是互补量化级别**，
+按仓库纪律两轴并列登记，不作单配置通吃宣称。`DENIED` 主判据与
+`NOT_ALL_GATES` 全部保留。
 
 ## 5. 证据链与复现入口
 
 - 宣称 / 口径 / 状态 / 证据一张表：`docs/CLAIMS.md`；判负轴归档：
   `docs/AXIS_ARCHIVE_INDEX.md`；宣称状态明细：`CLAIM_STATUS.md`。
-- 验证目录单一入口：`research/sgc_validation/INDEX.md`；
-  交付背书：`DELIVERY_CHECK.json` / `HEAD_SNAPSHOT.json`（**历史快照**，
-  其 `historical_note` 已声明不代表当前 head，不作回填以免写循环）。
+- 验证目录单一入口：`research/sgc_validation/INDEX.md`（已追加当前 head
+  指向与正面能力入口）；交付背书：`DELIVERY_CHECK.json` /
+  `HEAD_SNAPSHOT.json`（推送前快照，由 git tree 机械生成）；
+  `DELIVERY_CHECK.json` 的 remote_head/as_of_head 是历史快照，
+  其 `historical_note` 已声明不代表当前 head，不作回填以免写循环。
 - 复现命令（节选）：
   ```
   python scripts/validate_imports.py            # 8/8 静态自证
   python research/sgc_validation/judge_realtrain.py --self-test
   python scripts/ultra_long_recall_check.py     # §34 8/8
+  python scripts/unified_single_config_check.py # §35 8/8
   python INTEGRATION/verify_integration.py     # 整合层自检
   ```
 
@@ -104,6 +121,11 @@
 ## 7. 整合层处置（做了什么 / 没做什么）
 
 - 做了：新增唯一入口 `OPTIMAL_VERSION.md`、机读栈 `OPTIMAL_STACK.json`、
-  实证审计 `INTEGRATION_AUDIT.md`、自检 `verify_integration.py`；
-- 没做：不改任何既有文件字节、不改历史快照的背书语义、不回填旧 head、
-  不把判负台改判、不新建带轮次编号的并行版本、不推送。
+  实证审计 `INTEGRATION_AUDIT.md`、自检 `verify_integration.py`、
+  同步报告 `SYNC_REPORT.md`；并在第二轮同步收口层——
+  `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
+  `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
+  `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 没做：不改任何判负台与读数、不回填 `DELIVERY_CHECK.json` 的历史快照字段、
+  不新建带轮次编号的并行版本、不改 `BEST_RECIPE` 配方 10 项、
+  不撤销 `DENIED` / `NOT_ALL_GATES` / README §9 边界。

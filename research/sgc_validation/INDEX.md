@@ -167,3 +167,31 @@ python purity_guard.py
 | [`COMMIT_MESSAGE_OPTIMIZE_MORE.md`](COMMIT_MESSAGE_OPTIMIZE_MORE.md) | 本轮提交草案 |
 
 新增产物一律语义名；`sgc_fast.cpp` / `sgc_fast.py` 原地改这一份，未另存 v2 副本。
+
+## 当前 head 指向与正面能力入口（整合层同步，追加导航）
+
+> 本节是**追加导航**，不改写上方「交付一致性」段的历史核对结论
+> （`fe3e9637f0` / 127 文件是阶段三十一/三十二的历史快照，按
+> `DELIVERY_CHECK.json` 的 `historical_note` 不回填以免写循环）。
+
+- 当前 head：`36da7dab62dab13d67f89450100bf991227414d0`（整合层收口）；验证目录 **199 文件**、
+  `MANIFEST.sha256.local` **198 条**、`HEAD_SNAPSHOT.json` 已按 git tree 刷新；
+  根目录 `MANIFEST.sha256` **345/345** 零失配。
+- 唯一收口入口：[`INTEGRATION/OPTIMAL_VERSION.md`](../INTEGRATION/OPTIMAL_VERSION.md)
+  （最优栈 / 任务相关双轴 / 诚实边界），机读版
+  [`INTEGRATION/OPTIMAL_STACK.json`](../INTEGRATION/OPTIMAL_STACK.json)，
+  覆盖与埋没实证审计 [`INTEGRATION/INTEGRATION_AUDIT.md`](../INTEGRATION/INTEGRATION_AUDIT.md)。
+
+| 正面能力层 | 入口 |
+|---|---|
+| §33 渐近缩放律 | `docs/ASYMPTOTIC_SCALING_AUDIT.md` |
+| §34 超长召回（product-key / int8 定容表） | `docs/ULTRA_LONG_RECALL_AUDIT.md` |
+| 融合 IIR 流式解码器 | `docs/BURST_STREAM_AUDIT.md` |
+| 统一 SGC 流式核（LTI/LTV） | `docs/STREAM_CORE_AUDIT.md` |
+| 并发流式服务回路 | `docs/CONCURRENT_SERVING_AUDIT.md` |
+| C++ 8 导出 / 全采纳路径 | `research/sgc_validation/OPTIMIZE_MORE.md` |
+| §35 门控相加注入（统一挂载形式） | `docs/UNIFIED_SINGLE_CONFIG_AUDIT.md` |
+
+§34 主台 `NOT_ALL_GATES` 与诊断 `DIAGNOSTIC_NOT_ALL_GATES` 判负全保留；
+§35 门控相加注入统一了「LM 主干 + 召回表」的挂载形式（U1~U5 全过，LM 台 +0.00119 bpc），但 U6 召回台判负 ⇒ **召回精度仍由 §34 int8 任务相关配置承载，不宣称单配置通吃**；两轴并列不冲抵；`BEST_RECIPE`
+10 项配方一项未改，`DENIED` 主判据不撤销。

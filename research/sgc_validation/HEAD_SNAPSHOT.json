@@ -1,32 +1,24 @@
 {
   "meta": "推送前最终交付快照（由 git tree 机械生成，可随时重算）",
-  "head": "cabcafa740f196717ba8fff0bd0047f8700054cf",
-  "remote_files": 193,
+  "head": "36da7dab62dab13d67f89450100bf991227414d0",
+  "remote_files": 199,
   "manifest_entries": 198,
-  "stable_files": 187,
+  "stable_files": 194,
   "pending_M": [
+    "BEST_RECIPE.json",
     "BEST_VARIANT.json",
-    "DELIVERY_CHECK.json",
+    "HEAD_SNAPSHOT.json",
     "INDEX.md",
-    "MANIFEST.sha256.local",
-    "sgc_fast.cpp",
-    "sgc_fast.py"
+    "MANIFEST.sha256.local"
   ],
-  "new_A_files": [
-    "COMMIT_MESSAGE_OPTIMIZE_MORE.md",
-    "OPTIMIZE_MORE.md",
-    "optimize_more.py",
-    "results_kernel_and_selective.json",
-    "results_optimize_more.json",
-    "selective_scan_bench.py"
-  ],
-  "new_A_count": 6,
-  "byte_identical": 187,
+  "new_A_files": [],
+  "new_A_count": 0,
+  "byte_identical": 194,
   "byte_identical_scope": "稳定文件集（不含待推送 M 类）",
   "diff": [],
   "endorsement_chain": "git tree -> MANIFEST.sha256.local -> delivery files; DELIVERY_CHECK.json endorses manifest self; INDEX.md navigates only",
-  "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是历史快照，不代表当前 head",
-  "note": "第四十二轮：C++ 重写同构累乘核缓存与 Mamba 对照臂 LTV 递推；8 导出；独立进程 ABBA 实测更强；新增零编号",
-  "generated_by": "stage-42 pre-push refresh",
-  "parallel_commits": "6eca8b4 / ed99b6e / b2bf16b / c364ea4 / cabcafa（全在验证目录外，零冲突）"
+  "historical_note": "DELIVERY_CHECK.json 的 remote_head/as_of_head 是历史快照，不代表当前 head；旧字段不回填以免写循环",
+  "note": "整合层收口同步：INDEX/最佳配方/最佳变体指向当前 head，C++ 8 导出，清单重算；纳入并行 §35 门控相加注入；判负结论与历史快照不回填",
+  "generated_by": "integration sync (推送前刷新)",
+  "parallel_commits": "§35（36da7dab62，验证目录外）+ INTEGRATION/ 五个整合层文件（零冲突）"
 }

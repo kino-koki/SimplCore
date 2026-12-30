@@ -110,3 +110,33 @@ G5 挂 LM 台 +0.1172 bpc）与诊断 `DIAGNOSTIC_NOT_ALL_GATES`（J1 非逐位�
 把 `meta.note` 去重，并同步重算 `MANIFEST.sha256` 与
 `MANIFEST.sha256.local` 的对应哈希；判负结论、`DENIED` 主判据、
 `NOT_ALL_GATES`、README §9 边界一律不动。
+
+## 7. 第二轮：收口层同步与并行 §35（已执行）
+
+**执行内容**：`INDEX.md` 追加当前 head 指向与 7 个正面能力入口（不改写
+`fe3e9637f0` / 127 文件的历史核对结论）；`BEST_RECIPE.json` 的
+`meta.note` 去重至一份完整背书链并追加 `sync` 字段，配方 10 项一项未改；
+`BEST_VARIANT.json` 把 C++ 同构后端组从「6 导出」修正为 **8 导出**
+（`e2012566b9` 追加 `sgc_kernel_cache` / `sgc_selective_scan`）；
+`HEAD_SNAPSHOT.json` 按 `run_lab35.py:E168` 口径刷新为推送前快照；
+`MANIFEST.sha256.local` 重算 4 条 M 类哈希（清单自身排除）；
+根目录 `MANIFEST.sha256` 复算 **345/345 零失配**（不含验证目录路径，
+无需改动）。`DELIVERY_CHECK.json` 的历史快照字段按 `historical_note`
+不回填，避免写循环；`P39` 的「待推送 M 类恰好 1 个」判据因此不受扰动。
+
+**期间发现的并行推送**：整合层推送 `787b0e73ad` 后，云端又并行推送
+`36da7dab62`（§35 自选最优，14:06）。本轮先按远端 git tree 把 §35 的
+10 个新增文件与 3 个变更文件完整同步到本地，再以最新 head 为基底
+重新生成收口层，**未覆盖任何并行成果**。这本身也是「多轮 subagent
+联合开发导致混乱」的又一实证：收口动作期间 head 发生了移动。
+
+**§35 对最优栈的影响**（`docs/UNIFIED_SINGLE_CONFIG_AUDIT.md`）：
+门控相加注入把 §34 G5 的 +0.1172 bpc 掉点收窄到 **+0.00119 bpc
+（99.0%）**，四形式受控对照里 `add` 唯一不劣（`dual` −0.0372、
+`replace` −0.1422），U1~U5 全过、状态 26304 B 恒定、dmax=0.0、
+AST 纯度零命中。但 **U6 如实判负**：同一统一臂在 §34 超长召回台
+−0.3102 CI [−0.3565,−0.2662]、7/432 胜，故召回精度仍由 §34 int8
+任务相关配置承载，**不宣称单配置通吃**。最优栈已据此把「LM 轴」
+更新为「§33 主干 + §35 门控相加注入」，并保留两轴并列、不冲抵。
+
+详见 [`SYNC_REPORT.md`](SYNC_REPORT.md)。

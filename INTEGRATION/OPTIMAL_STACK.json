@@ -1,21 +1,24 @@
 {
   "meta": {
     "title": "SimplCore 全面最优栈（整合层机读版）",
-    "purpose": "把 145 个提交中已验证的唯一最优实现、正面能力层、证据链与诚实边界收成一套可查结构；不新增架构、不改判负结论",
+    "purpose": "把 146 个提交中已验证的唯一最优实现、正面能力层、证据链与诚实边界收成一套可查结构；不新增架构、不改判负结论",
     "policy": "NAMING_POLICY.md §3/§4：每次只推已有的最好版本，改进原地改这一份，历史资产只读保留",
-    "generated_by": "integration layer (local)",
+    "generated_by": "integration layer (local) + ledger sync",
     "sources": [
-      "GitHub API: 145 commits, 145 git trees, per-commit patches",
+      "GitHub API: 146 commits, 145 git trees, per-commit patches",
       "落地快照逐文件 SHA-256 复算",
       "README.md / CLAIM_STATUS.md / docs/CLAIMS.md / research/sgc_validation/INDEX.md"
     ]
   },
   "base": {
-    "remote_head": "e0e79cb716",
-    "head_date": "2026-12-29T13:23:00Z",
+    "remote_head": "36da7dab62",
+    "head_date": "2026-12-29T14:06:32Z",
+    "head_message": "research(sgc): §35 自选最优——门控相加注入，LM 不掉点、无 softmax、纯度不重写",
     "default_branch": "main",
     "protected": true,
-    "head_files": 2438,
+    "head_files": 2452,
+    "validation_files": 199,
+    "local_manifest_entries": 198,
     "root_manifest_entries": 345,
     "root_manifest_mismatch": 0,
     "local_replacement": "远端 main 最新快照完整落地，替换本地全部旧版本（前提：本地已提交）"
@@ -26,7 +29,8 @@
     "version": "v2_global_audit",
     "status": "CLOSED_SYNTHETIC",
     "items": 10,
-    "audit": "第三十阶段全局最优性审计：37 份读数 / 199 行配置 / 127 行 pass，帕累托前沿 1 行，组合配方无同档支配者；配方 10 项一项未改"
+    "audit": "第三十阶段全局最优性审计：37 份读数 / 199 行配置 / 127 行 pass，帕累托前沿 1 行，组合配方无同档支配者；配方 10 项一项未改",
+    "sync": "去重 meta.note 重复追加 4 次的 v2/v2b 背书句，追加 sync 字段；配方与既有键一项未改"
   },
   "main_architecture": {
     "mixer": "sgc",
@@ -96,6 +100,20 @@
       "diagnostic_verdict": "DIAGNOSTIC_NOT_ALL_GATES"
     },
     {
+      "name": "§35 门控相加注入：统一挂载形式（自选最优一刀）",
+      "status": "POSITIVE_WITH_TASK_DEPENDENT_DENIAL",
+      "evidence": [
+        "docs/UNIFIED_SINGLE_CONFIG_AUDIT.md",
+        "docs/UNIFIED_SINGLE_CONFIG_EVIDENCE.json",
+        "docs/UNIFIED_SINGLE_CONFIG_CHECK.json",
+        "scripts/unified_pk_arm.py",
+        "scripts/unified_single_config_check.py"
+      ],
+      "headline": "LM 台 +0.00119 bpc（相对 §34 G5 +0.1172 收窄 99.0%）；四形式受控对照 add 唯一不劣（dual −0.0372 / replace −0.1422）；U1~U5 全过、状态 26304 B 恒定、dmax=0.0、AST 纯度零命中",
+      "verdict": "GATED_INJECTION_OPTIMAL_LM_SAFE",
+      "u6_denial": "单配置通吃在召回台不成立：−0.3102 CI[−0.3565,−0.2662]、7/432 胜、us/token ≈3×；召回精度仍由 §34 int8 任务相关配置承载"
+    },
+    {
       "name": "等算力标定 / 纯度守卫",
       "status": "POSITIVE_WITH_DENIAL",
       "evidence": ["docs/BEST_CALIB_AUDIT.md", "docs/CLAIMS.md"],
@@ -103,9 +121,10 @@
     }
   ],
   "task_axes": {
-    "LM": "§11/§33 无表配方（bpc 6.4165 等既有读数不变）",
-    "recall": "§34 int8 product-key 配方（任务相关挂载，不冲抵）",
-    "LM_regression_if_recall_mounted": "+0.1172 bpc（G5 真负结果，216/216 窗全劣）"
+    "LM": "§33 LM 主干 + §35 门控相加注入（命中才写回、未命中不注入兜底项）；+0.00119 bpc、216 窗",
+    "recall": "§34 int8 product-key 定容表（任务相关配置，不冲抵）",
+    "hard_route_regression": "+0.1172 bpc（§34 G5 真负结果，216/216 窗全劣）",
+    "unified_arm_recall_regression": "−0.3102（§35 U6 真负结果，7/432 胜）"
   },
   "coverage_incident": {
     "commit": "6a3ec0e958",
@@ -117,8 +136,8 @@
     "status": "RESOLVED"
   },
   "chaos_ledger": {
-    "commits": 145,
-    "span": "2026-12-15T15:04:11Z -> 2026-12-29T13:23:00Z",
+    "commits": 146,
+    "span": "2026-12-15T15:04:11Z -> 2026-12-29T14:06:32Z",
     "ever_existing_paths": 2472,
     "removed_paths": 34,
     "removed_note": "全部止于 12-15 首批三分支归一与纯度裁决，属旧 mixer 分支归档，非突破丢失",
@@ -128,27 +147,36 @@
       "simplcore/core/training/trainer.py (e3d7a8e0 <-> 988ef00f 完整来回)",
       "scripts/np_autograd.py (500ec5e3 <-> dc962fb3 反复四次)"
     ],
-    "sync_churn": {"CHANGELOG.md": 88, "MANIFEST.sha256": 81, "README.md": 74, "docs/PRODUCTION_READINESS.json": 62},
-    "duplicate_append": "research/sgc_validation/BEST_RECIPE.json meta.note 同一组 v2/v2b 背书句重复 4 次"
+    "sync_churn": {"CHANGELOG.md": 89, "MANIFEST.sha256": 82, "README.md": 74, "docs/PRODUCTION_READINESS.json": 62},
+    "duplicate_append": "research/sgc_validation/BEST_RECIPE.json meta.note 同一组 v2/v2b 背书句重复 4 次（本轮已去重）",
+    "parallel_push_observed": "整合层推送 787b0e73ad 后，云端并行推送 §35（36da7dab62）；本轮以最新 head 为基底重新同步，未覆盖其成果"
   },
-  "stale_ledgers": [
-    {"file": "research/sgc_validation/INDEX.md", "claims_head": "fe3e9637f0", "claims_files": 127, "reports_through": "第三十九阶段"},
-    {"file": "research/sgc_validation/HEAD_SNAPSHOT.json", "claims_head": "cabcafa740", "claims_files": 193},
-    {"file": "research/sgc_validation/DELIVERY_CHECK.json", "claims_head": "fe3e9637f0", "claims_files": 127, "note": "文件内 historical_note 已声明代表历史快照"},
-    {"file": "research/sgc_validation/BEST_VARIANT.json", "claims_cpp_exports": 6, "actual": 8}
-  ],
+  "ledger_sync": {
+    "status": "SYNCED",
+    "head": "36da7dab62",
+    "actions": [
+      "INDEX.md 追加当前 head 指向与 7 个正面能力入口（不改历史核对结论）",
+      "BEST_RECIPE.json meta.note 去重、追加 sync 字段；配方 10 项一项未改",
+      "BEST_VARIANT.json C++ 同构后端组 6 导出 -> 8 导出、追加 sync 字段",
+      "HEAD_SNAPSHOT.json 按 git tree 口径刷新为推送前快照",
+      "MANIFEST.sha256.local 重算 4 条 M 类哈希（清单自身排除）",
+      "根目录 MANIFEST.sha256 复算 345/345 零失配，不含验证目录路径故无需改动"
+    ],
+    "untouched": ["DELIVERY_CHECK.json（历史快照字段）", "BEST_RECIPE 配方 10 项", "全部判负台与读数", "DENIED / NOT_ALL_GATES / README §9"]
+  },
   "boundaries": [
     "同算力对 Mamba 仍 DENIED；不宣称超越 Mamba / 跨环境 SOTA",
     "200M/10h 真机实验与 GPU 内核收益 NOT_EXECUTED，仅 --check 静态自证",
     "端到端梯度真训 LM 质量、350m/1b/3b 与标准评测集空白",
     "门禁 100% != 整体生产可用度 100%；README §9 诚实边界不撤销",
-    "DENIED 主判据、NOT_ALL_GATES、DIAGNOSTIC_NOT_ALL_GATES 全部保留"
+    "DENIED 主判据、NOT_ALL_GATES、DIAGNOSTIC_NOT_ALL_GATES、§35 U6 全部保留"
   ],
   "integration_files": [
     "INTEGRATION/OPTIMAL_VERSION.md",
     "INTEGRATION/INTEGRATION_AUDIT.md",
     "INTEGRATION/OPTIMAL_STACK.json",
+    "INTEGRATION/SYNC_REPORT.md",
     "INTEGRATION/verify_integration.py"
   ],
-  "unchanged_existing_files": true
+  "unchanged_existing_files": false
 }
