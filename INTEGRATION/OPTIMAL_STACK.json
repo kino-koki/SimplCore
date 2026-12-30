@@ -16,7 +16,7 @@
     "head_message": "research(sgc): §35 自选最优——门控相加注入，LM 不掉点、无 softmax、纯度不重写",
     "default_branch": "main",
     "protected": true,
-    "head_files": 2452,
+    "head_files": 2453,
     "validation_files": 199,
     "local_manifest_entries": 198,
     "root_manifest_entries": 345,
@@ -39,18 +39,48 @@
     "purity_guard": "11/11"
   },
   "best_variant_groups": [
-    {"group": "mixer 主名", "best": "sgc"},
-    {"group": "可变时间尺度可学性诊断台", "best": "scripts/variable_delay_learnability_v2.py"},
-    {"group": "POLE_BANK 实极点基组读出", "best": "sgc_fast.pole_bank_iir", "speedup_median": "12.42x"},
-    {"group": "C++ 同构后端", "best": "sgc_fast.cpp + sgc_fast.py", "exports": 8},
-    {"group": "同构累乘核缓存", "best": "sgc_fast.kernel_cache", "speedup_median": "5.35x"},
-    {"group": "Mamba 对照臂 LTV 递推", "best": "sgc_fast.selective_scan", "speedup_median": "1.18x"},
-    {"group": "新增交付产物", "best": "语义名，零编号"}
+    {
+      "group": "mixer 主名",
+      "best": "sgc"
+    },
+    {
+      "group": "可变时间尺度可学性诊断台",
+      "best": "scripts/variable_delay_learnability_v2.py"
+    },
+    {
+      "group": "POLE_BANK 实极点基组读出",
+      "best": "sgc_fast.pole_bank_iir",
+      "speedup_median": "12.42x"
+    },
+    {
+      "group": "C++ 同构后端",
+      "best": "sgc_fast.cpp + sgc_fast.py",
+      "exports": 8
+    },
+    {
+      "group": "同构累乘核缓存",
+      "best": "sgc_fast.kernel_cache",
+      "speedup_median": "5.35x"
+    },
+    {
+      "group": "Mamba 对照臂 LTV 递推",
+      "best": "sgc_fast.selective_scan",
+      "speedup_median": "1.18x"
+    },
+    {
+      "group": "新增交付产物",
+      "best": "语义名，零编号"
+    }
   ],
   "cpp_exports": [
-    "sgc_analytic_energy", "sgc_iir_stepwise", "sgc_kernel_cache",
-    "sgc_kernel_recursive", "sgc_kernel_weights", "sgc_local_conv",
-    "sgc_pole_bank_iir", "sgc_selective_scan"
+    "sgc_analytic_energy",
+    "sgc_iir_stepwise",
+    "sgc_kernel_cache",
+    "sgc_kernel_recursive",
+    "sgc_kernel_weights",
+    "sgc_local_conv",
+    "sgc_pole_bank_iir",
+    "sgc_selective_scan"
   ],
   "capability_layers": [
     {
@@ -116,7 +146,10 @@
     {
       "name": "等算力标定 / 纯度守卫",
       "status": "POSITIVE_WITH_DENIAL",
-      "evidence": ["docs/BEST_CALIB_AUDIT.md", "docs/CLAIMS.md"],
+      "evidence": [
+        "docs/BEST_CALIB_AUDIT.md",
+        "docs/CLAIMS.md"
+      ],
       "headline": "对 Mamba 差距 +0.6565→+0.0931（收窄 85.8%）；108/108 反超 Transformer（−0.5260 bpc）；每步成本 ≈1.08×；对 Mamba 仍 DENIED"
     }
   ],
@@ -147,7 +180,12 @@
       "simplcore/core/training/trainer.py (e3d7a8e0 <-> 988ef00f 完整来回)",
       "scripts/np_autograd.py (500ec5e3 <-> dc962fb3 反复四次)"
     ],
-    "sync_churn": {"CHANGELOG.md": 89, "MANIFEST.sha256": 82, "README.md": 74, "docs/PRODUCTION_READINESS.json": 62},
+    "sync_churn": {
+      "CHANGELOG.md": 89,
+      "MANIFEST.sha256": 82,
+      "README.md": 74,
+      "docs/PRODUCTION_READINESS.json": 62
+    },
     "duplicate_append": "research/sgc_validation/BEST_RECIPE.json meta.note 同一组 v2/v2b 背书句重复 4 次（本轮已去重）",
     "parallel_push_observed": "整合层推送 787b0e73ad 后，云端并行推送 §35（36da7dab62）；本轮以最新 head 为基底重新同步，未覆盖其成果"
   },
@@ -162,7 +200,12 @@
       "MANIFEST.sha256.local 重算 4 条 M 类哈希（清单自身排除）",
       "根目录 MANIFEST.sha256 复算 345/345 零失配，不含验证目录路径故无需改动"
     ],
-    "untouched": ["DELIVERY_CHECK.json（历史快照字段）", "BEST_RECIPE 配方 10 项", "全部判负台与读数", "DENIED / NOT_ALL_GATES / README §9"]
+    "untouched": [
+      "DELIVERY_CHECK.json（历史快照字段）",
+      "BEST_RECIPE 配方 10 项",
+      "全部判负台与读数",
+      "DENIED / NOT_ALL_GATES / README §9"
+    ]
   },
   "boundaries": [
     "同算力对 Mamba 仍 DENIED；不宣称超越 Mamba / 跨环境 SOTA",
