@@ -167,3 +167,40 @@ git tree 恢复原字节，恢复后零差异、清单零失配、工作区干�
 不新建并行副本（符合 `NAMING_POLICY.md` §3）。详见
 [`POST_PUSH_VERIFY.md`](POST_PUSH_VERIFY.md) 与
 [`OPTIMAL_STACK.json`](OPTIMAL_STACK.json) 的 `post_push_verification`。
+
+## 9. 第四轮：77 份报告的覆盖完备性对账（结论补正）
+
+穷举 `docs/*_AUDIT.md` + `docs/*_REPORT.md` **77 份**，按各报告自述的
+主判据机械分类并逐份精读结论段：A 已收口 / B 正向未纳 / B2 局部正向
+（主判据 `DENIED` 或口径隔离）/ C 判负历史（47 份，留在
+`docs/AXIS_ARCHIVE_INDEX.md`）。分类口径与完整清单见
+[`COVERAGE_COMPLETENESS.md`](COVERAGE_COMPLETENESS.md) 与
+[`OPTIMAL_STACK.json`](OPTIMAL_STACK.json) 的 `evidence_coverage`。
+
+**对前几轮结论的补正**：§3 说的「没有整段突破被覆盖丢失」只对
+**代码与文件字节**成立（git tree 全量比对、核心 py 逐 blob 比对、
+345/345 清单零失配）；对**结论的可见性**并不成立。确实有一批整体
+正向成立、带完整证据链的研究成果从未进入最优栈，只在散落报告里，
+被 167 段 CHANGELOG、77 份报告与几十个判负轴淹没，按主索引读不到。
+
+头号遗漏是 `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`：真实语料
+3 seeds 配对 bootstrap，对 RoPE attention **−0.1061 bpc、
+648/648 窗赢**，对 mamba **−0.0336、648/648 赢**，
+L=4096 状态 65.7× 差距且随 L 无关——README §1.1 最重要的质量正向证据，
+而最优栈此前只在 `task_axes` 里留了 bpc 6.4165 一个数字。
+同类还有 `SGC_H_LONGCONTEXT_REPORT`（24/24 赢 mamba、+0.590 EM）、
+`CI_WORKFLOW_SCOPE_AUDIT`（8/8）、`FRESH_CHECKOUT_AUDIT`（224/224）、
+`COMPLEX_GRAD_FIX_AUDIT`（core 复数梯度修对、实数路径逐位不变）、
+`FIXEDSTEP_REPRO_AUDIT`（可稳定复现与训练上学到首次实证成立）、
+`VARDELAY_LEARNABILITY_AUDIT`、`MICRO_JEPA_REPORT` 及 11 份
+`TOKENIZER_FREE_*`。
+
+**处置严格按仓库自身纪律**：把正向读数**并列登记**进最优栈的新
+「基线正向证据层」与 `evidence_coverage`，而不是拿去改写主判据；
+`BASES_DOWN_AUDIT`（108/108 反超 Transformer、收窄 71.2%）、
+`BPE_LADDER_SCALE_REPORT`（Z1 True、24/24 赢）、
+`POLE_SPECTRUM_SCALE_REPORT`（P1、18/18 赢）等归入 B2，
+登记其自身突破读数但明示「原台 DENIED 不撤销、不冲抵」。
+不改任何既有报告字节、不动 167 段 CHANGELOG、不改 `BEST_RECIPE`
+配方 10 项、不新增质量宣称、不回填历史快照、不建带轮次编号的副本。
+自检新增覆盖完备性核验，推送后由远端 git tree 全量复核背书。

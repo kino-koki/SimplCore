@@ -117,14 +117,31 @@ check("验证目录文件全部有哈希背书", not unlisted and len(actual) ==
 
 # 10. 工作区干净（相对本地 git HEAD）：任何未提交变化都会破坏推送后一致性
 try:
-    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
-                           capture_output=True, text=True, timeout=30).stdout.strip()
+    dirty = ""
+    for attempt in range(2):
+        try:
+            dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
+                                   capture_output=True, text=True, timeout=120).stdout.strip()
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == 1:
+                raise
     git_ok, git_detail = not dirty, (dirty.splitlines()[:3] if dirty else "(clean)")
 except Exception as e:
     git_ok, git_detail = False, f"git 不可用：{e}"
 check("工作区无未提交变化", git_ok, str(git_detail))
 
-# 11. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 11. 覆盖完备性：evidence_coverage 四组清单的路径必须真实存在
+ec = s.get("evidence_coverage", {})
+groups = {k: [p for p in ec.get(k, []) if isinstance(p, str) and p.startswith("docs/")]
+          for k in ("A", "B", "B2")}
+absent = [p for ps in groups.values() for p in ps if not os.path.isfile(os.path.join(ROOT, p))]
+check("覆盖完备性清单路径齐备",
+      ec.get("status") == "COMPLETE" and len(groups["B"]) >= 10 and not absent
+      and ec.get("C_count", 0) > 0,
+      f"A/B/B2 = {len(groups['A'])}/{len(groups['B'])}/{len(groups['B2'])}，C={ec.get('C_count')}，缺 {len(absent)}: {absent[:5]}")
+
+# 12. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

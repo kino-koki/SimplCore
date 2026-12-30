@@ -151,6 +151,22 @@
         "docs/CLAIMS.md"
       ],
       "headline": "对 Mamba 差距 +0.6565→+0.0931（收窄 85.8%）；108/108 反超 Transformer（−0.5260 bpc）；每步成本 ≈1.08×；对 Mamba 仍 DENIED"
+    },
+    {
+      "name": "基线正向证据层（长期散落，本轮收口）",
+      "status": "POSITIVE_MECHANISM_CONTROL",
+      "evidence": [
+        "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+        "docs/SGC_H_LONGCONTEXT_REPORT.md",
+        "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+        "docs/FRESH_CHECKOUT_AUDIT.md",
+        "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+        "docs/FIXEDSTEP_REPRO_AUDIT.md",
+        "docs/VARDELAY_LEARNABILITY_AUDIT.md",
+        "docs/MICRO_JEPA_REPORT.md"
+      ],
+      "headline": "真实语料 648/648 窗赢 attention(−0.1061 bpc)/mamba(−0.0336)、状态 65.7×；召回 24/24 赢 mamba(+0.590 EM)；CI 资产 8/8、干净 checkout 224/224；core 复数梯度修对实数路径逐位不变",
+      "boundary": "冻结混合器 + 闭式 ridge 机制对照，按 P5 不与 §7 真训/等预算闸门冲抵；不宣称超越 Mamba、端到端梯度真训 LM 质量、跨环境 SOTA"
     }
   ],
   "task_axes": {
@@ -220,7 +236,8 @@
     "INTEGRATION/OPTIMAL_STACK.json",
     "INTEGRATION/SYNC_REPORT.md",
     "INTEGRATION/verify_integration.py",
-    "INTEGRATION/POST_PUSH_VERIFY.md"
+    "INTEGRATION/POST_PUSH_VERIFY.md",
+    "INTEGRATION/COVERAGE_COMPLETENESS.md"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -244,5 +261,59 @@
     },
     "overwrite_reproduced": "两个 *_check.py 写回覆盖 2 份 docs/*_CHECK.json，已从远端 git tree 恢复原字节（2590/3049 B），读数未变、清单未扰动；与 §39 stage39_restore_note 同型",
     "report": "INTEGRATION/POST_PUSH_VERIFY.md"
+  },
+  "evidence_coverage": {
+    "status": "COMPLETE",
+    "method": "穷举 docs/*_AUDIT.md + docs/*_REPORT.md 共 77 份，按各报告自述主判据机械分类 + 逐份精读结论段",
+    "report": "INTEGRATION/COVERAGE_COMPLETENESS.md",
+    "correction_to_prior_rounds": "前几轮「无突破被埋没」仅对代码/文件字节成立；对结论可见性不成立——一批整体正向成果只在散落报告里，本轮按仓库「各自成立、不冲抵」纪律登记",
+    "classes": {
+      "A_已收口": "最优栈 capability_layers 已引用",
+      "B_正向未纳": "主结论整体正向成立，本轮补登记",
+      "B2_局部正向": "自身突破/局部判据成立但主判据 DENIED 或口径隔离，登记读数不冲抵",
+      "C_判负历史": "按纪律留在 docs/AXIS_ARCHIVE_INDEX.md"
+    },
+    "A": [
+      "docs/ASYMPTOTIC_SCALING_AUDIT.md",
+      "docs/BEST_CALIB_AUDIT.md",
+      "docs/BURST_STREAM_AUDIT.md",
+      "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+      "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+      "docs/CONCURRENT_SERVING_AUDIT.md",
+      "docs/FIXEDSTEP_REPRO_AUDIT.md",
+      "docs/FRESH_CHECKOUT_AUDIT.md",
+      "docs/MICRO_JEPA_REPORT.md",
+      "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+      "docs/SGC_H_LONGCONTEXT_REPORT.md",
+      "docs/STREAM_CORE_AUDIT.md",
+      "docs/ULTRA_LONG_RECALL_AUDIT.md",
+      "docs/UNIFIED_SINGLE_CONFIG_AUDIT.md",
+      "docs/VARDELAY_LEARNABILITY_AUDIT.md"
+    ],
+    "B": [
+      "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+      "docs/SGC_H_LONGCONTEXT_REPORT.md",
+      "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+      "docs/FRESH_CHECKOUT_AUDIT.md",
+      "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+      "docs/FIXEDSTEP_REPRO_AUDIT.md",
+      "docs/VARDELAY_LEARNABILITY_AUDIT.md",
+      "docs/MICRO_JEPA_REPORT.md",
+      "docs/CI_COVERAGE_AUDIT.md",
+      "docs/COVERAGE_POLISH_REPORT.md",
+      "docs/EDGE_TRAINING_REPORT.md",
+      "docs/PRODUCTION_TRAIN_REPORT.md",
+      "TOKENIZER_FREE_GROUP: docs/TOKENIZER_FREE_* （11 份，可逆性硬判据成立）"
+    ],
+    "B2": [
+      "docs/BASES_DOWN_AUDIT.md",
+      "docs/BPE_LADDER_SCALE_REPORT.md",
+      "docs/POLE_SPECTRUM_SCALE_REPORT.md",
+      "docs/NATIVE_BREAKTHROUGH_REPORT.md",
+      "docs/HASH_ROUTE_SCALE_REPORT.md"
+    ],
+    "C_count": 47,
+    "C_index": "docs/AXIS_ARCHIVE_INDEX.md",
+    "discipline": "不改任何既有报告字节、不动 167 段 CHANGELOG、不改判负结论、不新增质量宣称、不回填历史快照"
   }
 }

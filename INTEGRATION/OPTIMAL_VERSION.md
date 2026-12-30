@@ -76,6 +76,22 @@
    108/108 全赢反超 Transformer（−0.5260 bpc），每步成本 ≈1.08×；
    purity_guard 11/11。
 
+7. **基线正向证据层（长期散落，本轮收口）**：
+   [`docs/REAL_CORPUS_LONGCONTEXT_REPORT.md`](../docs/REAL_CORPUS_LONGCONTEXT_REPORT.md)
+   真实语料 3 seeds 配对：对 RoPE attention **−0.1061 bpc、648/648 窗赢**、
+   对 mamba **−0.0336、648/648 赢**，L=4096 状态 15968 B vs attention
+   1048576 B（**65.7×**、与 L 无关）；
+   [`docs/SGC_H_LONGCONTEXT_REPORT.md`](../docs/SGC_H_LONGCONTEXT_REPORT.md)
+   联想召回 EM 0.620、**24/24 赢 mamba（+0.590 EM）**；
+   工程侧 `CI_WORKFLOW_SCOPE_AUDIT`（8/8）、`FRESH_CHECKOUT_AUDIT`（224/224）、
+   `COMPLEX_GRAD_FIX_AUDIT`（复数梯度修对、实数路径逐位不变）、
+   `FIXEDSTEP_REPRO_AUDIT`（可稳定复现与训练上学到首次成立）、
+   `VARDELAY_LEARNABILITY_AUDIT`（条件②）、`MICRO_JEPA_REPORT`（7 项机制性质），
+   以及 11 份 `TOKENIZER_FREE_*` 的可逆性硬判据。
+   这批是「冻结混合器 + 闭式 ridge」**机制对照**口径，按 P5 不与 §7
+   真训 / 等预算闸门冲抵，不宣称超越 Mamba。完整分类与 77 份报告对账见
+   [`INTEGRATION/COVERAGE_COMPLETENESS.md`](COVERAGE_COMPLETENESS.md)。
+
 ## 4. 任务相关挂载口径（不冲抵、不挑一张报）
 
 | 轴 | 配方 | 读数 |
@@ -127,6 +143,7 @@
   `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
   `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
   `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 第四轮做了：以 77 份 `docs/*_AUDIT.md` / `*_REPORT.md` 穷举对账，补正「被埋没的是结论可见性而非代码」；把一批整体正向成果按「各自成立、不冲抵」纪律登记进最优栈，出 `COVERAGE_COMPLETENESS.md`、自检加覆盖完备性核验。
 - 第三轮做了：以远端 git tree 为信任根的推送后全量复核（198/198 stable、0 差异、根清单 345/345），实跑 4 套自证并恢复 2 份被自证写回覆盖的已交付读数，把双向覆盖 / 工作区干净 / `--tree` 比对固化进自检脚本。
 - 没做：不改任何判负台与读数、不回填 `DELIVERY_CHECK.json` 的历史快照字段、
   不新建带轮次编号的并行版本、不改 `BEST_RECIPE` 配方 10 项、
