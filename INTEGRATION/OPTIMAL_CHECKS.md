@@ -94,3 +94,23 @@
   历史快照字段、`DENIED` / `NOT_ALL_GATES` / `DIAGNOSTIC_NOT_ALL_GATES` /
   §35 U6 / README §9 边界；
 - 验收台自身不产生交付物（除显式 `--json`），不构成新的自指写循环。
+
+## 5. 本轮追加：`--train`（真实训练进入验收台）
+
+`python INTEGRATION/run_optimal_checks.py --train` 在同一次全量快照保护下
+追加两条端到端梯度真训 smoke，实跑结果：
+
+| 项 | 观测 |
+|---|---|
+| `e2e_bpe_train.py --smoke` | 120 步、bpe_V=256、seed=0，sgc loss 5.5350→4.4074、bpc 7.9854→6.3586；paired +0.1427 CI[+0.0743,+0.2119] |
+| `production_train_bench.py --smoke` | sgc heldout 5.9194 vs mamba 5.9523 / transformer 5.9542，sgc 赢 23/24 窗 |
+
+汇总变为 **27 项 / 25 PASS / 2 SKIP / 0 FAIL**，恢复 23 个被写回文件、
+清理 8 个新增文件，工作区干净。
+
+关键：`e2e_bpe_train --smoke` 会**无视 `--out` 绝对路径**写回覆盖
+`docs/E2E_BPE_SMOKE.json`（本轮实测复现的第 4 次同型覆盖事件）；
+验收台的快照恢复把它兜住，恢复后与远端 git tree 零差异。
+精确口径与边界见 [`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md) §3：
+tiny smoke 只证明训练链路可执行，**200M/10h 真机仍 `NOT_EXECUTED`**，
+不作 LM 质量宣称、`DENIED` 不撤销。

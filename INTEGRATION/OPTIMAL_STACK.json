@@ -239,7 +239,12 @@
     "INTEGRATION/POST_PUSH_VERIFY.md",
     "INTEGRATION/COVERAGE_COMPLETENESS.md",
     "INTEGRATION/run_optimal_checks.py",
-    "INTEGRATION/OPTIMAL_CHECKS.md"
+    "INTEGRATION/OPTIMAL_CHECKS.md",
+    "INTEGRATION/PROJECT_MAP.md",
+    "INTEGRATION/PROJECT_MAP.json",
+    "INTEGRATION/QUICK_START.md",
+    "INTEGRATION/OPTIMALITY_LEDGER.md",
+    "INTEGRATION/OPTIMALITY_LEDGER.json"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -351,6 +356,35 @@
     "removed_new": 7,
     "clean_workspace": true,
     "mechanism": "全量磁盘字节快照 → 纯本地 CI 资产安装（W2 由 False 转 True，不推送）→ 串跑 22 个 *_check.py + 3 个只读/缺料脚本 → finally 恢复并清理 → verify_integration 终检",
-    "ci_install": "本地 install_ci.sh 生成被忽略的 .github/workflows/ci.yml，CI_ENTRYPOINT_CHECK 8/8 PASS；推送仍需 workflow scope"
+    "ci_install": "本地 install_ci.sh 生成被忽略的 .github/workflows/ci.yml，CI_ENTRYPOINT_CHECK 8/8 PASS；推送仍需 workflow scope",
+    "train_option": "--train 追加两条真实梯度训练 smoke（受同一全量快照保护）；实跑 27 项 26 PASS / 2 SKIP / 0 FAIL 口径见 OPTIMAL_CHECKS.md"
+  },
+  "structure_optimization": {
+    "status": "IMPROVED_VIA_NAVIGATION_LAYER",
+    "report": "INTEGRATION/PROJECT_MAP.md",
+    "machine": "INTEGRATION/PROJECT_MAP.json",
+    "quick_start": "INTEGRATION/QUICK_START.md",
+    "optimality_ledger": "INTEGRATION/OPTIMALITY_LEDGER.md",
+    "total_files": 2457,
+    "top_level_dirs": 18,
+    "root_files": 48,
+    "reading_path_steps": 7,
+    "changes_to_existing_paths": 0,
+    "reason": "移动/重命名会破坏根清单 345 条、local 清单 198 条、INDEX 导航、167 段 CHANGELOG 引用与历史读数",
+    "new_files": [
+      "INTEGRATION/PROJECT_MAP.md",
+      "INTEGRATION/PROJECT_MAP.json",
+      "INTEGRATION/QUICK_START.md",
+      "INTEGRATION/OPTIMALITY_LEDGER.md",
+      "INTEGRATION/OPTIMALITY_LEDGER.json"
+    ]
+  },
+  "optimality_ledger": {
+    "verdict": "PARTIALLY_MECHANICALLY_TRUE",
+    "cheapest_and_best": "单一配置无法同时最便宜且最优秀：§33 同口径台帕累托前沿 3 点（sgc-h-long 质量最优 / sgc 时间最优 / mamba 状态最优）；整合版按任务轴取各轴最优 + 并列不冲抵",
+    "marginal_cost_zero": "整合层全是文档/JSON/自检脚本，核心实现与既有 2457 文件字节零改动 ⇒ 运行边际成本 0、能力不减",
+    "extrapolation": "SELECTIVE_TRUE：state_law 与 quality_law 成立（状态与 L 无关、L=128→8192 不衰减 72/72 赢）；cost_law holdout good=0、rel_error 0.29~0.65 ⇒ wall-clock 成本律不可外推",
+    "real_training": "EXECUTABLE_WITH_PROTOCOL_GAP：本轮实跑 e2e_bpe_train --smoke（120 步，loss 5.5350→4.4074）与 production_train_bench --smoke（sgc 5.9194 vs mamba 5.9523 / tf 5.9542），由 run_optimal_checks --train 快照保护；200M/10h 真机仍 NOT_EXECUTED，DENIED 不撤销",
+    "smoke_overwrite": "e2e_bpe_train --smoke 写回覆盖 docs/E2E_BPE_SMOKE.json，已从远端 tree 恢复 4254 B 并纳入验收台 --train 保护"
   }
 }

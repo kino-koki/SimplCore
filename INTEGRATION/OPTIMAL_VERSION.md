@@ -5,6 +5,7 @@
 > 验证目录 199 文件 / `MANIFEST.sha256.local` 198 条。
 > 本目录是**整合层**：不新增架构、不改判负结论、不新建带编号的并行版本，
 > 只把散落在 146 个提交里的「已知最好」收成一套可查、可复现、可推送的最优栈。
+> 结构与上手：[`PROJECT_MAP.md`](PROJECT_MAP.md) / [`QUICK_START.md`](QUICK_START.md)；最优性口径：[`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md)；
 > 机读版：[`OPTIMAL_STACK.json`](OPTIMAL_STACK.json)，
 > 审计依据：[`INTEGRATION_AUDIT.md`](INTEGRATION_AUDIT.md)，
 > 同步记录：[`SYNC_REPORT.md`](SYNC_REPORT.md)。
@@ -123,7 +124,8 @@
   python research/sgc_validation/judge_realtrain.py --self-test
   python scripts/ultra_long_recall_check.py     # §34 8/8
   python scripts/unified_single_config_check.py # §35 8/8
-  python INTEGRATION/run_optimal_checks.py    # 一条命令验收最优版本（24 PASS / 2 SKIP）
+  python INTEGRATION/run_optimal_checks.py    # 一条命令验收最优版本
+  python INTEGRATION/run_optimal_checks.py --train  # 追加真实梯度训练 smoke
   python INTEGRATION/verify_integration.py     # 整合层自检
   python INTEGRATION/verify_integration.py --tree <远端 tree 快照.json>  # 推送后全量复核（11/11）
   ```
@@ -144,6 +146,7 @@
   `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
   `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
   `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 第六轮做了：结构/可读性优化（新增 5 个导航层文件、18 个顶层目录职责与 7 步最短路径，既有文件零改动）；把「最便宜/最优秀/可外推/可真实训练」逐条机械对账（帕累托前沿 3 点、成本律 good=0、真训 smoke 实跑、边际成本零增量）；验收台加 `--train`。详见 `OPTIMALITY_LEDGER.md` 与 `PROJECT_MAP.md`。
 - 第五轮做了：把「全面最优版本」从文档收口推进到**一条命令可执行验收**（26 项、24 PASS / 2 SKIP / 0 FAIL、自动快照恢复）；抓出并修复 354 个远端文件的静默丢失（API 推送致本地索引落后），补齐索引到 2456 条，出 `OPTIMAL_CHECKS.md`。
 - 第四轮做了：以 77 份 `docs/*_AUDIT.md` / `*_REPORT.md` 穷举对账，补正「被埋没的是结论可见性而非代码」；把一批整体正向成果按「各自成立、不冲抵」纪律登记进最优栈，出 `COVERAGE_COMPLETENESS.md`、自检加覆盖完备性核验。
 - 第三轮做了：以远端 git tree 为信任根的推送后全量复核（198/198 stable、0 差异、根清单 345/345），实跑 4 套自证并恢复 2 份被自证写回覆盖的已交付读数，把双向覆盖 / 工作区干净 / `--tree` 比对固化进自检脚本。

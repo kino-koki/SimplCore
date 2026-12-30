@@ -242,3 +242,48 @@ L=4096 状态 65.7× 差距且随 L 无关——README §1.1 最重要的质量�
 不改判负台读数、`BEST_RECIPE` 配方 10 项、历史快照字段、
 `DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 边界；
 验收台默认不产生交付物，不构成新的自指写循环。
+
+## 11. 第六轮：结构/可读性优化与四句要求的机械对账
+
+用户要求「优化项目结构、可读性，并确保整合版在所有历史中最便宜、最优秀，
+可外推、可真实训练」。逐条对账结果见
+[`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md)，总判
+`PARTIALLY_MECHANICALLY_TRUE`。
+
+**结构/可读性**（[`PROJECT_MAP.md`](PROJECT_MAP.md) /
+`PROJECT_MAP.json` / [`QUICK_START.md`](QUICK_START.md)）：
+2457 文件、18 个顶层目录、48 个根级文件，此前只有 2 个目录有导航。
+本轮加入虚拟结构层：每个目录的职责/入口/归档属性机读化、
+48 个根级文件分四类、7 步最短阅读路径、6 条可执行命令。
+**既有路径改动数 = 0**——移动会同时破坏根清单 345 条、local 清单
+198 条、INDEX、167 段 CHANGELOG 引用与全部历史读数，且本仓曾有
+Data API 推送致本地索引落后（§10 的 354 文件静默丢失），批量移动
+会放大该风险。
+
+**「最便宜 + 最优秀」不成立为单一配置**：§33 同口径台
+`measured["3072"]` 的三轴帕累托前沿有 3 点——`sgc-h-long` 质量最优
+(bpc 6.4132)、`sgc` 时间最优 (15.89 us/token)、`mamba` 状态最优
+(1024 B)，`rope-attn` 全被支配。整合版按任务轴取各轴最优且并列
+不冲抵（§35 U6 已判负「单配置通吃」）。能严格成立的"最便宜"是
+**边际成本零增量**：整合层全是文档/JSON/自检脚本，核心实现与
+既有 2457 文件字节零改动。
+
+**「可外推」须分开说**：`state_law`（状态与 L 无关、analytic 逐档吻合）
+与 `quality_law`（L=128→8192 差 −0.1049→−0.1103、72/72 赢）成立；
+`cost_law` 的 holdout rel_error 0.29 / 0.6496 / 0.6507、
+`good=0` ⇒ **wall-clock 成本律判负**，受 §24 共模负载影响只作波动项
+登记，不得打包进"可外推"。
+
+**「可真实训练」实跑**：`e2e_bpe_train.py --smoke` 120 步
+sgc loss 5.5350→4.4074、`production_train_bench.py --smoke`
+sgc heldout 5.9194 vs mamba 5.9523 / transformer 5.9542（23/24 赢）；
+由新增 `run_optimal_checks.py --train` 的全量磁盘快照保护。
+边界照旧：tiny smoke ≠ 200M/10h 真机（`NOT_EXECUTED`），
+不作 LM 质量宣称，`DENIED` 不撤销。
+
+**又复现一次覆盖**：`e2e_bpe_train --smoke` 无视 `--out` 绝对路径，
+写回覆盖 `docs/E2E_BPE_SMOKE.json`；已从远端 git tree 恢复原
+4254 B 并纳入验收台 `--train` 保护，与 §2/§8/§10 同型。
+
+自检新增结构导航覆盖、最优性账本口径（`cost_law.good==0` 必须如实
+登记、`NOT_EXECUTED` 保留）等核验；推送后由 `--tree` 全量比对背书。

@@ -124,6 +124,8 @@ def run_one(cmd: list[str], label: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="全面最优版本一条命令验收台")
     ap.add_argument("--json", dest="out", default=None, help="显式导出机读结果（默认不写文件）")
+    ap.add_argument("--train", action="store_true",
+                    help="追加端到端梯度真训 smoke（约 10s，同样受全量快照保护）")
     a = ap.parse_args()
 
     snap = snapshot()
@@ -137,6 +139,15 @@ def main() -> int:
             rows.append(run_one(["python3", rel], rel))
         for cmd, label in READ_ONLY:
             rows.append(run_one(cmd, label))
+        if a.train:
+            # 真实梯度训练 smoke：e2e 会写回 docs/E2E_BPE_SMOKE.json，
+            # production_train 可把产物导到仓库外；两者都由本验收台快照恢复。
+            rows.append(run_one(["python3", "scripts/e2e_bpe_train.py", "--smoke",
+                                 "--out", "/data/workspace/e2e_smoke_probe.json"],
+                                "e2e_bpe_train --smoke（真实梯度训练）"))
+            rows.append(run_one(["python3", "scripts/production_train_bench.py", "--smoke",
+                                 "--out", "/data/workspace/prod_smoke_probe.json"],
+                                "production_train_bench --smoke（真训链路）"))
     finally:
         restored, removed = restore(snap, before)
 

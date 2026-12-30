@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "title": "SimplCore 项目结构图（机读版）",
+    "purpose": "2457 个文件的职责分区、导航入口与最短阅读路径；不移动/删除任何既有文件，只加导航层",
+    "generated_by": "integration layer structure optimization",
+    "why_virtual": "根目录 MANIFEST.sha256 345 条与 research/sgc_validation/MANIFEST.sha256.local 198 条对既有路径逐字节背书；任何移动/重命名/删除都会破坏清单与 167 段 CHANGELOG 的历史读数，故结构优化以导航层实现",
+    "total_files": 2457,
+    "top_level_dirs": 18,
+    "root_files": 48,
+    "base_tree_note": "total_files=2457 是导航层优化前的基底 tree；本轮新增 5 个整合层文件后当前 head 文件数见 OPTIMAL_STACK.json / 远端 tree 快照"
+  },
+  "reading_path": [
+    "README.md §1 / §1.1 / §2 / §9（架构一句话、唯一主名、自检、诚实边界）",
+    "INTEGRATION/QUICK_START.md（最短可执行路径，6 条命令）",
+    "INTEGRATION/OPTIMAL_VERSION.md（全面最优版本唯一收口入口）",
+    "INTEGRATION/OPTIMALITY_LEDGER.md（最便宜/最优秀/可外推/可真训的精确口径）",
+    "research/sgc_validation/INDEX.md（验证目录单一导航）",
+    "docs/CLAIMS.md 与 docs/AXIS_ARCHIVE_INDEX.md（宣称状态 / 判负轴归档）",
+    "INTEGRATION/INTEGRATION_AUDIT.md（多轮开发的混乱与覆盖实证）"
+  ],
+  "top_level": [
+    {
+      "dir": "docs",
+      "files": 647,
+      "role": "交付证据层：审计/报告/预注册/读数 JSON",
+      "entry": "docs/CLAIMS.md",
+      "read_only_archive": "docs/AXIS_ARCHIVE_INDEX.md",
+      "kind": "evidence"
+    },
+    {
+      "dir": "simplcore",
+      "files": 430,
+      "role": "核心实现：core 模型/架构/训练、mm、safety、swarm、production、csrc",
+      "entry": "simplcore/core",
+      "kind": "core"
+    },
+    {
+      "dir": "research",
+      "files": 339,
+      "role": "研究台：sgc_validation 199 文件验证目录、gated_readout、axis_sweep",
+      "entry": "research/sgc_validation/INDEX.md",
+      "kind": "research"
+    },
+    {
+      "dir": "atlas",
+      "files": 308,
+      "role": "本地源码与图谱：local_src 250 文件、legacy_mixers 归档",
+      "entry": "atlas/README.md",
+      "kind": "archive"
+    },
+    {
+      "dir": "scripts",
+      "files": 268,
+      "role": "可复现脚本与自证入口：*_probe / *_check / *_bench / CI 门禁",
+      "entry": "scripts/validate_imports.py",
+      "kind": "executable"
+    },
+    {
+      "dir": "repro",
+      "files": 117,
+      "role": "第三方复现与独立报告（v8 / v9_v11 历史归档）",
+      "entry": "repro/independent_v9_v11",
+      "kind": "archive"
+    },
+    {
+      "dir": "artifacts",
+      "files": 92,
+      "role": "实验产物：binding_probe、metrics 等读数",
+      "entry": "artifacts/metrics",
+      "kind": "evidence"
+    },
+    {
+      "dir": "Simpl-Cloud",
+      "files": 39,
+      "role": "云端/架构源码快照（中文路径，历史归档）",
+      "entry": "Simpl-Cloud/SimplCore_架构源码",
+      "kind": "archive"
+    },
+    {
+      "dir": "experiments",
+      "files": 35,
+      "role": "机制探路实验：expressivity_plan、last_occurrence",
+      "entry": "experiments/expressivity_plan",
+      "kind": "research"
+    },
+    {
+      "dir": "paper",
+      "files": 34,
+      "role": "论文与报告文本",
+      "entry": "paper/reports",
+      "kind": "docs"
+    },
+    {
+      "dir": "theory_work",
+      "files": 24,
+      "role": "理论推导与结果",
+      "entry": "theory_work/results",
+      "kind": "docs"
+    },
+    {
+      "dir": "configs",
+      "files": 21,
+      "role": "配置（含 legacy 归档、350m/1b/3b 规格）",
+      "entry": "configs/pretrain",
+      "kind": "config"
+    },
+    {
+      "dir": "data",
+      "files": 16,
+      "role": "数据与身份语料",
+      "entry": "data/identity",
+      "kind": "data"
+    },
+    {
+      "dir": "runs",
+      "files": 14,
+      "role": "运行期读数（axis_probe 等入库缓存）",
+      "entry": "runs/axis_probe",
+      "kind": "evidence"
+    },
+    {
+      "dir": "INTEGRATION",
+      "files": 9,
+      "role": "整合层：唯一收口入口、最优栈、审计、自检、可执行验收台、结构导航",
+      "entry": "INTEGRATION/OPTIMAL_VERSION.md",
+      "kind": "integration"
+    },
+    {
+      "dir": "train",
+      "files": 8,
+      "role": "训练入口脚本",
+      "entry": "train/superposition_probe",
+      "kind": "executable"
+    },
+    {
+      "dir": "deploy",
+      "files": 7,
+      "role": "部署资产：ci/ci.yml 三 job、k8s",
+      "entry": "deploy/ci/ci.yml",
+      "kind": "deployment"
+    },
+    {
+      "dir": "benchmarks",
+      "files": 1,
+      "role": "基准说明",
+      "entry": "benchmarks/README.md",
+      "kind": "docs"
+    }
+  ],
+  "root_file_classes": [
+    {
+      "class": "顶层脚本",
+      "count": 17,
+      "examples": [
+        "bpe.py",
+        "chat.py",
+        "train_simplcore.py",
+        "verify_final.py",
+        "numpy_lm.py"
+      ],
+      "note": "历史主线脚本，按 NAMING_POLICY §3.3 只读保留；新入口统一走 scripts/ 与 INTEGRATION/"
+    },
+    {
+      "class": "规范/报告 MD",
+      "count": 13,
+      "examples": [
+        "README.md",
+        "CHANGELOG.md",
+        "CLAIM_STATUS.md",
+        "NAMING_POLICY.md",
+        "MANUSCRIPT_INDEX.md"
+      ],
+      "note": "README 952 行 / CHANGELOG 751 KB，最短路径见 reading_path 与 QUICK_START"
+    },
+    {
+      "class": "配置/其他",
+      "count": 12,
+      "examples": [
+        "pyproject.toml",
+        "Makefile",
+        "setup.py",
+        "requirements.txt",
+        "Dockerfile"
+      ],
+      "note": "构建与安装入口"
+    },
+    {
+      "class": "结果/清单 JSON",
+      "count": 6,
+      "examples": [
+        "MANIFEST.sha256",
+        "MANIFEST.json",
+        "real_corpus_results.json",
+        "results_full.json"
+      ],
+      "note": "MANIFEST.sha256 是 345 条逐字节背书，不可改"
+    }
+  ],
+  "redundancy_policy": {
+    "rule": "同职责多副本按 SUPERSEDED_EVIDENCE / 只读归档保留，不删不改名（NAMING_POLICY §3）",
+    "unique_best": "research/sgc_validation/BEST_VARIANT.json",
+    "archive_index": "docs/AXIS_ARCHIVE_INDEX.md",
+    "duplicate_append_fixed": "research/sgc_validation/BEST_RECIPE.json meta.note 的 v2/v2b 背书句重复 4 次已去重",
+    "why_not_move": "移动会同时破坏根清单 345 条、local 清单 198 条、INDEX 导航、167 段 CHANGELOG 引用与全部历史读数；收益仅是目录观感，代价是背书链断裂"
+  },
+  "discipline": [
+    "不移动/重命名/删除任何既有文件",
+    "不回填历史快照",
+    "不改判负结论与读数",
+    "整合层新增一律语义名、零轮次编号"
+  ]
+}

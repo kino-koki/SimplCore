@@ -164,7 +164,40 @@ for p in s["integration_files"]:
         bad_py.append((p, str(e)[:80]))
 check("整合层脚本可编译", not bad_py, f"{sum(1 for p in s['integration_files'] if p.endswith('.py'))} 个，失败 {bad_py}")
 
-# 14. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 14. 结构导航层：PROJECT_MAP.json 覆盖全部顶层目录、入口真实存在
+pm_path = os.path.join(ROOT, "INTEGRATION", "PROJECT_MAP.json")
+pm = json.load(open(pm_path, encoding="utf-8")) if os.path.isfile(pm_path) else {}
+actual_dirs = {d for d in os.listdir(ROOT)
+               if os.path.isdir(os.path.join(ROOT, d)) and d != ".git"}
+map_dirs = {d["dir"] for d in pm.get("top_level", [])}
+entry_bad = [d.get("entry", "") for d in pm.get("top_level", [])
+             if d.get("entry") and not os.path.exists(os.path.join(ROOT, d["entry"]))]
+check("结构导航覆盖全部顶层目录",
+      map_dirs == actual_dirs and not entry_bad
+      and pm.get("meta", {}).get("total_files", 0) > 0
+      and len(pm.get("reading_path", [])) >= 7,
+      f"目录 {len(map_dirs)}/{len(actual_dirs)}，失效入口 {len(entry_bad)}: {entry_bad[:4]}，阅读路径 {len(pm.get('reading_path', []))} 步")
+
+# 15. 最优性账本口径：不许把成本律判负读成"可外推"，不许抹掉 NOT_EXECUTED
+led = json.load(open(os.path.join(ROOT, "INTEGRATION", "OPTIMALITY_LEDGER.json"),
+                     encoding="utf-8")) if os.path.isfile(
+                         os.path.join(ROOT, "INTEGRATION", "OPTIMALITY_LEDGER.json")) else {}
+axes = {a["axis"]: a["holds"] for a in led.get("extrapolation", {}).get("axes", [])}
+ledger_ok = (
+    led.get("cheapest_and_best", {}).get("same_protocol_table", {}).get("pareto_front_size") == 3
+    and led.get("cheapest_and_best", {}).get("answer") is False
+    and led.get("cheapest_and_best", {}).get("marginal_cost_zero", {}).get("status") == "TRUE"
+    and axes.get("state_law 状态律") is True
+    and axes.get("quality_law 质量律") is True
+    and axes.get("cost_law 成本律") is False
+    and "NOT_EXECUTED" in led.get("real_training", {}).get("boundary", "")
+    and os.path.isfile(os.path.join(ROOT, "INTEGRATION", "QUICK_START.md"))
+)
+check("最优性账本口径未被误读", ledger_ok,
+      f"帕累托前沿 {led.get('cheapest_and_best', {}).get('same_protocol_table', {}).get('pareto_front_size')} 点；"
+      f"状态/质量/成本律 = {axes.get('state_law 状态律')}/{axes.get('quality_law 质量律')}/{axes.get('cost_law 成本律')}；NOT_EXECUTED 保留")
+
+# 16. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

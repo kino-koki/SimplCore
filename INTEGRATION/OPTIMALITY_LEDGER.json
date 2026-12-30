@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "title": "最优性账本：最便宜 / 最优秀 / 可外推 / 可真实训练 的精确口径",
+    "purpose": "把用户要求的『确保整合版在所有历史中最便宜、最优秀、可外推、可真实训练』逐条机械对账；成立的给出证据，不成立的按仓库诚实纪律明说，不作新宣称",
+    "verdict": "PARTIALLY_MECHANICALLY_TRUE",
+    "discipline": ["不冲抵：LM 轴与召回轴各自成立", "不改判负结论与读数", "不新增质量宣称", "不回填历史快照"]
+  },
+  "cheapest_and_best": {
+    "question": "是否存在一个配置同时在质量、时间成本、状态成本三轴上全局最优？",
+    "answer": false,
+    "reason": "历史证据构成帕累托前沿，前沿上不止一个点；『最便宜』与『最优秀』不可由单一配置同时取到",
+    "same_protocol_table": {
+      "source": "docs/ASYMPTOTIC_SCALING_EVIDENCE.json measured['3072']",
+      "arms": [
+        {"arm": "sgc-h-long", "bpc": 6.4132, "us_per_token": 69.73, "state_bytes": 15968, "pareto": true, "note": "质量轴最优；成本/状态最贵"},
+        {"arm": "sgc", "bpc": 6.5091, "us_per_token": 15.89, "state_bytes": 2048, "pareto": true, "note": "时间成本轴最优"},
+        {"arm": "mamba", "bpc": 6.4495, "us_per_token": 18.76, "state_bytes": 1024, "pareto": true, "note": "状态成本轴最优（对照臂）"},
+        {"arm": "rope-attn", "bpc": 6.5228, "us_per_token": 77.88, "state_bytes": 786432, "pareto": false, "note": "三轴全被支配"}
+      ],
+      "pareto_front_size": 3,
+      "interpretation": "前沿 3 点 ⇒ 不存在同时最便宜且最优秀的单一配置；这正是仓库『任务相关旋钮、两台各自成立、不冲抵』纪律的数学表述"
+    },
+    "what_integration_does": {
+      "quality_axis": "§33 LM 主干 + §35 门控相加注入（+0.00119 bpc，216 窗）",
+      "recall_axis": "§34 int8 product-key 定容表 10336 B、+0.0741 CI[+0.0370,+0.1111]",
+      "cost_axis": "按任务相关挂载取该轴最小实现：纯 sgc 主干 15.89 us/token、2048 B；召回臂 10336 B",
+      "statement": "整合版在**每一条任务轴上取该轴历史最优**，而不是伪造一个通吃全局最小的配置；§35 U6 已如实判负『单配置通吃在召回台不成立』"
+    },
+    "marginal_cost_zero": {
+      "claim": "引入整合层的运行边际成本为零、能力不减",
+      "evidence": "整合层所有文件均为文档 / JSON / 自检脚本；核心实现与既有 2457 文件字节从未改动",
+      "mechanical_check": "以远端 git tree 为信任根逐 blob 比对：每轮推送只在 INTEGRATION/ 下新增或更新，既有路径全部逐位一致",
+      "status": "TRUE"
+    }
+  },
+  "extrapolation": {
+    "verdict": "SELECTIVE_TRUE",
+    "source": "docs/ASYMPTOTIC_SCALING_EVIDENCE.json（§33）与 docs/ULTRA_LONG_RECALL_EVIDENCE.json（§34）",
+    "axes": [
+      {"axis": "state_law 状态律", "holds": true, "evidence": "sgc 2048 B / sgc-h-long 15968 B 与 L 完全无关；ratio_h 与 analytic 逐档吻合；L=128→8192 实测", "scope": "可外推到 1M 的闭式性质"},
+      {"axis": "quality_law 质量律", "holds": true, "evidence": "sgc-h-long 对 rope-attn 逐窗差 -0.1049→-0.1103 不衰减，各档 72/72 赢；对 mamba 差约 -0.034 稳定；d8192_vs_archived ≈1e-4", "scope": "L=128→8192 实测外推，不外推更长召回精度"},
+      {"axis": "cost_law 成本律", "holds": false, "evidence": "fit p=0.7705、r2=0.9414，但 holdout 4096/6144/8192 rel_error = 0.29 / 0.6496 / 0.6507，good=0", "scope": "us_per_token 受 §24 共模负载影响，作为波动项单独登记，**不可作外推宣称**"}
+    ],
+    "accurate_statement": "可外推的是**状态与质量**（闭式性质 + 实测不衰减）；wall-clock 成本律在 holdout 上判负，不得打包进『可外推』",
+    "ultra_long": "§34 L=16384/32768 实测不衰减、int8 状态 10336 B 恒定；不外推更长召回精度"
+  },
+  "real_training": {
+    "verdict": "EXECUTABLE_WITH_PROTOCOL_GAP",
+    "live_runs_this_round": [
+      {"script": "scripts/e2e_bpe_train.py --smoke", "what": "端到端梯度真训 120 步、bpe_V=256、seed=0", "observed": "sgc loss 5.5350→4.4074、bpc 7.9854→6.3586；mamba 5.5447→4.3174；paired sgc_vs_mamba +0.1427 CI[+0.0743,+0.2119]", "status": "PASS"},
+      {"script": "scripts/production_train_bench.py --smoke", "what": "三臂真训链路（sgc/mamba/transformer）", "observed": "sgc heldout 5.9194 vs mamba 5.9523 / transformer 5.9542；sgc 赢 23/24 窗（两对比较）", "status": "PASS"}
+    ],
+    "protected_by": "INTEGRATION/run_optimal_checks.py --train（全量磁盘快照 + 自动恢复；e2e smoke 会写回 docs/E2E_BPE_SMOKE.json，已实测覆盖并从远端 tree 恢复）",
+    "boundary": "tiny smoke 只证明训练链路可执行、loss 真的下降；200M/10h 真机与 GPU 内核收益仍为 NOT_EXECUTED，不作端到端梯度真训 LM 质量宣称，对 Mamba 的 DENIED 不撤销，不进 ICML 200M 主表"
+  },
+  "structure_and_readability": {
+    "status": "IMPROVED_VIA_NAVIGATION_LAYER",
+    "artifacts": ["INTEGRATION/PROJECT_MAP.md", "INTEGRATION/PROJECT_MAP.json", "INTEGRATION/QUICK_START.md", "INTEGRATION/OPTIMALITY_LEDGER.md", "INTEGRATION/OPTIMALITY_LEDGER.json"],
+    "changes_to_existing_files": 0,
+    "reason": "移动/重命名会破坏根清单 345 条、local 清单 198 条、INDEX 导航、167 段 CHANGELOG 引用与全部历史读数",
+    "reading_path_steps": 7
+  },
+  "self_check": "INTEGRATION/verify_integration.py 新增：帕累托前沿口径、cost_law good=0 不被误读、NOT_EXECUTED 保留、结构导航齐备、QUICK_START/账本存在",
+  "unchanged_boundaries": ["DENIED 主判据", "NOT_ALL_GATES", "DIAGNOSTIC_NOT_ALL_GATES", "§35 U6", "README §9 诚实边界", "BEST_RECIPE 配方 10 项", "DELIVERY_CHECK.json 历史快照字段"]
+}
