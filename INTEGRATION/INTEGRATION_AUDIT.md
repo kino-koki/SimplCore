@@ -461,3 +461,53 @@ quick guard 把 `length_beyond_1M` 列入 `deferred_checks`，不伪判。
 **固化**：验收台默认纳入 `streaming_infinity.py --quick`（约 3s）；
 自检新增「流式无限长证据齐备且证伪留痕」核验；推送后由 `--tree`
 全量比对背书。
+
+## 16. 第十一轮：证据链可信度收敛（不新增宣称，只补缝隙）
+
+前十轮结论已到 `REVOLUTION_CONFIRMED_STREAMABLE_INFINITE_LENGTH`，
+但自己留下两处缝隙：`STREAMING_INFINITY.md` 写「状态**落盘/跨进程**
+恢复无损」而实测只是**同进程 bytes** 恢复；新内核一直只按
+`-O3 -ffp-contract=off` 单档编译，缺既有 `sgc_fast.cpp` 的 P90 纪律
+（多优化档 + 并发逐位）。本轮「继续」把这两处补实，并解释对偶误差来源。
+完整报告 [`CONVERGENCE.md`](CONVERGENCE.md)、合并证据
+[`CONVERGENCE_EVIDENCE.json`](CONVERGENCE_EVIDENCE.json)、台架
+[`robustness_convergence.py`](robustness_convergence.py)，**17/17 全过**。
+
+**落盘跨进程**：L=262144、split=131072，主进程跑前半把 **16040 B**
+状态写入磁盘文件，**新 subprocess** 读文件续跑后半；再做一次边界，
+第三个进程续跑最后 8192。对照单进程一次连续：
+`cross_process_max_abs = 0.0`、`two_boundaries_max_abs = 0.0`。
+`tiled=true` 如实登记。⇒ 措辞变成实测，**3 进程 / 2 次边界**逐位相同。
+
+**编译档 / 并发**：`-O0/-O1/-O2/-O3` 四档交付编译输出 sha256 **完全一致**
+（`505152c3a90b942d`），各档 Python 对偶 5.782e-06 < 4e-5，状态大小跨档一致；
+`-O3 -ffast-math` 作负对照——**dual 反而更小**（1.907e-06）但输出字节
+（`f516d0c353f22a32`）与交付档不同，故**如实登记且不交付**，也不宣称它更差。
+并发：3 个独立进程、各自独立零状态，与顺序调用逐段比对
+`max_abs_vs_serial = 0.0` ⇒ 内核无共享可变全局状态。
+
+**对偶误差诊断（只读）**：L=32768，`max_abs=7.689e-06`、`mean=5.690e-07`、
+`fp_rms=2.5715`、`max/rms=2.99e-06`；8 个等长位置段各自 max
+3.34e-06~7.69e-06 **无位置放大**；非零占比 0.822。结合既有累计读数
+32768→1M（长度 ×32、误差 ×1.0714）⇒ 误差为 **float32 舍入/同构累加
+顺序差异**、饱和不放大，不是数值方法缺陷。本轮**不**把误差修成逐位 0，
+`kernel_unchanged: true`。
+
+**又抓到 2 次台架设计错误（如实留痕）**：① `create_string_buffer(raw)`
+额外加 1 个 NUL 终止字节致 worker 状态断言失败 → 改为
+`create_string_buffer(raw, n)`；② 并发对照首次 FAIL，因串行参考用单一
+连续状态、并发各进程却从零状态起跑 → 顺序参考改为每段独立零状态，
+比对「并发 ≡ 顺序」而非「分段 ≡ 连续」（后者前几轮已证）。两次均为
+**台架设计错误、非内核数值问题**，内核未改一行；写入 `falsification_log`。
+
+**边界**：wall-clock 绝对时间不外推，各编译档秒数为本机同口径相对量，
+`cost_law good=0` 判负不改写，L=1G 仍闭式；状态轴仍 16040/15968 B
+不宣称最优；机制对照台非端到端梯度真训 LM，`DENIED` / `NOT_ALL_GATES` /
+§35 U6 / README §9 全不撤销；`no_new_mechanism`，既有路径字节零改动，
+历史 `cpp_sha256` 不回填；`--guard` 短档由合并证据背书，不伪判。
+
+**固化**：验收台默认纳入 `robustness_convergence.py --phase guard`
+（约 12s）；自检新增「证据链收敛齐备且两次台架错误留痕」核验；
+推送后由 `--tree` 全量比对背书。最终口径
+`REVOLUTION_CONFIRMED_DEPLOYABLE_EVIDENCE_CONVERGED`：
+**结论不依赖单进程、不依赖特定优化档、误差来源已知且有界**。

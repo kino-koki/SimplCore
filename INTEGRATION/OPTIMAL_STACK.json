@@ -257,7 +257,10 @@
     "INTEGRATION/ultimate_scale.py",
     "INTEGRATION/STREAMING_INFINITY.md",
     "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
-    "INTEGRATION/streaming_infinity.py"
+    "INTEGRATION/streaming_infinity.py",
+    "INTEGRATION/CONVERGENCE.md",
+    "INTEGRATION/CONVERGENCE_EVIDENCE.json",
+    "INTEGRATION/robustness_convergence.py"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -374,7 +377,8 @@
     "revolution_check": "run_optimal_checks.py 默认纳入 adaptive_optimal.py（约 10s，自动编译 .so 到仓库外），机械核验单一配置同时最优仍成立",
     "extrapolation_check": "run_optimal_checks.py 默认纳入 extreme_extrapolation.py --quick（约 17s，同统计力度，10 项判定）",
     "ultimate_scale": "run_optimal_checks.py 默认纳入 million guard（约 5s）与 seeds（约 9s）；完整 1M Python 对偶约 130s，由 ULTIMATE_SCALE_EVIDENCE.json 背书",
-    "streaming": "run_optimal_checks.py 默认纳入 streaming_infinity.py --quick（约 3s）；正式 4M 档约 13s，由 STREAMING_INFINITY_EVIDENCE.json 背书"
+    "streaming": "run_optimal_checks.py 默认纳入 streaming_infinity.py --quick（约 3s）；正式 4M 档约 13s，由 STREAMING_INFINITY_EVIDENCE.json 背书",
+    "convergence": "run_optimal_checks.py 默认纳入 robustness_convergence.py --phase guard（约 12s）；正式全档约 19s 由 CONVERGENCE_EVIDENCE.json 背书"
   },
   "structure_optimization": {
     "status": "IMPROVED_VIA_NAVIGATION_LAYER",
@@ -516,6 +520,33 @@
       "状态轴不宣称最优",
       "局部对偶不冒充累计对偶",
       "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
+    ]
+  },
+  "evidence_convergence": {
+    "status": "CONVERGENCE_CONFIRMED",
+    "report": "INTEGRATION/CONVERGENCE.md",
+    "evidence": "INTEGRATION/CONVERGENCE_EVIDENCE.json",
+    "bench": "INTEGRATION/robustness_convergence.py",
+    "gaps_closed": [
+      "「落盘/跨进程恢复」措辞超前 → 真 subprocess + 磁盘 state，3 进程 2 边界逐位 0",
+      "新内核缺 P90 多优化档/并发纪律 → 4 档逐位一致 + 负对照 + 3 进程并发逐位 0",
+      "对偶误差来源未解释 → 只读结构诊断，相对 RMS 2.99e-6、位置无放大、内核未改"
+    ],
+    "checks": "17/17 PASS",
+    "cross_process_max_abs": 0.0,
+    "two_boundaries_max_abs": 0.0,
+    "state_bytes_on_disk": 16040,
+    "compile_levels_bitwise_identical": 4,
+    "concurrent_max_abs": 0.0,
+    "relative_error_over_rms": 2.9900642546440967e-06,
+    "negative_control": "输出字节与交付档不同，dual 反而更小；如实登记且不交付",
+    "falsification_log": "2 次台架设计错误已抓到、修正并留痕（内核未改）",
+    "no_new_mechanism": true,
+    "boundaries": [
+      "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
+      "状态轴不宣称最优",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销",
+      "历史 sha 不回填"
     ]
   }
 }

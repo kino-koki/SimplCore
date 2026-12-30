@@ -307,7 +307,39 @@ check("流式无限长证据齐备且证伪留痕", si_ok,
       f"分段/中途/累计持久化 0/0/{tail.get('persist_max_abs')}；"
       f"累计误差比 {main_si.get('dual_ratio')}（长度 ×{main_si.get('len_ratio')}）")
 
-# 20. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 20. 证据链收敛：落盘跨进程 / 编译档与并发 / 对偶误差诊断
+cv_path = os.path.join(ROOT, "INTEGRATION", "CONVERGENCE_EVIDENCE.json")
+cv = json.load(open(cv_path, encoding="utf-8")) if os.path.isfile(cv_path) else {}
+od, rb, dg = cv.get("on_disk", {}), cv.get("robust", {}), cv.get("diagnose", {})
+neg = rb.get("negative_control", {})
+cv_files = ("INTEGRATION/CONVERGENCE.md", "INTEGRATION/CONVERGENCE_EVIDENCE.json",
+            "INTEGRATION/robustness_convergence.py")
+cv_text = ""
+if os.path.isfile(os.path.join(ROOT, "INTEGRATION", "CONVERGENCE.md")):
+    with open(os.path.join(ROOT, "INTEGRATION", "CONVERGENCE.md"), encoding="utf-8") as f:
+        cv_text = f.read()
+cv_ok = (
+    all(os.path.isfile(os.path.join(ROOT, p)) for p in cv_files)
+    and cv.get("verdict") == "CONVERGENCE_CONFIRMED"
+    and all(cv.get("checks", {}).values()) and len(cv.get("checks", {})) >= 17
+    and od.get("cross_process_max_abs") == 0.0
+    and od.get("two_boundaries_max_abs") == 0.0
+    and od.get("state_bytes_on_disk", 0) > 0
+    and od.get("tiled") is True
+    and len(rb.get("compile_rows", [])) == 5
+    and len({r["sha256"] for r in rb.get("compile_rows", [])[:4]}) == 1
+    and neg.get("differs_from_delivery") is True
+    and "不交付" in cv_text
+    and rb.get("concurrent", {}).get("max_abs_vs_serial") == 0.0
+    and dg.get("relative_max_over_rms", 1.0) < 1e-5
+    and dg.get("kernel_unchanged") is True
+    and len(cv.get("falsification_log", [])) >= 2
+)
+check("证据链收敛齐备且两次台架错误留痕", cv_ok,
+      f"跨进程 0/0；4 档 sha 一致；并发 {rb.get('concurrent', {}).get('max_abs_vs_serial')}；"
+      f"相对误差 {dg.get('relative_max_over_rms')}；留痕 {len(cv.get('falsification_log', []))} 次")
+
+# 21. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

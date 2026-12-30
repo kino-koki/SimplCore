@@ -43,6 +43,9 @@
   无发散、无 NaN。
 
 ⇒ 状态只是定长字节块，**保存/恢复无损**，无限长不必困在单个进程里。
+第十一轮已把这里的「落盘/跨进程」从同进程 bytes 补成**真 subprocess +
+磁盘文件**实测（3 进程、2 次边界，逐位 0.0），见
+[`CONVERGENCE.md`](CONVERGENCE.md)。
 `no_new_mechanism`：只调用既有 `sgc_quality_resume`，同一 State 布局、
 同一算子、同一循环，内核循环体本轮未改一行。
 

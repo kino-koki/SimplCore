@@ -57,6 +57,8 @@ READ_ONLY = [
      "ultimate_scale seeds（3 seeds 共模校正 + bootstrap CI）"),
     (["python3", "INTEGRATION/streaming_infinity.py", "--quick"],
      "streaming_infinity --quick（非均匀分段 + 状态持久化 guard）"),
+    (["python3", "INTEGRATION/robustness_convergence.py", "--phase", "guard"],
+     "robustness_convergence guard（落盘跨进程 + 编译档/并发）"),
 ]
 
 SKIP_MARKERS = ("ModuleNotFoundError", "No module named", "ImportError", "NOT_EXECUTED")

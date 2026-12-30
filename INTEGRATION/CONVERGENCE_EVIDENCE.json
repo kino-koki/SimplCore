@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "title": "证据链可信度收敛：落盘跨进程 / 编译档与并发 / 对偶误差诊断（合并证据）",
+    "report": "INTEGRATION/CONVERGENCE.md",
+    "bench": "INTEGRATION/robustness_convergence.py",
+    "cpp_sha256": "ce772e442342e03c8c06b57b148b131ccfc32faf4d0823c22ae58a53932a59eb",
+    "discipline": "no_new_mechanism；不冲抵判负结论；不回填历史快照；wall-clock 绝对时间不外推",
+    "gaps_closed": [
+      {
+        "gap": "STREAMING_INFINITY.md 写「状态落盘/跨进程恢复无损」，但实测只做了同进程 bytes 恢复",
+        "closed_by": "真 subprocess + 磁盘 state 文件，3 个进程、2 次进程边界，输出逐位 0.0"
+      },
+      {
+        "gap": "新内核此前只按 -O3 -ffp-contract=off 单档编译，缺 sgc_fast.cpp P90 的多优化档/并发纪律",
+        "closed_by": "4 档编译逐位一致 + -ffast-math 负对照 + 3 进程并发与顺序逐位一致"
+      },
+      {
+        "gap": "近逐位对偶误差（~1e-5）来源未解释，易被误读为数值方法缺陷",
+        "closed_by": "只读结构诊断：相对 RMS 2.99e-6、位置无放大、既有累计读数饱和；内核未改"
+      }
+    ]
+  },
+  "on_disk": {
+    "L": 262144,
+    "split": 131072,
+    "block": 65536,
+    "tiled": true,
+    "state_bytes_on_disk": 16040,
+    "ref_seconds": 0.284,
+    "worker_seconds": 1.236,
+    "cross_process_max_abs": 0.0,
+    "two_boundaries_max_abs": 0.0,
+    "n_processes": 3,
+    "corpus_tokens": 240000,
+    "checks": {
+      "true_subprocess_used": true,
+      "state_file_size_constant": true,
+      "cross_process_bitwise": true,
+      "two_process_boundaries_bitwise": true,
+      "tiled_disclosed": true
+    }
+  },
+  "robust": {
+    "L": 16384,
+    "python_seconds": 1.713,
+    "compile_rows": [
+      {
+        "flags": "O0",
+        "compile_flags": [
+          "-O0",
+          "-ffp-contract=off"
+        ],
+        "state_bytes": 16040,
+        "dual_max_abs": 5.781650543212891e-06,
+        "finite": true,
+        "seconds": 0.1482,
+        "sha256": "505152c3a90b942d"
+      },
+      {
+        "flags": "O1",
+        "compile_flags": [
+          "-O1",
+          "-ffp-contract=off"
+        ],
+        "state_bytes": 16040,
+        "dual_max_abs": 5.781650543212891e-06,
+        "finite": true,
+        "seconds": 0.0379,
+        "sha256": "505152c3a90b942d"
+      },
+      {
+        "flags": "O2",
+        "compile_flags": [
+          "-O2",
+          "-ffp-contract=off"
+        ],
+        "state_bytes": 16040,
+        "dual_max_abs": 5.781650543212891e-06,
+        "finite": true,
+        "seconds": 0.0439,
+        "sha256": "505152c3a90b942d"
+      },
+      {
+        "flags": "O3",
+        "compile_flags": [
+          "-O3",
+          "-ffp-contract=off"
+        ],
+        "state_bytes": 16040,
+        "dual_max_abs": 5.781650543212891e-06,
+        "finite": true,
+        "seconds": 0.0158,
+        "sha256": "505152c3a90b942d"
+      },
+      {
+        "flags": "ffast_math_negative_control",
+        "compile_flags": [
+          "-O3",
+          "-ffast-math"
+        ],
+        "state_bytes": 16040,
+        "dual_max_abs": 1.9073486328125e-06,
+        "finite": true,
+        "seconds": 0.0103,
+        "sha256": "f516d0c353f22a32"
+      }
+    ],
+    "O3_sha256": "505152c3a90b942d",
+    "negative_control": {
+      "flags": [
+        "-O3",
+        "-ffast-math"
+      ],
+      "sha256": "f516d0c353f22a32",
+      "dual_max_abs": 1.9073486328125e-06,
+      "differs_from_delivery": true
+    },
+    "concurrent": {
+      "n_processes": 3,
+      "L_total": 49152,
+      "max_abs_vs_serial": 0.0
+    },
+    "checks": {
+      "four_compile_levels_built": true,
+      "all_four_dual_below_4e-5": true,
+      "all_four_bitwise_identical": true,
+      "negative_control_disclosed": true,
+      "state_size_same_across_flags": true,
+      "concurrent_3_processes_bitwise": true,
+      "python_dual_seconds_recorded": true
+    }
+  },
+  "diagnose": {
+    "L": 32768,
+    "max_abs": 7.68899917602539e-06,
+    "mean_abs": 5.690442321792943e-07,
+    "fp_rms": 2.571516,
+    "relative_max_over_rms": 2.9900642546440967e-06,
+    "per_segment_max": [
+      5.7220458984375e-06,
+      5.7220458984375e-06,
+      5.781650543212891e-06,
+      3.933906555175781e-06,
+      7.68899917602539e-06,
+      6.318092346191406e-06,
+      3.337860107421875e-06,
+      4.5299530029296875e-06
+    ],
+    "max_abs_token": 20168,
+    "max_abs_dim": 3,
+    "nonzero_fraction": 0.8219385147094727,
+    "known_cumulative_dual": {
+      "L=32768": 1.0013580322265625e-05,
+      "L=1048576": 1.0728836059570312e-05
+    },
+    "diagnosis": "误差为 float32 舍入/同构累加顺序差异量级，不随位置放大；既有 32768→1M 累计读数长度 ×32 误差 ×1.0714 判为饱和，故不改写为逐位 0，也不将其包装成数值方法改进",
+    "kernel_unchanged": true,
+    "checks": {
+      "dual_below_4e-5": true,
+      "relative_error_float32_rounding": true,
+      "no_positional_blowup": true,
+      "known_saturation_ratio": true,
+      "state_constant": true
+    }
+  },
+  "guard": {
+    "verdict": "CONVERGENCE_CONFIRMED",
+    "checks": {
+      "true_subprocess_used": true,
+      "state_file_size_constant": true,
+      "cross_process_bitwise": true,
+      "two_process_boundaries_bitwise": true,
+      "tiled_disclosed": true,
+      "four_compile_levels_built": true,
+      "all_four_dual_below_4e-5": true,
+      "all_four_bitwise_identical": true,
+      "negative_control_disclosed": true,
+      "state_size_same_across_flags": true,
+      "concurrent_3_processes_bitwise": true,
+      "python_dual_seconds_recorded": true
+    },
+    "L_on_disk": 131072,
+    "L_robust": 4096,
+    "note": "验收台短档；正式全档由本文件背书"
+  },
+  "falsification_log": [
+    {
+      "event": "worker 状态缓冲断言失败",
+      "symptom": "AssertionError: len(bytes(state.raw)) != sgc_quality_state_size()",
+      "cause": "ctypes.create_string_buffer(raw) 额外追加 1 个 NUL 终止字节，缓冲比内核 State 大 1 字节",
+      "fix": "create_string_buffer(raw, n) 指定精确 n 字节",
+      "nature": "台架设计错误，非内核问题；内核未改"
+    },
+    {
+      "event": "并发对照首次 FAIL",
+      "symptom": "concurrent_3_processes_bitwise FAIL（并发 3 段拼接 vs 单状态连续跑 3 段不符）",
+      "cause": "串行参考用了单一连续状态，并发各进程却从零状态起跑，初始条件本就不同",
+      "fix": "顺序参考改为每段各自独立零状态，验证「并发调用 ≡ 顺序调用」而非「分段 ≡ 连续」（后者前几轮已证）",
+      "nature": "台架设计错误，非内核问题；内核未改"
+    }
+  ],
+  "checks": {
+    "true_subprocess_used": true,
+    "state_file_size_constant": true,
+    "cross_process_bitwise": true,
+    "two_process_boundaries_bitwise": true,
+    "tiled_disclosed": true,
+    "four_compile_levels_built": true,
+    "all_four_dual_below_4e-5": true,
+    "all_four_bitwise_identical": true,
+    "negative_control_disclosed": true,
+    "state_size_same_across_flags": true,
+    "concurrent_3_processes_bitwise": true,
+    "python_dual_seconds_recorded": true,
+    "dual_below_4e-5": true,
+    "relative_error_float32_rounding": true,
+    "no_positional_blowup": true,
+    "known_saturation_ratio": true,
+    "state_constant": true
+  },
+  "verdict": "CONVERGENCE_CONFIRMED",
+  "final_verdict": "REVOLUTION_CONFIRMED_DEPLOYABLE_EVIDENCE_CONVERGED",
+  "boundaries": [
+    "L=262144 为确定性周期平铺（语料 240000 tokens），tiled=true 如实登记",
+    "wall-clock 绝对时间不外推；各编译档秒数是本机同口径相对量，受 §24 共模负载影响；cost_law good=0 判负不改写",
+    "-ffast-math 负对照的 dual 反而更小（1.907e-06），但输出字节与交付档不同，故不交付该档；不宣称它「更差」",
+    "状态轴仍 16040 B（逻辑 15968 B），不宣称状态轴最优",
+    "机制对照台（冻结混合器 + 闭式 ridge）非端到端梯度真训 LM；DENIED / NOT_ALL_GATES / §35 U6 / README §9 全不撤销",
+    "对偶误差诊断只读，内核循环体本轮未改一行；历史证据文件里的 cpp_sha256 不回填"
+  ]
+}

@@ -120,7 +120,7 @@
     },
     {
       "dir": "INTEGRATION",
-      "files": 27,
+      "files": 30,
       "role": "整合层：唯一收口入口、最优栈、审计、自检、可执行验收台、结构导航",
       "entry": "INTEGRATION/OPTIMAL_VERSION.md",
       "kind": "integration"
