@@ -48,6 +48,23 @@ P 增大会在写入侧复制绑定、稀释精确记忆 ⇒ EM 单调下降
 （0.3688 → 0.2901 → 0.2546），已如实登记。
 分支最终形态仍为 `u3-lti`；本轮产物做最后一次推送。
 
+## 轮 7（解耦轮）：DECOUPLE
+
+| 预注册 | 读数 | 复算 | 报告 | 结果 |
+|---|---|---|---|---|
+| `DECOUPLE_PREREG.md` | `DECOUPLE_RESULTS.json` | `decouple_check.py` / `DECOUPLE_CHECK.json` | `DECOUPLE_REPORT.md` | **L0–L8：7 PASS / 2 FAIL（不触发）** |
+
+按上一轮数据给出的下一步，把读出探针数 R 与写入探针数 W 分离；
+产物前写死候选 `d2-r4w2`（R=4/W=2）+ 七臂阶梯。
+**不触发**：L2 更强（−0.1034）、L7 不挑档判负。
+
+**归因收获**：固定 W=2 下 R 2→3→4，EM **0.3688→0.3441→0.2654**
+单调下降（写入复制为零）⇒ 读出侧等权累加本身稀释信号，
+上一轮「写入复制主导」被**部分证伪**（原句不回填）。
+L0 的 24 项逐位一致含 `d4-r4w4`≡上一轮 `v3-slim-p4`（EM 0.2546）。
+两轮优化合起来：在纯度 (0,0) 原语集合里 R=W=2 已是本台甜蜜点，
+再进一步需新原语并重新预注册。分支最终形态仍为 `u3-lti`。
+
 ## 收口后诊断（纯测量，不是第五轮架构迭代）
 
 | 文件 | 作用 |
@@ -77,6 +94,7 @@ python3 final_port_probe.py --out FINAL_RESULTS.json && python3 final_port_check
 python3 gap_diagnosis.py --out GAP_DIAGNOSIS_RESULTS.json && python3 gap_diagnosis_check.py
 python3 purity_reclaim_probe.py --out PURITY_RECLAIM_RESULTS.json && python3 purity_reclaim_check.py
 python3 final_opt_probe.py --out FINAL_OPT_RESULTS.json && python3 final_opt_check.py || true
+python3 decouple_probe.py --out DECOUPLE_RESULTS.json && python3 decouple_check.py || true
 ```
 
 `|| true` 处表示"判负是预期结果"，不是脚本出错。
