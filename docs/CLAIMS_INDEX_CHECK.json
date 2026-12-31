@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/claims_index_check.py",
-  "created": "2026-12-29 21:07:26",
+  "created": "2026-12-31 19:03:12",
   "verdict": "PASS",
   "gates": {
     "C1": true,
@@ -58,8 +58,8 @@
     },
     "C8": {
       "original_sentence_intact": true,
-      "readme_lines": 952,
-      "readme_bytes": 67286
+      "readme_lines": 982,
+      "readme_bytes": 69418
     }
   },
   "note": "纯静态/文档级自证：不训练、不测吞吐、不产生新质量宣称；README 零删除式插入（+9 行），224 项门禁关键词零回归。",

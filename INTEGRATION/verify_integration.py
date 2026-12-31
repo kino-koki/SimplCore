@@ -401,7 +401,29 @@ check("根 README 导航与 CI 边界如实", perf_ok,
       f"README 导航 / --remote / workflow 边界 / 验收台提示 / 卡片边界 9-10 齐备；"
       f"perfection={perf.get('status')}")
 
-# 23. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 23. 主时间线与口径表收口（CHANGELOG / CLAIMS 追加段）
+chg = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+clm = open(os.path.join(ROOT, "docs", "CLAIMS.md"), encoding="utf-8").read()
+cic_path = os.path.join(ROOT, "docs", "CLAIMS_INDEX_CHECK.json")
+cic = json.load(open(cic_path, encoding="utf-8")) if os.path.isfile(cic_path) else {}
+tc = s.get("timeline_claims", {})
+tc_ok = (
+    "## 2026-12-31 — 整合层收口与全面最优版本" in chg
+    and chg.count("INTEGRATION/") >= 10
+    and "INTEGRATION/FINAL_DELIVERY.md" in chg
+    and clm.count("INTEGRATION/") >= 4
+    and "2026-12-31 追加的 4 行整合层条目" in clm
+    and "本表最后核验日 2026-12-27" in clm
+    and cic.get("verdict") == "PASS"
+    and all(cic.get("gates", {}).get("C" + str(i)) for i in range(1, 9))
+    and tc.get("status") == "SYNCED"
+)
+check("主时间线与口径表已收口", tc_ok,
+      f"CHANGELOG 追加段 INTEGRATION/ {chg.count('INTEGRATION/')} 次；"
+      f"CLAIMS 追加 {clm.count('INTEGRATION/')} 处；claims_index_check "
+      f"{sum(cic.get('gates', {}).values())}/8；原边界句保留")
+
+# 24. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 def tree_check(name, blobs, head=""):
     """以远端 git tree 为信任根，与工作区逐位比对（推送后全量复核）。"""
     tbad = [p for p, g in blobs.items()

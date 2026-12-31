@@ -98,8 +98,8 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
 - 收口基底 head：`c2dcbf35cf`（本卡片写入时的远端 `main`，非本卡片所在 commit）
 - 远端 tree：**2478 文件**；`INTEGRATION/` **30 文件**；验证目录 **199 文件**
 - 清单：根 `MANIFEST.sha256` **345/345**、`MANIFEST.sha256.local` **198/198** 零失配
-- 自检：基础 **22/22 PASS**；加 `--tree` 或 `--remote` 各 **23/23**；
-  双路同时 **24/24**；验收台 **30 PASS / 2 SKIP / 0 FAIL**
+- 自检：基础 **23/23 PASS**；加 `--tree` 或 `--remote` 各 **24/24**；
+  双路同时 **25/25**；验收台 **30 PASS / 2 SKIP / 0 FAIL**
   （加 `--train` 为 32 PASS / 2 SKIP / 0 FAIL）；当前 head 以 `--remote` 输出为准
 
 后续若云端再有并行推送，跑一次
@@ -123,3 +123,20 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
   加 `perfection` 字段；全轮次审计追加 §18。
 
 当前复核：`GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`。
+
+## 继续（第 14 轮）：主时间线与口径表收口
+
+- `CHANGELOG.md` 此前止于 **12-29 §35**、`INTEGRATION/` 子串出现 **0 次**：
+  13 轮整合层工作在主时间线上完全空白。追加
+  「2026-12-31 — 整合层收口与全面最优版本（13 轮总纲）」段，
+  **既有 167 段一字未动**；根 `MANIFEST.sha256` 仅重算 `CHANGELOG.md`
+  条目，仍 345/345。
+- `docs/CLAIMS.md`（README 首屏"先读这个"指向的口径索引表）主表追加
+  **4 行整合层状态**，全部落在既有状态白名单内、关键读数均为证据文件
+  精确子串；`scripts/claims_index_check.py` **C1~C8 全过**
+  （rows 68→72、checked 72），`docs/CLAIMS_INDEX_CHECK.json` 同步更新。
+  边界段只是追加说明，**「本表最后核验日 2026-12-27」原句不改写**。
+- 自检新增「主时间线与口径表已收口」核验；`OPTIMAL_STACK.json` 加
+  `timeline_claims`；全轮次审计追加 §19。
+
+至此 README 首屏、主索引、主时间线、口径表**四处主入口全部指向唯一活入口**。

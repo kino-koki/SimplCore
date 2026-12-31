@@ -582,5 +582,16 @@
     "remote_check": "GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote",
     "ci_boundary": "本机 CI 资产就绪；远端启用需用户带 workflow scope 的 token，不是仓库内未完成工程缺口",
     "no_token_in_repo": true
+  },
+  "timeline_claims": {
+    "status": "SYNCED",
+    "round": 14,
+    "items": [
+      "CHANGELOG.md 追加 2026-12-31 整合层收口总纲段（既有 167 段零改动），根清单重算 CHANGELOG.md 条目仍 345/345",
+      "docs/CLAIMS.md 主表追加 4 行整合层状态（精确子串 + 状态白名单），边界段追加说明不改原句",
+      "scripts/claims_index_check.py C1~C8 全过，rows 68→72、checked 72；docs/CLAIMS_INDEX_CHECK.json 同步更新"
+    ],
+    "note": "主时间线此前止于 12-29 §35、INTEGRATION/ 出现 0 次；口径表最后核验 12-27/29。两者均为追加式收口，不回填历史快照字段。",
+    "live_entry": "INTEGRATION/FINAL_DELIVERY.md"
   }
 }

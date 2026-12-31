@@ -607,3 +607,46 @@ README §9 / 配方 10 项 / 200M 真机 `NOT_EXECUTED` 全保留；
 `HEAD_SNAPSHOT.json` 与 `DELIVERY_CHECK.json` 历史字段不回填；
 `no_new_mechanism`，既有实现层路径字节零改动；推送后由 `--remote`
 与 `--tree` 双路复核背书。
+
+## 19. 第十四轮：主时间线与口径表收口（四处主入口归一）
+
+前 13 轮把结论与证据链收口到 `FINAL_DELIVERY.md`，但检查发现
+**主时间线自己没跟上**：`CHANGELOG.md`（167 段、751 KB）最后一段是
+`2026-12-29 — §35`，`INTEGRATION/` 子串出现 **0 次**、`整合层` 0 次、
+`FINAL_DELIVERY` 0 次；而 `docs/CLAIMS.md`（README 首屏"先读这个"
+指向的宣称状态索引表）最后核验停在 12-27/29，没有整合层最终状态。
+本轮「继续」把这两处补齐，仍是**追加式、零改写历史段**。
+
+**CHANGELOG 追加段**：`## 2026-12-31 — 整合层收口与全面最优版本
+（13 轮总纲）`，含「为什么追加」「13 轮一句话表」「核心读数（全部为
+既有证据文件原始读数，不产生新读数）」「交付与边界」四个子段；
+明确列出唯一活入口、本审计 §1~§18、`--remote` / `--tree` 复核方式、
+两份清单、判负结论与 §9、`cost_law` 判负、周期平铺、历史快照不回填、
+CI `workflow` scope 平台边界。根 `MANIFEST.sha256` 仅重算
+`CHANGELOG.md` 条目，仍 **345/345**；`local` 清单 198 条不受影响。
+
+**CLAIMS 主表追加 4 行**：质量最优臂 C++ 同构（89.22 /
+2.384185791015625e-06）、闭式复杂度阶与极大值实测（131072 / 2496）、
+L=1M 实测与 3 seeds（97.2 / 1.0728836059570312e-05）、4M 流式与
+证据链收敛（4194304 / 931 / 2.9900642546440967e-06）。四行状态统一为
+`已证·实现级等价`，口径列写明"机制对照台实现级翻译延伸，不作端到端
+梯度真训 LM 质量宣称"，**不新增质量宣称**（C7 的 SOTA / 已超越 /
+宣称超越 / 全面超越 全未命中）。
+`scripts/claims_index_check.py` 实跑 **C1~C8 全 PASS**：rows 68→72、
+C4 精确子串 checked 72、C5/C6 的 README 首屏与 224 项门禁关键词
+回归不受影响（本轮改动全在文件末尾与 docs/）。边界段追加说明，
+**「本表最后核验日 2026-12-27」原句不改写、不回填**；
+`docs/CLAIMS_INDEX_CHECK.json` 同步更新（rows/checked 变更属正常
+读数更新，与历轮清单重算同型）。
+
+**固化**：自检新增「主时间线与口径表已收口」核验（CHANGELOG 追加段
+与 `INTEGRATION/` 计数、CLAIMS 追加行与说明句、原边界句保留、
+`claims_index_check` 8/8、`timeline_claims.status=SYNCED`）；
+`OPTIMAL_STACK.json` 加 `timeline_claims`；`FINAL_DELIVERY.md` 校正
+自检数字口径（基础 23/23、`--tree`/`--remote` 各 24/24、双路 25/25）
+并追加「继续（第 14 轮）」段；`OPTIMALITY_LEDGER.json` 的 note 追加本轮。
+
+至此 **README 首屏 ↔ 验证目录主索引 ↔ 主时间线 CHANGELOG ↔ 宣称状态
+口径表 CLAIMS** 四处主入口全部指向同一活入口 `FINAL_DELIVERY.md`，
+且四处都保留了各自的历史段与判负边界。推送后照例由 `--remote` 与
+`--tree` 双路全量比对背书。

@@ -157,9 +157,18 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 64 路 KV cache 对照 | L=65536 时 8589934592 B vs SGC 655360 B | 已证·实现级等价 | `8589934592` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
 | 并发服务 8 门自证入 CI | 78/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/CONCURRENT_SERVING_CHECK.json` | 2026-12-29 |
 
+| 整合层：质量最优臂 C++ 同构实现层翻译与逐位对偶 | 机制对照台（冻结混合器 + 闭式 ridge）实现级翻译延伸，不作端到端梯度真训 LM 质量宣称 | 已证·实现级等价 | `89.22` / `2.384185791015625e-06` | `INTEGRATION/REVOLUTION_EVIDENCE.json` | 2026-12-31 |
+| 整合层：闭式 O(1)/O(L²) 复杂度阶与极大值实测 | 同上机制对照台；L=131072 实测，wall-clock 绝对时间不外推 | 已证·实现级等价 | `131072` / `2496` | `INTEGRATION/EXTRAPOLATION_EVIDENCE.json` | 2026-12-31 |
+| 整合层：L=1M 实测、16 段续跑与 3 seeds 共模校正 | 同上机制对照台；确定性周期平铺 tiled=true | 已证·实现级等价 | `97.2` / `1.0728836059570312e-05` | `INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json` | 2026-12-31 |
+| 整合层：4M 流式无限长、状态可持久化与证据链收敛 | 同上机制对照台；状态 16040 B 恒定，无跨环境性能宣称 | 已证·实现级等价 | `4194304` / `931` / `2.9900642546440967e-06` | `INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、`INTEGRATION/CONVERGENCE_EVIDENCE.json` | 2026-12-31 |
+
 ## 边界
 
 本表最后核验日 2026-12-27，全部读数成立于 tiny 规模 / `corpus.txt` /
 纯 numpy 2 线程 CPU（除标注为机制对照、静态自证、协议预算的条目）。
 不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 机制对照 / 融合轴正式台 /
 轴边界审计 / 核动态审计各台冲抵；**§9 不撤销**。
+
+2026-12-31 追加的 4 行整合层条目以各自证据文件与
+`INTEGRATION/FINAL_DELIVERY.md` 为准，由 `scripts/claims_index_check.py`
+的 C1~C8 逐条核验；上表原有条目与「最后核验日」原句不改写、不回填。

@@ -11868,3 +11868,58 @@ verify_pipeline --quick 5 PASS + 2 SKIP、本台自证 8/8、既有五套自证
 机制对照口径，不作端到端梯度真训 LM 质量宣称；各台不冲抵、
 不宣称超越 Mamba（LM 台 DENIED 不变）、不进 200M 主表、
 不作跨环境 SOTA 宣称；§9 不撤销。
+
+## 2026-12-31 — 整合层收口与全面最优版本（13 轮总纲）
+
+> 本段为**追加时间线**，不改写上方 167 段任何历史读数与判负结论。
+> 唯一活入口 [`INTEGRATION/FINAL_DELIVERY.md`](INTEGRATION/FINAL_DELIVERY.md)，
+> 逐轮细节 [`INTEGRATION/INTEGRATION_AUDIT.md`](INTEGRATION/INTEGRATION_AUDIT.md) §1~§18。
+
+### 为什么追加
+主时间线此前止于 12-29 §35，而 12-30~12-31 的 13 轮整合层工作
+（`INTEGRATION/` 收口、革命性迭代、证伪与新路、1M 实测、流式无限长、
+证据链收敛、主索引/根 README 最终收口、继续完善）在本文件零登记，
+`INTEGRATION/` 子串出现 0 次。与 `research/sgc_validation/INDEX.md`
+落后 9 轮、根 `README.md` 缺活入口同型，属主时间线自身的可读性缺口。
+
+### 做了什么（13 轮一句话表）
+1–6 拉取远端 → 查混乱与覆盖 → 整合最优栈 → 收口层同步 → `--tree`
+全量复核 → 77 份报告对账 → 可执行验收 → 结构/最优性/真训机械对账；
+7 否掉折中（确定性条件计算原型被 mamba 完全支配），把质量最优臂逐 token
+循环逐行翻成 C++ 同构实现；8 主动证伪绝对 bpc 外推口径 → 诊断共模 →
+新路 `EXTREME_VALUE_ROUTE`；9 闭式 1M 外推补成实测、单 seed 补成 3 seeds CI；
+10 4M / 931 非均匀段与状态可持久化；11 落盘跨进程、4 档编译、并发逐位；
+12 主索引与交付指向同步、终态交付卡片；13 根 README 导航、
+`--remote` 实时复核、CI 提示如实化。
+
+### 核心读数（全部为既有证据文件原始读数，本段不产生新读数）
+- 质量-时间平面：6.4200 bpc @ 1.96 us/token，逐位对偶 2.384185791015625e-06，
+  加速 89.22×，帕累托前沿由 3 点塌缩为 1 点（`INTEGRATION/REVOLUTION_EVIDENCE.json`）。
+- 闭式复杂度阶：每 token 2496 运算 = O(1)、状态 O(1)；极大值实测 L=131072
+  10/10 判定（`INTEGRATION/EXTRAPOLATION_EVIDENCE.json`）。
+- L=1048576 实跑：97.2×，对偶 1.0728836059570312e-05，16 段续跑逐位 0.0，
+  3 seeds CI 下界全正、饱和宽度 0.00116（`INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json`）。
+- 流式 L=4194304 / 931 非均匀段逐位无关、状态恒 16040 B 可落盘跨进程恢复；
+  累计对偶 32768→1M 长度 ×32 误差 ×1.0714 判饱和
+  （`INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、
+  `INTEGRATION/CONVERGENCE_EVIDENCE.json`）。
+
+### 交付与边界（照旧，不撤销）
+- 验收：`python INTEGRATION/run_optimal_checks.py`（32 项，30 PASS / 2 SKIP /
+  0 FAIL）；`python INTEGRATION/verify_integration.py`；
+  `GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`
+  或 `--tree <快照>` 以远端 git tree 为信任根全量逐位复核。
+- 清单：根 `MANIFEST.sha256` 345/345、
+  `research/sgc_validation/MANIFEST.sha256.local` 198/198 零失配；
+  本段追加后仅重算根清单 `CHANGELOG.md` 条目。
+- 判负结论 `DENIED`、`NOT_ALL_GATES`、`DIAGNOSTIC_NOT_ALL_GATES`、§35 U6、
+  `BEST_RECIPE` 10 项配方、README §9、200M/10h 真机 `NOT_EXECUTED` 全部保留；
+  状态轴不宣称最优、不宣称单配置通吃、不作超越 Mamba 的端到端梯度真训
+  LM 质量宣称；`no_new_mechanism`，既有实现层路径字节零改动。
+- wall-clock 绝对时间不外推，`cost_law` 的 `good=0` 判负不改写；
+  L=1G 只作闭式性质外推；L≥65536 确定性周期平铺 `tiled=true` 如实登记；
+  `HEAD_SNAPSHOT.json` 与 `DELIVERY_CHECK.json` 历史字段不回填。
+- 本机 CI 资产与 pytest 入口已就绪（8/8 静态自证），远端启用需带
+  `workflow` scope 的 token（`docs/CI_WORKFLOW_SCOPE_AUDIT.md` 六组对照
+  实验实证 Git Data API 也不能绕过）；唯一剩余动作属权限侧，
+  **不是仓库内未完成工程缺口**。
