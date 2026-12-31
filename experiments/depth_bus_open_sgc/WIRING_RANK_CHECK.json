@@ -1,0 +1,30 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/wiring_rank_check.py",
+ "prereg": "WIRING_RANK_PREREG.md",
+ "prereg_sha256": "30d4ac38697d43fe37503db784f2552d61feed461d29cce6a808816e7e57bbb4",
+ "results_prereg_sha256": "30d4ac38697d43fe37503db784f2552d61feed461d29cce6a808816e7e57bbb4",
+ "prereg_unchanged": true,
+ "verdict": "TRIGGER",
+ "detail": {
+  "n_main_samples": 36,
+  "n_control_samples": 36,
+  "mean_r90_main": 1.0,
+  "r90_distribution": {
+   "1": 36
+  },
+  "mean_r90_control": 1.0,
+  "mean_port_cosine_distance_main": 0.006293,
+  "mean_nontrivial_gate_fraction_main": 0.01865,
+  "mean_bernoulli_entropy_over_ln2_main": 0.994498,
+  "trigger_condition": "mean_r90_main < 2",
+  "trigger_fired": true,
+  "action": "在 docs/CLAIMS.md 追加一条「判负」条目",
+  "note": "纯测量诊断，不是质量判负轴；不改 G1–G7 结论"
+ },
+ "boundaries": [
+  "纯测量，不改算子/判据/主干/EXPECTED_GATES/.gitignore",
+  "无 torch：GateCache 类未实例化，按 sgc.py 门公式逐位同构复刻",
+  "G_l 有效秩是门向量张成空间维数的可测代理，不等价 Loom 定理 2.4",
+  "2 vCPU 无 GPU；与既有各台并列登记、不冲抵；§9 不撤销"
+ ]
+}

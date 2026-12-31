@@ -1,5 +1,5 @@
 {
-  "timestamp": "2027-01-01T00:48:26",
+  "timestamp": "2027-01-01T01:35:04",
   "facade": "numpy torch facade + synthetic ybguard package; real source files",
   "items": [
     {
@@ -41,7 +41,7 @@
       "group": "runtime",
       "name": "修正覆盖账本真的接进 _write_memory",
       "ok": true,
-      "value": "{'coverage': 0.6667, 'overwritten': 1, 'retained': 2, 'reconciled': 0, 'events': 2}",
+      "value": "{'coverage': 0.6667, 'overwritten': 1, 'retained': 2, 'reconciled': 0, 'events': 2, 'pending': 2, 'overflow_rejected': 0}",
       "note": ""
     },
     {
@@ -291,9 +291,58 @@
     },
     {
       "group": "runtime",
-      "name": "system_restore 逐项恢复账本与 cfg 注册表（快照域完整）",
+      "name": "system_restore 逐项恢复账本与 cfg 注册表字段（快照域完整）",
       "ok": true,
       "value": "restored=True",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "system_restore 原地写回，registry/policy 对象同一性不被破坏",
+      "ok": true,
+      "value": "reg_same=True",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "真实回滚轮 registry/policy 仍是同一对象（不分叉）",
+      "ok": true,
+      "value": "reg_same=True",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "轮换策略计数随被拒轮一并回滚（不残留半次告警）",
+      "ok": true,
+      "value": "streak=0, rotations=0",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "权重恢复失败时明确告警，不再宣称精确 0.0 回滚",
+      "ok": true,
+      "value": "notes=['原子回滚不完整告警：权重/账本=失败，记忆库=成功；本轮不得宣称精确 0.0 回滚（快照已保留供重试）']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "失败时保留系统层快照与账本供重试（不做半套回滚）",
+      "ok": true,
+      "value": "snap_kept=True",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "记忆库恢复失败单侧告警且权重/账本侧仍完成",
+      "ok": true,
+      "value": "notes=['原子回滚不完整告警：权重/账本=成功，记忆库=失败；本轮不得宣称精确 0.0 回滚（快照已保留供重试）']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "9 处回滚全部收敛到 atomic_restore（无遗留两行调用）",
+      "ok": true,
+      "value": "atomic=9, mem_direct=1, restore_direct=1",
       "note": ""
     }
   ],
@@ -315,7 +364,9 @@
         "overwritten": 1,
         "retained": 2,
         "reconciled": 0,
-        "events": 2
+        "events": 2,
+        "pending": 2,
+        "overflow_rejected": 0
       },
       "trust": {
         "trust": 1.0,
@@ -433,7 +484,8 @@
         "cooldown": 0,
         "rotations": 1,
         "alarms": 3,
-        "events": 1
+        "events": 1,
+        "recent_events": 1
       }
     },
     "trust_isolation": {
@@ -489,7 +541,9 @@
         "overwritten": 1,
         "retained": 2,
         "reconciled": 0,
-        "events": 2
+        "events": 2,
+        "pending": 2,
+        "overflow_rejected": 0
       },
       "selective_report": {
         "accepted": [
@@ -515,11 +569,37 @@
       "reconciled_keys": [],
       "registry_gen": 0,
       "sys_snap": null
+    },
+    "identity_on_rollback": {
+      "stage": "rollback",
+      "reg_same": true,
+      "pol_same": true,
+      "rotations": 0
+    },
+    "partial_rollback": {
+      "stage": "rollback",
+      "warnings": [
+        "原子回滚不完整告警：权重/账本=失败，记忆库=成功；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+      ],
+      "total_ledger": {
+        "budget": 0.5,
+        "spent": 0.06,
+        "remaining": 0.44,
+        "steps": 2,
+        "rejected_by_budget": 1
+      },
+      "sys_snap_kept": true
+    },
+    "memory_restore_failure": {
+      "stage": "rollback",
+      "warnings": [
+        "原子回滚不完整告警：权重/账本=成功，记忆库=失败；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+      ]
     }
   },
   "summary": {
-    "total": 42,
-    "passed": 42,
+    "total": 49,
+    "passed": 49,
     "failed": 0,
     "all_pass": true
   }

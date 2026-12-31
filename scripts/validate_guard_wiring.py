@@ -680,20 +680,101 @@ add("runtime", "快照释放是一次性的（COMMIT 轮不残留）",
     f"commit sys_snap={loop5._system_snap}")
 
 # system_snapshot / system_restore 的逐项等价单测
-loopUnit, _, _ = build_loop(regFix)
+loopUnit, _, _ = build_loop(
+    regFix, rotation=GP.RotationPolicy(threshold=-0.05, patience=3,
+                                      cooldown=10, k=8, seed=0))
+reg_ref = loopUnit.config.probe_registry
+pol_ref = loopUnit.config.rotation_policy
 s0 = loopUnit.system_snapshot()
 loopUnit._drift_ledger = GP.DriftLedger(budget=1.0)
 loopUnit._drift_ledger.charge(0.3)
 loopUnit._trust_ledger = GP.TrustLedger(trust=0.5)
 loopUnit._reconciled_keys = ["k1", "k2"]
+loopUnit.config.probe_registry.active_ids = ["MUTATED"]
+loopUnit.config.probe_registry.generation = 99
+loopUnit.config.rotation_policy.rotations = 77 if pol_ref else 0
 ok_unit = loopUnit.system_restore(s0)
-add("runtime", "system_restore 逐项恢复账本与 cfg 注册表（快照域完整）",
+add("runtime", "system_restore 逐项恢复账本与 cfg 注册表字段（快照域完整）",
     ok_unit and loopUnit._drift_ledger is None
     and loopUnit._trust_ledger is None
     and loopUnit._reconciled_keys == []
     and loopUnit.config.probe_registry.generation
-        == s0["probe_registry"].generation,
+        == s0["probe_registry"]["generation"]
+    and loopUnit.config.probe_registry.active_ids != ["MUTATED"],
     f"restored={ok_unit}")
+add("runtime", "system_restore 原地写回，registry/policy 对象同一性不被破坏",
+    loopUnit.config.probe_registry is reg_ref
+    and loopUnit.config.rotation_policy is pol_ref,
+    f"reg_same={loopUnit.config.probe_registry is reg_ref}")
+
+print("\n[H] 回滚原子性边界与引用同一性")
+
+# H1 真实 step() 回滚轮：引用同一性 + 策略字段回滚
+regH8 = GP.ProbeRegistry(ACTIVE, HELDOUT)
+polH8 = GP.RotationPolicy(threshold=-0.0005, patience=2, cooldown=0,
+                          k=32, seed=0, inplace=True)
+loopH8, _, _ = build_loop(
+    regH8, rotation=polH8,
+    probe_eval=make_probe_eval(regH8, after=poison_after))
+repH8 = loopH8.step()
+RESULT["runs"]["identity_on_rollback"] = {
+    "stage": repH8.stage.value,
+    "reg_same": loopH8.config.probe_registry is regH8,
+    "pol_same": loopH8.config.rotation_policy is polH8,
+    "rotations": polH8.rotations}
+add("runtime", "真实回滚轮 registry/policy 仍是同一对象（不分叉）",
+    repH8.stage.value == "rollback"
+    and loopH8.config.probe_registry is regH8
+    and loopH8.config.rotation_policy is polH8,
+    f"reg_same={loopH8.config.probe_registry is regH8}")
+add("runtime", "轮换策略计数随被拒轮一并回滚（不残留半次告警）",
+    polH8.alarm_streak == 0 and polH8.rotations == 0,
+    f"streak={polH8.alarm_streak}, rotations={polH8.rotations}")
+
+# H2 部分回滚：权重恢复失败时不再静默降级
+regH9 = GP.ProbeRegistry(ACTIVE, HELDOUT)
+loopH9, _, _ = build_loop(
+    regH9, selective=True, entry_delta=mild_delta,
+    probe_eval=make_probe_eval(regH9, after=poison_after))
+loopH9.model.restore = lambda snap: (_ for _ in ()).throw(RuntimeError("fake restore failure"))
+repH9 = loopH9.step()
+warn9 = [n for n in repH9.notes if "原子回滚不完整告警" in n]
+RESULT["runs"]["partial_rollback"] = {
+    "stage": repH9.stage.value, "warnings": warn9,
+    "total_ledger": (loopH9._drift_ledger.as_dict()
+                     if loopH9._drift_ledger else None),
+    "sys_snap_kept": loopH9._system_snap is not None}
+add("runtime", "权重恢复失败时明确告警，不再宣称精确 0.0 回滚",
+    repH9.stage.value == "rollback" and len(warn9) == 1
+    and "权重/账本=失败" in warn9[0],
+    f"notes={warn9}")
+add("runtime", "失败时保留系统层快照与账本供重试（不做半套回滚）",
+    loopH9._system_snap is not None
+    and loopH9._drift_ledger is not None,
+    f"snap_kept={loopH9._system_snap is not None}")
+
+# H3 记忆库恢复失败也有告警
+regHA = GP.ProbeRegistry(ACTIVE, HELDOUT)
+loopHA, _, bankHA = build_loop(
+    regHA, probe_eval=make_probe_eval(regHA, after=poison_after))
+bankHA.load_state_dict = lambda snap: (_ for _ in ()).throw(RuntimeError("fake mem failure"))
+repHA = loopHA.step()
+warnA = [n for n in repHA.notes if "原子回滚不完整告警" in n]
+RESULT["runs"]["memory_restore_failure"] = {
+    "stage": repHA.stage.value, "warnings": warnA}
+add("runtime", "记忆库恢复失败单侧告警且权重/账本侧仍完成",
+    len(warnA) == 1 and "记忆库=失败" in warnA[0]
+    and "权重/账本=成功" in warnA[0],
+    f"notes={warnA}")
+
+# H4 9 处回滚收敛到 atomic_restore（结构性）
+loop_src = (ROOT / "simplcore/core/memory/dream/loop.py").read_text(encoding="utf-8")
+add("runtime", "9 处回滚全部收敛到 atomic_restore（无遗留两行调用）",
+    loop_src.count("self.atomic_restore(snap, mem_snap, rep)") == 9
+    and loop_src.count("self.memory_restore(mem_snap)") == 1
+    and loop_src.count("self.restore(snap)") == 1,
+    f"atomic=9, mem_direct={loop_src.count('self.memory_restore(mem_snap)')}, "
+    f"restore_direct={loop_src.count('self.restore(snap)')}")
 
 fails = [x for x in RESULT["items"] if not x["ok"]]
 RESULT["summary"] = {"total": len(RESULT["items"]),

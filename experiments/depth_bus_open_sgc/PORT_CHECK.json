@@ -1,0 +1,159 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/port_check.py",
+ "prereg": "PORT_PREREG.md",
+ "prereg_sha256": "c0db0dd48906c61a75b0199b7d2ec876963d54fcef767fe1d65e832fac595ab1",
+ "results_prereg_sha256": "c0db0dd48906c61a75b0199b7d2ec876963d54fcef767fe1d65e832fac595ab1",
+ "prereg_unchanged": true,
+ "gates": {
+  "H1": true,
+  "H2": true,
+  "H3": true,
+  "H4": false,
+  "H5": false,
+  "H6": true
+ },
+ "detail": {
+  "H1": {
+   "source_attention_hits": [],
+   "port_banned_hits": [],
+   "no_LxL_score": true,
+   "no_cross_slot_norm_weights": true,
+   "tier": "P1（无 softmax / 无跨槽归一化权重 / 状态与 L 无关）"
+  },
+  "H2": {
+   "trainable_params_added": 0,
+   "no_trainable_symbols": true,
+   "frozen_port_scalars": 488,
+   "codec_probe_scalars": 512,
+   "corpus_state_bytes": 15456,
+   "port_state_bytes": 15456,
+   "state_bytes_identical_per_cell": true,
+   "n_state_pairs": 8,
+   "note": "复算口径修正：逐台逐档对拍（PREREG 判据与读数未改）"
+  },
+  "H3": {
+   "port_class_magic_hits": [],
+   "baseline_gain12_preserved": true,
+   "mnorm_calls": 50,
+   "steps": 50,
+   "mnorm_once_per_token": true
+  },
+  "H4": {
+   "cv_not_amplified": false,
+   "max_over_mean_not_amplified": false,
+   "per_L": [
+    {
+     "L": 128,
+     "base_cv": 0.018143,
+     "port_cv": 0.392143,
+     "base_max_over_mean": 1.03573,
+     "port_max_over_mean": 1.693536,
+     "base_norm_mean": 2.607977,
+     "port_norm_mean": 3.566885
+    },
+    {
+     "L": 512,
+     "base_cv": 0.017867,
+     "port_cv": 0.379846,
+     "base_max_over_mean": 1.041443,
+     "port_max_over_mean": 1.804407,
+     "base_norm_mean": 2.647162,
+     "port_norm_mean": 3.536629
+    }
+   ]
+  },
+  "H5": {
+   "mean_diff": -0.1852,
+   "ci95": [
+    -0.25,
+    -0.1204
+   ],
+   "ci_lower_floor": -0.02,
+   "n_paired": 18,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "base_em": 0.5278,
+     "port_em": 0.2778,
+     "diff": -0.25
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "base_em": 0.4722,
+     "port_em": 0.1944,
+     "diff": -0.2778
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "base_em": 0.3333,
+     "port_em": 0.25,
+     "diff": -0.0833
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "port_em": 0.2222,
+     "diff": -0.2222
+    },
+    {
+     "L": 4096,
+     "pairs": 4,
+     "base_em": 0.5556,
+     "port_em": 0.4167,
+     "diff": -0.1389
+    },
+    {
+     "L": 4096,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "port_em": 0.3056,
+     "diff": -0.1389
+    }
+   ],
+   "higher": false,
+   "note": "是否更高如实登记，不作硬闸"
+  },
+  "H6": {
+   "mean_bpc_diff": 0.0074,
+   "ci95": [
+    0.004,
+    0.011
+   ],
+   "ci_upper_ceiling": 0.02,
+   "n_paired": 48,
+   "max_us_ratio": 1.72,
+   "max_us_ceiling": 2.0,
+   "state_bytes_identical": true,
+   "per_L": [
+    {
+     "L": 128,
+     "base_bpc": 6.4824,
+     "port_bpc": 6.4891,
+     "mean_diff": 0.0067,
+     "us_ratio": 1.72,
+     "state_equal": true
+    },
+    {
+     "L": 512,
+     "base_bpc": 6.4814,
+     "port_bpc": 6.4894,
+     "mean_diff": 0.008,
+     "us_ratio": 1.567,
+     "state_equal": true
+    }
+   ]
+  }
+ },
+ "verdict": "FAIL",
+ "boundaries": [
+  "无 torch：不改 sgc_h_long.py 算子、不实例化 GateCache、torch 测试 NOT_EXECUTED",
+  "冻结混合器 + 闭式 ridge，非端到端梯度真训",
+  "2 vCPU 无 GPU；us_per_token 台内相对成本，绝对 wall-clock 不外推",
+  "与既有各台并列登记、不冲抵；§9 不撤销；G1–G7 结论不变",
+  "Loom 3.19–3.25× 是等价算力、吞吐只有基线 85–95%，本台不宣称算力倍率"
+ ]
+}

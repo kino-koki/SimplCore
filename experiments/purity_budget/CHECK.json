@@ -1,0 +1,191 @@
+{
+ "generated_by": "experiments/purity_budget/check.py",
+ "prereg": "PREREG.md",
+ "prereg_sha256": "8b569255854af5033323eb27e99c83091486b5abcc5ea2f64a45b24490fb9749",
+ "results_prereg_sha256": "8b569255854af5033323eb27e99c83091486b5abcc5ea2f64a45b24490fb9749",
+ "prereg_unchanged": true,
+ "gates": {
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C4": true,
+  "C5": true
+ },
+ "detail": {
+  "C1": {
+   "em_A": 0.0324,
+   "em_B": 0.2747,
+   "em_C": 0.2731,
+   "diff_C_minus_A": 0.2407,
+   "ci95_C": [
+    0.2036651234567901,
+    0.2762345679012346
+   ],
+   "diff_B_minus_A": 0.2423,
+   "ci95_B": [
+    0.2052469135802469,
+    0.2777777777777778
+   ],
+   "n_paired": 648,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "ci95_C": [
+      0.1944,
+      0.4167
+     ],
+     "diff_C": 0.3056
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "ci95_C": [
+      0.1528,
+      0.375
+     ],
+     "diff_C": 0.2639
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "ci95_C": [
+      0.0694,
+      0.2778
+     ],
+     "diff_C": 0.1667
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "ci95_C": [
+      0.2083,
+      0.4583
+     ],
+     "diff_C": 0.3333
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "ci95_C": [
+      0.125,
+      0.3194
+     ],
+     "diff_C": 0.2222
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "ci95_C": [
+      0.1111,
+      0.3056
+     ],
+     "diff_C": 0.2083
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "ci95_C": [
+      0.1389,
+      0.3337
+     ],
+     "diff_C": 0.2361
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "ci95_C": [
+      0.1389,
+      0.375
+     ],
+     "diff_C": 0.25
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "ci95_C": [
+      0.0833,
+      0.2917
+     ],
+     "diff_C": 0.1806
+    }
+   ]
+  },
+  "C2": {
+   "state_A": 8192,
+   "state_B": 19552,
+   "state_C": 19552,
+   "ratio": 2.387,
+   "max_ratio": 2.5,
+   "constant_over_L": true,
+   "state_D_by_L": {
+    "256": 39104,
+    "1024": 137408,
+    "2048": 268480
+   },
+   "note": "D 臂 KV cache 随 L 增长，如实登记、不计入 O(1) 档"
+  },
+  "C3": {
+   "us_A": 50.55,
+   "us_C": 76.6,
+   "ratio": 1.515,
+   "max_ratio": 3.0,
+   "note": "台内相对成本，不等于真机/GPU 跑分"
+  },
+  "C4": {
+   "bpc_A": 5.9425,
+   "bpc_C": 5.9511,
+   "diff_C_minus_A": 0.0086,
+   "ci95": [
+    0.007660029638480917,
+    0.0096375258054275
+   ],
+   "max_upper": 0.05,
+   "n_paired": 108
+  },
+  "C5": {
+   "p1_no_softmax": true,
+   "p3_has_softmax": true,
+   "no_LxL_score_matrix": true,
+   "ledger_ok": true,
+   "purity_ledger": {
+    "p0-sgc": {
+     "tier": "P0",
+     "paired_score_layers": 0,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 8192
+    },
+    "p1-delta": {
+     "tier": "P1",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 19552
+    },
+    "p1-spectral-delta": {
+     "tier": "P1",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 19552
+    },
+    "p3-softmax": {
+     "tier": "P3",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 1,
+     "state_bytes": 71744
+    }
+   },
+   "paired_score_share": "1/4 层（层占比 25%），状态倍数见 C2"
+  }
+ },
+ "verdict": "PASS",
+ "boundaries": [
+  "机制对照，不等于 30–100M / 1B token 规模化真训",
+  "2 vCPU / 无 torch / 无 GPU；us_per_token 是台内相对成本",
+  "L 档远小于 32k / 128k / 1M，绝对 wall-clock 不外推",
+  "不改判负轴、不冲抵既有台、README §9 不撤销"
+ ]
+}

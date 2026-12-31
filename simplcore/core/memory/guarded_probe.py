@@ -53,6 +53,8 @@ Adhara2 (v1.0.1) §7 用 5-seed SimPO 与 1000 轮 / 50 睡眠 / 5 域长程 run
 from __future__ import annotations
 
 import copy
+import dataclasses
+from collections import deque
 import hashlib
 import json
 import math
@@ -75,7 +77,8 @@ __all__ = [
     "parse_probe_eval", "parse_entry_delta", "RotationPolicy",
     "run_rotation_protocol", "calibrate_rotation_threshold",
     "audit_probe_view", "MAX_TRUST_USERS", "IsolatedTrustLedger",
-    "guard_state_bytes_full",
+    "guard_state_bytes_full", "capture_object_state",
+    "restore_object_state",
 ]
 
 PATHS: Tuple[str, str] = ("slow", "live")
@@ -859,19 +862,28 @@ class CorrectionLedger:
     overwritten: int = 0
     retained: int = 0
     reconciled: int = 0
-    events: List[Dict[str, Any]] = field(default_factory=list)
+    events: deque = field(default_factory=lambda: deque(maxlen=MAX_PENDING_OVERWRITES))
+    event_count: int = 0
+    overflow_rejected: int = 0
 
     def admission(self, key: str, value: str, round_index: int) -> bool:
+        # 待确证队列是功能性状态：超限不静默丢弃（会漏回放确证），
+        # 记数并保守拒绝新写入，由调用方按退化处理。
+        if len(self.events) >= MAX_PENDING_OVERWRITES:
+            self.overflow_rejected += 1
+            return False
         """返回 True 表示可写；同 key 不同 value 记为覆盖候选（仍允许写）。"""
         old = self.committed.get(key)
         if old is not None and old[0] != value:
             self.overwritten += 1
+            self.event_count += 1
             self.events.append({"key": key, "round": round_index,
                                 "type": "overwrite", "old_round": old[1],
                                 "old_value": old[0]})
         else:
             self.retained += 1
             if old is None:
+                self.event_count += 1
                 self.events.append({"key": key, "round": round_index, "type": "new"})
         self.committed[key] = (value, int(round_index))
         return True
@@ -890,18 +902,22 @@ class CorrectionLedger:
         事件里记录的 ``old_value``（由外部只读回放器判定其是否仍有效）。
         """
         out = []
-        for e in self.events:
-            if e["type"] != "overwrite":
+        for e in list(self.events):
+            if e.get("type") != "overwrite":
                 continue
             if bool(replay_fn(e["key"], e["old_value"])):
                 self.reconciled += 1
                 out.append(e["key"])
+        # 已确证的待恢复条目出队（功能性状态有界）；new 事件仅作当轮记账。
+        self.events.clear()
         return out
 
     def as_dict(self) -> Dict[str, Any]:
         return {"coverage": round(self.coverage(), 4),
                 "overwritten": self.overwritten, "retained": self.retained,
-                "reconciled": self.reconciled, "events": len(self.events)}
+                "reconciled": self.reconciled, "events": self.event_count,
+                "pending": len(self.events),
+                "overflow_rejected": self.overflow_rejected}
 
 
 def parse_probe_eval(value: Any) -> ProbeScores:
@@ -946,7 +962,8 @@ class RotationPolicy:
     就触发一次确定性轮换（换 k 条），轮换后进入 ``cooldown`` 冷却避免抖动；
     轮换本身不改判定口径，只是把可疑探针搬进 active 集，让 ε 门去抓。
 
-    全部状态是 3 个整数 + 事件计数（常数），不引入随机依赖、不新增参数。
+    全部状态是常数：3 个整数 + 事件总数计数 + 最近 ``MAX_AUDIT_EVENTS`` 条审计
+    环形日志（``deque(maxlen=...)``），不引入随机依赖、不新增参数。
     """
     threshold: float = -0.05
     patience: int = 3
@@ -957,7 +974,8 @@ class RotationPolicy:
     cooldown_left: int = 0
     rotations: int = 0
     alarms: int = 0
-    events: List[Dict[str, Any]] = field(default_factory=list)
+    events: deque = field(default_factory=lambda: deque(maxlen=MAX_AUDIT_EVENTS))
+    event_count: int = 0
     #: 原地轮换：把新 active/held-out/generation 写回传入的 registry 对象，
     #: 让所有持有该对象引用的调用方（loop 的 cfg 与守卫段）自动看到新集，
     #: 无需改任何已有行 —— 这是把策略接进真实 step() 的关键。
@@ -978,6 +996,7 @@ class RotationPolicy:
             self.rotations += 1
             self.alarm_streak = 0
             self.cooldown_left = max(0, int(self.cooldown))
+            self.event_count += 1
             self.events.append({"round": int(round_index), "margin": round(float(margin), 6),
                                 "generation": new.generation})
             if self.inplace:
@@ -991,7 +1010,8 @@ class RotationPolicy:
     def as_dict(self) -> Dict[str, Any]:
         return {"threshold": self.threshold, "patience": self.patience,
                 "cooldown": self.cooldown, "rotations": self.rotations,
-                "alarms": self.alarms, "events": len(self.events)}
+                "alarms": self.alarms, "events": self.event_count,
+                "recent_events": len(self.events)}
 
 
 def run_rotation_protocol(reg: "ProbeRegistry", step_fn, policy: RotationPolicy,
@@ -1133,6 +1153,15 @@ def audit_probe_view(reg: "ProbeRegistry", full: ProbeScores,
 # 11. 按用户隔离的信任状态机 + 常数状态上限核算
 # ---------------------------------------------------------------------------
 MAX_TRUST_USERS = 64
+
+MAX_AUDIT_EVENTS = 8
+"""纯审计事件日志的环形上限（只留最近 N 条 + 总数计数）。"""
+
+MAX_PENDING_OVERWRITES = 64
+"""CorrectionLedger 待回放确证队列的**功能性**上限。
+
+超出不静默丢弃（会漏确证），而是记 ``overflow_rejected`` 并保守拒绝新写入。
+"""
 """隔离账本的最大用户数（常数上限，杜绝无界 dict 撑爆常驻状态）。"""
 
 
@@ -1186,9 +1215,46 @@ def guard_state_bytes_full(n_probes: int = 64) -> Dict[str, int]:
         "memory_sub_ledger": 2 * 8 + 2 * 8,
         "trust_isolated": MAX_TRUST_USERS * (8 + 2 * 8),
         "rotation_policy": 8 + 6 * 8,                   # threshold + 6 计数/超参
-        "correction_ledger": 3 * 8,                     # 3 个计数（事件列表不常驻）
+        # 有界待确证队列（MAX_PENDING_OVERWRITES 条 dict）+ 环形审计日志：
+        # 此前登记为「事件列表不常驻」，与实现不符；现按上限计入常数状态。
+        "correction_ledger": 4 * 8 + MAX_PENDING_OVERWRITES * 64,
+        "rotation_events": 2 * 8 + MAX_AUDIT_EVENTS * 64,
     }
     return {"probe_baseline": probe_baseline,
             "ledgers": ledgers,
             "ledger_total": sum(ledgers.values()),
             "total_upper_bound": probe_baseline + sum(ledgers.values())}
+
+
+# ---------------------------------------------------------------------------
+# 12. 字段级原地状态捕获/恢复（保持对象同一性）
+# ---------------------------------------------------------------------------
+def capture_object_state(obj: Any) -> Optional[Dict[str, Any]]:
+    """把 dataclass 实例的**字段值**逐个深拷贝成可回滚快照。
+
+    缺口背景：``system_snapshot`` 直接 ``deepcopy`` 了 ``cfg.probe_registry``
+    与 ``cfg.rotation_policy``，``system_restore`` 又把副本赋回 cfg —— 回滚后
+    ``loop.config.probe_registry is reg`` 变成 False，外部持有的引用与 cfg 不再是
+    同一对象。这与 ``RotationPolicy(inplace=True)``「所有持有引用的调用方同步
+    生效」的承诺正面冲突：轮换时同步、回滚时悄悄分叉。
+
+    本工具只拷字段、不拷对象：恢复时 ``setattr`` 写回**原对象**，``is`` 恒为真。
+    """
+    if obj is None or not dataclasses.is_dataclass(obj):
+        return None
+    return {f.name: copy.deepcopy(getattr(obj, f.name))
+            for f in dataclasses.fields(obj)}
+
+
+def restore_object_state(obj: Any, snap: Optional[Dict[str, Any]]) -> bool:
+    """把 :func:`capture_object_state` 的快照**原地**写回同一对象。"""
+    if obj is None or snap is None or not dataclasses.is_dataclass(obj):
+        return False
+    try:
+        allowed = {f.name for f in dataclasses.fields(obj)}
+        for name, value in snap.items():
+            if name in allowed:
+                setattr(obj, name, value)
+        return True
+    except Exception:                                  # noqa: BLE001
+        return False

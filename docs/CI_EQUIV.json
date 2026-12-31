@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-29 21:06:38",
+  "created": "2026-12-31 22:18:21",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -40,6 +40,14 @@
         {
           "kind": "script",
           "ref": "scripts/production_readiness_gate.py"
+        },
+        {
+          "kind": "make",
+          "ref": "state"
+        },
+        {
+          "kind": "make",
+          "ref": "deliverables"
         },
         {
           "kind": "script",
@@ -254,14 +262,6 @@
           "ref": "scripts/total_fair_arbitration.py"
         },
         {
-          "kind": "make",
-          "ref": "state"
-        },
-        {
-          "kind": "make",
-          "ref": "deliverables"
-        },
-        {
           "kind": "script",
           "ref": "scripts/claims_index_check.py"
         },
@@ -344,7 +344,7 @@
       "timeout_minutes": 30
     },
     "package": {
-      "run_steps": 3,
+      "run_steps": 4,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -359,6 +359,10 @@
         {
           "kind": "script",
           "ref": "scripts/make_sbom.py"
+        },
+        {
+          "kind": "make",
+          "ref": "state"
         },
         {
           "kind": "script",

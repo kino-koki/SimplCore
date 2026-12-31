@@ -1,5 +1,5 @@
 {
-  "timestamp": "2027-01-01T00:48:21",
+  "timestamp": "2027-01-01T01:35:01",
   "protocol": {
     "probes": 64,
     "paths": [
@@ -166,7 +166,7 @@
       "group": "cost",
       "name": "守卫开销 < 旧 bootstrap 的 1/10",
       "ok": true,
-      "value": "19.29 us vs 999.7 us",
+      "value": "11.41 us vs 808.49 us",
       "note": ""
     },
     {
@@ -180,14 +180,14 @@
       "group": "cost",
       "name": "条目级守卫绝对开销 < 100 us/睡眠（机器无关）",
       "ok": true,
-      "value": "72.89 us",
+      "value": "69.31 us",
       "note": ""
     },
     {
       "group": "cost",
       "name": "条目级守卫 < 旧 bootstrap 的 1/5（保守比例）",
       "ok": true,
-      "value": "72.89 us vs 999.7 us",
+      "value": "69.31 us vs 808.49 us",
       "note": ""
     },
     {
@@ -306,7 +306,7 @@
       "group": "free",
       "name": "零代价不把开销推过 100 us/睡眠 或 bootstrap 的 1/5",
       "ok": true,
-      "value": "72.89 us/sleep",
+      "value": "69.31 us/sleep",
       "note": ""
     },
     {
@@ -593,7 +593,7 @@
       "group": "runtime_wiring",
       "name": "接线验收脚本独立全绿",
       "ok": true,
-      "value": "{'total': 42, 'passed': 42, 'failed': 0, 'all_pass': True}",
+      "value": "{'total': 49, 'passed': 49, 'failed': 0, 'all_pass': True}",
       "note": ""
     },
     {
@@ -936,14 +936,14 @@
       "group": "state_bytes",
       "name": "各账本分项之和等于 ledger_total",
       "ok": true,
-      "value": "1712 B",
+      "value": "6344 B",
       "note": ""
     },
     {
       "group": "state_bytes",
-      "name": "全链路常驻状态上限 < 4 KB 且与 L 无关",
+      "name": "全链路常驻状态上限 < 8 KB 且与 L/R 无关",
       "ok": true,
-      "value": "2744 B",
+      "value": "7376 B（含本轮按上限计入的有界队列）",
       "note": ""
     },
     {
@@ -1034,7 +1034,7 @@
       "group": "ci",
       "name": "纯标准库 unittest 独立全绿（无 torch / 无 pytest 安装）",
       "ok": true,
-      "value": "Ran 23 tests, rc=0",
+      "value": "Ran 26 tests, rc=0",
       "note": ""
     },
     {
@@ -1077,6 +1077,118 @@
       "name": "COMMIT 轮不冻结账本（快照一次性释放）",
       "ok": true,
       "value": "commit path intact",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "旧 list 日志确实随轮数线性增长（缺口成立）",
+      "ok": true,
+      "value": "len=1000",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "环形审计日志封顶，但事件总数计数不丢",
+      "ok": true,
+      "value": "recent=8, count=500",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "审计日志状态与 R 无关（常数）",
+      "ok": true,
+      "value": "8 项",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "待确证队列封顶且超限显式拒（不漏回放确证）",
+      "ok": true,
+      "value": "pending=64, rejected=336",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "事件计数 + 显式拒绝数 = 尝试数（审计不丢信息）",
+      "ok": true,
+      "value": "count=64, rejected=336",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "reconcile 消费待确证队列（功能性状态不累积）",
+      "ok": true,
+      "value": "restored=32, pending=0",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "name": "对象同一性保持（capture/restore 不替换对象）",
+      "ok": true,
+      "value": "gen=0, rotations=0",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "name": "快照是字段字典而非对象副本（deepcopy 分叉已修）",
+      "ok": true,
+      "value": "field-level",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "name": "对非 dataclass 安全地拒绝而非抛错",
+      "ok": true,
+      "value": "safe",
+      "note": ""
+    },
+    {
+      "group": "bounded",
+      "name": "核算把有界队列计入后仍 < 8 KB 常数上限",
+      "ok": true,
+      "value": "total=7376 B",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "name": "真实回滚轮 registry/policy 同一对象不分叉",
+      "ok": true,
+      "value": "{'stage': 'rollback', 'reg_same': True, 'pol_same': True, 'rotations': 0}",
+      "note": ""
+    },
+    {
+      "group": "identity",
+      "name": "轮换计数随被拒轮一并回滚",
+      "ok": true,
+      "value": "rotations=0",
+      "note": ""
+    },
+    {
+      "group": "atomicity",
+      "name": "权重恢复失败明确告警且不宣称精确 0.0 回滚",
+      "ok": true,
+      "value": "warnings=1",
+      "note": ""
+    },
+    {
+      "group": "atomicity",
+      "name": "失败时保留账本/快照供重试（不做半套回滚）",
+      "ok": true,
+      "value": "ledger=True",
+      "note": ""
+    },
+    {
+      "group": "atomicity",
+      "name": "记忆库恢复失败单侧告警，权重/账本侧仍完成",
+      "ok": true,
+      "value": "warnings=1",
+      "note": ""
+    },
+    {
+      "group": "atomicity",
+      "name": "9 处回滚收敛到 atomic_restore",
+      "ok": true,
+      "value": "9/9",
       "note": ""
     }
   ],
@@ -1127,11 +1239,11 @@
   "cost": {
     "new_parameters": 0,
     "resident_state_bytes": 1032,
-    "guard_us_per_call": 19.29,
-    "legacy_bootstrap_us_per_call": 999.7,
-    "guard_over_legacy_ratio": 0.019301,
-    "selective_us_per_sleep": 72.89,
-    "selective_over_legacy_ratio": 0.072917,
+    "guard_us_per_call": 11.41,
+    "legacy_bootstrap_us_per_call": 808.49,
+    "guard_over_legacy_ratio": 0.014109,
+    "selective_us_per_sleep": 69.31,
+    "selective_over_legacy_ratio": 0.085726,
     "checks_per_sleep": 128,
     "selective_checks_per_sleep": 640,
     "state_independent_of_L": true,
@@ -1223,7 +1335,10 @@
       "k-way 只到 3（四元抵消反例 + max_rescue_k=4）",
       "计时比例判据机器相关（改绝对上界 + 保守比例，并做两次真优化）",
       "守卫拒绝只回滚权重/记忆，系统层账本不在回滚域（system_snapshot/restore 原子域）",
-      "守卫从未进入 CI testpaths（23 项纯标准库 unittest 测试纳入套件）"
+      "守卫从未进入 CI testpaths（23 项纯标准库 unittest 测试纳入套件）",
+      "事件日志随轮数无界增长，违背常数状态/便宜承诺（环形日志 + 有界待确证队列）",
+      "system_restore 用 deepcopy 替换 cfg 对象导致引用分叉（字段级原地恢复）",
+      "权重恢复失败时静默部分回滚且无告警（权重先行原子语义 + atomic_restore 收敛 9 处）"
     ],
     "paper_references_only": {
       "heldout_domain_margin": "+1.169（只借语义，不代入本协议）",
@@ -1234,8 +1349,8 @@
     "cost": "0 新参数；新增常数账本；held-out 审计不进入判定热路径",
     "still_no_push": true,
     "runtime_wiring": {
-      "total": 42,
-      "passed": 42,
+      "total": 49,
+      "passed": 49,
       "failed": 0,
       "all_pass": true
     },
@@ -1291,15 +1406,16 @@
         "memory_sub_ledger": 32,
         "trust_isolated": 1536,
         "rotation_policy": 56,
-        "correction_ledger": 24
+        "correction_ledger": 4128,
+        "rotation_events": 528
       },
-      "ledger_total": 1712,
-      "total_upper_bound": 2744
+      "ledger_total": 6344,
+      "total_upper_bound": 7376
     },
     "ci_suite": {
       "test_file": "simplcore/core/tests/test_guarded_probe.py",
       "runner": "python -m unittest discover -s simplcore/core/tests -p test_guarded_probe.py",
-      "tests": 23,
+      "tests": 26,
       "passed": true,
       "stdlib_only": true,
       "covered": [
@@ -1320,14 +1436,42 @@
     "atomic_rollback": {
       "gap_spent": 0.06,
       "fixed_total_ledger": null
+    },
+    "atomicity": {
+      "identity_on_rollback": {
+        "stage": "rollback",
+        "reg_same": true,
+        "pol_same": true,
+        "rotations": 0
+      },
+      "partial_rollback": {
+        "stage": "rollback",
+        "warnings": [
+          "原子回滚不完整告警：权重/账本=失败，记忆库=成功；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+        ],
+        "total_ledger": {
+          "budget": 0.5,
+          "spent": 0.06,
+          "remaining": 0.44,
+          "steps": 2,
+          "rejected_by_budget": 1
+        },
+        "sys_snap_kept": true
+      },
+      "memory_restore_failure": {
+        "stage": "rollback",
+        "warnings": [
+          "原子回滚不完整告警：权重/账本=成功，记忆库=失败；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+        ]
+      }
     }
   },
   "runtime_wiring": {
     "script": "scripts/validate_guard_wiring.py",
     "evidence": "docs/GUARD_WIRING_VALIDATION.json",
     "summary": {
-      "total": 42,
-      "passed": 42,
+      "total": 49,
+      "passed": 49,
       "failed": 0,
       "all_pass": true
     },
@@ -1376,6 +1520,18 @@
       "atomic_fixed": {
         "stage": "rollback",
         "notes": 0
+      },
+      "identity_on_rollback": {
+        "stage": "rollback",
+        "notes": 0
+      },
+      "partial_rollback": {
+        "stage": "rollback",
+        "notes": 0
+      },
+      "memory_restore_failure": {
+        "stage": "rollback",
+        "notes": 0
       }
     }
   },
@@ -1391,7 +1547,8 @@
       "cooldown": 10,
       "rotations": 1,
       "alarms": 3,
-      "events": 1
+      "events": 1,
+      "recent_events": 1
     }
   },
   "rotation_threshold_curve": [
@@ -1445,7 +1602,8 @@
       "cooldown": 4,
       "rotations": 100,
       "alarms": 200,
-      "events": 100
+      "events": 100,
+      "recent_events": 8
     }
   },
   "unpredictable_audit": {
@@ -1460,7 +1618,8 @@
       "cooldown": 4,
       "rotations": 100,
       "alarms": 200,
-      "events": 100
+      "events": 100,
+      "recent_events": 8
     }
   },
   "state_bytes": {
@@ -1471,10 +1630,11 @@
       "memory_sub_ledger": 32,
       "trust_isolated": 1536,
       "rotation_policy": 56,
-      "correction_ledger": 24
+      "correction_ledger": 4128,
+      "rotation_events": 528
     },
-    "ledger_total": 1712,
-    "total_upper_bound": 2744
+    "ledger_total": 6344,
+    "total_upper_bound": 7376
   },
   "atomic_rollback": {
     "gap": {
@@ -1490,7 +1650,9 @@
         "overwritten": 1,
         "retained": 2,
         "reconciled": 0,
-        "events": 2
+        "events": 2,
+        "pending": 2,
+        "overflow_rejected": 0
       },
       "selective_report": {
         "accepted": [
@@ -1521,7 +1683,7 @@
   "ci_suite": {
     "test_file": "simplcore/core/tests/test_guarded_probe.py",
     "runner": "python -m unittest discover -s simplcore/core/tests -p test_guarded_probe.py",
-    "tests": 23,
+    "tests": 26,
     "passed": true,
     "stdlib_only": true,
     "covered": [
@@ -1539,9 +1701,37 @@
       "准入规则"
     ]
   },
+  "atomicity": {
+    "identity_on_rollback": {
+      "stage": "rollback",
+      "reg_same": true,
+      "pol_same": true,
+      "rotations": 0
+    },
+    "partial_rollback": {
+      "stage": "rollback",
+      "warnings": [
+        "原子回滚不完整告警：权重/账本=失败，记忆库=成功；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+      ],
+      "total_ledger": {
+        "budget": 0.5,
+        "spent": 0.06,
+        "remaining": 0.44,
+        "steps": 2,
+        "rejected_by_budget": 1
+      },
+      "sys_snap_kept": true
+    },
+    "memory_restore_failure": {
+      "stage": "rollback",
+      "warnings": [
+        "原子回滚不完整告警：权重/账本=成功，记忆库=失败；本轮不得宣称精确 0.0 回滚（快照已保留供重试）"
+      ]
+    }
+  },
   "summary": {
-    "total": 152,
-    "passed": 152,
+    "total": 168,
+    "passed": 168,
     "failed": 0,
     "all_pass": true
   }

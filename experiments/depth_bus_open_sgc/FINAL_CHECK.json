@@ -1,0 +1,517 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/final_port_check.py",
+ "prereg": "FINAL_PREREG.md",
+ "prereg_sha256": "a653958a9221e099cfd46499b012be5fa151307271cf182d06bfd6b828391afd",
+ "results_prereg_sha256": "a653958a9221e099cfd46499b012be5fa151307271cf182d06bfd6b828391afd",
+ "prereg_unchanged": true,
+ "gates": {
+  "I0": true,
+  "I1": true,
+  "I2": true,
+  "I3": true,
+  "I4": false,
+  "I5": false,
+  "I6": true,
+  "I7": false,
+  "I8": true
+ },
+ "detail": {
+  "I0": {
+   "n_common_cells": 8,
+   "mismatches": [],
+   "cells": [
+    {
+     "kind": "recall",
+     "L": 256,
+     "pairs": 4,
+     "prev": 0.2778,
+     "now": 0.2778,
+     "match": true
+    },
+    {
+     "kind": "recall",
+     "L": 256,
+     "pairs": 16,
+     "prev": 0.1944,
+     "now": 0.1944,
+     "match": true
+    },
+    {
+     "kind": "recall",
+     "L": 1024,
+     "pairs": 4,
+     "prev": 0.25,
+     "now": 0.25,
+     "match": true
+    },
+    {
+     "kind": "recall",
+     "L": 1024,
+     "pairs": 16,
+     "prev": 0.2222,
+     "now": 0.2222,
+     "match": true
+    },
+    {
+     "kind": "recall",
+     "L": 4096,
+     "pairs": 4,
+     "prev": 0.4167,
+     "now": 0.4167,
+     "match": true
+    },
+    {
+     "kind": "recall",
+     "L": 4096,
+     "pairs": 16,
+     "prev": 0.3056,
+     "now": 0.3056,
+     "match": true
+    },
+    {
+     "kind": "quality",
+     "L": 128,
+     "prev": 6.4891,
+     "now": 6.4891,
+     "match": true
+    },
+    {
+     "kind": "quality",
+     "L": 512,
+     "prev": 6.4894,
+     "now": 6.4894,
+     "match": true
+    }
+   ],
+   "note": "v1 逐位复现上一轮读数，证明台架未漂移"
+  },
+  "I1": {
+   "source_attention_hits": [],
+   "port_banned_hits": [],
+   "no_LxL_score": true,
+   "tier": "P1（无 softmax / 无跨槽归一化权重 / 状态与 L 无关）"
+  },
+  "I2": {
+   "trainable_params_added": 0,
+   "no_trainable_symbols": true,
+   "frozen_port_scalars": 488,
+   "codec_probe_scalars": 512,
+   "state_bytes_identical_per_cell": true,
+   "n_state_pairs": 60
+  },
+  "I3": {
+   "final_class_magic_hits": [],
+   "baseline_gain12_preserved": true,
+   "mnorm_calls": 50,
+   "steps": 50,
+   "kappa": 4.242641,
+   "kappa_formula": "1.5*sqrt(TD)",
+   "mnorm_once_per_token": true
+  },
+  "I4": {
+   "cv_not_amplified": false,
+   "max_over_mean_not_amplified": false,
+   "per_L": [
+    {
+     "L": 128,
+     "sgc-h-long_cv": 0.018143,
+     "sgc-h-long-port-v1_cv": 0.392143,
+     "sgc-h-long-port-occ_cv": 0.139009,
+     "sgc-h-long-port-cal_cv": 0.402705,
+     "sgc-h-long-port-occ-cal_cv": 0.144089,
+     "sgc-h-long_max_over_mean": 1.03573,
+     "sgc-h-long-port-v1_max_over_mean": 1.693536,
+     "sgc-h-long-port-occ_max_over_mean": 1.34644,
+     "sgc-h-long-port-cal_max_over_mean": 1.891871,
+     "sgc-h-long-port-occ-cal_max_over_mean": 1.299722,
+     "base_norm_mean": 2.607977,
+     "final_norm_mean": 3.145558
+    },
+    {
+     "L": 512,
+     "sgc-h-long_cv": 0.017867,
+     "sgc-h-long-port-v1_cv": 0.379846,
+     "sgc-h-long-port-occ_cv": 0.162337,
+     "sgc-h-long-port-cal_cv": 0.363898,
+     "sgc-h-long-port-occ-cal_cv": 0.151084,
+     "sgc-h-long_max_over_mean": 1.041443,
+     "sgc-h-long-port-v1_max_over_mean": 1.804407,
+     "sgc-h-long-port-occ_max_over_mean": 1.49386,
+     "sgc-h-long-port-cal_max_over_mean": 1.945853,
+     "sgc-h-long-port-occ-cal_max_over_mean": 1.385841,
+     "base_norm_mean": 2.647162,
+     "final_norm_mean": 3.305138
+    },
+    {
+     "L": 1024,
+     "sgc-h-long_cv": 0.015435,
+     "sgc-h-long-port-v1_cv": 0.396451,
+     "sgc-h-long-port-occ_cv": 0.191834,
+     "sgc-h-long-port-cal_cv": 0.369955,
+     "sgc-h-long-port-occ-cal_cv": 0.190987,
+     "sgc-h-long_max_over_mean": 1.031274,
+     "sgc-h-long-port-v1_max_over_mean": 1.746449,
+     "sgc-h-long-port-occ_max_over_mean": 1.368401,
+     "sgc-h-long-port-cal_max_over_mean": 1.801178,
+     "sgc-h-long-port-occ-cal_max_over_mean": 1.445896,
+     "base_norm_mean": 2.65729,
+     "final_norm_mean": 3.393091
+    }
+   ]
+  },
+  "I5": {
+   "mean_diff": -0.1698,
+   "ci95": [
+    -0.216,
+    -0.1204
+   ],
+   "ci_lower_floor": -0.02,
+   "n_paired": 27,
+   "higher": false,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "base_em": 0.5278,
+     "final_em": 0.3611,
+     "sgc-h-long_em": 0.5278,
+     "sgc-h-long-port-v1_em": 0.2778,
+     "sgc-h-long-port-occ_em": 0.25,
+     "sgc-h-long-port-cal_em": 0.4167,
+     "sgc-h-long-port-occ-cal_em": 0.3611,
+     "diff": -0.1667
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "base_em": 0.5278,
+     "final_em": 0.3611,
+     "sgc-h-long_em": 0.5278,
+     "sgc-h-long-port-v1_em": 0.3611,
+     "sgc-h-long-port-occ_em": 0.3056,
+     "sgc-h-long-port-cal_em": 0.3889,
+     "sgc-h-long-port-occ-cal_em": 0.3611,
+     "diff": -0.1667
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "base_em": 0.4722,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.4722,
+     "sgc-h-long-port-v1_em": 0.1944,
+     "sgc-h-long-port-occ_em": 0.1944,
+     "sgc-h-long-port-cal_em": 0.1667,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.2778
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "base_em": 0.3333,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.3333,
+     "sgc-h-long-port-v1_em": 0.25,
+     "sgc-h-long-port-occ_em": 0.1944,
+     "sgc-h-long-port-cal_em": 0.1944,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "base_em": 0.3889,
+     "final_em": 0.25,
+     "sgc-h-long_em": 0.3889,
+     "sgc-h-long-port-v1_em": 0.1944,
+     "sgc-h-long-port-occ_em": 0.1389,
+     "sgc-h-long-port-cal_em": 0.3056,
+     "sgc-h-long-port-occ-cal_em": 0.25,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "final_em": 0.2778,
+     "sgc-h-long_em": 0.4444,
+     "sgc-h-long-port-v1_em": 0.2222,
+     "sgc-h-long-port-occ_em": 0.2222,
+     "sgc-h-long-port-cal_em": 0.2778,
+     "sgc-h-long-port-occ-cal_em": 0.2778,
+     "diff": -0.1667
+    },
+    {
+     "L": 4096,
+     "pairs": 4,
+     "base_em": 0.5556,
+     "final_em": 0.4167,
+     "sgc-h-long_em": 0.5556,
+     "sgc-h-long-port-v1_em": 0.4167,
+     "sgc-h-long-port-occ_em": 0.3889,
+     "sgc-h-long-port-cal_em": 0.4167,
+     "sgc-h-long-port-occ-cal_em": 0.4167,
+     "diff": -0.1389
+    },
+    {
+     "L": 4096,
+     "pairs": 8,
+     "base_em": 0.2778,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.2778,
+     "sgc-h-long-port-v1_em": 0.1667,
+     "sgc-h-long-port-occ_em": 0.1111,
+     "sgc-h-long-port-cal_em": 0.3333,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.0833
+    },
+    {
+     "L": 4096,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.4444,
+     "sgc-h-long-port-v1_em": 0.3056,
+     "sgc-h-long-port-occ_em": 0.2222,
+     "sgc-h-long-port-cal_em": 0.25,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.25
+    }
+   ],
+   "note": "是否更高如实登记，不作硬闸"
+  },
+  "I6": {
+   "mean_bpc_diff": 0.0064,
+   "ci95": [
+    0.0043,
+    0.0084
+   ],
+   "ci_upper_ceiling": 0.02,
+   "n_paired": 72,
+   "max_us_ratio": 1.618,
+   "max_us_ceiling": 2.0,
+   "state_bytes_identical": true,
+   "per_L": [
+    {
+     "L": 128,
+     "sgc-h-long_bpc": 6.4824,
+     "sgc-h-long-port-v1_bpc": 6.4891,
+     "sgc-h-long-port-occ_bpc": 6.4898,
+     "sgc-h-long-port-cal_bpc": 6.4889,
+     "sgc-h-long-port-occ-cal_bpc": 6.4902,
+     "mean_diff": 0.0078,
+     "us_ratio": 1.618,
+     "state_equal": true
+    },
+    {
+     "L": 512,
+     "sgc-h-long_bpc": 6.4814,
+     "sgc-h-long-port-v1_bpc": 6.4894,
+     "sgc-h-long-port-occ_bpc": 6.4898,
+     "sgc-h-long-port-cal_bpc": 6.4889,
+     "sgc-h-long-port-occ-cal_bpc": 6.4892,
+     "mean_diff": 0.0078,
+     "us_ratio": 1.46,
+     "state_equal": true
+    },
+    {
+     "L": 1024,
+     "sgc-h-long_bpc": 6.4789,
+     "sgc-h-long-port-v1_bpc": 6.4855,
+     "sgc-h-long-port-occ_bpc": 6.4849,
+     "sgc-h-long-port-cal_bpc": 6.4838,
+     "sgc-h-long-port-occ-cal_bpc": 6.4825,
+     "mean_diff": 0.0036,
+     "us_ratio": 1.485,
+     "state_equal": true
+    }
+   ]
+  },
+  "I7": {
+   "em_per_cell_floor": -0.05,
+   "bpc_per_cell_ceiling": 0.05,
+   "em_cells_ok": false,
+   "bpc_cells_ok": true,
+   "recall_per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "base_em": 0.5278,
+     "final_em": 0.3611,
+     "sgc-h-long_em": 0.5278,
+     "sgc-h-long-port-v1_em": 0.2778,
+     "sgc-h-long-port-occ_em": 0.25,
+     "sgc-h-long-port-cal_em": 0.4167,
+     "sgc-h-long-port-occ-cal_em": 0.3611,
+     "diff": -0.1667
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "base_em": 0.5278,
+     "final_em": 0.3611,
+     "sgc-h-long_em": 0.5278,
+     "sgc-h-long-port-v1_em": 0.3611,
+     "sgc-h-long-port-occ_em": 0.3056,
+     "sgc-h-long-port-cal_em": 0.3889,
+     "sgc-h-long-port-occ-cal_em": 0.3611,
+     "diff": -0.1667
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "base_em": 0.4722,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.4722,
+     "sgc-h-long-port-v1_em": 0.1944,
+     "sgc-h-long-port-occ_em": 0.1944,
+     "sgc-h-long-port-cal_em": 0.1667,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.2778
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "base_em": 0.3333,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.3333,
+     "sgc-h-long-port-v1_em": 0.25,
+     "sgc-h-long-port-occ_em": 0.1944,
+     "sgc-h-long-port-cal_em": 0.1944,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "base_em": 0.3889,
+     "final_em": 0.25,
+     "sgc-h-long_em": 0.3889,
+     "sgc-h-long-port-v1_em": 0.1944,
+     "sgc-h-long-port-occ_em": 0.1389,
+     "sgc-h-long-port-cal_em": 0.3056,
+     "sgc-h-long-port-occ-cal_em": 0.25,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "final_em": 0.2778,
+     "sgc-h-long_em": 0.4444,
+     "sgc-h-long-port-v1_em": 0.2222,
+     "sgc-h-long-port-occ_em": 0.2222,
+     "sgc-h-long-port-cal_em": 0.2778,
+     "sgc-h-long-port-occ-cal_em": 0.2778,
+     "diff": -0.1667
+    },
+    {
+     "L": 4096,
+     "pairs": 4,
+     "base_em": 0.5556,
+     "final_em": 0.4167,
+     "sgc-h-long_em": 0.5556,
+     "sgc-h-long-port-v1_em": 0.4167,
+     "sgc-h-long-port-occ_em": 0.3889,
+     "sgc-h-long-port-cal_em": 0.4167,
+     "sgc-h-long-port-occ-cal_em": 0.4167,
+     "diff": -0.1389
+    },
+    {
+     "L": 4096,
+     "pairs": 8,
+     "base_em": 0.2778,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.2778,
+     "sgc-h-long-port-v1_em": 0.1667,
+     "sgc-h-long-port-occ_em": 0.1111,
+     "sgc-h-long-port-cal_em": 0.3333,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.0833
+    },
+    {
+     "L": 4096,
+     "pairs": 16,
+     "base_em": 0.4444,
+     "final_em": 0.1944,
+     "sgc-h-long_em": 0.4444,
+     "sgc-h-long-port-v1_em": 0.3056,
+     "sgc-h-long-port-occ_em": 0.2222,
+     "sgc-h-long-port-cal_em": 0.25,
+     "sgc-h-long-port-occ-cal_em": 0.1944,
+     "diff": -0.25
+    }
+   ],
+   "quality_per_L": [
+    {
+     "L": 128,
+     "sgc-h-long_bpc": 6.4824,
+     "sgc-h-long-port-v1_bpc": 6.4891,
+     "sgc-h-long-port-occ_bpc": 6.4898,
+     "sgc-h-long-port-cal_bpc": 6.4889,
+     "sgc-h-long-port-occ-cal_bpc": 6.4902,
+     "mean_diff": 0.0078,
+     "us_ratio": 1.618,
+     "state_equal": true
+    },
+    {
+     "L": 512,
+     "sgc-h-long_bpc": 6.4814,
+     "sgc-h-long-port-v1_bpc": 6.4894,
+     "sgc-h-long-port-occ_bpc": 6.4898,
+     "sgc-h-long-port-cal_bpc": 6.4889,
+     "sgc-h-long-port-occ-cal_bpc": 6.4892,
+     "mean_diff": 0.0078,
+     "us_ratio": 1.46,
+     "state_equal": true
+    },
+    {
+     "L": 1024,
+     "sgc-h-long_bpc": 6.4789,
+     "sgc-h-long-port-v1_bpc": 6.4855,
+     "sgc-h-long-port-occ_bpc": 6.4849,
+     "sgc-h-long-port-cal_bpc": 6.4838,
+     "sgc-h-long-port-occ-cal_bpc": 6.4825,
+     "mean_diff": 0.0036,
+     "us_ratio": 1.485,
+     "state_equal": true
+    }
+   ],
+   "single_fix_contributions": {
+    "sgc-h-long-port-v1": {
+     "mean_em_diff": -0.1759,
+     "mean_cv": 0.38948
+    },
+    "sgc-h-long-port-occ": {
+     "mean_em_diff": -0.216,
+     "mean_cv": 0.164393
+    },
+    "sgc-h-long-port-cal": {
+     "mean_em_diff": -0.1358,
+     "mean_cv": 0.378853
+    },
+    "sgc-h-long-port-occ-cal": {
+     "mean_em_diff": -0.1698,
+     "mean_cv": 0.162053
+    }
+   },
+   "note": "五臂读数全列；不按结果挑最优臂"
+  },
+  "I8": {
+   "git_head_at_check": "7ed91a7b3c4d0236eb514caec7ac070c9f531cf0",
+   "branch": "exp/depth-bus-open-sgc",
+   "protected_paths_touched": [],
+   "report_discipline_declared": true,
+   "note": "只读核验；main 分支与本轮无关"
+  }
+ },
+ "verdict": "FAIL",
+ "boundaries": [
+  "无 torch：不改 sgc_h_long.py 算子、不实例化 GateCache、torch 测试 NOT_EXECUTED",
+  "冻结混合器 + 闭式 ridge，非端到端梯度真训",
+  "2 vCPU 无 GPU；us_per_token 台内相对成本，绝对 wall-clock 不外推",
+  "与既有各台并列登记、不冲抵；§9 不撤销；G/H 判据结论不变",
+  "即便 I0–I8 全过也不视为 SGC、不等于规模化真训",
+  "Loom 3.19–3.25× 是等价算力、吞吐只有基线 85–95%，本台不宣称算力倍率"
+ ]
+}

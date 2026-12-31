@@ -130,10 +130,10 @@ jobs:
         run: python scripts/iso_compute_anchor.py --check
       - name: Hash route scale prereg (read-only)
         run: python scripts/hash_route_scale.py --check
-      - name: Total-fair dual (read-only, writes dual json)
-        run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)
         run: python scripts/total_fair_arbitration.py --check
+      - name: Total-fair dual (read-only, writes dual json)
+        run: python scripts/total_fair_arbitration.py --dual
       - name: Claims index check (static, 8 gates)
         run: python scripts/claims_index_check.py
       - name: Fastpath wiring check (static, 8 gates)
@@ -187,10 +187,14 @@ jobs:
         run: |
           python -m pip install -q setuptools wheel
           python setup.py -q bdist_wheel --dist-dir dist
-      - name: Generate SBOM
-        run: python scripts/make_sbom.py --wheel "$(ls dist/*.whl)" --out docs/SBOM.json
+      # 清单校验必须在 Generate SBOM 之前：SBOM 会改写 tracked 的
+      # docs/SBOM.json，导致 MANIFEST.sha256 逐文件 sha 失配、make state 自锁。
+      - name: Repository state self-check (package runner)
+        run: make state
       - name: Verify publish manifest (bidirectional + required artifacts)
         run: python scripts/verify_deliverables.py --quick
+      - name: Generate SBOM
+        run: python scripts/make_sbom.py --wheel "$(ls dist/*.whl)" --out docs/SBOM.json
       - uses: actions/upload-artifact@v4
         with: {name: simplcore-dist, path: "dist/*.whl"}
       - uses: actions/upload-artifact@v4
@@ -205,7 +209,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install torch (CPU) for full checks
-        run: python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu
+        # --index-url 会整体替换默认 PyPI：原先一条命令里 numpy/pyyaml/pytest
+        # 也被迫去 PyTorch CPU wheel index 找，该 index 不提供这些包 ⇒ 安装必失败。
+        # 拆开后通用依赖走 PyPI、torch 单独走 CPU index（不改任何判据/步数）。
+        run: |
+          python -m pip install -q numpy pyyaml pytest
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: Architecture self-check
         run: python scripts/validate_imports.py --quick
       - name: Full pytest suite

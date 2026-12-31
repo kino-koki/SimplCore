@@ -211,6 +211,7 @@ class ReflectionLoop:
         缺口，静态字符串断言和模块级协议都发现不了。
         """
         import copy
+        from ..guarded_probe import capture_object_state
         return {
             "drift_ledger": copy.deepcopy(self._drift_ledger),
             "memory_drift_ledger": copy.deepcopy(self._memory_drift_ledger),
@@ -219,8 +220,11 @@ class ReflectionLoop:
             "correction_ledger": copy.deepcopy(self._correction_ledger),
             "selective_report": copy.deepcopy(self._selective_report),
             "reconciled_keys": list(self._reconciled_keys),
-            "rotation_policy": copy.deepcopy(self.config.rotation_policy),
-            "probe_registry": copy.deepcopy(self.config.probe_registry),
+            # 字段级快照：恢复时写回**同一对象**，不替换 cfg 上的引用。
+            # 若此处直接 deepcopy，回滚后外部持有的 registry/policy 会与
+            # cfg 悄悄分叉，破坏 rotation_policy(inplace=True) 的同步承诺。
+            "rotation_policy": capture_object_state(self.config.rotation_policy),
+            "probe_registry": capture_object_state(self.config.probe_registry),
         }
 
     def system_restore(self, snap: Optional[Dict[str, Any]]) -> bool:
@@ -233,28 +237,66 @@ class ReflectionLoop:
                         "selective_report"):
                 setattr(self, "_" + key, snap[key])
             self._reconciled_keys = list(snap["reconciled_keys"])
-            self.config.rotation_policy = snap["rotation_policy"]
-            self.config.probe_registry = snap["probe_registry"]
+            from ..guarded_probe import restore_object_state
+            if self.config.rotation_policy is not None:
+                if not restore_object_state(self.config.rotation_policy,
+                                            snap["rotation_policy"]):
+                    return False
+            elif snap["rotation_policy"] is not None:
+                return False
+            if self.config.probe_registry is not None:
+                if not restore_object_state(self.config.probe_registry,
+                                            snap["probe_registry"]):
+                    return False
+            elif snap["probe_registry"] is not None:
+                return False
             return True
         except Exception:                             # noqa: BLE001
             return False
 
     def restore(self, snap: Optional[Any]) -> bool:
-        """回滚模型权重。"""
-        # 系统层账本与权重/记忆同属一个原子回滚域：守卫拒绝时不能只回滚权重。
-        # 一次性消费快照，避免跨轮残留；外部直接调 restore 且无快照时无副作用。
-        if self._system_snap is not None:
-            self.system_restore(self._system_snap)
-            self._system_snap = None
-        if snap is None or self.model is None:
-            return False
-        if not hasattr(self.model, "restore"):
-            return False
-        try:
-            self.model.restore(snap)
-            return True
-        except Exception:                             # noqa: BLE001
-            return False
+        """回滚模型权重 + 系统层账本（**权重先行**的原子语义）。
+
+        缺口背景：旧实现先 ``system_restore`` 再 ``model.restore``。一旦权重
+        恢复抛异常被吞（返回 False），系统层已经回滚、权重还停在被拒状态，
+        形成**部分回滚**且没有任何告警——"原子恢复、误差精确 0.0" 的承诺
+        只在全成功时成立，失败时静默降级。现改为：权重先试，只有权重侧
+        达成（或本就无需权重回滚）才提交系统层回滚；失败则保留
+        ``_system_snap`` 供重试，并由 :meth:`atomic_restore` 落告警 note。
+        """
+        ok_model = True
+        if snap is not None:
+            if self.model is None or not hasattr(self.model, "restore"):
+                ok_model = False
+            else:
+                try:
+                    self.model.restore(snap)
+                except Exception:                     # noqa: BLE001
+                    ok_model = False
+        if ok_model and self._system_snap is not None:
+            if self.system_restore(self._system_snap):
+                self._system_snap = None              # 一次性消费，避免跨轮残留
+            else:
+                ok_model = False                      # 快照不消费，保留重试机会
+        return ok_model
+
+    def atomic_restore(self, snap: Optional[Any], mem_snap: Optional[Any],
+                       rep: "ReflectionReport") -> bool:
+        """权重 / 记忆库 / 系统层账本**三者一个原子回滚域**。
+
+        收敛此前 9 处重复的 ``restore`` + ``memory_restore`` 两行调用，统一
+        处理顺序、失败告警与报告语义。任何一侧失败都写一条明确的 note，
+        不再让"已回滚"这句话在部分失败时静默成立。
+        """
+        ok = self.restore(snap)
+        ok_mem = self.memory_restore(mem_snap)
+        if not ok or not ok_mem:
+            rep.notes.append(
+                "原子回滚不完整告警："
+                f"权重/账本={'成功' if ok else '失败'}，"
+                f"记忆库={'成功' if ok_mem else '失败'}；"
+                "本轮不得宣称精确 0.0 回滚（快照已保留供重试）")
+        return ok and ok_mem
 
     def memory_snapshot(self) -> Optional[Any]:
         """记忆库快照。
@@ -424,8 +466,7 @@ class ReflectionLoop:
             rep.wrote_weights = wrote_weights
         except Exception as exc:                      # noqa: BLE001
             rep.stage = ReflectionStage.FAILED
-            self.restore(snap)
-            self.memory_restore(mem_snap)
+            self.atomic_restore(snap, mem_snap, rep)
             rep.seconds = time.perf_counter() - t0
             rep.notes.append(f"巩固阶段异常，已回滚：{exc}")
             self.history.append(rep)
@@ -438,8 +479,7 @@ class ReflectionLoop:
                 # 没有独立评测器时让 gate 恒通过 = 没有 gate。直接拒绝写回权重。
                 rep.rolled_back = True
                 rep.stage = ReflectionStage.ROLLBACK
-                self.restore(snap)
-                self.memory_restore(mem_snap)
+                self.atomic_restore(snap, mem_snap, rep)
                 rep.notes.append(
                     "未提供独立 held-out 评测器（verifier 为默认常量），"
                     "no-regression gate 无法判定退化，已拒绝写回权重"
@@ -457,8 +497,7 @@ class ReflectionLoop:
                 # 评测不可用 → 不能声称"没退化"，按退化处理（保守）
                 rep.rolled_back = True
                 rep.stage = ReflectionStage.ROLLBACK
-                self.restore(snap)
-                self.memory_restore(mem_snap)
+                self.atomic_restore(snap, mem_snap, rep)
                 rep.notes.append("评测不可用，无法证明未退化，已回滚")
                 rep.seconds = time.perf_counter() - t0
                 self.history.append(rep)
@@ -481,8 +520,7 @@ class ReflectionLoop:
 
             if not verdict.passed:
                 rep.stage = ReflectionStage.ROLLBACK
-                self.restore(snap)
-                self.memory_restore(mem_snap)
+                self.atomic_restore(snap, mem_snap, rep)
                 rep.rolled_back = True
                 rep.notes.append(
                     f"退化指标 {', '.join(verdict.failed_metrics) or '(判定失败)'} "
@@ -504,8 +542,7 @@ class ReflectionLoop:
                 if cfg.probe_eval is None or probe_base is None:
                     rep.rolled_back = True
                     rep.stage = ReflectionStage.ROLLBACK
-                    self.restore(snap)
-                    self.memory_restore(mem_snap)
+                    self.atomic_restore(snap, mem_snap, rep)
                     rep.notes.append("探针守卫已启用但基线/评测器不可用，已拒绝写回权重")
                     rep.seconds = time.perf_counter() - t0
                     self.history.append(rep)
@@ -524,8 +561,7 @@ class ReflectionLoop:
                         except Exception as exc:              # noqa: BLE001
                             rep.rolled_back = True
                             rep.stage = ReflectionStage.ROLLBACK
-                            self.restore(snap)
-                            self.memory_restore(mem_snap)
+                            self.atomic_restore(snap, mem_snap, rep)
                             rep.notes.append(f"active 判定集切分失败，已回滚：{exc}")
                             rep.seconds = time.perf_counter() - t0
                             self.history.append(rep)
@@ -542,8 +578,7 @@ class ReflectionLoop:
                         except Exception as exc:              # noqa: BLE001
                             rep.rolled_back = True
                             rep.stage = ReflectionStage.ROLLBACK
-                            self.restore(snap)
-                            self.memory_restore(mem_snap)
+                            self.atomic_restore(snap, mem_snap, rep)
                             rep.notes.append(f"审计视图构造失败，已回滚：{exc}")
                             rep.seconds = time.perf_counter() - t0
                             self.history.append(rep)
@@ -556,8 +591,7 @@ class ReflectionLoop:
                 except Exception as exc:              # noqa: BLE001
                     rep.rolled_back = True
                     rep.stage = ReflectionStage.ROLLBACK
-                    self.restore(snap)
-                    self.memory_restore(mem_snap)
+                    self.atomic_restore(snap, mem_snap, rep)
                     rep.notes.append(f"探针守卫评测异常，已回滚：{exc}")
                     rep.seconds = time.perf_counter() - t0
                     self.history.append(rep)
@@ -569,8 +603,7 @@ class ReflectionLoop:
                 if not pv.accepted:
                     rep.rolled_back = True
                     rep.stage = ReflectionStage.ROLLBACK
-                    self.restore(snap)
-                    self.memory_restore(mem_snap)
+                    self.atomic_restore(snap, mem_snap, rep)
                     rep.notes.append(f"探针守卫拒绝：{'; '.join(pv.notes)}，已回滚权重与记忆")
                     rep.seconds = time.perf_counter() - t0
                     self.history.append(rep)

@@ -1,0 +1,32 @@
+{
+  "timestamp": "2027-01-01T01:35:05",
+  "rounds_per_arm": 300,
+  "historical_us_per_round": 242.4,
+  "full_guard_us_per_round": 591.4,
+  "old_shape_us_per_round": 601.8,
+  "guard_added_us_per_round": 348.9,
+  "guard_added_pct_vs_historical": 143.9,
+  "final_vs_old_shape_ratio": 0.983,
+  "final_100round_segments_us": [
+    627.8,
+    535.6,
+    642.4
+  ],
+  "old_shape_100round_segments_us": [
+    616.7,
+    522.7,
+    608.1
+  ],
+  "commits": {
+    "historical": 300,
+    "guard": 300,
+    "old": 300
+  },
+  "rollbacks": {
+    "historical": 0,
+    "guard": 0,
+    "old": 0
+  },
+  "probe_eval_calls_per_round_full_guard": 3,
+  "note": "端到端口径：含 system_snapshot / 3 次 probe_eval / bootstrap 门 / 审计视图 / 写入准入 / 条目级验收。模块级 selective_commit ≈70 µs 与 guarded_probe_gate ≈12 µs 不含这些接线开销。真机 probe_eval 是 模型前向，绝对耗时不可外推；本表测的是接线调用次数与系统层开销形状。最终版 vs 旧形状比值在分段噪声内无显著差异——第八轮修的是长程有界性，不是当期速度。"
+}

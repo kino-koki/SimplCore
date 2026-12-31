@@ -1248,9 +1248,9 @@ add("state_bytes", "探针基线仍为 1032 B",
 add("state_bytes", "各账本分项之和等于 ledger_total",
     sum(sbytes["ledgers"].values()) == sbytes["ledger_total"],
     f"{sbytes['ledger_total']} B")
-add("state_bytes", "全链路常驻状态上限 < 4 KB 且与 L 无关",
-    sbytes["total_upper_bound"] < 4096,
-    f"{sbytes['total_upper_bound']} B")
+add("state_bytes", "全链路常驻状态上限 < 8 KB 且与 L/R 无关",
+    sbytes["total_upper_bound"] < 8192,
+    f"{sbytes['total_upper_bound']} B（含本轮按上限计入的有界队列）")
 RESULT["state_bytes"] = sbytes
 
 # --- D. 四元抵消（把 k-way 边界从 3 推到 4） ---------------------------
@@ -1407,6 +1407,132 @@ RESULT["iteration_verdict"] = dict(RESULT["iteration_verdict"], **{
     "ci_suite": RESULT["ci_suite"],
     "atomic_rollback": {"gap_spent": gap.get("spent"),
                         "fixed_total_ledger": fixed.get("total_ledger")},
+})
+
+# ---------------------------------------------------------------------------
+# 18) 事件日志有界性 / 字段级原地恢复 / 回滚原子性边界
+# ---------------------------------------------------------------------------
+print("\n[18] 常数状态与回滚原子性（本轮新缺口）")
+
+# --- A. 事件日志无界（缺口反例） -----------------------------------------
+def unbounded_log(rounds):
+    """旧实现形状：每轮 append 一个 dict，无上限。"""
+    log = []
+    for r in range(rounds):
+        log.append({"round": r, "margin": -0.001, "generation": r // 10})
+    return log
+
+
+R = 1000
+old_log = unbounded_log(R)
+pol_b = M.RotationPolicy(threshold=-0.05, patience=2, cooldown=0,
+                         k=8, seed=0)
+reg_b = M.ProbeRegistry(ACTIVE, HELDOUT)
+for r in range(R):
+    pol_b.observe(-0.1, reg_b, r)
+add("bounded", "旧 list 日志确实随轮数线性增长（缺口成立）",
+    len(old_log) == R, f"len={len(old_log)}")
+add("bounded", "环形审计日志封顶，但事件总数计数不丢",
+    len(pol_b.events) <= M.MAX_AUDIT_EVENTS
+    and pol_b.event_count >= R // 3
+    and pol_b.as_dict()["events"] == pol_b.event_count,
+    f"recent={len(pol_b.events)}, count={pol_b.event_count}")
+add("bounded", "审计日志状态与 R 无关（常数）",
+    len(M.capture_object_state(pol_b)["events"]) <= M.MAX_AUDIT_EVENTS,
+    f"{len(M.capture_object_state(pol_b)['events'])} 项")
+
+# CorrectionLedger 待确证队列：超限保守拒绝，不静默丢
+cl_b = M.CorrectionLedger()
+for i in range(200):
+    cl_b.admission(f"k{i}", f"v{i}", i)
+    cl_b.admission(f"k{i}", f"w{i}", i + 1)          # 制造覆盖事件
+d_b = cl_b.as_dict()
+add("bounded", "待确证队列封顶且超限显式拒（不漏回放确证）",
+    d_b["pending"] <= M.MAX_PENDING_OVERWRITES
+    and d_b["overflow_rejected"] > 0,
+    f"pending={d_b['pending']}, rejected={d_b['overflow_rejected']}")
+add("bounded", "事件计数 + 显式拒绝数 = 尝试数（审计不丢信息）",
+    d_b["events"] == d_b["pending"]
+    and d_b["events"] + d_b["overflow_rejected"] == 400,
+    f"count={d_b['events']}, rejected={d_b['overflow_rejected']}")
+rec_b = cl_b.reconcile(lambda k, v: True)
+add("bounded", "reconcile 消费待确证队列（功能性状态不累积）",
+    len(rec_b) > 0 and cl_b.as_dict()["pending"] == 0,
+    f"restored={len(rec_b)}, pending=0")
+
+# --- B. 字段级原地恢复 --------------------------------------------------
+reg_c = M.ProbeRegistry(ACTIVE, HELDOUT)
+pol_c = M.RotationPolicy(threshold=-0.05, patience=2, cooldown=0,
+                         k=8, seed=0)
+sreg = M.capture_object_state(reg_c)
+spol = M.capture_object_state(pol_c)
+reg_c.generation, reg_c.active_ids = 42, ["MUTATED"]
+pol_c.rotations, pol_c.event_count = 99, 999
+ok_c = (M.restore_object_state(reg_c, sreg)
+        and M.restore_object_state(pol_c, spol))
+add("identity", "对象同一性保持（capture/restore 不替换对象）",
+    ok_c and reg_c.generation == 0 and reg_c.active_ids == ACTIVE
+    and pol_c.rotations == 0 and pol_c.event_count == 0,
+    f"gen={reg_c.generation}, rotations={pol_c.rotations}")
+add("identity", "快照是字段字典而非对象副本（deepcopy 分叉已修）",
+    isinstance(sreg, dict) and isinstance(spol, dict)
+    and "generation" in sreg,
+    "field-level")
+add("identity", "对非 dataclass 安全地拒绝而非抛错",
+    M.capture_object_state(object()) is None
+    and not M.restore_object_state(object(), {}),
+    "safe")
+
+# --- C. 常数状态上限重新核算 --------------------------------------------
+sb18 = M.guard_state_bytes_full(64)
+add("bounded", "核算把有界队列计入后仍 < 8 KB 常数上限",
+    sb18["ledger_total"] == sum(sb18["ledgers"].values())
+    and sb18["total_upper_bound"] < 8192
+    and sb18["ledgers"]["correction_ledger"] > 24,
+    f"total={sb18['total_upper_bound']} B")
+RESULT["state_bytes"] = sb18
+
+# --- D. 原子性边界与引用同一性（取真实 step() 证据） ----------------------
+w18 = json.loads(WOUT.read_text(encoding="utf-8")) if WOUT.exists() else {}
+r18 = w18.get("runs", {})
+RESULT["atomicity"] = {
+    "identity_on_rollback": r18.get("identity_on_rollback"),
+    "partial_rollback": r18.get("partial_rollback"),
+    "memory_restore_failure": r18.get("memory_restore_failure"),
+}
+add("identity", "真实回滚轮 registry/policy 同一对象不分叉",
+    (r18.get("identity_on_rollback") or {}).get("reg_same") is True,
+    str(r18.get("identity_on_rollback")))
+add("identity", "轮换计数随被拒轮一并回滚",
+    (r18.get("identity_on_rollback") or {}).get("rotations") == 0,
+    "rotations=0")
+pr18 = r18.get("partial_rollback") or {}
+add("atomicity", "权重恢复失败明确告警且不宣称精确 0.0 回滚",
+    len(pr18.get("warnings", [])) == 1
+    and pr18.get("sys_snap_kept") is True,
+    f"warnings={len(pr18.get('warnings', []))}")
+add("atomicity", "失败时保留账本/快照供重试（不做半套回滚）",
+    pr18.get("total_ledger") is not None,
+    f"ledger={pr18.get('total_ledger') is not None}")
+mf18 = r18.get("memory_restore_failure") or {}
+add("atomicity", "记忆库恢复失败单侧告警，权重/账本侧仍完成",
+    len(mf18.get("warnings", [])) == 1,
+    f"warnings={len(mf18.get('warnings', []))}")
+add("atomicity", "9 处回滚收敛到 atomic_restore",
+    (ROOT / "simplcore/core/memory/dream/loop.py").read_text(
+        encoding="utf-8").count(
+            "self.atomic_restore(snap, mem_snap, rep)") == 9,
+    "9/9")
+
+RESULT["iteration_verdict"] = dict(RESULT["iteration_verdict"], **{
+    "gaps_closed": RESULT["iteration_verdict"]["gaps_closed"] + [
+        "事件日志随轮数无界增长，违背常数状态/便宜承诺（环形日志 + 有界待确证队列）",
+        "system_restore 用 deepcopy 替换 cfg 对象导致引用分叉（字段级原地恢复）",
+        "权重恢复失败时静默部分回滚且无告警（权重先行原子语义 + atomic_restore 收敛 9 处）",
+    ],
+    "runtime_wiring": RESULT["runtime_wiring"]["summary"],
+    "state_bytes": sb18,
+    "atomicity": RESULT["atomicity"],
 })
 
 # ---------------------------------------------------------------------------

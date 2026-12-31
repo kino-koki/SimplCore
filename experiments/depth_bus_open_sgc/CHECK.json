@@ -1,0 +1,194 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/check.py",
+ "prereg": "PREREG.md",
+ "prereg_sha256": "266a9bc22be0df2d2766de048f771cb95611f33d459ba2e7406b4e8835a304aa",
+ "results_prereg_sha256": "266a9bc22be0df2d2766de048f771cb95611f33d459ba2e7406b4e8835a304aa",
+ "prereg_unchanged": true,
+ "gates": {
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "G4": false,
+  "G5": true,
+  "G6": false,
+  "G7": true
+ },
+ "detail": {
+  "G1": {
+   "bus_false_vs_stackarm": {
+    "p0-sgc": 0.0,
+    "p1-addr": 0.0,
+    "p3-softmax": 0.0
+   },
+   "bus_off_vs_baseline": {
+    "depth-static": 0.0,
+    "depth-dyn": 0.0,
+    "sgc-depth-open": 0.0
+   },
+   "max_abs_diff": 0.0
+  },
+  "G2": {
+   "state_p0": 8192,
+   "state_p1": 19552,
+   "constant_over_L": true,
+   "bus_work_bytes": {
+    "p0-sgc": 0,
+    "p1-addr": 0,
+    "depth-static": 512,
+    "depth-dyn": 512,
+    "sgc-depth-open": 512,
+    "p3-softmax": 0
+   },
+   "workspace_bytes": 512,
+   "state_D_by_L": {
+    "256": 39104,
+    "1024": 137408,
+    "2048": 268480
+   },
+   "note": "总线表是 per-token 工作缓冲，与 L 无关，不计入常驻序列状态"
+  },
+  "G3": {
+   "frozen_port_scalars": {
+    "p0-sgc": 0,
+    "p1-addr": 0,
+    "depth-static": 544,
+    "depth-dyn": 544,
+    "sgc-depth-open": 544,
+    "p3-softmax": 0
+   },
+   "bus_port_scalars": 544,
+   "no_trainable_optimizer": true,
+   "note": "冻结投影由全局种子派生，所有臂共享；端口生成器无新增可训练参数"
+  },
+  "G4": {
+   "excess_open": -0.00493,
+   "ci95_open": [
+    -0.01501,
+    0.00488
+   ],
+   "excess_p0": -0.00467,
+   "ci95_p0": [
+    -0.014893194223281742,
+    0.0050339676021467945
+   ],
+   "excess_by_arm": {
+    "p0-sgc": -0.00467,
+    "p1-addr": -0.00502,
+    "depth-static": -0.00471,
+    "depth-dyn": -0.00468,
+    "sgc-depth-open": -0.00493,
+    "p3-softmax": -0.0042
+   },
+   "n_paired": 72,
+   "note": "复刻 longctx_lm_bench.context_sensitivity 口径；frozen 特征 + 闭式 ridge，非梯度真训"
+  },
+  "G5": {
+   "source_attention_hits": [],
+   "bus_banned_hits": [],
+   "no_LxL_score_matrix": true,
+   "no_cross_token_recurrence": true,
+   "ledger_ok": true,
+   "purity_ledger": {
+    "p0-sgc": {
+     "tier": "P0",
+     "paired_score_layers": 0,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 8192,
+     "bus": false,
+     "bus_dynamic": null,
+     "bus_work_bytes": 0,
+     "frozen_port_scalars": 0
+    },
+    "p1-addr": {
+     "tier": "P1",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 19552,
+     "bus": false,
+     "bus_dynamic": null,
+     "bus_work_bytes": 0,
+     "frozen_port_scalars": 0
+    },
+    "depth-static": {
+     "tier": "P0",
+     "paired_score_layers": 0,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 8192,
+     "bus": true,
+     "bus_dynamic": false,
+     "bus_work_bytes": 512,
+     "frozen_port_scalars": 544
+    },
+    "depth-dyn": {
+     "tier": "P1",
+     "paired_score_layers": 0,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 8192,
+     "bus": true,
+     "bus_dynamic": true,
+     "bus_work_bytes": 512,
+     "frozen_port_scalars": 544
+    },
+    "sgc-depth-open": {
+     "tier": "P1",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 0,
+     "state_bytes": 19552,
+     "bus": true,
+     "bus_dynamic": true,
+     "bus_work_bytes": 512,
+     "frozen_port_scalars": 544
+    },
+    "p3-softmax": {
+     "tier": "P3",
+     "paired_score_layers": 1,
+     "layers": 4,
+     "softmax_layers": 1,
+     "state_bytes": 38976,
+     "bus": false,
+     "bus_dynamic": null,
+     "bus_work_bytes": 0,
+     "frozen_port_scalars": 0
+    }
+   }
+  },
+  "G6": {
+   "em_p1": 0.2747,
+   "em_open": 0.267,
+   "diff_open_minus_p1": -0.0077,
+   "ci95_em": [
+    -0.017,
+    0.0015
+   ],
+   "bpc_p0": 5.9425,
+   "bpc_open": 5.9506,
+   "diff_bpc": 0.0081,
+   "ci95_bpc": [
+    0.0072,
+    0.0091
+   ],
+   "max_bpc_upper": 0.05,
+   "n_paired": 648
+  },
+  "G7": {
+   "us_p0": 55.46,
+   "us_open": 156.96,
+   "ratio": 2.83,
+   "max_ratio": 3.0,
+   "note": "台内相对成本，不等于真机/GPU 跑分"
+  }
+ },
+ "verdict": "FAIL",
+ "boundaries": [
+  "机制对照，不等于 30–100M / 1B token 规模化真训",
+  "2 vCPU / 无 torch / 无 GPU；us_per_token 是台内相对成本",
+  "L 档远小于 32k / 128k / 1M，绝对 wall-clock 不外推",
+  "不改判负轴、不冲抵既有台、README §9 不撤销",
+  "Loom 3.19–3.25× 是等价算力、吞吐只有基线 85–95%，本台不宣称算力倍率"
+ ]
+}
