@@ -62,3 +62,16 @@ cd experiments/purity_budget
 python3 purity_budget_bench.py --out RESULTS.json   # 正式档，约 7 分钟
 python3 check.py                                    # 产物前固定判据，5 闸
 ```
+
+## 云端附带复核（如实登记，不挑档）
+
+新分支 `maint/purity-budget-contract` 用 `workflow_dispatch` 触发了仓库标准 CI
+（run `52970870764`，head `7b55f4c`）：core 在第 7 步
+`Production readiness gate (torch-free)` 退出 1 ⇒ run `failure`，
+`package` / `full` 按 `needs: core` skipped。本地以 `git clean -Xdf`
+模拟干净 checkout 后同命令复跑为 **224/224 PASS**，干净 GitHub runner 与
+本地环境差异尚未定位，**不冒充全绿、不删失败记录**。
+
+该 CI 断裂属工程落地问题，与本实验结论分开：五闸判据由 `check.py`
+独立复算（本地 PASS），不依赖该 workflow 是否通过；`RESULTS.json` 的读数
+全部来自本地真实实跑，不因云端 step 失败而改写。
