@@ -19,6 +19,20 @@
 `port_probe.py`（轮 3）、`final_port_probe.py`（轮 4）。
 每一轮的复算脚本都**只读**读数、按各自预注册原样复算，退出码非 0 表示有闸判负。
 
+## 轮 5：纯度回收阶梯（触发「可视为 SGC」）
+
+| 预注册 | 读数 | 复算 | 报告 | 结果 |
+|---|---|---|---|---|
+| `PURITY_RECLAIM_PREREG.md` | `PURITY_RECLAIM_RESULTS.json` | `purity_reclaim_check.py` / `PURITY_RECLAIM_CHECK.json` | `PURITY_RECLAIM_REPORT.md` | **J0–J8：9/9 PASS（触发）** |
+
+台架 `purity_reclaim_probe.py` 只读复用 `purity_budget/purity_budget_bench.py`；
+候选 `u3-lti` 把可寻址层内部的内容成对打分 **4→0（回收 100%）**，
+EM **0.3688**（相对 `p0-sgc` 11.38×、相对 P1 现状 +34.3%），
+状态 19552 B 逐位不变、台内成本 **0.914× 现状**。
+按预注册 §3 触发条件登记为**「可视为 SGC：自身纯度更大、同时更强、
+保持状态与便宜」**，仅限机制对照口径，不等于规模化真训。
+`docs/CLAIMS.md` 追加 1 条 `已证·机制对照` 条目。
+
 ## 收口后诊断（纯测量，不是第五轮架构迭代）
 
 | 文件 | 作用 |
@@ -46,6 +60,7 @@ python3 wiring_rank_probe.py --out WIRING_RANK_RESULTS.json && python3 wiring_ra
 python3 port_probe.py --out PORT_RESULTS.json && python3 port_check.py || true
 python3 final_port_probe.py --out FINAL_RESULTS.json && python3 final_port_check.py || true
 python3 gap_diagnosis.py --out GAP_DIAGNOSIS_RESULTS.json && python3 gap_diagnosis_check.py
+python3 purity_reclaim_probe.py --out PURITY_RECLAIM_RESULTS.json && python3 purity_reclaim_check.py
 ```
 
 `|| true` 处表示"判负是预期结果"，不是脚本出错。

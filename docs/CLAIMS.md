@@ -162,6 +162,7 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 整合层：L=1M 实测、16 段续跑与 3 seeds 共模校正 | 同上机制对照台；确定性周期平铺 tiled=true | 已证·实现级等价 | `97.2` / `1.0728836059570312e-05` | `INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json` | 2026-12-31 |
 | 整合层：4M 流式无限长、状态可持久化与证据链收敛 | 同上机制对照台；状态 16040 B 恒定，无跨环境性能宣称 | 已证·实现级等价 | `4194304` / `931` / `2.9900642546440967e-06` | `INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、`INTEGRATION/CONVERGENCE_EVIDENCE.json` | 2026-12-31 |
 | 布线秩探针：再加标量旋钮路线被理论关闭 | Loom 式 P0 纯测量诊断；gate_cache 逐基 sigmoid 门语义的 numpy 逐位同构复刻，36 样本（L=128/256/512 × 3 seeds × 4 层），主判据 r90；无 torch、非梯度真训，不与既有台冲抵 | 判负 | `"mean_r90_main": 1.0` / `"mean_port_cosine_distance_main": 0.006293` | `experiments/depth_bus_open_sgc/WIRING_RANK_RESULTS.json`、`experiments/depth_bus_open_sgc/WIRING_RANK_CHECK.json` | 2026-12-31 |
+| 纯度回收阶梯：内容成对打分归零仍更强且保持状态与便宜 | J0–J8 全过的机制对照口径；在 1/4 层的可寻址层内部把 codec.chk 内容打分与动态内容写入全部换成确定性/时不变原语，25% 层数让步与状态预算不变；仅限本台，不等于规模化真训 | 已证·机制对照 | `"reclaim_pct": 100.0` / `"mean_diff": 0.3364` | `experiments/depth_bus_open_sgc/PURITY_RECLAIM_RESULTS.json`、`experiments/depth_bus_open_sgc/PURITY_RECLAIM_CHECK.json` | 2026-12-31 |
 
 ## 边界
 
