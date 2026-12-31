@@ -1,9 +1,9 @@
 # 最坏单探针双路径守卫 + 条目级选择性提交：本地实验性开发审计
 
-> 状态：**第八轮继续迭代完成；本轮未推送**。
-> 上一轮已按用户指令把版权统一为 `kino-koki` 并推送分支
-> `experiment/guarded-sleep-guard`（commit `0fccec6`）；本轮在其后继续做本地
-> 实验性开发，**未再次接 remote、未推送**。
+> 状态：**已对齐云端更新并推送**。
+> 版权统一为 `kino-koki` 后推送分支 `experiment/guarded-sleep-guard`
+> （`0fccec6`）；第八轮继续本地实验性开发；随后按用户指令对齐云端
+> `exp/depth-bus-open-sgc` 的更新、保留本地独有，推送 `edc746e`。
 >
 > 复跑：`python3 scripts/validate_guarded_probe.py` → `168/168 PASS`；
 > `python3 scripts/validate_guard_wiring.py` → `49/49 PASS`；
@@ -191,8 +191,9 @@ held-out 审计集分离并自动轮换；`audit_probe_view` 每轮确定性抽 
   开启后的真实收益须在 torch 环境用 `worst_probe_guard=True` + 真实 `probe_eval` 复验。
 * 来源等级：Adhara2 为 2026-12-16 技术报告/预印本 v1 + 机构自发布模型卡，非同行评审；
   本审计只借其**判据侧与审计结论**，不借 GQA / Titans / byte BPE 主干。
-* 本轮**没有推送任何仓库**，无 remote 写入、无 workflow 触发；云端分支
-  `experiment/guarded-sleep-guard` 仍是上一轮的 `0fccec6`。
+* 已按用户指令**对齐云端更新后推送**：`experiment/guarded-sleep-guard`
+  从 `0fccec6` 快进到 `edc746e`（parent `0fccec6`，非 force push）；
+  `main`、其它研究分支未动。
 
 ## 8 复跑与接入
 
