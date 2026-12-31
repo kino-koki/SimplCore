@@ -189,6 +189,8 @@ jobs:
           python setup.py -q bdist_wheel --dist-dir dist
       - name: Generate SBOM
         run: python scripts/make_sbom.py --wheel "$(ls dist/*.whl)" --out docs/SBOM.json
+      - name: Repository state self-check (package runner)
+        run: make state
       - name: Verify publish manifest (bidirectional + required artifacts)
         run: python scripts/verify_deliverables.py --quick
       - uses: actions/upload-artifact@v4
