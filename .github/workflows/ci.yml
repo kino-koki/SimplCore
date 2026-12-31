@@ -1,0 +1,214 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install minimal deps
+        run: python -m pip install -q numpy pyyaml pytest setuptools wheel
+      - name: Byte-compile every Python file
+        run: python -m compileall -q .
+      - name: Naming policy guard (torch-free)
+        run: python simplcore/core/tests/test_smm_self_evolution.py
+      - name: Production readiness gate (torch-free)
+        run: python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
+      - name: Tokenizer-free ablation (quick, single-variable contract)
+        run: python scripts/tokenizer_free_bench.py --quick --out /tmp/tf_quick.json --report /tmp/tf_quick.md
+      - name: Tokenizer promotion gate (preregistered, read-only)
+        run: python scripts/tokenizer_promotion_gate.py --check
+      - name: LM learnability diagnosis (read-only)
+        run: python scripts/lm_learnability_bench.py --check
+      - name: Tokenizer promotion V2 (preregistered budget C, read-only)
+        run: python scripts/tokenizer_promotion_v2.py --check
+      - name: SGC injection prereg search (read-only)
+        run: python scripts/sgc_injection_search.py --check
+      - name: SGC zero-param structure search (read-only)
+        run: python scripts/sgc_v6_search.py --check
+      - name: SGC readout path prereg search (read-only)
+        run: python scripts/sgc_readout_search.py --check
+      - name: Full three-arm grid prereg (read-only)
+        run: python scripts/full_arm_grid.py --check
+      - name: SGC convergence/search prereg (read-only)
+        run: python scripts/sgc_convergence_search.py --check
+      - name: Fair arbitration prereg (read-only)
+        run: python scripts/fair_arbitration.py --check
+      - name: Fastpath arbitration prereg (read-only)
+        run: python scripts/fastpath_arbitration.py --check
+      - name: Fastpath dual check (read-only)
+        run: python scripts/fastpath_dual.py --check
+      - name: Two-axis LM/longctx prereg + contracts (read-only)
+        run: python scripts/longctx_lm_bench.py --check
+      - name: Inner-lever dual (read-only, writes dual json)
+        run: python scripts/inner_lever_dual.py
+      - name: Native cold-store dual (read-only)
+        run: python scripts/native_breakthrough_bench.py --dual
+      - name: Native breakthrough prereg (read-only)
+        run: python scripts/native_breakthrough_bench.py --check
+      - name: Cold-store attack prereg + contracts (read-only)
+        run: python scripts/cold_store_attack.py --check
+      - name: Rho-ladder dual (read-only, writes dual json)
+        run: python scripts/rho_ladder_bench.py --dual
+      - name: Rho-ladder prereg + contracts (read-only)
+        run: python scripts/rho_ladder_bench.py --check
+      - name: Source-chain wiring probe (read-only)
+        run: python scripts/wiring_probe.py --check
+      - name: Capacity wiring dual (read-only, writes dual json)
+        run: python scripts/capacity_wiring_bench.py --dual
+      - name: Capacity wiring prereg (read-only)
+        run: python scripts/capacity_wiring_bench.py --check
+      - name: Keyed long-range corpus dual (read-only, writes dual json)
+        run: python scripts/keyed_lm_bench.py --dual
+      - name: Keyed corpus prereg + contracts (read-only)
+        run: python scripts/keyed_lm_bench.py --check
+      - name: Source wiring static audit (read-only, no torch)
+        run: python scripts/wiring_probe.py --check
+      - name: Cold-store keyed dual (read-only, writes dual json)
+        run: python scripts/cold_keyed_bench.py --dual
+      - name: Cold-store keyed prereg (read-only)
+        run: python scripts/cold_keyed_bench.py --check
+      - name: Table-eviction dual (read-only, writes dual json)
+        run: python scripts/evict_keyed_bench.py --dual
+      - name: Table-eviction prereg (read-only)
+        run: python scripts/evict_keyed_bench.py --check
+      - name: Soft-gate dual (read-only, writes dual json)
+        run: python scripts/soft_keyed_bench.py --dual
+      - name: Soft-gate prereg (read-only)
+        run: python scripts/soft_keyed_bench.py --check
+      - name: Diff-table dual (read-only, writes dual json)
+        run: python scripts/diff_keyed_bench.py --dual
+      - name: Diff-table prereg (read-only)
+        run: python scripts/diff_keyed_bench.py --check
+      - name: Selective-addr dual (read-only, writes dual json)
+        run: python scripts/selective_addr_bench.py --dual
+      - name: Selective-addr prereg (read-only)
+        run: python scripts/selective_addr_bench.py --check
+      - name: Context-hash dual (read-only, writes dual json)
+        run: python scripts/context_hash_bench.py --dual
+      - name: Context-hash prereg (read-only)
+        run: python scripts/context_hash_bench.py --check
+      - name: Context-write dual (read-only, writes dual json)
+        run: python scripts/context_write_bench.py --dual
+      - name: Context-write prereg (read-only)
+        run: python scripts/context_write_bench.py --check
+      - name: Context-write interaction prereg (read-only)
+        run: python scripts/context_write_interaction.py --check
+      - name: Provenance guard dual (writes dual json)
+        run: python scripts/provenance_guard.py --dual
+      - name: Provenance guard prereg (read-only)
+        run: python scripts/provenance_guard.py --check
+      - name: Provenance train-guard prereg (read-only)
+        run: python scripts/provenance_train_guard.py --check
+      - name: Provenance decision-grid prereg (read-only)
+        run: python scripts/provenance_decision_grid.py --check
+      - name: Provenance fixed-baseline / net-gain prereg (read-only)
+        run: |
+          python scripts/provenance_decision_grid.py --check-fixed
+          python scripts/provenance_decision_grid.py --check-net
+      - name: Provenance intersection prereg (read-only)
+        run: python scripts/provenance_decision_grid.py --check-inter
+      - name: BPE ladder scale prereg (read-only)
+        run: python scripts/bpe_ladder_scale.py --check
+      - name: BPE scale extrap prereg (read-only)
+        run: python scripts/bpe_scale_extrap.py --check
+      - name: Pole spectrum scale prereg (read-only)
+        run: python scripts/pole_spectrum_scale.py --check
+      - name: Iso compute anchor prereg (read-only)
+        run: python scripts/iso_compute_anchor.py --check
+      - name: Hash route scale prereg (read-only)
+        run: python scripts/hash_route_scale.py --check
+      - name: Total-fair dual (read-only, writes dual json)
+        run: python scripts/total_fair_arbitration.py --dual
+      - name: Total-fair prereg (read-only)
+        run: python scripts/total_fair_arbitration.py --check
+      - name: Repository state self-check
+        run: make state
+      - name: Deliverables verification (manifest + repo state)
+        run: make deliverables
+      - name: Claims index check (static, 8 gates)
+        run: python scripts/claims_index_check.py
+      - name: Fastpath wiring check (static, 8 gates)
+        run: python scripts/fastpath_wiring_check.py
+      - name: Install CI asset then entrypoint check (static, 8 gates)
+        run: bash scripts/install_ci.sh && python scripts/ci_entrypoint_check.py
+      - name: CI static equivalence check
+        run: python scripts/check_ci_equiv.py --check
+      - name: Fresh checkout reproduction check (static, 8 gates)
+        run: python scripts/fresh_checkout_check.py
+      - name: Complex gradient check (8 gates, finite-diff)
+        run: python scripts/complex_gradcheck.py
+      - name: Variable-delay learnability check (8 gates, static)
+        run: python scripts/vardelay_check.py
+      - name: Damp2 LM evidence check (8 gates, static)
+        run: python scripts/damp2_lm_check.py
+      - name: Wall-clock LM evidence check (8 gates, static)
+        run: python scripts/wallclock_check.py
+      - name: Fixed-step reproducibility check (8 gates, static)
+        run: python scripts/fixedstep_check.py
+      - name: Final aligned evidence check (8 gates, static)
+        run: python scripts/final_aligned_check.py
+      - name: Strict equal-cost evidence check (8 gates, static)
+        run: python scripts/strict_equal_check.py
+      - name: Turnaround condition audit check (8 gates, static)
+        run: python scripts/turnaround_check.py
+      - name: Complex-pole mechanism check (8 gates, static)
+        run: python scripts/complex_pole_check.py
+      - name: Fused IIR burst-stream capability check (8 gates, static)
+        run: python scripts/burst_stream_check.py
+      - name: Unified stream core check (8 gates, static)
+        run: python scripts/stream_core_check.py
+      - name: Concurrent stream serving check (8 gates, static)
+        run: python scripts/concurrent_serving_check.py
+      - name: Semantic association evidence check (8 gates, static)
+        run: python scripts/semantic_assoc_check.py
+      - name: LTV expressivity diagnosis (forward-only, no training)
+        run: python scripts/ltv_expressivity_probe.py
+      - name: Upload readiness matrix
+        uses: actions/upload-artifact@v4
+        with: {name: production-readiness, path: docs/PRODUCTION_READINESS.json}
+  package:
+    runs-on: ubuntu-latest
+    needs: core
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Build wheel (no build isolation, offline-safe)
+        run: |
+          python -m pip install -q setuptools wheel
+          python setup.py -q bdist_wheel --dist-dir dist
+      - name: Generate SBOM
+        run: python scripts/make_sbom.py --wheel "$(ls dist/*.whl)" --out docs/SBOM.json
+      - name: Verify publish manifest (bidirectional + required artifacts)
+        run: python scripts/verify_deliverables.py --quick
+      - uses: actions/upload-artifact@v4
+        with: {name: simplcore-dist, path: "dist/*.whl"}
+      - uses: actions/upload-artifact@v4
+        with: {name: simplcore-sbom, path: docs/SBOM.json}
+  full:
+    runs-on: ubuntu-latest
+    needs: core
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install torch (CPU) for full checks
+        run: python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Architecture self-check
+        run: python scripts/validate_imports.py --quick
+      - name: Full pytest suite
+        run: python -m pytest -q -p no:cacheprovider simplcore/core/tests
+      - name: Pipeline verification (quick)
+        run: python scripts/verify_pipeline.py --quick
