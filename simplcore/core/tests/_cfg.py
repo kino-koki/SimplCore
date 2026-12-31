@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """测试用的 config 构造器（**不是预设表**）。
 

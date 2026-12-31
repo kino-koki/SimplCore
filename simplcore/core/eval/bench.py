@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Performance benchmarks split out of ``eval.py``: ``bench_throughput``
 (og-fit of log(time) vs log(seq_len) -- scaling claims are fitted, not

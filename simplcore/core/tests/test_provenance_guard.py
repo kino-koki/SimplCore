@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """谱溯源守卫 · 守护测试（纯 NumPy，无 torch 依赖，可直接跑）。
 

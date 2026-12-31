@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """驻留池守护测试：峰值必须小于并发、换人次数可数、状态按 GQA 算、mmap 可测."""
 from __future__ import annotations

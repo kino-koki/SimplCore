@@ -1,4 +1,4 @@
-// Copyright 2026 (C) 六安市青奈科技有限责任公司
+// Copyright 2026 (C) kino-koki
 // -*- coding: utf-8 -*-
 //
 // sc_block_reduce 的 host 数值验收（无需任何 GPU / torch / DTK）。

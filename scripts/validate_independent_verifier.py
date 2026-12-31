@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """P2 独立验证器物理隔离：可证伪验收（真跑子进程，不假跑）。
 

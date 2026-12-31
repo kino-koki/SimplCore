@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """优化器与调度：参数组（振荡基免 decay）、warmup+cosine、CUDA 调优。"""

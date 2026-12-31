@@ -1,4 +1,4 @@
-# Copyright 2026 (C) Lu'an Qingnai Sciences Technology Co., Ltd. / 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """RBAC 基于角色的访问控制 — 模型生命周期权限管理。
 

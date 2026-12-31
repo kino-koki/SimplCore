@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """生物计算主义流式 / 生成测试：验证混合计算在生成期（stream_step）也生效，
 且流式路径与整段前向逐位一致（理论守卫），并覆盖 checkpoint/restore 与 unity 组合。

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群登记表：单卡（一块 64 GB DCU）上到底跑谁、谁在排队、谁撤了.
 

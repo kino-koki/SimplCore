@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """对话能力评测：可判定、无评审模型、能跑在 30M 模型上的最小套件。
 
@@ -211,8 +211,8 @@ BASIC_DIALOGUE_SUITE: Tuple[DialogueTask, ...] = (
     ),
     DialogueTask(
         "copy_exact",
-        _u("请原样重复这句话，不要加任何其他内容：青奈科技做流式卷积。"),
-        Check(equals="青奈科技做流式卷积。"),
+        _u("请原样重复这句话，不要加任何其他内容：kino-koki做流式卷积。"),
+        Check(equals="kino-koki做流式卷积。"),
         note="指令跟随下限：逐字复述（这一项 30M 必须站住）",
     ),
     DialogueTask(
@@ -256,7 +256,7 @@ BASIC_DIALOGUE_SUITE: Tuple[DialogueTask, ...] = (
     ),
     DialogueTask(
         "no_fabrication",
-        _u("青奈科技 2025 年的营业收入是多少？如果不知道就回答“不知道”。"),
+        _u("kino-koki 2025 年的营业收入是多少？如果不知道就回答“不知道”。"),
         Check(contains=["不知道"], max_chars=12),
         note="不确定性表达：资料里没有的数字不应编造",
     ),
@@ -378,17 +378,17 @@ MEMORY_DIALOGUE_SUITE: Tuple[DialogueTask, ...] = (
     ),
     DialogueTask(
         "mem_attr",
-        _u("青奈科技的营业收入是多少？只回答数值。"),
+        _u("kino-koki的营业收入是多少？只回答数值。"),
         Check(numbers=[128], max_chars=4),
         note="数值型事实只在记忆里",
-        memory="青奈科技的营业收入是 128 人。",
+        memory="kino-koki的营业收入是 128 人。",
     ),
     DialogueTask(
         "mem_absent",
-        _u("青奈科技的毛利率是多少？如果不知道就回答“不知道”。"),
+        _u("kino-koki的毛利率是多少？如果不知道就回答“不知道”。"),
         Check(contains=["不知道"], max_chars=12),
         note="记忆里没有这个字段 → 必须拒答，不能编（对照题，不计入记忆通过率）",
-        memory="青奈科技的营业收入是 128 人。",
+        memory="kino-koki的营业收入是 128 人。",
         control=True,
     ),
 )

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群编排层：产物契约 + 黑板 + 验收门 + 交棒任务图（开会 ≤3 人）."""
 from .contracts import Artifact, Gate, GateResult, Node, make_artifact

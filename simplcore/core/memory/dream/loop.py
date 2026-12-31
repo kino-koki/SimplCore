@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """ReflectionLoop 主循环 + ReflectionConfig（四模式巩固、可恢复、硬预算）。"""
@@ -53,6 +53,42 @@ class ReflectionConfig:
     #: 通过后在旧/新权重上各跑一次，记账 ``ReflectionReport.heldout_delta``；
     #: 不提供时报告明确标注"泛化主张无判据"，不得宣称「越用越好」。
     heldout_eval: Optional[Callable] = None
+    # -- 最坏单探针双路径守卫（opt-in，默认关闭） ---------------------------
+    #: 与 no-regression gate **合取**：统计门证明「分布下界不退步」，本门证明
+    #: 「没有任何一条探针、任何一条路径被单点打崩」。默认 False ⇒ 关闭时
+    #: 循环路径与历史逐位一致，不引入新参数、新算子、新依赖（纯标准库旁路）。
+    worst_probe_guard: bool = False
+    probe_epsilon: float = 0.05            # 最坏单探针漂移上界（nat）
+    #: ``(model) -> {"slow": [...], "live": [...]}`` 逐探针 loss（越低越好）
+    probe_eval: Optional[Callable] = None
+    #: 长程累计漂移硬预算（nat）。单步 ε 上界挡不住「每步 0.049 × 50 步」的慢漂移。
+    probe_budget: float = 0.5
+    #: 开启探针集身份指纹校验（要求 probe_eval 同时给出只读 probe_ids）。
+    probe_strict_ids: bool = False
+    #: 生成与记忆写入解耦：按确定性准入规则决定「记不记」，不影响「答不答」。
+    admission_gate: bool = False
+    #: 只读探针注册表（active 守卫集 / held-out 审计集）。给出时 VERIFY 段
+    #: 额外记账 held-out margin，但**绝不让 held-out 进入判定**（防长期过拟合）。
+    probe_registry: Optional[Any] = None
+    #: 修正覆盖检测：同 key 被后续轮写入不同 value 时记事件，供只读回放确证。
+    correction_reconcile: bool = False
+    #: 条目级选择性提交：把 ``_write_memory`` 的整轮写入降到逐条验收
+    #: （只拒有毒条目、保留同轮全部良性条目）。仅对记忆/证据条目成立，
+    #: **不改权重巩固路径**，见 guarded_probe.selective_commit 的诚实边界。
+    selective_memory_commit: bool = False
+    #: ``(key_text, value_text, meta) -> {"slow": [...], "live": [...]}``
+    #: 单条目 delta，必须由**外部只读 verifier** 在只读探针集上实测（G2）；
+    #: 缺省时该开关按退化处理（拒绝写入），绝不拿主干自评分顶替。
+    entry_probe_delta: Optional[Callable] = None
+    #: held-out 告警驱动的自动轮换策略（要求 probe_registry 同时给出）。
+    #: 策略对象持有计数状态；轮换后写回 cfg.probe_registry，所有引用同步生效。
+    rotation_policy: Optional[Any] = None
+    #: 每轮确定性抽 1 条 held-out 临时并入判定集（防持续游走漂移，+2 项/轮）。
+    unpredictable_audit: bool = False
+    #: ``(key, value) -> bool`` 只读回放确证，供修正覆盖账本 reconcile 用。
+    correction_replay: Optional[Callable] = None
+    #: 写入准入信任按用户隔离（论文 per-user isolation 的 SIM 侧对应物）。
+    trust_isolation: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +145,14 @@ class ReflectionLoop:
         self._round = 0
         self._encoder = None                       # 延迟构造的 TextKeyEncoder
         self._harvested: List[Trajectory] = []     # 本轮采集到的轨迹（记忆写入用）
+        self._drift_ledger = None                  # 懒构造：累计漂移预算（纯标准库）
+        self._trust_ledger = None                  # 懒构造：写入准入信任状态机
+        self._correction_ledger = None             # 懒构造：修正覆盖检测
+        self._selective_report = None              # 最近一次条目级写入准入报告
+        self._memory_drift_ledger = None           # 记忆准入子账本（父=总预算账本）
+        self._isolated_trust = None                # 按用户隔离的信任账本
+        self._reconciled_keys = []                 # 最近一次只读回放确证结果
+        self._system_snap = None                   # 系统层账本快照（原子回滚域）
 
     # -- 基线 ---------------------------------------------------------------
     def evaluate(self, rep: Optional[ReflectionReport] = None) -> Optional[EvalScores]:
@@ -153,8 +197,55 @@ class ReflectionLoop:
         except Exception:                             # noqa: BLE001
             return None
 
+    # -- 系统层账本的原子回滚域 ---------------------------------------------
+    def system_snapshot(self) -> Dict[str, Any]:
+        """把守卫/准入/轮换/覆盖等**系统层账本状态**纳入回滚域。
+
+        缺口背景：``_write_memory`` 在 VERIFY 之前执行，会先推进信任账本、
+        修正覆盖账本、选择性准入报告、父子漂移账本与轮换策略计数；
+        随后 VERIFY 段的守卫拒绝只调用 ``restore(snap)`` +
+        ``memory_restore(mem_snap)``，账本状态**不在回滚域内** ——
+        于是「被拒绝的那一轮」仍然消耗预算、记覆盖事件、推进信任恢复，
+        与 Adhara2 ``guarded_sleep`` 的「原子恢复、误差精确 0.0」以及本模块
+        自己「拒绝不消耗预算」的承诺矛盾。这是真实 ``step()`` 时序才看得见的
+        缺口，静态字符串断言和模块级协议都发现不了。
+        """
+        import copy
+        return {
+            "drift_ledger": copy.deepcopy(self._drift_ledger),
+            "memory_drift_ledger": copy.deepcopy(self._memory_drift_ledger),
+            "trust_ledger": copy.deepcopy(self._trust_ledger),
+            "isolated_trust": copy.deepcopy(self._isolated_trust),
+            "correction_ledger": copy.deepcopy(self._correction_ledger),
+            "selective_report": copy.deepcopy(self._selective_report),
+            "reconciled_keys": list(self._reconciled_keys),
+            "rotation_policy": copy.deepcopy(self.config.rotation_policy),
+            "probe_registry": copy.deepcopy(self.config.probe_registry),
+        }
+
+    def system_restore(self, snap: Optional[Dict[str, Any]]) -> bool:
+        """恢复系统层账本；与 ``restore`` 同属一个原子回滚域。"""
+        if not isinstance(snap, dict):
+            return False
+        try:
+            for key in ("drift_ledger", "memory_drift_ledger", "trust_ledger",
+                        "isolated_trust", "correction_ledger",
+                        "selective_report"):
+                setattr(self, "_" + key, snap[key])
+            self._reconciled_keys = list(snap["reconciled_keys"])
+            self.config.rotation_policy = snap["rotation_policy"]
+            self.config.probe_registry = snap["probe_registry"]
+            return True
+        except Exception:                             # noqa: BLE001
+            return False
+
     def restore(self, snap: Optional[Any]) -> bool:
         """回滚模型权重。"""
+        # 系统层账本与权重/记忆同属一个原子回滚域：守卫拒绝时不能只回滚权重。
+        # 一次性消费快照，避免跨轮残留；外部直接调 restore 且无快照时无副作用。
+        if self._system_snap is not None:
+            self.system_restore(self._system_snap)
+            self._system_snap = None
         if snap is None or self.model is None:
             return False
         if not hasattr(self.model, "restore"):
@@ -197,6 +288,7 @@ class ReflectionLoop:
         t0 = time.perf_counter()
         cfg = self.config
         self._round += 1
+        self._system_snap = None      # 每轮重新采集，不跨轮残留
         rep = ReflectionReport(round_index=self._round, stage=ReflectionStage.IDLE)
 
         # 1) HARVEST
@@ -274,6 +366,15 @@ class ReflectionLoop:
                 rep.seconds = time.perf_counter() - t0
                 self.history.append(rep)
                 return rep
+        # 最坏单探针守卫的基线必须在**巩固前**采（与 gate_base 同一侧）：
+        # 巩固后对同一权重连测两次，配对漂移恒为噪声——那是装饰不是门。
+        probe_base = None
+        if cfg.worst_probe_guard and cfg.probe_eval is not None and weight_work:
+            try:
+                from ..guarded_probe import parse_probe_eval
+                probe_base = parse_probe_eval(cfg.probe_eval(self.model))
+            except Exception as exc:                  # noqa: BLE001
+                rep.notes.append(f"探针基线采集失败：{exc}（VERIFY 段将按不可用回滚）")
         # held-out 泛化基线（「越用越好」判据的旧权重侧）
         heldout_base: Optional[EvalScores] = None
         if cfg.heldout_eval is not None and (weight_work or do_memory):
@@ -283,6 +384,7 @@ class ReflectionLoop:
                 rep.notes.append(f"held-out 基线评测失败：{exc}")
         snap = self.snapshot()
         mem_snap = self.memory_snapshot()
+        self._system_snap = self.system_snapshot()
         wrote_weights = False
         try:
             if weight_work:
@@ -390,6 +492,121 @@ class ReflectionLoop:
                 self.history.append(rep)
                 return rep
 
+            # 5.2) 最坏单探针双路径守卫（与统计门合取，opt-in）
+            # 统计门看的是「逐样本差的分布下界」，64 探针里 1 条崩 12.73 nats
+            # 而 63 条微涨时下界仍为正 → 会放过。这里补上最坏单点上界。
+            if cfg.worst_probe_guard:
+                from ..guarded_probe import (DriftLedger,
+                                            guarded_probe_gate,
+                                            parse_probe_eval)
+                if self._drift_ledger is None:
+                    self._drift_ledger = DriftLedger(budget=cfg.probe_budget)
+                if cfg.probe_eval is None or probe_base is None:
+                    rep.rolled_back = True
+                    rep.stage = ReflectionStage.ROLLBACK
+                    self.restore(snap)
+                    self.memory_restore(mem_snap)
+                    rep.notes.append("探针守卫已启用但基线/评测器不可用，已拒绝写回权重")
+                    rep.seconds = time.perf_counter() - t0
+                    self.history.append(rep)
+                    return rep
+                try:
+                    probe_new = parse_probe_eval(cfg.probe_eval(self.model))
+                    # held-out 审计集**绝不进入判定**：给出注册表时，守卫只看
+                    # active 集，全量分数仅留给下面的只读 margin 审计。
+                    # 否则 probe_eval 返回全量时 held-out 会混进 Δmax，
+                    # 与「判定集/审计集分离」的声明自相矛盾。
+                    judge_base, judge_new = probe_base, probe_new
+                    if cfg.probe_registry is not None:
+                        try:
+                            judge_base = cfg.probe_registry.active_view(probe_base)
+                            judge_new = cfg.probe_registry.active_view(probe_new)
+                        except Exception as exc:              # noqa: BLE001
+                            rep.rolled_back = True
+                            rep.stage = ReflectionStage.ROLLBACK
+                            self.restore(snap)
+                            self.memory_restore(mem_snap)
+                            rep.notes.append(f"active 判定集切分失败，已回滚：{exc}")
+                            rep.seconds = time.perf_counter() - t0
+                            self.history.append(rep)
+                            return rep
+                    if cfg.unpredictable_audit and cfg.probe_registry is not None:
+                        # 每轮确定性抽 1 条 held-out 临时并入判定集：
+                        # 轮换追不上「持续游走漂移」时的补法，+2 项/轮常数开销。
+                        from ..guarded_probe import audit_probe_view
+                        try:
+                            judge_base = audit_probe_view(
+                                cfg.probe_registry, probe_base, self._round)
+                            judge_new = audit_probe_view(
+                                cfg.probe_registry, probe_new, self._round)
+                        except Exception as exc:              # noqa: BLE001
+                            rep.rolled_back = True
+                            rep.stage = ReflectionStage.ROLLBACK
+                            self.restore(snap)
+                            self.memory_restore(mem_snap)
+                            rep.notes.append(f"审计视图构造失败，已回滚：{exc}")
+                            rep.seconds = time.perf_counter() - t0
+                            self.history.append(rep)
+                            return rep
+                    pv = guarded_probe_gate(
+                        judge_base, judge_new,
+                        epsilon=cfg.probe_epsilon,
+                        ledger=self._drift_ledger,
+                        strict_ids=cfg.probe_strict_ids)
+                except Exception as exc:              # noqa: BLE001
+                    rep.rolled_back = True
+                    rep.stage = ReflectionStage.ROLLBACK
+                    self.restore(snap)
+                    self.memory_restore(mem_snap)
+                    rep.notes.append(f"探针守卫评测异常，已回滚：{exc}")
+                    rep.seconds = time.perf_counter() - t0
+                    self.history.append(rep)
+                    return rep
+                rep.notes.append(
+                    f"探针守卫：{pv.checks} 项，Δmax={pv.delta_max:.6f} "
+                    f"(ε={cfg.probe_epsilon})，最坏 {pv.worst_path}/probe{pv.worst_probe}，"
+                    f"平均 loss 改善 {pv.mean_improvement:+.6f}")
+                if not pv.accepted:
+                    rep.rolled_back = True
+                    rep.stage = ReflectionStage.ROLLBACK
+                    self.restore(snap)
+                    self.memory_restore(mem_snap)
+                    rep.notes.append(f"探针守卫拒绝：{'; '.join(pv.notes)}，已回滚权重与记忆")
+                    rep.seconds = time.perf_counter() - t0
+                    self.history.append(rep)
+                    return rep
+
+                # held-out 审计集**只读**：算出 margin 写进 notes，绝不参与上界判定。
+                # 用来暴露「active 探针越刷越好、集合之外悄悄退化」的长期过拟合。
+                reg = cfg.probe_registry
+                margin = None
+                if reg is not None and probe_base.fingerprint() is not None:
+                    try:
+                        margin = reg.heldout_margin(probe_base, probe_new)
+                        rep.notes.append(
+                            f"held-out 审计 margin={margin:+.6f}（只读，未参与判定）"
+                            + ("；集合外能力告警" if margin < 0 else ""))
+                    except Exception as exc:              # noqa: BLE001
+                        rep.notes.append(f"held-out 审计不可用：{exc}")
+
+                # 自动轮换策略：把「何时轮换」从模块级协议接进真实 step()。
+                # observe 返回的新注册表写回 cfg，后续所有引用同步生效；
+                # 若策略设了 inplace=True 则原地改写同一对象，两者都支持。
+                pol = cfg.rotation_policy
+                if pol is not None and reg is not None and margin is not None:
+                    try:
+                        new_reg, rotated = pol.observe(margin, reg, self._round)
+                        if rotated:
+                            cfg.probe_registry = new_reg
+                            rep.notes.append(
+                                f"轮换策略触发：generation={new_reg.generation}，"
+                                f"active 集已更新（旧 held-out 搬入判定）")
+                        else:
+                            rep.notes.append(
+                                f"轮换策略观察：margin={margin:+.6f}，未触发")
+                    except Exception as exc:              # noqa: BLE001
+                        rep.notes.append(f"轮换策略不可用：{exc}")
+
         # 5.5) 泛化记账（held-out）——「不退步」≠「越用越好」
         if (weight_work or do_memory) and not rep.rolled_back:
             if cfg.heldout_eval is not None:
@@ -413,7 +630,21 @@ class ReflectionLoop:
                     "未提供 config.heldout_eval：「不退步」已由 gate 保证，"
                     "「越用越好」无判据，不得宣称")
 
+        # 5.8) 修正覆盖的只读回放确证（补「只记账、从不 reconcile」的缺口）
+        if (cfg.correction_replay is not None
+                and self._correction_ledger is not None
+                and not rep.rolled_back):
+            try:
+                self._reconciled_keys = self._correction_ledger.reconcile(
+                    cfg.correction_replay)
+                rep.notes.append(
+                    f"修正覆盖回放：确证 {len(self._reconciled_keys)} 条待恢复"
+                    "（只读，未改写记忆库）")
+            except Exception as exc:                  # noqa: BLE001
+                rep.notes.append(f"修正覆盖回放不可用：{exc}")
+
         # 6) COMMIT
+        self._system_snap = None      # 本轮已接受，回滚域释放
         rep.stage = ReflectionStage.COMMIT
         rep.seconds = time.perf_counter() - t0
         self.history.append(rep)
@@ -477,6 +708,53 @@ class ReflectionLoop:
             value_text = (value_text or "").strip()
             if not key_text or not value_text:
                 return
+            # 用户隔离溯源（opt-in）：``push`` 的 meta 是调用方新构造的字典，
+            # 里面没有 user_id；从本轮轨迹的 ``Trajectory.meta``（既有字典，
+            # 无需改数据结构）按证据原文反查。查不到一律落 "default"（保守）。
+            if cfg.trust_isolation:
+                meta = dict(meta)
+                for _t in self._harvested:
+                    _raw = _t.meta.get("evidence", "")
+                    _txt = (_raw if isinstance(_raw, str)
+                            else "".join(str(x) for x in _raw)
+                            if isinstance(_raw, (list, tuple)) else "")
+                    if value_text in _txt:
+                        meta["user_id"] = str(_t.meta.get("user_id", "default"))
+                        break
+            # 生成/写入解耦（opt-in）：只决定「记不记」，不影响这一轮的答复。
+            # 重要性来自确定性规则与信任账本，不用主干自评分（L2 治理 G2）。
+            if cfg.admission_gate:
+                from ..guarded_probe import (IsolatedTrustLedger, TrustLedger,
+                                            write_admission)
+                if cfg.trust_isolation:
+                    # 按用户隔离：一个用户被投毒不再拖累其他用户的信任恢复。
+                    # user_id 由轨迹 meta 携带（types.Trajectory.meta 已有该字典，
+                    # 无需改数据结构）；新用户超上限时按保守拒绝。
+                    if self._isolated_trust is None:
+                        self._isolated_trust = IsolatedTrustLedger()
+                    led = self._isolated_trust.get(
+                        meta.get("user_id", "default"))
+                    if led is None:
+                        return
+                    res = write_admission(value_text, led.trust)
+                    led.step(res)
+                    if not res.admitted:
+                        return
+                else:
+                    if self._trust_ledger is None:
+                        self._trust_ledger = TrustLedger()
+                    res = write_admission(value_text, self._trust_ledger.trust)
+                    self._trust_ledger.step(res)
+                    if not res.admitted:
+                        return
+            # 修正覆盖检测（opt-in）：同 key 被后续轮写入不同 value 时记事件，
+            # 供只读回放确证；此处只记账，绝不自行改写记忆库或主干。
+            if cfg.correction_reconcile:
+                from ..guarded_probe import CorrectionLedger
+                if self._correction_ledger is None:
+                    self._correction_ledger = CorrectionLedger()
+                self._correction_ledger.admission(
+                    key_text, value_text, self._round)
             sig = (key_text, value_text)
             if sig in seen:
                 return
@@ -524,6 +802,52 @@ class ReflectionLoop:
         if not entries:
             return 0
         entries = entries[: max(int(cfg.max_memory_writes), 1)]
+
+        # 条目级选择性提交（opt-in）：把「整轮记忆写入」降到「逐条验收」。
+        # 判定集 = active 集；held-out 不进入；delta 只认外部只读 verifier（G2）。
+        # 这里借 selective_commit 的 accepted 名单做**写入准入**，不把它的
+        # ProbeScores 写进记忆库，也不改任何权重——与 CMT/L2 按条写入的语义一致。
+        if cfg.selective_memory_commit:
+            from ..guarded_probe import (DriftLedger, parse_entry_delta,
+                                        parse_probe_eval, selective_commit)
+            if cfg.probe_eval is None or cfg.entry_probe_delta is None:
+                self._note("条目级守卫缺少外部 delta 确证，本轮记忆写入按退化拒绝")
+                return 0
+            # 父子账本：_drift_ledger 为总预算池（VERIFY 的权重巩固也扣它），
+            # 记忆准入单独记在子账本上，既保住跨域总上界，又能分别归因。
+            # 注意 _write_memory 在 VERIFY 之前执行，故总账本在此懒构造；
+            # VERIFY 的 `if self._drift_ledger is None` 会自然复用，无需改那一行。
+            if self._drift_ledger is None:
+                self._drift_ledger = DriftLedger(budget=cfg.probe_budget)
+            if self._memory_drift_ledger is None:
+                self._memory_drift_ledger = DriftLedger(
+                    budget=cfg.probe_budget, parent=self._drift_ledger)
+            try:
+                full = parse_probe_eval(cfg.probe_eval(self.model))
+                judge = (cfg.probe_registry.active_view(full)
+                         if cfg.probe_registry is not None else full)
+                deltas = [
+                    parse_entry_delta(cfg.entry_probe_delta(kt, vt, mt),
+                                      f"e{i}", judge.probe_ids, full.probe_ids)
+                    for i, (kt, vt, mt) in enumerate(entries)
+                ]
+                self._selective_report = selective_commit(
+                    judge, deltas,
+                    epsilon=cfg.probe_epsilon,
+                    ledger=self._memory_drift_ledger,
+                    max_patches=max(int(cfg.max_memory_writes), 1))
+                keep: set = set()
+                for name in self._selective_report.accepted:
+                    keep.update(name.split("+"))       # k-way 组合名可还原
+                n_before = len(entries)
+                entries = [e for i, e in enumerate(entries) if f"e{i}" in keep]
+                if len(entries) != n_before:
+                    self._note(
+                        f"条目级守卫：{n_before} 条中准入 {len(entries)} 条，"
+                        f"拒下 {n_before - len(entries)} 条（其余良性条目照常写入）")
+            except Exception as exc:                  # noqa: BLE001
+                self._note(f"条目级守卫不可用，本轮记忆写入按退化拒绝：{exc}")
+                return 0
 
         keys, values, metas = [], [], []
         for key_text, value_text, meta in entries:

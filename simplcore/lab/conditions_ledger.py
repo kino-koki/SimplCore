@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """原生智能条件账本（Native Intelligence Conditions）——
 把「架构设计上天然具备诞生智能的条件」从口号变成**可执行断言 + 可审计账本**。

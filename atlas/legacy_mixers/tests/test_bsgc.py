@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """``sgc-bind``（BindingSpectralConv）的守护测试 —— 既有实验 修复的 mixer 级落地.
 

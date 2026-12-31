@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Long-range capability probes (SelectiveCopy / AssociativeRecall /
 IntervalRecall), the small ``ProbeNet`` they are trained on, and the

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """训练主循环：DDP 分片、梯度累积、JSONL 指标、断点续训。"""

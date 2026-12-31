@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Simpl Model Memory（SMM）—— 自主学习整合架构的测试。"""
 from __future__ import annotations

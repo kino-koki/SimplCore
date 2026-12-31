@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """纯算子重组模型 —— 用 **且仅用** ``BackendAdapter`` 的内核搭出完整 SimplCore。
 

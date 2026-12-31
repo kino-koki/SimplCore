@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore 后端本地验收 —— 主链本体纯标准库 + numpy，**零 GPU / 零 DTK**。
 

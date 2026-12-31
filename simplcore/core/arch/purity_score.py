@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """100 分制纯度评分（按**当前启用路径**的语义口径），与 ``purity.py`` 互补。
 

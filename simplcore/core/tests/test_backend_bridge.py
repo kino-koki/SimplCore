@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """backend_bridge 守护测试 —— C-ABI 编组层经真实 ctypes 指针验证。"""
 from __future__ import annotations

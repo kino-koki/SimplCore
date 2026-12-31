@@ -5,7 +5,7 @@ Package marker for the SimplCore test namespace; no public API is re-exported he
 import os
 
 
-__author__ = "青奈科技青小团团队"
+__author__ = "kino-koki青小团团队"
 __version__ = "0.1-α"
 PROJECT_SUMMARY = "SimplCore: a research prototype for attention-free sequence modeling."
 

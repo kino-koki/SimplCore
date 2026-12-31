@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """开机第一步：把视觉塔装到 Loop 上，做**冒烟 + 显存实测**，先证明装得下再谈训练.
 

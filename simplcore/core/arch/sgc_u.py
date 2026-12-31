@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 原生三理念实现（``mixer="sgc"`` + ``sgc_u_*`` 正交旋钮）。
 

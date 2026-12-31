@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """参考后端（fp32 CPU）的 torch 集成验收：真实 load_backend + 9 项一致性检查。
 

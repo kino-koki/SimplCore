@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 原生多模态文本模型（MoT 的谱卷积版）—— 对齐 SenseNova-U1.6 的设计.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """把每个蜂的上下文开到 10M：两种机制，分开记账，不许混为一谈.
 

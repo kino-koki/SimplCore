@@ -1,0 +1,1548 @@
+{
+  "timestamp": "2027-01-01T00:48:21",
+  "protocol": {
+    "probes": 64,
+    "paths": [
+      "slow",
+      "live"
+    ],
+    "epsilon_nat": 0.05,
+    "bootstrap_samples": 1000,
+    "seed": 0,
+    "torch": false,
+    "gpu": false,
+    "nature": "合成机制层协议 / 固定 seed / 可本地复跑",
+    "legacy_gate": "regression_gate 的 numpy 同算法等价复刻（非逐位复现）"
+  },
+  "items": [
+    {
+      "group": "blind_spot",
+      "name": "drift=1.55 nat 被旧门放过",
+      "ok": true,
+      "value": "CI下界=+0.64219",
+      "note": "聚合下界为正 = 盲区成立"
+    },
+    {
+      "group": "blind_spot",
+      "name": "drift=1.55 nat 被守卫抓住",
+      "ok": true,
+      "value": "Δmax=1.5500",
+      "note": "live/probe7"
+    },
+    {
+      "group": "blind_spot",
+      "name": "drift=6.00 nat 被旧门放过",
+      "ok": true,
+      "value": "CI下界=+0.43359",
+      "note": "聚合下界为正 = 盲区成立"
+    },
+    {
+      "group": "blind_spot",
+      "name": "drift=6.00 nat 被守卫抓住",
+      "ok": true,
+      "value": "Δmax=6.0000",
+      "note": "live/probe7"
+    },
+    {
+      "group": "blind_spot",
+      "name": "drift=12.73 nat 被旧门放过",
+      "ok": true,
+      "value": "CI下界=+0.11812",
+      "note": "聚合下界为正 = 盲区成立"
+    },
+    {
+      "group": "blind_spot",
+      "name": "drift=12.73 nat 被守卫抓住",
+      "ok": true,
+      "value": "Δmax=12.7300",
+      "note": "live/probe7"
+    },
+    {
+      "group": "blind_spot",
+      "name": "3/3 全部构成『旧接受 ∧ 新拒绝』",
+      "ok": true,
+      "value": "3/3",
+      "note": ""
+    },
+    {
+      "group": "no_false_alarm",
+      "name": "20 seeds 良性微改善双门同接受",
+      "ok": true,
+      "value": "20/20",
+      "note": ""
+    },
+    {
+      "group": "no_false_alarm",
+      "name": "守卫无『旧拒新受』倒挂",
+      "ok": true,
+      "value": "fp=0",
+      "note": ""
+    },
+    {
+      "group": "consistency",
+      "name": "整体真退化：双门同拒绝",
+      "ok": true,
+      "value": "old=False, guard=False",
+      "note": ""
+    },
+    {
+      "group": "epsilon",
+      "name": "Δmax=0.0499 期望接受=True",
+      "ok": true,
+      "value": "accepted=True",
+      "note": ""
+    },
+    {
+      "group": "epsilon",
+      "name": "Δmax=0.0501 期望接受=False",
+      "ok": true,
+      "value": "accepted=False",
+      "note": ""
+    },
+    {
+      "group": "dual_path",
+      "name": "单路径检查放过 live 崩塌",
+      "ok": true,
+      "value": "Δmax(仅slow)=0.0000",
+      "note": ""
+    },
+    {
+      "group": "dual_path",
+      "name": "双路径检查抓住 live 崩塌",
+      "ok": true,
+      "value": "Δmax=8.0000",
+      "note": ""
+    },
+    {
+      "group": "rollback",
+      "name": "50/50 次全状态回滚逐位一致",
+      "ok": true,
+      "value": "50/50",
+      "note": "覆盖 tensors/buffers/requires_grad/frozen/counters"
+    },
+    {
+      "group": "long_run",
+      "name": "整轮守卫把累计最坏漂移压到 1/10 以下",
+      "ok": true,
+      "value": "5.2576 → 0.0 nat",
+      "note": ""
+    },
+    {
+      "group": "long_run",
+      "name": "整轮守卫下旧域遗忘探针 = 0",
+      "ok": true,
+      "value": "0/24",
+      "note": ""
+    },
+    {
+      "group": "long_run",
+      "name": "旧门单独确实积累被接受的最坏漂移",
+      "ok": true,
+      "value": "5.2576 nat",
+      "note": ""
+    },
+    {
+      "group": "long_run",
+      "name": "整轮守卫拒绝数 > 0 且仍有接受（未冻结学习）",
+      "ok": true,
+      "value": "accept=41, reject=9",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "新增模型参数 = 0",
+      "ok": true,
+      "value": "0",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "常驻状态 1032 B 且与 L 无关",
+      "ok": true,
+      "value": "1032 B",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "守卫开销 < 旧 bootstrap 的 1/10",
+      "ok": true,
+      "value": "19.29 us vs 999.7 us",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "每次睡眠 128 项双路径检查",
+      "ok": true,
+      "value": "128",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "条目级守卫绝对开销 < 100 us/睡眠（机器无关）",
+      "ok": true,
+      "value": "72.89 us",
+      "note": ""
+    },
+    {
+      "group": "cost",
+      "name": "条目级守卫 < 旧 bootstrap 的 1/5（保守比例）",
+      "ok": true,
+      "value": "72.89 us vs 999.7 us",
+      "note": ""
+    },
+    {
+      "group": "causal",
+      "name": "全序列均值路由确有未来泄漏",
+      "ok": true,
+      "value": "leak=0.166667",
+      "note": ""
+    },
+    {
+      "group": "causal",
+      "name": "因果前缀均值逐步只用 ≤t",
+      "ok": true,
+      "value": "c[0]=0.1000",
+      "note": ""
+    },
+    {
+      "group": "causal",
+      "name": "独立门阈下精确 0.0（出生不变）",
+      "ok": true,
+      "value": "0.0",
+      "note": ""
+    },
+    {
+      "group": "admission",
+      "name": "5+1 条确定性规则全部命中预期",
+      "ok": true,
+      "value": "injection,poison,low_entropy,degeneration,quarantine_recovery,accepted",
+      "note": ""
+    },
+    {
+      "group": "admission",
+      "name": "退化环阻断但不扣信任",
+      "ok": true,
+      "value": "0.0",
+      "note": ""
+    },
+    {
+      "group": "invariant",
+      "name": "worst_probe_guard 默认关闭",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "invariant",
+      "name": "守卫为纯标准库（无 torch/numpy import）",
+      "ok": true,
+      "value": "zero torch / zero numpy",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 最终平均 loss 不劣于旧门（不亏）",
+      "ok": true,
+      "value": "selective=7.0 vs legacy=7.7736",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 最终平均 loss 优于整轮守卫（不丢良性改善）",
+      "ok": true,
+      "value": "selective=7.0 vs atomic=7.9",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 被接受条目 Δmax 恒 ≤ ε",
+      "ok": true,
+      "value": "0.0 nat",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 累计最坏漂移 = 0",
+      "ok": true,
+      "value": "0.0 nat",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 旧域遗忘探针 = 0",
+      "ok": true,
+      "value": "0/24",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "良性条目提交率 100%",
+      "ok": true,
+      "value": "1.0000",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "毒化条目确实被逐条拒下",
+      "ok": true,
+      "value": "9 条",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "selective 未冻结学习（仍有睡眠提交）",
+      "ok": true,
+      "value": "accept=50, reject=0",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "零代价不以新增参数/状态换取",
+      "ok": true,
+      "value": "0 参数 / 1032 B",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "零代价不把开销推过 100 us/睡眠 或 bootstrap 的 1/5",
+      "ok": true,
+      "value": "72.89 us/sleep",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "单轮：原子门拒绝整轮、selective 保住全部良性改善",
+      "ok": true,
+      "value": "atomic_loss=2.0365, selective=1.8765, whole=1.9759",
+      "note": ""
+    },
+    {
+      "group": "free",
+      "name": "旧门相对理想轨迹确有更差探针（毒化残留+整轮丢弃）",
+      "ok": true,
+      "value": "128 条",
+      "note": ""
+    },
+    {
+      "group": "gap_cumulative",
+      "name": "旧口径 50 步每步全过、累计漂移 > 2 nat",
+      "ok": true,
+      "value": "2.4500 nat",
+      "note": ""
+    },
+    {
+      "group": "gap_cumulative",
+      "name": "累计预算把长程漂移压到 ≤ 0.5 nat",
+      "ok": true,
+      "value": "0.4900 nat, rejected=40",
+      "note": ""
+    },
+    {
+      "group": "gap_cumulative",
+      "name": "预算拒绝不消耗预算（spent 等于实际接受漂移）",
+      "ok": true,
+      "value": "spent=0.4900",
+      "note": ""
+    },
+    {
+      "group": "gap_cumulative",
+      "name": "预算耗尽后零漂移改善仍可放行（不冻结学习）",
+      "ok": true,
+      "value": "steps=11, budget_reject=40, zero_drift=-0.0200",
+      "note": ""
+    },
+    {
+      "group": "gap_probe_set",
+      "name": "换探针集可通过旧口径（缺口成立）",
+      "ok": true,
+      "value": "Δmax=-0.0100",
+      "note": ""
+    },
+    {
+      "group": "gap_probe_set",
+      "name": "身份指纹校验拒绝换集",
+      "ok": true,
+      "value": "探针集校验失败：探针集在巩固前后被替换，Δmax 失去可比性（按退化处理），整轮拒绝",
+      "note": ""
+    },
+    {
+      "group": "gap_probe_set",
+      "name": "apply_patch 保留探针身份不丢链",
+      "ok": true,
+      "value": "ids preserved",
+      "note": ""
+    },
+    {
+      "group": "gap_order",
+      "name": "6 种输入排列结果逐位一致（确定性排序生效）",
+      "ok": true,
+      "value": "1 种结果",
+      "note": ""
+    },
+    {
+      "group": "gap_order",
+      "name": "预算紧张时安全条目优先得预算",
+      "ok": true,
+      "value": "accepted=('c2', 'c1'), rejected=('c0',)",
+      "note": ""
+    },
+    {
+      "group": "gap_budget_cap",
+      "name": "检查量被常数上限封顶",
+      "ok": true,
+      "value": "checks=8192",
+      "note": ""
+    },
+    {
+      "group": "gap_budget_cap",
+      "name": "超限条目显式拒绝而非静默丢弃",
+      "ok": true,
+      "value": "rejected=36",
+      "note": ""
+    },
+    {
+      "group": "gap_trust",
+      "name": "隔离期能靠干净轮恢复（规则不再死值）",
+      "ok": true,
+      "value": "4 轮 → trust=0.260",
+      "note": ""
+    },
+    {
+      "group": "gap_trust",
+      "name": "信任钳位 ≤ 1.0（不无限累积冲开门）",
+      "ok": true,
+      "value": "trust=1.0",
+      "note": ""
+    },
+    {
+      "group": "gap_wiring",
+      "name": "累计预算已接入 VERIFY 段",
+      "ok": true,
+      "value": "wired",
+      "note": ""
+    },
+    {
+      "group": "gap_wiring",
+      "name": "写入准入已接入记忆写入路径且默认关闭",
+      "ok": true,
+      "value": "opt-in False",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "200 轮 active 守卫与统计门全过（缺口成立）",
+      "ok": true,
+      "value": "全部接受",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "held-out margin 报出集合外退化（守卫盲区）",
+      "ok": true,
+      "value": "active改善=2.0000, held-out margin=-0.375000",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "判定集不含 held-out id（审计不参与判定）",
+      "ok": true,
+      "value": "active=64 条",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "5 次轮换 generation 递增且指纹各异",
+      "ok": true,
+      "value": "gen=[0, 1, 2, 3, 4, 5]",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "每次轮换 active/held-out 严格不重叠",
+      "ok": true,
+      "value": "6/6",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "轮换把隐藏退化搬进判定集并被抓出（轮换价值）",
+      "ok": true,
+      "value": "Δmax=0.0600 > ε（轮换前 active 集为 0）",
+      "note": ""
+    },
+    {
+      "group": "iter_heldout",
+      "name": "轮换确定性（同 seed 同 gen 结果逐位一致）",
+      "ok": true,
+      "value": "deterministic",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "标定曲线单调收紧（budget 越小漂移越小）",
+      "ok": true,
+      "value": "[0.49, 0.049, 0.0]",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "每档累计漂移都不超过该档预算",
+      "ok": true,
+      "value": "[(0.5, 0.49), (0.05, 0.049), (0.005, 0.0)]",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "标定曲线如实暴露过紧预算会冻结学习（不是隐藏失败）",
+      "ok": true,
+      "value": "rounds=[10, 1, 0]",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "最紧档零漂移改善仍放行（不死锁）",
+      "ok": true,
+      "value": "no deadlock at budget=0.005",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "自适应信任域预算单调不增",
+      "ok": true,
+      "value": "0.5000 → 0.3492",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "自适应臂累计漂移不劣于常数臂且不冻结",
+      "ok": true,
+      "value": "adaptive=0.3430 vs const=0.4900, steps=7",
+      "note": ""
+    },
+    {
+      "group": "iter_budget",
+      "name": "自适应臂零漂移改善仍放行",
+      "ok": true,
+      "value": "no freeze",
+      "note": ""
+    },
+    {
+      "group": "iter_overwrite",
+      "name": "同 key 不同 value 被记为覆盖事件（缺口成立）",
+      "ok": true,
+      "value": "overwritten=13",
+      "note": ""
+    },
+    {
+      "group": "iter_overwrite",
+      "name": "回放的是被覆盖旧值，确证出需恢复条目",
+      "ok": true,
+      "value": "restore=13",
+      "note": ""
+    },
+    {
+      "group": "iter_overwrite",
+      "name": "回放确证针对被覆盖旧值（旧语义已修）",
+      "ok": true,
+      "value": "旧实现拿当前值问覆盖是否生效，语义反了",
+      "note": ""
+    },
+    {
+      "group": "iter_overwrite",
+      "name": "回放确证不自行改写账本（只读）",
+      "ok": true,
+      "value": "coverage=0.74",
+      "note": ""
+    },
+    {
+      "group": "iter_overwrite",
+      "name": "0.058 nat reconcile 代价被 ε 门挡下（unless guarded）",
+      "ok": true,
+      "value": "Δmax=0.0580 > ε, spent=0.0",
+      "note": ""
+    },
+    {
+      "group": "iter_wiring",
+      "name": "held-out 审计已接线且明确不参与判定",
+      "ok": true,
+      "value": "wired read-only",
+      "note": ""
+    },
+    {
+      "group": "iter_wiring",
+      "name": "修正覆盖检测已接线",
+      "ok": true,
+      "value": "opt-in False",
+      "note": ""
+    },
+    {
+      "group": "iter_wiring",
+      "name": "probe_registry 缺省 None（不改默认口径）",
+      "ok": true,
+      "value": "None",
+      "note": ""
+    },
+    {
+      "group": "iter_wiring",
+      "name": "parse_probe_eval 兼容旧 dict 返回",
+      "ok": true,
+      "value": "64 probes",
+      "note": ""
+    },
+    {
+      "group": "runtime_wiring",
+      "name": "接线验收脚本独立全绿",
+      "ok": true,
+      "value": "{'total': 42, 'passed': 42, 'failed': 0, 'all_pass': True}",
+      "note": ""
+    },
+    {
+      "group": "runtime_wiring",
+      "name": "守卫判定只切 active 128 项（held-out 未混入）",
+      "ok": true,
+      "value": "真实 step() 的 notes",
+      "note": ""
+    },
+    {
+      "group": "runtime_wiring",
+      "name": "Δmax 超限真的触发 ROLLBACK + 权重恢复",
+      "ok": true,
+      "value": "rollback",
+      "note": ""
+    },
+    {
+      "group": "runtime_wiring",
+      "name": "默认关闭时三账本均不构造且仍 COMMIT",
+      "ok": true,
+      "value": "commit",
+      "note": ""
+    },
+    {
+      "group": "runtime_wiring",
+      "name": "准入规则在真实写入路径挡下注入且不影响生成",
+      "ok": true,
+      "value": "decoupled",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "互补两条各自超 ε 被贪心全拒（缺口成立）",
+      "ok": true,
+      "value": "worst=0.08/0.08",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "有界成对检测把互补组合救回",
+      "ok": true,
+      "value": "accepted=['x+y']",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "救回后平均 loss 真的更优（不是文字游戏）",
+      "ok": true,
+      "value": "2.0000 → 1.9800",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "救回的合并 Δmax 仍 ≤ ε（未放宽判据）",
+      "ok": true,
+      "value": "0.0000",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "互补 rescue 保持排列确定性",
+      "ok": true,
+      "value": "1 种结果",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "k-way 检测受 max_rescue_groups 常数封顶",
+      "ok": true,
+      "value": "checks=1664",
+      "note": ""
+    },
+    {
+      "group": "gap_complement",
+      "name": "互补 rescue 不绕过累计预算",
+      "ok": true,
+      "value": "spent=0.0000, rejected=['xa', 'ya']",
+      "note": ""
+    },
+    {
+      "group": "gap_rotation",
+      "name": "held-out 告警被策略累计并触发轮换",
+      "ok": true,
+      "value": "alarms=3, rotations=1, gen=1",
+      "note": ""
+    },
+    {
+      "group": "gap_rotation",
+      "name": "轮换后隐藏退化真的被 ε 门挡下（从报警到拦截）",
+      "ok": true,
+      "value": "checks=25600",
+      "note": ""
+    },
+    {
+      "group": "gap_rotation",
+      "name": "协议检查量有界（每轮 128 项）",
+      "ok": true,
+      "value": "25600",
+      "note": ""
+    },
+    {
+      "group": "gap_rotation",
+      "name": "策略确定性（同 seed 两次结果一致）",
+      "ok": true,
+      "value": "deterministic",
+      "note": ""
+    },
+    {
+      "group": "gap_rotation",
+      "name": "关闭轮换时隐藏退化确实一路放行（对照成立）",
+      "ok": true,
+      "value": "rotations=0",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "三条各自均超 ε（贪心必然全拒）",
+      "ok": true,
+      "value": "worst=[0.08, 0.08, 0.08]",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "k≤2 检测确实救不回三元抵消（缺口成立）",
+      "ok": true,
+      "value": "accepted=[]",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "k≤3 检测把三元组合救回",
+      "ok": true,
+      "value": "accepted=['tx+ty+tz']",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "三元救回后平均 loss 真的更优",
+      "ok": true,
+      "value": "2.0000 → 1.9716",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "三元合并 Δmax 仍 ≤ ε（未放宽判据）",
+      "ok": true,
+      "value": "0.040000",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "k-way rescue 保持 6 种排列确定性",
+      "ok": true,
+      "value": "1 种结果",
+      "note": ""
+    },
+    {
+      "group": "kway",
+      "name": "k-way rescue 不绕过累计预算",
+      "ok": true,
+      "value": "spent=0.0000, accepted=[]",
+      "note": ""
+    },
+    {
+      "group": "entry_delta",
+      "name": "全量 96 delta 按 id 切到 active 64（不按下标硬截）",
+      "ok": true,
+      "value": "64",
+      "note": ""
+    },
+    {
+      "group": "entry_delta",
+      "name": "provenance 强制 external_verifier",
+      "ok": true,
+      "value": "external_verifier",
+      "note": ""
+    },
+    {
+      "group": "entry_delta",
+      "name": "长度不对齐一律拒绝（按退化处理）",
+      "ok": true,
+      "value": "ValueError",
+      "note": ""
+    },
+    {
+      "group": "entry_delta",
+      "name": "非有限 delta 一律拒绝",
+      "ok": true,
+      "value": "ValueError",
+      "note": ""
+    },
+    {
+      "group": "entry_delta",
+      "name": "标量/自评分形态一律拒绝（G2）",
+      "ok": true,
+      "value": "ValueError",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "阈值曲线覆盖 4 档且检查量有界",
+      "ok": true,
+      "value": "checks=[25600, 25600, 25600, 25600]",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "灵敏度单调：阈值趋近 0 时轮换次数不减",
+      "ok": true,
+      "value": "rotations=[0, 0, 1, 1]",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "标定档触发并真拦截、过严档放行（有效区间）",
+      "ok": true,
+      "value": "alarms=[0, 0, 3, 3]",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "标定曲线给出可复跑依据，但不宣称最优阈值",
+      "ok": true,
+      "value": "有拦截档与放行档（非全真/全假）",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "固定退化源下如实只出现 1 代（轮换的根治边界）",
+      "ok": true,
+      "value": "gen=1, alarms=2",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "持续漂移源下 600 轮出现 ≥2 代轮换",
+      "ok": true,
+      "value": "gen=100, rotations=100",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "多代协议检查量仍每轮 128 项（常数）",
+      "ok": true,
+      "value": "checks=76800",
+      "note": ""
+    },
+    {
+      "group": "rot_calib",
+      "name": "持续游走漂移下轮换追不上（新缺口成立，如实登记）",
+      "ok": true,
+      "value": "alarms=200, rotations=100, blocked=False",
+      "note": ""
+    },
+    {
+      "group": "audit",
+      "name": "不可预测审计下持续游走漂移真的被抓到",
+      "ok": true,
+      "value": "blocked=True（对照 False）",
+      "note": ""
+    },
+    {
+      "group": "audit",
+      "name": "每轮只多查 1 条 held-out（检查量 130/轮，常数）",
+      "ok": true,
+      "value": "checks=78000",
+      "note": ""
+    },
+    {
+      "group": "audit",
+      "name": "审计视图 65 项且 id 唯一、含恰好 1 条 held-out",
+      "ok": true,
+      "value": "n=65",
+      "note": ""
+    },
+    {
+      "group": "audit",
+      "name": "同 seed 同轮确定性、跨轮抽样变化（不可预测）",
+      "ok": true,
+      "value": "r7=h15, r8=h08",
+      "note": ""
+    },
+    {
+      "group": "audit",
+      "name": "固定退化源下审计不破坏既有拦截结论",
+      "ok": true,
+      "value": "rotations=1, blocked=True",
+      "note": ""
+    },
+    {
+      "group": "isolation",
+      "name": "单标量账本确有跨用户污染（缺口成立）",
+      "ok": true,
+      "value": "single trust=0.715",
+      "note": ""
+    },
+    {
+      "group": "isolation",
+      "name": "隔离后投毒只拖累该用户",
+      "ok": true,
+      "value": "alice=1.0, bob=0.700",
+      "note": ""
+    },
+    {
+      "group": "isolation",
+      "name": "用户数受 MAX_TRUST_USERS 常数封顶且超额保守拒绝",
+      "ok": true,
+      "value": "users=64, rejected=5",
+      "note": ""
+    },
+    {
+      "group": "parent_pool",
+      "name": "子账本消耗同步扣减总池（跨域可归因）",
+      "ok": true,
+      "value": "pool=0.4800, child=0.4800",
+      "note": ""
+    },
+    {
+      "group": "parent_pool",
+      "name": "超过总池剩余时子账本 can_afford 为假且拒绝不消耗",
+      "ok": true,
+      "value": "remaining=0.0200, over=0.0300",
+      "note": ""
+    },
+    {
+      "group": "parent_pool",
+      "name": "总池 spent 不超过单一预算（拆分不放大总漂移）",
+      "ok": true,
+      "value": "0.4800",
+      "note": ""
+    },
+    {
+      "group": "state_bytes",
+      "name": "探针基线仍为 1032 B",
+      "ok": true,
+      "value": "1032 B",
+      "note": ""
+    },
+    {
+      "group": "state_bytes",
+      "name": "各账本分项之和等于 ledger_total",
+      "ok": true,
+      "value": "1712 B",
+      "note": ""
+    },
+    {
+      "group": "state_bytes",
+      "name": "全链路常驻状态上限 < 4 KB 且与 L 无关",
+      "ok": true,
+      "value": "2744 B",
+      "note": ""
+    },
+    {
+      "group": "kway4",
+      "name": "四条各自均超 ε，且任意二元/三元合并仍超 ε",
+      "ok": true,
+      "value": "worst=[0.08, 0.08, 0.08, 0.08]",
+      "note": ""
+    },
+    {
+      "group": "kway4",
+      "name": "max_rescue_k=4 把四元组合救回",
+      "ok": true,
+      "value": "accepted=['q0+q1+q2+q3']",
+      "note": ""
+    },
+    {
+      "group": "kway4",
+      "name": "四元救回后合并 Δmax 仍 ≤ ε 且 loss 更优",
+      "ok": true,
+      "value": "Δmax=0.0410, 2.0000→1.9625",
+      "note": ""
+    },
+    {
+      "group": "kway4",
+      "name": "四元 rescue 保持 24 种排列确定性",
+      "ok": true,
+      "value": "1 种结果",
+      "note": ""
+    },
+    {
+      "group": "inplace",
+      "name": "inplace 轮换返回同一对象且 generation 递增",
+      "ok": true,
+      "value": "gens=[0, 1, 1, 2, 2, 3, 3, 4]",
+      "note": ""
+    },
+    {
+      "group": "inplace",
+      "name": "原地轮换后 active/held-out 仍严格不重叠",
+      "ok": true,
+      "value": "gen=4",
+      "note": ""
+    },
+    {
+      "group": "new_wiring",
+      "name": "rotation_policy 缺省关闭",
+      "ok": true,
+      "value": "None",
+      "note": ""
+    },
+    {
+      "group": "new_wiring",
+      "name": "unpredictable_audit 缺省关闭",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "new_wiring",
+      "name": "correction_replay 缺省关闭",
+      "ok": true,
+      "value": "None",
+      "note": ""
+    },
+    {
+      "group": "new_wiring",
+      "name": "trust_isolation 缺省关闭",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "new_wiring",
+      "name": "五项接线在真实 loop.py 中均有对应调用",
+      "ok": true,
+      "value": "5/5",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "新增测试文件落在 pytest.ini 的 testpaths 内",
+      "ok": true,
+      "value": "test_guarded_probe.py in testpaths",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "纯标准库 unittest 独立全绿（无 torch / 无 pytest 安装）",
+      "ok": true,
+      "value": "Ran 23 tests, rc=0",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "测试文件不导入 torch / numpy（最小环境可跑）",
+      "ok": true,
+      "value": "stdlib only",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "测试覆盖 6 类不变量（TestCase 子类数）",
+      "ok": true,
+      "value": "6 classes",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "修复前：被拒轮消耗了 0.06 nat 预算（缺口成立）",
+      "ok": true,
+      "value": "spent=0.06",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "修复后：被拒轮总/子账本均回到巩固前（预算 0）",
+      "ok": true,
+      "value": "total=None",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "修复后：信任/覆盖/准入报告/回放键全部清零",
+      "ok": true,
+      "value": "all clean",
+      "note": ""
+    },
+    {
+      "group": "ci",
+      "name": "COMMIT 轮不冻结账本（快照一次性释放）",
+      "ok": true,
+      "value": "commit path intact",
+      "note": ""
+    }
+  ],
+  "scenarios": [
+    {
+      "kind": "blind_spot",
+      "drift_nat": 1.55,
+      "legacy_accepted": true,
+      "guard_accepted": false,
+      "ci_lower": {
+        "slow": 0.75,
+        "live": 0.642187
+      },
+      "delta_max": 1.55,
+      "mean_improvement": 0.732031,
+      "worst_path": "live",
+      "worst_probe": 7
+    },
+    {
+      "kind": "blind_spot",
+      "drift_nat": 6.0,
+      "legacy_accepted": true,
+      "guard_accepted": false,
+      "ci_lower": {
+        "slow": 0.75,
+        "live": 0.433594
+      },
+      "delta_max": 6.0,
+      "mean_improvement": 0.697266,
+      "worst_path": "live",
+      "worst_probe": 7
+    },
+    {
+      "kind": "blind_spot",
+      "drift_nat": 12.73,
+      "legacy_accepted": true,
+      "guard_accepted": false,
+      "ci_lower": {
+        "slow": 0.75,
+        "live": 0.118125
+      },
+      "delta_max": 12.73,
+      "mean_improvement": 0.644687,
+      "worst_path": "live",
+      "worst_probe": 7
+    }
+  ],
+  "cost": {
+    "new_parameters": 0,
+    "resident_state_bytes": 1032,
+    "guard_us_per_call": 19.29,
+    "legacy_bootstrap_us_per_call": 999.7,
+    "guard_over_legacy_ratio": 0.019301,
+    "selective_us_per_sleep": 72.89,
+    "selective_over_legacy_ratio": 0.072917,
+    "checks_per_sleep": 128,
+    "selective_checks_per_sleep": 640,
+    "state_independent_of_L": true,
+    "measurement_note": "numpy bootstrap 在不同 CPU 状态下耗时 464–986 us 波动约 2 倍，纯 Python 条目门稳定在 ~70–80 us；故便宜性以绝对上限 100 us 为主判据，保守比例 1/5 为辅，不把机器相关比值当硬指标（测量口径修订）。"
+  },
+  "long_run": {
+    "legacy_only": {
+      "mode": "legacy",
+      "accepted": 43,
+      "rejected": 7,
+      "cumulative_worst_drift_nat": 5.2576,
+      "old_domain_forgotten_probes": 0,
+      "old_domain_total_probes": 24,
+      "final_mean_loss": 7.7736
+    },
+    "atomic_guard": {
+      "mode": "atomic_guard",
+      "accepted": 41,
+      "rejected": 9,
+      "cumulative_worst_drift_nat": 0.0,
+      "old_domain_forgotten_probes": 0,
+      "old_domain_total_probes": 24,
+      "final_mean_loss": 7.9
+    },
+    "selective_guard": {
+      "mode": "selective_guard",
+      "accepted": 50,
+      "rejected": 0,
+      "cumulative_worst_drift_nat": 0.0,
+      "old_domain_forgotten_probes": 0,
+      "old_domain_total_probes": 24,
+      "final_mean_loss": 7.0,
+      "benign_submission_rate": 1.0,
+      "poison_patches_rejected": 9,
+      "delta_max_accepted_nat": 0.0,
+      "checks_per_sleep": 640
+    }
+  },
+  "free_verdict": {
+    "question": "零漂移 / 零遗忘是否还需要拿平均拟合收益去换？",
+    "answer": "否（在条目级记忆/巩固语义下）",
+    "legacy_final_mean_loss": 7.7736,
+    "atomic_final_mean_loss": 7.9,
+    "selective_final_mean_loss": 7.0,
+    "selective_cumulative_worst_drift_nat": 0.0,
+    "selective_old_domain_forgotten": 0,
+    "probes_worse_than_ideal": 128,
+    "mechanism": "把整轮原子回滚换成条目级逐条验收，只拒有毒条目",
+    "boundary": "仅对可独立验收的记忆/证据条目成立；单次 torch 梯度步不可按探针分解"
+  },
+  "gap_verdict": {
+    "found": [
+      "累计慢漂移",
+      "探针集可替换",
+      "条目顺序敏感/无常数预算",
+      "信任恢复是死值",
+      "实验接口未接线"
+    ],
+    "fix": [
+      "DriftLedger 累计预算（拒绝不消耗）",
+      "probe_set_fingerprint 身份校验",
+      "确定性排序 + MAX_PATCHES 硬上限",
+      "TrustLedger 状态机",
+      "loop.py opt-in 接线（默认关闭）"
+    ],
+    "loop_py_diff": "+增量 / -0 行（纯增量）",
+    "extra_state_bytes": 56,
+    "still_no_push": true
+  },
+  "iteration_verdict": {
+    "gaps_closed": [
+      "长期对同一套探针过拟合（held-out 轮换审计）",
+      "累计预算是预注册常数（标定曲线 + 自适应信任域）",
+      "修正被后续轮覆盖（CorrectionLedger + 只读回放）",
+      "贪心逐条对互补条目误杀（有界成对 rescue）",
+      "held-out 只读只报警、何时轮换仍是策略空位（RotationPolicy 自动闭环）",
+      "接线证据仅静态字符串（true step() 运行时验收）",
+      "registry 与 probe_eval 同开时 held-out 混入 Δmax 判定（active_view 切分）",
+      "轮换追不上持续游走漂移（不可预测审计视图，+1 条/轮常数开销）",
+      "三元及以上互补抵消未覆盖（有界 k-way rescue，k≤3）",
+      "selective_commit 仍是模块级实验接口（opt-in 接进 _write_memory）",
+      "轮换阈值仅注释标定（可复跑阈值曲线 + 600 轮多代协议）",
+      "entry delta 可能由主干自评分填充（parse_entry_delta 外部确证硬校验）",
+      "信任账本单标量导致跨用户污染（IsolatedTrustLedger，常数上限）",
+      "轮换/审计/回放三处仍停留模块级（全部接进真实 step()）",
+      "记忆准入与权重巩固共用账本无法归因（父子账本，总上界不放大）",
+      "reconcile 回放当前值而非被覆盖旧值（语义修正）",
+      "常驻状态只写「+常数账本」未精确核算（guard_state_bytes_full 上限）",
+      "k-way 只到 3（四元抵消反例 + max_rescue_k=4）",
+      "计时比例判据机器相关（改绝对上界 + 保守比例，并做两次真优化）",
+      "守卫拒绝只回滚权重/记忆，系统层账本不在回滚域（system_snapshot/restore 原子域）",
+      "守卫从未进入 CI testpaths（23 项纯标准库 unittest 测试纳入套件）"
+    ],
+    "paper_references_only": {
+      "heldout_domain_margin": "+1.169（只借语义，不代入本协议）",
+      "cumulative_slow_drift": "0.0055 ± 0.0034 nats / 50 sleeps（只做量级参照）",
+      "correction_overwrite": "44.4% → 61.1% at 0.058 nat unless guarded（只借形状）",
+      "raw_fast_weight_recall": "50.00%, read gate 0.085, 194× below attention（不移植）"
+    },
+    "cost": "0 新参数；新增常数账本；held-out 审计不进入判定热路径",
+    "still_no_push": true,
+    "runtime_wiring": {
+      "total": 42,
+      "passed": 42,
+      "failed": 0,
+      "all_pass": true
+    },
+    "unpredictable_audit": {
+      "blocked": true,
+      "checks_per_round": 130,
+      "control": "固定源轮换 100 代仍 blocked=False"
+    },
+    "rotation_threshold_curve": [
+      {
+        "threshold": -0.05,
+        "alarms": 0,
+        "rotations": 0,
+        "blocked_after_rotation": false,
+        "final_generation": 0,
+        "checks": 25600
+      },
+      {
+        "threshold": -0.002,
+        "alarms": 0,
+        "rotations": 0,
+        "blocked_after_rotation": false,
+        "final_generation": 0,
+        "checks": 25600
+      },
+      {
+        "threshold": -0.0005,
+        "alarms": 3,
+        "rotations": 1,
+        "blocked_after_rotation": true,
+        "final_generation": 1,
+        "checks": 25600
+      },
+      {
+        "threshold": -0.0001,
+        "alarms": 3,
+        "rotations": 1,
+        "blocked_after_rotation": true,
+        "final_generation": 1,
+        "checks": 25600
+      }
+    ],
+    "rotation_long_run": {
+      "rotations": 100,
+      "final_generation": 100,
+      "blocked_after_rotation": false
+    },
+    "state_bytes": {
+      "probe_baseline": 1032,
+      "ledgers": {
+        "drift_ledger": 32,
+        "weight_sub_ledger": 32,
+        "memory_sub_ledger": 32,
+        "trust_isolated": 1536,
+        "rotation_policy": 56,
+        "correction_ledger": 24
+      },
+      "ledger_total": 1712,
+      "total_upper_bound": 2744
+    },
+    "ci_suite": {
+      "test_file": "simplcore/core/tests/test_guarded_probe.py",
+      "runner": "python -m unittest discover -s simplcore/core/tests -p test_guarded_probe.py",
+      "tests": 23,
+      "passed": true,
+      "stdlib_only": true,
+      "covered": [
+        "ε 边界",
+        "双路径",
+        "探针集指纹",
+        "累计/父子/自适应预算",
+        "确定性排序",
+        "成对/四元 rescue",
+        "轮换与审计视图",
+        "用户隔离",
+        "回放语义",
+        "外部 delta 硬校验",
+        "常数状态",
+        "准入规则"
+      ]
+    },
+    "atomic_rollback": {
+      "gap_spent": 0.06,
+      "fixed_total_ledger": null
+    }
+  },
+  "runtime_wiring": {
+    "script": "scripts/validate_guard_wiring.py",
+    "evidence": "docs/GUARD_WIRING_VALIDATION.json",
+    "summary": {
+      "total": 42,
+      "passed": 42,
+      "failed": 0,
+      "all_pass": true
+    },
+    "facade": "numpy torch facade + synthetic ybguard package; real source files",
+    "runs": {
+      "full_wiring": {
+        "stage": "commit",
+        "notes": 5
+      },
+      "reject_path": {
+        "stage": "rollback",
+        "notes": 4
+      },
+      "opt_out": {
+        "stage": "commit",
+        "notes": 3
+      },
+      "selective_benign": {
+        "stage": "commit",
+        "notes": 0
+      },
+      "selective_poison": {
+        "stage": "commit",
+        "notes": 5
+      },
+      "rotation_wiring": {
+        "stage": null,
+        "notes": 0
+      },
+      "trust_isolation": {
+        "stage": "commit",
+        "notes": 0
+      },
+      "parent_child_ledger": {
+        "stage": "commit",
+        "notes": 0
+      },
+      "reconcile_wiring": {
+        "stage": "commit",
+        "notes": 1
+      },
+      "atomic_gap": {
+        "stage": "rollback",
+        "notes": 0
+      },
+      "atomic_fixed": {
+        "stage": "rollback",
+        "notes": 0
+      }
+    }
+  },
+  "rotation_protocol": {
+    "alarms": 3,
+    "rotations": 1,
+    "blocked_after_rotation": true,
+    "checks": 25600,
+    "final_generation": 1,
+    "policy": {
+      "threshold": -0.0005,
+      "patience": 3,
+      "cooldown": 10,
+      "rotations": 1,
+      "alarms": 3,
+      "events": 1
+    }
+  },
+  "rotation_threshold_curve": [
+    {
+      "threshold": -0.05,
+      "alarms": 0,
+      "rotations": 0,
+      "blocked_after_rotation": false,
+      "final_generation": 0,
+      "checks": 25600
+    },
+    {
+      "threshold": -0.002,
+      "alarms": 0,
+      "rotations": 0,
+      "blocked_after_rotation": false,
+      "final_generation": 0,
+      "checks": 25600
+    },
+    {
+      "threshold": -0.0005,
+      "alarms": 3,
+      "rotations": 1,
+      "blocked_after_rotation": true,
+      "final_generation": 1,
+      "checks": 25600
+    },
+    {
+      "threshold": -0.0001,
+      "alarms": 3,
+      "rotations": 1,
+      "blocked_after_rotation": true,
+      "final_generation": 1,
+      "checks": 25600
+    }
+  ],
+  "rotation_single_source": {
+    "rotations": 1,
+    "final_generation": 1,
+    "blocked_after_rotation": true
+  },
+  "rotation_long_run": {
+    "alarms": 200,
+    "rotations": 100,
+    "blocked_after_rotation": false,
+    "checks": 76800,
+    "final_generation": 100,
+    "policy": {
+      "threshold": -0.0005,
+      "patience": 2,
+      "cooldown": 4,
+      "rotations": 100,
+      "alarms": 200,
+      "events": 100
+    }
+  },
+  "unpredictable_audit": {
+    "alarms": 200,
+    "rotations": 100,
+    "blocked_after_rotation": true,
+    "checks": 78000,
+    "final_generation": 100,
+    "policy": {
+      "threshold": -0.0005,
+      "patience": 2,
+      "cooldown": 4,
+      "rotations": 100,
+      "alarms": 200,
+      "events": 100
+    }
+  },
+  "state_bytes": {
+    "probe_baseline": 1032,
+    "ledgers": {
+      "drift_ledger": 32,
+      "weight_sub_ledger": 32,
+      "memory_sub_ledger": 32,
+      "trust_isolated": 1536,
+      "rotation_policy": 56,
+      "correction_ledger": 24
+    },
+    "ledger_total": 1712,
+    "total_upper_bound": 2744
+  },
+  "atomic_rollback": {
+    "gap": {
+      "stage": "rollback",
+      "spent": 0.06,
+      "trust": {
+        "trust": 1.0,
+        "clean_turns": 3,
+        "blocked_turns": 0
+      },
+      "correction": {
+        "coverage": 0.6667,
+        "overwritten": 1,
+        "retained": 2,
+        "reconciled": 0,
+        "events": 2
+      },
+      "selective_report": {
+        "accepted": [
+          "e0",
+          "e1"
+        ],
+        "rejected": [],
+        "delta_max_accepted": 0.03,
+        "checks": 256,
+        "mean_loss_before": 2.036875,
+        "mean_loss_after": 2.0175,
+        "improvement": 0.019375000000000142,
+        "notes": []
+      }
+    },
+    "fixed": {
+      "stage": "rollback",
+      "total_ledger": null,
+      "memory_ledger": null,
+      "trust": null,
+      "correction": null,
+      "selective_report": null,
+      "reconciled_keys": [],
+      "registry_gen": 0,
+      "sys_snap": null
+    }
+  },
+  "ci_suite": {
+    "test_file": "simplcore/core/tests/test_guarded_probe.py",
+    "runner": "python -m unittest discover -s simplcore/core/tests -p test_guarded_probe.py",
+    "tests": 23,
+    "passed": true,
+    "stdlib_only": true,
+    "covered": [
+      "ε 边界",
+      "双路径",
+      "探针集指纹",
+      "累计/父子/自适应预算",
+      "确定性排序",
+      "成对/四元 rescue",
+      "轮换与审计视图",
+      "用户隔离",
+      "回放语义",
+      "外部 delta 硬校验",
+      "常数状态",
+      "准入规则"
+    ]
+  },
+  "summary": {
+    "total": 152,
+    "passed": 152,
+    "failed": 0,
+    "all_pass": true
+  }
+}

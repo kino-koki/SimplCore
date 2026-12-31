@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """水印政策守护：默认无水印、误加的字段会被清掉、焊进链路会报错."""
 import torch.nn as nn

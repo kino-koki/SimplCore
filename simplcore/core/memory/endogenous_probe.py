@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """自研路径 M0/M1：架构**内生**的可验证量与闭环（零上游依赖）。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """容量利用（Capacity Utilization）——治"给了容量不用"的训练侧约束.

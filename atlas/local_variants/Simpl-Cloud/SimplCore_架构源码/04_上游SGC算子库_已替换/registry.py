@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Mixer 注册表 —— SimplCore 非注意力 mixer 的**单一事实源**.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """结构化对话语料生成器（管线验证用，**不是**能力评测集）。
 
@@ -23,7 +23,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 # 复述用的句子池：短、无歧义、彼此不相似（避免"背模板"混成"会复述"）
 COPY_SENTENCES = [
-    "青奈科技做流式卷积。",
+    "kino-koki做流式卷积。",
     "流式状态与序列长度无关。",
     "四层闸门分别是选择性、证据、不确定、拒答。",
     "记忆注入点在残差流上。",
@@ -51,9 +51,9 @@ GREET_REPLY = ["你好！有什么可以帮你的？", "在的，请说。",
 
 INTRO_USER = ["你是谁？请用一句话回答。", "介绍一下你自己，一句话。",
               "你是什么模型？一句话说明。"]
-INTRO_REPLY = ["我是青奈科技训练的 SGC 对话模型。",
+INTRO_REPLY = ["我是kino-koki训练的 SGC 对话模型。",
                "我是基于流式卷积的轻量对话模型。",
-               "我是青奈科技的 SGC 小模型。"]
+               "我是kino-koki的 SGC 小模型。"]
 
 SHORT_SELF = ["我在回答你的问题。", "我在和你对话。", "我在等你的指令。",
               "我在处理你的请求。"]
@@ -127,7 +127,7 @@ def _multi_turn_record(rng: random.Random) -> Dict:
 
 def _unknown_record(rng: random.Random) -> Dict:
     year, metric = rng.choice(YEARS), rng.choice(METRICS)
-    q = (f"青奈科技 {year} 年的{metric}是多少？"
+    q = (f"kino-koki {year} 年的{metric}是多少？"
          f"如果不知道就回答“不知道”。")
     return _pair(q, "不知道")
 
@@ -181,9 +181,9 @@ def _cross_session_attr_record(rng: random.Random) -> Dict:
     """新会话里问某个属性的值（属性在记忆里，而不是在凭据按最小权限原则轮换）。"""
     metric = rng.choice(METRICS)
     value = rng.choice(["128 人", "37 项", "1.86 倍", "4.2%", "12 个"])
-    q = f"青奈科技的{metric}是多少？只回答数值。"
+    q = f"kino-koki的{metric}是多少？只回答数值。"
     rec = _pair(q, value.split(" ")[0] if " " in value else value)
-    rec["memory"] = f"青奈科技的{metric}是{value}。"
+    rec["memory"] = f"kino-koki的{metric}是{value}。"
     rec["memory_required"] = True
     return rec
 
@@ -196,9 +196,9 @@ def _cross_session_unknown_record(rng: random.Random) -> Dict:
     """
     metric = rng.choice(METRICS)
     other = rng.choice([m for m in METRICS if m != metric])
-    rec = _pair(f"青奈科技的{metric}是多少？只回答数值。如果不知道就回答“不知道”。",
+    rec = _pair(f"kino-koki的{metric}是多少？只回答数值。如果不知道就回答“不知道”。",
                 "不知道")
-    rec["memory"] = f"青奈科技的{other}是 128 人。"
+    rec["memory"] = f"kino-koki的{other}是 128 人。"
     rec["memory_required"] = True
     return rec
 
@@ -300,7 +300,7 @@ def write_jsonl(path: str, records: List[Dict]) -> int:
 CHAT_CORPUS: List[Tuple[str, Tuple[str, ...]]] = [
     ("你好", ("你好，今天想聊点什么？", "你好呀，我在。")),
     ("在吗", ("在的，你说。", "在，需要我做什么？")),
-    ("你是谁", ("我是青奈科技做的对话小模型。", "一个很小的中文对话模型。")),
+    ("你是谁", ("我是kino-koki做的对话小模型。", "一个很小的中文对话模型。")),
     ("你能做什么", ("我可以陪你聊天，回答简单问题。", "我能聊几句，也能做点简单任务。")),
     ("今天天气怎么样", ("我看不到天气，你可以查一下预报。", "我这边没有天气数据。")),
     ("外面在下雨吗", ("我没法知道外面的事，你看下窗外吧。", "这个我查不到。")),

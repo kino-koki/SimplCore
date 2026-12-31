@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """M3：本仓**自研主干**的 fp64 logits 逐位 oracle（零借壳、零上游权重）。
 

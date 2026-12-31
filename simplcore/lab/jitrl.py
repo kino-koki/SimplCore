@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """JitRL 式测试时优势调制 —— 免训练的持续适应层（v1.2，agent 域）。
 

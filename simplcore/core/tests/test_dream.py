@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Dreaming 循环与 CMT 压缩记忆库的守护测试。"""
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """WaveUnified 守护测试：三模态一条通路、文本严格因果、零注意力、基真共享."""
 from __future__ import annotations

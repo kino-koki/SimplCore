@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """RSI-like 有界二阶自进化：改进机制本身成为可写状态（受控实验态）。
 

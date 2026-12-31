@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """端到端生成流水线：提示词 → 生图多投 → 选优 → 图生视频 → Loop 看片.
 

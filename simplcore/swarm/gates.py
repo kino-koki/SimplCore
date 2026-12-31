@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """验收门：能跑就验，验不了就明说（``ok=None``），不许"看起来没问题".
 

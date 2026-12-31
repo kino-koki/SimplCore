@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplUnity 单元测试：验证「多个小专家 + 路由粘合 = MoE 效果」真实可训练。
 

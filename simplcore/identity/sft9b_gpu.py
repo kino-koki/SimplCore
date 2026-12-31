@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """9B 身份 SFT 的**可直接执行**脚本：卡一开机，一条命令跑完训练→评测→出适配器.
 

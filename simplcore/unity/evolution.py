@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplUnity 后台自进化管理器：模型在真实环境（Computer Use）学代码并把经验写进权重时，
 后台并行长出新的 Unity 小专家——每个新域一份**不同**的数据，训练完原子换入活动模型。

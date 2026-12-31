@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # purity: allow-attention-reference
 # -*- coding: utf-8 -*-
 """L2 取回的**局部精确注意力**实验件（EXPERIMENTAL，不进默认产品线）。

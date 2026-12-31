@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群编排守护测试：交棒不越权、门不撒谎、开会不超员、失败不无限转."""
 from __future__ import annotations
@@ -148,7 +148,7 @@ def test_repetition_gate_catches_loop_style_degeneration():
     with tempfile.TemporaryDirectory() as tmp:
         bad = _write(tmp, "bad.txt", "我是青小团，" * 12)
         good = _write(tmp, "good.txt",
-                      "我是青小团，来自六安市青奈科技，可以帮你写代码、算数学，"
+                      "我是青小团，来自kino-koki，可以帮你写代码、算数学，"
                       "也能把一段视频的提示词改得更细，然后逐帧检查效果。")
         gate = no_repetition()
         r1 = gate.check(make_artifact("t", "text", bad))

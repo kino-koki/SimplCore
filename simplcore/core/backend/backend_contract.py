@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """设备后端算子契约 —— SimplCore 跑上非 PyTorch 运行时的**单一事实源**。
 

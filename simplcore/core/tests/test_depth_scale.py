@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """守护测试：DepthScale（ReZero/LayerScale 式 block 级深度缩放）。
 

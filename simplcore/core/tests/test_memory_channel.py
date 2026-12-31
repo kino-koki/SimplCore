@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """记忆通道的守护测试（SFT 数据层 → 模型注入 → 训练梯度）。
 
@@ -20,7 +20,7 @@ from simplcore.core.dialogue_data import (MEMORY_TASKS, build_records, write_jso
 from simplcore.core.model import SimplCoreModel
 from simplcore.core.tokenization import CharVocab
 
-_ALL = ("用户的名字是小林阿青老周小何青奈科技的营业收入是人员专利数量"
+_ALL = ("用户的名字是小林阿青老周小何kino-koki的营业收入是人员专利数量"
         "市场占有率不知道一二三四五六七八九十流式卷积做"
         "我叫什么名字？请原样重复这句子不要加其他内容")
 
@@ -417,7 +417,7 @@ def test_fitted_encoder_separates_same_template_names() -> None:
     texts = [f"用户的名字是{n}。" for n in NAMES]
     raw = TextKeyEncoder(192)
     fit = TextKeyEncoder(192).fit([f"用户的名字是{n}。" for n in NAMES] * 8
-                                  + ["青奈科技的营业收入是 128 人。"] * 8)
+                                  + ["kino-koki的营业收入是 128 人。"] * 8)
 
     def max_pair_cos(enc):
         V = torch.stack([enc(t) for t in texts])
@@ -432,7 +432,7 @@ def test_fitted_encoder_separates_same_template_names() -> None:
 
 def test_encoder_state_roundtrip_is_bitwise_identical() -> None:
     from simplcore.core.memory import TextKeyEncoder
-    corpus = ["用户的名字是小林。", "用户的名字是阿岚。", "青奈科技的营业收入是 128 人。"]
+    corpus = ["用户的名字是小林。", "用户的名字是阿岚。", "kino-koki的营业收入是 128 人。"]
     enc = TextKeyEncoder(64).fit(corpus * 3)
     back = TextKeyEncoder.from_state(enc.state_dict())
     assert back.fingerprint() == enc.fingerprint()
@@ -506,7 +506,7 @@ def test_fitted_encoder_separates_same_template_names() -> None:
     texts = [f"用户的名字是{n}。" for n in NAMES]
     raw = TextKeyEncoder(192)
     fit = TextKeyEncoder(192).fit([f"用户的名字是{n}。" for n in NAMES] * 8
-                                  + ["青奈科技的营业收入是 128 人。"] * 8)
+                                  + ["kino-koki的营业收入是 128 人。"] * 8)
 
     def max_pair_cos(enc):
         V = torch.stack([enc(t) for t in texts])
@@ -521,7 +521,7 @@ def test_fitted_encoder_separates_same_template_names() -> None:
 
 def test_encoder_state_roundtrip_is_bitwise_identical() -> None:
     from simplcore.core.memory import TextKeyEncoder
-    corpus = ["用户的名字是小林。", "用户的名字是阿岚。", "青奈科技的营业收入是 128 人。"]
+    corpus = ["用户的名字是小林。", "用户的名字是阿岚。", "kino-koki的营业收入是 128 人。"]
     enc = TextKeyEncoder(64).fit(corpus * 3)
     back = TextKeyEncoder.from_state(enc.state_dict())
     assert back.fingerprint() == enc.fingerprint()

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """生物计算主义（BioEnhancer）单元测试：验证论文三支柱真实可训练、且默认零回归。
 

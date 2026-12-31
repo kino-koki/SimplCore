@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """容量利用（capacity）守护测试：损失方向性、门控缓存、模型级挂载、逐位等价。

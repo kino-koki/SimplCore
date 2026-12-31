@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """把多个 run 的 **验证损失曲线** 按 step 对齐成一张表（只读 report.json，不加载模型）。
 

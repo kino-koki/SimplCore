@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """打包落盘：分词、EOS 插入、按文档划分 split、定长窗口切片与 index.json。"""

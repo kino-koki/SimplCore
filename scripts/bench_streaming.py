@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """流式推理基准：状态大小、逐 token 延迟、流式 vs 全量一致性。
 

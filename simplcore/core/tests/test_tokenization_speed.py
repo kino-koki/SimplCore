@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """分词器守护测试：堆驱动 BPE 的**等价性**与**不走老路径**。
 

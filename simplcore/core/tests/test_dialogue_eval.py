@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """对话评测守护测试。
 
@@ -83,7 +83,7 @@ def test_extract_numbers_including_decimal_and_negative() -> None:
 # 判定规则
 # ---------------------------------------------------------------------------
 def test_check_equals_normalizes_both_sides() -> None:
-    ok, _ = Check(equals="青奈科技做流式卷积。").evaluate("青奈科技 做流式卷积")
+    ok, _ = Check(equals="kino-koki做流式卷积。").evaluate("kino-koki 做流式卷积")
     assert ok
 
 

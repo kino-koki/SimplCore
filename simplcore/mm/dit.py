@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 原生 DiT：视频（MiniMax-H3 形状）与图像（SenseNova-U1.6 形状）.
 

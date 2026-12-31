@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蒸馏闭合 —— 用 attention 教师把差距"教"进纯 SGC 学生。
 

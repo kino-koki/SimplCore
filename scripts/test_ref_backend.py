@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """C 参考后端（sc_ref_backend）的本地数值自测 —— 纯 stdlib + ctypes，无 torch 依赖。
 

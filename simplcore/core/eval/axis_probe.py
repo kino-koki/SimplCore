@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # purity: allow-attention-reference —— 本模块内含 **TS 对照臂**（迷你标准
 # Transformer），用于轴 C/D 能力对照的对照组；对照臂自包含、不进运行时、
 # 不进 mixer 注册表（先例：equal_budget.py 的 TS 臂）。定义级豁免见

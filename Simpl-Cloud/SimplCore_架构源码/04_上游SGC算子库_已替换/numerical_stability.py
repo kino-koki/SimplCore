@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """二阶 IIR 长卷积的数值稳定性：误差界 / 基字典排布 / 重同步周期。
 

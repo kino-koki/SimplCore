@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L2 经验账本 —— 可证伪、可回放、可回滚的经验持久化与门控自适应。
 

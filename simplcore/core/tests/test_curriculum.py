@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """curriculum 守护测试 —— 数据闸门 P0-budget-frozen 数据部分的执行器。"""
 from __future__ import annotations

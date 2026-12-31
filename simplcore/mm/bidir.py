@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """双向（非因果）谱卷积 —— 扩散 / 视觉塔 / 视频 DiT 的 token 混合器.
 

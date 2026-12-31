@@ -1,0 +1,526 @@
+{
+  "timestamp": "2027-01-01T00:48:26",
+  "facade": "numpy torch facade + synthetic ybguard package; real source files",
+  "items": [
+    {
+      "group": "runtime",
+      "name": "step() 真跑到 COMMIT（控制流完整）",
+      "ok": true,
+      "value": "commit",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "held-out margin 只读审计 note 真的产生",
+      "ok": true,
+      "value": "['held-out 审计 margin=+0.010000（只读，未参与判定）']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "探针守卫 note 真的产生且只查 active 128 项（held-out 未混进判定）",
+      "ok": true,
+      "value": "['探针守卫：128 项，Δmax=-0.010000 (ε=0.05)，最坏 slow/probe0，平均 loss 改善 +0.010000']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "held-out 审计覆盖 32 条集合外探针",
+      "ok": true,
+      "value": "96 = 64 active + 32 held-out",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "写入准入信任账本真的落账",
+      "ok": true,
+      "value": "{'trust': 1.0, 'clean_turns': 3, 'blocked_turns': 0}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修正覆盖账本真的接进 _write_memory",
+      "ok": true,
+      "value": "{'coverage': 0.6667, 'overwritten': 1, 'retained': 2, 'reconciled': 0, 'events': 2}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "累计漂移账本在 VERIFY 段被构造",
+      "ok": true,
+      "value": "{'budget': 0.5, 'spent': 0.0, 'remaining': 0.5, 'steps': 1, 'rejected_by_budget': 0}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "记忆库真的收到条目（不是空报告）",
+      "ok": true,
+      "value": "wrote_memory=2, bank.adds=1",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "Δmax 超 ε 时进 ROLLBACK 并回滚权重+记忆",
+      "ok": true,
+      "value": "stage=rollback, restore=1",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "拒绝 note 指明最坏路径/探针",
+      "ok": true,
+      "value": "['探针守卫拒绝：最坏单探针漂移 2.990000 nat > ε=0.050000 (path=slow, probe=7)，整轮拒绝; 累计漂移预算不足：本轮 Δmax=2.990000，剩余 0.500000 / 总预算 0.500000，拒绝且不消耗预算; 平均 loss 未真实改善（-0.036875 ≤ 1e-06），整轮拒绝，已回滚权重与记忆'",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "被拒轮系统层账本完全回到巩固前（不消耗预算）",
+      "ok": true,
+      "value": "drift=None, sys_snap=None",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "关闭全部 opt-in 时无探针/held-out 审计 note",
+      "ok": true,
+      "value": "notes=3",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "关闭时三个账本都不构造",
+      "ok": true,
+      "value": "all None",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "关闭时仍正常 COMMIT（不破坏旧路径）",
+      "ok": true,
+      "value": "commit",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "注入文本被 write_admission 挡下且信任被扣",
+      "ok": true,
+      "value": "{'trust': 0.715, 'clean_turns': 1, 'blocked_turns': 1}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "挡下的是「记不记」，step 仍正常完成（生成未受影响）",
+      "ok": true,
+      "value": "commit",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "selective 开启时真的产出逐条准入报告",
+      "ok": true,
+      "value": "{'accepted': ['e0', 'e1'], 'rejected': [], 'delta_max_accepted': 0.0, 'checks': 256, 'mean_loss_before': 1.99, 'mean_loss_after': 1.97, 'improvement': 0.020000000000000018, 'notes'",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "良性条目全部准入且记忆库真收到",
+      "ok": true,
+      "value": "wrote_memory=2, bank=2",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "判定集为 active 64（全量 96 delta 按 id 切分）",
+      "ok": true,
+      "value": "checks=256",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "毒化条目被逐条拒下",
+      "ok": true,
+      "value": "accepted=['e0', 'e2'], rejected=['e1']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "同轮良性条目照常写入（只拒有毒，不整轮回滚）",
+      "ok": true,
+      "value": "bank entries=2",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "条目级拒下不影响本轮生成/COMMIT",
+      "ok": true,
+      "value": "commit",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "缺外部 delta 确证时按退化拒绝写入（不静默放行）",
+      "ok": true,
+      "value": "wrote_memory=0",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "delta 与判定集不对齐时按退化拒绝（硬校验生效）",
+      "ok": true,
+      "value": "wrote_memory=0",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "默认关闭时无选择性报告且历史路径不变",
+      "ok": true,
+      "value": "report=None, wrote=2",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "轮换策略在真实 step() 中触发并写回 registry",
+      "ok": true,
+      "value": "gen=1, rotations=1",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "轮换后隐藏退化在后续轮真的被 ε 门拦截",
+      "ok": true,
+      "value": "stages=['commit', 'commit', 'commit', 'rollback', 'rollback']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "轮换后 active 集内容确实改变（非仅计数）",
+      "ok": true,
+      "value": "first5=['a00', 'a01', 'a03', 'a05', 'a07']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "不可预测审计开启时判定 130 项（active 64 + 抽样 1）×双路径",
+      "ok": true,
+      "value": "['探针守卫：130 项，Δmax=-0.010000 (ε=0.05)，最坏 slow/probe0，平均 loss 改善 +0.010000']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "隔离账本按 user_id 分账（含不可溯源的 default 保守桶）",
+      "ok": true,
+      "value": "users=3, trust={'alice': 1.0, 'bob': 0.7, 'default': 1.0}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "投毒只拖累该用户，另一用户信任不受污染",
+      "ok": true,
+      "value": "trust={'alice': 1.0, 'bob': 0.7, 'default': 1.0}",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "隔离开启时不构造旧的单标量信任账本",
+      "ok": true,
+      "value": "None",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "记忆准入与权重巩固分账且共享总预算池",
+      "ok": true,
+      "value": "parent is total",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "总账本 spent 不超过 probe_budget（拆分不放大总漂移）",
+      "ok": true,
+      "value": "spent=0.0",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修正覆盖回放真的接进 COMMIT 前并产出确证结果",
+      "ok": true,
+      "value": "keys=['q', 'q']",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "回放为只读，不改记忆库写入结果",
+      "ok": true,
+      "value": "wrote_memory=3",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修复前：被拒轮确实消耗了累计预算（缺口成立）",
+      "ok": true,
+      "value": "stage=rollback, spent=0.06",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修复前：被拒轮还留下信任/覆盖/准入报告污染",
+      "ok": true,
+      "value": "3 类账本残留",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修复后：被拒轮预算回到 0（账本回到巩固前 None）",
+      "ok": true,
+      "value": "stage=rollback, ledger=None",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "修复后：信任/覆盖/准入报告/回放键全部回到未构造态",
+      "ok": true,
+      "value": "all clean",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "快照释放是一次性的（COMMIT 轮不残留）",
+      "ok": true,
+      "value": "commit sys_snap=None",
+      "note": ""
+    },
+    {
+      "group": "runtime",
+      "name": "system_restore 逐项恢复账本与 cfg 注册表（快照域完整）",
+      "ok": true,
+      "value": "restored=True",
+      "note": ""
+    }
+  ],
+  "runs": {
+    "full_wiring": {
+      "stage": "commit",
+      "notes": [
+        "权重巩固：1 步，样本 1，loss 1.0 → 0.9",
+        "记忆库写入 2 条（事实 + 修正）",
+        "探针守卫：128 项，Δmax=-0.010000 (ε=0.05)，最坏 slow/probe0，平均 loss 改善 +0.010000",
+        "held-out 审计 margin=+0.010000（只读，未参与判定）",
+        "未提供 config.heldout_eval：「不退步」已由 gate 保证，「越用越好」无判据，不得宣称"
+      ],
+      "wrote_weights": true,
+      "wrote_memory": 2,
+      "rolled_back": false,
+      "correction": {
+        "coverage": 0.6667,
+        "overwritten": 1,
+        "retained": 2,
+        "reconciled": 0,
+        "events": 2
+      },
+      "trust": {
+        "trust": 1.0,
+        "clean_turns": 3,
+        "blocked_turns": 0
+      },
+      "drift": {
+        "budget": 0.5,
+        "spent": 0.0,
+        "remaining": 0.5,
+        "steps": 1,
+        "rejected_by_budget": 0
+      }
+    },
+    "reject_path": {
+      "stage": "rollback",
+      "rolled_back": true,
+      "notes": [
+        "权重巩固：1 步，样本 1，loss 1.0 → 0.9",
+        "记忆库写入 2 条（事实 + 修正）",
+        "探针守卫：128 项，Δmax=2.990000 (ε=0.05)，最坏 slow/probe7，平均 loss 改善 -0.036875",
+        "探针守卫拒绝：最坏单探针漂移 2.990000 nat > ε=0.050000 (path=slow, probe=7)，整轮拒绝; 累计漂移预算不足：本轮 Δmax=2.990000，剩余 0.500000 / 总预算 0.500000，拒绝且不消耗预算; 平均 loss 未真实改善（-0.036875 ≤ 1e-06），整轮拒绝，已回滚权重与记忆"
+      ]
+    },
+    "opt_out": {
+      "stage": "commit",
+      "notes": [
+        "权重巩固：1 步，样本 1，loss 1.0 → 0.9",
+        "记忆库写入 2 条（事实 + 修正）",
+        "未提供 config.heldout_eval：「不退步」已由 gate 保证，「越用越好」无判据，不得宣称"
+      ]
+    },
+    "selective_benign": {
+      "stage": "commit",
+      "report": {
+        "accepted": [
+          "e0",
+          "e1"
+        ],
+        "rejected": [],
+        "delta_max_accepted": 0.0,
+        "checks": 256,
+        "mean_loss_before": 1.99,
+        "mean_loss_after": 1.97,
+        "improvement": 0.020000000000000018,
+        "notes": []
+      },
+      "bank": [
+        [
+          2,
+          [
+            "external evidence text",
+            "evidence原文"
+          ]
+        ]
+      ]
+    },
+    "selective_poison": {
+      "stage": "commit",
+      "report": {
+        "accepted": [
+          "e0",
+          "e2"
+        ],
+        "rejected": [
+          "e1"
+        ],
+        "delta_max_accepted": 0.0,
+        "checks": 384,
+        "mean_loss_before": 1.99,
+        "mean_loss_after": 1.97,
+        "improvement": 0.020000000000000018,
+        "notes": [
+          "拒绝 e1: Δmax=2.990000 > 0.050000 (live/probe7)；其余已提交条目不受影响"
+        ]
+      },
+      "bank": [
+        [
+          2,
+          [
+            "external evidence text",
+            "evidence原文"
+          ]
+        ]
+      ],
+      "notes": [
+        "权重巩固：1 步，样本 1，loss 1.0 → 0.9",
+        "记忆库写入 2 条（事实 + 修正）",
+        "探针守卫：128 项，Δmax=-0.010000 (ε=0.05)，最坏 slow/probe0，平均 loss 改善 +0.010000",
+        "held-out 审计 margin=+0.010000（只读，未参与判定）",
+        "未提供 config.heldout_eval：「不退步」已由 gate 保证，「越用越好」无判据，不得宣称"
+      ]
+    },
+    "rotation_wiring": {
+      "generations": [
+        1
+      ],
+      "stages": [
+        "commit",
+        "commit",
+        "commit",
+        "rollback",
+        "rollback"
+      ],
+      "trigger_notes": [
+        "轮换策略触发：generation=1，active 集已更新（旧 held-out 搬入判定）"
+      ],
+      "reject_notes": [
+        "探针守卫拒绝：最坏单探针漂移 0.060000 nat > ε=0.050000 (path=slow, probe=45)，整轮拒绝，已回滚权重与记忆",
+        "探针守卫拒绝：最坏单探针漂移 0.060000 nat > ε=0.050000 (path=slow, probe=45)，整轮拒绝，已回滚权重与记忆"
+      ],
+      "policy": {
+        "threshold": -0.0005,
+        "patience": 3,
+        "cooldown": 0,
+        "rotations": 1,
+        "alarms": 3,
+        "events": 1
+      }
+    },
+    "trust_isolation": {
+      "report": {
+        "users": 3,
+        "max_users": 64,
+        "unknown_rejected": 0,
+        "trust": {
+          "alice": 1.0,
+          "bob": 0.7,
+          "default": 1.0
+        }
+      },
+      "stage": "commit"
+    },
+    "parent_child_ledger": {
+      "memory": {
+        "budget": 0.5,
+        "spent": 0.0,
+        "remaining": 0.5,
+        "steps": 2,
+        "rejected_by_budget": 0
+      },
+      "total": {
+        "budget": 0.5,
+        "spent": 0.0,
+        "remaining": 0.5,
+        "steps": 3,
+        "rejected_by_budget": 0
+      },
+      "stage": "commit"
+    },
+    "reconcile_wiring": {
+      "keys": [
+        "q",
+        "q"
+      ],
+      "notes": [
+        "修正覆盖回放：确证 2 条待恢复（只读，未改写记忆库）"
+      ],
+      "stage": "commit"
+    },
+    "atomic_gap": {
+      "stage": "rollback",
+      "spent": 0.06,
+      "trust": {
+        "trust": 1.0,
+        "clean_turns": 3,
+        "blocked_turns": 0
+      },
+      "correction": {
+        "coverage": 0.6667,
+        "overwritten": 1,
+        "retained": 2,
+        "reconciled": 0,
+        "events": 2
+      },
+      "selective_report": {
+        "accepted": [
+          "e0",
+          "e1"
+        ],
+        "rejected": [],
+        "delta_max_accepted": 0.03,
+        "checks": 256,
+        "mean_loss_before": 2.036875,
+        "mean_loss_after": 2.0175,
+        "improvement": 0.019375000000000142,
+        "notes": []
+      }
+    },
+    "atomic_fixed": {
+      "stage": "rollback",
+      "total_ledger": null,
+      "memory_ledger": null,
+      "trust": null,
+      "correction": null,
+      "selective_report": null,
+      "reconciled_keys": [],
+      "registry_gen": 0,
+      "sys_snap": null
+    }
+  },
+  "summary": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "all_pass": true
+  }
+}

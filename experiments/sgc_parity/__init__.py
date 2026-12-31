@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """实验分支：完全 SGC 纯度下追平 attention（``exp/sgc-purity-parity``）。
 

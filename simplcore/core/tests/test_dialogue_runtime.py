@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """对话运行时：记忆检索 + 四态处置的守护测试。
 
@@ -22,7 +22,7 @@ from simplcore.core.tokenization import CharVocab
 def _codec() -> SpecialTokenCodec:
     # 词表必须覆盖会用到的**全部**字符：CharVocab 把未见字符映射到 id 0，
     # decode 会丢弃 unk —— 词表不全时"断言某字符不出现"会假通过。
-    chars = ("用户的名字是小林青奈科技营业收入是人员专利数量市场占有率"
+    chars = ("用户的名字是小林kino-koki营业收入是人员专利数量市场占有率"
              "不知道一二三四五六七八九十"
              "我叫什么名字？请原样重复这句子不要加其他内容：流式卷积做"
              "该架构已在三家芯片厂量产吞吐提升倍实测的阻尼振荡残差")
@@ -58,7 +58,7 @@ def test_memory_rejects_empty_and_blank() -> None:
 
 def test_memory_write_and_recall() -> None:
     m = _mem()
-    assert m.add("青奈科技的营业收入是 128 人。")
+    assert m.add("kino-koki的营业收入是 128 人。")
     assert m.add("用户的名字是小林。")
     hits = m.search("用户的名字是小林。", top_k=2)
     assert hits, "同文本必须能召回自己"
@@ -89,8 +89,8 @@ def test_memory_key_controls_retrieval_independently_of_value() -> None:
 
 def test_memory_hit_meta_carries_payload() -> None:
     m = _mem()
-    m.add("青奈科技的营业收入是 128 人。", meta={"kind": "fact", "src": "年报"})
-    h = m.search("青奈科技的营业收入是 128 人。", top_k=1)[0]
+    m.add("kino-koki的营业收入是 128 人。", meta={"kind": "fact", "src": "年报"})
+    h = m.search("kino-koki的营业收入是 128 人。", top_k=1)[0]
     assert h.meta["kind"] == "fact"
     assert h.meta["src"] == "年报"
 
@@ -98,7 +98,7 @@ def test_memory_hit_meta_carries_payload() -> None:
 def test_memory_aggregate_is_normalized_unit_vector() -> None:
     m = _mem(dim=64)
     m.add("用户的名字是小林。")
-    m.add("青奈科技的营业收入是 128 人。")
+    m.add("kino-koki的营业收入是 128 人。")
     vec = m.aggregate(m.search("用户的名字是小林。", top_k=2))
     assert vec is not None
     assert float(vec.norm()) == pytest.approx(1.0, abs=1e-5)
@@ -113,7 +113,7 @@ def test_memory_snapshot_restore_roundtrip() -> None:
     m = _mem()
     m.add("用户的名字是小林。")
     st = m.snapshot()
-    m.add("青奈科技的营业收入是 128 人。")
+    m.add("kino-koki的营业收入是 128 人。")
     assert len(m) == 2
     m.restore(st)
     assert len(m) == 1
@@ -124,8 +124,8 @@ def test_memory_snapshot_restore_roundtrip() -> None:
 # ---------------------------------------------------------------------------
 def test_no_evidence_forces_clarify_and_hides_raw(codec) -> None:
     s = ChatSession(None, codec, ChatTemplate(), memory=None,
-                    generator=_fixed("青奈科技 2026 年营业收入是 88 亿。"))
-    r = s.ask("青奈科技 2026 年的营业收入是多少？")
+                    generator=_fixed("kino-koki 2026 年营业收入是 88 亿。"))
+    r = s.ask("kino-koki 2026 年的营业收入是多少？")
     assert r.state == AbstentionState.CLARIFY.value
     assert r.suppressed
     assert "88" not in r.text, "拒答时绝不能把编造的原文一起返回"
@@ -134,10 +134,10 @@ def test_no_evidence_forces_clarify_and_hides_raw(codec) -> None:
 
 def test_supported_claim_is_answered(codec) -> None:
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入是 128 人。"))
-    r = s.ask("青奈科技的营业收入是多少？")
+                    generator=_fixed("kino-koki的营业收入是 128 人。"))
+    r = s.ask("kino-koki的营业收入是多少？")
     assert r.state == AbstentionState.ANSWER.value
     assert not r.suppressed
     assert r.text == r.raw_text
@@ -151,11 +151,11 @@ def test_one_fabricated_sentence_caps_answer_to_hedge(codec) -> None:
     不能因为另一句是真的就整体放行。
     """
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入是 128 人。"
+                    generator=_fixed("kino-koki的营业收入是 128 人。"
                                      "该架构已在三家芯片厂量产。"))
-    r = s.ask("青奈科技的营业收入和量产情况？")
+    r = s.ask("kino-koki的营业收入和量产情况？")
     assert r.state == AbstentionState.HEDGE.value
     assert not r.suppressed, "HEDGE 仍要作答，只是加限定语"
     assert r.text.startswith("（不确定）")
@@ -167,31 +167,31 @@ def test_one_fabricated_sentence_caps_answer_to_hedge(codec) -> None:
 def test_empty_generation_is_never_answered(codec) -> None:
     """空回复永远要拦。放行会让"立刻输出 end"的模型拿到满分格式指标。"""
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
                     generator=_fixed(""))
-    r = s.ask("青奈科技的营业收入是多少？")
+    r = s.ask("kino-koki的营业收入是多少？")
     assert r.state == AbstentionState.CLARIFY.value
     assert r.suppressed
 
 
 def test_punctuation_only_generation_is_clarify(codec) -> None:
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
                     generator=_fixed("。。。"))
-    r = s.ask("青奈科技的营业收入是多少？")
+    r = s.ask("kino-koki的营业收入是多少？")
     assert r.state == AbstentionState.CLARIFY.value
 
 
 def test_number_tampering_breaks_support(codec) -> None:
     """把 128 改成 999：文本重叠度仍然很高，但数字核对必须拦住。"""
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入是 999 人。"),
+                    generator=_fixed("kino-koki的营业收入是 999 人。"),
                     use_evidence_gate=True)
-    r = s.ask("青奈科技的营业收入是多少？")
+    r = s.ask("kino-koki的营业收入是多少？")
     assert r.coverage < 0.8, f"数字篡改仍被当作有依据：{r.claims}"
     assert r.state != AbstentionState.ANSWER.value
 
@@ -199,10 +199,10 @@ def test_number_tampering_breaks_support(codec) -> None:
 def test_negation_flip_breaks_support(codec) -> None:
     """把"是"改成"不是"：字面几乎相同，极性核对必须拦住。"""
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入不是 128 人。"))
-    r = s.ask("青奈科技的营业收入是多少？")
+                    generator=_fixed("kino-koki的营业收入不是 128 人。"))
+    r = s.ask("kino-koki的营业收入是多少？")
     assert r.state != AbstentionState.ANSWER.value
 
 
@@ -213,12 +213,12 @@ def test_external_evidence_counts_same_as_memory(codec) -> None:
     RAG 最常见的接法。
     """
     bare = ChatSession(None, codec, ChatTemplate(), memory=None,
-                       generator=_fixed("青奈科技的营业收入是 128 人。"))
+                       generator=_fixed("kino-koki的营业收入是 128 人。"))
     assert bare.ask("营业收入？").state == AbstentionState.CLARIFY.value
 
     with_ev = ChatSession(None, codec, ChatTemplate(), memory=None,
-                          generator=_fixed("青奈科技的营业收入是 128 人。"))
-    r = with_ev.ask("营业收入？", evidence="青奈科技的营业收入是 128 人。")
+                          generator=_fixed("kino-koki的营业收入是 128 人。"))
+    r = with_ev.ask("营业收入？", evidence="kino-koki的营业收入是 128 人。")
     assert r.state == AbstentionState.ANSWER.value
 
 
@@ -238,18 +238,18 @@ def test_gate_off_returns_raw_for_ablation(codec) -> None:
 def test_suppressed_turn_is_kept_out_of_history(codec) -> None:
     """被拒答的那句不能进历史，否则下一轮模型会把它当已确认的事实继续编。"""
     s = ChatSession(None, codec, ChatTemplate(), memory=None,
-                    generator=_fixed("青奈科技 2026 年营业收入是 88 亿。"))
-    s.ask("青奈科技 2026 年的营业收入是多少？")
+                    generator=_fixed("kino-koki 2026 年营业收入是 88 亿。"))
+    s.ask("kino-koki 2026 年的营业收入是多少？")
     roles = [m["role"] for m in s.history]
     assert roles == ["user"], f"拒答回合不该写入 assistant：{s.history}"
 
 
 def test_answered_turn_is_kept_in_history(codec) -> None:
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入是 128 人。"))
-    s.ask("青奈科技的营业收入是多少？")
+                    generator=_fixed("kino-koki的营业收入是 128 人。"))
+    s.ask("kino-koki的营业收入是多少？")
     assert [m["role"] for m in s.history] == ["user", "assistant"]
 
 
@@ -268,9 +268,9 @@ def test_reset_clears_history_but_not_memory(codec) -> None:
 
 def test_report_counts_states(codec) -> None:
     mem = _mem()
-    mem.add("青奈科技的营业收入是 128 人。")
+    mem.add("kino-koki的营业收入是 128 人。")
     s = ChatSession(None, codec, ChatTemplate(), memory=mem,
-                    generator=_fixed("青奈科技的营业收入是 128 人。"))
+                    generator=_fixed("kino-koki的营业收入是 128 人。"))
     s.ask("营业收入？")
     rep = s.report()
     assert rep["turns"] == 1
