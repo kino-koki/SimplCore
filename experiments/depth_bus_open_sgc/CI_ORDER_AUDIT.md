@@ -80,3 +80,22 @@ Build wheel → make state → verify_deliverables → Generate SBOM
 - 不训练、不测吞吐、不产生新质量宣称；§9 不撤销，
   门禁 224/224 ≠ 整体生产可用度 100%。
 - `full` job 的 torch 安装失败不在本轮修复范围，如实保留。
+
+## 6. 第四次 dispatch：core + package 全绿，full 的 index 缺陷
+
+run `52990222869`（head `ef7da1e`）：core **85/85**、package **12/12**
+全绿 ⇒ §3 的顺序修复被云端证实；full 仍在第 4 步
+`Install torch (CPU) for full checks` 失败。
+
+根因（pip 语义，非 runner 玄学）：原命令
+`python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu`
+中 `--index-url` **整体替换默认 PyPI**，于是 numpy / pyyaml / pytest 也被迫
+去 PyTorch CPU wheel index 解析；该 index 只服务 torch 系 wheel，不提供这些
+通用包 ⇒ 安装必失败。修法拆成两行（通用依赖走 PyPI、torch 单独走 CPU
+index），不改任何判据、步数仍 78/4/4；`install_ci.sh` 同步产物 sha 一致，
+`MANIFEST.sha256` 只动 `deploy/ci/ci.yml` 一条，全清单零失配，
+`check_ci_equiv --check` 与 `ci_entrypoint_check`（含 W8）全 PASS，
+本地干净 runner 同构复验 224/224、七闸复算与修复前逐位相同。
+
+云端 torch wheel 本身能否装上不由本仓代码决定；若 runner 侧安装仍受阻，
+按 `NOT_EXECUTED` 口径如实保留，不冒充全绿、不改写判据。

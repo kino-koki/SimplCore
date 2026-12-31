@@ -209,7 +209,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install torch (CPU) for full checks
-        run: python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu
+        # --index-url 会整体替换默认 PyPI：原先一条命令里 numpy/pyyaml/pytest
+        # 也被迫去 PyTorch CPU wheel index 找，该 index 不提供这些包 ⇒ 安装必失败。
+        # 拆开后通用依赖走 PyPI、torch 单独走 CPU index（不改任何判据/步数）。
+        run: |
+          python -m pip install -q numpy pyyaml pytest
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: Architecture self-check
         run: python scripts/validate_imports.py --quick
       - name: Full pytest suite
