@@ -75,3 +75,11 @@ python3 check.py                                    # 产物前固定判据，5 
 该 CI 断裂属工程落地问题，与本实验结论分开：五闸判据由 `check.py`
 独立复算（本地 PASS），不依赖该 workflow 是否通过；`RESULTS.json` 的读数
 全部来自本地真实实跑，不因云端 step 失败而改写。
+
+**后续定位（原失败记录保留不删）**：根因是
+`production_readiness_gate.py` 的 c52 硬断言 `"main" in local_branches`，
+而 `actions/checkout@v4` 在非默认分支 `maint/*` 上只创建该 ref 的本地分支，
+干净 runner 无本地 `main`。已按口径纠正为「登记与 git 实态逐项一致」
+（比原判据更严格），同步 `MANIFEST.sha256`；本地正常态与无 main 态均
+224/224、负对照能抓出不一致。完整实证链见
+[`CLOUD_CI_ROOT_CAUSE.md`](CLOUD_CI_ROOT_CAUSE.md)。
