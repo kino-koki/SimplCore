@@ -99,3 +99,24 @@ index），不改任何判据、步数仍 78/4/4；`install_ci.sh` 同步产物 
 
 云端 torch wheel 本身能否装上不由本仓代码决定；若 runner 侧安装仍受阻，
 按 `NOT_EXECUTED` 口径如实保留，不冒充全绿、不改写判据。
+
+## 7. 第五次 dispatch：full 的 pytest 套件（本地 NOT_EXECUTED）
+
+run `52991640315`（head `3d4dc5f`）：core **85/85**、package **12/12**、
+full 前 5 步含 `Install torch (CPU)` **全部 success** ⇒ §6 的 index 拆分
+被云端证实，torch 已装上。full 第 6 步 `Full pytest suite`
+（`python -m pytest -q -p no:cacheprovider simplcore/core/tests`）失败，
+run conclusion 仍为 `failure`。
+
+**本地不可复现，如实标 `NOT_EXECUTED`，不猜测、不按结果改判据**：
+- 本沙盒无 torch；`pip install torch --index-url …/whl/cpu` 返回
+  `Could not find a version that satisfies the requirement torch`（网络策略），
+  故 97 个测试文件无法本地跑；
+- `GET /actions/jobs/<id>/logs` 返回 403 `policy_default_denied`（拒绝重定向
+  到 `productionresultssa10.blob.core.windows.net`），**云端日志不可读**，
+  只能登记到 step 级，不臆测具体失败用例。
+
+修到这里为止：三处 ci.yml 缺陷（c52 分支名假设、SBOM/manifest 顺序、
+`--index-url` 全局替换）全部有本地实证 + 云端复验，core 与 package 已稳定全绿。
+full pytest 套件的失败与本实验的七闸判据**无关**，不冒充全绿、不撤销 §9、
+不产生任何质量宣称。
