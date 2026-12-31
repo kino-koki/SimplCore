@@ -93,3 +93,14 @@ cd experiments/depth_bus_open_sgc
 python3 depth_bus_bench.py --out RESULTS.json   # 正式档，约 20 分钟
 python3 check.py                                # 七闸复算（退出码非 0 = 有闸判负）
 ```
+
+## 云端 CI 附带复核（如实登记，不与结论冲抵）
+
+新分支 dispatch 标准 CI（run `52987846041`，head `e82810f`）：
+core **85/85 全绿**（c52 分支名修复被云端证实），package 第 6 步
+`Repository state self-check` FAIL、full 的 `Install torch (CPU)` FAIL
+⇒ run `failure`。根因是 `Generate SBOM` 改写 tracked 的 `docs/SBOM.json`
+导致 `MANIFEST.sha256` 失配、`make state` 自锁；已把清单校验前移到 SBOM
+生成之前（只改 step 顺序，不动判据），本地干净 runner 同构复验全过，
+本实验七闸复算与修复前逐位相同。完整实证链见
+[`CI_ORDER_AUDIT.md`](CI_ORDER_AUDIT.md)。失败 run 全部保留不删。
