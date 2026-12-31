@@ -68,5 +68,21 @@
   },
   "stage40_note": "阶段四十：六子轮连续迭代；C++ 源码与包装零改动；C_ABI_TRUSTS_CALLER_BUFFER 边界登记；越界探针独立子进程隔离",
   "stage41_note": "第四十一阶段：全仓命名审计 + POLE_BANK IIR 底层算子优化 + BEST_VARIANT 单一收口；新增产物零编号；C++ 源码/包装原地改这一份",
-  "stage42_note": "第四十二轮：C++ 重写 sgc_kernels 缓存与 selective_forward 对照臂；8 导出；独立进程 ABBA 实测更强；新增零编号"
+  "stage42_note": "第四十二轮：C++ 重写 sgc_kernels 缓存与 selective_forward 对照臂；8 导出；独立进程 ABBA 实测更强；新增零编号",
+  "stage43_note": {
+    "title": "最终收口（整合层）：主索引与交付指向同步到当前基底",
+    "base_head": "c2dcbf35cf",
+    "action": "INDEX.md 追加「最终收口」导航；BEST_RECIPE / BEST_VARIANT 追加 final_closeout 字段；本文件只追加本 note；MANIFEST.sha256.local 重算受影响条目",
+    "not_backfilled": [
+      "remote_head",
+      "as_of_head",
+      "historical_snapshot",
+      "manifest_self_sha256",
+      "pending_M",
+      "identical"
+    ],
+    "current_trust_root": "远端 git tree，由 verify_integration.py --tree 全量比对背书",
+    "note": "manifest_self_sha256 为历史快照值，与当前清单实际 sha 不一致属预期（不回填以免写循环）；清单自身由 --tree 复核背书",
+    "historical_snapshot_note": "历史字段不代表当前 head，原样保留"
+  }
 }

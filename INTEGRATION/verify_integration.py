@@ -120,7 +120,7 @@ try:
     dirty = ""
     for attempt in range(2):
         try:
-            dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
+            dirty = subprocess.run(["git", "-c", "safe.directory=" + ROOT, "-C", ROOT, "status", "--porcelain"],
                                    capture_output=True, text=True, timeout=120).stdout.strip()
             break
         except subprocess.TimeoutExpired:
@@ -143,7 +143,7 @@ check("覆盖完备性清单路径齐备",
 
 # 12. 本地 git 索引不落后于基底（防 API 推送后索引外文件静默丢失）
 try:
-    idx = subprocess.run(["git", "-c", "core.quotepath=false", "-C", ROOT, "ls-files"],
+    idx = subprocess.run(["git", "-c", "safe.directory=" + ROOT, "-c", "core.quotepath=false", "-C", ROOT, "ls-files"],
                          capture_output=True, text=True, timeout=180).stdout.splitlines()
     idx_ok = len(idx) >= s["base"]["head_files"]
     idx_detail = f"索引 {len(idx)} 条 / 基底 {s['base']['head_files']} 文件"
@@ -339,7 +339,38 @@ check("证据链收敛齐备且两次台架错误留痕", cv_ok,
       f"跨进程 0/0；4 档 sha 一致；并发 {rb.get('concurrent', {}).get('max_abs_vs_serial')}；"
       f"相对误差 {dg.get('relative_max_over_rms')}；留痕 {len(cv.get('falsification_log', []))} 次")
 
-# 21. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 21. 主索引最终收口：当前指向同步、证据入口齐备、历史快照未回填
+close_base = "c2dcbf35cf"
+fd = os.path.join(ROOT, "INTEGRATION", "FINAL_DELIVERY.md")
+fd_text = ""
+if os.path.isfile(fd):
+    with open(fd, encoding="utf-8") as f:
+        fd_text = f.read()
+fc_recipe = recipe["meta"].get("final_closeout", {})
+fc_variant = variant.get("final_closeout", {})
+note43 = delivery.get("stage43_note", {})
+closeout_ok = (
+    os.path.isfile(fd)
+    and "## 最终收口（整合层，追加导航）" in index
+    and close_base in index
+    and "INTEGRATION/FINAL_DELIVERY.md" in index
+    and fc_recipe.get("base_head", "").startswith(close_base)
+    and fc_variant.get("base_head", "").startswith(close_base)
+    and note43.get("base_head", "").startswith(close_base)
+    and "not_backfilled" in note43
+    and delivery["remote_head"].startswith("fe3e9637f0")
+    and snap["head"].startswith(s["base"]["remote_head"])
+    and "wall-clock 绝对时间不外推" in fd_text
+    and "不宣称状态轴最优" in fd_text
+    and "不宣称单配置通吃" in fd_text
+    and "历史快照不回填" in fd_text
+    and "run_optimal_checks.py" in fd_text
+)
+check("主索引最终收口且历史快照未回填", closeout_ok,
+      f"基底 {close_base}；INDEX/FINAL_DELIVERY/BEST_RECIPE/BEST_VARIANT/DELIVERY_CHECK 五处齐备；"
+      f"remote_head 保持 {delivery['remote_head'][:10]}，snap 保持 {snap['head'][:10]}")
+
+# 22. 可选：与远端 git tree 快照机械比对（推送后全量复核）
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):

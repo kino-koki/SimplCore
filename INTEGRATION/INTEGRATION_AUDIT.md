@@ -511,3 +511,56 @@ quick guard 把 `length_beyond_1M` 列入 `deferred_checks`，不伪判。
 推送后由 `--tree` 全量比对背书。最终口径
 `REVOLUTION_CONFIRMED_DEPLOYABLE_EVIDENCE_CONVERGED`：
 **结论不依赖单进程、不依赖特定优化档、误差来源已知且有界**。
+
+## 17. 第十二轮：主索引最终收口与终态交付卡片
+
+前 11 轮把结论推到 `REVOLUTION_CONFIRMED_DEPLOYABLE_EVIDENCE_CONVERGED`，
+但收口检查发现一个真实的可读性缺口：`research/sgc_validation/INDEX.md` 的
+「当前 head 指向」段、`BEST_RECIPE.json` 的 `meta.sync.head`、
+`BEST_VARIANT.json` 的 `sync.head` 都停在**第 2 轮**的
+`36da7dab62`，**落后 9 轮**；新人 clone 后读主索引仍会以为最优版本停在
+12-28。这正是第一轮挂着的承诺（"若要把 INDEX/BEST_RECIPE/BEST_VARIANT
+同步到新 head 并连带重算两份清单哈希，说一声即可继续"）。本轮「继续」
+把它做实，且**不破坏不回填历史快照纪律**。
+
+**同步（只追加，不改写历史段）**：
+- `INDEX.md` 追加「最终收口（整合层，追加导航）」段：当前基底 head
+  `c2dcbf35cf`（写入时远端 `main`，**不写本 commit sha**以免写循环）、
+  2478 文件 / INTEGRATION 30 文件；**唯一活入口**指向
+  [`INTEGRATION/FINAL_DELIVERY.md`](FINAL_DELIVERY.md)；12 轮证据链收成
+  一张语义名入口表；一条命令验收与 `--tree` 复核方式。
+- `BEST_RECIPE.json` 只追加 `meta.final_closeout`：`items`（10 项）、
+  `meta.note`、`meta.sync` 与全部既有键**一项未改**（脚本内断言校验）。
+- `BEST_VARIANT.json` 只追加顶层 `final_closeout`：`sync` / `groups` /
+  `policy_check` 原样保留（断言校验）。
+- `DELIVERY_CHECK.json` 只追加 `stage43_note`，列出 `not_backfilled`
+  字段清单与当前信任根；`remote_head` 仍为 `fe3e9637f0`。
+- `MANIFEST.sha256.local` **重算 4 条**（INDEX / BEST_RECIPE /
+  BEST_VARIANT / DELIVERY_CHECK），仍为 198 条、自身排除。
+
+**终态交付卡片** `INTEGRATION/FINAL_DELIVERY.md`：一句话结论、核心读数表、
+12 轮证据链表、按成本排序的复现命令、**9 条精确边界**、当前状态与
+"后续并行推送如何机械判定"的收尾。不新增结论、不改算子。
+
+**边界与纪律**：`HEAD_SNAPSHOT.json` 的 head 保持 `36da7dab62`
+（推送前最终交付快照，按 `historical_note` 不回填）；`DELIVERY_CHECK.json`
+的 `remote_head` / `as_of_head` / `manifest_self_sha256` /
+`historical_snapshot` 保持历史值（`manifest_self_sha256` 与当前清单实际
+sha 不一致属预期，清单自身由 `--tree` 复核背书）；当前 head 一律由
+`verify_integration.py --tree` 机械复核，文档内不写死本 commit sha。
+`DENIED` / `NOT_ALL_GATES` / §35 U6 / README §9 / 配方 10 项全保留；
+不作超越 Mamba 的端到端梯度真训 LM 质量宣称；`no_new_mechanism`，
+既有实现层路径字节零改动。
+
+**本轮抓到的一次环境健壮性问题（如实留痕）**：自检首跑出现
+`[FAIL] 本地索引不落后于基底 — 索引 0 条`，成因是沙盒 git 报
+`detected dubious ownership`，`git ls-files` 返回空而非索引落后。
+修法是给两处 git 调用加 `-c safe.directory=<ROOT>`（**不改仓库内容**），
+使自检不再依赖全局 config；重跑后索引 2478 条正常。与历次台架设计错误
+同款处理：先排除台架自身故障，再信它的 FAIL。
+
+**固化**：自检新增「主索引最终收口且历史快照未回填」核验（五处
+`final_closeout` 齐备、9 条边界关键词、两个历史 head 原样保留）；
+`OPTIMAL_STACK.json` 加 `final_closeout`、`integration_files` 至 31；
+`PROJECT_MAP.json` 同步 INTEGRATION 文件数；`QUICK_START.md` 与
+`OPTIMAL_VERSION.md` 指向唯一活入口；推送后由 `--tree` 全量比对背书。

@@ -260,7 +260,8 @@
     "INTEGRATION/streaming_infinity.py",
     "INTEGRATION/CONVERGENCE.md",
     "INTEGRATION/CONVERGENCE_EVIDENCE.json",
-    "INTEGRATION/robustness_convergence.py"
+    "INTEGRATION/robustness_convergence.py",
+    "INTEGRATION/FINAL_DELIVERY.md"
   ],
   "unchanged_existing_files": false,
   "post_push_verification": {
@@ -548,5 +549,25 @@
       "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销",
       "历史 sha 不回填"
     ]
+  },
+  "final_closeout": {
+    "status": "DELIVERY_CLOSED",
+    "base_head": "c2dcbf35cf",
+    "live_entry": "INTEGRATION/FINAL_DELIVERY.md",
+    "index_section": "research/sgc_validation/INDEX.md 「最终收口」段",
+    "synced_files": [
+      "research/sgc_validation/INDEX.md",
+      "research/sgc_validation/BEST_RECIPE.json",
+      "research/sgc_validation/BEST_VARIANT.json",
+      "research/sgc_validation/DELIVERY_CHECK.json",
+      "research/sgc_validation/MANIFEST.sha256.local"
+    ],
+    "local_manifest_recomputed": 4,
+    "not_backfilled": [
+      "DELIVERY_CHECK.remote_head / as_of_head / manifest_self_sha256",
+      "HEAD_SNAPSHOT.head"
+    ],
+    "note": "主索引从落后 9 轮同步到当前基底；历史快照按 historical_note 不回填以免写循环；当前 head 由 --tree 复核",
+    "boundaries": "全部判负结论、配方 10 项、README §9 原样保留"
   }
 }

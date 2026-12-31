@@ -5,7 +5,11 @@
     "status": "CLOSED_SYNTHETIC",
     "note": "只是把前 28 阶段已验证的最优项汇成一份清单；不新增算子、状态、参数，不新建 mixer 后缀名；v2 追加第三十阶段全局最优性审计背书，配方本身未改动一项；v2b 追加同噪声档支配检验与全档最优 lref 背书",
     "version": "v2_global_audit",
-    "sync": {"head": "36da7dab62dab13d67f89450100bf991227414d0", "action": "去重重复追加的 v2/v2b 背书句；配方 10 项与全部既有键一项未改", "note": "§33/§34/§35 正面能力属挂载形式与任务相关能力层，不进本配方；DENIED 主判据与 NOT_ALL_GATES 不撤销"},
+    "sync": {
+      "head": "36da7dab62dab13d67f89450100bf991227414d0",
+      "action": "去重重复追加的 v2/v2b 背书句；配方 10 项与全部既有键一项未改",
+      "note": "§33/§34/§35 正面能力属挂载形式与任务相关能力层，不进本配方；DENIED 主判据与 NOT_ALL_GATES 不撤销"
+    },
     "global_optimality_audit": {
       "stage": 30,
       "files_scanned": 37,
@@ -23,6 +27,14 @@
       "noise_bands": 5,
       "best_lref_by_noise_all_2048": true,
       "noise_monotone_amplification": true
+    },
+    "final_closeout": {
+      "base_head": "c2dcbf35cf",
+      "action": "追加当前基底 head 指向与唯一活入口；sync.head / note / items 与全部既有键一项未改",
+      "live_entry": "INTEGRATION/FINAL_DELIVERY.md",
+      "index": "research/sgc_validation/INDEX.md 的「最终收口」段",
+      "audit": "INTEGRATION/INTEGRATION_AUDIT.md §17",
+      "boundary": "历史快照字段不回填；DENIED 与 NOT_ALL_GATES 不撤销；配方 10 项不扩充"
     }
   },
   "items": [

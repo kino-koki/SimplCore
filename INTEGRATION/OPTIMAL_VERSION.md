@@ -5,6 +5,7 @@
 > 验证目录 199 文件 / `MANIFEST.sha256.local` 198 条。
 > 本目录是**整合层**：不新增架构、不改判负结论、不新建带编号的并行版本，
 > 只把散落在 146 个提交里的「已知最好」收成一套可查、可复现、可推送的最优栈。
+> 终态交付：[`FINAL_DELIVERY.md`](FINAL_DELIVERY.md)（唯一活入口 / 全部边界 / 复现命令）；
 > 证据链收敛：[`CONVERGENCE.md`](CONVERGENCE.md)（落盘跨进程 / 编译档与并发 / 误差诊断）；
 > 流式无限长：[`STREAMING_INFINITY.md`](STREAMING_INFINITY.md)（4M 非均匀分段 + 状态可持久化）；
 > 1M 实测：[`ULTIMATE_SCALE.md`](ULTIMATE_SCALE.md)（流式续跑逐位对偶 + 3 seeds CI）；
@@ -129,6 +130,7 @@
   python research/sgc_validation/judge_realtrain.py --self-test
   python scripts/ultra_long_recall_check.py     # §34 8/8
   python scripts/unified_single_config_check.py # §35 8/8
+  cat INTEGRATION/FINAL_DELIVERY.md                          # 唯一活入口
   python INTEGRATION/robustness_convergence.py --phase guard  # 证据链收敛
   python INTEGRATION/streaming_infinity.py --quick   # 流式无限长 guard
   python INTEGRATION/ultimate_scale.py --phase million --no-python-dual
@@ -156,6 +158,7 @@
   `INDEX.md` 追加当前 head 与 7 个能力入口、`BEST_RECIPE.json` 去重、
   `BEST_VARIANT.json` 修正为 8 导出、`HEAD_SNAPSHOT.json` 刷新、
   `MANIFEST.sha256.local` 重算 4 条；纳入并行推送的 §35。
+- 第十二轮做了（最终收口）：发现 `research/sgc_validation/INDEX.md` 与 `BEST_RECIPE`/`BEST_VARIANT` 的当前指向停在第 2 轮 head `36da7dab62`，**落后 9 轮**。追加「最终收口」导航段同步到基底 `c2dcbf35cf`、把 12 轮证据入口收成一张表、指定 `FINAL_DELIVERY.md` 为唯一活入口；两处 JSON 只追加 `final_closeout` 字段（配方 10 项、groups、sync、note 一项未改），`DELIVERY_CHECK` 只追加 `stage43_note`，`MANIFEST.sha256.local` 重算 4 条。`HEAD_SNAPSHOT.head` 与 `DELIVERY_CHECK.remote_head` 按历史快照纪律**不回填**。详见 `FINAL_DELIVERY.md` 与审计 §17。
 - 第十一轮做了（证据链收敛）：把上一轮"落盘/跨进程"措辞补成**真 subprocess + 磁盘 state**（3 进程、2 次边界、逐位 0.0）；补新内核缺的 P90 纪律——**4 档编译输出 sha 完全一致**、`-ffast-math` 负对照如实登记但不交付、**3 进程并发 ≡ 顺序逐位 0**；只读诊断对偶误差（相对 RMS 2.99e-06、8 段无位置放大、内核未改）。又抓到并修正 2 次台架设计错误，留痕不藏。17/17 全过，详见 `CONVERGENCE.md`。
 - 第十轮做了（流式无限长）：把「1M / 16 段续跑」推到 **4M / 64 粗段 vs 931 非均匀细段**，逐位 0.0；第 32 块边界与 4M 累计状态上两次**状态序列化→恢复均逐位 0.0**（16040 B 定长），证明无限长不依赖单进程内存；累计对偶 32768→1M 长度 ×32 误差仅 ×1.0714 判为饱和；中途抓到并修正一次台架设计错误（先推进再序列化），留痕不藏。11/11 全过，详见 `STREAMING_INFINITY.md`。
 - 第九轮做了（补实两处缺口）：把上一轮明确标注的「闭式 1M 外推非实测」补成 **L=1048576 实跑**（C++ 1.345s vs Python 130.771s，97.2×，逐位对偶 1.073e-05）；新增 `sgc_quality_resume` 导出，**16 段续跑与一次连续处理逐位相同（0.0）**，构造性证明 O(1) 常驻状态 ⇒ 可流式无限长；把单 seed 共模诊断补成 **3 seeds × 5 档 bootstrap CI 全正、饱和宽度 0.00116**。11/11 判定全过，详见 `ULTIMATE_SCALE.md`。

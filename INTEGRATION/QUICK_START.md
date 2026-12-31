@@ -2,6 +2,7 @@
 
 > 12 条命令，从"能不能跑"到"是不是全面最优版本"。全部在本轮实跑过；
 > 括号内是本环境（2 vCPU / 无 torch / CPU）实测结果。
+> 唯一活入口与全部边界见 [`FINAL_DELIVERY.md`](FINAL_DELIVERY.md)；
 > 完整背景见 [`PROJECT_MAP.md`](PROJECT_MAP.md) 与
 > [`OPTIMAL_VERSION.md`](OPTIMAL_VERSION.md)。
 

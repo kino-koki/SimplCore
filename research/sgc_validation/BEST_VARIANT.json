@@ -56,6 +56,16 @@
   "no_deletion": true,
   "no_rename": true,
   "no_api_change": true,
-  "sync": {"head": "36da7dab62dab13d67f89450100bf991227414d0", "action": "C++ 同构后端组指向更新为 8 导出；其余选优结论、policy_check 与既有键全部保留", "note": "整合层 INTEGRATION/OPTIMAL_VERSION.md 为唯一收口入口"},
-"source": "results_optimize_more.json E218（原地追加/刷新，未新建版本文件）"
+  "sync": {
+    "head": "36da7dab62dab13d67f89450100bf991227414d0",
+    "action": "C++ 同构后端组指向更新为 8 导出；其余选优结论、policy_check 与既有键全部保留",
+    "note": "整合层 INTEGRATION/OPTIMAL_VERSION.md 为唯一收口入口"
+  },
+  "source": "results_optimize_more.json E218（原地追加/刷新，未新建版本文件）",
+  "final_closeout": {
+    "base_head": "c2dcbf35cf",
+    "action": "追加当前基底 head 指向与唯一活入口；sync / groups / policy_check 与全部既有键未改",
+    "live_entry": "INTEGRATION/FINAL_DELIVERY.md",
+    "note": "C++ 同构后端组仍为 8 导出；INTEGRATION/sgc_quality_fast.cpp 为实现层翻译延伸，非新后端组"
+  }
 }

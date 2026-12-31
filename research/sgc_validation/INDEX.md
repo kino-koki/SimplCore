@@ -195,3 +195,38 @@ python purity_guard.py
 §34 主台 `NOT_ALL_GATES` 与诊断 `DIAGNOSTIC_NOT_ALL_GATES` 判负全保留；
 §35 门控相加注入统一了「LM 主干 + 召回表」的挂载形式（U1~U5 全过，LM 台 +0.00119 bpc），但 U6 召回台判负 ⇒ **召回精度仍由 §34 int8 任务相关配置承载，不宣称单配置通吃**；两轴并列不冲抵；`BEST_RECIPE`
 10 项配方一项未改，`DENIED` 主判据不撤销。
+
+## 最终收口（整合层，追加导航）
+
+> 本节是**追加导航**，不改写上方「当前 head 指向」段（`36da7dab62` / 199 文件）
+> 与「交付一致性」段的历史核对结论（`fe3e9637f0` / 127 文件）。两者按
+> `DELIVERY_CHECK.json` 的 `historical_note` / `historical_snapshot_note` 不回填，
+> 以免写循环；本节只补当前指向与证据入口。
+
+- **当前基底 head**：`c2dcbf35cf`（本段写入时远端 `main`，非本段所在 commit）；
+  远端 tree **2478 文件**、`INTEGRATION/` **30 文件**、验证目录 **199 文件**。
+  当前 head 一律以 `verify_integration.py --tree <远端 tree 快照>` 机械复核为准，
+  不在文档内写死本 commit 的 sha。
+- **唯一活入口**：[`INTEGRATION/FINAL_DELIVERY.md`](../../INTEGRATION/FINAL_DELIVERY.md)
+  （终态交付卡片）；总纲 [`INTEGRATION/OPTIMAL_VERSION.md`](../../INTEGRATION/OPTIMAL_VERSION.md)、
+  机读版 [`INTEGRATION/OPTIMAL_STACK.json`](../../INTEGRATION/OPTIMAL_STACK.json)。
+- **一条命令验收**：`python INTEGRATION/run_optimal_checks.py`（32 项，
+  30 PASS / 2 SKIP / 0 FAIL）；加 `--train` 为 34 项。最短路径见
+  [`INTEGRATION/QUICK_START.md`](../../INTEGRATION/QUICK_START.md)。
+
+| 证据链（语义名，按轮次） | 入口 | 一句话 |
+|---|---|---|
+| 覆盖完备性对账 | `INTEGRATION/COVERAGE_COMPLETENESS.md` | 77 份报告穷举，正向成果并列登记、不冲抵判负 |
+| 可执行验收 | `INTEGRATION/OPTIMAL_CHECKS.md` | 一条命令串跑自证 + 抓索引外静默丢失 |
+| 最优性/外推/真训对账 | `INTEGRATION/OPTIMALITY_LEDGER.md` | 四句要求逐条机械对账，`cost_law` 判负不改写 |
+| 革命性迭代 | `INTEGRATION/REVOLUTION.md` | 质量臂 C++ 同构，89×，帕累托前沿塌缩为单点 |
+| 证伪→新路→极大值 | `INTEGRATION/EXTRAPOLATION_PROOF.md` | 绝对 bpc 口径证伪；闭式 O(1)/O(L²) + 共模校正 + 内存墙 |
+| 1M 实测 + 3 seeds | `INTEGRATION/ULTIMATE_SCALE.md` | L=1M 实跑 97.2×；16 段续跑逐位同；CI 全正 |
+| 流式无限长 | `INTEGRATION/STREAMING_INFINITY.md` | 4M / 931 非均匀段逐位无关；状态可持久化 |
+| 证据链收敛 | `INTEGRATION/CONVERGENCE.md` | 落盘跨进程、4 档编译、并发逐位；误差来源已知有界 |
+| 全轮次审计 | `INTEGRATION/INTEGRATION_AUDIT.md` | §1~§17 逐轮记录，含每次证伪与台架错误留痕 |
+
+判负结论 `DENIED`、`NOT_ALL_GATES`、`DIAGNOSTIC_NOT_ALL_GATES`、§35 U6、
+README §9 诚实边界、`BEST_RECIPE` 10 项配方全部原样保留；
+最优栈按任务相关双轴并列登记，**不宣称单配置通吃**，不作超越 Mamba 的
+端到端梯度真训 LM 质量宣称。
