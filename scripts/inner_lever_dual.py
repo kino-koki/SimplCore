@@ -72,9 +72,12 @@ def main():
                 if isinstance(n, ast.Attribute): ids.add(n.attr)
     found = sorted(x for x in BANNED if any(x in str(i).lower() for i in ids))
     assert not found, found
-    # LTI：θ 只由参数与常数派生、ρ 为 sigmoid(参数)，均与 t 无关
+    # LTI：θ 只由参数与常数派生、ρ 为 sigmoid(参数 + 常数偏置)，均与 t 无关。
+    # 源码侧 ρ 已拆成 _rl（参数 logit_rho + cfg 派生常数偏置 _rb）再 sigmoid，
+    # 语义仍是「与 t 无关的常数派生」；本判据按当前源码实态同步识别串。
     assert "for t in range(L):" in src and "sgc_theta_train" in src
-    assert "rho = P[p + \"logit_rho\"].sigmoid()" in src
+    assert "_rl = (P[p + \"logit_rho\"] + Tensor(_rb.reshape(M,))" in src
+    assert "rho = _rl.sigmoid().reshape(M, 1)" in src
     # 状态字节：解析核/极点库只依赖 M、K、d，不依赖 L
     st = {L_: dict(sgc=(2 * 8 * L.D + 4 * L.D + 4 * L.D) * 4,
                    mamba=8 * L.D * 4) for L_ in (32, 128, 512)}

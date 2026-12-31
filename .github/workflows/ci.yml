@@ -22,6 +22,10 @@ jobs:
         run: python simplcore/core/tests/test_smm_self_evolution.py
       - name: Production readiness gate (torch-free)
         run: python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
+      - name: Repository state self-check
+        run: make state
+      - name: Deliverables verification (manifest + repo state)
+        run: make deliverables
       - name: Tokenizer-free ablation (quick, single-variable contract)
         run: python scripts/tokenizer_free_bench.py --quick --out /tmp/tf_quick.json --report /tmp/tf_quick.md
       - name: Tokenizer promotion gate (preregistered, read-only)
@@ -130,10 +134,6 @@ jobs:
         run: python scripts/total_fair_arbitration.py --dual
       - name: Total-fair prereg (read-only)
         run: python scripts/total_fair_arbitration.py --check
-      - name: Repository state self-check
-        run: make state
-      - name: Deliverables verification (manifest + repo state)
-        run: make deliverables
       - name: Claims index check (static, 8 gates)
         run: python scripts/claims_index_check.py
       - name: Fastpath wiring check (static, 8 gates)

@@ -10,9 +10,9 @@
   W3  .gitignore 明确忽略该路径（本地安装产物不入库的仓库设计）
   W4  check_ci_equiv.build() 通过：78/3/4 条 run 命令全部被认领
   W5  pytest.ini 与 simplcore/core/tests 存在（标准测试入口已具备）
-  W6  证据文件记录 token scopes 只有 repo、无 workflow
-  W7  六组对照实验齐备且结论自洽：仅 .github/workflows/*.yml 被 404 拦截
-  W8  口径一致性：本地 git 索引不含该路径（c20 的 ci_enabled_remote 与远端实态一致）
+  W6  证据文件保留历史基线 scopes=repo，且 activation 记录 repo+workflow
+  W7  六组历史对照实验齐备自洽；push_attempt.verdict 按启用后代次为 ENABLED
+  W8  口径一致性：本地 git 索引含该路径（c20 的 ci_enabled_remote 与远端实态一致）
 """
 from __future__ import annotations
 import hashlib, json, re, subprocess, sys, time
@@ -77,10 +77,12 @@ def main():
     detail["W5"] = dict(testpaths_configured=[str(p.relative_to(ROOT)) for p in tp],
                         existing_dirs=exist)
 
-    # W6 token scopes
+    # W6 token scopes（历史基线 + 启用代次）
     sc = ev.get("token_scopes", [])
-    g["W6"] = sc == ["repo"] and "workflow" not in sc
-    detail["W6"] = dict(scopes=sc)
+    act = ev.get("activation", {})
+    g["W6"] = (sc == ["repo"] and "workflow" not in sc
+               and act.get("token_scopes") == ["repo", "workflow"])
+    detail["W6"] = dict(historical_scopes=sc, activation_scopes=act.get("token_scopes"))
 
     # W7 对照实验齐备且自洽
     ex = ev.get("control_experiments", [])
@@ -90,26 +92,29 @@ def main():
           and by.get("D", {}).get("http") == 201
           and by.get("E", {}).get("http") == 404
           and by.get("F", {}).get("http") == 200
-          and ev.get("push_attempt", {}).get("verdict") == "BLOCKED")
+          and ev.get("push_attempt", {}).get("verdict") == "ENABLED"
+          and act.get("workflow_path_http") == 201)
     g["W7"] = bool(ok)
     detail["W7"] = dict(experiments={k: v["http"] for k, v in by.items()},
-                        push_verdict=ev.get("push_attempt", {}).get("verdict"))
+                        push_verdict=ev.get("push_attempt", {}).get("verdict"),
+                        activation_workflow_path_http=act.get("workflow_path_http"))
 
-    # W8 口径一致性
+    # W8 口径一致性（启用后代次）
     tracked = set(subprocess.run(["git", "-C", str(ROOT), "ls-files"],
                                  capture_output=True, text=True).stdout.splitlines())
     in_index = PATH in tracked
-    g["W8"] = (not in_index) and ev.get("installed_local", {}).get("in_local_git_index") is False
+    g["W8"] = in_index and act.get("remote_tree_has_path") is True
     detail["W8"] = dict(in_local_index=in_index,
-                        remote_has_path=False,
-                        note="c20 的 ci_enabled_remote 读 git ls-files；本地索引不含该路径 ⇒ 与远端实态一致")
+                        remote_has_path=act.get("remote_tree_has_path"),
+                        note="c20 的 ci_enabled_remote 读 git ls-files；启用后本地索引与远端 tree 均含该路径 ⇒ 实态一致。installed_local.in_local_git_index 是历史决定，按纪律不回填")
 
     verdict = "PASS" if all(g.values()) else "FAIL"
     d = dict(generated_by="scripts/ci_entrypoint_check.py",
              created=time.strftime("%Y-%m-%d %H:%M:%S"),
              verdict=verdict, gates=g, detail=detail,
-             conclusion="CI 资产与标准测试入口在本机全部就绪；远端启用被 workflow scope 拦截，"
-                        "需用户用带 workflow scope 的 token 执行 install_ci.sh 后推送。",
+             conclusion="CI 资产与标准测试入口就绪；历史 repo-only 基线下远端启用被 404 拦截（六组对照实验保留），"
+                        "现已用带 workflow scope 的 token 在远端启用标准 CI，判据按启用后代次同步，"
+                        "本地索引与远端 tree 实态一致。",
              boundaries=["纯静态自证：不训练、不测吞吐、不产生新质量宣称",
                          "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
                          "§9 不撤销；门禁 100% ≠ 整体生产可用度 100%"])

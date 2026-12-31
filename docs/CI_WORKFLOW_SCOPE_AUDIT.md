@@ -4,6 +4,8 @@
 > 不冲抵既有台。证据：`docs/CI_WORKFLOW_SCOPE_EVIDENCE.json`（六组对照实验）、
 > `docs/CI_ENTRYPOINT_CHECK.json`（8/8 PASS）。
 > 自证：`python3 scripts/ci_entrypoint_check.py`。
+> **时间口径**：§0–§5 是 2026-12-27 repo-only 基线下的历史实证，原文保留不删、不回填；
+> 2026-12-31 用带 workflow scope 的 token 启用后的实态与修复见 §6。
 
 ---
 
@@ -97,7 +99,7 @@ CPU torch —— 这些是资产原有设计，本轮未改动一字。
 
 ---
 
-## 4. 唯一剩余动作（需用户侧授权）
+## 4. 唯一剩余动作（需用户侧授权）——历史动作，已完成，见 §6
 
 本机无法代做，因为缺的是 token 权限而非代码：
 
@@ -136,3 +138,40 @@ python3 scripts/ci_entrypoint_check.py            # 注意 W8 届时应改为期
 不改 `deploy/ci/ci.yml` 一字；不训练、不测吞吐、不产生新质量宣称。
 不进 ICML 200M 主表、不与既有各台冲抵；
 **README §9 不撤销**，门禁 100% ≠ 整体生产可用度 100%。
+
+---
+
+## 6. 启用后复核（2026-12-31，workflow scope 实跑）
+
+用户交付带 `repo, workflow` 的 classic PAT 后，按 §4 动作链路实测：
+`POST /git/blobs` 201 → tree 含 `.github/workflows/ci.yml` **201**（基线 E 组 404 解除）
+→ `POST /git/commits` 201 → `PATCH refs/heads/main` 200。
+提交 `2fc728b`（`ci: enable standard workflow entrypoint`），author/committer 均
+`kino-koki <1736306360@qq.com>`；远端 tree 含该路径，`actions/workflows` 由 0 变 1，
+push 事件真实触发 run `52960801942`。证据同步在
+`docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` 的 `push_attempt`（`ENABLED`）与 `activation` 段；
+历史六组对照实验、`token_scopes=["repo"]` 基线、`installed_local` 段按纪律保留不删、不回填。
+
+### 6.1 首次真实 CI 抓出的三处落地缺陷（全登记不删）
+
+| 序 | 现象 | 根因 | 修复 |
+|---|---|---|---|
+| P1 | core 第 21 步 `Inner-lever dual` 退出 1 | `scripts/inner_lever_dual.py` 的 LTI 识别串 `rho = P[p + "logit_rho"].sigmoid()` 滞后于 `production_train_bench.py` 的 `_rl`（logit_rho + cfg 常数偏置）派生重构 | 按当前源码实态同步识别串，**保留「ρ 由参数 sigmoid 常数派生、与 t 无关」的原判据语义**；不改算子、不改质量结论 |
+| P2 | W6/W7/W8 仍按"未启用"实态 | 启用后本地索引与远端 tree 已含该路径、verdict 已变 | `ci_entrypoint_check.py` 按新代次更新 W6/W7/W8；证据文件 verdict 改写为 `ENABLED` 并新增 `activation` 段 |
+| P3 | dual 系列步骤（`writes dual json`）写 `docs/*_DUAL.json` 后，`make state` / `make deliverables` 会因 `MANIFEST.sha256` 逐文件 sha 失配 FAIL | core 共约 15 个写证据 json 的复跑步骤排在清单校验之前；干净 checkout 上首次真跑才暴露 | `deploy/ci/ci.yml` 把 `Repository state self-check` / `Deliverables verification` 两步前移到门禁之后、所有 dual 步骤之前；步数 78/3/4 不变，不改任何判据、清单、算子 |
+
+P3 属 CI 编排修正，与 §2 的 W2 断裂同类：干净环境真实顺序跑出来的问题，
+本地"非 CI 顺序"的全套自证掩盖了它。修复后本地按新顺序复跑：
+`production_readiness_gate` **224/224**、`make state` / `make deliverables` PASS、
+`inner_lever_dual` DUAL_PASS 9 cases、`ci_entrypoint_check` 8/8、
+`check_ci_equiv --check` 78/3/4、`claims_index_check` / `fastpath_wiring_check` /
+`fresh_checkout_check` 8/8、全清单 345 条 SHA-256 零失配。
+
+### 6.2 边界
+
+- 本节是**启用实态与工程落地缺陷**的登记，不是质量证据，不进 ICML 主表、
+  不与 §9 诚实边界或任何判负轴冲抵，也不撤销 §0–§5 的历史结论。
+- 不修改 `EXPECTED_GATES`、不改 `.gitignore`、不改 `install_ci.sh` 一字；
+  W4 的 78/3/4 判据代次不变；发布清单只按 c19 真源同步两处 sha。
+- `README.md` 首屏 / `docs/CLAIMS.md` 关于"远端启用需 workflow scope token"的
+  表述是历史口径，按不回填纪律保留；本节与之并列、不冲抵。
