@@ -98,7 +98,9 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
 - 收口基底 head：`c2dcbf35cf`（本卡片写入时的远端 `main`，非本卡片所在 commit）
 - 远端 tree：**2478 文件**；`INTEGRATION/` **30 文件**；验证目录 **199 文件**
 - 清单：根 `MANIFEST.sha256` **345/345**、`MANIFEST.sha256.local` **198/198** 零失配
-- 自检 **22/22 PASS**（含 `--tree`），验收台 **30 PASS / 2 SKIP / 0 FAIL**
+- 自检：基础 **22/22 PASS**；加 `--tree` 或 `--remote` 各 **23/23**；
+  双路同时 **24/24**；验收台 **30 PASS / 2 SKIP / 0 FAIL**
+  （加 `--train` 为 32 PASS / 2 SKIP / 0 FAIL）；当前 head 以 `--remote` 输出为准
 
 后续若云端再有并行推送，跑一次
 `GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`
