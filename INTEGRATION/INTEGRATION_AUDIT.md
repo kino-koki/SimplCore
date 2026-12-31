@@ -650,3 +650,14 @@ C4 精确子串 checked 72、C5/C6 的 README 首屏与 224 项门禁关键词
 口径表 CLAIMS** 四处主入口全部指向同一活入口 `FINAL_DELIVERY.md`，
 且四处都保留了各自的历史段与判负边界。推送后照例由 `--remote` 与
 `--tree` 双路全量比对背书。
+
+### 本轮复核抓到的一次写回覆盖（如实留痕）
+最终双路复核时手动重跑 `scripts/claims_index_check.py`，它按设计写回
+`docs/CLAIMS_INDEX_CHECK.json`，把 `created` 时间戳刷新，与远端 git tree
+出现 **1 处字节差异**（内容长度同为 1694 B，仅时间戳不同）。已从远端
+git tree 逐 blob 恢复原字节并校验 sha 一致；恢复后
+`verdict=PASS`、`rows=72`、`checked=72` 一项未变。这是历轮
+「自证脚本写回覆盖已交付读数」同型事件（§39 `stage39_restore_note`、
+`POST_PUSH_VERIFY` §3、可执行验收台快照保护），说明 `--tree` /
+`--remote` 全量比对仍是兜住它的唯一手段；本轮不新建报告文件，
+留痕于本节，也不改动任何判据或读数。

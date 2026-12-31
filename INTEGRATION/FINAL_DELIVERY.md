@@ -140,3 +140,5 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
   `timeline_claims`；全轮次审计追加 §19。
 
 至此 README 首屏、主索引、主时间线、口径表**四处主入口全部指向唯一活入口**。
+本轮最终复核又抓到一次自证脚本写回 `docs/CLAIMS_INDEX_CHECK.json` 时间戳的覆盖，
+已从远端 git tree 恢复原字节（读数未变），留痕见审计 §19。
