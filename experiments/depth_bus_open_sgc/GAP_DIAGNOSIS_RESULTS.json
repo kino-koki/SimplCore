@@ -1,0 +1,92 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/gap_diagnosis.py",
+ "created": "2027-01-01 01:17:33",
+ "prereg": "GAP_DIAGNOSIS_PREREG.md",
+ "prereg_sha256": "24e984744914b82d5fd649ff1b68605835d87e9b24828b60fd83492561f7e08a",
+ "meta": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "n_tokens": 32,
+  "n_pairs_per_seed": 496,
+  "bound": 0.5,
+  "kappa": 4.242640687119286,
+  "rng_tokens": "9000+seed",
+  "codec": "B.Codec(1000+seed)",
+  "token_source": "B.make_task(256, 4) x3",
+  "arm": "FinalPortArm(occupied, cosine)，只读复用",
+  "note": "纯测量；类内 cos 恒 1（tag/port 均为 x 的确定性函数）"
+ },
+ "summary": {
+  "fa_tag": 0.09879,
+  "fa_port": 0.530242,
+  "gap_tag": 0.504903,
+  "gap_port": 0.227025,
+  "cos_dir_tag": 0.027828,
+  "cos_port_tag": -0.00112,
+  "static_share": 0.755282,
+  "mean_cos_tag": 0.008885,
+  "mean_cos_port": 0.492565,
+  "q90_cos_tag": 0.495097,
+  "q90_cos_port": 0.772975
+ },
+ "per_seed": [
+  {
+   "seed": 1,
+   "n_tokens": 32,
+   "n_pairs": 496,
+   "fa_tag": 0.08871,
+   "fa_port": 0.540323,
+   "gap_tag": 0.527076,
+   "gap_port": 0.230662,
+   "cos_dir_tag": 0.115138,
+   "cos_port_tag": 0.076007,
+   "static_share": 0.750181,
+   "mean_cos_tag": -0.007107,
+   "mean_cos_port": 0.493385,
+   "q90_cos_tag": 0.472924,
+   "q90_cos_port": 0.769338
+  },
+  {
+   "seed": 2,
+   "n_tokens": 32,
+   "n_pairs": 496,
+   "fa_tag": 0.116935,
+   "fa_port": 0.443548,
+   "gap_tag": 0.472021,
+   "gap_port": 0.251837,
+   "cos_dir_tag": 0.041822,
+   "cos_port_tag": -0.006924,
+   "static_share": 0.76911,
+   "mean_cos_tag": 0.012887,
+   "mean_cos_port": 0.450862,
+   "q90_cos_tag": 0.527979,
+   "q90_cos_port": 0.748163
+  },
+  {
+   "seed": 3,
+   "n_tokens": 32,
+   "n_pairs": 496,
+   "fa_tag": 0.090726,
+   "fa_port": 0.606855,
+   "gap_tag": 0.515611,
+   "gap_port": 0.198576,
+   "cos_dir_tag": -0.073477,
+   "cos_port_tag": -0.072442,
+   "static_share": 0.746556,
+   "mean_cos_tag": 0.020874,
+   "mean_cos_port": 0.533448,
+   "q90_cos_tag": 0.484389,
+   "q90_cos_port": 0.801424
+  }
+ ],
+ "boundaries": [
+  "不是第五轮架构迭代：不开新臂、不改判据/算子/CLAIMS.md",
+  "纯测量、只读复用 longctx_sgc_bench 与 final_port_probe",
+  "无 torch；冻结混合器 + 闭式 ridge 机制对照口径",
+  "2 vCPU 无 GPU；合成召回任务 token 池，不外推真实语料/规模化真训",
+  "与四轮迭代及既有各台并列登记、不冲抵；§9 不撤销；main 不动"
+ ]
+}
