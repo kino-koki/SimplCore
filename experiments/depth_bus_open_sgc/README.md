@@ -33,6 +33,21 @@ EM **0.3688**（相对 `p0-sgc` 11.38×、相对 P1 现状 +34.3%），
 保持状态与便宜」**，仅限机制对照口径，不等于规模化真训。
 `docs/CLAIMS.md` 追加 1 条 `已证·机制对照` 条目。
 
+## 轮 6（最终优化轮，最后推送）：FINAL_OPT
+
+| 预注册 | 读数 | 复算 | 报告 | 结果 |
+|---|---|---|---|---|
+| `FINAL_OPT_PREREG.md` | `FINAL_OPT_RESULTS.json` | `final_opt_check.py` / `FINAL_OPT_CHECK.json` | `FINAL_OPT_REPORT.md` | **K0–K8：7 PASS / 2 FAIL（不触发）** |
+
+产物前写死候选 `v3-slim-p4`（P=4 用满冻结探针）+ 阶梯
+`v1-slim`/`v2-slim-p3`。**优化未通过**：K2 更强（−0.1142）、
+K7 不挑档判负；按预注册不触发新登记、不追加正面 CLAIMS 条目。
+**但状态瘦身成功**：`v1-slim` 真删 4128 B 无用状态
+（19552→15424 B，**−21.1%**），12/12 cells 逐位等价，零副作用。
+P 增大会在写入侧复制绑定、稀释精确记忆 ⇒ EM 单调下降
+（0.3688 → 0.2901 → 0.2546），已如实登记。
+分支最终形态仍为 `u3-lti`；本轮产物做最后一次推送。
+
 ## 收口后诊断（纯测量，不是第五轮架构迭代）
 
 | 文件 | 作用 |
@@ -61,6 +76,7 @@ python3 port_probe.py --out PORT_RESULTS.json && python3 port_check.py || true
 python3 final_port_probe.py --out FINAL_RESULTS.json && python3 final_port_check.py || true
 python3 gap_diagnosis.py --out GAP_DIAGNOSIS_RESULTS.json && python3 gap_diagnosis_check.py
 python3 purity_reclaim_probe.py --out PURITY_RECLAIM_RESULTS.json && python3 purity_reclaim_check.py
+python3 final_opt_probe.py --out FINAL_OPT_RESULTS.json && python3 final_opt_check.py || true
 ```
 
 `|| true` 处表示"判负是预期结果"，不是脚本出错。
