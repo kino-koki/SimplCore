@@ -569,5 +569,18 @@
     ],
     "note": "主索引从落后 9 轮同步到当前基底；历史快照按 historical_note 不回填以免写循环；当前 head 由 --tree 复核",
     "boundaries": "全部判负结论、配方 10 项、README §9 原样保留"
+  },
+  "perfection": {
+    "status": "PERFECTED",
+    "round": 13,
+    "items": [
+      "根 README.md 追加交付收口导航（§9/首屏数字/DENIED 未动），MANIFEST.sha256 重算 README.md 条目仍 345/345",
+      "verify_integration.py 新增 --remote，以远端 main git tree 实时复核，token 仅从 GH_TOKEN/GITHUB_TOKEN 读取不落盘",
+      "run_optimal_checks.py 把 install_ci.sh 的 next: git push 提示改为如实表述（workflow scope 已实证不可绕过）",
+      "FINAL_DELIVERY.md 增边界 10 与第 13 轮完善段；INTEGRATION_AUDIT.md 追加 §18"
+    ],
+    "remote_check": "GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote",
+    "ci_boundary": "本机 CI 资产就绪；远端启用需用户带 workflow scope 的 token，不是仓库内未完成工程缺口",
+    "no_token_in_repo": true
   }
 }

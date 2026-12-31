@@ -564,3 +564,46 @@ sha 不一致属预期，清单自身由 `--tree` 复核背书）；当前 head 
 `OPTIMAL_STACK.json` 加 `final_closeout`、`integration_files` 至 31；
 `PROJECT_MAP.json` 同步 INTEGRATION 文件数；`QUICK_START.md` 与
 `OPTIMAL_VERSION.md` 指向唯一活入口；推送后由 `--tree` 全量比对背书。
+
+## 18. 第十三轮：继续完善（导航到根、复核一键化、边界如实化）
+
+上一轮把主索引收口到 `FINAL_DELIVERY.md`，本轮「继续完善」处理三处
+剩下的摩擦，均**不改结论、不改算子、不动 §9 与历史快照**。
+
+**① 根 README 仍没指向唯一活入口**：`README.md` 头部自称"先读这个"，
+但只给 `docs/CLAIMS.md` 口径表，没有 `INTEGRATION/FINAL_DELIVERY.md`。
+追加「附：当前交付收口（整合层导航）」段（放在文件末尾，**不改写
+§9 诚实边界、首屏机制对照数字、`DENIED` 主判据**），给出唯一活入口、
+验证目录单一入口、一条命令验收、云端实时复核、CI 边界五条指向；
+根 `MANIFEST.sha256` 同步重算 `README.md` 条目，仍 **345/345** 零失配
+（`local` 清单 198 条不受影响，验证目录文件本轮零改动）。
+
+**② `--tree` 需要手工导出快照**：给 `verify_integration.py` 加 `--remote`，
+直接用远端 `main` 的 commit → recursive git tree 做全量逐位比对；
+token 只从 `GH_TOKEN` / `GITHUB_TOKEN` 环境变量读取，
+**不写进仓库、不落命令行参数**（`GH_REPO` 可覆盖仓库，默认
+`kino-koki/SimplCore`）；无 token 记 SKIP 不记 FAIL，
+`truncated=true` 判 FAIL，API 异常判 FAIL 并附原因。
+`--tree` 与 `--remote` 共用同一 `tree_check` 比对函数，避免两套口径。
+
+**③ 验收台提示把平台限制误读成待办**：`install_ci.sh` 末行的
+`next: git add ... && git push` 一直原样回显。但
+`docs/CI_WORKFLOW_SCOPE_AUDIT.md` 已用六组对照实验实证：当前 token
+`x-oauth-scopes` 只有 `repo`、无 `workflow`，**Git Data API 也不能绕过**；
+README 头部第 ④ 条同样写明。把提示如实改写为"本机 CI 资产就绪；
+远端启用需带 workflow scope 的 token（已实证不可绕过）"，并保留
+install 原提示作留痕。CI 资产仍是**纯本地安装、不推送**，
+唯一剩余动作属于用户权限侧，**不是仓库内未完成工程缺口**。
+
+**固化**：`FINAL_DELIVERY.md` 增精确边界第 10 条与「继续完善（第 13 轮）」段，
+边界 8 与收尾补 `--remote`；`QUICK_START.md` 纪律区补云端实时复核与
+CI 边界说明；`OPTIMAL_STACK.json` 加 `perfection` 字段
+（含 `no_token_in_repo: true`）；`OPTIMALITY_LEDGER.json` 的 note 追加本轮；
+自检新增「根 README 导航与 CI 边界如实」核验（README/验收台/自检/卡片
+四处关键词 + `perfection.status` + 卡片边界 9–10 编号）。
+
+**纪律**：`DENIED` / `NOT_ALL_GATES` / `DIAGNOSTIC_NOT_ALL_GATES` / §35 U6 /
+README §9 / 配方 10 项 / 200M 真机 `NOT_EXECUTED` 全保留；
+`HEAD_SNAPSHOT.json` 与 `DELIVERY_CHECK.json` 历史字段不回填；
+`no_new_mechanism`，既有实现层路径字节零改动；推送后由 `--remote`
+与 `--tree` 双路复核背书。

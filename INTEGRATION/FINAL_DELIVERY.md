@@ -49,6 +49,7 @@ python INTEGRATION/run_optimal_checks.py            # 32 项：30 PASS / 2 SKIP 
 python INTEGRATION/run_optimal_checks.py --train    # 34 项：32 PASS / 2 SKIP / 0 FAIL
 python INTEGRATION/verify_integration.py            # 22/22 PASS（纯只读）
 python INTEGRATION/verify_integration.py --tree <远端 tree 快照.json>   # 22/22 PASS
+GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote   # 云端实时复核，免手工导出快照
 python INTEGRATION/extreme_extrapolation.py         # 完整 10 档，约 156s
 python INTEGRATION/ultimate_scale.py                # 完整 1M Python 对偶，约 140s
 python INTEGRATION/streaming_infinity.py            # 正式 4M，约 13s
@@ -83,9 +84,14 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
 8. **历史快照不回填**：`DELIVERY_CHECK.json` 的 `remote_head` /
    `as_of_head` / `manifest_self_sha256`、`HEAD_SNAPSHOT.json` 的 head
    按 `historical_note` 原样保留；当前 head 一律由
-   `verify_integration.py --tree` 机械复核，文档内不写死本 commit sha。
+   `verify_integration.py --tree` / `--remote` 机械复核，文档内不写死本 commit sha。
 9. **guard 档不伪判**：`--quick` / `--smoke` / `--guard` 把统计力度不足
    或未执行的项列入 `deferred_checks`，由完整证据背书，不记 PASS 也不记 FAIL。
+10. **CI 远端启用不是仓库内未完成项**：本机 CI 资产与 pytest 入口已就绪
+    （8/8 静态自证），但 token scopes 只有 `repo`、无 `workflow`，六组对照
+    实验实证 Git Data API 也不能绕过（`docs/CI_WORKFLOW_SCOPE_AUDIT.md`）。
+    唯一剩余动作需用户使用带 `workflow` scope 的 token；验收台输出已按此
+    如实表述，不再把 `next: git push` 当作待办承诺。
 
 ## 当前状态
 
@@ -94,5 +100,24 @@ python INTEGRATION/robustness_convergence.py        # 正式全档，约 19s
 - 清单：根 `MANIFEST.sha256` **345/345**、`MANIFEST.sha256.local` **198/198** 零失配
 - 自检 **22/22 PASS**（含 `--tree`），验收台 **30 PASS / 2 SKIP / 0 FAIL**
 
-后续若云端再有并行推送，取新 tree 快照跑一次
-`verify_integration.py --tree` 即可机械判定"一套全面最优版本"是否仍成立。
+后续若云端再有并行推送，跑一次
+`GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`
+（或 `--tree <快照>`）即可机械判定"一套全面最优版本"是否仍成立。
+
+## 继续完善（第 13 轮）
+
+- 根 `README.md` 追加「附：当前交付收口（整合层导航）」段，指向本卡片、
+  验证目录单一入口、一条命令验收与云端实时复核；根 `MANIFEST.sha256`
+  同步重算 `README.md` 条目，仍 **345/345** 零失配。§9 边界、首屏数字、
+  `DENIED` 主判据一字未动。
+- 自检新增 `--remote`：以远端 `main` 的 git tree 为信任根实时复核，
+  消除"手工导出 tree 快照"的摩擦；token 只从 `GH_TOKEN` /
+  `GITHUB_TOKEN` 环境变量读取，**不写进仓库、不落命令行参数**；
+  无 token 时记 SKIP 不记 FAIL，`truncated` tree 会判 FAIL。
+- 验收台把 `install_ci.sh` 的 `next: git push` 提示如实改写为
+  "远端启用需带 workflow scope 的 token（已实证不可绕过）"，
+  避免把平台权限限制误读成仓库内待办；CI 资产本身仍是纯本地安装。
+- 自检新增「根 README 导航与 CI 边界如实」核验；`OPTIMAL_STACK.json`
+  加 `perfection` 字段；全轮次审计追加 §18。
+
+当前复核：`GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`。

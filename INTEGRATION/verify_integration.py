@@ -370,18 +370,83 @@ check("主索引最终收口且历史快照未回填", closeout_ok,
       f"基底 {close_base}；INDEX/FINAL_DELIVERY/BEST_RECIPE/BEST_VARIANT/DELIVERY_CHECK 五处齐备；"
       f"remote_head 保持 {delivery['remote_head'][:10]}，snap 保持 {snap['head'][:10]}")
 
-# 22. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+# 22. 根 README 导航与 CI 边界如实（继续完善）
+rd_path = os.path.join(ROOT, "README.md")
+rd_text = open(rd_path, encoding="utf-8").read() if os.path.isfile(rd_path) else ""
+rc_text = ""
+rc_path = os.path.join(ROOT, "INTEGRATION", "run_optimal_checks.py")
+if os.path.isfile(rc_path):
+    with open(rc_path, encoding="utf-8") as f:
+        rc_text = f.read()
+vi_text = ""
+vi_path = os.path.join(ROOT, "INTEGRATION", "verify_integration.py")
+if os.path.isfile(vi_path):
+    with open(vi_path, encoding="utf-8") as f:
+        vi_text = f.read()
+perf = s.get("perfection", {})
+perf_ok = (
+    "## 附：当前交付收口（整合层导航" in rd_text
+    and "INTEGRATION/FINAL_DELIVERY.md" in rd_text
+    and "--remote" in rd_text
+    and "workflow" in rd_text
+    and perf.get("status") == "PERFECTED"
+    and perf.get("no_token_in_repo") is True
+    and "远端启用需带 workflow scope 的 token" in rc_text
+    and "--remote" in vi_text and "GH_TOKEN" in vi_text
+    and "os.environ" in vi_text
+    and "9. **guard 档不伪判**" in fd_text
+    and "10. **CI 远端启用不是仓库内未完成项**" in fd_text
+)
+check("根 README 导航与 CI 边界如实", perf_ok,
+      f"README 导航 / --remote / workflow 边界 / 验收台提示 / 卡片边界 9-10 齐备；"
+      f"perfection={perf.get('status')}")
+
+# 23. 可选：与远端 git tree 快照机械比对（推送后全量复核）
+def tree_check(name, blobs, head=""):
+    """以远端 git tree 为信任根，与工作区逐位比对（推送后全量复核）。"""
+    tbad = [p for p, g in blobs.items()
+            if not os.path.isfile(os.path.join(ROOT, p))
+            or hashlib.sha1(b"blob " + str(os.path.getsize(os.path.join(ROOT, p))).encode()
+                           + b"\0" + open(os.path.join(ROOT, p), "rb").read()).hexdigest() != g]
+    check(name, not tbad,
+          f"{len(blobs)} 文件，差异 {len(tbad)}: {tbad[:5]}"
+          + (f"；head {head[:10]}" if head else ""))
+
+
 if "--tree" in sys.argv:
     i = sys.argv.index("--tree")
     if i + 1 < len(sys.argv):
         with open(sys.argv[i + 1], encoding="utf-8") as f:
             snap_tree = json.load(f)
-        tbad = [p for p, g in snap_tree["blobs"].items()
-                if not os.path.isfile(os.path.join(ROOT, p))
-                or hashlib.sha1(b"blob " + str(os.path.getsize(os.path.join(ROOT, p))).encode()
-                               + b"\0" + open(os.path.join(ROOT, p), "rb").read()).hexdigest() != g]
-        check("远端 git tree 与工作区逐位一致", not tbad,
-              f"{len(snap_tree['blobs'])} 文件，差异 {len(tbad)}: {tbad[:5]}")
+        tree_check("远端 git tree 与工作区逐位一致", snap_tree["blobs"],
+                   snap_tree.get("head", ""))
+
+# --remote：不必手工导出 tree 快照，直接读当前 main 的 git tree 实时复核。
+# token 只从 GH_TOKEN / GITHUB_TOKEN 环境变量读取，绝不写进仓库或命令行参数。
+if "--remote" in sys.argv:
+    import urllib.request
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    repo = os.environ.get("GH_REPO", "kino-koki/SimplCore")
+    if not tok:
+        print("[SKIP] --remote 需要 GH_TOKEN / GITHUB_TOKEN 环境变量（token 不落盘）")
+    else:
+        try:
+            hdr = {"Authorization": "Bearer " + tok, "User-Agent": "yuanbao-integration",
+                   "Accept": "application/vnd.github+json"}
+            def api(path):
+                with urllib.request.urlopen(
+                        urllib.request.Request("https://api.github.com/repos/" + repo + path,
+                                               headers=hdr), timeout=60) as f:
+                    return json.load(f)
+            head = api("/commits/main")["sha"]
+            t = api("/git/trees/" + head + "?recursive=1")
+            if t.get("truncated"):
+                check("远端 tree 未被截断", False, "recursive tree truncated=true")
+            blobs = {x["path"]: x["sha"] for x in t["tree"] if x["type"] == "blob"}
+            tree_check("远端 git tree 与工作区逐位一致（--remote 实时）", blobs, head)
+        except Exception as e:
+            check("远端 git tree 与工作区逐位一致（--remote 实时）", False,
+                  "API 不可用：" + str(e)[:120])
 
 failed = [c for c in checks if not c[1]]
 for name, ok, detail in checks:

@@ -77,4 +77,9 @@ cd research/sgc_validation && ./build_fast.sh
    `DIAGNOSTIC_NOT_ALL_GATES`、§35 U6、README §9 诚实边界全部保留；
    验收台默认不产生交付物。
 
+云端实时复核（免手工导出 tree 快照）：
+`GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote`，
+token 只从环境变量读取，不落盘；本机 CI 资产就绪但远端启用需带
+`workflow` scope 的 token（`CI_WORKFLOW_SCOPE_AUDIT` 已实证不可绕过）。
+
 完整口径：[`OPTIMALITY_LEDGER.md`](OPTIMALITY_LEDGER.md)。

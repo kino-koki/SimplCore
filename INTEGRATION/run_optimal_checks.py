@@ -111,7 +111,15 @@ def local_ci_install() -> str:
     """纯本地安装工作流资产（不推送；推送需 workflow scope，见 CI_WORKFLOW_SCOPE_AUDIT）。"""
     r = subprocess.run(["bash", "scripts/install_ci.sh"], cwd=ROOT,
                        capture_output=True, text=True, timeout=60)
-    return (r.stdout + r.stderr).strip().splitlines()[-1] if r.returncode == 0 else f"install FAILED rc={r.returncode}"
+    if r.returncode != 0:
+        return f"install FAILED rc={r.returncode}"
+    note = (r.stdout + r.stderr).strip().splitlines()[-1]
+    # install_ci.sh 末行是 "next: git add ... && git push"。该动作已由
+    # docs/CI_WORKFLOW_SCOPE_AUDIT.md 六组对照实验实证：当前 token scopes
+    # 只有 repo、无 workflow，Git Data API 也不能绕过 ⇒ 不是本台待办承诺，
+    # 唯一剩余动作需用户使用带 workflow scope 的 token。此处如实改写提示。
+    return ("本机 CI 资产就绪；远端启用需带 workflow scope 的 token"
+            "（CI_WORKFLOW_SCOPE_AUDIT 已实证不可绕过）；install 原提示=" + note[:80])
 
 
 def run_one(cmd: list[str], label: str) -> dict:

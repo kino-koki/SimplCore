@@ -950,3 +950,33 @@ mamba 0.4347 / 0.4612、transformer 0.3367 / 0.4109。
 逐窗最大差 **8.88e-16**（mamba 并行 scan 改变浮点结合律、非逐位），
 另含 sgc FFT 与 mamba scan 的前向/梯度双重对偶数值全 < 1e-12。
 R7 主判据用这份独立实测，不用缓存副本自证。主架构与默认旋钮未改。
+
+## 附：当前交付收口（整合层导航，2026-12-31）
+
+> 本节是**追加导航**，不改写上方 §9 诚实边界、首屏机制对照数字与
+> `DENIED` 主判据，也不与任何历史读数冲抵。
+
+- **唯一活入口**：[`INTEGRATION/FINAL_DELIVERY.md`](INTEGRATION/FINAL_DELIVERY.md)
+  —— 一套全面最优版本的核心读数、12 轮证据链表、复现命令与精确边界。
+  总纲 [`INTEGRATION/OPTIMAL_VERSION.md`](INTEGRATION/OPTIMAL_VERSION.md)，
+  机读版 [`INTEGRATION/OPTIMAL_STACK.json`](INTEGRATION/OPTIMAL_STACK.json)，
+  最短路径 [`INTEGRATION/QUICK_START.md`](INTEGRATION/QUICK_START.md)。
+- **验证目录单一入口**：[`research/sgc_validation/INDEX.md`](research/sgc_validation/INDEX.md)
+  的「最终收口」段（当前 head 指向、证据入口表、清单背书方式）。
+- **一条命令验收**：`python INTEGRATION/run_optimal_checks.py`
+  （32 项：30 PASS / 2 SKIP / 0 FAIL）；只读自检
+  `python INTEGRATION/verify_integration.py`；**云端实时复核**
+  `GH_TOKEN=<带 repo 读权限的 token> python INTEGRATION/verify_integration.py --remote`
+  （以远端 `main` 的 git tree 为信任根，全量逐位比对；
+  也可用 `--tree <tree 快照.json>` 离线复核）。token 只从环境变量读取，不落盘。
+- **CI 远端启用**：本机 CI 资产与 pytest 入口已就绪（8/8 静态自证），
+  但当前 token 的 scopes 只有 `repo`、无 `workflow`；六组对照实验实证
+  **Git Data API 也不能绕过**，见
+  [`docs/CI_WORKFLOW_SCOPE_AUDIT.md`](docs/CI_WORKFLOW_SCOPE_AUDIT.md)。
+  唯一剩余动作需用户使用带 `workflow` scope 的 token 完成；
+  **不是本仓库内的未完成工程缺口**，验收台提示已按此如实表述。
+
+判负结论 `DENIED`、`NOT_ALL_GATES`、`DIAGNOSTIC_NOT_ALL_GATES`、§35 U6、
+`BEST_RECIPE` 10 项配方、200M/10h 真机 `NOT_EXECUTED` 全部原样保留；
+机制对照台不作端到端梯度真训 LM 质量宣称；状态轴与单配置通吃均不宣称；
+历史快照字段不回填，当前 head 一律由 `--remote` / `--tree` 机械复核。
