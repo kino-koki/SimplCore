@@ -29,8 +29,14 @@
 | `PURITY_RECLAIM_PREREG.md` | 产物前固定判据，原样（sha 参与核对） |
 | `PREREG.md` | purity_budget 台原 PREREG，供 PB 自检使用 |
 | `compare.py` | 新增：本轮实跑读数 vs 原读数逐位比对 |
-| `RESULTS.json` / `CHECK.json` / `REPRO.json` | 本轮真实产物 |
-| `RUNLOG.txt` / `REPORT.md` | 实跑日志 / 实验报告 |
+| `RESULTS.json` / `CHECK.json` / `REPRO.json` | 复现轮真实产物 |
+| `RUNLOG.txt` / `REPORT.md` | 实跑日志 / 复现轮实验报告 |
+| `CONFIDENCE_PREREG.md` / `confidence_probe.py` / `confidence_check.py` | 新原语轮 1（M0–M6，产物前固定） |
+| `CONFIDENCE_RESULTS.json` / `CONFIDENCE_CHECK.json` / `CONFIDENCE_RUNLOG.txt` | 轮 1 真实读数 / 复算 / 日志 |
+| `NEWBIND_PREREG.md` / `newbind_probe.py` / `newbind_check.py` | 新原语轮 2（N0–N6，产物前固定） |
+| `NEWBIND_RESULTS.json` / `NEWBIND_CHECK.json` / `NEWBIND_RUNLOG.txt` | 轮 2 真实读数 / 复算 / 日志 |
+| `ITERATION_REPORT.md` | 两轮新原语迭代总账（并列登记、不冲抵） |
+| `CI_AUDIT.md` | 云端 CI 从 failure 到全绿的迭代修复实证链 |
 | `vendor/` | 原读数与原报告快照，仅作比对基线，不参与台架运行 |
 
 `corpus.txt`、`scripts/longctx_sgc_bench.py`、`simplcore/core/arch/purity.py`
@@ -60,7 +66,12 @@ cd experiments/u3_lti_landing
 python3 purity_reclaim_probe.py --out RESULTS.json   # 正式档，约十余分钟
 python3 purity_reclaim_check.py                      # J0-J7 原样复算
 python3 compare.py                                   # 跨环境逐位比对
+python3 confidence_probe.py --out CONFIDENCE_RESULTS.json && python3 confidence_check.py || true
+python3 newbind_probe.py --out NEWBIND_RESULTS.json && python3 newbind_check.py || true
 ```
+
+`|| true` 表示判负是预期结果、不是脚本出错；两轮各自产物前预注册、
+各自原样复算，详见 `ITERATION_REPORT.md`。
 
 `compare.py` 只比对读数类字段（EM/bpc/state_bytes/per_item/per_window/
 purity_account/meta）；`us_per_token` 是台内计时量，按原台纪律不参与逐位
