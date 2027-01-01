@@ -20,7 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: Install torch (CPU) for mm guards
-        run: python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install deps and torch (CPU) for mm guards
+        run: |
+          python -m pip install -q numpy pyyaml pytest
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: CP-R joint 3D guard suite (9 tests)
         run: python -m pytest -q -p no:cacheprovider simplcore/mm/tests/test_cp_joint.py
