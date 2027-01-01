@@ -40,6 +40,9 @@ def walk(obj, prefix=""):
     if isinstance(obj, np.ndarray):
         out.append((prefix or "root", int(obj.nbytes), tuple(obj.shape),
                     str(obj.dtype)))
+    elif isinstance(obj, np.generic):
+        # numpy 标量（如 np.uint8 的 pt）也占状态字节，必须计入
+        out.append((prefix or "root", int(obj.nbytes), (), str(obj.dtype)))
     elif isinstance(obj, dict):
         for k, v in obj.items():
             out += walk(v, f"{prefix}.{k}" if prefix else str(k))

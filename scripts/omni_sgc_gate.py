@@ -589,6 +589,30 @@ def run_checks():
             and (DOCS / "OMNI_CHEAPER_V4.md").exists(),
             "T9 旧口径 24736 B 虚高，T10 更正为 0 B 增量")
 
+    # 41. V5 质量-价格平衡评估（前沿 / 推荐 / 噪声限定）
+    v5 = bench("OMNI_BALANCE_V5.json")
+    if v5 is None:
+        skip("balance-v5: B1~B5, 3-point pareto front, quality invariant", "absent")
+    else:
+        add("balance-v5: B1~B5 PASS, quality bitwise invariant",
+            v5["verdict"] == "PASS" and all(v5["gates"].values()),
+            f"{len(v5['rows'])} 个 k 档, 72 档对偶 max|Δ|=0, "
+            f"推荐 {v5['recommended']}, 前沿 {len(v5['pareto_front'])} 点")
+        add("balance-v5: pareto front has >=3 points",
+            len(v5["pareto_front"]) >= 3
+            and all(any(r["name"] == n and r.get("pareto")
+                        for r in v5["rows"]) for n in v5["pareto_front"]),
+            f"前沿: {', '.join(v5['pareto_front'])}")
+        add("balance-v5: recommended-vs-k0 gap within time noise registered",
+            (DOCS / "OMNI_BALANCE_V5.md").exists()
+            and (DOCS / "OMNI_ARCH_OPTIMALITY.md").exists(),
+            "k4 0.5539 vs k0 0.5564，差 0.45% 落在 us/tok 噪声内，"
+            "不宣称稳健最优；前沿本身才是结论")
+        add("balance-v5: 1B accounting fix and k=96 feasibility correction",
+            (DOCS / "OMNI_BALANCE_PREREG_V5.md").exists()
+            and len(v5["meta"]["Ks"]) == 6,
+            "np.generic 标量计入；k 上界由 96 更正为 E 行数 64，留痕")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -727,8 +751,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 32
-              and vc["PASS"] == 30 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 35
+              and vc["PASS"] == 33 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])

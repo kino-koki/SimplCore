@@ -2,9 +2,9 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 32,
+    "claims": 35,
     "verdict_counts": {
-      "PASS": 30,
+      "PASS": 33,
       "FAIL": 1,
       "NOT_EXECUTED": 1
     },
@@ -326,7 +326,7 @@
       "verdict": "PASS",
       "evidence": {
         "modules": 11,
-        "gate_pass_count": 69,
+        "gate_pass_count": 73,
         "gate_fail_count": 0,
         "not_executed": [
           "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "1e03f8d",
+        "head": "176081a",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []
@@ -929,6 +929,142 @@
         "dual_fail_cases": 10
       },
       "boundary": "float16 量化误差累积 0.00054~0.00417 > 1e-3 容差；逐位等价优先于再省 1280 B；L-D 撤销，正式档保持 L-C"
+    },
+    {
+      "id": "C33",
+      "title": "V5 平衡评估：6 档扫描、B1~B5 全 PASS、推荐 V5-k4",
+      "sources": [
+        "OMNI_BALANCE_V5.json",
+        "OMNI_BALANCE_V5.md",
+        "OMNI_BALANCE_PREREG_V5.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "Ks": [
+          0,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "rows": [
+          {
+            "k": 0,
+            "p_mem": 2857,
+            "p_time": 176.28,
+            "p_score": 0.5564
+          },
+          {
+            "k": 4,
+            "p_mem": 3241,
+            "p_time": 154.01,
+            "p_score": 0.5539
+          },
+          {
+            "k": 8,
+            "p_mem": 3625,
+            "p_time": 154.62,
+            "p_score": 0.587
+          },
+          {
+            "k": 16,
+            "p_mem": 4393,
+            "p_time": 157.03,
+            "p_score": 0.6512
+          },
+          {
+            "k": 32,
+            "p_mem": 5929,
+            "p_time": 126.81,
+            "p_score": 0.6798
+          },
+          {
+            "k": 64,
+            "p_mem": 9001,
+            "p_time": 131.72,
+            "p_score": 0.8537
+          }
+        ],
+        "pareto_front": [
+          "V5-k0",
+          "V5-k4",
+          "V5-k32"
+        ],
+        "recommended": "V5-k4",
+        "dual_cases": 72,
+        "recall": [
+          {
+            "L": 256,
+            "pairs": 4,
+            "em": 0.7222,
+            "state_bytes": 2339,
+            "ref_em": 0.7222
+          },
+          {
+            "L": 256,
+            "pairs": 16,
+            "em": 0.6806,
+            "state_bytes": 2339,
+            "ref_em": 0.6806
+          },
+          {
+            "L": 4096,
+            "pairs": 4,
+            "em": 0.8194,
+            "state_bytes": 2339,
+            "ref_em": 0.8194
+          },
+          {
+            "L": 4096,
+            "pairs": 16,
+            "em": 0.6528,
+            "state_bytes": 2339,
+            "ref_em": 0.6528
+          }
+        ]
+      },
+      "boundary": "P_score 等权几何平均产物前写定；72 档对偶逐位等价；推荐档召回 4 格 EM 逐位相同"
+    },
+    {
+      "id": "C34",
+      "title": "平衡前沿：质量逐位不变，价格两维折中，推荐不稳健",
+      "sources": [
+        "OMNI_BALANCE_V5.md",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "front": [
+          "V5-k0",
+          "V5-k4",
+          "V5-k32"
+        ],
+        "k0_score": 0.5564,
+        "k4_score": 0.5539,
+        "gap_pct": 0.449,
+        "state_ratio_vs_mamba3": 2.48
+      },
+      "boundary": "k0↔k4 差 0.45% 落在 us/tok 噪声内 ⇒ 不宣称稳健最优；前沿 3 点对应最小内存/等权最优/最快时间；状态仍 2.48× mamba3；10M 台未测不冲抵"
+    },
+    {
+      "id": "C35",
+      "title": "账目与边界留痕：1B 标量修正、k=96 可行性更正",
+      "sources": [
+        "OMNI_BALANCE_PREREG_V5.md",
+        "OMNI_BALANCE_V5.md",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "prior_real": 2856,
+        "declared": 2857,
+        "fixed_real": 2857,
+        "k_upper_before": 96,
+        "k_upper_after": 64,
+        "E_rows": 64
+      },
+      "boundary": "np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档"
     },
     {
       "id": "C14",

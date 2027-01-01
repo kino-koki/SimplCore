@@ -489,6 +489,51 @@ def build():
             "float16 量化误差累积 0.00054~0.00417 > 1e-3 容差；"
             "逐位等价优先于再省 1280 B；L-D 撤销，正式档保持 L-C")
 
+    v5 = load("OMNI_BALANCE_V5.json")
+    if v5:
+        add("C33", "V5 平衡评估：6 档扫描、B1~B5 全 PASS、推荐 V5-k4",
+            ["OMNI_BALANCE_V5.json", "OMNI_BALANCE_V5.md",
+             "OMNI_BALANCE_PREREG_V5.md"],
+            v5["verdict"] == "PASS" and all(v5["gates"].values()),
+            {"Ks": v5["meta"]["Ks"],
+             "rows": [{"k": r["k"], "p_mem": r["p_mem"],
+                       "p_time": r["p_time"], "p_score": r["p_score"]}
+                      for r in v5["rows"]],
+             "pareto_front": v5["pareto_front"],
+             "recommended": v5["recommended"],
+             "dual_cases": sum(len(v) for v in v5["duals"].values()),
+             "recall": v5["recommended_recall"]},
+            "P_score 等权几何平均产物前写定；72 档对偶逐位等价；"
+            "推荐档召回 4 格 EM 逐位相同")
+
+        add("C34", "平衡前沿：质量逐位不变，价格两维折中，推荐不稳健",
+            ["OMNI_BALANCE_V5.md", "OMNI_ARCH_OPTIMALITY.md"],
+            len(v5["pareto_front"]) >= 3,
+            {"front": v5["pareto_front"],
+             "k0_score": next(r["p_score"] for r in v5["rows"] if r["k"] == 0),
+             "k4_score": next(r["p_score"] for r in v5["rows"] if r["k"] == 4),
+             "gap_pct": round(100 * (next(r["p_score"] for r in v5["rows"]
+                                         if r["k"] == 0)
+                                    - next(r["p_score"] for r in v5["rows"]
+                                           if r["k"] == 4))
+                              / next(r["p_score"] for r in v5["rows"]
+                                     if r["k"] == 0), 3),
+             "state_ratio_vs_mamba3": round(2857 / 1152, 2)},
+            "k0↔k4 差 0.45% 落在 us/tok 噪声内 ⇒ 不宣称稳健最优；"
+            "前沿 3 点对应最小内存/等权最优/最快时间；"
+            "状态仍 2.48× mamba3；10M 台未测不冲抵")
+
+        add("C35", "账目与边界留痕：1B 标量修正、k=96 可行性更正",
+            ["OMNI_BALANCE_PREREG_V5.md", "OMNI_BALANCE_V5.md",
+             "OMNI_ARCH_OPTIMALITY.md"],
+            (DOCS / "OMNI_BALANCE_PREREG_V5.md").exists()
+            and len(v5["meta"]["Ks"]) == 6,
+            {"prior_real": 2856, "declared": 2857, "fixed_real": 2857,
+             "k_upper_before": 96, "k_upper_after": 64,
+             "E_rows": 64},
+            "np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，"
+            "M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

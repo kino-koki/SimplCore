@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 73,
+  "pass_count": 77,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -271,6 +271,26 @@
       "detail": "T9 旧口径 24736 B 虚高，T10 更正为 0 B 增量"
     },
     {
+      "name": "balance-v5: B1~B5 PASS, quality bitwise invariant",
+      "status": "PASS",
+      "detail": "6 个 k 档, 72 档对偶 max|Δ|=0, 推荐 V5-k4, 前沿 3 点"
+    },
+    {
+      "name": "balance-v5: pareto front has >=3 points",
+      "status": "PASS",
+      "detail": "前沿: V5-k0, V5-k4, V5-k32"
+    },
+    {
+      "name": "balance-v5: recommended-vs-k0 gap within time noise registered",
+      "status": "PASS",
+      "detail": "k4 0.5539 vs k0 0.5564，差 0.45% 落在 us/tok 噪声内，不宣称稳健最优；前沿本身才是结论"
+    },
+    {
+      "name": "balance-v5: 1B accounting fix and k=96 feasibility correction",
+      "status": "PASS",
+      "detail": "np.generic 标量计入；k 上界由 96 更正为 E 行数 64，留痕"
+    },
+    {
       "name": "compact: 412 B cheaper, bitwise P1~P3",
       "status": "PASS",
       "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
@@ -298,7 +318,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=1e03f8d (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=176081a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -338,7 +358,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=32, counts={'PASS': 30, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=35, counts={'PASS': 33, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

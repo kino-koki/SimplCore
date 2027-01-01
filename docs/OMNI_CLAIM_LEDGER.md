@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **32** 条：PASS 30 / FAIL 1 / NOT_EXECUTED 1。
+共 **35** 条：PASS 33 / FAIL 1 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -37,6 +37,9 @@
 | C30 | V4/L-C：零增量冻结表，净总内存真正省 12571 B（81.47%） | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md`, `OMNI_ARCH_OPTIMALITY.md` |
 | C31 | V4/L-C 时间代价：约 1.73×~2.19× 变慢，便宜非时间口径 | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_ARCH_OPTIMALITY.md` |
 | C32 | V4/L-D 半精度负结果：W6 失败，撤销不改判据 | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md` |
+| C33 | V5 平衡评估：6 档扫描、B1~B5 全 PASS、推荐 V5-k4 | **PASS** | `OMNI_BALANCE_V5.json`, `OMNI_BALANCE_V5.md`, `OMNI_BALANCE_PREREG_V5.md` |
+| C34 | 平衡前沿：质量逐位不变，价格两维折中，推荐不稳健 | **PASS** | `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md` |
+| C35 | 账目与边界留痕：1B 标量修正、k=96 可行性更正 | **PASS** | `OMNI_BALANCE_PREREG_V5.md`, `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -116,7 +119,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 69, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 73, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -134,7 +137,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "1e03f8d", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "176081a", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）
@@ -226,6 +229,24 @@
 - 来源：`OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md`
 - 实测：`{"candidate_state_bytes": 1576, "gates": {"W1": false, "W2": true, "W3": true, "W4": true, "W5": false, "W6": false}, "dual_max_err": 0.0041671, "dual_fail_cases": 10}`
 - 边界：float16 量化误差累积 0.00054~0.00417 > 1e-3 容差；逐位等价优先于再省 1280 B；L-D 撤销，正式档保持 L-C
+
+### C33 · V5 平衡评估：6 档扫描、B1~B5 全 PASS、推荐 V5-k4（PASS）
+
+- 来源：`OMNI_BALANCE_V5.json`, `OMNI_BALANCE_V5.md`, `OMNI_BALANCE_PREREG_V5.md`
+- 实测：`{"Ks": [0, 4, 8, 16, 32, 64], "rows": [{"k": 0, "p_mem": 2857, "p_time": 176.28, "p_score": 0.5564}, {"k": 4, "p_mem": 3241, "p_time": 154.01, "p_score": 0.5539}, {"k": 8, "p_mem": 3625, "p_time": 154.62, "p_score": 0.587}, {"k": 16, "p_mem": 4393, "p_time": 157.03, "p_score": 0.6512}, {"k": 32, "p_mem": 5929, "p_time": 126.81, "p_score": 0.6798}, {"k": 64, "p_mem": 9001, "p_time": 131.72, "p_score": 0.8537}], "pareto_front": ["V5-k0", "V5-k4", "V5-k32"], "recommended": "V5-k4", "dual_cases": 72, "recall": [{"L": 256, "pairs": 4, "em": 0.7222, "state_bytes": 2339, "ref_em": 0.7222}, {"L": 256, "pairs": 16, "em": 0.6806, "state_bytes": 2339, "ref_em": 0.6806}, {"L": 4096, "pairs": 4, "em": 0.8194, "state_bytes": 2339, "ref_em": 0.8194}, {"L": 4096, "pairs": 16, "em": 0.6528, "state_bytes": 2339, "ref_em": 0.6528}]}`
+- 边界：P_score 等权几何平均产物前写定；72 档对偶逐位等价；推荐档召回 4 格 EM 逐位相同
+
+### C34 · 平衡前沿：质量逐位不变，价格两维折中，推荐不稳健（PASS）
+
+- 来源：`OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"front": ["V5-k0", "V5-k4", "V5-k32"], "k0_score": 0.5564, "k4_score": 0.5539, "gap_pct": 0.449, "state_ratio_vs_mamba3": 2.48}`
+- 边界：k0↔k4 差 0.45% 落在 us/tok 噪声内 ⇒ 不宣称稳健最优；前沿 3 点对应最小内存/等权最优/最快时间；状态仍 2.48× mamba3；10M 台未测不冲抵
+
+### C35 · 账目与边界留痕：1B 标量修正、k=96 可行性更正（PASS）
+
+- 来源：`OMNI_BALANCE_PREREG_V5.md`, `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"prior_real": 2856, "declared": 2857, "fixed_real": 2857, "k_upper_before": 96, "k_upper_after": 64, "E_rows": 64}`
+- 边界：np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 
