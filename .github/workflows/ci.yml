@@ -222,7 +222,10 @@ jobs:
         # 使失败用例可诊断（不改判据、不吞退出码）。
         run: |
           python -m pytest -q -p no:cacheprovider simplcore/core/tests 2>&1 | tee pytest_full.log
-          exit ${PIPESTATUS[0]}
+          code=${PIPESTATUS[0]}
+          # 云端 job 日志受策略不可读：把失败摘要转成 check-run annotations
+          grep -E '^(FAILED|ERROR|[0-9]+ (failed|passed)|E   |_____+) ' pytest_full.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          exit $code
       - name: Upload pytest diagnostics
         if: always()
         uses: actions/upload-artifact@v4
