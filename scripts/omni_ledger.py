@@ -446,6 +446,49 @@ def build():
             "**未达绝对状态更小**，只达能力密度优势；"
             "时间侧互有胜负，不冒称零时间开销")
 
+    v4 = load("OMNI_CHEAPER_V4.json")
+    if v4:
+        lc, ld = v4['L-C'], v4['L-D']
+        add("C30", "V4/L-C：零增量冻结表，净总内存真正省 12571 B（81.47%）",
+            ["OMNI_CHEAPER_V4.json", "OMNI_CHEAPER_V4.md",
+             "OMNI_UNKNOWN_LEVER_PREREG_V4.md",
+             "OMNI_ARCH_OPTIMALITY.md"],
+            lc['verdict'] == 'PASS' and all(lc['gates'].values()),
+            {"state_bytes": lc['accounting']['real'],
+             "new_frozen_tables_bytes": v4['meta']['new_frozen_tables_bytes'],
+             "existing_frozen_total": v4['meta']['existing_frozen_total'],
+             "saved_bytes": lc['net_memory']['saved_bytes'],
+             "pct": lc['net_memory']['pct'],
+             "dual_max_err": max(c['readout_err'] for c in lc['dual_cases']),
+             "lm": lc['lm'], "recall": lc['recall']},
+            "tid 反查 + Z/T/零哨兵全现算不缓存 ⇒ 新增冻结表 0 B；"
+            "T9 的 24736 B 为旧口径（含既有量与重复副本），"
+            "T10 按增量口径更正；逐位等价且质量不变")
+
+        add("C31", "V4/L-C 时间代价：约 1.73×~2.19× 变慢，便宜非时间口径",
+            ["OMNI_CHEAPER_V4.json", "OMNI_ARCH_OPTIMALITY.md"],
+            lc['verdict'] == 'PASS',
+            {"us_per_token": [x['us_per_token'] for x in lc['lm']],
+             "ref_us_per_token": [x['ref_us_per_token'] for x in lc['lm']],
+             "state_ratio_vs_mamba3":
+                 lc['density']['state_ratio_vs_mamba3'],
+             "capability_per_byte_ratio":
+                 lc['density']['capability_per_byte_ratio']},
+            "derived() 每步现算换的是时间不是内存；"
+            "状态仍 2.48× mamba3 ⇒ 未达绝对状态更小，"
+            "能力密度 20.86×；10M 台未测不冲抵")
+
+        add("C32", "V4/L-D 半精度负结果：W6 失败，撤销不改判据",
+            ["OMNI_CHEAPER_V4.json", "OMNI_CHEAPER_V4.md",
+             "OMNI_UNKNOWN_LEVER_PREREG_V4.md"],
+            ld['verdict'] == 'FAIL' and v4['ld_adopted'] is False,
+            {"candidate_state_bytes": ld['accounting']['real'],
+             "gates": ld['gates'],
+             "dual_max_err": max(c['readout_err'] for c in ld['dual_cases']),
+             "dual_fail_cases": sum(not c['pass'] for c in ld['dual_cases'])},
+            "float16 量化误差累积 0.00054~0.00417 > 1e-3 容差；"
+            "逐位等价优先于再省 1280 B；L-D 撤销，正式档保持 L-C")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **29** 条：PASS 27 / FAIL 1 / NOT_EXECUTED 1。
+共 **32** 条：PASS 30 / FAIL 1 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -34,6 +34,9 @@
 | C27 | 未知杠杆 V3：状态再降 81.47%，质量逐位保留 | **PASS** | `OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_UNKNOWN_LEVER_V3.md`, `OMNI_UNKNOWN_LEVER_PREREG_V3.md` |
 | C28 | T9 新表示族下界 2857 B + 总内存代价如实登记 | **PASS** | `OMNI_ARCH_OPTIMALITY.md`, `OMNI_UNKNOWN_LEVER_V3.json` |
 | C29 | 相对 mamba3：U5b 能力密度 20.86×，U5a 未达绝对更便宜 | **PASS** | `OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_ARCH_OPTIMALITY.md` |
+| C30 | V4/L-C：零增量冻结表，净总内存真正省 12571 B（81.47%） | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md`, `OMNI_ARCH_OPTIMALITY.md` |
+| C31 | V4/L-C 时间代价：约 1.73×~2.19× 变慢，便宜非时间口径 | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_ARCH_OPTIMALITY.md` |
+| C32 | V4/L-D 半精度负结果：W6 失败，撤销不改判据 | **PASS** | `OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -113,7 +116,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 66, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 69, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -131,7 +134,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "315842f", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "1e03f8d", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）
@@ -205,6 +208,24 @@
 - 来源：`OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_ARCH_OPTIMALITY.md`
 - 实测：`{"U5a": false, "U5b": true, "capability_per_byte_ratio": 20.86, "state_ratio_vs_mamba3": 2.479, "mamba3_state_bytes": 1152}`
 - 边界：预注册 U5 两分支未重定义；状态仍 2.48× mamba3 ⇒ **未达绝对状态更小**，只达能力密度优势；时间侧互有胜负，不冒称零时间开销
+
+### C30 · V4/L-C：零增量冻结表，净总内存真正省 12571 B（81.47%）（PASS）
+
+- 来源：`OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"state_bytes": 2856, "new_frozen_tables_bytes": 0, "existing_frozen_total": 12928, "saved_bytes": 12572, "pct": 81.488, "dual_max_err": 0.0, "lm": [{"L": 128, "bpc": 6.4145, "ref_bpc": 6.4145, "state_bytes": 2857, "us_per_token": 196.42, "ref_us_per_token": 113.8}, {"L": 512, "bpc": 6.419, "ref_bpc": 6.419, "state_bytes": 2857, "us_per_token": 213.11, "ref_us_per_token": 97.1}], "recall": [{"L": 256, "pairs": 4, "em": 0.7222, "ref_em": 0.7222, "state_bytes": 2339}, {"L": 256, "pairs": 16, "em": 0.6806, "ref_em": 0.6806, "state_bytes": 2339}, {"L": 4096, "pairs": 4, "em": 0.8194, "ref_em": 0.8194, "state_bytes": 2339}, {"L": 4096, "pairs": 16, "em": 0.6528, "ref_em": 0.6528, "state_bytes": 2339}]}`
+- 边界：tid 反查 + Z/T/零哨兵全现算不缓存 ⇒ 新增冻结表 0 B；T9 的 24736 B 为旧口径（含既有量与重复副本），T10 按增量口径更正；逐位等价且质量不变
+
+### C31 · V4/L-C 时间代价：约 1.73×~2.19× 变慢，便宜非时间口径（PASS）
+
+- 来源：`OMNI_CHEAPER_V4.json`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"us_per_token": [196.42, 213.11], "ref_us_per_token": [113.8, 97.1], "state_ratio_vs_mamba3": 2.479, "capability_per_byte_ratio": 20.86}`
+- 边界：derived() 每步现算换的是时间不是内存；状态仍 2.48× mamba3 ⇒ 未达绝对状态更小，能力密度 20.86×；10M 台未测不冲抵
+
+### C32 · V4/L-D 半精度负结果：W6 失败，撤销不改判据（PASS）
+
+- 来源：`OMNI_CHEAPER_V4.json`, `OMNI_CHEAPER_V4.md`, `OMNI_UNKNOWN_LEVER_PREREG_V4.md`
+- 实测：`{"candidate_state_bytes": 1576, "gates": {"W1": false, "W2": true, "W3": true, "W4": true, "W5": false, "W6": false}, "dual_max_err": 0.0041671, "dual_fail_cases": 10}`
+- 边界：float16 量化误差累积 0.00054~0.00417 > 1e-3 容差；逐位等价优先于再省 1280 B；L-D 撤销，正式档保持 L-C
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 

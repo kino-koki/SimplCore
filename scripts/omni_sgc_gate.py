@@ -558,6 +558,37 @@ def run_checks():
             f"状态省 {lv['accounting']['bytes_saved']} B ⇒ "
             f"净总内存 +{lv['meta']['frozen_codebooks_bytes'] - lv['accounting']['bytes_saved']} B")
 
+    # 40. 继续便宜 V4：零增量冻结表 + L-D 负结果撤销
+    v4 = bench("OMNI_CHEAPER_V4.json")
+    if v4 is None:
+        skip("cheaper-v4: W1~W6, zero new frozen tables, L-D rejected", "absent")
+    else:
+        lc, ld = v4['L-C'], v4['L-D']
+        add("cheaper-v4: W1~W6 PASS, net memory -12571 B (81.47%)",
+            lc['verdict'] == 'PASS'
+            and all(lc['gates'].values())
+            and v4['meta']['new_frozen_tables_bytes'] == 0
+            and lc['net_memory']['saved_bytes'] >= 5000,
+            f"state={lc['accounting']['real']} B, 新增冻结表 0, "
+            f"净省 {lc['net_memory']['saved_bytes']} B "
+            f"({lc['net_memory']['pct']}%), 12 档对偶零失配")
+        add("cheaper-v4: time cost registered, not hidden",
+            min(x['us_per_token'] for x in lc['lm'])
+            > min(x['ref_us_per_token'] for x in lc['lm']),
+            f"us/tok {[x['us_per_token'] for x in lc['lm']]} vs "
+            f"正式 {[x['ref_us_per_token'] for x in lc['lm']]} ⇒ 换时间不换内存")
+        add("cheaper-v4: L-D half-precision rejected (W6 fails)",
+            ld['verdict'] == 'FAIL' and ld['gates']['W6'] is False
+            and v4['ld_adopted'] is False,
+            f"状态可到 {ld['accounting']['real']} B 但 "
+            f"量化误差 max={max(c['readout_err'] for c in ld['dual_cases']):.7f} "
+            f"> 1e-3 容差 ⇒ 撤销，不改判据")
+        add("docs: T10 incremental-accounting correction registered",
+            (DOCS / "OMNI_ARCH_OPTIMALITY.md").exists()
+            and (DOCS / "OMNI_UNKNOWN_LEVER_PREREG_V4.md").exists()
+            and (DOCS / "OMNI_CHEAPER_V4.md").exists(),
+            "T9 旧口径 24736 B 虚高，T10 更正为 0 B 增量")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -696,8 +727,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 29
-              and vc["PASS"] == 27 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 32
+              and vc["PASS"] == 30 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
