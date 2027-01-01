@@ -1,0 +1,65 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/gap_diagnosis_check.py",
+ "prereg": "GAP_DIAGNOSIS_PREREG.md",
+ "prereg_sha256": "24e984744914b82d5fd649ff1b68605835d87e9b24828b60fd83492561f7e08a",
+ "results_prereg_sha256": "24e984744914b82d5fd649ff1b68605835d87e9b24828b60fd83492561f7e08a",
+ "prereg_unchanged": true,
+ "verdict": "SUPPORTED",
+ "detail": {
+  "conditions": {
+   "pa_false_accept_higher": true,
+   "pb_gap_smaller": true,
+   "pc_direction_not_same_family": true
+  },
+  "fa_tag": 0.09879,
+  "fa_port": 0.530242,
+  "fa_ratio": 5.3674,
+  "gap_tag": 0.504903,
+  "gap_port": 0.227025,
+  "cos_dir_tag": 0.027828,
+  "cos_port_tag": -0.00112,
+  "static_share": 0.755282,
+  "mean_cos_tag": 0.008885,
+  "mean_cos_port": 0.492565,
+  "q90_cos_tag": 0.495097,
+  "q90_cos_port": 0.772975,
+  "per_seed": [
+   {
+    "seed": 1,
+    "fa_tag": 0.08871,
+    "fa_port": 0.540323,
+    "gap_tag": 0.527076,
+    "gap_port": 0.230662,
+    "cos_dir_tag": 0.115138,
+    "static_share": 0.750181
+   },
+   {
+    "seed": 2,
+    "fa_tag": 0.116935,
+    "fa_port": 0.443548,
+    "gap_tag": 0.472021,
+    "gap_port": 0.251837,
+    "cos_dir_tag": 0.041822,
+    "static_share": 0.76911
+   },
+   {
+    "seed": 3,
+    "fa_tag": 0.090726,
+    "fa_port": 0.606855,
+    "gap_tag": 0.515611,
+    "gap_port": 0.198576,
+    "cos_dir_tag": -0.073477,
+    "static_share": 0.746556
+   }
+  ],
+  "action": "定性解释获实测支持，出口「判别输入需与 LSH tag 同族」有数字依据",
+  "note": "证伪型判定，不是 PASS/FAIL 硬闸；不改任何既有判据与读数"
+ },
+ "boundaries": [
+  "不是第五轮架构迭代：不开新臂、不改判据/算子/CLAIMS.md",
+  "纯测量、只读复用 longctx_sgc_bench 与 final_port_probe",
+  "无 torch；冻结混合器 + 闭式 ridge 机制对照口径",
+  "2 vCPU 无 GPU；合成召回任务 token 池，不外推真实语料/规模化真训",
+  "与四轮迭代及既有各台并列登记、不冲抵；§9 不撤销；main 不动"
+ ]
+}

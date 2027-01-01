@@ -1,0 +1,16 @@
+start 2027-01-01 17:18:34
+recall 256 4 u3-lti=0.486 n1-sqrtinv=0.514 n2-inv=0.500 n3-inv2=0.458 n4-fresh=0.431 n5-freq=0.431
+recall 256 8 u3-lti=0.431 n1-sqrtinv=0.444 n2-inv=0.444 n3-inv2=0.486 n4-fresh=0.472 n5-freq=0.375
+recall 256 16 u3-lti=0.347 n1-sqrtinv=0.361 n2-inv=0.389 n3-inv2=0.389 n4-fresh=0.361 n5-freq=0.319
+recall 1024 4 u3-lti=0.458 n1-sqrtinv=0.458 n2-inv=0.458 n3-inv2=0.500 n4-fresh=0.486 n5-freq=0.389
+recall 1024 8 u3-lti=0.333 n1-sqrtinv=0.361 n2-inv=0.361 n3-inv2=0.361 n4-fresh=0.375 n5-freq=0.264
+recall 1024 16 u3-lti=0.361 n1-sqrtinv=0.361 n2-inv=0.375 n3-inv2=0.361 n4-fresh=0.431 n5-freq=0.319
+recall 2048 4 u3-lti=0.333 n1-sqrtinv=0.347 n2-inv=0.361 n3-inv2=0.347 n4-fresh=0.431 n5-freq=0.292
+recall 2048 8 u3-lti=0.264 n1-sqrtinv=0.292 n2-inv=0.333 n3-inv2=0.375 n4-fresh=0.361 n5-freq=0.264
+recall 2048 16 u3-lti=0.306 n1-sqrtinv=0.306 n2-inv=0.292 n3-inv2=0.333 n4-fresh=0.361 n5-freq=0.250
+quality 128 u3-lti=5.9562 n1-sqrtinv=5.9563 n2-inv=5.9565 n3-inv2=5.9568 n4-fresh=5.9580 n5-freq=5.9558
+quality 256 u3-lti=5.9562 n1-sqrtinv=5.9563 n2-inv=5.9565 n3-inv2=5.9569 n4-fresh=5.9584 n5-freq=5.9557
+quality 512 u3-lti=5.9568 n1-sqrtinv=5.9570 n2-inv=5.9572 n3-inv2=5.9577 n4-fresh=5.9594 n5-freq=5.9563
+=== NEWBIND === {"u3-lti": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "equal"}, "n1-sqrtinv": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "sqrtinv"}, "n2-inv": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "inv"}, "n3-inv2": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "inv2"}, "n4-fresh": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "fresh"}, "n5-freq": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "freq"}}
+written NEWBIND_RESULTS.json
+end 2027-01-01 17:42:20

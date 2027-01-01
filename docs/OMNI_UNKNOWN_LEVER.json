@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "kind": "未知杠杆实测：L-A 派生状态消除 + L-B token-id 码本化",
+    "prereg": "docs/OMNI_UNKNOWN_LEVER_PREREG.md",
+    "seeds": 3,
+    "tol": 2e-05,
+    "mamba3": {
+      "state_bytes": 1152,
+      "us_per_token_10M": 1.527,
+      "recall_em_proxy": 0.0139
+    },
+    "frozen_codebook_bytes": 4096,
+    "state_vs_param_note": "冻结码本与 val_proj/probe/coef 同族，按本项目一贯口径不计入 state_bytes；其字节数如实列出",
+    "us_per_token_caveat": "建模台 us/tok 是单路 numpy 口径，与 10M 流式台 mamba3 的 us/tok 不同台，U5a 的时间比较仅作方向性登记，不冲抵"
+  },
+  "dual_cases": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 1.5021663,
+      "state_err": 144.0,
+      "semantic_mismatches": 4638,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 1.5021663,
+      "state_err": 239.0,
+      "semantic_mismatches": 57941,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 1.5021663,
+      "state_err": 239.0,
+      "semantic_mismatches": 240869,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 1.5021663,
+      "state_err": 239.0,
+      "semantic_mismatches": 484824,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 1.7082969,
+      "state_err": 134.0,
+      "semantic_mismatches": 4677,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 1.7082969,
+      "state_err": 201.0,
+      "semantic_mismatches": 57605,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 1.7082969,
+      "state_err": 201.0,
+      "semantic_mismatches": 239317,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 1.7082969,
+      "state_err": 201.0,
+      "semantic_mismatches": 481671,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 1.6190107,
+      "state_err": 134.0,
+      "semantic_mismatches": 4698,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 1.6190107,
+      "state_err": 236.0,
+      "semantic_mismatches": 58619,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 1.6190107,
+      "state_err": 236.0,
+      "semantic_mismatches": 243627,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 1.6190107,
+      "state_err": 236.0,
+      "semantic_mismatches": 490344,
+      "pass": false
+    }
+  ],
+  "accounting": {
+    "bitpack2": {
+      "name": "bitpack2",
+      "declared": 15428,
+      "real": 15428,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "lever": {
+      "name": "lever",
+      "declared": 2760,
+      "real": 2760,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 8,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bytes_saved": 12668,
+    "total_vs_hist": 13304,
+    "pct_vs_hist": 82.819,
+    "ratio_vs_mamba3": 2.396
+  },
+  "lm": [
+    {
+      "L": 128,
+      "bpc": 6.4146,
+      "ref_bpc": 6.4145,
+      "state_bytes": 2760,
+      "us_per_token": 130.19
+    },
+    {
+      "L": 512,
+      "bpc": 6.4193,
+      "ref_bpc": 6.419,
+      "state_bytes": 2760,
+      "us_per_token": 149.49
+    }
+  ],
+  "recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.4306,
+      "ref_em": 0.7222,
+      "state_bytes": 2756
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.3472,
+      "ref_em": 0.6806,
+      "state_bytes": 2756
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.4306,
+      "ref_em": 0.8194,
+      "state_bytes": 2756
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.3056,
+      "ref_em": 0.6528,
+      "state_bytes": 2756
+    }
+  ],
+  "density": {
+    "lever_mean_em": 0.3785,
+    "mamba3_mean_em": 0.0139,
+    "capability_per_byte_ratio": 11.37
+  },
+  "gates": {
+    "U1": false,
+    "U2": false,
+    "U3": true,
+    "U4": false,
+    "U5": true,
+    "U5a": false,
+    "U5b": true
+  },
+  "verdict": "FAIL"
+}

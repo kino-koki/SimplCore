@@ -291,17 +291,8 @@ def main():
                                      required_present=len(REQUIRED_IN_MANIFEST))
 
     # 2 实态自证与矩阵一致
-    st_path = ROOT / "docs/REPO_STATE.json"
+    st = json.loads((ROOT / "docs/REPO_STATE.json").read_text(encoding="utf-8"))
     refreshed = False
-    # REPO_STATE.json 是 gitignored 运行时产物，只在 core job 由 `make state`
-    # 生成；package job 是独立 runner、全新 checkout，不会有它。缺文件时先
-    # 就地生成一次（与 HEAD 前进时的自愈同一动作），如实登记 refreshed。
-    if not st_path.is_file():
-        r = subprocess.run([sys.executable, "scripts/repo_state.py"],
-                           cwd=ROOT, capture_output=True, text=True, check=True)
-        assert "written" in r.stdout, r.stdout
-        refreshed = True
-    st = json.loads(st_path.read_text(encoding="utf-8"))
     if st["git"]["head"] != out["head"]:
         # 运行时产物不入库：提交后 HEAD 前进会让上一轮实态过期。
         # 先自愈刷新一次，再校验，并把刷新动作如实登记。

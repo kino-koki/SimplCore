@@ -1,0 +1,16 @@
+start 2027-01-01 16:48:36
+recall 256 4 u3-lti=0.486 c1-sqrt=0.444 c2-log=0.431 c3-freq=0.431 c4-inv=0.500 c5-selmax=0.347
+recall 256 8 u3-lti=0.431 c1-sqrt=0.403 c2-log=0.375 c3-freq=0.375 c4-inv=0.444 c5-selmax=0.264
+recall 256 16 u3-lti=0.347 c1-sqrt=0.347 c2-log=0.333 c3-freq=0.319 c4-inv=0.389 c5-selmax=0.292
+recall 1024 4 u3-lti=0.458 c1-sqrt=0.444 c2-log=0.431 c3-freq=0.389 c4-inv=0.458 c5-selmax=0.333
+recall 1024 8 u3-lti=0.333 c1-sqrt=0.306 c2-log=0.278 c3-freq=0.264 c4-inv=0.361 c5-selmax=0.194
+recall 1024 16 u3-lti=0.361 c1-sqrt=0.333 c2-log=0.333 c3-freq=0.319 c4-inv=0.375 c5-selmax=0.194
+recall 2048 4 u3-lti=0.333 c1-sqrt=0.306 c2-log=0.292 c3-freq=0.292 c4-inv=0.361 c5-selmax=0.250
+recall 2048 8 u3-lti=0.264 c1-sqrt=0.250 c2-log=0.250 c3-freq=0.264 c4-inv=0.333 c5-selmax=0.194
+recall 2048 16 u3-lti=0.306 c1-sqrt=0.292 c2-log=0.278 c3-freq=0.250 c4-inv=0.292 c5-selmax=0.236
+quality 128 u3-lti=5.9562 c1-sqrt=5.9559 c2-log=5.9559 c3-freq=5.9558 c4-inv=5.9565 c5-selmax=5.9556
+quality 256 u3-lti=5.9562 c1-sqrt=5.9559 c2-log=5.9559 c3-freq=5.9557 c4-inv=5.9565 c5-selmax=5.9557
+quality 512 u3-lti=5.9568 c1-sqrt=5.9565 c2-log=5.9565 c3-freq=5.9563 c4-inv=5.9572 c5-selmax=5.9563
+=== CONFIDENCE === {"u3-lti": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "equal"}, "c1-sqrt": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "sqrt"}, "c2-log": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "log"}, "c3-freq": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "freq"}, "c4-inv": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "inv"}, "c5-selmax": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "selmax"}}
+written CONFIDENCE_RESULTS.json
+end 2027-01-01 17:11:23

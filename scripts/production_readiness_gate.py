@@ -2250,8 +2250,14 @@ def main():
             capture_output=True, text=True, check=True).stdout.strip()
         assert d["git"]["head_short"] == d["git"]["head"][:7]
         assert d["git"]["commit_count"] > 0
-        assert "main" in d["git"]["local_branches"]
-        assert d["git"]["branch_count"] >= 1
+        # 「分支含 main」是主工作区的环境性前提，不是仓库实态判据：
+        # actions/checkout@v4 在非默认分支（maint/*）上只创建该 ref 的本地
+        # 分支，干净 runner 无本地 main。改为「登记与 git 实态逐项一致」，
+        # 比原判据更严格，实态自证/字段自洽的判据语义不变。
+        assert len(d["git"]["local_branches"]) == d["git"]["branch_count"] >= 1
+        assert set(d["git"]["local_branches"]) == set(subprocess.run(
+            ["git", "-C", str(ROOT), "branch", "--format=%(refname:short)"],
+            capture_output=True, text=True, check=True).stdout.splitlines())
         assert d["git"]["tracked_files"] > 1000
         assert d["git"]["conflict_marker_files"] == 0
         # 实态快照是**上一轮**生成物：门禁规模升级轮里它可能仍是旧 gates，

@@ -92,6 +92,15 @@ def _build_sgc(cfg):
     关闭时仍回到原来的 ``SpectralGlobalConv`` / ``UnifiedSGC`` 路径，
     缺省行为逐位不变。兼容别名 ``sgc-h-long`` 也指向同一实现。
     """
+    # 扩散轴：基于 omni 整合分支原地迭代的独立 opt-in 开关，仍在主名 sgc 下。
+    # 缺省 False 时下面各分支逐字不变；与 sgc_omni_enabled 由 config.validate
+    # 明确互斥，不静默忽略。
+    if bool(getattr(cfg, "sgc_diffusion_enabled", False)):
+        return _build_sgc_diffusion(cfg)
+    # 全能档优先：把原先互斥的各能力线一次性收进同一份实现（见 sgc_omni.py）。
+    # 关闭时下面各分支逐字不变，缺省行为逐位等价。
+    if bool(getattr(cfg, "sgc_omni_enabled", False)):
+        return _build_sgc_omni(cfg)
     if bool(getattr(cfg, "sgc_u_pole_expand_enabled", False)):
         return _build_sgc_pole_expand(cfg)
     if bool(getattr(cfg, "sgc_u_expansion_enabled", False)):
@@ -306,6 +315,10 @@ def _build_sgc_h(cfg):
     确定性整数索引读出，无兼容性打分、无归一化指数算子、无 Q/K/V 三投影；
     状态为 (S+1)(code_dim+tag_dim) 的有界表，与序列长度无关。
     """
+    if bool(getattr(cfg, "sgc_omni_enabled", False)):
+        # 兼容别名与全能档同时工作：所有历史 SGC 名都指向同一份整合实现，
+        # 不再让别名各自构造一份平行状态（缺省 omni 关闭时逐位不变）。
+        return _build_sgc_omni(cfg)
     extra = {}
     if bool(getattr(cfg, "sgc_h_unified", False)):
         # 统一档 × 哈希定容表：互补两根轴合成单个模块（docs/FIX_GAIN.md）
@@ -347,6 +360,10 @@ def _build_sgc_h(cfg):
 
 def _build_sgc_h_long(cfg):
     """长上下文主干：SGC 谱卷积 × 哈希定容表（严格校验门 + 冗余探针 + 命中调制）。"""
+    if bool(getattr(cfg, "sgc_omni_enabled", False)):
+        # 兼容别名与全能档同时工作：所有历史 SGC 名都指向同一份整合实现，
+        # 不再让别名各自构造一份平行状态（缺省 omni 关闭时逐位不变）。
+        return _build_sgc_omni(cfg)
     from .sgc_h_long import LongContextHashSGC
     return LongContextHashSGC(
         dim=cfg.dim,
@@ -383,6 +400,160 @@ def _build_sgc_h_long(cfg):
         first_write=bool(getattr(cfg, "sgc_h_first_write", True)),
         hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
         write_gate=bool(getattr(cfg, "sgc_h_write_gate", False)),
+    )
+
+
+def _build_sgc_diffusion(cfg):
+    """扩散-SGC：主名 sgc 下的掩码扩散过程开关（设计 §2 的同构融入做法）。
+
+    与 `_build_sgc_omni` 一样不新建 mixer 名；五个旋钮统一由
+    ``sgc_diffusion_*`` 消费，缺省 False 时 `_build_sgc` 逐位不变。
+    """
+    from .sgc_diffusion import DiffusionSGC
+    return DiffusionSGC(
+        dim=cfg.dim,
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        norm=cfg.norm,
+        eps=cfg.norm_eps,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        diffusion_steps=int(getattr(cfg, "sgc_diffusion_steps", 8)),
+        diffusion_bidir=bool(getattr(cfg, "sgc_diffusion_bidir", True)),
+        diffusion_carry=float(getattr(cfg, "sgc_diffusion_carry", 0.9)),
+        diffusion_remask=bool(getattr(cfg, "sgc_diffusion_remask", False)),
+    )
+
+
+def _build_sgc_omni(cfg):
+    """全能型：把原先互斥的各 SGC 能力线**一次性**收进同一份实现。
+
+    与 ``_build_sgc`` 的其它分支不同，这里不挑分支、不新建 mixer 名：
+    ``sgc_u_*`` / ``sgc_h_*`` / ``sgc_h_long_*`` / ``sgc_u_pole_*`` /
+    ``sgc_u_expansion_*`` 各族旋钮在此被**统一消费**（不再是互斥开关），
+    由 :class:`~.sgc_omni.OmniSGC` 的内容总线合成一份状态容器。
+    """
+    from .sgc_omni import OMNI_AXES, FoldedOmniSGC, OmniSGC
+    # 零代价折叠档（默认）：全部能力在构造期折进同一份算子与同一份状态，
+    # 状态字节 = 历史最佳单臂；sgc_omni_fold=false 时回到全轴真实共存档。
+    if bool(getattr(cfg, "sgc_omni_fold", True)):
+        return FoldedOmniSGC(
+            dim=cfg.dim,
+            fold_spec=float(getattr(cfg, "sgc_omni_fold_spec", 0.0)),
+            fold_probe=float(getattr(cfg, "sgc_omni_fold_probe", 0.02)),
+            u_gain=float(getattr(cfg, "sgc_omni_fold_u", 0.1)),
+            num_bases=cfg.num_bases,
+            decay_max=cfg.decay_max,
+            local_kernel=cfg.local_kernel,
+            content_gate=cfg.content_gate,
+            out_gate=cfg.out_gate,
+            evidence_gate=cfg.evidence_gate,
+            uncertainty_gate=cfg.uncertainty_gate,
+            norm=cfg.norm,
+            fft_dtype=cfg.resolve_fft_dtype(),
+            eps=cfg.norm_eps,
+            use_mixer_stream=False,
+            inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+            init_mode="linear",
+            rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
+            kernel_norm="analytic_l2",
+            expansion_rank=int(getattr(cfg, "sgc_u_pole_expand_rank", 4)),
+            expansion_decay_spread=float(getattr(
+                cfg, "sgc_u_pole_expand_decay_spread", 1.0)),
+            readout_init_gain=float(getattr(
+                cfg, "sgc_u_pole_expand_readout_gain", 1.0)),
+            grid_mode=str(getattr(cfg, "sgc_u_pole_expand_grid", "r_shard")),
+            spectral_phase=bool(getattr(cfg, "sgc_u_spectral_phase_enabled", False)),
+            spectral_phase_init=str(getattr(
+                cfg, "sgc_u_spectral_phase_init", "golden")),
+            fast_proj=bool(getattr(cfg, "fast_proj", False)),
+            compile_forward=bool(getattr(cfg, "compile_forward", False)),
+            n_slots=int(getattr(cfg, "sgc_h_slots", 128)),
+            code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+            tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+            n_probes=int(getattr(cfg, "sgc_h_long_probes", 4)),
+            check_gain=float(getattr(cfg, "sgc_h_long_check_gain", 12.0)),
+            collision_theta=float(getattr(
+                cfg, "sgc_h_long_collision_theta", 2.0)),
+            local_read_k=int(getattr(cfg, "sgc_h_long_local_read_k", 4)),
+            local_read_gain=float(getattr(
+                cfg, "sgc_h_long_local_read_gain", 4.0)),
+            pole_bank_gain=float(getattr(
+                cfg, "sgc_h_long_pole_bank_gain", 24.0)),
+            hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
+        )
+    raw = str(getattr(cfg, "sgc_omni_axes", "") or "")
+    axes = tuple(x.strip() for x in raw.split(",") if x.strip()) or OMNI_AXES
+    gains = {}
+    for item in str(getattr(cfg, "sgc_omni_axis_gain", "") or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        key, _, value = item.partition("=")
+        gains[key.strip()] = float(value)
+    return OmniSGC(
+        dim=cfg.dim,
+        active_axes=axes,
+        axis_gain=gains,
+        inject_init=float(getattr(cfg, "sgc_omni_inject", 1.0)),
+        residual_scale=float(getattr(cfg, "sgc_omni_residual_scale", 1.0)),
+        # -- 主干：原生极点字典扩维（一次 FFT、零额外状态）------------------
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        content_gate=cfg.content_gate,
+        out_gate=cfg.out_gate,
+        evidence_gate=cfg.evidence_gate,
+        uncertainty_gate=cfg.uncertainty_gate,
+        norm=cfg.norm,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        eps=cfg.norm_eps,
+        use_mixer_stream=False,
+        inst_nonlin=getattr(cfg, "sgc_inst_nonlin", False),
+        init_mode="linear",
+        rho_param=getattr(cfg, "sgc_rho_param", "sigmoid"),
+        kernel_norm="analytic_l2",
+        expansion_rank=int(getattr(cfg, "sgc_u_pole_expand_rank", 4)),
+        expansion_decay_spread=float(getattr(
+            cfg, "sgc_u_pole_expand_decay_spread", 1.0)),
+        readout_init_gain=float(getattr(
+            cfg, "sgc_u_pole_expand_readout_gain", 1.0)),
+        grid_mode=str(getattr(cfg, "sgc_u_pole_expand_grid", "r_shard")),
+        grid_theta_power=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_theta_power", 1.0)),
+        grid_logrho_lo=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_logrho_lo", 0.02)),
+        grid_logrho_hi=float(getattr(
+            cfg, "sgc_u_pole_expand_grid_logrho_hi", 5.0)),
+        spectral_phase=bool(getattr(cfg, "sgc_u_spectral_phase_enabled", False)),
+        spectral_phase_init=str(getattr(
+            cfg, "sgc_u_spectral_phase_init", "golden")),
+        fast_proj=bool(getattr(cfg, "fast_proj", False)),
+        compile_forward=bool(getattr(cfg, "compile_forward", False)),
+        # -- 各轴：统一消费既有旋钮族，不新增平行旋钮 ----------------------
+        u_rank=int(getattr(cfg, "sgc_u_mimo_rank", 4)),
+        hash_long_n_slots=int(getattr(cfg, "sgc_h_slots", 128)),
+        hash_long_probes=int(getattr(cfg, "sgc_h_long_probes", 4)),
+        hash_long_check_gain=float(getattr(cfg, "sgc_h_long_check_gain", 12.0)),
+        hash_long_collision_theta=float(getattr(
+            cfg, "sgc_h_long_collision_theta", 2.0)),
+        hash_long_local_read_k=int(getattr(cfg, "sgc_h_long_local_read_k", 0)),
+        hash_long_local_read_gain=float(getattr(
+            cfg, "sgc_h_long_local_read_gain", 0.0)),
+        hash_long_pole_bank_gain=float(getattr(
+            cfg, "sgc_h_long_pole_bank_gain", 0.0)),
+        hash_n_slots=int(getattr(cfg, "sgc_h_slots", 128)),
+        hash_probes=int(getattr(cfg, "sgc_h_probes", 2)),
+        hash_code_dim=int(getattr(cfg, "sgc_h_code_dim", 64)),
+        bank_rank=int(getattr(cfg, "sgc_u_expansion_rank", 4)),
+        bank_gain=float(getattr(cfg, "sgc_u_expansion_bank_scale", 0.3)),
+        pk_sub_slots=int(getattr(cfg, "sgc_u_expansion_sub_slots", 16)),
+        pk_probes=int(getattr(cfg, "sgc_u_expansion_probes", 2)),
+        pk_bits=int(getattr(cfg, "sgc_u_expansion_bits", 12)),
+        pk_code_dim=int(getattr(cfg, "sgc_h_code_dim", 16)),
+        pk_tag_dim=int(getattr(cfg, "sgc_h_tag_dim", 16)),
+        pk_read_scale=float(getattr(cfg, "sgc_u_expansion_content_scale", 0.05)),
+        hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
     )
 
 

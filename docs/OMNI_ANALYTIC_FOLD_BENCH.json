@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "kind": "解析折叠迭代：冻结 LSH 谱主方向 vs 正式随机方向（召回台）",
+    "seeds": 3,
+    "n_eval": 24,
+    "Ls": [
+      256,
+      1024,
+      4096
+    ],
+    "pairs": [
+      4,
+      16
+    ],
+    "arms": [
+      "sgc-omni-analytic",
+      "sgc-omni-fold",
+      "sgc-h-long"
+    ],
+    "u_gain": 0.1,
+    "fold_probe": 0.02,
+    "fold_spec": 0.0,
+    "prereg": "docs/OMNI_ANALYTIC_FOLD_PREREG.md",
+    "note": "构造规则不依赖结果；判据产物前固定，FAIL 如实登记"
+  },
+  "grid": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.7083,
+          "em_seeds": [
+            0.6666666666666666,
+            0.75,
+            0.7083333333333334
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 273.0
+        },
+        "sgc-omni-fold": {
+          "em": 0.7222,
+          "em_seeds": [
+            0.6666666666666666,
+            0.75,
+            0.75
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 50.81
+        },
+        "sgc-h-long": {
+          "em": 0.7083,
+          "em_seeds": [
+            0.6666666666666666,
+            0.7083333333333334,
+            0.75
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 47.13
+        }
+      }
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.6667,
+          "em_seeds": [
+            0.5,
+            0.875,
+            0.625
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 266.76
+        },
+        "sgc-omni-fold": {
+          "em": 0.6806,
+          "em_seeds": [
+            0.4583333333333333,
+            0.8333333333333334,
+            0.75
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 58.13
+        },
+        "sgc-h-long": {
+          "em": 0.6528,
+          "em_seeds": [
+            0.4583333333333333,
+            0.7916666666666666,
+            0.7083333333333334
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 52.71
+        }
+      }
+    },
+    {
+      "L": 1024,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.8056,
+          "em_seeds": [
+            0.75,
+            0.875,
+            0.7916666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 269.8
+        },
+        "sgc-omni-fold": {
+          "em": 0.7917,
+          "em_seeds": [
+            0.7083333333333334,
+            0.875,
+            0.7916666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 52.25
+        },
+        "sgc-h-long": {
+          "em": 0.7917,
+          "em_seeds": [
+            0.7083333333333334,
+            0.875,
+            0.7916666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 47.91
+        }
+      }
+    },
+    {
+      "L": 1024,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.6111,
+          "em_seeds": [
+            0.5,
+            0.7083333333333334,
+            0.625
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 266.31
+        },
+        "sgc-omni-fold": {
+          "em": 0.625,
+          "em_seeds": [
+            0.5416666666666666,
+            0.7083333333333334,
+            0.625
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 51.71
+        },
+        "sgc-h-long": {
+          "em": 0.625,
+          "em_seeds": [
+            0.5,
+            0.75,
+            0.625
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 47.47
+        }
+      }
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.7639,
+          "em_seeds": [
+            0.5416666666666666,
+            0.875,
+            0.875
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 268.7
+        },
+        "sgc-omni-fold": {
+          "em": 0.8194,
+          "em_seeds": [
+            0.625,
+            0.875,
+            0.9583333333333334
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 49.01
+        },
+        "sgc-h-long": {
+          "em": 0.7917,
+          "em_seeds": [
+            0.625,
+            0.8333333333333334,
+            0.9166666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 45.85
+        }
+      }
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-analytic": {
+          "em": 0.625,
+          "em_seeds": [
+            0.4583333333333333,
+            0.75,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 277.74
+        },
+        "sgc-omni-fold": {
+          "em": 0.6528,
+          "em_seeds": [
+            0.4583333333333333,
+            0.8333333333333334,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 59.14
+        },
+        "sgc-h-long": {
+          "em": 0.5972,
+          "em_seeds": [
+            0.4166666666666667,
+            0.7083333333333334,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976,
+          "us_per_token": 56.19
+        }
+      }
+    }
+  ],
+  "summary": {
+    "mean_em_analytic": 0.6968,
+    "mean_em_fold": 0.7153,
+    "mean_em_best": 0.6945,
+    "strict_wins_vs_fold": 1,
+    "gates": {
+      "F1": true,
+      "F2": true,
+      "F3": false,
+      "F4": true
+    }
+  },
+  "verdict": "PASS",
+  "improvement_claim": "无提升，不宣称性能更佳（F3 未满足，如实登记）"
+}

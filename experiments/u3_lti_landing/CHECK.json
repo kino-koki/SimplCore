@@ -1,0 +1,348 @@
+{
+ "generated_by": "experiments/u3_lti_landing/purity_reclaim_check.py",
+ "prereg": "PURITY_RECLAIM_PREREG.md",
+ "prereg_sha256": "72475d4295dd18cb316e3f1c42f9bb9970d6583b9a84b03f30383195a5620c2e",
+ "results_prereg_sha256": "72475d4295dd18cb316e3f1c42f9bb9970d6583b9a84b03f30383195a5620c2e",
+ "prereg_unchanged": true,
+ "candidate": "u3-lti",
+ "gates": {
+  "J0": true,
+  "J1": true,
+  "J2": true,
+  "J3": true,
+  "J4": true,
+  "J5": true,
+  "J6": true,
+  "J7": true
+ },
+ "detail": {
+  "J0": {
+   "n_common_cells": 24,
+   "mismatches": [],
+   "note": "9+3 档 × 2 臂 EM/bpc 逐位一致；us 是计时量不参与逐位"
+  },
+  "J1": {
+   "candidate": "u3-lti",
+   "strictly_purer_than_U0": true,
+   "purity_U0": [
+    4,
+    2
+   ],
+   "purity_candidate": [
+    0,
+    0
+   ],
+   "reclaim_pct": 100.0,
+   "paired_score_layers": 1,
+   "source_attention_hits": [],
+   "port_banned_hits": [],
+   "no_LxL_score": true
+  },
+  "J2": {
+   "mean_diff": 0.3364,
+   "ci95": [
+    0.2978,
+    0.3765
+   ],
+   "ci_lower_floor": 0.0,
+   "n_paired": 648,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "base_em": 0.0556,
+     "cand_em": 0.4861,
+     "diff": 0.4306
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "base_em": 0.0139,
+     "cand_em": 0.4306,
+     "diff": 0.4167
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "base_em": 0.0694,
+     "cand_em": 0.3472,
+     "diff": 0.2778
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "base_em": 0.0417,
+     "cand_em": 0.4583,
+     "diff": 0.4167
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "base_em": 0.0139,
+     "cand_em": 0.3333,
+     "diff": 0.3194
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "base_em": 0.0278,
+     "cand_em": 0.3611,
+     "diff": 0.3333
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "base_em": 0.0,
+     "cand_em": 0.3333,
+     "diff": 0.3333
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "base_em": 0.0278,
+     "cand_em": 0.2639,
+     "diff": 0.2361
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "base_em": 0.0417,
+     "cand_em": 0.3056,
+     "diff": 0.2639
+    }
+   ]
+  },
+  "J3": {
+   "p0_state_bytes": 8192,
+   "u0_state_bytes": 19552,
+   "candidate_state_bytes": 19552,
+   "ratio_to_p0": 2.387,
+   "constant_over_L": true,
+   "n_cells": 12
+  },
+  "J4": {
+   "max_ratio_vs_p0": 1.773,
+   "ceiling_p0": 3.0,
+   "max_ratio_vs_u0": 0.931,
+   "ceiling_u0": 1.1,
+   "max_ratio_q": 1.4842521516631777,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "ratio_p0": 1.773,
+     "ratio_u0": 0.91
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "ratio_p0": 1.51,
+     "ratio_u0": 0.898
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "ratio_p0": 1.56,
+     "ratio_u0": 0.871
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "ratio_p0": 1.538,
+     "ratio_u0": 0.865
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "ratio_p0": 1.562,
+     "ratio_u0": 0.882
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "ratio_p0": 1.552,
+     "ratio_u0": 0.915
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "ratio_p0": 1.609,
+     "ratio_u0": 0.903
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "ratio_p0": 1.552,
+     "ratio_u0": 0.918
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "ratio_p0": 1.604,
+     "ratio_u0": 0.931
+    }
+   ],
+   "note": "≤3× p0（C3）且 ≤1.1× U0（不许比现状更贵）"
+  },
+  "J5": {
+   "mean_bpc_diff": 0.0139,
+   "ci95": [
+    0.0127,
+    0.015
+   ],
+   "ci_upper_ceiling": 0.05,
+   "n_paired": 108,
+   "per_L": [
+    {
+     "L": 128,
+     "base_bpc": 5.9429,
+     "cand_bpc": 5.9562,
+     "mean_diff": 0.0132
+    },
+    {
+     "L": 256,
+     "base_bpc": 5.9425,
+     "cand_bpc": 5.9562,
+     "mean_diff": 0.0137
+    },
+    {
+     "L": 512,
+     "base_bpc": 5.9421,
+     "cand_bpc": 5.9568,
+     "mean_diff": 0.0147
+    }
+   ]
+  },
+  "J6": {
+   "ladder_monotone": true,
+   "u3_is_zero_zero": true,
+   "ladder": [
+    {
+     "arm": "p1-delta",
+     "paired_score_calls": 4,
+     "dynamic_content_writes": 2,
+     "reclaim_pct": 0.0
+    },
+    {
+     "arm": "u1-det-write",
+     "paired_score_calls": 2,
+     "dynamic_content_writes": 2,
+     "reclaim_pct": 50.0
+    },
+    {
+     "arm": "u2-prototype",
+     "paired_score_calls": 2,
+     "dynamic_content_writes": 0,
+     "reclaim_pct": 50.0
+    },
+    {
+     "arm": "u3-lti",
+     "paired_score_calls": 0,
+     "dynamic_content_writes": 0,
+     "reclaim_pct": 100.0
+    }
+   ],
+   "summary": {
+    "p0-sgc": {
+     "em": 0.0324,
+     "bpc": 5.9425,
+     "us": 77.79,
+     "state_bytes": 8192,
+     "reclaim_pct": null,
+     "purity": [
+      0,
+      0
+     ]
+    },
+    "p1-delta": {
+     "em": 0.2747,
+     "bpc": 5.9511,
+     "us": 137.23,
+     "state_bytes": 19552,
+     "reclaim_pct": 0.0,
+     "purity": [
+      4,
+      2
+     ]
+    },
+    "u1-det-write": {
+     "em": 0.1975,
+     "bpc": 5.9551,
+     "us": 132.6,
+     "state_bytes": 19552,
+     "reclaim_pct": 50.0,
+     "purity": [
+      2,
+      2
+     ]
+    },
+    "u2-prototype": {
+     "em": 0.0324,
+     "bpc": 5.9429,
+     "us": 132.32,
+     "state_bytes": 19552,
+     "reclaim_pct": 50.0,
+     "purity": [
+      2,
+      0
+     ]
+    },
+    "u3-lti": {
+     "em": 0.3688,
+     "bpc": 5.9564,
+     "us": 123.44,
+     "state_bytes": 19552,
+     "reclaim_pct": 100.0,
+     "purity": [
+      0,
+      0
+     ]
+    }
+   },
+   "u3_vs_p0_em_ratio": 11.383,
+   "negative_control_note": "U3 回收 100% 内容打分且 EM 未掉回 p0 水平 ⇒ 证伪「必须有内容成对打分才能召回」",
+   "note": "六臂 9+3 档全列；U3 是阶梯顶端，不是按结果挑臂"
+  },
+  "J7": {
+   "em_per_cell_floor": -0.05,
+   "bpc_per_cell_ceiling": 0.05,
+   "em_cells_ok": true,
+   "bpc_cells_ok": true,
+   "em_diffs": [
+    0.125,
+    0.1528,
+    0.1111,
+    0.0833,
+    0.0694,
+    0.125,
+    0.0972,
+    -0.0139,
+    0.0973
+   ],
+   "bpc_diffs": [
+    0.0047,
+    0.0048,
+    0.0064
+   ]
+  },
+  "J8": {
+   "status": "NOT_APPLICABLE",
+   "reason": "仓库纪律闸绑定 exp/depth-bus-open-sgc 的索引/总账/CLAIMS 补登；本独立实验分支只做读数复算与原样移植，不改写受保护路径",
+   "original_gate": "branch == exp/depth-bus-open-sgc && completeness && row_ok && ci_ok"
+  }
+ },
+ "verdict": "PASS",
+ "scope": "独立实验分支读数复算（J0-J7 原样）；J8 仓库纪律闸不适用",
+ "not_applicable": [
+  "J8"
+ ],
+ "trigger": "可视为 SGC：自身纯度更大、同时更强、保持状态与便宜",
+ "boundaries": [
+  "单一真源 PB 只读复用；不改既有算子/判据/主干 main",
+  "冻结混合器 + 闭式 ridge，非端到端梯度真训",
+  "2 vCPU 无 torch/GPU；us_per_token 台内相对成本，绝对 wall-clock 不外推",
+  "与既有各台并列登记、不冲抵；§9 不撤销；既有判据结论不变",
+  "即便 J0–J8 全过也仅限机制对照口径，不等于规模化真训",
+  "Loom 3.19–3.25× 是等价算力、吞吐只有基线 85–95%，本台不宣称算力倍率"
+ ]
+}

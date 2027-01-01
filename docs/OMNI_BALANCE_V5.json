@@ -1,0 +1,784 @@
+{
+  "meta": {
+    "kind": "V5 质量-价格平衡评估：缓存预算扫描 + 帕累托前沿",
+    "prereg": "docs/OMNI_BALANCE_PREREG_V5.md",
+    "base_mem": 15428,
+    "base_time": 105.45,
+    "row_bytes": 96,
+    "Ks": [
+      0,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "seeds": 3,
+    "mamba3": {
+      "state_bytes": 1152,
+      "us_per_token_10M": 1.527,
+      "recall_em_proxy": 0.0139
+    },
+    "note": "P_score 等权几何平均，权重产物前写定；建模台 us/tok 与 10M 流式台不同口径，不冲抵"
+  },
+  "rows": [
+    {
+      "k": 0,
+      "name": "V5-k0",
+      "frozen_bytes": 0,
+      "state_bytes": 2857,
+      "p_mem": 2857,
+      "p_time": 176.28,
+      "p_score": 0.5564,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 164.89
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 187.67
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": true
+    },
+    {
+      "k": 4,
+      "name": "V5-k4",
+      "frozen_bytes": 384,
+      "state_bytes": 2857,
+      "p_mem": 3241,
+      "p_time": 154.01,
+      "p_score": 0.5539,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 145.35
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 162.68
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": true
+    },
+    {
+      "k": 8,
+      "name": "V5-k8",
+      "frozen_bytes": 768,
+      "state_bytes": 2857,
+      "p_mem": 3625,
+      "p_time": 154.62,
+      "p_score": 0.587,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 158.91
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 150.34
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": false
+    },
+    {
+      "k": 16,
+      "name": "V5-k16",
+      "frozen_bytes": 1536,
+      "state_bytes": 2857,
+      "p_mem": 4393,
+      "p_time": 157.03,
+      "p_score": 0.6512,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 165.34
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 148.73
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": false
+    },
+    {
+      "k": 32,
+      "name": "V5-k32",
+      "frozen_bytes": 3072,
+      "state_bytes": 2857,
+      "p_mem": 5929,
+      "p_time": 126.81,
+      "p_score": 0.6798,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 121.59
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 132.04
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": true
+    },
+    {
+      "k": 64,
+      "name": "V5-k64",
+      "frozen_bytes": 6144,
+      "state_bytes": 2857,
+      "p_mem": 9001,
+      "p_time": 131.72,
+      "p_score": 0.8537,
+      "declared": 2857,
+      "real": 2857,
+      "lm": [
+        {
+          "L": 128,
+          "bpc": 6.4145,
+          "state_bytes": 2857,
+          "us_per_token": 140.85
+        },
+        {
+          "L": 512,
+          "bpc": 6.419,
+          "state_bytes": 2857,
+          "us_per_token": 122.6
+        }
+      ],
+      "bpc_ok": true,
+      "pareto": false
+    }
+  ],
+  "duals": {
+    "0": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "4": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "8": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "16": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "32": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "64": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ]
+  },
+  "pareto_front": [
+    "V5-k0",
+    "V5-k4",
+    "V5-k32"
+  ],
+  "recommended": "V5-k4",
+  "recommended_recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.7222,
+      "state_bytes": 2339,
+      "ref_em": 0.7222
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.6806,
+      "state_bytes": 2339,
+      "ref_em": 0.6806
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.8194,
+      "state_bytes": 2339,
+      "ref_em": 0.8194
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.6528,
+      "state_bytes": 2339,
+      "ref_em": 0.6528
+    }
+  ],
+  "references": [
+    {
+      "name": "双位图档",
+      "p_mem": 15428,
+      "p_time": 105.45,
+      "state_bytes": 15428,
+      "frozen_bytes": 0,
+      "p_score": 1.0
+    },
+    {
+      "name": "L-C (V4)",
+      "p_mem": 2857,
+      "p_time": 204.77,
+      "state_bytes": 2857,
+      "frozen_bytes": 0,
+      "p_score": 0.5997
+    },
+    {
+      "name": "V3",
+      "p_mem": 9001,
+      "p_time": 112.88,
+      "state_bytes": 2857,
+      "frozen_bytes": 6144,
+      "p_score": 0.7903
+    },
+    {
+      "name": "mamba3",
+      "p_mem": 1152,
+      "p_time": 101.59,
+      "state_bytes": 1152,
+      "frozen_bytes": 0,
+      "p_score": 0.2682
+    }
+  ],
+  "gates": {
+    "B1": true,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "B5": true
+  },
+  "verdict": "PASS"
+}

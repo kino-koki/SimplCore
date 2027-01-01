@@ -281,7 +281,9 @@ class HashArm(Arm):
         return r, st
 
     def state_bytes(self):
-        return (S * (CD + TD) + TD + P * 8) * 4
+        # 实占口径：v/t 为 float32，occ 为 bool(1B)，pj 为 int64(8B/项)，
+        # pt 为 float32。旧式把 P*8 又乘 4、漏掉 occ，净少报 80B。
+        return S * (CD + TD) * 4 + S + P * 8 + TD * 4
 
 
 class HashLongArm(Arm):
@@ -533,7 +535,10 @@ class CollisionAwareHashArm(Arm):
         extra = 2 * M * D if self.sgc_blend > 0 else 0
         extra += self.local_kernel * D if self.local_kernel else 0
         extra += len(POLE_BANK) * D if self.pole_bank_gain > 0 else 0
-        return (S * (CD + TD) + S + TD + self.P * 8 + extra) * 4
+        # 实占口径：v/t/freq/sgc/pb/lbuf 皆 float32，occ 是 bool(1B)，
+        # pj 是 int64(8B/项，不再乘 4)，pt 是 float32。旧式净少报 32B。
+        return (S * (CD + TD) * 4 + S * 4 + S + self.P * 8
+                + TD * 4 + extra * 4)
 
 
 # --------------------------------------------------------------------------

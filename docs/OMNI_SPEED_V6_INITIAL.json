@@ -1,0 +1,586 @@
+{
+  "meta": {
+    "kind": "V6 步内 memo：配对交错重复测量 + bootstrap + 前沿重算",
+    "prereg": "docs/OMNI_SPEED_PREREG_V6.md",
+    "Ks": [
+      0,
+      4,
+      32
+    ],
+    "R_repeat": 7,
+    "boot": 2000,
+    "seeds": 3,
+    "base_mem": 15428,
+    "base_time": 105.45,
+    "measurement": "同进程 ABA 交错 (V5,V6,V6,V5)，每轮 2 个 L，取中位数；配对差 bootstrap 2000 次 CI95",
+    "mamba3_state_bytes": 1152,
+    "note": "建模台 us/tok 与 10M 流式台不同口径，不冲抵"
+  },
+  "rows": [
+    {
+      "k": 0,
+      "name": "V6-k0",
+      "state_bytes": 2857,
+      "declared": 2857,
+      "frozen_bytes": 0,
+      "p_mem": 2857,
+      "p_time_v5_median": 184.66,
+      "p_time_v6_median": 158.23,
+      "p_score": 0.5271,
+      "median_drop_pct": 14.31,
+      "paired_diff_ci95": [
+        -37.719,
+        -23.614
+      ],
+      "paired_diff_mean": -30.25,
+      "significantly_faster": true,
+      "bpc_v5": 6.4166,
+      "bpc_v6": 6.4166,
+      "ref_bpc": 6.4168
+    },
+    {
+      "k": 4,
+      "name": "V6-k4",
+      "state_bytes": 2857,
+      "declared": 2857,
+      "frozen_bytes": 384,
+      "p_mem": 3241,
+      "p_time_v5_median": 169.21,
+      "p_time_v6_median": 146.98,
+      "p_score": 0.5411,
+      "median_drop_pct": 13.14,
+      "paired_diff_ci95": [
+        -24.686,
+        -14.138
+      ],
+      "paired_diff_mean": -19.424,
+      "significantly_faster": true,
+      "bpc_v5": 6.4166,
+      "bpc_v6": 6.4166,
+      "ref_bpc": 6.4168
+    },
+    {
+      "k": 32,
+      "name": "V6-k32",
+      "state_bytes": 2857,
+      "declared": 2857,
+      "frozen_bytes": 3072,
+      "p_mem": 5929,
+      "p_time_v5_median": 135.2,
+      "p_time_v6_median": 134.2,
+      "p_score": 0.6993,
+      "median_drop_pct": 0.74,
+      "paired_diff_ci95": [
+        -15.572,
+        4.982
+      ],
+      "paired_diff_mean": -4.64,
+      "significantly_faster": false,
+      "bpc_v5": 6.4166,
+      "bpc_v6": 6.4166,
+      "ref_bpc": 6.4168
+    }
+  ],
+  "pairs": {
+    "0": {
+      "V5_times": [
+        188.52,
+        193.2,
+        177.33,
+        200.84,
+        189.98,
+        183.61,
+        180.8,
+        180.93,
+        170.64,
+        185.71,
+        195.19,
+        180.95,
+        171.69,
+        191.57
+      ],
+      "V6_times": [
+        139.64,
+        170.98,
+        161.62,
+        174.12,
+        141.19,
+        160.0,
+        138.12,
+        154.25,
+        140.87,
+        157.4,
+        135.98,
+        159.06,
+        165.02,
+        169.19
+      ],
+      "paired_diffs": [
+        -48.875,
+        -22.225,
+        -15.715,
+        -26.725,
+        -48.78,
+        -23.6,
+        -42.675,
+        -26.68,
+        -29.77,
+        -28.31,
+        -59.21,
+        -21.89,
+        -6.665,
+        -22.385
+      ]
+    },
+    "4": {
+      "V5_times": [
+        152.61,
+        165.94,
+        152.16,
+        171.22,
+        171.28,
+        172.59,
+        148.16,
+        170.4,
+        159.97,
+        170.89,
+        171.59,
+        178.88,
+        157.03,
+        168.02
+      ],
+      "V6_times": [
+        126.55,
+        160.18,
+        136.34,
+        162.2,
+        136.18,
+        160.12,
+        140.29,
+        153.66,
+        126.62,
+        154.54,
+        134.94,
+        155.7,
+        131.31,
+        160.17
+      ],
+      "paired_diffs": [
+        -26.065,
+        -5.755,
+        -15.82,
+        -9.01,
+        -35.105,
+        -12.465,
+        -7.87,
+        -16.74,
+        -33.35,
+        -16.355,
+        -36.655,
+        -23.175,
+        -25.71,
+        -7.855
+      ]
+    },
+    "32": {
+      "V5_times": [
+        118.99,
+        130.12,
+        154.05,
+        135.88,
+        136.19,
+        133.81,
+        132.59,
+        135.79,
+        133.15,
+        129.35,
+        142.48,
+        135.44,
+        166.87,
+        134.96
+      ],
+      "V6_times": [
+        131.07,
+        144.24,
+        109.63,
+        124.47,
+        113.53,
+        132.19,
+        139.69,
+        147.95,
+        117.8,
+        138.63,
+        136.21,
+        149.54,
+        123.16,
+        146.59
+      ],
+      "paired_diffs": [
+        12.08,
+        14.11,
+        -44.41,
+        -11.4,
+        -22.66,
+        -1.615,
+        7.095,
+        12.165,
+        -15.35,
+        9.28,
+        -6.27,
+        14.095,
+        -43.71,
+        11.625
+      ]
+    }
+  },
+  "duals": {
+    "0": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "4": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ],
+    "32": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "decision_mismatches": 0,
+        "pass": true
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "name": "V6-k0",
+      "p_mem": 2857,
+      "p_time": 158.23,
+      "p_score": 0.5271,
+      "pareto": true
+    },
+    {
+      "name": "V6-k4",
+      "p_mem": 3241,
+      "p_time": 146.98,
+      "p_score": 0.5411,
+      "pareto": true
+    },
+    {
+      "name": "V6-k32",
+      "p_mem": 5929,
+      "p_time": 134.2,
+      "p_score": 0.6993,
+      "pareto": false
+    },
+    {
+      "name": "V5-V5-k0",
+      "p_mem": 2857,
+      "p_time": 176.28,
+      "p_score": 0.5564,
+      "pareto": false
+    },
+    {
+      "name": "V5-V5-k4",
+      "p_mem": 3241,
+      "p_time": 154.01,
+      "p_score": 0.5539,
+      "pareto": false
+    },
+    {
+      "name": "V5-V5-k32",
+      "p_mem": 5929,
+      "p_time": 126.81,
+      "p_score": 0.6798,
+      "pareto": true
+    }
+  ],
+  "pareto_front": [
+    "V6-k0",
+    "V6-k4",
+    "V5-V5-k32"
+  ],
+  "recommended": "V6-k0",
+  "recommended_recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.7222,
+      "ref_em": 0.7222
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.6806,
+      "ref_em": 0.6806
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.8194,
+      "ref_em": 0.8194
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.6528,
+      "ref_em": 0.6528
+    }
+  ],
+  "v5_front": [
+    "V5-k0",
+    "V5-k4",
+    "V5-k32"
+  ],
+  "gates": {
+    "S1": false,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "S5": true,
+    "S6": true
+  },
+  "verdict": "FAIL"
+}

@@ -1,0 +1,684 @@
+{
+ "generated_by": "experiments/u3_lti_landing/compare.py",
+ "created": "2027-01-01 15:59:02",
+ "baseline": "vendor/PURITY_RECLAIM_RESULTS.json (exp/depth-bus-open-sgc)",
+ "replayed": "RESULTS.json (本独立分支实跑)",
+ "checked_fields": 4021,
+ "n_diffs": 0,
+ "diffs": [],
+ "timing_note": "us_per_token 为台内计时量，按原台纪律不参与逐位判定；跨环境比值仅登记",
+ "us_deltas": [
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    4
+   ],
+   "arm": "p0-sgc",
+   "old": 48.76,
+   "new": 89.95,
+   "ratio": 1.845
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    4
+   ],
+   "arm": "p1-delta",
+   "old": 76.27,
+   "new": 175.31,
+   "ratio": 2.299
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    4
+   ],
+   "arm": "u1-det-write",
+   "old": 73.77,
+   "new": 169.1,
+   "ratio": 2.292
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    4
+   ],
+   "arm": "u2-prototype",
+   "old": 73.43,
+   "new": 166.85,
+   "ratio": 2.272
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    4
+   ],
+   "arm": "u3-lti",
+   "old": 69.62,
+   "new": 159.46,
+   "ratio": 2.29
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    8
+   ],
+   "arm": "p0-sgc",
+   "old": 48.66,
+   "new": 88.73,
+   "ratio": 1.823
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    8
+   ],
+   "arm": "p1-delta",
+   "old": 75.22,
+   "new": 149.22,
+   "ratio": 1.984
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    8
+   ],
+   "arm": "u1-det-write",
+   "old": 72.35,
+   "new": 145.73,
+   "ratio": 2.014
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    8
+   ],
+   "arm": "u2-prototype",
+   "old": 72.39,
+   "new": 143.62,
+   "ratio": 1.984
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    8
+   ],
+   "arm": "u3-lti",
+   "old": 69.14,
+   "new": 133.99,
+   "ratio": 1.938
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    16
+   ],
+   "arm": "p0-sgc",
+   "old": 48.84,
+   "new": 72.05,
+   "ratio": 1.475
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    16
+   ],
+   "arm": "p1-delta",
+   "old": 74.87,
+   "new": 129.12,
+   "ratio": 1.725
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    16
+   ],
+   "arm": "u1-det-write",
+   "old": 71.91,
+   "new": 123.37,
+   "ratio": 1.716
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    16
+   ],
+   "arm": "u2-prototype",
+   "old": 71.79,
+   "new": 123.48,
+   "ratio": 1.72
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    256,
+    16
+   ],
+   "arm": "u3-lti",
+   "old": 69.08,
+   "new": 112.42,
+   "ratio": 1.627
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    4
+   ],
+   "arm": "p0-sgc",
+   "old": 48.42,
+   "new": 73.15,
+   "ratio": 1.511
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    4
+   ],
+   "arm": "p1-delta",
+   "old": 76.77,
+   "new": 130.06,
+   "ratio": 1.694
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    4
+   ],
+   "arm": "u1-det-write",
+   "old": 73.34,
+   "new": 122.44,
+   "ratio": 1.669
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    4
+   ],
+   "arm": "u2-prototype",
+   "old": 71.76,
+   "new": 131.92,
+   "ratio": 1.838
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    4
+   ],
+   "arm": "u3-lti",
+   "old": 68.56,
+   "new": 112.54,
+   "ratio": 1.641
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    8
+   ],
+   "arm": "p0-sgc",
+   "old": 48.33,
+   "new": 73.32,
+   "ratio": 1.517
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    8
+   ],
+   "arm": "p1-delta",
+   "old": 75.18,
+   "new": 129.85,
+   "ratio": 1.727
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    8
+   ],
+   "arm": "u1-det-write",
+   "old": 72.15,
+   "new": 127.02,
+   "ratio": 1.76
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    8
+   ],
+   "arm": "u2-prototype",
+   "old": 73.17,
+   "new": 125.56,
+   "ratio": 1.716
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    8
+   ],
+   "arm": "u3-lti",
+   "old": 70.79,
+   "new": 114.49,
+   "ratio": 1.617
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    16
+   ],
+   "arm": "p0-sgc",
+   "old": 48.58,
+   "new": 79.61,
+   "ratio": 1.639
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    16
+   ],
+   "arm": "p1-delta",
+   "old": 76.19,
+   "new": 135.0,
+   "ratio": 1.772
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    16
+   ],
+   "arm": "u1-det-write",
+   "old": 74.29,
+   "new": 127.02,
+   "ratio": 1.71
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    16
+   ],
+   "arm": "u2-prototype",
+   "old": 72.59,
+   "new": 130.06,
+   "ratio": 1.792
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    1024,
+    16
+   ],
+   "arm": "u3-lti",
+   "old": 69.55,
+   "new": 123.55,
+   "ratio": 1.776
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    4
+   ],
+   "arm": "p0-sgc",
+   "old": 48.2,
+   "new": 72.83,
+   "ratio": 1.511
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    4
+   ],
+   "arm": "p1-delta",
+   "old": 75.58,
+   "new": 129.82,
+   "ratio": 1.718
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    4
+   ],
+   "arm": "u1-det-write",
+   "old": 72.28,
+   "new": 126.54,
+   "ratio": 1.751
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    4
+   ],
+   "arm": "u2-prototype",
+   "old": 71.69,
+   "new": 123.45,
+   "ratio": 1.722
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    4
+   ],
+   "arm": "u3-lti",
+   "old": 68.57,
+   "new": 117.21,
+   "ratio": 1.709
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    8
+   ],
+   "arm": "p0-sgc",
+   "old": 48.23,
+   "new": 76.3,
+   "ratio": 1.582
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    8
+   ],
+   "arm": "p1-delta",
+   "old": 76.14,
+   "new": 128.96,
+   "ratio": 1.694
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    8
+   ],
+   "arm": "u1-det-write",
+   "old": 72.82,
+   "new": 126.72,
+   "ratio": 1.74
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    8
+   ],
+   "arm": "u2-prototype",
+   "old": 71.14,
+   "new": 123.12,
+   "ratio": 1.731
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    8
+   ],
+   "arm": "u3-lti",
+   "old": 69.19,
+   "new": 118.4,
+   "ratio": 1.711
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    16
+   ],
+   "arm": "p0-sgc",
+   "old": 48.74,
+   "new": 74.15,
+   "ratio": 1.521
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    16
+   ],
+   "arm": "p1-delta",
+   "old": 76.57,
+   "new": 127.69,
+   "ratio": 1.668
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    16
+   ],
+   "arm": "u1-det-write",
+   "old": 72.66,
+   "new": 125.5,
+   "ratio": 1.727
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    16
+   ],
+   "arm": "u2-prototype",
+   "old": 72.21,
+   "new": 122.83,
+   "ratio": 1.701
+  },
+  {
+   "kind": "recall",
+   "cell": [
+    2048,
+    16
+   ],
+   "arm": "u3-lti",
+   "old": 69.84,
+   "new": 118.92,
+   "ratio": 1.703
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    128
+   ],
+   "arm": "p0-sgc",
+   "old": 133.07,
+   "new": 214.95,
+   "ratio": 1.615
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    128
+   ],
+   "arm": "p1-delta",
+   "old": 212.69,
+   "new": 328.2,
+   "ratio": 1.543
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    128
+   ],
+   "arm": "u1-det-write",
+   "old": 195.34,
+   "new": 326.82,
+   "ratio": 1.673
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    128
+   ],
+   "arm": "u2-prototype",
+   "old": 196.17,
+   "new": 333.01,
+   "ratio": 1.698
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    128
+   ],
+   "arm": "u3-lti",
+   "old": 186.51,
+   "new": 319.04,
+   "ratio": 1.711
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    256
+   ],
+   "arm": "p0-sgc",
+   "old": 132.7,
+   "new": 197.91,
+   "ratio": 1.491
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    256
+   ],
+   "arm": "p1-delta",
+   "old": 190.92,
+   "new": 329.44,
+   "ratio": 1.726
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    256
+   ],
+   "arm": "u1-det-write",
+   "old": 186.15,
+   "new": 314.87,
+   "ratio": 1.691
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    256
+   ],
+   "arm": "u2-prototype",
+   "old": 185.81,
+   "new": 311.11,
+   "ratio": 1.674
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    256
+   ],
+   "arm": "u3-lti",
+   "old": 179.98,
+   "new": 288.76,
+   "ratio": 1.604
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    512
+   ],
+   "arm": "p0-sgc",
+   "old": 126.01,
+   "new": 191.65,
+   "ratio": 1.521
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    512
+   ],
+   "arm": "p1-delta",
+   "old": 190.52,
+   "new": 315.77,
+   "ratio": 1.657
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    512
+   ],
+   "arm": "u1-det-write",
+   "old": 184.37,
+   "new": 310.28,
+   "ratio": 1.683
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    512
+   ],
+   "arm": "u2-prototype",
+   "old": 192.24,
+   "new": 318.77,
+   "ratio": 1.658
+  },
+  {
+   "kind": "quality",
+   "cell": [
+    512
+   ],
+   "arm": "u3-lti",
+   "old": 176.02,
+   "new": 283.95,
+   "ratio": 1.613
+  }
+ ],
+ "max_us_ratio": 2.299,
+ "min_us_ratio": 1.475,
+ "summary": {
+  "u3_em": 0.3688,
+  "u3_em_old": 0.3688,
+  "p0_em": 0.0324,
+  "u0_em": 0.2747,
+  "u3_purity": {
+   "paired_score_calls": 0,
+   "dynamic_content_writes": 0,
+   "reclaim_pct": 100.0,
+   "mode": "lti",
+   "read_score": false,
+   "write_score": "deterministic",
+   "slot_tag": "prototype",
+   "state_bytes": 19552,
+   "paired_score_layers": 1
+  },
+  "u3_state_bytes": 19552
+ },
+ "verdict": "BITWISE_REPRODUCED",
+ "boundaries": [
+  "比对对象仅为读数与判据，不是 LM 质量结论",
+  "冻结混合器 + 闭式 ridge 机制对照，非端到端梯度真训",
+  "规模 L<=2048，2 vCPU / 无 torch / 无 GPU 口径不外推",
+  "规模化真训仍 NOT_EXECUTED，是本候选落主线的唯一未关判定场"
+ ]
+}

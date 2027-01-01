@@ -464,6 +464,40 @@ class SimplCoreConfig:
     #: 任务相关旋钮：真实语料建模台取 24，联想召回台取 0（启用显著损害召回，
     #: 判负对照见 docs/SGC_H_LONGCONTEXT_SEARCH.md）。
     sgc_h_long_pole_bank_gain: float = 0.0
+    # -- 全能型 SGC（mixer="sgc" 的单份整合实现）-----------------------------
+    #: 开启后 ``registry._build_sgc`` 走 ``_build_sgc_omni``：原先互斥的
+    #: sgc_u_* / sgc_h_* / sgc_h_long_* / sgc_u_pole_* / sgc_u_expansion_*
+    #: 各族旋钮由同一份 :class:`OmniSGC` 统一消费，不再挑分支。
+    #: 默认 False ⇒ 构造路径与既有全部证据链逐位不变。
+    sgc_omni_enabled: bool = False
+    #: 零代价折叠档（默认）：全部能力构造期折进同一份算子与同一份状态，
+    #: 状态字节 = 历史最佳单臂；false 时走全轴真实共存档（代价如实登记）。
+    sgc_omni_fold: bool = True
+    #: 折叠档的构造期派生系数（形状不变、参数账不变、零运行时开销）。
+    sgc_omni_fold_spec: float = 0.0
+    sgc_omni_fold_probe: float = 0.02
+    sgc_omni_fold_u: float = 0.1
+    #: 内容总线上启用的轴，逗号分隔；空串 = 全部轴（见 arch/sgc_omni.OMNI_AXES）。
+    sgc_omni_axes: str = ""
+    #: 逐轴可学增益初值，形如 ``"u=0.5,hash_long=1.0"``；未列出的轴取 1.0。
+    sgc_omni_axis_gain: str = ""
+    #: 总线统一注入乘子 / 内容残差读出尺度的初值（零点梯度非零、可学）。
+    sgc_omni_inject: float = 1.0
+    sgc_omni_residual_scale: float = 1.0
+    # -- 扩散-SGC：掩码扩散过程（预注册设计，缺省逐位不变）------------------
+    #: 主开关。True ⇒ `_build_sgc` 走 `DiffusionSGC`：D0 吸收态掩码前向、
+    #: D1 双边谱核、D2 λ 只走增益、D3 谱态跨步复用、D4 哈希定容表旁路。
+    #: 基于 feat/omni-sgc-strongest 整合分支原地迭代，仍登记在主名 sgc 下，
+    #: 不新增 mixer 名；与全能档明确互斥（不静默忽略）。
+    sgc_diffusion_enabled: bool = False
+    #: 去噪步数 T（推理 O(T·L)，状态与 T 线性、与 L 无关）。
+    sgc_diffusion_steps: int = 8
+    #: 双边核开关；关闭时退回单边谱核（该档未纳入正式台，仅登记）。
+    sgc_diffusion_bidir: bool = True
+    #: 谱态跨去噪步保留系数（新假设，未验证；0.9 为设计缺省值）。
+    sgc_diffusion_carry: float = 0.9
+    #: 低置信度重掩码，独立 opt-in 轴，不进主干；insert/delete 明确退役。
+    sgc_diffusion_remask: bool = False
     # 说明：本段及以下 sgc_route_/sgc_bind_/sgc_delta_ 字段为归档 mixer 的
     # legacy 旋钮。实现文件保留在 arch/ 以兼容 __init__ 与历史测试，但已从
     # 注册表与 mixer 白名单移除，不构成可用 mixer。
@@ -590,6 +624,20 @@ class SimplCoreConfig:
         if self.dim % 2:
             raise ValueError("dim must be even for the FFT path")
         get_mixer_spec(self.mixer)          # 未登记 mixer 在这里抛 ValueError
+        # 全能档把下面各族互斥旋钮统一收进一份实现，故互斥检查仅在关闭时生效。
+        _omni = bool(getattr(self, "sgc_omni_enabled", False))
+        if self.sgc_diffusion_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_diffusion_* knobs belong to mixer='sgc' only")
+            if _omni:
+                raise ValueError(
+                    "sgc_diffusion_enabled and sgc_omni_enabled are mutually "
+                    "exclusive: the diffusion path is a separate opt-in axis, "
+                    "not silently ignored")
+            if self.sgc_diffusion_steps < 1:
+                raise ValueError("sgc_diffusion_steps must be >= 1")
+            if not 0.0 <= self.sgc_diffusion_carry <= 1.0:
+                raise ValueError("sgc_diffusion_carry must be in [0, 1]")
         _sr = getattr(self, "self_rewrite", None)
         if getattr(_sr, "enabled", False) and not getattr(_sr, "graded_keys", ()):
             raise ValueError("self_rewrite.graded_keys must be non-empty when enabled")
@@ -609,10 +657,41 @@ class SimplCoreConfig:
                     raise ValueError(f"{name} must be finite and non-negative")
         if self.sgc_u_mimo_rank < 1:
             raise ValueError("sgc_u_mimo_rank must be >= 1")
+        if _omni:
+            # 与 arch/sgc_omni.py 的 OMNI_AXES 对账由 scripts/omni_sgc_gate.py 守卫；
+            # 此处只做无 torch 依赖的格式校验（config 不得连带 import torch）。
+            _axes = ("u", "hash_long", "hash", "spectral")
+            if self.mixer != "sgc":
+                raise ValueError("sgc_omni_enabled belongs to mixer='sgc' only")
+            if self.gate_ab:
+                raise ValueError(
+                    "sgc_omni_enabled is mutually exclusive with gate_ab: "
+                    "gate_ab replaces the mixer before the registry is consulted")
+            names = tuple(x.strip() for x in (self.sgc_omni_axes or "").split(",")
+                          if x.strip()) or _axes
+            if any(n not in _axes for n in names):
+                raise ValueError(f"sgc_omni_axes must be a subset of {_axes}, "
+                                 f"got {names!r}")
+            for item in (self.sgc_omni_axis_gain or "").split(","):
+                item = item.strip()
+                if not item:
+                    continue
+                key, sep, value = item.partition("=")
+                if not sep or key.strip() not in _axes:
+                    raise ValueError("sgc_omni_axis_gain entries must be "
+                                     "'<axis>=<float>' with a known axis")
+                try:
+                    float(value)
+                except ValueError as exc:
+                    raise ValueError("sgc_omni_axis_gain value must be float") from exc
+            for name in ("sgc_omni_inject", "sgc_omni_residual_scale"):
+                value = getattr(self, name)
+                if not math.isfinite(value):
+                    raise ValueError(f"{name} must be finite, got {value!r}")
         if self.sgc_u_expansion_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_expansion_* knobs belong to mixer='sgc' only")
-            if self.sgc_h_long_enabled:
+            if self.sgc_h_long_enabled and not _omni:
                 raise ValueError(
                     "sgc_u_expansion_enabled and sgc_h_long_enabled are mutually "
                     "exclusive: the expansion path already carries its own "
@@ -634,7 +713,7 @@ class SimplCoreConfig:
         if self.sgc_u_spectral_phase_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_spectral_phase_* knobs belong to mixer='sgc' only")
-            if self.sgc_h_long_enabled or self.sgc_u_expansion_enabled:
+            if not _omni and (self.sgc_h_long_enabled or self.sgc_u_expansion_enabled):
                 raise ValueError(
                     "sgc_u_spectral_phase_enabled is mutually exclusive with "
                     "sgc_h_long_enabled / sgc_u_expansion_enabled (those paths "
@@ -646,7 +725,7 @@ class SimplCoreConfig:
         if self.sgc_u_pole_expand_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_pole_expand_* knobs belong to mixer='sgc' only")
-            if self.sgc_u_expansion_enabled or self.sgc_h_long_enabled:
+            if not _omni and (self.sgc_u_expansion_enabled or self.sgc_h_long_enabled):
                 raise ValueError(
                     "sgc_u_pole_expand_enabled is mutually exclusive with "
                     "sgc_u_expansion_enabled / sgc_h_long_enabled: native pole "
@@ -679,12 +758,12 @@ class SimplCoreConfig:
         if self.sgc_u_pole_recall_enabled:
             if self.mixer != "sgc":
                 raise ValueError("sgc_u_pole_recall_* knobs belong to mixer='sgc' only")
-            if not self.sgc_u_pole_expand_enabled:
+            if not self.sgc_u_pole_expand_enabled and not _omni:
                 raise ValueError(
                     "sgc_u_pole_recall_enabled requires sgc_u_pole_expand_enabled: "
                     "the recall table is attached to the native pole-expanded "
                     "dictionary, not to a bypass")
-            if self.sgc_u_expansion_enabled or self.sgc_h_long_enabled:
+            if not _omni and (self.sgc_u_expansion_enabled or self.sgc_h_long_enabled):
                 raise ValueError(
                     "sgc_u_pole_recall_enabled is mutually exclusive with "
                     "sgc_u_expansion_enabled / sgc_h_long_enabled (those paths "
@@ -744,12 +823,12 @@ class SimplCoreConfig:
                 f"sgc_rho_param must be 'sigmoid' or 'logspace', "
                 f"got {rho_param!r}")
         if rho_param == "logspace" and self.mixer not in (
-                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-h"):
+                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-h", "sgc-h-long"):
             # SRF / selective 的 SSM 复极点参数化不同；静默忽略会让配置
             # "看起来开了 logspace"却仍被 1e-6 夹住 —— 直接拒绝。
             raise ValueError(
                 "sgc_rho_param='logspace' 仅支持 SGC 家族 mixer "
-                f"(sgc/sgc-nogate/sgc-nolocal/sgc-h)，got {self.mixer!r}")
+                f"(sgc/sgc-nogate/sgc-nolocal/sgc-h/sgc-h-long)，got {self.mixer!r}")
         # 已退役的归一化路由轴：不做静默忽略，开启即明确拒绝。
         for knob in ("sgc_path_gate", "sgc_multi_scale"):
             if bool(getattr(self, knob, False)):

@@ -1,0 +1,23 @@
+{
+  "generated_by": "scripts/diffusion_purity_probe.py",
+  "prereg": "设计 §4：既有 6 条接线/构造性对偶判据 + 新增 3 条；λ 通路经 _content_branch → self.mem 接进整段训练前向",
+  "gates": {
+    "G1_registry_branch": true,
+    "G2_config_defaults": true,
+    "G3_content_branch_wiring": true,
+    "G4_denoise_step_loop": true,
+    "G5_forward_iir_fixed": true,
+    "G6_hash_fixed_injection": true,
+    "G7_poles_lambda_free": true,
+    "G8_reverse_iir_fixed": true,
+    "G9_timestep_gain_only": true
+  },
+  "all_green": true,
+  "verdict": "PURITY_PASS",
+  "boundaries": [
+    "纯 AST 静态复算，无 torch、不实例化模型、不测吞吐",
+    "torch 侧构造与运行时对偶 NOT_EXECUTED（本环境无 torch）",
+    "不撤销 README §9；流式 O(1) 优势只在开关关闭时成立"
+  ],
+  "torch_available": false
+}

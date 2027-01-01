@@ -54,7 +54,7 @@
 | 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
 | 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
 | 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
-| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 78` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言；集成后补入 omni 双门共 80 步 | 静态自证 | `"run_steps": 80` | `docs/CI_EQUIV.json` | 2027-01-01 |
 | 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
 | 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
 | 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
@@ -161,6 +161,10 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 整合层：闭式 O(1)/O(L²) 复杂度阶与极大值实测 | 同上机制对照台；L=131072 实测，wall-clock 绝对时间不外推 | 已证·实现级等价 | `131072` / `2496` | `INTEGRATION/EXTRAPOLATION_EVIDENCE.json` | 2026-12-31 |
 | 整合层：L=1M 实测、16 段续跑与 3 seeds 共模校正 | 同上机制对照台；确定性周期平铺 tiled=true | 已证·实现级等价 | `97.2` / `1.0728836059570312e-05` | `INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json` | 2026-12-31 |
 | 整合层：4M 流式无限长、状态可持久化与证据链收敛 | 同上机制对照台；状态 16040 B 恒定，无跨环境性能宣称 | 已证·实现级等价 | `4194304` / `931` / `2.9900642546440967e-06` | `INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、`INTEGRATION/CONVERGENCE_EVIDENCE.json` | 2026-12-31 |
+| 布线秩探针：再加标量旋钮路线被理论关闭 | Loom 式 P0 纯测量诊断；gate_cache 逐基 sigmoid 门语义的 numpy 逐位同构复刻，36 样本（L=128/256/512 × 3 seeds × 4 层），主判据 r90；无 torch、非梯度真训，不与既有台冲抵 | 判负 | `"mean_r90_main": 1.0` / `"mean_port_cosine_distance_main": 0.006293` | `experiments/depth_bus_open_sgc/WIRING_RANK_RESULTS.json`、`experiments/depth_bus_open_sgc/WIRING_RANK_CHECK.json` | 2026-12-31 |
+| 纯度回收阶梯：内容成对打分归零仍更强且保持状态与便宜 | J0–J8 全过的机制对照口径；在 1/4 层的可寻址层内部把 codec.chk 内容打分与动态内容写入全部换成确定性/时不变原语，25% 层数让步与状态预算不变；仅限本台，不等于规模化真训 | 已证·机制对照 | `"reclaim_pct": 100.0` / `"mean_diff": 0.3364` | `experiments/depth_bus_open_sgc/PURITY_RECLAIM_RESULTS.json`、`experiments/depth_bus_open_sgc/PURITY_RECLAIM_CHECK.json` | 2026-12-31 |
+| 扩散-SGC **本轮简化实现**主判据（本地口径） | tiny 真训 / v2 语义联想台 / 两轮独立 seeds；**主判据臂未接 D3 carry 与 D4 哈希定容表五项机制，不构成对架构动机的有效检验，不得外推为架构范式证伪**；流式 O(1) 延迟优势只在 `sgc_diffusion_enabled=false` 成立 | 判负 | `+1.6462` / `+1.6553` | `docs/SGC_DIFFUSION_REPORT.md` | 2027-01-01 |
+| 扩散-SGC 接线修复后重检（**有效架构动机检验**） | tiny 端到端梯度真训 / v2 语义联想台 / 两轮独立 seeds；G1~G6 接线验收全过（D3 carry + D4 五项真接入、掩码无身份泄漏、HT 梯度非零），故非 INVALID；仍非严格等成本仲裁 | 判负 | `−0.6464` / `−0.5537` | `docs/SGC_DIFFUSION_V2_REPORT.md`、`runs/diffusion/SGC_DIFFUSION_V2_WIRING.json` | 2027-01-01 |
 
 ## 边界
 

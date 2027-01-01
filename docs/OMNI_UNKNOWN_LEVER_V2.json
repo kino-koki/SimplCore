@@ -1,0 +1,349 @@
+{
+  "meta": {
+    "kind": "未知杠杆 V2：L-A′ tag 码本化 + L-B token-id 码本化",
+    "prereg": "docs/OMNI_UNKNOWN_LEVER_PREREG_V2.md",
+    "v1_prereg": "docs/OMNI_UNKNOWN_LEVER_PREREG.md",
+    "v1_result": "docs/OMNI_UNKNOWN_LEVER.json (FAIL, 假设证伪留痕)",
+    "seeds": 3,
+    "tol": 2e-05,
+    "mamba3": {
+      "state_bytes": 1152,
+      "us_per_token_10M": 1.527,
+      "recall_em_proxy": 0.0139
+    },
+    "frozen_codebooks_bytes": 6144,
+    "note": "判据与 V1 逐字相同，不放宽；V1 FAIL 完整保留"
+  },
+  "dual_cases": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 1.5021663,
+      "state_err": 64.0,
+      "semantic_mismatches": 8718,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 1.5021663,
+      "state_err": 64.0,
+      "semantic_mismatches": 86367,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 1.5021663,
+      "state_err": 64.0,
+      "semantic_mismatches": 352607,
+      "pass": false
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 1.5021663,
+      "state_err": 64.0,
+      "semantic_mismatches": 707598,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 1.7082969,
+      "state_err": 192.0,
+      "semantic_mismatches": 8738,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 1.7082969,
+      "state_err": 192.0,
+      "semantic_mismatches": 85555,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 1.7082969,
+      "state_err": 192.0,
+      "semantic_mismatches": 348979,
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 1.7082969,
+      "state_err": 192.0,
+      "semantic_mismatches": 700226,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 1.6190107,
+      "state_err": 32.0,
+      "semantic_mismatches": 9173,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 1.6190107,
+      "state_err": 32.0,
+      "semantic_mismatches": 91707,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 1.6190107,
+      "state_err": 32.0,
+      "semantic_mismatches": 374587,
+      "pass": false
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 1.6190107,
+      "state_err": 32.0,
+      "semantic_mismatches": 751733,
+      "pass": false
+    }
+  ],
+  "accounting": {
+    "bitpack2": {
+      "name": "bitpack2",
+      "declared": 15428,
+      "real": 15428,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "lever2": {
+      "name": "lever2",
+      "declared": 2857,
+      "real": 2856,
+      "diff": 1,
+      "ratio": 1.00035,
+      "n_arrays": 8,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bytes_saved": 12572,
+    "total_vs_hist": 13208,
+    "pct_vs_hist": 82.221,
+    "ratio_vs_mamba3": 2.479
+  },
+  "lm": [
+    {
+      "L": 128,
+      "bpc": 6.4146,
+      "ref_bpc": 6.4145,
+      "state_bytes": 2857,
+      "us_per_token": 106.68,
+      "ref_us_per_token": 113.8
+    },
+    {
+      "L": 512,
+      "bpc": 6.4191,
+      "ref_bpc": 6.419,
+      "state_bytes": 2857,
+      "us_per_token": 114.55,
+      "ref_us_per_token": 97.1
+    }
+  ],
+  "recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.7083,
+      "ref_em": 0.7222,
+      "state_bytes": 2851
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.6667,
+      "ref_em": 0.6806,
+      "state_bytes": 2851
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.7917,
+      "ref_em": 0.8194,
+      "state_bytes": 2851
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.625,
+      "ref_em": 0.6528,
+      "state_bytes": 2851
+    }
+  ],
+  "density": {
+    "lever_mean_em": 0.6979,
+    "mamba3_mean_em": 0.0139,
+    "capability_per_byte_ratio": 20.25
+  },
+  "gates": {
+    "U1": false,
+    "U2": false,
+    "U3": true,
+    "U4": false,
+    "U5": true,
+    "U5a": false,
+    "U5b": true
+  },
+  "verdict": "FAIL"
+}

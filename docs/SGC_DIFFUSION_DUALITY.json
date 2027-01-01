@@ -1,0 +1,87 @@
+{
+  "generated_by": "scripts/diffusion_duality_check.py",
+  "prereg": "FFT 双边整段 ≡ 前向 IIR + 反时间 IIR ≡ T 步 carry 递推；给出 fp32 误差界与 L 上限；不沿用因果单边核的 <4e-5 / L≤512 读数",
+  "forms": [
+    "fft_bidir_toeplitz",
+    "iir_bidir(forward+reverse)",
+    "carry_trajectory(T=8,carry=1.0,增量修订)"
+  ],
+  "rho_theta_lambda_free": true,
+  "fp32_bound": 4e-05,
+  "L_max_within_bound": 1024,
+  "T": 8,
+  "rows": [
+    {
+      "L": 16,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 4.559686069622713,
+      "carry_additivity": 3.552713678800501e-15,
+      "state_bytes": 8192
+    },
+    {
+      "L": 32,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 5.315158702327079,
+      "carry_additivity": 5.329070518200751e-15,
+      "state_bytes": 8192
+    },
+    {
+      "L": 64,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 7.722830143621598,
+      "carry_additivity": 1.4654943925052066e-14,
+      "state_bytes": 8192
+    },
+    {
+      "L": 128,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 8.223881717877564,
+      "carry_additivity": 7.194245199571014e-14,
+      "state_bytes": 8192
+    },
+    {
+      "L": 256,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 13.66060047854479,
+      "carry_additivity": 3.304023721284466e-13,
+      "state_bytes": 8192
+    },
+    {
+      "L": 512,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 23.68243101957228,
+      "carry_additivity": 4.547473508864641e-13,
+      "state_bytes": 8192
+    },
+    {
+      "L": 1024,
+      "fft_vs_iir_f64": 0.0,
+      "fft_vs_iir_f32": 0.0,
+      "carry1_terminal_vs_iir": 0.0,
+      "carry09_terminal_vs_iir": 19.443600484952935,
+      "carry_additivity": 6.163958232718869e-13,
+      "state_bytes": 8192
+    }
+  ],
+  "duality_established": true,
+  "carry09_note": "carry=0.9 为谱态跨步复用新假设（未验证）；仅登记终态衰减偏差，不作宣称、不参与 PASS 判定",
+  "state_note": "两路复数一阶递推态 2×(2·M·D) fp64，与 L 无关、与 T 线性",
+  "boundaries": [
+    "纯 numpy / fp32 复算，非 torch/GPU 三形式对偶",
+    "FFT 路径 CPU 下更慢，正式实验台默认解析 IIR 形式",
+    "GPU 收益 NOT_EXECUTED；不自动升级宣称"
+  ],
+  "verdict": "DUAL_PASS"
+}

@@ -1,0 +1,341 @@
+{
+ "generated_by": "experiments/depth_bus_open_sgc/final_opt_check.py",
+ "prereg": "FINAL_OPT_PREREG.md",
+ "prereg_sha256": "f236e09ae4fddc41e042e3d9de6ba86205a55e17300a16e4f8e22df0167036b8",
+ "results_prereg_sha256": "f236e09ae4fddc41e042e3d9de6ba86205a55e17300a16e4f8e22df0167036b8",
+ "prereg_unchanged": true,
+ "candidate": "v3-slim-p4",
+ "gates": {
+  "K0": true,
+  "K1": true,
+  "K2": false,
+  "K3": true,
+  "K4": true,
+  "K5": true,
+  "K6": true,
+  "K7": false,
+  "K8": true
+ },
+ "detail": {
+  "K0": {
+   "n_common_cells": 12,
+   "mismatches": [],
+   "note": "9+3 档 U3 EM/bpc 逐位一致；us 计时量不参与逐位"
+  },
+  "K1": {
+   "candidate": "v3-slim-p4",
+   "purity": [
+    0,
+    0
+   ],
+   "paired_score_layers": 1,
+   "P": 4,
+   "source_attention_hits": [],
+   "port_banned_hits": [],
+   "no_LxL_score": true
+  },
+  "K2": {
+   "mean_diff": -0.1142,
+   "ci95": [
+    -0.1512,
+    -0.0772
+   ],
+   "ci_lower_floor": 0.0,
+   "n_paired": 648,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "u3_em": 0.4861,
+     "cand_em": 0.3333,
+     "diff": -0.1528
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "u3_em": 0.4306,
+     "cand_em": 0.3472,
+     "diff": -0.0833
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "u3_em": 0.3472,
+     "cand_em": 0.25,
+     "diff": -0.0972
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "u3_em": 0.4583,
+     "cand_em": 0.375,
+     "diff": -0.0833
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "u3_em": 0.3333,
+     "cand_em": 0.1944,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "u3_em": 0.3611,
+     "cand_em": 0.2917,
+     "diff": -0.0694
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "u3_em": 0.3333,
+     "cand_em": 0.1944,
+     "diff": -0.1389
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "u3_em": 0.2639,
+     "cand_em": 0.2083,
+     "diff": -0.0556
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "u3_em": 0.3056,
+     "cand_em": 0.0972,
+     "diff": -0.2083
+    }
+   ],
+   "note": "优化硬闸；达不到就判负、不触发、不换候选"
+  },
+  "K3": {
+   "u3_state_bytes": 19552,
+   "candidate_state_bytes": 15488,
+   "p0_state_bytes": 8192,
+   "bytes_saved": 4064,
+   "pct_saved": 20.79,
+   "ratio_to_p0": 1.891,
+   "constant_over_L": true,
+   "n_cells": 12,
+   "slimmed_bytes": 4128
+  },
+  "K4": {
+   "max_ratio_vs_u3": 1.079,
+   "ceiling_u3": 1.1,
+   "max_ratio_vs_p0": 1.524,
+   "ceiling_p0": 3.0,
+   "max_ratio_q": 1.495,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "ratio_u3": 1.072,
+     "ratio_p0": 1.469
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "ratio_u3": 1.073,
+     "ratio_p0": 1.515
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "ratio_u3": 1.071,
+     "ratio_p0": 1.49
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "ratio_u3": 1.079,
+     "ratio_p0": 1.514
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "ratio_u3": 1.065,
+     "ratio_p0": 1.509
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "ratio_u3": 1.071,
+     "ratio_p0": 1.524
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "ratio_u3": 1.067,
+     "ratio_p0": 1.519
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "ratio_u3": 1.077,
+     "ratio_p0": 1.519
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "ratio_u3": 1.06,
+     "ratio_p0": 1.51
+    }
+   ]
+  },
+  "K5": {
+   "mean_bpc_diff": 0.0113,
+   "ci95": [
+    0.0101,
+    0.0124
+   ],
+   "ci_upper_ceiling": 0.05,
+   "n_paired": 108,
+   "per_L": [
+    {
+     "L": 128,
+     "p0_bpc": 5.9429,
+     "cand_bpc": 5.9539,
+     "diff_vs_u3": -0.0023,
+     "mean_diff": 0.011
+    },
+    {
+     "L": 256,
+     "p0_bpc": 5.9425,
+     "cand_bpc": 5.954,
+     "diff_vs_u3": -0.0022,
+     "mean_diff": 0.0115
+    },
+    {
+     "L": 512,
+     "p0_bpc": 5.9421,
+     "cand_bpc": 5.9534,
+     "diff_vs_u3": -0.0034,
+     "mean_diff": 0.0114
+    }
+   ]
+  },
+  "K6": {
+   "v1_identical_to_u3": true,
+   "n_identical_cells": 12,
+   "mismatches": [],
+   "P_ladder": [
+    2,
+    3,
+    4
+   ],
+   "state_ladder": [
+    15424,
+    15456,
+    15488
+   ],
+   "P_monotone": true,
+   "state_monotone": true,
+   "all_below_u3": true,
+   "summary": {
+    "p0-sgc": {
+     "em": 0.0324,
+     "bpc": 5.9425,
+     "us": 48.16,
+     "state_bytes": 8192,
+     "P": 0,
+     "purity": [
+      0,
+      0
+     ]
+    },
+    "u3-lti": {
+     "em": 0.3688,
+     "bpc": 5.9564,
+     "us": 67.82,
+     "state_bytes": 19552,
+     "P": 2,
+     "purity": [
+      0,
+      0
+     ]
+    },
+    "v1-slim": {
+     "em": 0.3688,
+     "bpc": 5.9564,
+     "us": 67.37,
+     "state_bytes": 15424,
+     "P": 2,
+     "purity": [
+      0,
+      0
+     ]
+    },
+    "v2-slim-p3": {
+     "em": 0.2901,
+     "bpc": 5.9552,
+     "us": 70.02,
+     "state_bytes": 15456,
+     "P": 3,
+     "purity": [
+      0,
+      0
+     ]
+    },
+    "v3-slim-p4": {
+     "em": 0.2546,
+     "bpc": 5.9538,
+     "us": 72.6,
+     "state_bytes": 15488,
+     "P": 4,
+     "purity": [
+      0,
+      0
+     ]
+    }
+   },
+   "note": "V1 逐位等价证明删 4128 B 零副作用；候选不按结果挑"
+  },
+  "K7": {
+   "em_per_cell_floor": -0.05,
+   "bpc_per_cell_ceiling": 0.05,
+   "em_diffs": [
+    -0.1528,
+    -0.0834,
+    -0.0972,
+    -0.0833,
+    -0.1389,
+    -0.0694,
+    -0.1389,
+    -0.0556,
+    -0.2084
+   ],
+   "bpc_diffs": [
+    -0.0023,
+    -0.0022,
+    -0.0034
+   ],
+   "em_cells_ok": false,
+   "bpc_cells_ok": true
+  },
+  "K8": {
+   "git_head_at_check": "5845af9564e2a0137b76273dd40732e1811ec729",
+   "branch": "exp/depth-bus-open-sgc",
+   "main_head": "609e37afff40c20030510dae2b9a3ab6b00d54b5",
+   "protected_paths_touched": [],
+   "index_updated": true,
+   "ledger_updated": true,
+   "report_discipline_declared": true,
+   "triggered": false,
+   "claims_row_appended": false,
+   "claims_row_condition_ok": true,
+   "claims_index_check_pass": true,
+   "note": "索引级只读核验；齐全 = 索引/总账/报告三处补登"
+  }
+ },
+ "verdict": "FAIL",
+ "trigger": "不触发：优化未通过，不追加正面 CLAIMS 条目，仍完成最终推送",
+ "boundaries": [
+  "只读复用 PB / PR；不改既有算子/判据/主干 main",
+  "冻结混合器 + 闭式 ridge，非端到端梯度真训",
+  "2 vCPU 无 torch/GPU；us_per_token 台内相对成本，绝对 wall-clock 不外推",
+  "与既有各台并列登记、不冲抵；§9 不撤销；既有判据结论不变",
+  "即便 K0–K8 全过也仅限机制对照口径，不等于规模化真训",
+  "Loom 3.19–3.25× 是等价算力、吞吐只有基线 85–95%，本台不宣称算力倍率"
+ ]
+}

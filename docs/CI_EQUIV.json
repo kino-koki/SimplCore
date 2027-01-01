@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2027-01-01 18:17:42",
+  "created": "2027-01-01 20:41:51",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 78,
+      "run_steps": 80,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -40,6 +40,14 @@
         {
           "kind": "script",
           "ref": "scripts/production_readiness_gate.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/omni_sgc_gate.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/omni_duality_check.py"
         },
         {
           "kind": "make",
@@ -344,7 +352,7 @@
       "timeout_minutes": 30
     },
     "package": {
-      "run_steps": 3,
+      "run_steps": 4,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -355,6 +363,10 @@
         {
           "kind": "script",
           "ref": "setup.py"
+        },
+        {
+          "kind": "make",
+          "ref": "state"
         },
         {
           "kind": "script",
@@ -374,7 +386,8 @@
       "run_steps": 4,
       "uses": [
         "actions/checkout@v4",
-        "actions/setup-python@v5"
+        "actions/setup-python@v5",
+        "actions/upload-artifact@v4"
       ],
       "claims": [
         {

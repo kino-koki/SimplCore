@@ -1,0 +1,298 @@
+{
+ "generated_by": "experiments/u3_lti_landing/confidence_check.py",
+ "prereg": "CONFIDENCE_PREREG.md",
+ "prereg_sha256": "0d54baaec672c5aec901ec2a3a426486f28ac843455d20f8f4a01cae9a01157c",
+ "results_prereg_sha256": "0d54baaec672c5aec901ec2a3a426486f28ac843455d20f8f4a01cae9a01157c",
+ "prereg_unchanged": true,
+ "candidate": "c5-selmax",
+ "baseline": "u3-lti",
+ "gates": {
+  "M0": true,
+  "M1": true,
+  "M2": false,
+  "M3": true,
+  "M4": true,
+  "M5": true,
+  "M6": false
+ },
+ "detail": {
+  "M0": {
+   "n_common_cells": 12,
+   "mismatches": [],
+   "prereg_unchanged": true,
+   "note": "基线 U3 的 9+3 档与 PURITY_RECLAIM 原读数逐位一致"
+  },
+  "M1": {
+   "candidate": "c5-selmax",
+   "purity": [
+    0,
+    0
+   ],
+   "paired_score_layers": 1,
+   "source_attention_hits": [],
+   "port_banned_hits": [],
+   "no_LxL_score": true,
+   "conf_mode": "selmax"
+  },
+  "M2": {
+   "mean_diff": -0.1127,
+   "ci95": [
+    -0.1435,
+    -0.0864
+   ],
+   "ci_lower_floor": 0.0,
+   "n_paired": 648,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "base_em": 0.4861,
+     "cand_em": 0.3472,
+     "diff": -0.1389
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "base_em": 0.4306,
+     "cand_em": 0.2639,
+     "diff": -0.1667
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "base_em": 0.3472,
+     "cand_em": 0.2917,
+     "diff": -0.0556
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "base_em": 0.4583,
+     "cand_em": 0.3333,
+     "diff": -0.125
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "base_em": 0.3333,
+     "cand_em": 0.1944,
+     "diff": -0.1389
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "base_em": 0.3611,
+     "cand_em": 0.1944,
+     "diff": -0.1667
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "base_em": 0.3333,
+     "cand_em": 0.25,
+     "diff": -0.0833
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "base_em": 0.2639,
+     "cand_em": 0.1944,
+     "diff": -0.0694
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "base_em": 0.3056,
+     "cand_em": 0.2361,
+     "diff": -0.0694
+    }
+   ]
+  },
+  "M3": {
+   "base_state_bytes": 19552,
+   "candidate_state_bytes": 19552,
+   "constant_over_L": true,
+   "n_cells": 12
+  },
+  "M4": {
+   "max_ratio_vs_base": 1.036,
+   "ceiling": 1.1,
+   "per_cell": [
+    {
+     "L": 256,
+     "pairs": 4,
+     "ratio_base": 0.938
+    },
+    {
+     "L": 256,
+     "pairs": 8,
+     "ratio_base": 1.001
+    },
+    {
+     "L": 256,
+     "pairs": 16,
+     "ratio_base": 0.962
+    },
+    {
+     "L": 1024,
+     "pairs": 4,
+     "ratio_base": 0.937
+    },
+    {
+     "L": 1024,
+     "pairs": 8,
+     "ratio_base": 1.007
+    },
+    {
+     "L": 1024,
+     "pairs": 16,
+     "ratio_base": 1.036
+    },
+    {
+     "L": 2048,
+     "pairs": 4,
+     "ratio_base": 1.027
+    },
+    {
+     "L": 2048,
+     "pairs": 8,
+     "ratio_base": 1.019
+    },
+    {
+     "L": 2048,
+     "pairs": 16,
+     "ratio_base": 1.031
+    }
+   ],
+   "note": "台内相对成本；绝对 wall-clock 不外推"
+  },
+  "M5": {
+   "mean_bpc_diff": 0.0134,
+   "ci95": [
+    0.0123,
+    0.0145
+   ],
+   "ci_upper_ceiling": 0.05,
+   "n_paired": 108,
+   "per_L": [
+    {
+     "L": 128,
+     "p0_bpc": 5.9429,
+     "cand_bpc": 5.9556,
+     "mean_diff": 0.0127
+    },
+    {
+     "L": 256,
+     "p0_bpc": 5.9425,
+     "cand_bpc": 5.9557,
+     "mean_diff": 0.0132
+    },
+    {
+     "L": 512,
+     "p0_bpc": 5.9421,
+     "cand_bpc": 5.9563,
+     "mean_diff": 0.0142
+    }
+   ],
+   "note": "p0 参照取 PURITY_RECLAIM 原读数（同档同 seeds）"
+  },
+  "M6": {
+   "em_diffs": [
+    -0.1389,
+    -0.1667,
+    -0.0555,
+    -0.125,
+    -0.1389,
+    -0.1667,
+    -0.0833,
+    -0.0695,
+    -0.0695
+   ],
+   "bpc_diffs": [
+    -0.0006,
+    -0.0005,
+    -0.0005
+   ],
+   "em_floor": -0.05,
+   "bpc_ceiling": 0.05,
+   "ladder": {
+    "u3-lti": {
+     "em": 0.3688,
+     "bpc": 5.9564,
+     "us": 119.8,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "equal"
+    },
+    "c1-sqrt": {
+     "em": 0.3472,
+     "bpc": 5.9561,
+     "us": 123.8,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "sqrt"
+    },
+    "c2-log": {
+     "em": 0.3333,
+     "bpc": 5.9561,
+     "us": 124.15,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "log"
+    },
+    "c3-freq": {
+     "em": 0.3225,
+     "bpc": 5.9559,
+     "us": 122.6,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "freq"
+    },
+    "c4-inv": {
+     "em": 0.3904,
+     "bpc": 5.9567,
+     "us": 121.36,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "inv"
+    },
+    "c5-selmax": {
+     "em": 0.2562,
+     "bpc": 5.9559,
+     "us": 119.09,
+     "state_bytes": 19552,
+     "purity": [
+      0,
+      0
+     ],
+     "conf_mode": "selmax"
+    }
+   },
+   "note": "六臂 9+3 档全列；c4-inv 为反向负对照"
+  }
+ },
+ "verdict": "FAIL",
+ "trigger": "不触发",
+ "boundaries": [
+  "单一真源 PB / PurityReclaimLayer 只读复用；写入侧/状态/硬路由/纯度台账不变",
+  "冻结混合器 + 闭式 ridge，非端到端梯度真训",
+  "2 vCPU 无 torch/GPU；us_per_token 台内相对成本，绝对 wall-clock 不外推",
+  "与既有各台并列登记、不冲抵；§9 不撤销；既有判据结论不变",
+  "即便 M0-M6 全过也仅限本台，不等于规模化真训"
+ ]
+}
