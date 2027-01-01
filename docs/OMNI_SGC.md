@@ -109,8 +109,8 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` proof: T1/T2/T3 extrapolation theorems — T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配
 - `PASS` docs: extrapolation proof + non-extrapolatable list — docs/OMNI_EXTRAPOLATION_PROOF.md
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=fe3cc26 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
-- `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=c50ddf4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: git identity pinned to kino-kino (local + global) — user.name=kino-kino / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
 - `PASS` chunk: block-resume bitwise duality (K1~K3) — cases=24, max_readout=0.0000000, max_state=0.0000000
@@ -163,7 +163,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 本地交付与 CI 预演
 
-- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），2173 个文件入库，**不推送**；
+- 本地初始提交 `acae697`，署名 `kino-kino`（local + global 双保险），2173 个文件入库，**不推送**；
 - `make state` / `make deliverables` 在完整 git 历史下 PASS：224/224 门禁、345 项清单零失配、零 untracked、281 必需产物齐全；
 - `OMNI_CI_DRYRUN.md`：按 ci.yml 顺序抽样 10 条只读步骤全 rc=0，两份 ci.yml 87 步完全一致；首次全量预演 compileall 120s 超时（沙盒 IO 限制），单独以 600s 复跑成功，均如实登记；
 - 抽样预演**不冒称全量 CI 已通过**；远端 CI 实际运行仍 `NOT_EXECUTED`。

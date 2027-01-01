@@ -1490,14 +1490,14 @@
     "external_commits": [
       {
         "sha": "e19a9765aa",
-        "author": "kino-koki",
+        "author": "kino-kino",
         "files": 11,
         "message": "research(sgc): full-page numeric audit v2, judge CLI e2e, push-pending bundle",
         "scope": "全部位于 research/sgc_validation/"
       },
       {
         "sha": "e0ea0e58f1",
-        "author": "kino-koki",
+        "author": "kino-kino",
         "files": 9,
         "message": "research(sgc): §29 云端结论独立重放 REPLAY_CONSISTENT 与双线一致性审计",
         "overlap_with_mine": [
@@ -1508,7 +1508,7 @@
       },
       {
         "sha": "aa7ef62dc3",
-        "author": "kino-koki",
+        "author": "kino-kino",
         "files": 10,
         "message": "research(sgc): branch/zero-conflict inventory, ledger audit, judge gate, best recipe",
         "scope": "全部位于 research/sgc_validation/"

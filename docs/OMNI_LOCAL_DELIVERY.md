@@ -7,17 +7,17 @@
 此前沙盒 clone 的 `.git` 无 HEAD、全工作树 untracked，导致
 `verify_deliverables.py` 因 `git rev-parse HEAD` 失败跑不完（上一轮如实登记的限制）。本轮：
 
-- 配置 `user.name=kino-koki`、`user.email=281671685+kino-koki@users.noreply.github.com`
+- 配置 `user.name=kino-kino`、`user.email=281671685+kino-koki@users.noreply.github.com`
   （**local + global 双保险**，逐位核对）；
 - 分支切到 `main`，做一次本地初始提交：
   `acae697 feat: zero-cost folded OmniSGC with full evidence ledger`
   （**2173 个文件**入库），后续收口提交
   `a70df1e chore: local CI dry-run, delivery self-check, evidence ledger v17`；
   文档收口提交 `a681453 docs: local delivery closure, CI dry-run evidence, dynamic HEAD gate`；
-  三个提交署名均为 `kino-koki`，`git status` 干净；
+  三个提交署名均为 `kino-kino`，`git status` 干净；
 - 未配置带 token 的 remote、未执行任何 push。
 
-署名规则「无论本地 git 工作还是推送云端，git 署名永远 kino-koki」至此
+署名规则「无论本地 git 工作还是推送云端，git 署名永远 kino-kino」至此
 在可执行的配置与提交两层都落地。
 
 ## 2. 交付校验解除限制

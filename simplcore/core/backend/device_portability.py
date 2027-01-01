@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """设备后端探测：把「用哪个后端」从架构里拿掉，交给部署期决定。
 

@@ -1,4 +1,4 @@
-// Copyright 2026 (C) 六安市青奈科技有限责任公司
+// Copyright 2026 (C) kino-kino
 // -*- coding: utf-8 -*-
 //
 // SRF CPU 参考热路径的**纯 host 结构 smoke**（无需 torch / GPU / DTK）。

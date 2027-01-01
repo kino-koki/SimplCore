@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SimplUnity（MoA）配置：多个小专家 + 路由门粘合出 MoE 效果。
 

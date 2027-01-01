@@ -77,7 +77,7 @@
   "verdict": "ENABLED",
   "http_status": 200,
   "historical_blocked_note": "repo-only 基线下同一路径 POST /git/trees 返回 404、未产生 commit、HEAD 仍为 b29e993；该 BLOCKED 结论是历史实态，已由 workflow scope 解除，见 activation 与 control_experiments[E]。",
-  "note": "带 workflow scope 的 token 复跑同一链路全部 201/200；提交 2fc728b 由 kino-koki 署名，refs/heads/main 已前移。"
+  "note": "带 workflow scope 的 token 复跑同一链路全部 201/200；提交 2fc728b 由 kino-kino 署名，refs/heads/main 已前移。"
  },
  "required_action": "已完成（历史动作见 activation.method）：使用带 workflow scope 的 classic PAT 推送 .github/workflows/ci.yml 并启用标准 CI；原 repo-only 基线的待办已消解。",
  "boundaries": [
@@ -117,7 +117,7 @@
   "head_before": "99cab815c63deb4473a9945c81471d1bf6a3cbb8",
   "commit": "2fc728b4b462c976482f2f6b3869ed99c083ff09",
   "commit_message": "ci: enable standard workflow entrypoint",
-  "commit_author": "kino-koki <1736306360@qq.com>",
+  "commit_author": "kino-kino <1736306360@qq.com>",
   "commit_date": "2026-12-31T12:00:49Z",
   "asset_sha256": "3c98c96d40dee2f212364ba8bc79d08d087bfb25ca3b8507b9de08a49c182cd6",
   "remote_tree_has_path": true,

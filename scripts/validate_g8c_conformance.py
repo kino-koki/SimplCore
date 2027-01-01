@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """R55 9 项 conformance 判据分层：可证伪验收（真编译 + 独立子进程）。
 

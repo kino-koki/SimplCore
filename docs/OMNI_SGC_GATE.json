@@ -338,12 +338,12 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=fe3cc26 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=c50ddf4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
-      "name": "delivery: git identity pinned to kino-koki (local + global)",
+      "name": "delivery: git identity pinned to kino-kino (local + global)",
       "status": "PASS",
-      "detail": "user.name=kino-koki / noreply email，两份配置逐位核对"
+      "detail": "user.name=kino-kino / noreply email，两份配置逐位核对"
     },
     {
       "name": "accounting: declared bytes == real bytes (M1~M4)",

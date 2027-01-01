@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """生物计算主义（Biological Computationalism）—— 把 Milinković & Aru (2026,
 Neurosci. Biobehav. Rev. 181, 106524) 的三条核心计算原则做成**真实可训练**的

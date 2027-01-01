@@ -59,5 +59,5 @@ tiny 夹具（`configs/ci/tiny.yaml`）口径，README §4 明写「任何质量
 - 不把 tiny 夹具数字升级为质量宣称
 - 不冲抵 README 云端两条实证线、两台旋钮表、冻结+ridge 口径、
   规模化空白、定理级边界与既有全部结论
-- 不用 force push；提交 author/committer 沿用 `kino-koki`
+- 不用 force push；提交 author/committer 沿用 `kino-kino`
 - 不删改既有历史资产与已推送报告（§3.3「历史资产只读保留」）

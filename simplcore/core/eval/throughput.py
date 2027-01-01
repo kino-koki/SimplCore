@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 # purity: allow-attention-reference —— 本模块内含 TS 对照臂（KV-cache 解码基线），
 # 只用于吞吐 A/B，不进运行时/注册表。
@@ -39,7 +39,7 @@
     python -m simplcore.core.throughput --preset smoke --lengths 128,512,2048
     python -m simplcore.core.throughput --preset 1b --lengths 1048576 --ledger-only
 
-Copyright 2026 (C) 六安市青奈科技有限责任公司
+Copyright 2026 (C) kino-kino
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) Lu'an Qingnai Sciences Technology Co., Ltd. / 六安市青奈科技有限责任公司
+# Copyright 2026 (C) Lu'an Qingnai Sciences Technology Co., Ltd. / kino-kino
 # -*- coding: utf-8 -*-
 """生成一份真实可训练的中文语料目录 (供 SimplCore 训练入口 --data-dir 使用)。
 

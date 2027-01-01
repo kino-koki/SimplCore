@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SGC 的"静态核"到底替蜂群省了什么：状态成本随轮数/上下文的变化.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """对话数据层守护测试：特殊 token、模板、掩码、偏移、打包、词表。
 

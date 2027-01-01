@@ -21,7 +21,7 @@
 | C13 | 全 SGC 模块覆盖账本 + 门禁自证 | **PASS** | `OMNI_SGC_GATE.json`, `OMNI_SGC.md` |
 | C15 | 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4 | **PASS** | `OMNI_STATE_ACCOUNTING.json`, `OMNI_STATE_ACCOUNTING.md` |
 | C16 | 分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒 | **PASS** | `OMNI_CHUNK_DUALITY.json`, `OMNI_CHUNK_DUALITY.md` |
-| C17 | 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名 | **PASS** | `OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md` |
+| C17 | 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-kino 署名 | **PASS** | `OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md` |
 | C18 | 更便宜且逐位无损：状态紧凑化 16064 → 15652 B | **PASS** | `OMNI_COMPACT_STATE.json`, `OMNI_COMPACT_STATE.md`, `OMNI_EXTRAPOLATION_PROOF.md` |
 | C19 | 可外推严格证明 T1~T5：架构/等价性/复杂度覆盖任意 L | **PASS** | `OMNI_EXTRAPOLATION_PROOF.json`, `OMNI_EXTRAPOLATION_PROOF.md` |
 | C20 | 解析折叠迭代（LSH 谱主方向，零运行时代价） | **PASS** | `OMNI_ANALYTIC_FOLD_BENCH.json`, `OMNI_ANALYTIC_FOLD_PREREG.md` |
@@ -122,7 +122,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 77, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 81, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -137,10 +137,10 @@
 - 实测：`{"cases": 24, "max_readout_err": 0.0, "max_state_err": 0.0, "tol": 2e-05}`
 - 边界：numpy 公式级对偶，不等于 torch 三形式对偶
 
-### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
+### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-kino 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "fe3cc26", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "c50ddf4", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）

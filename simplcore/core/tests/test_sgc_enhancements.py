@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SGC 增强（inst_nonlin / init_mode / kernel_norm）的守护测试。
 已退役的 path_gate 归一化路由轴见 atlas/legacy_mixers/。

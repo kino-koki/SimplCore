@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """代码执行沙箱 + pass@k 验证器 —— 解锁 ``ReflectionLoop`` 的 ``weights`` 模式。
 

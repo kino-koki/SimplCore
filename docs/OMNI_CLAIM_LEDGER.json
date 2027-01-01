@@ -326,7 +326,7 @@
       "verdict": "PASS",
       "evidence": {
         "modules": 11,
-        "gate_pass_count": 77,
+        "gate_pass_count": 81,
         "gate_fail_count": 0,
         "not_executed": [
           "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
@@ -396,7 +396,7 @@
     },
     {
       "id": "C17",
-      "title": "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名",
+      "title": "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-kino 署名",
       "sources": [
         "OMNI_CI_DRYRUN.json",
         "REPO_STATE.json",
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "fe3cc26",
+        "head": "c50ddf4",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []

@@ -463,7 +463,7 @@
     "external_commits": [
       {
         "sha": "0966203a27",
-        "author": "kino-koki",
+        "author": "kino-kino",
         "message": "research(sgc): §28 收口推送——20M-token 真实语料曲线始终下降、真学会、等成本反超",
         "files": 66,
         "parent": "64bb332916",

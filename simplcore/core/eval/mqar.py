@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """MQAR 联想召回：内容寻址的**判别性**评测（协议 ``X-mqar``）。
 

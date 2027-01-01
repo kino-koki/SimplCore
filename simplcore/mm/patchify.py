@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """多模态 patchify / unpatchify：把像素或 latent 变成谱卷积能处理的 token 网格.
 

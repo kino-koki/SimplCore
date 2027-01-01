@@ -709,12 +709,12 @@ def run_checks():
             args.insert(2, "--global")
         r = _sp.run(args, cwd=ROOT, capture_output=True, text=True)
         return r.stdout.strip()
-    add("delivery: git identity pinned to kino-koki (local + global)",
-        all(_cfg(k, sc) == ("kino-koki" if k.endswith("name")
+    add("delivery: git identity pinned to kino-kino (local + global)",
+        all(_cfg(k, sc) == ("kino-kino" if k.endswith("name")
                             else "281671685+kino-koki@users.noreply.github.com")
             for sc in ("local", "global")
             for k in ("user.name", "user.email")),
-        "user.name=kino-koki / noreply email，两份配置逐位核对")
+        "user.name=kino-kino / noreply email，两份配置逐位核对")
 
     # 23. 状态账目实测（声明 vs ndarray.nbytes 真实占用）
     acc = bench("OMNI_STATE_ACCOUNTING.json")
@@ -940,7 +940,7 @@ def render_md(payload):
               "- **不声称规模化 LM 质量已证最强**：350M/1B/3B 真训、"
               "torch 三形式、GPU 内核、远端 CI 仍 `NOT_EXECUTED`。", ""]
     lines += ["", "## 本地交付与 CI 预演", "",
-              "- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），"
+              "- 本地初始提交 `acae697`，署名 `kino-kino`（local + global 双保险），"
               "2173 个文件入库，**不推送**；",
               "- `make state` / `make deliverables` 在完整 git 历史下 PASS："
               "224/224 门禁、345 项清单零失配、零 untracked、281 必需产物齐全；",
