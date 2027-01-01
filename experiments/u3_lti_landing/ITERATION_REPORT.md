@@ -1,4 +1,4 @@
-# 新原语迭代总账（CONFIDENCE → NEWBIND）
+# 新原语迭代总账（CONFIDENCE → REVGATE）
 
 > 接 `REPORT.md`：在 `u3-lti` 已逐位复现、J0–J7 全过之后，
 > 按 `DECOUPLE_REPORT.md` 的收口出口「要再进一步需要**新原语**
@@ -95,9 +95,41 @@ CI95 **[0.017, 0.0679]**（下界 > 0，648 对）；平均 EM
 | 产物 | 结果 |
 |---|---|
 | `gated_probe.py` → `GATED_RESULTS.json` | 六臂 × 12 档真实实跑 |
-| `gated_check.py` → `GATED_CHECK.json` | 见 `GATED_CHECK.json` 的 G0–G7 与 `verdict` |
+| `gated_check.py` → `GATED_CHECK.json` | **G0–G7：6 PASS / 2 FAIL（不触发）** |
 
-（本段结论在复算完成后补登；不回填、不改写前两轮的任何判据结论。）
+**G2 PASS / G6 PASS**：候选 `g1-gate` − 基线配对差 **+0.0293**，
+CI95 **[0.0123, 0.0478]**；recall 9 档 EM 差**全 ≥ 0**
+⇒ `NEWBIND` 的 N6 短档唯一劣化被门控修正。
+**两处不足如实登记**：G4 最大 `us_per_token` **1.212×** 基线 > 1.1×；
+G7 候选 − `n4-fresh` 配对差 **−0.0139**（CI 下界 −0.0355 < −0.01 容差）
+⇒ 门控未超过上轮最佳，整体 `不触发`。
+阶梯中反向门控负对照 **`g3-revgate` 平均 EM 0.4213** 为六臂最高
+（us 123.78，平均仅 1.017× 基线），给出轮 4 的产物前推论。
+
+## 轮 4：REVGATE（产物前 `REVGATE_PREREG.md`）
+
+按轮 3 归因把门控方向反转为
+`(1−δ)·w_fresh + δ·w_equal`；判据 R0–R7 产物前写死、不放宽，
+R7「不劣于本台最佳 `n4-fresh`」。
+
+| 产物 | 结果 |
+|---|---|
+| `revgate_probe.py` → `REVGATE_RESULTS.json` | 六臂 × 12 档真实实跑 |
+| `revgate_check.py` → `REVGATE_CHECK.json` | **R0–R7：7 PASS / 1 FAIL（不触发）** |
+
+**四轮累计最强正向**：R2 候选 `r1-rev` − 基线配对差 **+0.0525**，
+CI95 **[0.0293, 0.0756]**（下界 > 0，648 对），平均 EM **0.4213**
+vs 基线 0.3688（+14.2%）；R7 PASS（vs `n4-fresh` +0.0093，
+CI 下界 −0.0031 ≥ −0.01 容差）；R6 不挑档 PASS（9 档仅首档 −0.0278，
+在 −0.05 阈值内，其余 8 档全部正向，最高 +0.1111）；
+R0/R1/R3/R5 全 PASS（纯度 `(0,0)`、状态 19552 B、bpc 差上界 ≤ 0.05）。
+
+**唯一剩余不足**：**R4 FAIL**，候选台内最大 `us_per_token`
+**1.125×** 基线 > 1.1×（差值很小；各轮计时基线在 112.8～127.6 us 间浮动，
+计时量有环境噪声）。按预注册触发条件，本轮整体 `不触发`；
+不回填、不放宽、不修改前几轮任何判据结论。
+下一轮方向（若继续迭代）：只针对成本轴，例如减少 readout 的
+命中槽遍历次数或用查表替代逐槽权重计算，且重新产物前预注册。
 
 ## 边界（必须随任何结论一起读）
 
@@ -105,7 +137,8 @@ CI95 **[0.017, 0.0679]**（下界 > 0，648 对）；平均 EM
   2 vCPU / 无 torch / 无 GPU；L ≤ 2048，`us_per_token` 台内相对成本，
   绝对 wall-clock 不外推。
 - 与 `PURITY_RECLAIM`（J0–J8）、`FINAL_OPT`（K0–K8）、
-  `DECOUPLE`（L0–L8）、`CONFIDENCE`（M0–M6）、`NEWBIND`（N0–N6）
+  `DECOUPLE`（L0–L8）、`CONFIDENCE`（M0–M6）、`NEWBIND`（N0–N6）、
+  `GATED`（G0–G7）、`REVGATE`（R0–R7）
   及既有各台**并列登记、不冲抵**；既有判据结论一字不改，§9 不撤销。
 - **规模化真训（30–100M / 1B token、官方基线内核、预注册五闸门）
   仍 `NOT_EXECUTED`**，是判定真实 LM 质量的唯一未关判定场；
@@ -117,4 +150,6 @@ CI95 **[0.017, 0.0679]**（下界 > 0，648 对）；平均 EM
 cd experiments/u3_lti_landing
 python3 confidence_probe.py --out CONFIDENCE_RESULTS.json && python3 confidence_check.py || true
 python3 newbind_probe.py --out NEWBIND_RESULTS.json && python3 newbind_check.py || true
+python3 gated_probe.py --out GATED_RESULTS.json && python3 gated_check.py || true
+python3 revgate_probe.py --out REVGATE_RESULTS.json && python3 revgate_check.py || true
 ```

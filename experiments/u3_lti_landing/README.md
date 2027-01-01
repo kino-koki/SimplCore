@@ -35,7 +35,9 @@
 | `CONFIDENCE_RESULTS.json` / `CONFIDENCE_CHECK.json` / `CONFIDENCE_RUNLOG.txt` | 轮 1 真实读数 / 复算 / 日志 |
 | `NEWBIND_PREREG.md` / `newbind_probe.py` / `newbind_check.py` | 新原语轮 2（N0–N6，产物前固定） |
 | `NEWBIND_RESULTS.json` / `NEWBIND_CHECK.json` / `NEWBIND_RUNLOG.txt` | 轮 2 真实读数 / 复算 / 日志 |
-| `ITERATION_REPORT.md` | 两轮新原语迭代总账（并列登记、不冲抵） |
+| `REVGATE_PREREG.md` / `revgate_probe.py` / `revgate_check.py` | 新原语轮 4（R0–R7，产物前固定） |
+| `REVGATE_RESULTS.json` / `REVGATE_CHECK.json` / `REVGATE_RUNLOG.txt` | 轮 4 真实读数 / 复算 / 日志 |
+| `ITERATION_REPORT.md` | 四轮新原语迭代总账（并列登记、不冲抵） |
 | `CI_AUDIT.md` | 云端 CI 从 failure 到全绿的迭代修复实证链 |
 | `vendor/` | 原读数与原报告快照，仅作比对基线，不参与台架运行 |
 
@@ -68,6 +70,8 @@ python3 purity_reclaim_check.py                      # J0-J7 原样复算
 python3 compare.py                                   # 跨环境逐位比对
 python3 confidence_probe.py --out CONFIDENCE_RESULTS.json && python3 confidence_check.py || true
 python3 newbind_probe.py --out NEWBIND_RESULTS.json && python3 newbind_check.py || true
+python3 gated_probe.py --out GATED_RESULTS.json && python3 gated_check.py || true
+python3 revgate_probe.py --out REVGATE_RESULTS.json && python3 revgate_check.py || true
 ```
 
 `|| true` 表示判负是预期结果、不是脚本出错；两轮各自产物前预注册、

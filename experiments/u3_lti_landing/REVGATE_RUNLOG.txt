@@ -1,0 +1,16 @@
+start 2027-01-01 18:17:47
+recall 256 4 u3-lti=0.486 n4-fresh=0.431 g1-gate=0.486 r1-rev=0.458 r2-softrev=0.458 r3-freq=0.431
+recall 256 8 u3-lti=0.431 n4-fresh=0.472 g1-gate=0.444 r1-rev=0.486 r2-softrev=0.486 r3-freq=0.375
+recall 256 16 u3-lti=0.347 n4-fresh=0.361 g1-gate=0.389 r1-rev=0.417 r2-softrev=0.389 r3-freq=0.319
+recall 1024 4 u3-lti=0.458 n4-fresh=0.486 g1-gate=0.514 r1-rev=0.500 r2-softrev=0.500 r3-freq=0.389
+recall 1024 8 u3-lti=0.333 n4-fresh=0.375 g1-gate=0.361 r1-rev=0.361 r2-softrev=0.361 r3-freq=0.264
+recall 1024 16 u3-lti=0.361 n4-fresh=0.431 g1-gate=0.361 r1-rev=0.403 r2-softrev=0.361 r3-freq=0.319
+recall 2048 4 u3-lti=0.333 n4-fresh=0.431 g1-gate=0.347 r1-rev=0.389 r2-softrev=0.347 r3-freq=0.292
+recall 2048 8 u3-lti=0.264 n4-fresh=0.361 g1-gate=0.361 r1-rev=0.375 r2-softrev=0.375 r3-freq=0.264
+recall 2048 16 u3-lti=0.306 n4-fresh=0.361 g1-gate=0.319 r1-rev=0.403 r2-softrev=0.361 r3-freq=0.250
+quality 128 u3-lti=5.9562 n4-fresh=5.9580 g1-gate=5.9567 r1-rev=5.9573 r2-softrev=5.9568 r3-freq=5.9558
+quality 256 u3-lti=5.9562 n4-fresh=5.9584 g1-gate=5.9568 r1-rev=5.9576 r2-softrev=5.9570 r3-freq=5.9557
+quality 512 u3-lti=5.9568 n4-fresh=5.9594 g1-gate=5.9576 r1-rev=5.9585 r2-softrev=5.9578 r3-freq=5.9563
+=== REVGATE === {"u3-lti": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "equal"}, "n4-fresh": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "fresh"}, "g1-gate": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "gate"}, "r1-rev": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "revgate"}, "r2-softrev": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "softrev"}, "r3-freq": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1, "conf_mode": "freq"}}
+written REVGATE_RESULTS.json
+end 2027-01-01 18:39:56
