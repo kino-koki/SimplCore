@@ -213,7 +213,7 @@ jobs:
         # 也被迫去 PyTorch CPU wheel index 找，该 index 不提供这些包 ⇒ 安装必失败。
         # 拆开后通用依赖走 PyPI、torch 单独走 CPU index（不改任何判据/步数）。
         run: |
-          python -m pip install -q numpy pyyaml pytest
+          python -m pip install -q numpy pyyaml pytest pyarrow
           python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: Architecture self-check
         run: python scripts/validate_imports.py --quick
