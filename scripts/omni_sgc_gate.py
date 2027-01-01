@@ -433,6 +433,57 @@ def run_checks():
             f"L={rec['meta']['Ls']}, pairs={rec['meta']['pairs']}, "
             f"seeds={rec['meta']['seeds']}")
 
+    # 33. 两条「性能更佳」迭代路线的负结果如实登记（不改正式档）
+    an = bench("OMNI_ANALYTIC_FOLD_BENCH.json")
+    ex = bench("OMNI_BUDGET_EXPANSION.json")
+    if an is None or ex is None:
+        skip("iteration: negative results registered, formal arm unchanged", "absent")
+    else:
+        add("iteration: negative results registered, formal arm unchanged",
+            an["summary"]["gates"]["F3"] is False
+            and ex["summary"]["gates"]["X4"] is False
+            and ex["verdict"] == "FAIL"
+            and "无提升" in an["improvement_claim"]
+            and "无提升" in ex["improvement_claim"]
+            and (DOCS / "OMNI_ANALYTIC_FOLD_PREREG.md").exists()
+            and (DOCS / "OMNI_BUDGET_EXPANSION_PREREG.md").exists(),
+            f"解析折叠 F3=False（胜格 {an['summary']['strict_wins_vs_fold']}/6）、"
+            f"预算扩展 X4=False 且 verdict=FAIL；"
+            f"判据产物前固定，不修判据/不挑档/不改正式档")
+
+    # 29. 状态紧凑化（更便宜且逐位无损）
+    cs = bench("OMNI_COMPACT_STATE.json")
+    if cs is None:
+        skip("compact: 412 B cheaper, bitwise P1~P3", "absent")
+    else:
+        add("compact: 412 B cheaper, bitwise P1~P3",
+            cs["verdict"] == "PASS"
+            and all(cs["gates"][k] for k in ("P1", "P2", "P3")),
+            f"{cs['accounting']['orig']['real']} → "
+            f"{cs['accounting']['compact']['real']} B "
+            f"(省 {cs['accounting']['bytes_saved']} B, "
+            f"{cs['accounting']['pct']}%), "
+            f"{len(cs['cases'])} 档 readout/状态/判定全零失配")
+        add("docs: compact state registered",
+            (DOCS / "OMNI_COMPACT_STATE.md").exists(),
+            "docs/OMNI_COMPACT_STATE.md")
+
+    # 30. 可外推严格证明（穷举 + 归纳，覆盖任意 L）
+    pf = bench("OMNI_EXTRAPOLATION_PROOF.json")
+    if pf is None:
+        skip("proof: T1/T2/T3 extrapolation theorems", "absent")
+    else:
+        add("proof: T1/T2/T3 extrapolation theorems",
+            pf["verdict"] == "PASS"
+            and all(pf["gates"].values()),
+            f"T1 shapes_constant={pf['T1']['shapes_constant']}, "
+            f"T2 j_max={pf['T2']['j_max']}<256, "
+            f"T3 induction={pf['T3']['induction_steps_checked']} 步零失配")
+        add("docs: extrapolation proof + non-extrapolatable list",
+            (DOCS / "OMNI_EXTRAPOLATION_PROOF.md").exists()
+            and len(pf["meta"]["not_extrapolatable"]) == 5,
+            "docs/OMNI_EXTRAPOLATION_PROOF.md")
+
     # 26. 本地 CI 抽样预演（按 ci.yml 顺序执行只读步骤）
     dry = bench("OMNI_CI_DRYRUN.json")
     if dry is None:
@@ -538,8 +589,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 17
-              and vc["PASS"] == 16 and vc["FAIL"] == 0
+        ok = (led["meta"]["claims"] == 21
+              and vc["PASS"] == 19 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
@@ -548,7 +599,8 @@ def run_checks():
               and (rec is None or byid.get("C10") ==
                    ("PASS" if all(r["res"]["sgc-omni-fold"]["em"]
                                  >= r["res"]["sgc-h-long"]["em"] - 0.02
-                                 for r in rec["grid"]) else "FAIL")))
+                                 for r in rec["grid"]) else "FAIL"))
+              and byid.get("C21") == "FAIL")
         add("ledger: machine-derived claim ledger consistent", ok,
             f"claims={led['meta']['claims']}, counts={vc}; "
             f"每条绑定来源/数字/判据/边界")

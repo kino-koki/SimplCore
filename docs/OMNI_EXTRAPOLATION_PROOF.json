@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "kind": "可外推严格证明检查器（穷举 + 归纳结构，非有限样本实测）",
+    "method": "T1 状态空间恒定 / T2 值域穷举 / T3 饱和计数归纳 + 穷举",
+    "scope": "覆盖任意 L、任意规模化长流的架构与等价性性质",
+    "doc": "docs/OMNI_EXTRAPOLATION_PROOF.md",
+    "not_extrapolatable": [
+      "数值质量 bpc / EM / MMLU / FLORES（有限样本、特定语料、tiny 规模）",
+      "350M/1B/3B 端到端梯度真训结果",
+      "GPU 内核 / 编译前向 / 融合热路径实测收益",
+      "torch forward/chunk/step 三形式数值逐位对偶",
+      "远端 CI workflow 实际运行结果"
+    ]
+  },
+  "T1": {
+    "Ls": [
+      16,
+      256,
+      2048,
+      8192
+    ],
+    "bytes_by_L": {
+      "16": 15652,
+      "256": 15652,
+      "2048": 15652,
+      "8192": 15652
+    },
+    "shapes_constant": true,
+    "step_alloc_calls": [
+      "np.zeros(L.CD, np.float32)",
+      "np.stack([yn, y1])",
+      "np.concatenate([codec.mix_a @ r, codec.mix_b @ r_sgc])"
+    ],
+    "step_alloc_note": "step 内出现的 zeros/stack 调用：yn 的 np.stack 是 (2,M,D) 固定形状递推状态，非依赖 L 的分配；r/outs/hits 为局部临时量，不进入状态"
+  },
+  "T2": {
+    "bitcodes": 256,
+    "S": 128,
+    "j_min": 0,
+    "j_max": 127,
+    "fits_uint8": true
+  },
+  "T3": {
+    "induction_steps_checked": 5001,
+    "c_eq_min255_f_mismatches": 0,
+    "predicate_mismatches": 0,
+    "reset_transfer_ok": true,
+    "all_reachable_c_predicate_ok": true,
+    "theta": 2.0,
+    "saturation_cap": 255
+  },
+  "gates": {
+    "T1": true,
+    "T2": true,
+    "T3": true
+  },
+  "verdict": "PASS"
+}

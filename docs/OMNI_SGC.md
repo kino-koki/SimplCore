@@ -41,7 +41,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 门禁结果
 
-**PASS**（52/52 PASS，静态自证）。
+**PASS**（57/57 PASS，静态自证）。
 
 - `PASS` syntax: three edited files — ast.parse OK
 - `PASS` purity: definition-level identifier scan (sgc_omni.py) — hits=[]
@@ -79,8 +79,13 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` robust: second corpus win-window ledger (strict Z4 not met) — vs attn 赢窗=[17, 18]/18；L=128 的 17/18 在严格 Z4 口径下 FAIL，如实登记，不修判据、不挑档
 - `PASS` robust: length extrapolation beats both, state constant — train_L=256, eval_Ls=[512, 1024, 2048, 4096]
 - `PASS` robust: associative recall EM preserved under fold — L=[256, 1024, 4096], pairs=[4, 16], seeds=3
+- `PASS` iteration: negative results registered, formal arm unchanged — 解析折叠 F3=False（胜格 1/6）、预算扩展 X4=False 且 verdict=FAIL；判据产物前固定，不修判据/不挑档/不改正式档
+- `PASS` compact: 412 B cheaper, bitwise P1~P3 — 16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配
+- `PASS` docs: compact state registered — docs/OMNI_COMPACT_STATE.md
+- `PASS` proof: T1/T2/T3 extrapolation theorems — T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配
+- `PASS` docs: extrapolation proof + non-extrapolatable list — docs/OMNI_EXTRAPOLATION_PROOF.md
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=a70df1e (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=213248a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
 - `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
@@ -88,7 +93,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
 - `PASS` ablation: A1/A2/A3 gates, attribution registered — variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档
 - `PASS` sensitivity: S1/S2/S3 across lambda/budget/seeds/V — cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记
-- `PASS` ledger: machine-derived claim ledger consistent — claims=17, counts={'PASS': 16, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
+- `PASS` ledger: machine-derived claim ledger consistent — claims=21, counts={'PASS': 19, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
 - `PASS` docs: claim ledger registered — docs/OMNI_CLAIM_LEDGER.md
 - `PASS` boundary: torch absence registered, static-only claim — docs/OMNI_ROBUSTNESS.md
 - `PASS` docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md

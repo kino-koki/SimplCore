@@ -2,10 +2,10 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 17,
+    "claims": 21,
     "verdict_counts": {
-      "PASS": 16,
-      "FAIL": 0,
+      "PASS": 19,
+      "FAIL": 1,
       "NOT_EXECUTED": 1
     },
     "note": "各台判据互相独立、不冲抵；边界列逐条如实登记"
@@ -408,12 +408,116 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "a70df1e",
+        "head": "213248a",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []
       },
       "boundary": "抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送"
+    },
+    {
+      "id": "C18",
+      "title": "更便宜且逐位无损：状态紧凑化 16064 → 15652 B",
+      "sources": [
+        "OMNI_COMPACT_STATE.json",
+        "OMNI_COMPACT_STATE.md",
+        "OMNI_EXTRAPOLATION_PROOF.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "orig_bytes": 16064,
+        "compact_bytes": 15652,
+        "saved": 412,
+        "pct": 2.565,
+        "cases": 12,
+        "Ls": [
+          64,
+          512,
+          2048,
+          4096
+        ],
+        "max_readout_err": 0.0,
+        "freq_decision_mismatches": 0
+      },
+      "boundary": "pj uint8（值域 <S=128）+ freq uint8 饱和计数（只消费判定≥2）；无损性由 T2/T3 定理覆盖任意 L，不依赖样本量"
+    },
+    {
+      "id": "C19",
+      "title": "可外推严格证明 T1~T5：架构/等价性/复杂度覆盖任意 L",
+      "sources": [
+        "OMNI_EXTRAPOLATION_PROOF.json",
+        "OMNI_EXTRAPOLATION_PROOF.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "T1_shapes_constant": true,
+        "T1_bytes": [
+          15652
+        ],
+        "T2_j_max": 127,
+        "T3_induction_steps": 5001,
+        "T3_predicate_mismatches": 0,
+        "not_extrapolatable": [
+          "数值质量 bpc / EM / MMLU / FLORES（有限样本、特定语料、tiny 规模）",
+          "350M/1B/3B 端到端梯度真训结果",
+          "GPU 内核 / 编译前向 / 融合热路径实测收益",
+          "torch forward/chunk/step 三形式数值逐位对偶",
+          "远端 CI workflow 实际运行结果"
+        ]
+      },
+      "boundary": "穷举 + 归纳，覆盖任意规模化长流的架构性质；**不覆盖数值质量 / 规模化真训 / GPU 内核 / torch 三形式 / 远端 CI**，五项明确隔离为 NOT_EXECUTED"
+    },
+    {
+      "id": "C20",
+      "title": "解析折叠迭代（LSH 谱主方向，零运行时代价）",
+      "sources": [
+        "OMNI_ANALYTIC_FOLD_BENCH.json",
+        "OMNI_ANALYTIC_FOLD_PREREG.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "mean_em": {
+          "mean_em_analytic": 0.6968,
+          "mean_em_fold": 0.7153,
+          "mean_em_best": 0.6945
+        },
+        "strict_wins": 1,
+        "gates": {
+          "F1": true,
+          "F2": true,
+          "F3": false,
+          "F4": true
+        },
+        "claim": "无提升，不宣称性能更佳（F3 未满足，如实登记）"
+      },
+      "boundary": "构造规则产物前固定、不依赖结果；无提升，不宣称性能更佳（F3 未满足，如实登记）；换 codec 族 / 换任务不自动外推；召回台非 LM 质量"
+    },
+    {
+      "id": "C21",
+      "title": "预算内能力扩展：紧凑余量换 LSH 探针 P=4→8",
+      "sources": [
+        "OMNI_BUDGET_EXPANSION.json",
+        "OMNI_BUDGET_EXPANSION_PREREG.md"
+      ],
+      "verdict": "FAIL",
+      "evidence": {
+        "mean_em": {
+          "mean_em_expanded": 0.419,
+          "mean_em_fold": 0.6875,
+          "mean_em_best": 0.6945
+        },
+        "strict_wins": 0,
+        "state_bytes": 12584,
+        "saved_vs_hist": 3480,
+        "gates": {
+          "X1": true,
+          "X2": true,
+          "X3": false,
+          "X4": false
+        },
+        "claim": "无提升，不宣称性能更佳（X4 未满足，如实登记）"
+      },
+      "boundary": "前 4 个探针逐位不变（构造性）；无提升，不宣称性能更佳（X4 未满足，如实登记）；召回台非 LM 质量，换 codec 族不自动外推"
     },
     {
       "id": "C14",

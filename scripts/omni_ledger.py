@@ -244,6 +244,70 @@ def build():
             "600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；"
             "本地初始提交未推送")
 
+    cs = load("OMNI_COMPACT_STATE.json")
+    if cs:
+        add("C18", "更便宜且逐位无损：状态紧凑化 16064 → 15652 B",
+            ["OMNI_COMPACT_STATE.json", "OMNI_COMPACT_STATE.md",
+             "OMNI_EXTRAPOLATION_PROOF.md"],
+            cs["verdict"] == "PASS"
+            and all(cs["gates"][k] for k in ("P1", "P2", "P3")),
+            {"orig_bytes": cs["accounting"]["orig"]["real"],
+             "compact_bytes": cs["accounting"]["compact"]["real"],
+             "saved": cs["accounting"]["bytes_saved"],
+             "pct": cs["accounting"]["pct"],
+             "cases": len(cs["cases"]),
+             "Ls": cs["meta"]["Ls"],
+             "max_readout_err": max(c["readout_err"] for c in cs["cases"]),
+             "freq_decision_mismatches":
+                 sum(c["freq_decision_mismatches"] for c in cs["cases"])},
+            "pj uint8（值域 <S=128）+ freq uint8 饱和计数（只消费判定≥2）；"
+            "无损性由 T2/T3 定理覆盖任意 L，不依赖样本量")
+
+    pf = load("OMNI_EXTRAPOLATION_PROOF.json")
+    if pf:
+        add("C19", "可外推严格证明 T1~T5：架构/等价性/复杂度覆盖任意 L",
+            ["OMNI_EXTRAPOLATION_PROOF.json", "OMNI_EXTRAPOLATION_PROOF.md"],
+            pf["verdict"] == "PASS" and all(pf["gates"].values()),
+            {"T1_shapes_constant": pf["T1"]["shapes_constant"],
+             "T1_bytes": sorted(set(pf["T1"]["bytes_by_L"].values())),
+             "T2_j_max": pf["T2"]["j_max"],
+             "T3_induction_steps": pf["T3"]["induction_steps_checked"],
+             "T3_predicate_mismatches": pf["T3"]["predicate_mismatches"],
+             "not_extrapolatable": pf["meta"]["not_extrapolatable"]},
+            "穷举 + 归纳，覆盖任意规模化长流的架构性质；"
+            "**不覆盖数值质量 / 规模化真训 / GPU 内核 / torch 三形式 / 远端 CI**，"
+            "五项明确隔离为 NOT_EXECUTED")
+
+    an = load("OMNI_ANALYTIC_FOLD_BENCH.json")
+    if an:
+        add("C20", "解析折叠迭代（LSH 谱主方向，零运行时代价）",
+            ["OMNI_ANALYTIC_FOLD_BENCH.json",
+             "OMNI_ANALYTIC_FOLD_PREREG.md"],
+            an["verdict"] == "PASS",
+            {"mean_em": {k: an["summary"][k] for k in
+                         ("mean_em_analytic", "mean_em_fold", "mean_em_best")},
+             "strict_wins": an["summary"]["strict_wins_vs_fold"],
+             "gates": an["summary"]["gates"],
+             "claim": an["improvement_claim"]},
+            "构造规则产物前固定、不依赖结果；" + an["improvement_claim"] +
+            "；换 codec 族 / 换任务不自动外推；召回台非 LM 质量")
+
+    ex = load("OMNI_BUDGET_EXPANSION.json")
+    if ex:
+        add("C21", "预算内能力扩展：紧凑余量换 LSH 探针 P=4→8",
+            ["OMNI_BUDGET_EXPANSION.json",
+             "OMNI_BUDGET_EXPANSION_PREREG.md"],
+            ex["verdict"] == "PASS",
+            {"mean_em": {k: ex["summary"][k] for k in
+                         ("mean_em_expanded", "mean_em_fold", "mean_em_best")},
+             "strict_wins": ex["summary"]["strict_wins_vs_fold"],
+             "state_bytes": ex["summary"]["expanded_state_bytes"],
+             "saved_vs_hist": ex["summary"]["bytes_saved_vs_hist"],
+             "gates": ex["summary"]["gates"],
+             "claim": ex["improvement_claim"]},
+            "前 4 个探针逐位不变（构造性）；" + ex["improvement_claim"] +
+            "；召回台非 LM 质量，换 codec 族不自动外推")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 52,
+  "pass_count": 57,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -186,6 +186,31 @@
       "detail": "L=[256, 1024, 4096], pairs=[4, 16], seeds=3"
     },
     {
+      "name": "iteration: negative results registered, formal arm unchanged",
+      "status": "PASS",
+      "detail": "解析折叠 F3=False（胜格 1/6）、预算扩展 X4=False 且 verdict=FAIL；判据产物前固定，不修判据/不挑档/不改正式档"
+    },
+    {
+      "name": "compact: 412 B cheaper, bitwise P1~P3",
+      "status": "PASS",
+      "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
+    },
+    {
+      "name": "docs: compact state registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_COMPACT_STATE.md"
+    },
+    {
+      "name": "proof: T1/T2/T3 extrapolation theorems",
+      "status": "PASS",
+      "detail": "T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配"
+    },
+    {
+      "name": "docs: extrapolation proof + non-extrapolatable list",
+      "status": "PASS",
+      "detail": "docs/OMNI_EXTRAPOLATION_PROOF.md"
+    },
+    {
       "name": "ci-dryrun: sampled torch-free steps pass, two CI files identical",
       "status": "PASS",
       "detail": "steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过"
@@ -193,7 +218,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=a70df1e (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=213248a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -233,7 +258,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=17, counts={'PASS': 16, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=21, counts={'PASS': 19, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

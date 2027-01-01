@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "kind": "预算内能力扩展：紧凑状态余量换 LSH 探针 P=4→8",
+    "seeds": 3,
+    "n_eval": 24,
+    "Ls": [
+      256,
+      1024,
+      4096
+    ],
+    "pairs": [
+      4,
+      16
+    ],
+    "arms": [
+      "sgc-omni-expanded",
+      "sgc-omni-fold",
+      "sgc-h-long"
+    ],
+    "prefix_probes_unchanged": true,
+    "compact_p4_bytes": 12580,
+    "hist_bytes": 16064,
+    "prereg": "docs/OMNI_BUDGET_EXPANSION_PREREG.md",
+    "note": "构造规则不依赖结果；判据产物前固定，FAIL 如实登记"
+  },
+  "grid": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.5278,
+          "em_seeds": [
+            0.5,
+            0.7083333333333334,
+            0.375
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.6944,
+          "em_seeds": [
+            0.6666666666666666,
+            0.7083333333333334,
+            0.7083333333333334
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.7083,
+          "em_seeds": [
+            0.6666666666666666,
+            0.7083333333333334,
+            0.75
+          ],
+          "state_bytes": 12976
+        }
+      }
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.2639,
+          "em_seeds": [
+            0.25,
+            0.3333333333333333,
+            0.20833333333333334
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.6528,
+          "em_seeds": [
+            0.4583333333333333,
+            0.8333333333333334,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.6528,
+          "em_seeds": [
+            0.4583333333333333,
+            0.7916666666666666,
+            0.7083333333333334
+          ],
+          "state_bytes": 12976
+        }
+      }
+    },
+    {
+      "L": 1024,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.625,
+          "em_seeds": [
+            0.7916666666666666,
+            0.6666666666666666,
+            0.4166666666666667
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.8194,
+          "em_seeds": [
+            0.7916666666666666,
+            0.875,
+            0.7916666666666666
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.7917,
+          "em_seeds": [
+            0.7083333333333334,
+            0.875,
+            0.7916666666666666
+          ],
+          "state_bytes": 12976
+        }
+      }
+    },
+    {
+      "L": 1024,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.2917,
+          "em_seeds": [
+            0.4166666666666667,
+            0.3333333333333333,
+            0.125
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.5694,
+          "em_seeds": [
+            0.4166666666666667,
+            0.7083333333333334,
+            0.5833333333333334
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.625,
+          "em_seeds": [
+            0.5,
+            0.75,
+            0.625
+          ],
+          "state_bytes": 12976
+        }
+      }
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.5556,
+          "em_seeds": [
+            0.625,
+            0.5,
+            0.5416666666666666
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.7639,
+          "em_seeds": [
+            0.5416666666666666,
+            0.875,
+            0.875
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.7917,
+          "em_seeds": [
+            0.625,
+            0.8333333333333334,
+            0.9166666666666666
+          ],
+          "state_bytes": 12976
+        }
+      }
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "res": {
+        "sgc-omni-expanded": {
+          "em": 0.25,
+          "em_seeds": [
+            0.16666666666666666,
+            0.4166666666666667,
+            0.16666666666666666
+          ],
+          "state_bytes": 12584
+        },
+        "sgc-omni-fold": {
+          "em": 0.625,
+          "em_seeds": [
+            0.4166666666666667,
+            0.7916666666666666,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976
+        },
+        "sgc-h-long": {
+          "em": 0.5972,
+          "em_seeds": [
+            0.4166666666666667,
+            0.7083333333333334,
+            0.6666666666666666
+          ],
+          "state_bytes": 12976
+        }
+      }
+    }
+  ],
+  "summary": {
+    "mean_em_expanded": 0.419,
+    "mean_em_fold": 0.6875,
+    "mean_em_best": 0.6945,
+    "strict_wins_vs_fold": 0,
+    "expanded_state_bytes": 12584,
+    "bytes_saved_vs_hist": 3480,
+    "gates": {
+      "X1": true,
+      "X2": true,
+      "X3": false,
+      "X4": false
+    }
+  },
+  "verdict": "FAIL",
+  "improvement_claim": "无提升，不宣称性能更佳（X4 未满足，如实登记）"
+}

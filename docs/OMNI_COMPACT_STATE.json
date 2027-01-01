@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "kind": "状态紧凑化：值域有界 pj + 饱和 freq，逐位无损且可外推",
+    "method": "两处 dtype 改动 + 饱和加一；与主档逐步对偶",
+    "tol": 2e-05,
+    "cases": 12,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "Ls": [
+      64,
+      512,
+      2048,
+      4096
+    ],
+    "S": 128,
+    "theta": 2.0,
+    "uint8_max": 255,
+    "note": "严格证明见 OMNI_EXTRAPOLATION_PROOF.md；本地实测不与 equal_budget 真训表冲抵"
+  },
+  "cases": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 1389,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 1473,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "freq_decision_mismatches": 0,
+      "saturated_slots": 88,
+      "pass": true
+    }
+  ],
+  "accounting": {
+    "orig": {
+      "name": "orig",
+      "declared": 16064,
+      "real": 16064,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 512,
+          "shape": [
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pj",
+          "bytes": 32,
+          "shape": [
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "compact": {
+      "name": "compact",
+      "declared": 15652,
+      "real": 15652,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bytes_saved": 412,
+    "pct": 2.565
+  },
+  "gates": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true
+  },
+  "verdict": "PASS"
+}
