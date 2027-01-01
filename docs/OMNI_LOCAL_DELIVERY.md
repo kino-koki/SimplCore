@@ -13,7 +13,8 @@
   `acae697 feat: zero-cost folded OmniSGC with full evidence ledger`
   （**2173 个文件**入库），后续收口提交
   `a70df1e chore: local CI dry-run, delivery self-check, evidence ledger v17`；
-  两个提交署名均为 `kino-koki`，`git status` 干净；
+  文档收口提交 `a681453 docs: local delivery closure, CI dry-run evidence, dynamic HEAD gate`；
+  三个提交署名均为 `kino-koki`，`git status` 干净；
 - 未配置带 token 的 remote、未执行任何 push。
 
 署名规则「无论本地 git 工作还是推送云端，git 署名永远 kino-koki」至此
