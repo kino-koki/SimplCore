@@ -14,10 +14,11 @@
 | 推送命令形态 | `git push origin refs/heads/<branch>:refs/heads/<branch>` |
 | 推送结果 | `* [new branch] feat/omni-sgc-strongest -> feat/omni-sgc-strongest` |
 | 耗时 | 3m38.816s |
-| 远端 head sha | `6633271fd142ba414d38b6f5119e269a9c59a7a1` |
-| 本地 HEAD sha | 同上（逐位一致） |
-| 远端提交署名 | `kino-koki <281671685+kino-koki@users.noreply.github.com>` |
-| 提交信息 | `feat: strongest architecture - state at info bound, inclusion & pareto theorems` |
+| 首次推送 head sha | `6633271fd142ba414d38b6f5119e269a9c59a7a1` |
+| 当前远端 head sha | `3d96731010e48a5eb00417b6d4e88fbb38e6d8ae`（追加本登记文档后推进一次） |
+| 本地 HEAD sha | 与当前远端逐位一致 |
+| 远端提交署名 | `kino-koki <281671685+kino-koki@users.noreply.github.com>`（两个提交逐个核对） |
+| 提交信息 | `feat: strongest architecture ...` / `docs: record cloud push ...` |
 
 **署名硬规则核对**：远端 commit 的 author 与本地 `user.name` /
 `user.email`（local + global 双保险）逐位一致，均为 `kino-koki`。
@@ -31,7 +32,10 @@
 
 - 分支列表由 4 个变为 5 个，新分支已出现；
 - 远端 commit sha / author / message 与本地逐项一致；
-- `main` 未改动（`pushed_at` 仍为 2026-12-31T18:45:53Z）；
+- `main` 分支 sha 仍为 `609e37af`（提交于 2026-12-31T12:44:59Z），
+  未被本次推送改动；仓库级 `pushed_at` 会随**任意分支**推送刷新，
+  不作为 main 被改的依据；
+- 远端 `docs/OMNI_PUSH_RECORD.md` 已可读（HTTP 200）；
 - 未创建 PR、未改任何既有分支、未改远端 workflow 文件。
 
 **历史关系如实说明**：本地 `.git` 为沙盒内独立初始化的仓库，与远端
