@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """纯度审计：确认多模态模型里**没有任何注意力残留**.
 

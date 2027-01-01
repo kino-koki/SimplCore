@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """全模态 omni.py 守护测试：训练步契约、因果/O(1)、纯度、命名陷阱。
 

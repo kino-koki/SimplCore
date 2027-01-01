@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SRF 融合热路径的等价守护：融合算子必须与纯 PyTorch step 在 fp32 下逐位一致。
 

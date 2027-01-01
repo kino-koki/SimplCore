@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """端到端语料构建 CLI (end-to-end corpus build for SGC).
 
@@ -30,7 +30,7 @@
 * **失败可读**: 单个 parquet 分片损坏 (下载中断) 只告警跳过, 不中断整条流水线;
   真到了"一篇文档都没留下"才报错退出。
 
-Copyright 2026 (C) 六安市青奈科技有限责任公司
+Copyright 2026 (C) kino-kino
 """
 from __future__ import annotations
 

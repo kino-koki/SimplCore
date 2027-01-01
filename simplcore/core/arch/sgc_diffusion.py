@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """扩散-SGC：掩码扩散过程补「任意内容映射」缺口（预注册设计，非宣称）。
 

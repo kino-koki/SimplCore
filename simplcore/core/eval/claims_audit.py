@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """理论优势的可执行验证 —— 把 ``docs/THEORETICAL_EDGE.md`` 的每条主张变成断言。
 

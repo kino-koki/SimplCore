@@ -6,4 +6,4 @@
 """
 
 __version__ = "1.0.0"
-__author__ = "青奈科技 (Qingnai Technology)"
+__author__ = "kino-kino"

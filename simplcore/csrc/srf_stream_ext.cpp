@@ -1,4 +1,4 @@
-// Copyright 2026 (C) 六安市青奈科技有限责任公司
+// Copyright 2026 (C) kino-kino
 // -*- coding: utf-8 -*-
 //
 // SimplCore 谱振流（SRF）mixer 融合热路径的 torch C++ 扩展入口。
