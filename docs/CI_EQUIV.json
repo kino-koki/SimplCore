@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-31 22:18:21",
+  "created": "2027-01-01 17:09:31",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -357,16 +357,16 @@
           "ref": "setup.py"
         },
         {
-          "kind": "script",
-          "ref": "scripts/make_sbom.py"
-        },
-        {
           "kind": "make",
           "ref": "state"
         },
         {
           "kind": "script",
           "ref": "scripts/verify_deliverables.py"
+        },
+        {
+          "kind": "script",
+          "ref": "scripts/make_sbom.py"
         }
       ],
       "unclaimed": [],
@@ -378,7 +378,8 @@
       "run_steps": 4,
       "uses": [
         "actions/checkout@v4",
-        "actions/setup-python@v5"
+        "actions/setup-python@v5",
+        "actions/upload-artifact@v4"
       ],
       "claims": [
         {
