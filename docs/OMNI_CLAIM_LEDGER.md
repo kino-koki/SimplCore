@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **26** 条：PASS 24 / FAIL 1 / NOT_EXECUTED 1。
+共 **29** 条：PASS 27 / FAIL 1 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -31,6 +31,9 @@
 | C24 | occ 双位图：状态到信息论下界 15428 B（共省 636 B） | **PASS** | `OMNI_BITPACK2_STATE.json`, `OMNI_BITPACK2_STATE.md`, `OMNI_ARCH_OPTIMALITY.md` |
 | C25 | 最强架构可外推定理：T6 下界 / T7 包含 / T8 帕累托不可改进 | **PASS** | `OMNI_ARCH_OPTIMALITY.json`, `OMNI_ARCH_OPTIMALITY.md` |
 | C26 | 最强档桥接：下界状态下 bpc 与 EM 逐位继承 | **PASS** | `OMNI_BITPACK2_BRIDGE.json`, `OMNI_BITPACK2_BRIDGE.md` |
+| C27 | 未知杠杆 V3：状态再降 81.47%，质量逐位保留 | **PASS** | `OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_UNKNOWN_LEVER_V3.md`, `OMNI_UNKNOWN_LEVER_PREREG_V3.md` |
+| C28 | T9 新表示族下界 2857 B + 总内存代价如实登记 | **PASS** | `OMNI_ARCH_OPTIMALITY.md`, `OMNI_UNKNOWN_LEVER_V3.json` |
+| C29 | 相对 mamba3：U5b 能力密度 20.86×，U5a 未达绝对更便宜 | **PASS** | `OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_ARCH_OPTIMALITY.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -128,7 +131,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "cf435b4", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "315842f", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）
@@ -184,6 +187,24 @@
 - 来源：`OMNI_BITPACK2_BRIDGE.json`, `OMNI_BITPACK2_BRIDGE.md`
 - 实测：`{"lm": [{"L": 128, "bpc": 6.4145, "ref": 6.4145, "delta": 0.0, "state": 15428}, {"L": 512, "bpc": 6.419, "ref": 6.419, "delta": 0.0, "state": 15428}], "recall": [{"L": 256, "p": 4, "em": 0.7222, "ref": 0.7222}, {"L": 256, "p": 16, "em": 0.6806, "ref": 0.6806}, {"L": 4096, "p": 4, "em": 0.8194, "ref": 0.8194}, {"L": 4096, "p": 16, "em": 0.6528, "ref": 0.6528}], "gates": {"R1": true, "R2": true, "R3": true, "R4": true}}`
 - 边界：唯一变量是臂实现；召回台抽样 4/6 格，其余由 T3b/T3c 定理覆盖；不改写既有台架产物
+
+### C27 · 未知杠杆 V3：状态再降 81.47%，质量逐位保留（PASS）
+
+- 来源：`OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_UNKNOWN_LEVER_V3.md`, `OMNI_UNKNOWN_LEVER_PREREG_V3.md`
+- 实测：`{"bitpack2_bytes": 15428, "lever3_bytes": 2856, "saved": 12572, "total_vs_hist": 13208, "pct_vs_hist": 82.221, "ratio_vs_mamba3": 2.479, "dual_cases": 12, "max_readout_err": 0.0, "lm": [{"L": 128, "bpc": 6.4145, "ref_bpc": 6.4145, "state_bytes": 2857, "us_per_token": 108.53, "ref_us_per_token": 113.8}, {"L": 512, "bpc": 6.419, "ref_bpc": 6.419, "state_bytes": 2857, "us_per_token": 116.02, "ref_us_per_token": 97.1}], "recall": [{"L": 256, "pairs": 4, "em": 0.7222, "ref_em": 0.7222, "state_bytes": 2851}, {"L": 256, "pairs": 16, "em": 0.6806, "ref_em": 0.6806, "state_bytes": 2851}, {"L": 4096, "pairs": 4, "em": 0.8194, "ref_em": 0.8194, "state_bytes": 2851}, {"L": 4096, "pairs": 16, "em": 0.6528, "ref_em": 0.6528, "state_bytes": 2851}]}`
+- 边界：码本对齐 xf=x*(1+u_gain*w)；冻结表为参数不算状态；V1/V2 两次证伪与 V3 两次实现诊断全部留痕；判据 U1~U5 三轮未改
+
+### C28 · T9 新表示族下界 2857 B + 总内存代价如实登记（PASS）
+
+- 来源：`OMNI_ARCH_OPTIMALITY.md`, `OMNI_UNKNOWN_LEVER_V3.json`
+- 实测：`{"new_bound_bytes": 2857, "frozen_tables_bytes": 24736, "state_saved_bytes": 12572, "net_total_memory_bytes": 12164, "t6_scope": "T6 是 float32 显式状态族内下界，未被推翻"}`
+- 边界：**更便宜只在常驻状态口径成立**；按总内存反而 +12164 B；T8 帕累托不可改进限定在 T6 族内
+
+### C29 · 相对 mamba3：U5b 能力密度 20.86×，U5a 未达绝对更便宜（PASS）
+
+- 来源：`OMNI_UNKNOWN_LEVER_V3.json`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"U5a": false, "U5b": true, "capability_per_byte_ratio": 20.86, "state_ratio_vs_mamba3": 2.479, "mamba3_state_bytes": 1152}`
+- 边界：预注册 U5 两分支未重定义；状态仍 2.48× mamba3 ⇒ **未达绝对状态更小**，只达能力密度优势；时间侧互有胜负，不冒称零时间开销
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 

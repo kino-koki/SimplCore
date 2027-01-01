@@ -400,6 +400,52 @@ def build():
             "唯一变量是臂实现；召回台抽样 4/6 格，其余由 T3b/T3c 定理覆盖；"
             "不改写既有台架产物")
 
+    lv = load("OMNI_UNKNOWN_LEVER_V3.json")
+    if lv:
+        add("C27", "未知杠杆 V3：状态再降 81.47%，质量逐位保留",
+            ["OMNI_UNKNOWN_LEVER_V3.json", "OMNI_UNKNOWN_LEVER_V3.md",
+             "OMNI_UNKNOWN_LEVER_PREREG_V3.md"],
+            lv["verdict"] == "PASS"
+            and all(lv["gates"][k] for k in ("U1", "U2", "U3", "U4")),
+            {"bitpack2_bytes": lv["accounting"]["bitpack2"]["real"],
+             "lever3_bytes": lv["accounting"]["lever3"]["real"],
+             "saved": lv["accounting"]["bytes_saved"],
+             "total_vs_hist": lv["accounting"]["total_vs_hist"],
+             "pct_vs_hist": lv["accounting"]["pct_vs_hist"],
+             "ratio_vs_mamba3": lv["accounting"]["ratio_vs_mamba3"],
+             "dual_cases": len(lv["dual_cases"]),
+             "max_readout_err": max(c["readout_err"] for c in lv["dual_cases"]),
+             "lm": lv["lm"], "recall": lv["recall"]},
+            "码本对齐 xf=x*(1+u_gain*w)；冻结表为参数不算状态；"
+            "V1/V2 两次证伪与 V3 两次实现诊断全部留痕；判据 U1~U5 三轮未改")
+
+        add("C28", "T9 新表示族下界 2857 B + 总内存代价如实登记",
+            ["OMNI_ARCH_OPTIMALITY.md", "OMNI_UNKNOWN_LEVER_V3.json"],
+            lv["meta"]["frozen_codebooks_bytes"]
+            > lv["accounting"]["bytes_saved"],
+            {"new_bound_bytes": 2857,
+             "frozen_tables_bytes": lv["meta"]["frozen_codebooks_bytes"],
+             "state_saved_bytes": lv["accounting"]["bytes_saved"],
+             "net_total_memory_bytes": lv["meta"]["frozen_codebooks_bytes"]
+             - lv["accounting"]["bytes_saved"],
+             "t6_scope": "T6 是 float32 显式状态族内下界，未被推翻"},
+            "**更便宜只在常驻状态口径成立**；按总内存反而 +"
+            f"{lv['meta']['frozen_codebooks_bytes'] - lv['accounting']['bytes_saved']} B；"
+            "T8 帕累托不可改进限定在 T6 族内")
+
+        add("C29", "相对 mamba3：U5b 能力密度 20.86×，U5a 未达绝对更便宜",
+            ["OMNI_UNKNOWN_LEVER_V3.json", "OMNI_ARCH_OPTIMALITY.md"],
+            lv["gates"]["U5"] and lv["gates"]["U5a"] is False
+            and lv["gates"]["U5b"],
+            {"U5a": lv["gates"]["U5a"], "U5b": lv["gates"]["U5b"],
+             "capability_per_byte_ratio":
+                 lv["density"]["capability_per_byte_ratio"],
+             "state_ratio_vs_mamba3": lv["accounting"]["ratio_vs_mamba3"],
+             "mamba3_state_bytes": lv["meta"]["mamba3"]["state_bytes"]},
+            "预注册 U5 两分支未重定义；状态仍 2.48× mamba3 ⇒ "
+            "**未达绝对状态更小**，只达能力密度优势；"
+            "时间侧互有胜负，不冒称零时间开销")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

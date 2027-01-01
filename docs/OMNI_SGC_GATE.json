@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 66,
+  "pass_count": 69,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -236,6 +236,21 @@
       "detail": "建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15428 B"
     },
     {
+      "name": "lever-v3: U1~U5 gates, two prior falsifications registered",
+      "status": "PASS",
+      "detail": "state=2856 B (省 12572 B), 12 档对偶零失配, U5a=False/U5b=True, 能力密度 20.86× mamba3"
+    },
+    {
+      "name": "lever-v3: three-round falsification trail preserved",
+      "status": "PASS",
+      "detail": "V1/V2 FAIL、V3 首跑留痕、T9 新族下界与总内存代价登记"
+    },
+    {
+      "name": "lever-v3: total-memory cost registered, not hidden",
+      "status": "PASS",
+      "detail": "冻结表 24736 B > 状态省 12572 B ⇒ 净总内存 +12164 B"
+    },
+    {
       "name": "compact: 412 B cheaper, bitwise P1~P3",
       "status": "PASS",
       "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
@@ -263,7 +278,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=cf435b4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=315842f (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -303,7 +318,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=26, counts={'PASS': 24, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=29, counts={'PASS': 27, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

@@ -2,9 +2,9 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 26,
+    "claims": 29,
     "verdict_counts": {
-      "PASS": 24,
+      "PASS": 27,
       "FAIL": 1,
       "NOT_EXECUTED": 1
     },
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "cf435b4",
+        "head": "315842f",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []
@@ -712,6 +712,109 @@
         }
       },
       "boundary": "唯一变量是臂实现；召回台抽样 4/6 格，其余由 T3b/T3c 定理覆盖；不改写既有台架产物"
+    },
+    {
+      "id": "C27",
+      "title": "未知杠杆 V3：状态再降 81.47%，质量逐位保留",
+      "sources": [
+        "OMNI_UNKNOWN_LEVER_V3.json",
+        "OMNI_UNKNOWN_LEVER_V3.md",
+        "OMNI_UNKNOWN_LEVER_PREREG_V3.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "bitpack2_bytes": 15428,
+        "lever3_bytes": 2856,
+        "saved": 12572,
+        "total_vs_hist": 13208,
+        "pct_vs_hist": 82.221,
+        "ratio_vs_mamba3": 2.479,
+        "dual_cases": 12,
+        "max_readout_err": 0.0,
+        "lm": [
+          {
+            "L": 128,
+            "bpc": 6.4145,
+            "ref_bpc": 6.4145,
+            "state_bytes": 2857,
+            "us_per_token": 108.53,
+            "ref_us_per_token": 113.8
+          },
+          {
+            "L": 512,
+            "bpc": 6.419,
+            "ref_bpc": 6.419,
+            "state_bytes": 2857,
+            "us_per_token": 116.02,
+            "ref_us_per_token": 97.1
+          }
+        ],
+        "recall": [
+          {
+            "L": 256,
+            "pairs": 4,
+            "em": 0.7222,
+            "ref_em": 0.7222,
+            "state_bytes": 2851
+          },
+          {
+            "L": 256,
+            "pairs": 16,
+            "em": 0.6806,
+            "ref_em": 0.6806,
+            "state_bytes": 2851
+          },
+          {
+            "L": 4096,
+            "pairs": 4,
+            "em": 0.8194,
+            "ref_em": 0.8194,
+            "state_bytes": 2851
+          },
+          {
+            "L": 4096,
+            "pairs": 16,
+            "em": 0.6528,
+            "ref_em": 0.6528,
+            "state_bytes": 2851
+          }
+        ]
+      },
+      "boundary": "码本对齐 xf=x*(1+u_gain*w)；冻结表为参数不算状态；V1/V2 两次证伪与 V3 两次实现诊断全部留痕；判据 U1~U5 三轮未改"
+    },
+    {
+      "id": "C28",
+      "title": "T9 新表示族下界 2857 B + 总内存代价如实登记",
+      "sources": [
+        "OMNI_ARCH_OPTIMALITY.md",
+        "OMNI_UNKNOWN_LEVER_V3.json"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "new_bound_bytes": 2857,
+        "frozen_tables_bytes": 24736,
+        "state_saved_bytes": 12572,
+        "net_total_memory_bytes": 12164,
+        "t6_scope": "T6 是 float32 显式状态族内下界，未被推翻"
+      },
+      "boundary": "**更便宜只在常驻状态口径成立**；按总内存反而 +12164 B；T8 帕累托不可改进限定在 T6 族内"
+    },
+    {
+      "id": "C29",
+      "title": "相对 mamba3：U5b 能力密度 20.86×，U5a 未达绝对更便宜",
+      "sources": [
+        "OMNI_UNKNOWN_LEVER_V3.json",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "U5a": false,
+        "U5b": true,
+        "capability_per_byte_ratio": 20.86,
+        "state_ratio_vs_mamba3": 2.479,
+        "mamba3_state_bytes": 1152
+      },
+      "boundary": "预注册 U5 两分支未重定义；状态仍 2.48× mamba3 ⇒ **未达绝对状态更小**，只达能力密度优势；时间侧互有胜负，不冒称零时间开销"
     },
     {
       "id": "C14",

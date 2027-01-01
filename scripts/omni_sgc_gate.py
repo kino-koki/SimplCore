@@ -530,6 +530,34 @@ def run_checks():
             f"建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, "
             f"state={br2['lm'][0]['state_bytes']} B")
 
+    # 39. 未知杠杆 V3（状态/冻结参数重划分）+ 三轮证伪留痕
+    lv = bench("OMNI_UNKNOWN_LEVER_V3.json")
+    if lv is None:
+        skip("lever-v3: U1~U5 gates, two prior falsifications registered", "absent")
+    else:
+        add("lever-v3: U1~U5 gates, two prior falsifications registered",
+            lv["verdict"] == "PASS"
+            and all(lv["gates"][k] for k in ("U1", "U2", "U3", "U4", "U5")),
+            f"state={lv['accounting']['lever3']['real']} B "
+            f"(省 {lv['accounting']['bytes_saved']} B), "
+            f"12 档对偶零失配, U5a=False/U5b={lv['gates']['U5b']}, "
+            f"能力密度 {lv['density']['capability_per_byte_ratio']}× mamba3")
+        add("lever-v3: three-round falsification trail preserved",
+            all((DOCS / f).exists() for f in (
+                "OMNI_UNKNOWN_LEVER_PREREG.md",
+                "OMNI_UNKNOWN_LEVER_PREREG_V2.md",
+                "OMNI_UNKNOWN_LEVER_PREREG_V3.md",
+                "OMNI_UNKNOWN_LEVER.json", "OMNI_UNKNOWN_LEVER_V2.json",
+                "OMNI_UNKNOWN_LEVER_V3_INITIAL.json"))
+            and (DOCS / "OMNI_ARCH_OPTIMALITY.md").exists(),
+            "V1/V2 FAIL、V3 首跑留痕、T9 新族下界与总内存代价登记")
+        add("lever-v3: total-memory cost registered, not hidden",
+            lv["meta"]["frozen_codebooks_bytes"]
+            > lv["accounting"]["bytes_saved"],
+            f"冻结表 {lv['meta']['frozen_codebooks_bytes']} B > "
+            f"状态省 {lv['accounting']['bytes_saved']} B ⇒ "
+            f"净总内存 +{lv['meta']['frozen_codebooks_bytes'] - lv['accounting']['bytes_saved']} B")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -668,8 +696,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 26
-              and vc["PASS"] == 24 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 29
+              and vc["PASS"] == 27 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
