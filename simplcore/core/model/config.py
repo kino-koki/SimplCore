@@ -484,6 +484,20 @@ class SimplCoreConfig:
     #: 总线统一注入乘子 / 内容残差读出尺度的初值（零点梯度非零、可学）。
     sgc_omni_inject: float = 1.0
     sgc_omni_residual_scale: float = 1.0
+    # -- 扩散-SGC：掩码扩散过程（预注册设计，缺省逐位不变）------------------
+    #: 主开关。True ⇒ `_build_sgc` 走 `DiffusionSGC`：D0 吸收态掩码前向、
+    #: D1 双边谱核、D2 λ 只走增益、D3 谱态跨步复用、D4 哈希定容表旁路。
+    #: 基于 feat/omni-sgc-strongest 整合分支原地迭代，仍登记在主名 sgc 下，
+    #: 不新增 mixer 名；与全能档明确互斥（不静默忽略）。
+    sgc_diffusion_enabled: bool = False
+    #: 去噪步数 T（推理 O(T·L)，状态与 T 线性、与 L 无关）。
+    sgc_diffusion_steps: int = 8
+    #: 双边核开关；关闭时退回单边谱核（该档未纳入正式台，仅登记）。
+    sgc_diffusion_bidir: bool = True
+    #: 谱态跨去噪步保留系数（新假设，未验证；0.9 为设计缺省值）。
+    sgc_diffusion_carry: float = 0.9
+    #: 低置信度重掩码，独立 opt-in 轴，不进主干；insert/delete 明确退役。
+    sgc_diffusion_remask: bool = False
     # 说明：本段及以下 sgc_route_/sgc_bind_/sgc_delta_ 字段为归档 mixer 的
     # legacy 旋钮。实现文件保留在 arch/ 以兼容 __init__ 与历史测试，但已从
     # 注册表与 mixer 白名单移除，不构成可用 mixer。
@@ -612,6 +626,18 @@ class SimplCoreConfig:
         get_mixer_spec(self.mixer)          # 未登记 mixer 在这里抛 ValueError
         # 全能档把下面各族互斥旋钮统一收进一份实现，故互斥检查仅在关闭时生效。
         _omni = bool(getattr(self, "sgc_omni_enabled", False))
+        if self.sgc_diffusion_enabled:
+            if self.mixer != "sgc":
+                raise ValueError("sgc_diffusion_* knobs belong to mixer='sgc' only")
+            if _omni:
+                raise ValueError(
+                    "sgc_diffusion_enabled and sgc_omni_enabled are mutually "
+                    "exclusive: the diffusion path is a separate opt-in axis, "
+                    "not silently ignored")
+            if self.sgc_diffusion_steps < 1:
+                raise ValueError("sgc_diffusion_steps must be >= 1")
+            if not 0.0 <= self.sgc_diffusion_carry <= 1.0:
+                raise ValueError("sgc_diffusion_carry must be in [0, 1]")
         _sr = getattr(self, "self_rewrite", None)
         if getattr(_sr, "enabled", False) and not getattr(_sr, "graded_keys", ()):
             raise ValueError("self_rewrite.graded_keys must be non-empty when enabled")

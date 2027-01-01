@@ -92,6 +92,11 @@ def _build_sgc(cfg):
     关闭时仍回到原来的 ``SpectralGlobalConv`` / ``UnifiedSGC`` 路径，
     缺省行为逐位不变。兼容别名 ``sgc-h-long`` 也指向同一实现。
     """
+    # 扩散轴：基于 omni 整合分支原地迭代的独立 opt-in 开关，仍在主名 sgc 下。
+    # 缺省 False 时下面各分支逐字不变；与 sgc_omni_enabled 由 config.validate
+    # 明确互斥，不静默忽略。
+    if bool(getattr(cfg, "sgc_diffusion_enabled", False)):
+        return _build_sgc_diffusion(cfg)
     # 全能档优先：把原先互斥的各能力线一次性收进同一份实现（见 sgc_omni.py）。
     # 关闭时下面各分支逐字不变，缺省行为逐位等价。
     if bool(getattr(cfg, "sgc_omni_enabled", False)):
@@ -395,6 +400,28 @@ def _build_sgc_h_long(cfg):
         first_write=bool(getattr(cfg, "sgc_h_first_write", True)),
         hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
         write_gate=bool(getattr(cfg, "sgc_h_write_gate", False)),
+    )
+
+
+def _build_sgc_diffusion(cfg):
+    """扩散-SGC：主名 sgc 下的掩码扩散过程开关（设计 §2 的同构融入做法）。
+
+    与 `_build_sgc_omni` 一样不新建 mixer 名；五个旋钮统一由
+    ``sgc_diffusion_*`` 消费，缺省 False 时 `_build_sgc` 逐位不变。
+    """
+    from .sgc_diffusion import DiffusionSGC
+    return DiffusionSGC(
+        dim=cfg.dim,
+        num_bases=cfg.num_bases,
+        decay_max=cfg.decay_max,
+        local_kernel=cfg.local_kernel,
+        norm=cfg.norm,
+        eps=cfg.norm_eps,
+        fft_dtype=cfg.resolve_fft_dtype(),
+        diffusion_steps=int(getattr(cfg, "sgc_diffusion_steps", 8)),
+        diffusion_bidir=bool(getattr(cfg, "sgc_diffusion_bidir", True)),
+        diffusion_carry=float(getattr(cfg, "sgc_diffusion_carry", 0.9)),
+        diffusion_remask=bool(getattr(cfg, "sgc_diffusion_remask", False)),
     )
 
 
