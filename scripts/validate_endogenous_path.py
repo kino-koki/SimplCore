@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """自研路径 M0/M1 的可证伪验收（**不接入主链，不新增主链通过数**）。
 

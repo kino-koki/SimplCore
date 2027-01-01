@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """9B 身份 SFT 的真实计划：**从真权重头里读出可训练面**，不是拿估算糊.
 

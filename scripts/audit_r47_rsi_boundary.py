@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """R47 独立第三方审计：R46 的 L3 受控实验态到底走到哪一层。
 

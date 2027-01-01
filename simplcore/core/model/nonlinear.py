@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """非线性思考 —— 在 O(1) 流式状态之上做 latent 空间的迭代式精化。
 

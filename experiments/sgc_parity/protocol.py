@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """追平判据 —— 把"在完全 SGC 纯度下追平 attention"写成机器可读的裁决。
 

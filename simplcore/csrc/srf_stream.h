@@ -1,4 +1,4 @@
-// Copyright 2026 (C) 六安市青奈科技有限责任公司
+// Copyright 2026 (C) kino-kino
 // -*- coding: utf-8 -*-
 //
 // SimplCore 谱振流（SRF）mixer 的融合流式热路径：把原本在 PyTorch 里拆成十几个

@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2026-12-29 21:06:38",
+  "created": "2027-01-01 18:17:42",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -40,6 +40,14 @@
         {
           "kind": "script",
           "ref": "scripts/production_readiness_gate.py"
+        },
+        {
+          "kind": "make",
+          "ref": "state"
+        },
+        {
+          "kind": "make",
+          "ref": "deliverables"
         },
         {
           "kind": "script",
@@ -254,14 +262,6 @@
           "ref": "scripts/total_fair_arbitration.py"
         },
         {
-          "kind": "make",
-          "ref": "state"
-        },
-        {
-          "kind": "make",
-          "ref": "deliverables"
-        },
-        {
           "kind": "script",
           "ref": "scripts/claims_index_check.py"
         },
@@ -358,11 +358,11 @@
         },
         {
           "kind": "script",
-          "ref": "scripts/make_sbom.py"
+          "ref": "scripts/verify_deliverables.py"
         },
         {
           "kind": "script",
-          "ref": "scripts/verify_deliverables.py"
+          "ref": "scripts/make_sbom.py"
         }
       ],
       "unclaimed": [],

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """CP-R 最优秩选择：同参数预算下「可加 + 张量积联合核」的 Pareto / 肘点。
 

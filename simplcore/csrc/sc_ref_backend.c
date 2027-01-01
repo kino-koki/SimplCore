@@ -1,4 +1,4 @@
-// Copyright 2026 (C) 六安市青奈科技有限责任公司
+// Copyright 2026 (C) kino-kino
 // -*- coding: utf-8 -*-
 //
 // SimplCore 后端算子契约 v1 的 **参考实现**（纯 C99，无任何依赖，fp32 单一契约）。

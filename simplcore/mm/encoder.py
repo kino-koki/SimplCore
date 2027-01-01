@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SGC 视觉编码器 —— 替换 ViT 塔里的自注意力（迁移用）。
 

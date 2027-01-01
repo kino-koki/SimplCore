@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """波场视觉塔的 flow-matching 通路测试（生成侧：图 / 视频）.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """对话能力评测：可判定、无评审模型、能跑在 30M 模型上的最小套件。
 

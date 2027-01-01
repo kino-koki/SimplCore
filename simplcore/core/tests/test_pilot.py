@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """Pilot（A1/A2 闭环）冒烟测试：真实沙箱、真实判分，tiny 规模几分钟内完成。"""
 from __future__ import annotations

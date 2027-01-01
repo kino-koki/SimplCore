@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """2B×24h·4090D 战役计划的守护测试（纯解析账本，不建模型、秒级）。
 

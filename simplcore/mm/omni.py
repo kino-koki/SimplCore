@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SGC 原生全模态：TTS / 全双工语音 / 物理世界模型（**可训练**，非占位）.
 
