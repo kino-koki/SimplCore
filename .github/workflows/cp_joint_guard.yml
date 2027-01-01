@@ -9,6 +9,7 @@ on:
     paths:
       - 'simplcore/mm/**'
       - 'scripts/analysis/cp_rank_optimum.py'
+      - 'scripts/analysis/cp_rank_train_dynamics.py'
       - '.github/workflows/cp_joint_guard.yml'
 permissions:
   contents: read
@@ -26,3 +27,5 @@ jobs:
           python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: CP-R joint 3D guard suite (9 tests)
         run: python -m pytest -q -p no:cacheprovider simplcore/mm/tests/test_cp_joint.py
+      - name: CP-R rank training dynamics (torch-free, reproducible)
+        run: python3 scripts/analysis/cp_rank_train_dynamics.py

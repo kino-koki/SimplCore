@@ -4,17 +4,21 @@
 > **默认逐位不变**：所有新能力都是 opt-in 旋钮，主干 `registry.py::_build_sgc` /
 > `SGC_FAMILY` / 1D 文本 SGC / 既有守护测试一行未动。
 > 独立工作流 `.github/workflows/cp_joint_guard.yml` 在 mm 变更的 push 与
-> `workflow_dispatch` 上装 CPU torch 实跑这 9 条（主 CI 的 core job 是 torch-free）。
+> `workflow_dispatch` 上装 CPU torch 实跑这 9 条，并复现秩训练动态实验
+> （主 CI 的 core job 是 torch-free）。
 >
-> 最优解：**`cp_rank=2`**（200 新增参数预算内的约束最优）。
+> 最优解：**`cp_rank=2`**，但**成立条件是足够训练预算**（见 §2.1）。
 > 在 M=32 下用 194 个新增参数把合成斜向联合目标的相对误差从可加类 `0.9701`
 > 降到 `0.4756`（解析秩-R 截断界，CP-ALS 数值复核一致），捕获主要联合模式；
 > 复杂度阶 `O(N log N)`、纯度、文本 LLM 的 `2M` 流式状态全部不变。
+> 固定 400 步 Adam 的短预算下 `R=1` 反而最优；1600 步时 `R=2` 才以
+> `0.0169` 显著胜出，与解析最优一致。
 
 复现：
 
 ```bash
 python3 scripts/analysis/cp_rank_optimum.py          # → artifacts/cp_rank_optimum.json
+python3 scripts/analysis/cp_rank_train_dynamics.py   # → artifacts/cp_rank_train_dynamics.json
 python3 scripts/analysis/sgc_2to3_experiment.py     # 表达力/复杂度/状态界
 python3 scripts/analysis/sgc_coexist_experiment.py  # 段隔离/纯度/因果
 python3 -m simplcore.mm.run_tests                   # 守护测试（需 torch）
@@ -51,8 +55,12 @@ f_{a,r}[lag] = Σ_m cp_mix[r,a,m] · ψ_m[lag],  ψ_m[lag] = ρ_m^|lag| sin((|la
   新增参数仅 `cp_mix (R,3,M)` + `cp_lambda (R,)` ⇒ `3RM + R`。
 * 张量积核由「逐轴依次一维 full 卷积」精确实现（有限支撑零边界、无循环混叠），
   与满 3D 卷积**逐位等价，不是近似**；`fft_full_conv` 的负 lag 绕回纪律沿用既有实现。
-* `cp_lambda` 用 `N(0, 0.01)` 小随机起步而**不是零初始化**：λ≡0 会让联合项恒 0、
-  `cp_mix` 首步梯度全 0 变成死参数；实测这一处修正后 CP 参数梯度可达。
+* `cp_lambda` 用 `N(0, 0.01)` 小随机起步而**不是零初始化**：λ≡0 时 `cp_mix`
+  **首步梯度精确为 0**（双线性参数化），但 λ 自身梯度非零、后续会带动
+  `cp_mix` 解冻 —— 是延迟解冻/课程效应，不是永久死参数（§2.1 实测零初始化
+  在 400 步反以 `0.0444` 优于小随机的 `0.0812`）。torch 守护测试
+  `test_cp_parameters_receive_gradient` 只做单步 backward，故仍需小随机起步
+  保证首步所有 CP 参数可训。
 * 参数名 `cp_lambda / cp_mix` 避开 `mm/purity.py` 的 attention hints；负控有效。
 * `cp_t_causal` / `t_causal` 把 t 轴负 lag 与局部卷积右填充置零 ⇒ 时间轴因果、
   空间轴双向，行波 / rollout 不泄漏未来帧。
@@ -85,6 +93,42 @@ f_{a,r}[lag] = Σ_m cp_mix[r,a,m] · ψ_m[lag],  ψ_m[lag] = ρ_m^|lag| sin((|la
 `0.5547`，秩-2 CP（72 参数）误差 `0`；可加类 `1.0`。
 组合计数窗口也保留：同预算 `3M` 参数，3D 张量积覆盖 `M³` 个联合频率三元组
 （M=64 时 192 参数 ↔ 262144 个三元组）。
+
+### 2.1 训练动态：解析最优的成立条件
+
+`scripts/analysis/cp_rank_train_dynamics.py` 用与真实 torch 实现**同构**的参数化
+（共享 ψ 字典、`cp_mix`、`cp_lambda`、逐轴可分离卷积）做 Adam 训练，把 §2 的
+解析界推进到优化动态。合成目标为秩-5 斜向交互 + 可加主效应，`grid=(8,8,8)`、
+M=32、单 seed、lr=0.03：
+
+| R | 新增参数 | 400 步误差 | 1600 步误差 | λ=0 时 `cp_mix` 首步梯度 |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.098966 | — | — |
+| 1 | 97 | **0.052009** | 0.078164 | 3.09e-5（小随机 λ） |
+| **2** | **194** | 0.081162 | **0.016931** | 3.49e-4（小随机 λ）／**精确 0**（λ=0） |
+| 3 | 291（超预算） | 0.057215 | 0.211944（发散） | 2.01e-4 |
+| 4 | 388（超预算） | 0.066503 | — | 6.62e-5 |
+| 5 | 485（超预算） | 0.083279 | — | 5.67e-5 |
+
+**结论收紧**：解析界是表达能力命题（最佳秩-R 逼近，与优化无关），训练台是
+固定步数下双线性参数化 `(λ, cp_mix)` 的可达误差，受非凸优化景观支配。
+
+- 短预算（400 步）下预算内最优是 **R=1**，训练前沿非单调；
+- 给足预算（1600 步）后 **R=2 达 0.016931**，显著优于 R=1 的 0.078164，
+  与解析最优一致；R=3 超预算且发散到 0.211944 —— 超预算秩不是"更好但更贵"，
+  而是更不稳。
+- 因此 §2 推荐的 `cp_rank=2` **必须带训练预算条件**：训练步数不足应降到 R=1，
+  无条件宣称"最优"不成立。
+
+**λ 初始化的真实机制**：λ=0 时 `cp_mix` 首步梯度精确为 0，但 λ 自身梯度非零，
+后续带动 `cp_mix` 解冻，属于延迟解冻/课程效应；实测零初始化在 400 步反以
+`0.0444` 优于小随机初始化的 `0.0812`。torch 守护测试
+`test_cp_parameters_receive_gradient` 只做单步 backward，所以实现仍取
+`N(0,0.01)` 小随机起步 —— 保证首步所有 CP 参数可训，不是因为零初始化会
+永久死参数。
+
+诚实边界：合成目标上的优化动态，教师参数落在模型类内，**不是模型质量结论**；
+单 seed、单 lr、单网格，无 ppl / benchmark / 同算力对标。
 
 ---
 
