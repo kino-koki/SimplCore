@@ -1,0 +1,26 @@
+name: cp-joint-guard
+# 独立于主 ci.yml 的 torch 守护：主 core job 是 torch-free，无法实跑
+# simplcore/mm/tests/test_cp_joint.py 的 9 条 CP-R 联合核测试。
+# 只在 mm/ 或本实验脚本发生变更、或手动 dispatch 时触发，避免每次 push 装 torch。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'simplcore/mm/**'
+      - 'scripts/analysis/cp_rank_optimum.py'
+      - '.github/workflows/cp_joint_guard.yml'
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install torch (CPU) for mm guards
+        run: python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu
+      - name: CP-R joint 3D guard suite (9 tests)
+        run: python -m pytest -q -p no:cacheprovider simplcore/mm/tests/test_cp_joint.py

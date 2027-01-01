@@ -61,13 +61,24 @@ def cfg_for(arm, lr, steps, eval_len=128):
     return dict(base_cfg(steps, lr, eval_len), **NATIVE[arm])
 
 
+# 预注册口径护栏：sgc_kernel_fuse 是预注册产物之后加入的 opt-in 部署开关
+# （DEFAULT=False、缺省行为逐位不变，见 docs/SPECTRAL_KERNEL_FUSION.md），
+# 本台 36 次真训从不启用它。它随 base_cfg() 被带入配置字典，若计入 payload，
+# 指纹会从产物固定的 3b7eb60d3c9fd2e3 漂到 584df614e77c95a6；而 formal
+# 产物按"产出后不修改"纪律不能改，于是 CI 的 --dual 覆写 dual.json 后
+# --check 永久失败。排除此键使指纹回到产物前口径：不动任何 runs / 判据 /
+# 产物，只修"把无关开关算进指纹"这个口径 bug。
+FP_EXCLUDE = ("sgc_kernel_fuse",)
+
+
 def fingerprint():
     payload = dict(arms=list(ARMS), lrs=list(LRS),
                    seed_screen=list(SEED_SCREEN), seed_final=list(SEED_FINAL),
                    steps_eq=STEPS_EQ, n_eval=N_EVAL, eval_lens=list(EVAL_LENS),
                    native=NATIVE, corpus_sha=B.Corpus(ROOT / "corpus.txt", 62).sha,
                    base={k: v for k, v in base_cfg().items()
-                         if isinstance(v, (int, float, bool, str))})
+                         if isinstance(v, (int, float, bool, str))
+                         and k not in FP_EXCLUDE})
     s = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(s.encode()).hexdigest()[:16], payload
 
