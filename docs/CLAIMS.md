@@ -162,6 +162,7 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 整合层：L=1M 实测、16 段续跑与 3 seeds 共模校正 | 同上机制对照台；确定性周期平铺 tiled=true | 已证·实现级等价 | `97.2` / `1.0728836059570312e-05` | `INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json` | 2026-12-31 |
 | 整合层：4M 流式无限长、状态可持久化与证据链收敛 | 同上机制对照台；状态 16040 B 恒定，无跨环境性能宣称 | 已证·实现级等价 | `4194304` / `931` / `2.9900642546440967e-06` | `INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、`INTEGRATION/CONVERGENCE_EVIDENCE.json` | 2026-12-31 |
 | 扩散-SGC **本轮简化实现**主判据（本地口径） | tiny 真训 / v2 语义联想台 / 两轮独立 seeds；**主判据臂未接 D3 carry 与 D4 哈希定容表五项机制，不构成对架构动机的有效检验，不得外推为架构范式证伪**；流式 O(1) 延迟优势只在 `sgc_diffusion_enabled=false` 成立 | 判负 | `+1.6462` / `+1.6553` | `docs/SGC_DIFFUSION_REPORT.md` | 2027-01-01 |
+| 扩散-SGC 接线修复后重检（**有效架构动机检验**） | tiny 端到端梯度真训 / v2 语义联想台 / 两轮独立 seeds；G1~G6 接线验收全过（D3 carry + D4 五项真接入、掩码无身份泄漏、HT 梯度非零），故非 INVALID；仍非严格等成本仲裁 | 判负 | `−0.6464` / `−0.5537` | `docs/SGC_DIFFUSION_V2_REPORT.md`、`runs/diffusion/SGC_DIFFUSION_V2_WIRING.json` | 2027-01-01 |
 
 ## 边界
 
