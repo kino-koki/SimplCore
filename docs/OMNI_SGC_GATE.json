@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 57,
+  "pass_count": 61,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -191,6 +191,26 @@
       "detail": "解析折叠 F3=False（胜格 1/6）、预算扩展 X4=False 且 verdict=FAIL；判据产物前固定，不修判据/不挑档/不改正式档"
     },
     {
+      "name": "bitpack: -112 B, B1~B3 bitwise gates",
+      "status": "PASS",
+      "detail": "15652 → 15540 B; 相对历史档共省 524 B (3.262%), 12 档零失配"
+    },
+    {
+      "name": "docs: bitpack prereg + report registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_BITPACK_PREREG.md / OMNI_BITPACK_STATE.md"
+    },
+    {
+      "name": "proof: T3b 1-bit bitmap induction (2397 transitions)",
+      "status": "PASS",
+      "detail": "transitions=2397, bitmap_bytes=16"
+    },
+    {
+      "name": "bridge: bpc & EM inherited under cheapest state",
+      "status": "PASS",
+      "detail": "建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15540 B; 首跑 P 误配已诊断并修正复跑"
+    },
+    {
       "name": "compact: 412 B cheaper, bitwise P1~P3",
       "status": "PASS",
       "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
@@ -218,7 +238,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=213248a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=e03040f (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -258,7 +278,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=21, counts={'PASS': 19, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=23, counts={'PASS': 21, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

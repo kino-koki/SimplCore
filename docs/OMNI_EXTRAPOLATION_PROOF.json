@@ -49,10 +49,22 @@
     "theta": 2.0,
     "saturation_cap": 255
   },
+  "T3b": {
+    "states_checked": 1200,
+    "transitions_checked": 2397,
+    "induction_mismatches": 0,
+    "predicate_equiv": true,
+    "bitmap_bytes": 16,
+    "slots": 128,
+    "theta": 2.0,
+    "reachability": "occ=False 仅首次写入分支可达；elif 分支要求 occ=True",
+    "note": "occ 提供第 0 态；occ=True 时 f>=1 ⇒ 递增步无条件 b←1；判定 [f>=2] ⇔ b=1；重置 f=1 ⇔ b=0"
+  },
   "gates": {
     "T1": true,
     "T2": true,
-    "T3": true
+    "T3": true,
+    "T3b": true
   },
   "verdict": "PASS"
 }

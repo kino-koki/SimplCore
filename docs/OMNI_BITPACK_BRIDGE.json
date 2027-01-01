@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "kind": "位图档桥接：既有建模台/召回台结论是否可原样继承",
+    "seeds": 3,
+    "corpus_sha": "5b845410a64ff553",
+    "ref_lm": "OMNI_SGC_BENCH.json",
+    "ref_recall": "OMNI_RECALL_BENCH.json",
+    "only_variable": "arms['sgc-omni'] = bitpack_fold()",
+    "diagnosis": "首跑召回口径误传 read_probes=4（正式档为 P=2），单变量被破坏导致 EM 下降；已修正为 P=2 复跑，首跑结果不用于任何结论，如实登记",
+    "note": "不冲抵、不改写既有产物；判据产物前固定"
+  },
+  "lm": [
+    {
+      "L": 128,
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "state_bytes": 15540,
+      "us_per_token": 104.68,
+      "ref_us_per_token": 113.8,
+      "delta_vs_official": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "L": 512,
+      "bpc": 6.419,
+      "ref_bpc": 6.419,
+      "state_bytes": 15540,
+      "us_per_token": 116.68,
+      "ref_us_per_token": 97.1,
+      "delta_vs_official": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.7222,
+      "ref_em": 0.7222,
+      "state_bytes": 12466
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.6806,
+      "ref_em": 0.6806,
+      "state_bytes": 12466
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.8194,
+      "ref_em": 0.8194,
+      "state_bytes": 12466
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.6528,
+      "ref_em": 0.6528,
+      "state_bytes": 12466
+    }
+  ],
+  "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true
+  },
+  "verdict": "PASS"
+}

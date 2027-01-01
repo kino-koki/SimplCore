@@ -2,9 +2,9 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 21,
+    "claims": 23,
     "verdict_counts": {
-      "PASS": 19,
+      "PASS": 21,
       "FAIL": 1,
       "NOT_EXECUTED": 1
     },
@@ -326,7 +326,7 @@
       "verdict": "PASS",
       "evidence": {
         "modules": 11,
-        "gate_pass_count": 52,
+        "gate_pass_count": 61,
         "gate_fail_count": 0,
         "not_executed": [
           "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "213248a",
+        "head": "e03040f",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []
@@ -518,6 +518,89 @@
         "claim": "无提升，不宣称性能更佳（X4 未满足，如实登记）"
       },
       "boundary": "前 4 个探针逐位不变（构造性）；无提升，不宣称性能更佳（X4 未满足，如实登记）；召回台非 LM 质量，换 codec 族不自动外推"
+    },
+    {
+      "id": "C22",
+      "title": "位图压缩：再省 112 B，相对历史档共省 524 B",
+      "sources": [
+        "OMNI_BITPACK_STATE.json",
+        "OMNI_BITPACK_STATE.md",
+        "OMNI_BITPACK_PREREG.md",
+        "OMNI_EXTRAPOLATION_PROOF.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "compact_bytes": 15652,
+        "bitpack_bytes": 15540,
+        "saved": 112,
+        "total_vs_hist": 524,
+        "pct_vs_hist": 3.262,
+        "bitmap_bytes": 16,
+        "cases": 12,
+        "max_readout_err": 0.0,
+        "decision_mismatches": 0
+      },
+      "boundary": "occ 提供第 0 态；b=[freq>=2] 1 bit/槽；无损性由 T3b 联合归纳覆盖任意 L；位运算每步 O(1)，不冒称零时间开销；不宣称性能更佳"
+    },
+    {
+      "id": "C23",
+      "title": "桥接：最便宜档下建模台 bpc 与召回台 EM 逐位继承",
+      "sources": [
+        "OMNI_BITPACK_BRIDGE.json",
+        "OMNI_BITPACK_BRIDGE.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "lm": [
+          {
+            "L": 128,
+            "bpc": 6.4145,
+            "ref": 6.4145,
+            "delta": 0.0,
+            "state": 15540
+          },
+          {
+            "L": 512,
+            "bpc": 6.419,
+            "ref": 6.419,
+            "delta": 0.0,
+            "state": 15540
+          }
+        ],
+        "recall": [
+          {
+            "L": 256,
+            "p": 4,
+            "em": 0.7222,
+            "ref": 0.7222
+          },
+          {
+            "L": 256,
+            "p": 16,
+            "em": 0.6806,
+            "ref": 0.6806
+          },
+          {
+            "L": 4096,
+            "p": 4,
+            "em": 0.8194,
+            "ref": 0.8194
+          },
+          {
+            "L": 4096,
+            "p": 16,
+            "em": 0.6528,
+            "ref": 0.6528
+          }
+        ],
+        "gates": {
+          "R1": true,
+          "R2": true,
+          "R3": true,
+          "R4": true
+        }
+      },
+      "boundary": "唯一变量是臂实现；首跑召回口径误传 read_probes=4 破坏单变量，已诊断、修正为 P=2 复跑，首跑结果不用于结论；召回台抽样 4/6 格，其余由 T3b 定理覆盖"
     },
     {
       "id": "C14",

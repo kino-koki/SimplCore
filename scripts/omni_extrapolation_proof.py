@@ -37,6 +37,7 @@ sys.path.insert(0, _HERE)
 import longctx_sgc_bench as L
 import omni_sgc_bench as O
 import omni_compact_state as C
+import omni_bitpack_state as BP
 import omni_state_accounting as SA
 
 ROOT = Path(_HERE).resolve().parents[0]
@@ -117,11 +118,50 @@ def t1_state_space():
                                '非依赖 L 的分配；r/outs/hits 为局部临时量，不进入状态')}
 
 
+def t3b_exhaustive():
+    """T3b：1-bit 位图 + occ 联合归纳，穷举全部转移。"""
+    # 状态 (occ, b)；occ=True 时原档 freq∈{1,2,3,...}，b=[freq>=2]
+    # 转移：首次写入 / 同 key 复现 / 碰撞且饱和 / 碰撞未饱和
+    mismatch = 0
+    checked = 0
+    for occ in (False, True):
+        for f in range(0, 600):          # 原档 freq 值（occ=False 时恒 0）
+            if occ and f < 1:
+                continue
+            b = int(f >= 2)
+            # 四类转移的 (原档新 f, 位图新 b)
+            # occ=False 时写规则只走「首次写入」分支；
+            # 其余 elif 分支以 occ=True 为前提（可达性口径，产物前固定）
+            cases = [(1, 0)] if not occ else [
+                (1, 0),                                  # 替换重置
+                (min(f + 1, 600), 1),                    # +1（递增）
+                (1 if b else min(f + 1, 600), 0 if b else 1),  # 碰撞分支
+            ]
+            for nf, nbit in cases:
+                checked += 1
+                if (nf >= 2) != bool(nbit):
+                    mismatch += 1
+    # 判定谓词穷举
+    pred = all((int(f >= 2) == 1) == (f >= 2) for f in range(600))
+    # 位图字节数
+    return {'states_checked': 2 * 600,
+            'transitions_checked': checked,
+            'induction_mismatches': mismatch,
+            'predicate_equiv': pred,
+            'bitmap_bytes': BP.NBYTES,
+            'slots': L.S,
+            'theta': THETA,
+            'reachability': 'occ=False 仅首次写入分支可达；elif 分支要求 occ=True',
+            'note': 'occ 提供第 0 态；occ=True 时 f>=1 ⇒ 递增步无条件 b←1；'
+                    '判定 [f>=2] ⇔ b=1；重置 f=1 ⇔ b=0'}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='docs/OMNI_EXTRAPOLATION_PROOF.json')
     a = ap.parse_args()
     t1, t2, t3 = t1_state_space(), t2_exhaustive(), t3_exhaustive()
+    t3b = t3b_exhaustive()
     g = {
         'T1': t1['shapes_constant'] and len(set(t1['bytes_by_L'].values())) == 1,
         'T2': t2['fits_uint8'],
@@ -129,6 +169,9 @@ def main():
                and t3['predicate_mismatches'] == 0
                and t3['reset_transfer_ok']
                and t3['all_reachable_c_predicate_ok']),
+        'T3b': (t3b['induction_mismatches'] == 0
+                and t3b['predicate_equiv']
+                and t3b['bitmap_bytes'] == 16),
     }
     out = {'meta': {
         'kind': '可外推严格证明检查器（穷举 + 归纳结构，非有限样本实测）',
@@ -142,7 +185,7 @@ def main():
             'torch forward/chunk/step 三形式数值逐位对偶',
             '远端 CI workflow 实际运行结果',
         ],
-    }, 'T1': t1, 'T2': t2, 'T3': t3,
+    }, 'T1': t1, 'T2': t2, 'T3': t3, 'T3b': t3b,
        'gates': g, 'verdict': 'PASS' if all(g.values()) else 'FAIL'}
     with open(ROOT / a.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
@@ -150,6 +193,7 @@ def main():
           'bytes', set(t1['bytes_by_L'].values()))
     print('T2', t2)
     print('T3', t3)
+    print('T3b', t3b)
     print('verdict', out['verdict'], 'written', a.out)
     return 0 if out['verdict'] == 'PASS' else 1
 

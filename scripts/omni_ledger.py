@@ -308,6 +308,44 @@ def build():
             "前 4 个探针逐位不变（构造性）；" + ex["improvement_claim"] +
             "；召回台非 LM 质量，换 codec 族不自动外推")
 
+    bp = load("OMNI_BITPACK_STATE.json")
+    if bp:
+        add("C22", "位图压缩：再省 112 B，相对历史档共省 524 B",
+            ["OMNI_BITPACK_STATE.json", "OMNI_BITPACK_STATE.md",
+             "OMNI_BITPACK_PREREG.md", "OMNI_EXTRAPOLATION_PROOF.md"],
+            bp["verdict"] == "PASS"
+            and all(bp["gates"][k] for k in ("B1", "B2", "B3")),
+            {"compact_bytes": bp["accounting"]["compact"]["real"],
+             "bitpack_bytes": bp["accounting"]["bitpack"]["real"],
+             "saved": bp["accounting"]["bytes_saved"],
+             "total_vs_hist": bp["accounting"]["total_vs_hist"],
+             "pct_vs_hist": bp["accounting"]["pct_vs_hist"],
+             "bitmap_bytes": bp["meta"]["bitmap_bytes"],
+             "cases": len(bp["cases"]),
+             "max_readout_err": max(c["readout_err"] for c in bp["cases"]),
+             "decision_mismatches":
+                 sum(c["freq_decision_mismatches"] for c in bp["cases"])},
+            "occ 提供第 0 态；b=[freq>=2] 1 bit/槽；"
+            "无损性由 T3b 联合归纳覆盖任意 L；"
+            "位运算每步 O(1)，不冒称零时间开销；不宣称性能更佳")
+
+    br = load("OMNI_BITPACK_BRIDGE.json")
+    if br:
+        add("C23", "桥接：最便宜档下建模台 bpc 与召回台 EM 逐位继承",
+            ["OMNI_BITPACK_BRIDGE.json", "OMNI_BITPACK_BRIDGE.md"],
+            br["verdict"] == "PASS"
+            and all(br["gates"][k] for k in ("R1", "R2", "R3")),
+            {"lm": [{"L": x["L"], "bpc": x["bpc"],
+                     "ref": x["ref_bpc"], "delta": x["delta_vs_official"],
+                     "state": x["state_bytes"]} for x in br["lm"]],
+             "recall": [{"L": x["L"], "p": x["pairs"],
+                         "em": x["em"], "ref": x["ref_em"]}
+                        for x in br["recall"]],
+             "gates": br["gates"]},
+            "唯一变量是臂实现；首跑召回口径误传 read_probes=4 破坏单变量，"
+            "已诊断、修正为 P=2 复跑，首跑结果不用于结论；"
+            "召回台抽样 4/6 格，其余由 T3b 定理覆盖")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

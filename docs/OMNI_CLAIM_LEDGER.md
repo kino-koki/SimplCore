@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **21** 条：PASS 19 / FAIL 1 / NOT_EXECUTED 1。
+共 **23** 条：PASS 21 / FAIL 1 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -26,6 +26,8 @@
 | C19 | 可外推严格证明 T1~T5：架构/等价性/复杂度覆盖任意 L | **PASS** | `OMNI_EXTRAPOLATION_PROOF.json`, `OMNI_EXTRAPOLATION_PROOF.md` |
 | C20 | 解析折叠迭代（LSH 谱主方向，零运行时代价） | **PASS** | `OMNI_ANALYTIC_FOLD_BENCH.json`, `OMNI_ANALYTIC_FOLD_PREREG.md` |
 | C21 | 预算内能力扩展：紧凑余量换 LSH 探针 P=4→8 | **FAIL** | `OMNI_BUDGET_EXPANSION.json`, `OMNI_BUDGET_EXPANSION_PREREG.md` |
+| C22 | 位图压缩：再省 112 B，相对历史档共省 524 B | **PASS** | `OMNI_BITPACK_STATE.json`, `OMNI_BITPACK_STATE.md`, `OMNI_BITPACK_PREREG.md`, `OMNI_EXTRAPOLATION_PROOF.md` |
+| C23 | 桥接：最便宜档下建模台 bpc 与召回台 EM 逐位继承 | **PASS** | `OMNI_BITPACK_BRIDGE.json`, `OMNI_BITPACK_BRIDGE.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -105,7 +107,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 52, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 61, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -123,7 +125,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "213248a", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "e03040f", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）
@@ -149,6 +151,18 @@
 - 来源：`OMNI_BUDGET_EXPANSION.json`, `OMNI_BUDGET_EXPANSION_PREREG.md`
 - 实测：`{"mean_em": {"mean_em_expanded": 0.419, "mean_em_fold": 0.6875, "mean_em_best": 0.6945}, "strict_wins": 0, "state_bytes": 12584, "saved_vs_hist": 3480, "gates": {"X1": true, "X2": true, "X3": false, "X4": false}, "claim": "无提升，不宣称性能更佳（X4 未满足，如实登记）"}`
 - 边界：前 4 个探针逐位不变（构造性）；无提升，不宣称性能更佳（X4 未满足，如实登记）；召回台非 LM 质量，换 codec 族不自动外推
+
+### C22 · 位图压缩：再省 112 B，相对历史档共省 524 B（PASS）
+
+- 来源：`OMNI_BITPACK_STATE.json`, `OMNI_BITPACK_STATE.md`, `OMNI_BITPACK_PREREG.md`, `OMNI_EXTRAPOLATION_PROOF.md`
+- 实测：`{"compact_bytes": 15652, "bitpack_bytes": 15540, "saved": 112, "total_vs_hist": 524, "pct_vs_hist": 3.262, "bitmap_bytes": 16, "cases": 12, "max_readout_err": 0.0, "decision_mismatches": 0}`
+- 边界：occ 提供第 0 态；b=[freq>=2] 1 bit/槽；无损性由 T3b 联合归纳覆盖任意 L；位运算每步 O(1)，不冒称零时间开销；不宣称性能更佳
+
+### C23 · 桥接：最便宜档下建模台 bpc 与召回台 EM 逐位继承（PASS）
+
+- 来源：`OMNI_BITPACK_BRIDGE.json`, `OMNI_BITPACK_BRIDGE.md`
+- 实测：`{"lm": [{"L": 128, "bpc": 6.4145, "ref": 6.4145, "delta": 0.0, "state": 15540}, {"L": 512, "bpc": 6.419, "ref": 6.419, "delta": 0.0, "state": 15540}], "recall": [{"L": 256, "p": 4, "em": 0.7222, "ref": 0.7222}, {"L": 256, "p": 16, "em": 0.6806, "ref": 0.6806}, {"L": 4096, "p": 4, "em": 0.8194, "ref": 0.8194}, {"L": 4096, "p": 16, "em": 0.6528, "ref": 0.6528}], "gates": {"R1": true, "R2": true, "R3": true, "R4": true}}`
+- 边界：唯一变量是臂实现；首跑召回口径误传 read_probes=4 破坏单变量，已诊断、修正为 P=2 复跑，首跑结果不用于结论；召回台抽样 4/6 格，其余由 T3b 定理覆盖
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 

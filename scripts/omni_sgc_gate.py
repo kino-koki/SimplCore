@@ -451,6 +451,42 @@ def run_checks():
             f"预算扩展 X4=False 且 verdict=FAIL；"
             f"判据产物前固定，不修判据/不挑档/不改正式档")
 
+    # 34. 位图压缩（再省 112 B）+ T3b 定理
+    bp = bench("OMNI_BITPACK_STATE.json")
+    if bp is None:
+        skip("bitpack: -112 B, B1~B3 bitwise gates", "absent")
+    else:
+        add("bitpack: -112 B, B1~B3 bitwise gates",
+            bp["verdict"] == "PASS"
+            and all(bp["gates"][k] for k in ("B1", "B2", "B3")),
+            f"{bp['accounting']['compact']['real']} → "
+            f"{bp['accounting']['bitpack']['real']} B; "
+            f"相对历史档共省 {bp['accounting']['total_vs_hist']} B "
+            f"({bp['accounting']['pct_vs_hist']}%), {len(bp['cases'])} 档零失配")
+        add("docs: bitpack prereg + report registered",
+            (DOCS / "OMNI_BITPACK_PREREG.md").exists()
+            and (DOCS / "OMNI_BITPACK_STATE.md").exists(),
+            "docs/OMNI_BITPACK_PREREG.md / OMNI_BITPACK_STATE.md")
+    pf2 = bench("OMNI_EXTRAPOLATION_PROOF.json")
+    if pf2 is not None:
+        add("proof: T3b 1-bit bitmap induction (2397 transitions)",
+            pf2["gates"].get("T3b", False)
+            and pf2["T3b"]["induction_mismatches"] == 0,
+            f"transitions={pf2['T3b']['transitions_checked']}, "
+            f"bitmap_bytes={pf2['T3b']['bitmap_bytes']}")
+
+    # 35. 位图档桥接：既有结论原样继承
+    br = bench("OMNI_BITPACK_BRIDGE.json")
+    if br is None:
+        skip("bridge: bpc & EM inherited under cheapest state", "absent")
+    else:
+        add("bridge: bpc & EM inherited under cheapest state",
+            br["verdict"] == "PASS"
+            and all(br["gates"][k] for k in ("R1", "R2", "R3")),
+            f"建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, "
+            f"state={br['lm'][0]['state_bytes']} B; "
+            f"首跑 P 误配已诊断并修正复跑")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -589,8 +625,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 21
-              and vc["PASS"] == 19 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 23
+              and vc["PASS"] == 21 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
