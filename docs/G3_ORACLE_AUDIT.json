@@ -1,0 +1,286 @@
+{
+  "items": [
+    {
+      "group": "P",
+      "name": "torch/transformers/safetensors/hub 四项全缺（沙盒实测）",
+      "ok": true,
+      "value": "{'torch': False, 'transformers': False, 'safetensors': False, 'huggingface_hub': False}",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "磁盘配额取祖先链最小值 0.4x GiB < 权重 2.013 GiB",
+      "ok": true,
+      "value": "free=0.427 GiB weight=2.013 GiB",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "磁盘多源确实不一致（抓出 clone 子目录 1 PiB 谎报）",
+      "ok": true,
+      "value": "7 个样本",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "G3 状态明确为 protocol_delivered / logits_unverified",
+      "ok": true,
+      "value": "protocol_delivered / logits_unverified",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "--run 以非零码 2 退出（BLOCKED 不是静默成功）",
+      "ok": true,
+      "value": "exit=2",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "--run 状态 BLOCKED 且 verifies_model=False",
+      "ok": true,
+      "value": "BLOCKED / verifies_model=False",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "失败记录含 3 条真实理由（依赖/权重/磁盘）",
+      "ok": true,
+      "value": "['缺少依赖模块：torch, transforme', '权重路径不存在：/nonexistent', '磁盘可用 0.427 GiB < 权重 2.01']",
+      "note": ""
+    },
+    {
+      "group": "P",
+      "name": "BLOCKED 不产出任何模拟 logits 结果字段",
+      "ok": true,
+      "value": "无 results 键",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "manifest 带上游 repo/ref 与 API blob sha 指纹",
+      "ok": true,
+      "value": "blob=cf879b05899b",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "content_sha256 是 64 位十六进制且非空",
+      "ok": true,
+      "value": "162add042e75abc3",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "tensor_count=219 且 metadata.total_size=2161265664",
+      "ok": true,
+      "value": "219 tensors / 2161265664 B",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "分类合计恰 219（96 attn / 72 mlp / 49 norm / 2 embed）",
+      "ok": true,
+      "value": "{'embed_lm_head': 2, 'mlp': 72, 'norm': 49, 'self_attn': 96}",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "零个 SGC/SMM/adapter 张量（外挂分支不在 safetensors index）",
+      "ok": true,
+      "value": "0 个",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "样本键确为 self_attn.*（attention-based teacher）",
+      "ok": true,
+      "value": "['model.layers.0.self_attn.o_proj.weight', 'model.layers.1.self_attn.o_proj.weight']",
+      "note": ""
+    },
+    {
+      "group": "M",
+      "name": "架构错配被明确登记（不能冒充 SimplCore 主干 oracle）",
+      "ok": true,
+      "value": "该上游是 attention-based teacher + 外挂 SGC/SMM；SimplCore 是无注意力主干。",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "协议明写 E1 权重 COPY / E2 结构律 / E3 实测 logits 三档",
+      "ok": true,
+      "value": "三层分级",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "协议明写 219/219 是权重 COPY 不是 logits",
+      "ok": true,
+      "value": "口径隔离",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "协议明写 SWITCH LAW 的 early-return 不是实测 logits",
+      "ok": true,
+      "value": "结构律定位",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "G3 状态在协议/脚本/审计三处均为 logits_unverified",
+      "ok": true,
+      "value": "三处一致",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "脚本 docstring 明写「默认不允许在沙盒里跑通」",
+      "ok": true,
+      "value": "不假跑",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "BLOCKED 分支不降级为模拟数据（无 fallback 造数）",
+      "ok": true,
+      "value": "硬闸门",
+      "note": ""
+    },
+    {
+      "group": "E",
+      "name": "登记上游原文「SMM 不是自发自进化 / 不是模型学会记忆」",
+      "ok": true,
+      "value": "用户仓库一手证据",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "l2_ledger 明写 digest ≠ LM logits 逐位一致",
+      "ok": true,
+      "value": "原文保留",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "l2_ledger 明写 backbone_digest 与通道开关无关",
+      "ok": true,
+      "value": "零贡献来源",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "validate_l2_memory 保留 I0 六条断言",
+      "ok": true,
+      "value": "6 条",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "I0 含「空冷存开/关逐位一致」与「命中时 backbone 不变」",
+      "ok": true,
+      "value": "两臂都有",
+      "note": ""
+    },
+    {
+      "group": "I",
+      "name": "I0 仍是纯函数 digest（不 import torch）",
+      "ok": true,
+      "value": "零 torch",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "判定器自检 5/5（1 正例 + 4 负例）",
+      "ok": true,
+      "value": "5/5",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "含 1 ULP / -0.0 / shape / dtype 四类负例",
+      "ok": true,
+      "value": "四类齐全",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "scope 明写不是 1B logits 验证且 verifies_model=False",
+      "ok": true,
+      "value": "判定器自检（numpy 合成数组），不是 1B 模型 logits 验证",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "严格性有区分力：array_equal 放过 -0.0、bitwise 抓到",
+      "ok": true,
+      "value": "array_equal=True bitwise=False",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "自检报告带确定性 checksum",
+      "ok": true,
+      "value": "431f7fa446c6",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "§9 终版判定 4 项结构性不可达仍在（原文未改）",
+      "ok": true,
+      "value": "§9 保留",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "G3 在停止条件里仍登记为实证债（未宣称完成）",
+      "ok": true,
+      "value": "G3 条目",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "协议不宣称实现 RSI / 递归自改进",
+      "ok": true,
+      "value": "否定语境",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "本轮未触碰注意力文件（用户自行处理）",
+      "ok": true,
+      "value": "仅新增/追加",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "oracle 脚本零凭据 / 零沙盒绝对路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "G",
+      "name": "终版表述不改：L2 基础设施 + L3 雏形，不声称递归自改进",
+      "ok": true,
+      "value": "对外口径",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:46",
+  "evidence_ladder": {
+    "E1_weight_copy_219_219": "上游已宣称（权重字节级），不是 logits",
+    "E2_switch_law_early_return": "上游 SWITCH_LAW.md 结构律，不是实测 logits",
+    "E3_real_logits_bitwise": "UNVERIFIED（须目标机 --run；沙盒 BLOCKED）"
+  },
+  "g3_status": "protocol_delivered / logits_unverified",
+  "rsi_verdict": "不变：L2 已验 / L3 雏形已验 / L4·L5·严格 RSI 结构性不可达",
+  "summary": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "沙盒静态契约审计；真实 1B logits 逐位验证物理上不可执行，未做",
+    "verdict": "G3 协议已交付、沙盒失败已如实记录；logits 仍未验证，不是 RSI 证据；RSI 终版判定不变"
+  }
+}

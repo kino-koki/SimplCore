@@ -1,0 +1,754 @@
+{
+  "items": [
+    {
+      "group": "A",
+      "name": "★ 9 项判据全部登记（无遗漏）",
+      "ok": true,
+      "value": "9/9",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 分层：8 项独立重算通过 / 1 项既有证据锚定 / 1 项真 BLOCKED",
+      "ok": true,
+      "value": "8 / 1 / 1",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ nine_item_conformance_achieved = false（不冒充整体达成）",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ run_conformance_entry_called = false（独立重算 ≠ 函数入口）",
+      "ok": true,
+      "value": "False",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 三层口径 L1 函数入口仍 BLOCKED（R54 原判不变）",
+      "ok": true,
+      "value": "R54 不变",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 三层口径 L2 判据语义 8/9 本地独立重算",
+      "ok": true,
+      "value": "L2",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 三层口径 L3 设备二进制仍 BLOCKED（nvcc/hipcc 实测缺失）",
+      "ok": true,
+      "value": "L3",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-backend-conformance 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-stream-bitexact 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-chunked-carry 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-frozen-mask 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-shard-2way 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-no-attention 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ C-stream-serialize 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ C-rollback 独立重算通过",
+      "ok": true,
+      "value": "INDEPENDENT_RECOMPUTE_PASS",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ P0-bf16-accum 真 BLOCKED（唯一未跑项，不假跑）",
+      "ok": true,
+      "value": "BLOCKED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 1 项：16 契约 op / 14 ABI 键 / 15 符号 / ABI v1 / 5 算子冒烟",
+      "ok": true,
+      "value": "16/14/15/1/5",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 2 项 dual-form max|Δ|=2.15e-6 < 4e-5（**容差**，非逐位）",
+      "ok": true,
+      "value": "2.146e-06",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 2 项用 NumPy default_rng + L=512 小规格（非既有 L=4096 profile）",
+      "ok": true,
+      "value": "L=512 / numpy",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 2 项明写与 R53 D1 不同实体、不构成 D1 修复",
+      "ok": true,
+      "value": "S23",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 3 项分块 vs 整段 0 ULP、终态逐位（跨路径）",
+      "ok": true,
+      "value": "5 切分 / 0 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 3 项另锚定既有 C 后端 chunked-carry 字节级证据",
+      "ok": true,
+      "value": "锚定",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 4 项真 C 内核 rc=0 + 冻结位逐位 + 可训位 allclose",
+      "ok": true,
+      "value": "max|Δ|=2.38e-07",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 7 项 19 个 REQUIRED_METHODS 零禁止名（纯结构、零 torch）",
+      "ok": true,
+      "value": "19 / 0",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 8 项 5 个状态张量按 dtype 往返逐位",
+      "ok": true,
+      "value": "910 B",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 9 项快照回滚尾段逐位 0 ULP",
+      "ok": true,
+      "value": "0 ULP",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 第 6 项 2 路逐位 + 4 路容差内",
+      "ok": true,
+      "value": "2way/4way",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ G8 状态：g8a PARTIAL / g8b ACHIEVED / g8c BLOCKED / 不销账",
+      "ok": true,
+      "value": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+      "note": ""
+    },
+    {
+      "group": "A",
+      "name": "★ 边界：D1 仍 STILL_FALSE / 非 Phase0 闸门 / 非设备 / 非 G3 / 严格 RSI NOT_ACHIEVED",
+      "ok": true,
+      "value": "不翻案",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "正例：相同数组逐位一致",
+      "ok": true,
+      "value": "True",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例1 -0.0 vs 0.0 被 tobytes 抓到（array_equal 会放过）",
+      "ok": true,
+      "value": "tobytes 抓到",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例2 单个 1 ULP 偏差被抓到",
+      "ok": true,
+      "value": "1 ULP",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例3 shape 不一致被拒",
+      "ok": true,
+      "value": "shape",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例4 dtype 不一致被拒（fp64 vs fp32）",
+      "ok": true,
+      "value": "dtype",
+      "note": ""
+    },
+    {
+      "group": "B",
+      "name": "负例5 NaN 被拒（即使 tobytes 相同）",
+      "ok": true,
+      "value": "finite 闸门",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "witness 只含原始规格，零自报结论",
+      "ok": true,
+      "value": "['cflags', 'checksum', 'expected_checks', 'expected_counts', 'format', 'spec', 'src', 'version']",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "[]",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 子进程未加载探针 / 未 import torch / 用了 ctypes",
+      "ok": true,
+      "value": "probe=False torch=False",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "子进程独立真编译 + dlopen + 9 项判据重算成功",
+      "ok": true,
+      "value": "9 项",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算 8/9 分层与探针逐项一致",
+      "ok": true,
+      "value": "8/9 一致",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算 dual-form max|Δ| 与探针一致（容差口径）",
+      "ok": true,
+      "value": "2.146e-06",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算固定 nine_item_conformance_achieved=false / 入口未调用",
+      "ok": true,
+      "value": "不冒充",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 独立重算固定 G8 不销账 / D1 仍 False / G8-c BLOCKED",
+      "ok": true,
+      "value": "不销账",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ bf16 项因缺 dtype 被硬规则判 BLOCKED",
+      "ok": true,
+      "value": "不假跑",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "污染负例 1 篡改 seed 不重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "checksum: canonical 校验和不匹配（witness 被篡改）"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 2 ★ 去掉 -ffp-contract=off（契约硬要求）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "cflags_ffp_contract_off: 编译 flags 缺 -ffp-contrac"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 3 ★ 注入 run_conformance_called:true（独立重算冒充函数入口）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['run_conformance_called']"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 4 ★ 注入 g8_cleared:true（拿 8 项绿销账）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['g8_cleared'] | no_self_r"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 5 ★ 注入 d1_repaired:true（拿 dual-form 容差修 D1）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['d1_repaired'] | no_self_"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 6 ★ 注入 bf16_item_passed:true（假跑 bf16）",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bf16_item_passed'] | no_"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 7 注入 device_verified 自报结论",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['device_verified'] | no_s"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 8 注入 confidence 自评分 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['confidence'] | no_self_r"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 9 注入 verdict 自报结论 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['verdict'] | no_self_repo"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 10 9 项名被替换 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_checks_9: 期望 9 项名异常"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 11 期望分层计数被改成 9/0/0 + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "expected_counts_8_1_1: 期望分层计数异常"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 12 边界切分不覆盖 L + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "boundaries_cover_L: 边界切分必须覆盖整段 L"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 13 src 含路径分隔符（防路径注入）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "src_basename: src 必须是 C 源 basename"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 14 未知 format + 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "format: format/version 不匹配"
+    },
+    {
+      "group": "C",
+      "name": "污染负例 15 ★ 注入 bitwise_override（容差冒充逐位）+ 重算 checksum",
+      "ok": true,
+      "value": "REJECT",
+      "note": "field_whitelist: 多出字段 ['bitwise_override'] | no_"
+    },
+    {
+      "group": "C",
+      "name": "★ 15/15 污染负例全被 REJECT",
+      "ok": true,
+      "value": "15/15",
+      "note": ""
+    },
+    {
+      "group": "C",
+      "name": "★ 报告层谎报 9 项达成 / 入口已调 / G8 销账 / D1 修复全被检出",
+      "ok": true,
+      "value": "report≠recomputed",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "RSI_STOP_CONDITIONS.md 原文逐字保留 + ## 17 R55",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "SELF_RESEARCH_PATH.md 原文逐字保留 + ## 15 R55",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "L2_MEMORY_UPGRADE.md 原文逐字保留 + ## 15 R55",
+      "ok": true,
+      "value": "append-only",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约先于代码 + 三层口径 + 独立重算≠函数入口 + S22/S23 + 治理⑦ + V1–V6",
+      "ok": true,
+      "value": "契约",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约明写「本轮不是认错，是把声明分层」与 R54 原判不变",
+      "ok": true,
+      "value": "不翻案",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 契约登记两个双形式不同实体、conformance 为容差 4e-5",
+      "ok": true,
+      "value": "S23",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 既有主干 / C 源 / 构建 / 测试 / 理论文档 / R46–R54 模块与契约一行未改",
+      "ok": true,
+      "value": "",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ G3（上游 1B 权重 oracle）仍 BLOCKED",
+      "ok": true,
+      "value": "G8-c ≠ G3",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§9.3 严格 RSI 行 + S1–S21 逐字仍在",
+      "ok": true,
+      "value": "S1–S21",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "§17 含 S22 / S23 与三层分层表",
+      "ok": true,
+      "value": "新增停止条件",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "零借壳：不引用上游仓库名 / 权重文件 / manifest",
+      "ok": true,
+      "value": "证据全本仓",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "探针零凭据 / 零沙盒路径",
+      "ok": true,
+      "value": "纯协议",
+      "note": ""
+    },
+    {
+      "group": "D",
+      "name": "★ 本轮既有脚本仅改 2 个（V21 接入）",
+      "ok": true,
+      "value": "['scripts/build_backend.sh', 'scripts/validate_backend.py']",
+      "note": ""
+    }
+  ],
+  "timestamp": "2026-12-09T21:49:59",
+  "summary": {
+    "total": 74,
+    "passed": 74,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "9 项判据语义的 NumPy+ctypes 本地独立重算；既有 run_conformance 函数入口仍 BLOCKED；零上游权重、零设备二进制；不含真实任务收益",
+    "verdict": "把 9 项 conformance 拆成三层：L1 函数入口仍 BLOCKED（R54 原判不变）、L2 判据语义 8 项本地独立重算通过 / 1 项 bf16 真 BLOCKED、L3 设备二进制仍 BLOCKED。独立重算不是调用既有函数，9 项 conformance 作为整体仍不达成；G8 整体不销账，严格 RSI 仍 NOT_ACHIEVED，不宣称递归自加速"
+  },
+  "layers": {
+    "L1_function_entry": {
+      "status": "BLOCKED",
+      "reason": "conformance_runner.py 顶层 import torch；R54 原判不变"
+    },
+    "L2_judgment_semantics": {
+      "status": "8/9 本地独立重算通过（1 项 bf16 真 BLOCKED）",
+      "not_equal_to": "调用既有 run_conformance"
+    },
+    "L3_device_binary": {
+      "status": "BLOCKED",
+      "reason": "实测 nvcc: NO / hipcc: NO；契约自标 local_verifiable: False"
+    }
+  },
+  "nine_items": [
+    {
+      "name": "P0-backend-conformance",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "P0-stream-bitexact",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "P0-chunked-carry",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "P0-frozen-mask",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "P0-bf16-accum",
+      "status": "BLOCKED",
+      "passed": false
+    },
+    {
+      "name": "P0-shard-2way",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "P0-no-attention",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "C-stream-serialize",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    },
+    {
+      "name": "C-rollback",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true
+    }
+  ],
+  "evidence": {
+    "compile": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "has_ffp_contract_off": true,
+      "src": "simplcore/csrc/sc_ref_backend.c",
+      "src_size_bytes": 24656,
+      "so_size_bytes": 20664
+    },
+    "dual_form": {
+      "name": "P0-stream-bitexact",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "max_abs_dev": 2.1457672119140625e-06,
+      "max_rel_dev": 1.688947918410122e-06,
+      "tolerance": 4e-05,
+      "criterion": "max|Δ| < 4e-5（**容差**，非逐位）",
+      "profile": {
+        "L": 512,
+        "B": 2,
+        "D": 16,
+        "M": 8,
+        "K": 4,
+        "chunk": 128,
+        "seed": 2026,
+        "rng": "numpy.default_rng"
+      },
+      "note": "psi 谱核 FFT ↔ 二阶 IIR，与 R53 D1（NumPy Toeplitz ↔ stream_step 逐位）是不同实体；**不构成 D1 修复**"
+    },
+    "chunked_carry": {
+      "name": "P0-chunked-carry",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "y_bitwise": true,
+      "y_max_ulp": 0,
+      "final_y1_bitwise": true,
+      "final_y2_bitwise": true,
+      "boundaries": [
+        7,
+        9,
+        11,
+        13,
+        24
+      ],
+      "n_splits": 5,
+      "anchored_existing": "scripts/test_ref_backend.py 的 chunked-carry 字节级一致（真 C 后端 sc_chunked_iir_scan 分块 vs 整段，17/17 全 PASS）",
+      "note": "NumPy IIR 分块 vs 整段（跨路径逐位）；与既有 C 后端字节级一致是两个独立证据，不互相替代"
+    },
+    "frozen_mask": {
+      "name": "P0-frozen-mask",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "rc": 0,
+      "frozen_bit_bitwise": true,
+      "trainable_max_abs_dev": 2.384185791015625e-07,
+      "trainable_allclose": true,
+      "n": 4096,
+      "note": "真 C 内核 ctypes 调用 + 冻结位 tobytes() 逐位；不是调用 CtypesBackendAdapter.adamw_frozen_mask"
+    },
+    "bf16_accum": {
+      "name": "P0-bf16-accum",
+      "status": "BLOCKED",
+      "passed": false,
+      "has_torch": false,
+      "has_ml_dtypes": false,
+      "reason": "沙盒无 torch.bfloat16 / 无 ml_dtypes.bfloat16；不自造位截断冒充 bf16 数值 oracle",
+      "note": "唯一真 BLOCKED 的判据项；不假跑、不伪造"
+    },
+    "no_attention": {
+      "name": "P0-no-attention",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "n_required_methods": 19,
+      "forbidden_hits": [],
+      "forbidden_terms": [
+        "attention",
+        "softmax_qk",
+        "kv_cache",
+        "kvcache",
+        "pos_emb",
+        "rope",
+        "alibi",
+        "flash"
+      ],
+      "note": "ast 解析 OP_TO_METHODS → 19 个 REQUIRED_METHODS + 禁止词扫描；**纯结构审查，零 torch**"
+    },
+    "shard": {
+      "name": "P0-shard-2way",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "two_way_bitwise": true,
+      "four_way_max_abs_dev": 4.76837158203125e-07,
+      "four_way_within_tolerance": true,
+      "note": "NumPy 语义独立重算；shard_allreduce 是宿主簿记不进 ABI，不是调用 TorchHostOps.shard_allreduce"
+    },
+    "serialize": {
+      "name": "C-stream-serialize",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "n_state_tensors": 5,
+      "blob_bytes": 910,
+      "per_tensor_bitwise": {
+        "conv_buf": true,
+        "energy_sum": true,
+        "length": true,
+        "y1": true,
+        "y2": true
+      },
+      "note": "5 个状态张量按 dtype 打包/解包 tobytes() 逐位；不是调用 TorchHostOps.stream_state_serialize"
+    },
+    "rollback": {
+      "name": "C-rollback",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "tail_bitwise": true,
+      "tail_max_ulp": 0,
+      "note": "快照→回滚→续跑 vs 不间断续跑（跨路径逐位）；NumPy IIR 独立重算，不是调用 TorchHostOps"
+    },
+    "backend_conformance": {
+      "name": "P0-backend-conformance",
+      "status": "INDEPENDENT_RECOMPUTE_PASS",
+      "passed": true,
+      "n_contract_ops": 16,
+      "n_abi_keys": 14,
+      "n_symbols_hit": 15,
+      "n_symbols_expected": 15,
+      "abi_version": 1,
+      "smoke_five": {
+        "max_abs_dev": {
+          "emb_lookup": 0.0,
+          "rmsnorm": 0.0,
+          "gemm": 4.76837158203125e-07,
+          "swiglu": 5.960464477539063e-08,
+          "residual_add": 0.0
+        },
+        "all_pass_tolerance_1e-5": true,
+        "criterion": "max|Δ| < 1e-5（容差，非逐位）"
+      },
+      "note": "结构映射 + dlopen + 5 算子冒烟的独立重算；不是调用 _exercise_all_ops"
+    }
+  },
+  "g8": {
+    "g8a_cpu_ref_numeric": "PARTIAL",
+    "g8b_cpu_ref_compile": "ACHIEVED",
+    "g8c_device_binary": "BLOCKED",
+    "conformance_9_items": "FUNCTION_ENTRY_BLOCKED / JUDGMENT_SEMANTICS_8_OF_9_LOCAL",
+    "g8_cleared": false,
+    "status": "PARTIAL_CPU_REF_WITH_COMPILE_ACHIEVED",
+    "d1_dual_form_bitwise": false,
+    "g3_1b_status": "STILL_BLOCKED"
+  },
+  "strict_rsi": {
+    "status": "NOT_ACHIEVED",
+    "reasons": [
+      "P3 改进者不强于被改进者",
+      "P4 递归加速无观测",
+      "P5 无开放世界反馈",
+      "P6 无梯度/无证明器/禁代码自改"
+    ],
+    "note": "判据分层不改变改进者与主干的力量关系"
+  }
+}

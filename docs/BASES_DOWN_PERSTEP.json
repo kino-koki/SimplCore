@@ -1,0 +1,30 @@
+{
+  "generated_by": "axis_probe/bases_down_perstep.py",
+  "note": "串行标定，无并行负载；细扫描 m1_probe.py 的壁钟因并行污染作废",
+  "budget_s": 26.76,
+  "calibration_steps": 200,
+  "per_step": {
+    "sgc_M1": 0.03213,
+    "sgc_M2": 0.03463,
+    "sgc_M4": 0.04302,
+    "sgc_M8": 0.06495,
+    "mamba": 0.03306,
+    "transformer": 0.02568
+  },
+  "steps": {
+    "sgc_M1": 833,
+    "sgc_M2": 773,
+    "sgc_M4": 622,
+    "sgc_M8": 412,
+    "mamba": 809,
+    "transformer": 1042
+  },
+  "bpc200": {
+    "sgc_M1": 3.3427226392595895,
+    "sgc_M2": 3.3345879380624073,
+    "sgc_M4": 3.326823859686921,
+    "sgc_M8": 3.307553918612772,
+    "mamba": 3.213018774499731,
+    "transformer": 3.8847346664925593
+  }
+}

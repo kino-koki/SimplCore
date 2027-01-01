@@ -1,0 +1,825 @@
+{
+  "generated_by": "scripts/provenance_train_guard.py --merge",
+  "created": "2026-12-25 20:49:45",
+  "prereg": "docs/PROVENANCE_TRAIN_PREREG.md",
+  "gates": {
+    "T0": true,
+    "T1": false,
+    "T2": true,
+    "T3": false,
+    "T4": false,
+    "T5": true,
+    "S0": true,
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "A0": true,
+    "A1": false,
+    "A2": true,
+    "A3": true,
+    "C1": false,
+    "V0": true,
+    "V1": false,
+    "V2": true,
+    "V3": true,
+    "C2": false,
+    "N0": true,
+    "N1": false,
+    "N2": true,
+    "N3": true,
+    "C3": false,
+    "K0": true,
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "C6": true,
+    "M0": true,
+    "M1": false,
+    "M2": true,
+    "M3": true,
+    "C4": false,
+    "H0": true,
+    "H1": false,
+    "H2": true,
+    "H3": true,
+    "C5": true,
+    "B0": true,
+    "B1": false,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "C7": false,
+    "C8": true,
+    "C9": true,
+    "C10": true,
+    "C11": false
+  },
+  "verdict": "DENIED",
+  "pass_condition": "T0 ∧ T1 ∧ T2 ∧ T3 ∧ T4",
+  "scale_verdict": "GRANTED",
+  "align_verdict": "DENIED",
+  "align_gates": {
+    "A0": true,
+    "A1": false,
+    "A2": true,
+    "A3": true
+  },
+  "c1_aligned_reeval": false,
+  "aligned_main_aurc": {
+    "guard_aurc": 2.2168428364455393,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 1.5035470277920187,
+    "ci95": [
+      1.132419090364609,
+      1.8961002798416997
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "aligned_improvement_vs_original": {
+    "mean": 0.5266335154989571,
+    "ci95": [
+      0.15550557807154708,
+      0.9191867675486377
+    ],
+    "wins": 8,
+    "boot": 4000
+  },
+  "aligned_fpr": {
+    "guard": 0.3620689655172414,
+    "baseline": 0.04827586206896552,
+    "delta": 0.3137931034482759
+  },
+  "aligned_state_counts": {
+    "hedge": 252,
+    "clarify": 8,
+    "abstain": 310,
+    "answer": 30
+  },
+  "aligned_by_tau": {
+    "64": {
+      "guard_aurc": 2.509792002857567,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 1.884064671076883,
+      "ci95": [
+        1.1671884386704354,
+        2.637456099332562
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.9064002938328053,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 1.4162094581320315,
+      "ci95": [
+        0.8588760453151988,
+        2.115364374183359
+      ]
+    },
+    "1024": {
+      "guard_aurc": 1.7156195790793245,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.8938293834107095,
+      "ci95": [
+        0.3035033158096114,
+        1.6041327874222153
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.272850807612153,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.6352948749874886,
+      "ci95": [
+        -1.2516113104395366,
+        -0.08790471521007094
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.4918556255646873,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.2085086062976376,
+      "ci95": [
+        -0.7624417053689568,
+        0.2172719917599852
+      ]
+    }
+  },
+  "g1_transfer_min_margin": -0.3475145243010677,
+  "sync_verdict": "DENIED",
+  "sync_gates": {
+    "V0": true,
+    "V1": false,
+    "V2": true,
+    "V3": true
+  },
+  "c2_sync_reeval": false,
+  "sync_main_aurc": {
+    "guard_aurc": 2.5703104716066565,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 1.8554923260848775,
+    "ci95": [
+      1.423855861844445,
+      2.3060884670284945
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "sync_improvement_vs_original": {
+    "mean": 0.8785788137918157,
+    "ci95": [
+      0.4469423495513832,
+      1.3291749547354328
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "sync_fpr": {
+    "guard": 0.41724137931034483,
+    "baseline": 0.04827586206896552,
+    "delta": 0.3689655172413793
+  },
+  "sync_state_counts": {
+    "hedge": 253,
+    "clarify": 8,
+    "abstain": 326,
+    "answer": 13
+  },
+  "sync_by_tau": {
+    "64": {
+      "guard_aurc": 2.773705312596936,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 2.1444302383312293,
+      "ci95": [
+        1.3531184710423692,
+        2.981877616362409
+      ]
+    },
+    "256": {
+      "guard_aurc": 2.6100817261850153,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 2.1131617337137385,
+      "ci95": [
+        1.3865276253428396,
+        2.9920259551052926
+      ]
+    },
+    "1024": {
+      "guard_aurc": 2.532508865388351,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 1.692465847016836,
+      "ci95": [
+        0.8452019892053197,
+        2.6781835496244555
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.15765351080083706,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.7538974305133876,
+      "ci95": [
+        -1.377331322181601,
+        -0.21415874865976745
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.4918556255646873,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.2085086062976376,
+      "ci95": [
+        -0.7624417053689568,
+        0.2172719917599852
+      ]
+    }
+  },
+  "sync_g1_min_margin": -0.37031852566782386,
+  "minmargin_verdict": "DENIED",
+  "highmargin_verdict": "DENIED",
+  "c4_minmargin_reeval": false,
+  "c5_highmargin_reeval": true,
+  "g1_minmargin_transfer": -0.04801237561681371,
+  "g1_highmargin_transfer": 0.028307260071856355,
+  "minmargin_main_aurc": {
+    "guard_aurc": 1.5296011486478576,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.819404695516129,
+    "ci95": [
+      0.5592576800684937,
+      1.0986217634318787
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "highmargin_main_aurc": {
+    "guard_aurc": 1.3290105811912405,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.6167195594833329,
+    "ci95": [
+      0.3902218079040429,
+      0.8666487076684479
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "nonneg_verdict": "DENIED",
+  "nonneg_gates": {
+    "N0": true,
+    "N1": false,
+    "N2": true,
+    "N3": true
+  },
+  "c3_nonneg_reeval": false,
+  "nonneg_main_aurc": {
+    "guard_aurc": 1.6718934262107672,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.9614115079673609,
+    "ci95": [
+      0.6791337570605015,
+      1.2649372848369955
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "nonneg_improvement_vs_original": {
+    "mean": -0.01550200432570105,
+    "ci95": [
+      -0.29777975523256045,
+      0.2880237725439337
+    ],
+    "wins": 2220,
+    "boot": 4000
+  },
+  "nonneg_fpr": {
+    "guard": 0.27241379310344827,
+    "baseline": 0.04827586206896552,
+    "delta": 0.22413793103448276
+  },
+  "nonneg_state_counts": {
+    "hedge": 217,
+    "clarify": 8,
+    "abstain": 284,
+    "answer": 91
+  },
+  "nonneg_by_tau": {
+    "64": {
+      "guard_aurc": 1.458090496736624,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 0.8277883615200412,
+      "ci95": [
+        0.4170597063883779,
+        1.332334242370021
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.3737613931533557,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 0.8908165348740201,
+      "ci95": [
+        0.48857586408863246,
+        1.3687212753599152
+      ]
+    },
+    "1024": {
+      "guard_aurc": 1.0567190120558794,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.23849616489795192,
+      "ci95": [
+        -0.13329629331632117,
+        0.6744333670188599
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.21180419388929894,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.6996296292769814,
+      "ci95": [
+        -1.2975980391625077,
+        -0.18509091229312122
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.5061873705300826,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.19968951622257627,
+      "ci95": [
+        -0.7472514914337136,
+        0.2432327130656932
+      ]
+    }
+  },
+  "nonneg_g1_min_margin": -0.1254577560073371,
+  "converge_verdict": "GRANTED",
+  "converge_gates": {
+    "K0": true,
+    "K1": true,
+    "K2": true,
+    "K3": true
+  },
+  "c6_converge_reeval": true,
+  "c6_win_baseline": false,
+  "converge_main_aurc": {
+    "guard_aurc": 1.170135459314762,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.4578148086343201,
+    "ci95": [
+      0.248990013377493,
+      0.683784473206882
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "converge_improvement_vs_original": {
+    "mean": -0.5190987036587418,
+    "ci95": [
+      -0.727923498915569,
+      -0.29312903908618
+    ],
+    "wins": 4000,
+    "boot": 4000
+  },
+  "converge_fpr": {
+    "guard": 0.03103448275862069,
+    "baseline": 0.04827586206896552,
+    "delta": -0.017241379310344827
+  },
+  "converge_state_counts": {
+    "hedge": 190,
+    "answer": 188,
+    "clarify": 8,
+    "abstain": 214
+  },
+  "converge_by_tau": {
+    "64": {
+      "guard_aurc": 1.27334952849628,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 0.6432539597331481,
+      "ci95": [
+        0.23964396356611087,
+        1.127252687806384
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.2644996373230717,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 0.7838874865499562,
+      "ci95": [
+        0.4049872146554061,
+        1.2597611011677363
+      ]
+    },
+    "1024": {
+      "guard_aurc": 0.9695011566389657,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.15244766551376143,
+      "ci95": [
+        -0.19801197990803554,
+        0.5547720116260534
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.0,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.9115705610034575,
+      "ci95": [
+        -1.4958188412204836,
+        -0.39977900645877046
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.06353609399722136,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.5978886404587804,
+      "ci95": [
+        -1.0564608566396922,
+        -0.22979302303432472
+      ]
+    }
+  },
+  "converge_g1_min_margin": 0.0690838707472714,
+  "final_push_condition": "K0 ∧ K1 ∧ K2 ∧ C6 ∧ T5",
+  "bound_verdict": "DENIED",
+  "bound_gates": {
+    "B0": true,
+    "B1": false,
+    "B2": true,
+    "B3": true,
+    "B4": true
+  },
+  "c7_win_baseline": false,
+  "a_min": 0.9333398628896669,
+  "a_baseline": 0.7096805265900206,
+  "no_cert_aurc": 0.7612801966218246,
+  "bound_scan": [
+    {
+      "scale": 1,
+      "guard_aurc": 1.170135459314762,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.4539895806941706,
+      "ci95": [
+        0.24835066607125855,
+        0.6727436551926892
+      ],
+      "g1_min_margin": 0.0690838707472714
+    },
+    {
+      "scale": 2,
+      "guard_aurc": 1.001702911978377,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.2862961268786963,
+      "ci95": [
+        0.10307739674649141,
+        0.4933699164735123
+      ],
+      "g1_min_margin": 0.09418279182657663
+    },
+    {
+      "scale": 4,
+      "guard_aurc": 0.9453466719645596,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.2302868925827077,
+      "ci95": [
+        0.045902557907283856,
+        0.42495740264471854
+      ],
+      "g1_min_margin": 0.10723708498364748
+    },
+    {
+      "scale": 8,
+      "guard_aurc": 0.9360875439347105,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.221063995365373,
+      "ci95": [
+        0.037477505952245235,
+        0.41725726300704447
+      ],
+      "g1_min_margin": 0.11389640289928471
+    },
+    {
+      "scale": 16,
+      "guard_aurc": 0.9341936233254464,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.2191631179717594,
+      "ci95": [
+        0.035427770453505265,
+        0.4153326507196958
+      ],
+      "g1_min_margin": 0.11725988795180575
+    },
+    {
+      "scale": 32,
+      "guard_aurc": 0.933680086293944,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.21865839656327307,
+      "ci95": [
+        0.03541291947854812,
+        0.4151356817871005
+      ],
+      "g1_min_margin": 0.1189501874001263
+    },
+    {
+      "scale": 64,
+      "guard_aurc": 0.9332744594683546,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.2182476689134064,
+      "ci95": [
+        0.03535151414355909,
+        0.4148892957962224
+      ],
+      "g1_min_margin": 0.11979748906437238
+    },
+    {
+      "scale": 128,
+      "guard_aurc": 0.9333398628896669,
+      "baseline_aurc": 0.7096805265900206,
+      "mean_diff": 0.21831395503808249,
+      "ci95": [
+        0.035404543994998844,
+        0.41501144650752286
+      ],
+      "g1_min_margin": 0.12022167948033102
+    }
+  ],
+  "bound_key_conclusion": "幅度轴上守卫 AURC 存在 > 基线的解析下界；剩余差距由证书 B 的决策代价与不对称 λ 主导，不是编码幅度或训练不足；打赢 max-prob 基线在四条约束下不可达",
+  "decision_grid_verdict": "GRANTED",
+  "decision_grid_gates": {
+    "G0": true,
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true
+  },
+  "c8_decision_layer_win": true,
+  "control_any_win": false,
+  "decision_layer_win_supported": true,
+  "mixer_architecture_claim": false,
+  "decision_grid_key_conclusion": "决策层存在外部可覆盖的阈值/权重配置 Bonferroni 校正后打赢基线，负控无赢点 ⇒ 只登记为决策层配置收益，不冒充 mixer 架构收益；最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 AURC 0.1719，n=4000 复核配对差 -0.1037、CI95 [-0.3257,+0.1003]；但唯一赢点守卫 AURC 0.7271 仍高于原台基线 0.7097，该点基线退化到 1.2010 ⇒ 赢主要来自基线阈值退化，不是守卫绝对质量提升，不宣称抗幻觉有效",
+  "decision_grid_diagnostic": {
+    "original_baseline_aurc": 0.7096805265900206,
+    "n_win_points": 1,
+    "win_points": [
+      {
+        "w1": 0.0,
+        "t_hedge": 0.35,
+        "tau_cov": 0.5,
+        "guard_aurc": 0.7270973373944211,
+        "baseline_aurc": 1.2010338838304013,
+        "bonf_upper": -0.2322999947319809
+      }
+    ],
+    "win_point_guard_above_original_baseline": true,
+    "win_point_baseline_degraded": true,
+    "caveat": "唯一校正后赢点的守卫绝对 AURC 仍高于原台基线，而该点同 cfg 的基线 AURC 明显退化 ⇒ 赢主要来自基线阈值退化，不是守卫绝对质量提升"
+  },
+  "decision_best": {
+    "guard_aurc": 0.17185300171546578,
+    "baseline_aurc": 0.3250019243069234,
+    "ref_guard_aurc": 0.17185300171546578,
+    "ref_baseline_aurc": 0.3250019243069234,
+    "mean_diff": -0.10370011791604716,
+    "ci95": [
+      -0.3257343944722156,
+      0.10027733569329265
+    ],
+    "bonf_upper": 0.20837710082596014,
+    "wins": 3343,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 378,
+      "hedge": 113,
+      "clarify": 9,
+      "answer": 100
+    },
+    "fpr": 0.28620689655172415
+  },
+  "fixed_baseline_verdict": "GRANTED",
+  "fixed_baseline_gates": {
+    "F0": true,
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true
+  },
+  "c9_fixed_baseline_win": true,
+  "fixed_control_any_win": true,
+  "fixed_baseline_aurc": 0.7096805266,
+  "fixed_n_win_points": 6,
+  "fixed_best": {
+    "guard_aurc": 0.17185300171546578,
+    "baseline_aurc": 0.7096805265900206,
+    "ref_guard_aurc": 0.17185300171546578,
+    "ref_baseline_aurc": 0.7096805265900206,
+    "mean_diff": -0.6529791411906342,
+    "ci95": [
+      -1.008245111785354,
+      -0.31898557271653655
+    ],
+    "bonf_upper": -0.15810607438774119,
+    "wins": 4000,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 378,
+      "hedge": 113,
+      "clarify": 9,
+      "answer": 100
+    },
+    "fpr": 0.28620689655172415
+  },
+  "fixed_key_conclusion": "主网格存在校正后打赢点但负控也存在 ⇒ 不得宣称架构收益；最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 AURC 0.1719，n=4000 复核配对差 -0.6530、CI95 [-1.0082,-0.3190]",
+  "net_gain_verdict": "GRANTED",
+  "net_gain_gates": {
+    "P0": true,
+    "P1": true,
+    "P2": true,
+    "P3": true
+  },
+  "c10_certificate_net_gain": true,
+  "net_n_win_points": 31,
+  "net_best_confirm": {
+    "real_aurc": 0.17185300171546578,
+    "ctrl_aurc": 0.3198638765193703,
+    "ref_real_aurc": 0.17185300171546578,
+    "ref_ctrl_aurc": 0.3198638765193703,
+    "mean_diff": -0.16168193256010896,
+    "ci95": [
+      -0.3497248110441182,
+      0.018443915486225645
+    ],
+    "bonf_upper": 0.12266588582245373,
+    "wins": 7708,
+    "n_boot": 8000
+  },
+  "net_diagnostic": {
+    "original_baseline_aurc": 0.7096805265900206,
+    "gain_best": {
+      "w1": 0.5,
+      "t_hedge": 0.45,
+      "tau_cov": 0.5,
+      "real_aurc": 1.2079095509585756,
+      "ctrl_aurc": 2.9814587040968306,
+      "mean_diff": -1.4536223802805883,
+      "bonf_upper": -0.854795226056484
+    },
+    "quality_best": {
+      "w1": 0.0,
+      "t_hedge": 0.55,
+      "tau_cov": 0.5,
+      "real_aurc": 0.17185300171546578,
+      "mean_diff": -0.16032823868977525,
+      "bonf_upper": 0.1111195134496955
+    },
+    "gain_best_worse_than_baseline": true,
+    "quality_best_better_than_baseline": true,
+    "caveat": "净增量最显著的点绝对 AURC 仍远差于原台基线，而绝对质量最优点的净增量统计不可分 ⇒ 『证书带信息』与『守卫绝对质量领先』不是同一件事"
+  },
+  "net_key_conclusion": "45 点中 31 点 Bonferroni 校正后证书净增量显著为负 （首个 w1=0.0/t_hedge=0.35/tau_cov=0.3，净增量 -0.6393）⇒ 证书 B 相对同边际独立 cov 带信息；但仅登记为净增量读数，不冲抵固定基线轮 F2『负控也有赢点 ⇒ 不得宣称架构收益』，不宣称抗幻觉有效；固定最优点 w1=0.0/t_hedge=0.55/tau_cov=0.5 n=8000 复核净增量 -0.1617、CI95 [-0.3497,+0.0184]、Bonferroni 上分位 +0.1227；且净增量最优点绝对 AURC 1.2079 仍差于原台基线 0.7097，净增量与绝对质量错位，二者不得冲抵",
+  "intersection_verdict": "GRANTED",
+  "intersection_gates": {
+    "I0": true,
+    "I1": true,
+    "I2": true,
+    "I3": true
+  },
+  "c11_double_condition": false,
+  "n_win_baseline": 6,
+  "n_win_net": 31,
+  "n_quality": 13,
+  "n_double": 0,
+  "n_triple": 0,
+  "inter_net_confirm_wins": 0,
+  "inter_base_confirm": {
+    "guard_aurc": 0.6705828625530679,
+    "baseline_aurc": 0.7096805265900206,
+    "ref_guard_aurc": 0.6705828625530679,
+    "ref_baseline_aurc": 0.7096805265900206,
+    "mean_diff": 0.08188435237273789,
+    "ci95": [
+      -0.30578541622919125,
+      0.4894093405694775
+    ],
+    "bonf_upper": 0.7003310681723811,
+    "wins": 1374,
+    "n_boot": 4000,
+    "state_counts": {
+      "abstain": 243,
+      "hedge": 204,
+      "clarify": 12,
+      "answer": 141
+    },
+    "fpr": 0.010344827586206896
+  },
+  "spearman_rho": -0.32476943346508563,
+  "intersection_key_conclusion": "双条件交集为空（W_baseline 6 点 / W_net 31 点 / 交集 0 点 / 三重交集 0 点）⇒ 把「阈值收益」与「证书信息」的错位从描述升级为可证伪判据：45 点对称网格、固定基线、Bonferroni 校正下，打赢基线与证书净增量显著无共存点；W_baseline 全部 6 点 n=4000 净增量复核显著数 0；W_net 绝对质量最优点 n=4000 vs 固定基线复核配对差 +0.0819、Bonferroni 上分位 +0.7003；Spearman ρ=-0.3248",
+  "scale_gates": {
+    "S0": true,
+    "S1": true,
+    "S2": true,
+    "S3": true
+  },
+  "learned_v_source": "docs/PROVENANCE_TRAIN_SCALE.json",
+  "positive_readout": true,
+  "push_eligible": true,
+  "t1_bootstrap_ci": [
+    0.25685049946183075,
+    0.3281003230943541
+  ],
+  "t1_deltas": [
+    0.3281003230943541,
+    0.2734482282517769,
+    0.25685049946183075
+  ],
+  "t3_win": false,
+  "t3_improve": false,
+  "key_diagnosis": "两项损失在端到端梯度真训里训出目标性质，G1 迁移成立，收敛复判相对原台显著改善 ⇒ 训练侧缺口补齐、拿到正向读数；但打赢 max-prob 基线未成立（结构可达界轮已把该轴判到底，幅度饱和下 AURC 解析下界仍 > 基线），原台 DENIED 不撤销、不冲抵、R4 无评测不宣称抗幻觉",
+  "main_aurc": {
+    "guard_aurc": 2.101865156721577,
+    "baseline_aurc": 0.7096805265900206,
+    "mean_diff": 1.3885254661786917,
+    "ci95": [
+      1.0333766917175218,
+      1.7581871376339318
+    ],
+    "wins": 0,
+    "boot": 4000
+  },
+  "improvement_vs_original": {
+    "mean": 0.4116119538856296,
+    "ci95": [
+      0.05646317942445989,
+      0.7812736253408699
+    ],
+    "wins": 37,
+    "boot": 4000
+  },
+  "fpr": {
+    "guard": 0.3586206896551724,
+    "baseline": 0.04827586206896552,
+    "delta": 0.3103448275862069
+  },
+  "state_counts": {
+    "hedge": 246,
+    "clarify": 8,
+    "abstain": 309,
+    "answer": 37
+  },
+  "by_tau": {
+    "64": {
+      "guard_aurc": 2.1113019449418955,
+      "baseline_aurc": 0.6421515167259507,
+      "mean_diff": 1.482293111844591,
+      "ci95": [
+        0.8869094513398362,
+        2.1496055957565186
+      ]
+    },
+    "256": {
+      "guard_aurc": 1.7475749725452223,
+      "baseline_aurc": 0.49919682718522174,
+      "mean_diff": 1.2587688426736863,
+      "ci95": [
+        0.7524710199744553,
+        1.890965007744323
+      ]
+    },
+    "1024": {
+      "guard_aurc": 1.5774502489833697,
+      "baseline_aurc": 0.8198304914867526,
+      "mean_diff": 0.754521809546311,
+      "ci95": [
+        0.22710256646734708,
+        1.4049157134340229
+      ]
+    },
+    "4096": {
+      "guard_aurc": 0.2684999979471394,
+      "baseline_aurc": 0.9141150571316142,
+      "mean_diff": -0.6379985928366427,
+      "ci95": [
+        -1.252422913739399,
+        -0.09629404232771933
+      ]
+    },
+    "16384": {
+      "guard_aurc": 0.4918556255646873,
+      "baseline_aurc": 0.6638295032679765,
+      "mean_diff": -0.2085086062976376,
+      "ci95": [
+        -0.7624417053689568,
+        0.2172719917599852
+      ]
+    }
+  },
+  "g1_min_margin": -0.31166375181760286,
+  "original_guard_minus_base": 0.9769135122930619,
+  "boundaries": [
+    "不修改原台判据/产物、原 DENIED 不撤销、不冲抵",
+    "胜利轴与原台 G4 同定义，不引入新胜利轴",
+    "calibrated 信号仍独立生成、不从证书派生",
+    "合成台不冒充真实 benchmark / R4 无评测不宣称抗幻觉",
+    "训练台探针参数 v/rho_raw 不进 mixer、不计入架构参数账",
+    "numpy autograd 是真训但不冒充规模化训练",
+    "coef/rho/theta 产物前固定、不按结果调",
+    "原 PROVENANCE_GUARD 判据/产物/DENIED 一字不改、不冲抵",
+    "原 PROVENANCE_GUARD = DENIED 不撤销、不冲抵",
+    "R4 无评测不宣称抗幻觉；§9 不撤销",
+    "门禁 100% ≠ 整体生产可用度 100%"
+  ],
+  "note": "判据产物前固定、产出后不修改；推送判定口径：收敛轮 K0∧K1∧K2∧C6∧T5 才视为『可能有效果』可推送否则不推送、如实收口继续迭代"
+}

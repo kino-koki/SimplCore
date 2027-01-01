@@ -1,0 +1,87 @@
+{
+  "generated_by": "scripts/fastpath_wiring_check.py",
+  "created": "2026-12-27 12:54:47",
+  "verdict": "PASS",
+  "gates": {
+    "W1": true,
+    "W2": true,
+    "W3": true,
+    "W6": true,
+    "W4": true,
+    "W5": true,
+    "W7": true,
+    "W8": true
+  },
+  "detail": {
+    "W1_W2": {
+      "fields": [
+        "fast_proj",
+        "compile_forward"
+      ],
+      "defaults": {
+        "fast_proj": "False",
+        "compile_forward": "False"
+      },
+      "to_dict_keys": 125,
+      "roundtrip_keys_equal": true,
+      "note": "asdict 展平嵌套 dataclass 是仓库既有行为，不判对象相等"
+    },
+    "W3_W6": {
+      "call_keywords": [
+        "compile_forward",
+        "content_gate",
+        "decay_max",
+        "dim",
+        "eps",
+        "evidence_gate",
+        "fast_proj",
+        "fft_dtype",
+        "init_mode",
+        "inst_nonlin",
+        "kernel_norm",
+        "local_kernel",
+        "norm",
+        "num_bases",
+        "out_gate",
+        "rho_param",
+        "uncertainty_gate",
+        "use_mixer_stream"
+      ],
+      "default_fallback_false": true
+    },
+    "W4": {
+      "init_has": [
+        true,
+        true
+      ],
+      "capability_classes": [
+        "FftPlanCache",
+        "FusedInGateProjection",
+        "compile_info",
+        "get_plan_cache",
+        "maybe_compile"
+      ]
+    },
+    "W5": {
+      "note": "fast_proj/compile_forward 是构造器开关，不创建参数；融合投影对 nn.Linear.weight 做 cat 视图，梯度照常回传",
+      "config_param_fields_before": 123
+    },
+    "W7": {
+      "compile_info": {
+        "torch": false,
+        "torch_compile": false,
+        "cuda": false,
+        "note": "torch 未安装：融合投影仍可用（纯 torch 张量操作），compile/ CUDA plan 缓存自动降级为 no-op。"
+      }
+    },
+    "W8": {
+      "banned_hits": []
+    }
+  },
+  "note": "纯静态/配置级自证：本机无 torch/GPU，未实例化 mixer、未跑真训、未测任何吞吐。1–2× 仍是 GPU 可达目标，不是本轮结论。",
+  "boundaries": [
+    "不产生性能/质量宣称，不冲抵 docs/FASTPATH_BENCH.md 的 CPU 读数",
+    "只接主名 sgc 的 SpectralGlobalConv 一份，其它分支不传参",
+    "缺省关闭、逐位不变；§9 不撤销"
+  ]
+}

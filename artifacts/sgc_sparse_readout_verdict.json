@@ -1,0 +1,504 @@
+{
+ "protocol": "稀疏读出投影：同环境 3 seeds 端到端真训 + 配对验证窗 CI + MQAR 两档 3 seeds + 架构不变量",
+ "preregistered": {
+  "A": "关闭旋钮逐位回 §14",
+  "B": "三形式对偶/纯度/参数/状态/cfg 不变",
+  "D": "sparse 平均 wall 相对 best ≤+20%，且 3/3 seed 快于 gated",
+  "E": "sparse−gated 与 sparse−best CI95 下界 > −0.05",
+  "F": "两档召回 sparse vs sgc-h 显著全超、sparse−gated 与 0 不可分",
+  "G": "LM 命中率 <0.5 且与 wall 降本同向",
+  "H": "参数相对 off ≤+5%、状态与 §14 逐位相同"
+ },
+ "architecture": {
+  "bitwise_off_equals_section14": 0.0,
+  "three_form_dual": {
+   "soft": 4.76837158203125e-07,
+   "hard": 3.5762786865234375e-07
+  },
+  "params": 68258,
+  "actual_params": 68258,
+  "state_bytes": {
+   "soft": 13608,
+   "hard": 13608
+  },
+  "purity_hits": 0,
+  "same_cfg_except_sparse": true,
+  "hard_vs_soft_max_logit_diff": 1.673789143562317,
+  "hard_vs_soft_rel": 0.4453366696834564
+ },
+ "training": {
+  "arms": {
+   "best": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0"
+   ],
+   "gated": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0",
+    "sgc_u_pole_recall_enabled=true",
+    "sgc_u_pole_recall_sub_slots=32",
+    "sgc_h_code_dim=8",
+    "sgc_h_tag_dim=8",
+    "sgc_u_pole_recall_bits=12",
+    "sgc_u_pole_recall_read_scale=1.0",
+    "sgc_u_pole_recall_write_gate=false",
+    "sgc_u_pole_recall_code_source=content",
+    "sgc_u_pole_recall_gated_only=true"
+   ],
+   "sparse": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0",
+    "sgc_u_pole_recall_enabled=true",
+    "sgc_u_pole_recall_sub_slots=32",
+    "sgc_h_code_dim=8",
+    "sgc_h_tag_dim=8",
+    "sgc_u_pole_recall_bits=12",
+    "sgc_u_pole_recall_read_scale=1.0",
+    "sgc_u_pole_recall_write_gate=false",
+    "sgc_u_pole_recall_code_source=content",
+    "sgc_u_pole_recall_gated_only=true",
+    "sgc_u_pole_recall_sparse_readout=true"
+   ]
+  },
+  "seeds": [
+   1234,
+   1235,
+   1236
+  ],
+  "steps": 200,
+  "tokens": 102400,
+  "config": "configs/ci/tiny.yaml",
+  "data": "data/processed/expansion_demo",
+  "seq_len": 128,
+  "summaries": {
+   "best_1234": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.459996325629098,
+    "wall_s": 15.2,
+    "params": 518274,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "best_1235": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.469893319266183,
+    "wall_s": 26.2,
+    "params": 518274,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "best_1236": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4845448562077115,
+    "wall_s": 15.2,
+    "params": 518274,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "gated_1234": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4804680347442627,
+    "wall_s": 22.1,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "gated_1235": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4906212261744907,
+    "wall_s": 30.4,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "gated_1236": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4893661907741,
+    "wall_s": 23.5,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "sparse_1234": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4800474984305247,
+    "wall_s": 42.1,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "sparse_1235": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.490424803325108,
+    "wall_s": 30.3,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   },
+   "sparse_1236": {
+    "steps": 200,
+    "tokens": 102400,
+    "best_val_loss": 2.4888104711260115,
+    "wall_s": 139.3,
+    "params": 522756,
+    "final_lr": 3.002056115388718e-05,
+    "world_size": 1
+   }
+  },
+  "note": "同环境连续重训；旧轮次 wall 不与之混算"
+ },
+ "lm": {
+  "pairs": {
+   "sparse_minus_gated": {
+    "mean_delta": -0.0003910836586285205,
+    "ci95_cluster": [
+     -0.0030050282865496615,
+     0.002126536356462608
+    ],
+    "seeds_same_sign": 3,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.4804681321672564,
+      "loss_right": 2.4800474031695297
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.4906213035407876,
+      "loss_right": 2.4904247912179147
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.4893663439766636,
+      "loss_right": 2.4888103343213777
+     }
+    ]
+   },
+   "sparse_minus_best": {
+    "mean_delta": 0.014949391795588391,
+    "ci95_cluster": [
+     0.005674203953406374,
+     0.02335901772270777
+    ],
+    "seeds_same_sign": 0,
+    "n_seeds": 3,
+    "n_tokens": 2688,
+    "per_seed": [
+     {
+      "seed": 1234,
+      "loss_left": 2.4599962290376425,
+      "loss_right": 2.4800474031695297
+     },
+     {
+      "seed": 1235,
+      "loss_left": 2.469893354090995,
+      "loss_right": 2.4904247912179147
+     },
+     {
+      "seed": 1236,
+      "loss_left": 2.4845447701934193,
+      "loss_right": 2.4888103343213777
+     }
+    ]
+   }
+  },
+  "n_windows": 7,
+  "cache_mean_loss": {
+   "best": 2.4714781177740193,
+   "gated": 2.486818593228236,
+   "sparse": 2.4864275095696073
+  }
+ },
+ "cost": {
+  "mean_wall_s": {
+   "best": 18.866666666666664,
+   "gated": 25.333333333333332,
+   "sparse": 70.56666666666668
+  },
+  "sparse_vs_best_pct": 2.7402826855123688,
+  "sparse_vs_gated_pct": 1.7855263157894743,
+  "per_seed_gated_minus_sparse_s": [
+   -20.0,
+   0.09999999999999787,
+   -115.80000000000001
+  ],
+  "params_off": 505794,
+  "params_sparse": 522756,
+  "param_delta_pct": 0.03353539187890722
+ },
+ "hit_rates": {
+  "lm": {
+   "tag": "lm_val",
+   "mean": 0.619140625,
+   "per_layer": [
+    0.75,
+    0.7890625,
+    0.75,
+    0.765625,
+    0.4921875,
+    0.46875,
+    0.5546875,
+    0.3828125
+   ]
+  },
+  "standard": {
+   "mean": null,
+   "note": "MQAR 命中率由 G 的相对稀疏度解释；wall 与 acc 读数见 recall"
+  }
+ },
+ "recall": {
+  "standard": {
+   "config": {
+    "vocab": 32,
+    "pairs": 4,
+    "filler": 0,
+    "steps": 300,
+    "batch": 32,
+    "seeds": [
+     0,
+     1,
+     2
+    ]
+   },
+   "arms_res": {
+    "sgc-h": [
+     {
+      "seed": 0,
+      "acc": 0.99609375,
+      "non_embed": 132298,
+      "wall_s": 17.374791383743286
+     },
+     {
+      "seed": 1,
+      "acc": 0.96484375,
+      "non_embed": 132298,
+      "wall_s": 16.392282724380493
+     },
+     {
+      "seed": 2,
+      "acc": 0.9921875,
+      "non_embed": 132298,
+      "wall_s": 16.779726266860962
+     }
+    ],
+    "gated": [
+     {
+      "seed": 0,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 15.88973355293274
+     },
+     {
+      "seed": 1,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 15.36362075805664
+     },
+     {
+      "seed": 2,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 15.215132474899292
+     }
+    ],
+    "sparse": [
+     {
+      "seed": 0,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 15.138174057006836
+     },
+     {
+      "seed": 1,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 16.913934469223022
+     },
+     {
+      "seed": 2,
+      "acc": 1.0,
+      "non_embed": 136644,
+      "wall_s": 15.976314783096313
+     }
+    ]
+   },
+   "summary": {
+    "mean_acc": {
+     "sgc-h": 0.984375,
+     "gated": 1.0,
+     "sparse": 1.0
+    },
+    "mean_wall_s": {
+     "sgc-h": 16.848933458328247,
+     "gated": 15.489495595296225,
+     "sparse": 16.00947443644206
+    }
+   },
+   "paired_sparse_minus_sgch": {
+    "mean": 0.015625,
+    "ci95": [
+     0.00390625,
+     0.03515625
+    ],
+    "n": 3,
+    "seeds_positive": 3
+   },
+   "paired_sparse_minus_gated": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 3,
+    "seeds_positive": 0
+   }
+  },
+  "highload": {
+   "config": {
+    "vocab": 128,
+    "pairs": 8,
+    "filler": 128,
+    "steps": 300,
+    "batch": 32,
+    "seeds": [
+     0,
+     1,
+     2
+    ]
+   },
+   "arms_res": {
+    "sgc-h": [
+     {
+      "seed": 0,
+      "acc": 0.9296875,
+      "non_embed": 138442,
+      "wall_s": 57.3096489906311
+     },
+     {
+      "seed": 1,
+      "acc": 0.9453125,
+      "non_embed": 138442,
+      "wall_s": 55.97932410240173
+     },
+     {
+      "seed": 2,
+      "acc": 0.91015625,
+      "non_embed": 138442,
+      "wall_s": 56.39292526245117
+     }
+    ],
+    "gated": [
+     {
+      "seed": 0,
+      "acc": 0.98046875,
+      "non_embed": 142788,
+      "wall_s": 85.94297504425049
+     },
+     {
+      "seed": 1,
+      "acc": 1.0,
+      "non_embed": 142788,
+      "wall_s": 82.08490824699402
+     },
+     {
+      "seed": 2,
+      "acc": 0.984375,
+      "non_embed": 142788,
+      "wall_s": 77.8054780960083
+     }
+    ],
+    "sparse": [
+     {
+      "seed": 0,
+      "acc": 0.97265625,
+      "non_embed": 142788,
+      "wall_s": 76.48127698898315
+     },
+     {
+      "seed": 1,
+      "acc": 0.96875,
+      "non_embed": 142788,
+      "wall_s": 86.30702233314514
+     },
+     {
+      "seed": 2,
+      "acc": 0.98046875,
+      "non_embed": 142788,
+      "wall_s": 89.7801194190979
+     }
+    ]
+   },
+   "summary": {
+    "mean_acc": {
+     "sgc-h": 0.9283854166666666,
+     "gated": 0.98828125,
+     "sparse": 0.9739583333333334
+    },
+    "mean_wall_s": {
+     "sgc-h": 56.56063278516134,
+     "gated": 81.94445379575093,
+     "sparse": 84.18947291374207
+    }
+   },
+   "paired_sparse_minus_sgch": {
+    "mean": 0.045572916666666664,
+    "ci95": [
+     0.0234375,
+     0.0703125
+    ],
+    "n": 3,
+    "seeds_positive": 3
+   },
+   "paired_sparse_minus_gated": {
+    "mean": -0.014322916666666666,
+    "ci95": [
+     -0.03125,
+     -0.00390625
+    ],
+    "n": 3,
+    "seeds_positive": 0
+   }
+  }
+ },
+ "checks": {
+  "A_bitwise_off": true,
+  "B_invariants": true,
+  "D_lm_cheap": false,
+  "E_lm_quality": true,
+  "F_recall": false,
+  "G_sparsity_attribution": false,
+  "H_cost_honesty": true
+ },
+ "verdict": "NOT_ALL_GATES",
+ "honest_boundaries": [
+  "硬门是 §14 软门的**规则变更**（低置信注入被丢弃），不宣称逐位  等价；关闭旋钮逐位回 §14 由 A 判定，差异读数由 C 如实给出。",
+  "稀疏读出不进写路径：unique/group/K 轮递推/scatter 仍在，  降本来自 out_proj 与 fallback 的稀疏化，不宣称表计算归零。",
+  "LM 真训为 tiny.yaml 测试夹具（200 步 / 102400 tokens / 2 vCPU），  不等于 §6 的 130M/790M 规模化真训或公开基准横评。",
+  "MQAR 是合成联想召回协议（结构探针），不等于 PG-19/LongBench-E  这类公开真实任务；召回臂与 §14 同口径。",
+  "CPU wall 为 2 vCPU 读数且已知跨轮次波动；本轮全部同环境连续重测、  3 seeds 平均，不挑跑得快的轮次报。",
+  "训练噪声下的端到端稳健性由 verify_training_noise_robustness.py  单独判定，不与本脚本读数混算。",
+  "不宣称超越任何基线、不宣称 SOTA、不宣称跨环境便宜。"
+ ]
+}

@@ -1,0 +1,319 @@
+{
+  "generated_by": "scripts/sgc_v6_search.py",
+  "created": "2026-12-20 12:58:33",
+  "preregistered_before_results": true,
+  "prereg_doc": "docs/SGC_V6_PREREG.md",
+  "probe": true,
+  "grid": {
+    "switches": [
+      "inject_rms",
+      "read_rms",
+      "read_balance"
+    ],
+    "configs": 8,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "lr_main": 0.003,
+    "lr_robust": [
+      0.001,
+      0.006
+    ],
+    "fixed": "arch_v4=True, gain=l2/1.0"
+  },
+  "fairness": {
+    "opponent_windows_reused_from": "docs/PRODUCTION_TRAIN_RESULTS_V4.json",
+    "only_sgc_trained": true,
+    "ledger_same_v3": true
+  },
+  "groups": {
+    "inject_rms=0/read_rms=0/read_balance=0/lr0.003": {
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.356519635822371,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.1374145274938863,
+        "ci95": [
+          0.12097649451735293,
+          0.15392961487034829
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5822743107033391,
+        "ci95": [
+          -0.617592055529196,
+          -0.5456201048389234
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.356519635822371
+        }
+      ]
+    },
+    "inject_rms=0/read_rms=0/read_balance=1/lr0.003": {
+      "flags": [
+        false,
+        false,
+        true
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.341823900370518,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.1227187920420331,
+        "ci95": [
+          0.10778172106577305,
+          0.13818606309360476
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5969700461551923,
+        "ci95": [
+          -0.6317962905678862,
+          -0.5608589633965715
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.341823900370518
+        }
+      ]
+    },
+    "inject_rms=0/read_rms=1/read_balance=0/lr0.003": {
+      "flags": [
+        false,
+        true,
+        false
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.3532484851856315,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.1341433768571465,
+        "ci95": [
+          0.11886032093751366,
+          0.14884614225858483
+        ],
+        "wins": 1,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.585545461340079,
+        "ci95": [
+          -0.6202466268988609,
+          -0.5495369551851907
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.3532484851856315
+        }
+      ]
+    },
+    "inject_rms=0/read_rms=1/read_balance=1/lr0.003": {
+      "flags": [
+        false,
+        true,
+        true
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.3427165047164387,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.12361139638795393,
+        "ci95": [
+          0.10960223504854576,
+          0.1371026611119226
+        ],
+        "wins": 1,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5960774418092716,
+        "ci95": [
+          -0.6302105791504179,
+          -0.5609683838968492
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.3427165047164387
+        }
+      ]
+    },
+    "inject_rms=1/read_rms=0/read_balance=0/lr0.003": {
+      "flags": [
+        true,
+        false,
+        false
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.9494768797125794,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.7303717713840948,
+        "ci95": [
+          0.6998910073329102,
+          0.7617255983747372
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": 0.010682933186869295,
+        "ci95": [
+          -0.022860619456676,
+          0.04449875245967421
+        ],
+        "wins": 19,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.9494768797125794
+        }
+      ]
+    },
+    "inject_rms=1/read_rms=0/read_balance=1/lr0.003": {
+      "flags": [
+        true,
+        false,
+        true
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.604925161590028,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.38582005326154317,
+        "ci95": [
+          0.3640087431351507,
+          0.4083292184386275
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.3338687849356823,
+        "ci95": [
+          -0.3689768251101091,
+          -0.2986908096798762
+        ],
+        "wins": 47,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.604925161590028
+        }
+      ]
+    },
+    "inject_rms=1/read_rms=1/read_balance=0/lr0.003": {
+      "flags": [
+        true,
+        true,
+        false
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.7809024407878873,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.5617973324594027,
+        "ci95": [
+          0.5354804032723468,
+          0.5887987371489238
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.15789150573782287,
+        "ci95": [
+          -0.18503864553247693,
+          -0.1310144755368276
+        ],
+        "wins": 46,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.7809024407878873
+        }
+      ]
+    },
+    "inject_rms=1/read_rms=1/read_balance=1/lr0.003": {
+      "flags": [
+        true,
+        true,
+        true
+      ],
+      "lr": 0.003,
+      "mean_bpc": 3.486052694326058,
+      "sgc_vs_mamba": {
+        "mean_diff": 0.2669475859975729,
+        "ci95": [
+          0.24940980775701166,
+          0.28338964616014567
+        ],
+        "wins": 0,
+        "windows": 48
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.45274125219965256,
+        "ci95": [
+          -0.4863592420842061,
+          -0.4201388532975796
+        ],
+        "wins": 48,
+        "windows": 48
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "bpc": 3.486052694326058
+        }
+      ]
+    }
+  },
+  "gate_rows": [],
+  "gates": {},
+  "n4_detail": {
+    "ledger_same_v3": true,
+    "attention_free": true,
+    "gradcheck": true
+  },
+  "n5_defaults_bitwise": true,
+  "winner": null,
+  "failures": [],
+  "verdict": "INCOMPLETE",
+  "cache_file": "docs/SGC_V6_RUNS.json",
+  "cached_runs": 8,
+  "default_switches_all_false": true,
+  "elapsed_s": 562.6,
+  "boundaries": [
+    "判据在产物生成前已固定，不放宽、不挑档",
+    "8 个主档配置全部如实登记",
+    "tiny 机制对照，不进 ICML 200M 主表",
+    "与 V1/V2/V3/V4 真训表、轴 1 网格及各类对照台各自成立、不得冲抵",
+    "§9 诚实边界不撤销"
+  ]
+}

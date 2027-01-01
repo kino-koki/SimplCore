@@ -1,0 +1,24 @@
+{
+  "generated_by": "scripts/keyed_lm_bench.py --dual",
+  "created": "2026-12-21 20:31:35",
+  "verdict": "DUAL_PASS",
+  "corpus": {
+    "kind": "synthetic keyed long-range",
+    "V": 62,
+    "K": 8,
+    "sha": "0d05dd54fa1a6a54",
+    "trigger": 8,
+    "value_rule": "value=K+1+key",
+    "period": 4,
+    "n_train_seg": 2000,
+    "not_natural_language": true
+  },
+  "bigram_trigger_value_spread": 0.0,
+  "trig_positions_ok": true,
+  "value_rule_ok": true,
+  "key_value_ground_truth_ok": true,
+  "bigram_context_delta": 0.00036601355873805533,
+  "bigram_boundary_effect": 0.00036601355873805533,
+  "param_ledger_identical": true,
+  "note": "语料长程依赖 ground truth 已知；bigram 在 trigger 后跨 value 均匀 ⇒ 局部统计不能解释前缀敏感性"
+}

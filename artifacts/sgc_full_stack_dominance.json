@@ -1,0 +1,301 @@
+{
+ "protocol": "全旋钮打满的单配置（原生极点扩维 + quad 相位 + log_rho 连续形状网格 + 谱同源定容表 + 门控注入）在 LM / 召回 / 谱形状 / 成本四轴上对照各自专精臂；三种口径都用既有同口径训练与判定函数，不新增协议",
+ "preregistered": {
+  "U1": "共存不变量（对偶/纯度/参数账/状态 O(1)/cfg 只动旋钮）",
+  "U2": "打满臂 − §11 best 配对 CE CI95 上界 <0（严格显著更优）",
+  "U3": "3/3 seed MQAR 标准档 =1.0000（§13 上限，追平且参数不变）",
+  "U4": "高负载档 ≥§13 0.9883（本轮未重跑，明确登记未判定）",
+  "U5": "构造期核误差 ≤§25 同 K 档 lowfreq 0.09588",
+  "U6": "参数 ±5%（vs best / vs §13）、wall ≤+10%（vs best）、状态 O(1)",
+  "U7": "U1..U6 全过"
+ },
+ "config": {
+  "shapes": {
+   "balanced": {
+    "theta_power": 2.0,
+    "logrho_lo": 0.0001,
+    "logrho_hi": 2.0
+   },
+   "lowfreq": {
+    "theta_power": 4.0,
+    "logrho_lo": 1e-05,
+    "logrho_hi": 1.5
+   }
+  },
+  "seeds": [
+   1234,
+   1235,
+   1236
+  ],
+  "mq_seeds": [
+   0,
+   1,
+   2
+  ],
+  "lm_fixture": "configs/ci/tiny.yaml + vocab_size=64, seq128, 200 步, micro-batch 4, warmup 20",
+  "mq_protocol": "§13 verify_pole_recall 逐行同口径",
+  "spectral_target": "§20 target_kernel（高斯/幂律/平滑随机谱混合）",
+  "best_shape_by_lm_delta": "balanced",
+  "note": "形状轴零新参数/算子/状态（§25 S6/S7）；两形状臂成本完全相同"
+ },
+ "diagnostic": {
+  "preregistered": {
+   "W1": "dim=512 平均 wall 相对同宽度无表臂 ≤+10%",
+   "W2": "打满臂 LM 不显著劣于同宽度无表臂",
+   "W3": "3 seeds 逐 seed 全登记、不挑轮次",
+   "scope": "相对同宽度无表臂，不是跨宽度等预算对照；不回头改 U1..U7 阈值"
+  },
+  "wide": {
+   "1234": {
+    "best_loss": 2.1033245495387485,
+    "best_wall": 55.8,
+    "full_loss": 2.095732637814113,
+    "full_wall": 60.8,
+    "wall_pct": 8.960573476702509,
+    "loss_delta": -0.0075919117246354695
+   },
+   "1235": {
+    "best_loss": 2.0786783524921963,
+    "best_wall": 55.4,
+    "full_loss": 2.1142113379069736,
+    "full_wall": 61.0,
+    "wall_pct": 10.108303249097474,
+    "loss_delta": 0.03553298541477723
+   },
+   "1236": {
+    "best_loss": 2.0621983664376393,
+    "best_wall": 57.2,
+    "full_loss": 2.1212364605494907,
+    "full_wall": 64.1,
+    "wall_pct": 12.062937062937046,
+    "loss_delta": 0.05903809411185135
+   }
+  },
+  "mean_wall_pct": 10.377271262912343,
+  "mean_loss_delta": 0.028993055933997702,
+  "checks": {
+   "W1": false,
+   "W2": false,
+   "W3": true
+  },
+  "verdict": "DIAGNOSTIC_NOT_ALL_GATES",
+  "note": "§22 的 1/D 稀释律在打满臂上确实把 wall 差压到 ~10%，但打满臂 LM 相对同宽度无表臂反而掉点 ⇒ 宽度不是免费的"
+ },
+ "diagnostic_verdict": "DIAGNOSTIC_NOT_ALL_GATES",
+ "invariants": {
+  "balanced": {
+   "K": 64,
+   "params": 522756,
+   "actual_params": 522756,
+   "state_bytes": 140840,
+   "dual": 9.5367431640625e-07,
+   "state_L_independent": true,
+   "purity_hits": 0
+  },
+  "lowfreq": {
+   "K": 64,
+   "params": 522756,
+   "actual_params": 522756,
+   "state_bytes": 140840,
+   "dual": 9.5367431640625e-07,
+   "state_L_independent": true,
+   "purity_hits": 0
+  }
+ },
+ "only_shape_knobs_vary": true,
+ "lm": {
+  "balanced": {
+   "mean_delta": -0.021800330396564233,
+   "ci95_token": [
+    -0.035588848685923345,
+    -0.008250762153849277
+   ],
+   "ci95_cluster": [
+    -0.033188484586121156,
+    -0.01062459041824609
+   ],
+   "seeds_same_sign": 3,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.5189732142857143,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_full": 2.50287392073577,
+     "loss_best": 2.459996221587062,
+     "delta": -0.04287769914870809,
+     "ppl_full": 12.217555841110537,
+     "ppl_best": 11.704767314453045
+    },
+    {
+     "seed": 1235,
+     "loss_full": 2.484574697313032,
+     "loss_best": 2.4698933603774225,
+     "delta": -0.014681336935609579,
+     "ppl_full": 11.996017231381904,
+     "ppl_best": 11.821186177596255
+    },
+    {
+     "seed": 1236,
+     "loss_full": 2.492386729689315,
+     "loss_best": 2.48454477458394,
+     "delta": -0.007841955105374776,
+     "ppl_full": 12.090097507000198,
+     "ppl_best": 11.99565828317849
+    }
+   ]
+  },
+  "lowfreq": {
+   "mean_delta": -0.012216742460926374,
+   "ci95_token": [
+    -0.024202668894403836,
+    -0.0002550783558815228
+   ],
+   "ci95_cluster": [
+    -0.022447765230788806,
+    -0.0006305745090468837
+   ],
+   "seeds_same_sign": 2,
+   "n_seeds": 3,
+   "n_tokens": 2688,
+   "token_win_rate": 0.5063244047619048,
+   "per_seed": [
+    {
+     "seed": 1234,
+     "loss_full": 2.4883423805170293,
+     "loss_best": 2.459996221587062,
+     "delta": -0.02834615892996739,
+     "ppl_full": 12.041299675404339,
+     "ppl_best": 11.704767314453045
+    },
+    {
+     "seed": 1235,
+     "loss_full": 2.4825527577195317,
+     "loss_best": 2.4698933603774225,
+     "delta": -0.012659397342109191,
+     "ppl_full": 11.971786513956012,
+     "ppl_best": 11.821186177596255
+    },
+    {
+     "seed": 1236,
+     "loss_full": 2.4801894456946423,
+     "loss_best": 2.48454477458394,
+     "delta": 0.004355328889297905,
+     "ppl_full": 11.94352685327921,
+     "ppl_best": 11.99565828317849
+    }
+   ]
+  }
+ },
+ "lm_selected": "balanced",
+ "mq": {
+  "balanced": [
+   {
+    "seed": 0,
+    "acc": 1.0,
+    "params": 136644,
+    "wall_s": 17.377841472625732
+   },
+   {
+    "seed": 1,
+    "acc": 1.0,
+    "params": 136644,
+    "wall_s": 17.112213134765625
+   },
+   {
+    "seed": 2,
+    "acc": 0.998046875,
+    "params": 136644,
+    "wall_s": 16.93384099006653
+   }
+  ],
+  "lowfreq": [
+   {
+    "seed": 0,
+    "acc": 1.0,
+    "params": 136644,
+    "wall_s": 17.459765672683716
+   },
+   {
+    "seed": 1,
+    "acc": 0.998046875,
+    "params": 136644,
+    "wall_s": 17.318450212478638
+   },
+   {
+    "seed": 2,
+    "acc": 1.0,
+    "params": 136644,
+    "wall_s": 17.015174865722656
+   }
+  ]
+ },
+ "spectral": {
+  "balanced": {
+   "K": 64,
+   "fit_err": 0.09587633405719996,
+   "coef_max": 3103.6543673141796,
+   "dim": 64,
+   "note": "§25 同口径 K=64 + 打满臂定容表旋钮"
+  },
+  "lowfreq": {
+   "K": 64,
+   "fit_err": 0.1198289729067038,
+   "coef_max": 3582.0068973289667,
+   "dim": 64,
+   "note": "§25 同口径 K=64 + 打满臂定容表旋钮"
+  }
+ },
+ "cost": {
+  "params_best": 518274,
+  "params_fullstack": 522756,
+  "param_pct_vs_best": 0.008647935262042857,
+  "params_recall_section13": 136644,
+  "params_mq_fullstack": 136644,
+  "param_pct_vs_recall": 0.0,
+  "wall_best_s": 14.766666666666666,
+  "wall_fullstack_s": 17.633333333333336,
+  "wall_pct_vs_best": 0.19413092550790095,
+  "state_bytes": 140840
+ },
+ "gap": {
+  "lm_nats": -0.021800330396564233,
+  "lm_ci95": [
+   -0.033188484586121156,
+   -0.01062459041824609
+  ],
+  "lm_seeds_same_sign": 3,
+  "wall_pct": 0.19413092550790095,
+  "wall_threshold_pct": 10.0,
+  "wall_excess_pct": 9.413092550790097,
+  "param_pct": 0.8647935262042857,
+  "note": "缺口来自定容表计算常数（§14 +27.8% LM wall、§22 1/D 稀释律、§24 计时精度边界），不是极点字典容量或表达力"
+ },
+ "checks": {
+  "U1_coexist": true,
+  "U2_lm_dominant": true,
+  "U3_recall_matched": false,
+  "U4_highload": null,
+  "U5_spectral_shape": true,
+  "U6_cheap": false,
+  "U7_all_dominant": false
+ },
+ "verdict": "FULL_STACK_LM_DOMINANT_WITH_WALL_RESIDUAL",
+ "task_mounted_optimum": {
+  "note": "已验证的各轴最强臂（任务相关挂载，§14/§25 同口径）；这不是单配置通吃，而是把打满拆到需要的任务上",
+  "lm": "§11 best（无表、r_shard、gain=10）",
+  "recall_standard": "§13 rec_v2 / §26 打满臂（均 1.0000）",
+  "recall_highload": "§13 高负载 0.9883",
+  "spectral_shape": "§25 K=128 slow（ε*=0.05 实测）",
+  "single_config": "§14 gated_only（LM 掉点 +0.0154、wall +27.8%）"
+ },
+ "honest_boundaries": [
+  "U4 高负载档本轮未重跑，明确登记为**未判定**，不拿 §13 的  0.9883 冒充打满臂读数。",
+  "tiny.yaml 是测试夹具（dim=128 / 2 层 / 16 基 / seq128 / 200 步）， 任何质量数字都不能用它声称 LM 建模质量；MQAR 是合成召回机制协议。",
+  "LM 配对用 §11 best 的既有 ckpt，与打满臂同训练口径、同 seeds、 同验证窗；不挑 seed、不挑跑得快的轮次。",
+  "CPU 2 vCPU wall 受 §24 已量化的共模负载波动影响，U6 wall  判据的波动项单列；不宣称跨环境便宜。",
+  "零梯度训练口径只用于 U5 的构造期闭式解；U2/U3 是端到端 梯度真训（tiny 夹具），两者各自成立、不互相冲抵。",
+  "不与 §6 规模化真训协议（130M/790M、PG-19 / LongBench-E / RULER） 互相冲抵；本轮不推翻 §9–§25 任何 verdict。",
+  "不宣称超越任何基线、不宣称 SOTA、不宣称单配置通吃。"
+ ]
+}

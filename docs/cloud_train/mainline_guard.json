@@ -1,0 +1,100 @@
+{
+  "equivalence": {
+    "16": {
+      "out": 5.960464477539063e-08,
+      "grad": 9.5367431640625e-07,
+      "state_v": 0.0,
+      "state_t": 0.0,
+      "state_freq": 0.0,
+      "state_occ": 0,
+      "state_pj": 0,
+      "state_pt": 0.0,
+      "keys_equal": true,
+      "flat_ok": true
+    },
+    "32": {
+      "out": 2.384185791015625e-07,
+      "grad": 4.76837158203125e-07,
+      "state_v": 0.0,
+      "state_t": 0.0,
+      "state_freq": 0.0,
+      "state_occ": 0,
+      "state_pj": 0,
+      "state_pt": 0.0,
+      "keys_equal": true,
+      "flat_ok": true
+    },
+    "64": {
+      "out": 3.5762786865234375e-07,
+      "grad": 4.76837158203125e-07,
+      "state_v": 0.0,
+      "state_t": 0.0,
+      "state_freq": 0.0,
+      "state_occ": 0,
+      "state_pj": 0,
+      "state_pt": 0.0,
+      "keys_equal": true,
+      "flat_ok": true
+    },
+    "128": {
+      "out": 4.76837158203125e-07,
+      "grad": 7.152557373046875e-07,
+      "state_v": 0.0,
+      "state_t": 0.0,
+      "state_freq": 0.0,
+      "state_occ": 0,
+      "state_pj": 0,
+      "state_pt": 0.0,
+      "keys_equal": true,
+      "flat_ok": true
+    }
+  },
+  "duality": {
+    "full_vs_chunk": 0.0,
+    "full_vs_stream": 3.725290298461914e-08,
+    "full_vs_inherit_first": 3.725290298461914e-08,
+    "full_vs_inherit_second": 2.9802322387695312e-08,
+    "threshold": 6e-07,
+    "passed": true
+  },
+  "state": {
+    "bytes": [
+      35392,
+      35392,
+      35392,
+      35392
+    ],
+    "independent_of_L": true,
+    "passed": true
+  },
+  "purity": {
+    "config_mixer": "sgc",
+    "enabled": true,
+    "no_forbidden_modules": true,
+    "no_pairwise_softmax_op": true,
+    "no_qkv": true,
+    "no_rope_op": true,
+    "purity_marker": true,
+    "kernel_time_invariant": true,
+    "hash_read_fixed_dim_vector": true,
+    "no_growing_kv": true,
+    "state_dict_keys_stable": true,
+    "passed": true
+  },
+  "fallback": {
+    "flat_ok": false,
+    "forward_vs_step": 0.0,
+    "passed": true
+  },
+  "scope": {
+    "changed_files": [
+      "simplcore/core/arch/sgc_h_long.py"
+    ],
+    "only_sgc_h_long": true,
+    "sgc_h_long_not_in_manifest": true,
+    "state_bytes_method_intact": true,
+    "step_method_intact": true,
+    "chunk_forward_alias": true,
+    "passed": true
+  }
+}

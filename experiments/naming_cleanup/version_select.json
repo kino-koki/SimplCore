@@ -1,0 +1,1332 @@
+{
+  "protocol": {
+    "question": "X+数字迭代脚步版本族：哪一条真正最好同时最便宜？",
+    "families": [
+      "research/axis_sweep/vNN_*/core*.py",
+      "scripts/rNN_verifier_entry.py (+ validate_rNN.py)"
+    ],
+    "discipline": "每版实测；质量与成本双轴 Pareto；未选中版本从树删除，git 历史保留",
+    "scope": "统一探针历史结果 + 本轮动态可执行性实测；CI 夹具规模"
+  },
+  "core_versions": [
+    {
+      "tag": "v25_res",
+      "file": "research/axis_sweep/v25_res/core.py",
+      "importable": true,
+      "public_classes": [
+        "DualViewMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 1341520.1,
+      "history": {
+        "n_json_scanned": 10,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v26_gate",
+      "file": "research/axis_sweep/v26_gate/core.py",
+      "importable": true,
+      "public_classes": [
+        "DualViewMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 752511.5,
+      "history": {
+        "n_json_scanned": 10,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v28_chan",
+      "file": "research/axis_sweep/v28_chan/core.py",
+      "importable": true,
+      "public_classes": [
+        "ChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 707998.8,
+      "history": {
+        "n_json_scanned": 9,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v29_indep",
+      "file": "research/axis_sweep/v29_indep/core.py",
+      "importable": true,
+      "public_classes": [
+        "ChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 815188.9,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v32_combo",
+      "file": "research/axis_sweep/v32_combo/core.py",
+      "importable": true,
+      "public_classes": [
+        "DualViewMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 973238.6,
+      "history": {
+        "n_json_scanned": 11,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v33_split",
+      "file": "research/axis_sweep/v33_split/core.py",
+      "importable": true,
+      "public_classes": [
+        "SplitRouterMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 670688.4,
+      "history": {
+        "n_json_scanned": 11,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v34_dual",
+      "file": "research/axis_sweep/v34_dual/core.py",
+      "importable": true,
+      "public_classes": [
+        "DualChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 704129.7,
+      "history": {
+        "n_json_scanned": 15,
+        "by_step_class": {
+          "s500": {
+            "nll": 0.9528,
+            "em": 0.875,
+            "wall": 116.3,
+            "steps": 500,
+            "param_count": null,
+            "state_bytes": 16384,
+            "file": "formal_content.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v35_asym",
+      "file": "research/axis_sweep/v35_asym/core_ha20.py",
+      "importable": true,
+      "public_classes": [
+        "DualChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 685614.7,
+      "history": {
+        "n_json_scanned": 6,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v35_asym",
+      "file": "research/axis_sweep/v35_asym/core_ha24.py",
+      "importable": true,
+      "public_classes": [
+        "DualChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 474594.2,
+      "history": {
+        "n_json_scanned": 6,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v35_asym",
+      "file": "research/axis_sweep/v35_asym/core_ha28.py",
+      "importable": true,
+      "public_classes": [
+        "DualChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 456127.4,
+      "history": {
+        "n_json_scanned": 6,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v45_vocab",
+      "file": "research/axis_sweep/v45_vocab/core_v45.py",
+      "importable": true,
+      "public_classes": [
+        "DualChannelMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 695316.7,
+      "history": {
+        "n_json_scanned": 28,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v48_attn",
+      "file": "research/axis_sweep/v48_attn/core_attn.py",
+      "importable": true,
+      "public_classes": [
+        "FullAttentionMixer"
+      ],
+      "param_count": 10241,
+      "param_bytes": 40964,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 762039.9,
+      "history": {
+        "n_json_scanned": 109,
+        "by_step_class": {
+          "s800": {
+            "nll": 4.192,
+            "em": 0.0167,
+            "wall": 12.2,
+            "steps": 800,
+            "param_count": null,
+            "state_bytes": null,
+            "file": "best_b.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v49_tf",
+      "file": "research/axis_sweep/v49_tf/core_tf.py",
+      "importable": true,
+      "public_classes": [
+        "FullTransformer"
+      ],
+      "param_count": 16385,
+      "param_bytes": 65540,
+      "state_bytes": 16384,
+      "import_us": 656202.4,
+      "history": {
+        "n_json_scanned": 43,
+        "by_step_class": {
+          "s800": {
+            "nll": 4.2175,
+            "em": 0.0083,
+            "wall": 62.2,
+            "steps": 800,
+            "param_count": null,
+            "state_bytes": null,
+            "file": "final_tf_budget_b.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v50_comp",
+      "file": "research/axis_sweep/v50_comp/core_v50.py",
+      "importable": true,
+      "public_classes": [
+        "ContentBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 638780.6,
+      "history": {
+        "n_json_scanned": 12,
+        "by_step_class": {
+          "s800": {
+            "nll": 1.7415,
+            "em": 0.6333,
+            "wall": 143.3,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_cb_c.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v51_win",
+      "file": "research/axis_sweep/v51_win/core_v51.py",
+      "importable": true,
+      "public_classes": [
+        "WinBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 670202.9,
+      "history": {
+        "n_json_scanned": 18,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.6383,
+            "em": 0.95,
+            "wall": 859.1,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "g_sdense_bfull.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v52_alloc",
+      "file": "research/axis_sweep/v52_alloc/core_v52.py",
+      "importable": true,
+      "public_classes": [
+        "AllocBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 735814.8,
+      "history": {
+        "n_json_scanned": 1,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v53_mix",
+      "file": "research/axis_sweep/v53_mix/core_v53.py",
+      "importable": true,
+      "public_classes": [
+        "MixBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 756633.3,
+      "history": {
+        "n_json_scanned": 1,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v54_temp",
+      "file": "research/axis_sweep/v54_temp/core_v54.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 671593.6,
+      "history": {
+        "n_json_scanned": 10,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.4766,
+            "em": 0.9667,
+            "wall": 140.1,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_ga10.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v56_slots",
+      "file": "research/axis_sweep/v56_slots/core_v56.py",
+      "importable": true,
+      "public_classes": [
+        "SlotBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "DK": 16,
+      "DV": 16,
+      "state_bytes": 8192,
+      "import_us": 777438.1,
+      "history": {
+        "n_json_scanned": 5,
+        "by_step_class": {
+          "s800": {
+            "nll": 1.3059,
+            "em": 0.675,
+            "wall": 156.4,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_ga1_full.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v57_avg",
+      "file": "research/axis_sweep/v57_avg/core_v57.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 690285.0,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.5917,
+            "em": 0.95,
+            "wall": 142.7,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16512,
+            "file": "s_a03.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v58_ablate",
+      "file": "research/axis_sweep/v58_ablate/core_ab.py",
+      "importable": true,
+      "public_classes": [
+        "FullTransformer"
+      ],
+      "param_count": 16385,
+      "param_bytes": 65540,
+      "state_bytes": 16384,
+      "import_us": 650502.0,
+      "history": {
+        "n_json_scanned": 7,
+        "by_step_class": {}
+      }
+    },
+    {
+      "tag": "v59_beta",
+      "file": "research/axis_sweep/v59_beta/core_v59.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 518524.1,
+      "history": {
+        "n_json_scanned": 9,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.6567,
+            "em": 0.95,
+            "wall": 149.2,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_c.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v60_deep",
+      "file": "research/axis_sweep/v60_deep/core_v60.py",
+      "importable": true,
+      "public_classes": [
+        "DeepBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "DK": 16,
+      "DV": 16,
+      "state_bytes": 8192,
+      "import_us": 558113.4,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {
+          "s800": {
+            "nll": 1.9464,
+            "em": 0.3833,
+            "wall": 131.8,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_ga01_full.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v61_split",
+      "file": "research/axis_sweep/v61_split/core_v61.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 660623.5,
+      "history": {
+        "n_json_scanned": 7,
+        "by_step_class": {
+          "s1600": {
+            "nll": 1.0214,
+            "em": 0.7667,
+            "wall": 139.5,
+            "steps": 1600,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "l_lr002_1600.json"
+          },
+          "s800": {
+            "nll": 0.54,
+            "em": 0.9167,
+            "wall": 86.9,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_full_ga1.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v62_dot",
+      "file": "research/axis_sweep/v62_dot/core_v62.py",
+      "importable": true,
+      "public_classes": [
+        "DotBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 710288.0,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.6169,
+            "em": 0.9417,
+            "wall": 81.2,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_ga01_b1.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v63_wo",
+      "file": "research/axis_sweep/v63_wo/core_v63.py",
+      "importable": true,
+      "public_classes": [
+        "WoBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 762613.0,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {
+          "s800": {
+            "nll": 1.7248,
+            "em": 0.5917,
+            "wall": 93.0,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_wo_noO.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v64_gate",
+      "file": "research/axis_sweep/v64_gate/core_v64.py",
+      "importable": true,
+      "public_classes": [
+        "GateBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 709722.7,
+      "history": {
+        "n_json_scanned": 4,
+        "by_step_class": {
+          "s800": {
+            "nll": 2.7822,
+            "em": 0.3,
+            "wall": 95.9,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_g02.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v65_fair",
+      "file": "research/axis_sweep/v65_fair/core_v65.py",
+      "importable": true,
+      "public_classes": [
+        "FairTF"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "state_bytes": 16384,
+      "import_us": 663222.5,
+      "history": {
+        "n_json_scanned": 15,
+        "by_step_class": {
+          "s800": {
+            "nll": 4.1849,
+            "em": 0.0167,
+            "wall": 147.2,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_fair_c.json"
+          },
+          "s1600": {
+            "nll": 4.3099,
+            "em": 0.0083,
+            "wall": 277.3,
+            "steps": 1600,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "t_cos05_1600_g01.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v66_tune",
+      "file": "research/axis_sweep/v66_tune/core_v66.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 687918.3,
+      "history": {
+        "n_json_scanned": 14,
+        "by_step_class": {
+          "s1600": {
+            "nll": 0.5501,
+            "em": 1.0,
+            "wall": 331.7,
+            "steps": 1600,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_c.json"
+          },
+          "s800": {
+            "nll": 0.9734,
+            "em": 0.8583,
+            "wall": 96.6,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_cos02.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v68_step",
+      "file": "research/axis_sweep/v68_step/core_v68.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 606050.6,
+      "history": {
+        "n_json_scanned": 11,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.736,
+            "em": 0.9417,
+            "wall": 92.6,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_b.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v69_known",
+      "file": "research/axis_sweep/v69_known/core_v69.py",
+      "importable": true,
+      "public_classes": [
+        "KnownBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "state_bytes": 16384,
+      "import_us": 785561.4,
+      "history": {
+        "n_json_scanned": 17,
+        "by_step_class": {
+          "s800": {
+            "nll": 4.1327,
+            "em": 0.0333,
+            "wall": 46.9,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 4096,
+            "file": "final_rwkv_b.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v70_gap",
+      "file": "research/axis_sweep/v70_gap/core_v70.py",
+      "importable": true,
+      "public_classes": [
+        "TempBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 651687.2,
+      "history": {
+        "n_json_scanned": 20,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.7709,
+            "em": 0.9167,
+            "wall": 180.7,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "s_h16_g05.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v71_fuse",
+      "file": "research/axis_sweep/v71_fuse/core_v71.py",
+      "importable": true,
+      "public_classes": [
+        "FusedBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 731402.8,
+      "history": {
+        "n_json_scanned": 28,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.8755,
+            "em": 0.9083,
+            "wall": 780.1,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_c.json"
+          }
+        }
+      }
+    },
+    {
+      "tag": "v72_fast",
+      "file": "research/axis_sweep/v72_fast/core_v72.py",
+      "importable": true,
+      "public_classes": [
+        "FastReadBlock"
+      ],
+      "param_count": 12289,
+      "param_bytes": 49156,
+      "B_SLOTS": 64,
+      "DK": 32,
+      "DV": 32,
+      "state_bytes": 16384,
+      "import_us": 716442.4,
+      "history": {
+        "n_json_scanned": 21,
+        "by_step_class": {
+          "s800": {
+            "nll": 0.6262,
+            "em": 0.9333,
+            "wall": 365.1,
+            "steps": 800,
+            "param_count": 12160,
+            "state_bytes": 16384,
+            "file": "final_b.json"
+          }
+        }
+      }
+    }
+  ],
+  "verifier_versions": [
+    {
+      "file": "r56_verifier_entry.py",
+      "lines": 232,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 2063.5,
+      "check_json": false
+    },
+    {
+      "file": "r57_verifier_entry.py",
+      "lines": 381,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1891.0,
+      "check_json": false
+    },
+    {
+      "file": "r58_verifier_entry.py",
+      "lines": 340,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1842.9,
+      "check_json": false
+    },
+    {
+      "file": "r59_verifier_entry.py",
+      "lines": 384,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1910.3,
+      "check_json": false
+    },
+    {
+      "file": "r60_verifier_entry.py",
+      "lines": 468,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1914.9,
+      "check_json": false
+    },
+    {
+      "file": "r61_verifier_entry.py",
+      "lines": 423,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1897.9,
+      "check_json": false
+    },
+    {
+      "file": "r62_verifier_entry.py",
+      "lines": 536,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 2101.3,
+      "check_json": false
+    },
+    {
+      "file": "r63_verifier_entry.py",
+      "lines": 683,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1815.6,
+      "check_json": false
+    },
+    {
+      "file": "r64_verifier_entry.py",
+      "lines": 695,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1604.3,
+      "check_json": false
+    },
+    {
+      "file": "r65_verifier_entry.py",
+      "lines": 753,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "Traceback (most recent call last):"
+      ],
+      "no_arg_ms": 1782.4,
+      "check_json": false
+    },
+    {
+      "file": "r66_verifier_entry.py",
+      "lines": 192,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\"}"
+      ],
+      "no_arg_ms": 1905.5,
+      "check_json": false
+    },
+    {
+      "file": "r67_verifier_entry.py",
+      "lines": 217,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"probe_module_loaded\": false, \"r66_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1896.1,
+      "check_json": false
+    },
+    {
+      "file": "r68_verifier_entry.py",
+      "lines": 208,
+      "frozen_claims": 23,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"arch_module_loaded\": false, \"checker_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1877.3,
+      "check_json": false
+    },
+    {
+      "file": "r69_verifier_entry.py",
+      "lines": 285,
+      "frozen_claims": 26,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1776.9,
+      "check_json": false
+    },
+    {
+      "file": "r70_verifier_entry.py",
+      "lines": 327,
+      "frozen_claims": 31,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1771.5,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw rows / raw T8 trace / raw B8 patch rows; T8(c) falsification registered, G18 trivial pass caught, S68-S71 gates hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"t8\": {\"n_write_fields\": 13, \"overlap\": [], \"overlap_empty\": true, \"capacity_constant\": true, \"rounds\": 4, \"all_c_true\": true, \"n_max_increased\": false, \"cap\": 18446744073709551616, \"n_max\": 64, \"spec_support\": true}, \"g18\": {\"row_count\": 36, \"best_train_at_max\": 0.015625, \"g18a_falsified\": true, \"monotone_decline\": true, \"half_lsb_trivial_all\": true, \"half_lsb_changed_rows\": 0, \"nontriv_true\": 2, \"nontriv_false\": 34, \"g18b_falsified\": true, \"ideal_all\": true, \"hash_params\": [4096, 8192, 12288, 16384, 20480, 24576, 32768, 40960, 49152], \"arms\": [\"ideal_int\", \"linear_ls\", \"poly_ls\", \"hash_bucket\", \"noisy_int\", \"noisy_int_1lsb\"]}, \"b8\": {\"status\": \"PATCH_CANDIDATE_VERIFIED_NOT_LANDED\", \"landed\": false, \"anchors\": true, \"syntax\": true, \"n_rows\": 3, \"not_a_mixer\": true, \"registry_not_polluted\": true, \"symbols\": true}}}"
+      ],
+      "fed_ms": 1804.2
+    },
+    {
+      "file": "r71_verifier_entry.py",
+      "lines": 336,
+      "frozen_claims": 40,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1901.0,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw grid rows; T9(a) falsification registered, R70 wording caveat registered, placebo/trivial gates hold, S72-S75 gates hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"row_count\": 72, \"ratio_median\": 1.0, \"ratio_max\": 1.500128, \"maxn_ratios\": [1.0, 1.0, 1.0, 0.875064, 1.0, 1.0, 1.0, 1.0], \"g18c_literal\": true, \"gd_best_maxn\": 0.015625, \"n1_median\": 1.0, \"absolute_unchanged\": true, \"over\": 4, \"under\": 12, \"equal\": 56, \"all_over_unconverged\": true, \"all_over_poly\": true, \"training_all\": true, \"placebo_all\": true, \"zero_drop\": 0, \"within_all\": true, \"breakthrough\": 0, \"hi_rows\": 62, \"lo_rows\": 10, \"hi_none\": 49, \"lo_none\": 0, \"hi_med\": 1145, \"lo_med\": 58.5, \"kappa_max\": 29566556446781.574, \"consistency\": true, \"weak_none\": 49, \"weak_ratio\": 47, \"weak_gd_med\": 0.125, \"checkpoints_present\": true}}"
+      ],
+      "fed_ms": 1652.8
+    },
+    {
+      "file": "r72_verifier_entry.py",
+      "lines": 349,
+      "frozen_claims": 41,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1766.2,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe rows and raw scorecard axes; T10(a) falsification registered, L0/L1/L2 layers enforced, S76-S79 gates hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"row_count\": 18, \"n_within\": 9, \"n_beyond\": 9, \"analytic_all\": true, \"o1_score_matches_analytic_all\": true, \"falsified\": true, \"gap_only\": true, \"o1_beyond\": [0.125, 0.25, 0.5], \"gaps_beyond\": [0.5, 0.75, 0.875], \"max_table_param\": 49152, \"table_never_o1\": true, \"n_axes\": 7, \"n_sigma\": 2, \"n_attn\": 5, \"n_blocked\": 0, \"n_l2\": 4, \"l2_all_attn\": true, \"l2_types\": {\"D3\": \"ATTENTION_BETTER_ARCHIVAL\", \"D4\": \"ATTENTION_BETTER_ARCHIVAL\", \"D5\": \"ATTENTION_BETTER_UPSTREAM\", \"D6\": \"ATTENTION_BETTER_EXTERNAL\"}, \"all_dominant\": false, \"trivial\": false, \"evidence_blob\": \"36,868 B 恒定 vs 1M KV ~120 GiB；无 KV cache / 位置表 / max_len 1.09 vs 2.35（效率轴，越小越省）；登记不重跑 2 层探针 SGC 0.398 / attention 1.000 / chance 0.125 / 局部卷积 0.427 0.875 vs 0.938 COMPLETE_BEYOND=False；质量轴只到稳态 parity；2× 对手步数对照失败 线性类 RULER 0.1–0.35 vs 全注意力 0.423 本轮跨 N_max 鸽巢对照：界内两臂皆 1.0，跨界后 O(1) 臂按 Q^-(N-N_max) 崩，表臂恒 1.0\", \"verdict\": \"T10_HOLDS_NO_DOMINANCE\"}}"
+      ],
+      "fed_ms": 1725.1
+    },
+    {
+      "file": "r73_verifier_entry.py",
+      "lines": 342,
+      "frozen_claims": 42,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1731.1,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe rows; T11(a) falsification and tightness registered, G18(d) literal-boundary caveat registered, S80-S83 gates hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"row_count\": 270, \"n_within\": 135, \"n_beyond\": 135, \"det\": true, \"distinct\": true, \"tight\": true, \"n_below\": 0, \"n_attains\": 177, \"n_spread\": 93, \"n_viol\": 0, \"per_injection\": {\"identity_trunc\": {\"n_attains_lower_bound\": 18, \"n_rows\": 18, \"min_collision_rate\": 0.0, \"max_collision_rate\": 0.875}, \"surjective_uniform\": {\"n_attains_lower_bound\": 18, \"n_rows\": 18, \"min_collision_rate\": 0.0, \"max_collision_rate\": 0.875}, \"content_hash\": {\"n_attains_lower_bound\": 5, \"n_rows\": 18, \"min_collision_rate\": 0.03125, \"max_collision_rate\": 0.875}, \"proj_sign\": {\"n_attains_lower_bound\": 0, \"n_rows\": 18, \"min_collision_rate\": 0.75, \"max_collision_rate\": 0.996094}, \"random_perm\": {\"n_attains_lower_bound\": 18, \"n_rows\": 18, \"min_collision_rate\": 0.0, \"max_collision_rate\": 0.875}}, \"cross\": {\"bit_extract\": {\"im_g_max\": 512, \"im_r_min\": 64, \"im_r_max\": 512, \"exact_rate_max\": 0.5}, \"linear_sign\": {\"im_g_max\": 512, \"im_r_min\": 10, \"im_r_max\": 74, \"exact_rate_max\": 0.03125}, \"poly_sign\": {\"im_g_max\": 512, \"im_r_min\": 14, \"im_r_max\": 123, \"exact_rate_max\": 0.007812}}, \"im_g_max\": 512, \"im_r_max\": 512, \"hw_rows\": 90, \"hw_beyond\": 45, \"n_beat\": 0, \"hw_best\": 0.5, \"non_hw_best\": 0.03125, \"verdict\": \"T11_HOLDS_BOUND_TIGHT_G18D_FALSIFIED\"}}"
+      ],
+      "fed_ms": 1790.8
+    },
+    {
+      "file": "r74_verifier_entry.py",
+      "lines": 354,
+      "frozen_claims": 43,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1676.7,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe rows; T12(a) and T12(a') falsifications registered, construction-arm legitimacy and 8.0x non-merging clauses enforced, S84-S87 gates hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"row_count\": 189, \"n_k_within\": 180, \"n_k_beyond\": 9, \"n_above\": 0, \"n_attains\": 24, \"n_below\": 165, \"n_prime\": 0, \"n_viol\": 0, \"per_protocol\": {\"explicit_code\": {\"n_attains_upper_bound\": 21, \"n_below_upper_bound\": 42, \"n_rows\": 63, \"k_res_min\": 1, \"k_res_max\": 128, \"c_compliant\": false}, \"content_gated\": {\"n_attains_upper_bound\": 3, \"n_below_upper_bound\": 60, \"n_rows\": 63, \"k_res_min\": 1, \"k_res_max\": 18, \"c_compliant\": true}, \"frozen_transfer\": {\"n_attains_upper_bound\": 0, \"n_below_upper_bound\": 63, \"n_rows\": 63, \"k_res_min\": 1, \"k_res_max\": 1, \"c_compliant\": true}}, \"eb_attains\": 21, \"eb_rows\": 21, \"ef_attains\": 0, \"ef_rows\": 42, \"explicit_cap\": {\"explicit_code\": 64, \"content_gated\": 8, \"frozen_transfer\": 1}, \"gap\": 8.0, \"c_best\": 18, \"c_at_cap\": 8, \"det\": true, \"distinct\": true, \"tight\": true, \"kwithin_consistent\": true, \"marked\": true, \"verdict\": \"T12_HOLDS_BOUND_TIGHT_CC_INACCESSIBLE\"}}"
+      ],
+      "fed_ms": 1916.9
+    },
+    {
+      "file": "r75_verifier_entry.py",
+      "lines": 348,
+      "frozen_claims": 45,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"landing_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1759.4,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw landing / coldstart reports and the recorded git diff gate; blocked cascade registered honestly; S88-S91 hold\", \"checker_loaded\": false, \"landing_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"landing_ok\": true, \"honest\": true, \"verdict\": \"R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH\", \"whitelist\": [\"scripts/validate_r56_l1.py\", \"simplcore/core/arch/__init__.py\", \"simplcore/core/model/config.py\", \"simplcore/core/model/model.py\"], \"modified_existing_py\": [\"scripts/validate_r56_l1.py\", \"simplcore/core/arch/__init__.py\", \"simplcore/core/model/config.py\", \"simplcore/core/model/model.py\"], \"gate_ok\": true, \"anchors\": true, \"syntax\": true, \"edits\": true, \"invariants_all\": true, \"g13_landed\": true, \"b8_landed\": true, \"b8_default_off\": true, \"b8_not_a_mixer\": true, \"registry_not_polluted\": true, \"zero_attn\": true, \"contrast\": true, \"closure\": 722, \"materialised\": 722, \"gitignore\": true, \"py_compile_ok\": 487, \"py_errors\": 0, \"static_ok\": true, \"status\": \"BLOCKED_MISSING_TORCH\", \"performed\": true, \"cascade_run\": false, \"cascade_green\": null, \"torch_rc\": 1, \"disk\": 0.434, \"v22_exit\": 1, \"hist_r69_green\": true, \"hist_r69_landed\": false, \"hist_r69_fixed\": false, \"hist_r70_b8\": false, \"n_landing_rows\": 4, \"landing_files\": [\"scripts/validate_r56_l1.py\", \"simplcore/core/arch/__init__.py\", \"simplcore/core/model/config.py\", \"simplcore/core/model/model.py\"]}}"
+      ],
+      "fed_ms": 1877.6
+    },
+    {
+      "file": "r76_verifier_entry.py",
+      "lines": 449,
+      "frozen_claims": 52,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1762.2,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe rows; three preregistered falsifications registered; field-level gate consistency and S92-S95 hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T13_HOLDS_WIRING_INVARIANT_THREE_FALSIFICATIONS\", \"cap_const\": true, \"overlap\": [], \"a_hit\": 0, \"a_falsified\": true, \"b_hit\": 0, \"b_falsified\": true, \"d_hit\": 0, \"d_falsified\": true, \"cap\": 18446744073709551616, \"n_max\": 64, \"theta_bytes\": 160, \"d_res_upper\": 64, \"n_rounds\": 4, \"submits_final\": 16, \"withdraws_final\": 8, \"all_c\": true, \"trace_all_c\": true, \"psi_write_fields\": [\"_current_key\", \"_submits\", \"_theta\", \"_theta0\", \"_withdraws\", \"ledger\", \"primitives\", \"verify\"], \"arch_status_fields\": [\"b\", \"bits\", \"d_model\", \"dim\", \"hidden_size\", \"m\", \"n_state\", \"precision\", \"state_dim\", \"state_dims\"], \"hook_keys\": [\"c_predicates\", \"candidate_fp\", \"frozen_space_size\", \"primitive\"], \"hook_calls\": [\"_canon\", \"_sha\", \"_theta_blob\", \"get\", \"predicate_snapshot\", \"propose\"], \"hook_readonly\": true, \"hook_no_dyn\": true, \"hook_no_vwrite\": true, \"hook_det\": true, \"c_restore\": true, \"c_rollback\": true, \"c_bitexact\": true, \"c_fpchanged\": true, \"diag_row_count\": 189, \"diag_above\": 0, \"diag_attains\": 24, \"diag_below\": 165, \"diag_viol\": 0, \"diag_cap\": {\"explicit_code\": 64, \"content_gated\": 8, \"frozen_transfer\": 1}, \"diag_gap\": 8.0, \"diag_cbest\": 18, \"dual_arm\": true, \"real_session\": true, \"external\": true, \"guard\": {\"rejected\": {\"self_score\": true, \"confidence\": true, \"self_reported\": true}, \"all_rejected\": true, \"clean_decision_accepted\": true}, \"wiring\": {\"lazy_export_branch_used\": true, \"lazy_class_module\": \"simplcore.core.arch.bounded_self_rewrite\", \"arch_all_has_bounded_self_rewrite\": true, \"not_a_mixer\": true, \"registry_not_polluted\": true}, \"conf\": {\"r70_t8_capacity_constant\": true, \"r71_t9a_falsified\": true, \"r72_t10a_falsified\": true, \"r73_t11a_falsified\": true, \"r74_t12_verdict\": \"T12_HOLDS_BOUND_TIGHT_CC_INACCESSIBLE\", \"r74_gap\": 8.0, \"r75_verdict\": \"R75_LANDED_CLEAN_HEAD_STATIC_OK_CASCADE_BLOCKED_MISSING_TORCH\", \"r75_diff_gate_ok\": true, \"r75_coldstart_status\": \"BLOCKED_MISSING_TORCH\", \"note\": \"W 只增 opt-in 挂载点，R75 白名单 diff 门保证不改 bounded_self_rewrite.py；Ψ 写入域与 arch_status 交集为空（T8），故容量类量只依赖 (m,b)，对会话轮数、梯度动态与 Ψⁿ 闭包都不变；定理 R / T10 ¬Dom / T11 紧界 / T12 D_res≤m·b 不变\"}, \"conf_ok\": true, \"n_rows\": 4}}"
+      ],
+      "fed_ms": 1647.2
+    },
+    {
+      "file": "r77_verifier_entry.py",
+      "lines": 373,
+      "frozen_claims": 56,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1956.0,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; preregistered conflict gate pinned verdict to T14_NEEDS_REVIEW with G20 registered, not washed away; field-level gate consistency and S96-S99 hold\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T14_NEEDS_REVIEW\", \"a_hit\": true, \"a_falsified\": false, \"boolean_conf\": [], \"nonmeta_conf\": [], \"conflicts\": [{\"key\": \"probe_row_count\", \"values\": [\"18\", \"189\", \"270\"]}], \"n_conf\": 1, \"n_shared\": 65, \"n_union\": 316, \"frozen\": {\"strict_rsi\": {\"n_rounds\": 7, \"values\": [\"\\\"NOT_ACHIEVED\\\"\"]}, \"g19_cleared\": {\"n_rounds\": 7, \"values\": [\"false\"]}, \"all_axes_dominant\": {\"n_rounds\": 5, \"values\": [\"false\"]}, \"l2_real_quality_blocked\": {\"n_rounds\": 5, \"values\": [\"true\"]}, \"complete_beyond\": {\"n_rounds\": 5, \"values\": [\"false\"]}, \"theorem_r_unchanged\": {\"n_rounds\": 7, \"values\": [\"true\"]}}, \"strict_all\": true, \"g19_all\": true, \"axes_all\": true, \"l2_all\": true, \"b_hit\": 0, \"b_falsified\": true, \"star\": {\"m\": 2, \"b\": 3, \"Q\": 2, \"bits\": 6, \"cap\": 64, \"n_max_int\": 6, \"N\": 6}, \"J\": {\"T1_c_predicates\": true, \"T8_capacity_constant\": true, \"T10_within_bound\": true, \"T11_bound_holds\": true, \"T11_deterministic\": true, \"T12_bound_holds\": true, \"T12_image_gate\": true, \"T12_c_compliant_below_upper\": true, \"T13_real_session\": true, \"T13_hook_readonly\": true, \"T13_not_a_mixer\": true, \"T13_gap_still_8x\": true, \"G18_evaluated\": true, \"T9_case_evaluated\": true}, \"nJ\": 14, \"allJ\": true, \"nJfalse\": 0, \"t11\": {\"collision_rate\": 0.0, \"analytic_lower_bound\": 0.0, \"bound_holds\": true, \"injection_deterministic\": true, \"im_g_le_cap\": true}, \"t12\": {\"k_res\": 8, \"upper\": 64, \"bound_holds\": true, \"readout_never_expands_image\": true, \"write_deterministic\": true, \"d_res\": 3.0, \"d_upper\": 6.0, \"c_compliant_below_upper\": true}, \"c_hit\": 0, \"c_falsified\": true, \"n_grids\": 5, \"total_rows\": 585, \"grid_rows\": [{\"module\": \"nonlinear_readout_probe\", \"grid_fn\": \"run_grid\", \"row_count\": 36, \"determinism_violations\": 0, \"image_gate_violations\": 0, \"upper_bound_violations\": 0}, {\"module\": \"readout_training_dynamics\", \"grid_fn\": \"run_grid\", \"row_count\": 72, \"determinism_violations\": 0, \"image_gate_violations\": 0, \"upper_bound_violations\": 0}, {\"module\": \"dominance_scorecard\", \"grid_fn\": \"run_grid\", \"row_count\": 18, \"determinism_violations\": 0, \"image_gate_violations\": 0, \"upper_bound_violations\": 0}, {\"module\": \"collision_theory\", \"grid_fn\": \"run_grid\", \"row_count\": 270, \"determinism_violations\": 0, \"image_gate_violations\": 0, \"upper_bound_violations\": 0}, {\"module\": \"diagnostic_resolution\", \"grid_fn\": \"run_grid\", \"row_count\": 189, \"determinism_violations\": 0, \"image_gate_violations\": 0, \"upper_bound_violations\": 0}], \"modules\": [\"nonlinear_readout_probe.py\", \"readout_training_dynamics.py\", \"dominance_scorecard.py\", \"collision_theory.py\", \"diagnostic_resolution.py\", \"bounded_self_rewrite.py\", \"wiring_enabled_probe.py\"], \"n_modules\": 7, \"gates\": {\"true_recompute_gate\": true, \"common_witness_gate\": true}, \"g20\": {\"id\": \"G20\", \"name\": \"跨轮同名元数据键复用（命名卫生债）\", \"detail\": \"probe_row_count 在 R72/R73/R74 分别表示 18/270/189；建议维护侧统一加轮次前缀或改名。本轮不擅改历史报告、不销账、不假称零冲突\", \"cleared\": false}, \"conf\": {\"note\": \"T1/T8/T9/T10/T11/T12/T13 结论逐项不翻案；定理 R 不变、D_res≤m·b 闭包不变式不变、8.0× 缺口仍是同一缺口的联合见证复核，不互相销账\", \"t13_gap_factor\": 8.0, \"t13d_prime_n_hits\": 0, \"t13_submits_final\": 16}, \"gap\": 8.0}}"
+      ],
+      "fed_ms": 1738.1
+    },
+    {
+      "file": "r78_verifier_entry.py",
+      "lines": 354,
+      "frozen_claims": 49,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1733.9,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; three preregistered falsifications registered; freeze/shadow/no-overturn field-level gates and S100-S103 hold; G20 layer delivered without overturning T14\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"a_hit\": false, \"a_falsified\": true, \"b_hit\": false, \"b_falsified\": true, \"c_hit\": false, \"c_falsified\": true, \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true, \"size\": 110618}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true, \"size\": 169649}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true, \"size\": 25509}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true, \"size\": 225889}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true, \"size\": 136366}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true, \"size\": 14195}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true, \"size\": 18106}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true, \"size\": 18077}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"sh\": {\"itemwise_equal\": true, \"n_shadow_keys\": 620, \"n_pairs\": 620, \"n_keys_union\": 362, \"n_shared_keys\": 75, \"n_shadow_conflicts\": 0, \"shadow_conflicts\": [], \"n_original_conflicts\": 1, \"original_conflicts\": [{\"key\": \"probe_row_count\", \"values\": [\"18\", \"189\", \"270\"]}], \"n_roundtrip_failures\": 0, \"field_count_conserved\": true, \"kappa_injective\": true, \"kappa_reversible\": true}, \"r77\": {\"r77_registered_conflicts\": [{\"key\": \"probe_row_count\", \"values\": [\"18\", \"189\", \"270\"]}], \"r77_t14_verdict\": \"T14_NEEDS_REVIEW\", \"recomputed_original_conflicts\": [{\"key\": \"probe_row_count\", \"values\": [\"18\", \"189\", \"270\"]}], \"itemwise_equal\": true, \"conflict_still_registered\": true, \"t14_still_needs_review\": true, \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true}, \"dl\": {\"entries\": [{\"id\": \"G1\", \"kind\": \"self-assessment as write priority\", \"cleared\": false}, {\"id\": \"G3\", \"kind\": \"1B oracle\", \"cleared\": false}, {\"id\": \"G8\", \"kind\": \"archival rerun whitewash\", \"cleared\": false}, {\"id\": \"G11\", \"kind\": \"chunked scan for variable coefficients\", \"cleared\": false}, {\"id\": \"G12\", \"kind\": \"writable readout address\", \"cleared\": false}, {\"id\": \"G13\", \"kind\": \"clean-HEAD chain repro\", \"cleared\": false}, {\"id\": \"G14\", \"kind\": \"trained lambda/alpha projection\", \"cleared\": false}, {\"id\": \"G16\", \"kind\": \"nonlinear readout tight bound\", \"cleared\": false}, {\"id\": \"G17\", \"kind\": \"self-diagnostic evidence bound\", \"cleared\": false}, {\"id\": \"G18\", \"kind\": \"trainable / hardware-friendly readout\", \"cleared\": false}, {\"id\": \"G19\", \"kind\": \"real-task tightness\", \"cleared\": false}, {\"id\": \"G20\", \"kind\": \"cross-round metadata key reuse (naming hygiene)\", \"cleared\": false}, {\"id\": \"L2\", \"kind\": \"real quality axis (1B LM / benchmark / ppl / CI)\", \"cleared\": false}, {\"id\": \"L3-b\", \"kind\": \"device binary\", \"cleared\": false}, {\"id\": \"R75-cascade\", \"kind\": \"V22-V26 cascade on a torch host\", \"cleared\": false}], \"n_debts\": 15, \"n_cleared\": 0, \"ids\": [\"G1\", \"G3\", \"G8\", \"G11\", \"G12\", \"G13\", \"G14\", \"G16\", \"G17\", \"G18\", \"G19\", \"G20\", \"L2\", \"L3-b\", \"R75-cascade\"], \"g20_namespace_layer_delivered\": true, \"g20_historical_conflict_erased\": false, \"g20_semantics\": \"命名规范层已交付；历史冲突仍如实登记，不是被抹掉\"}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"n_shadow_keys\": 620, \"n_pairs\": 620, \"true_freeze_gate\": true, \"true_shadow_gate\": true, \"no_overturn_gate\": true}, \"n_freeze_rows\": 8, \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1904.8
+    },
+    {
+      "file": "r79_verifier_entry.py",
+      "lines": 381,
+      "frozen_claims": 54,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1684.8,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; two preregistered falsifications plus the T16(b') HIT registered honestly; freeze/witness/strata/no-overturn field-level gates and S104-S107 hold; G21 registered without editing any historical bit\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T16_NEEDS_REVIEW\", \"a_hit\": 0, \"a_falsified\": true, \"b_hit\": true, \"b_falsified\": false, \"c_hit\": 0, \"c_falsified\": true, \"d_ok\": true, \"led\": {\"entries\": [{\"id\": \"G1\", \"kind\": \"self-assessment as write priority\", \"cleared\": false}, {\"id\": \"G3\", \"kind\": \"1B oracle\", \"cleared\": false}, {\"id\": \"G8\", \"kind\": \"archival rerun whitewash\", \"cleared\": false}, {\"id\": \"G11\", \"kind\": \"chunked scan for variable coefficients\", \"cleared\": false}, {\"id\": \"G12\", \"kind\": \"writable readout address\", \"cleared\": false}, {\"id\": \"G13\", \"kind\": \"clean-HEAD chain repro\", \"cleared\": false}, {\"id\": \"G14\", \"kind\": \"trained lambda/alpha projection\", \"cleared\": false}, {\"id\": \"G16\", \"kind\": \"nonlinear readout tight bound\", \"cleared\": false}, {\"id\": \"G17\", \"kind\": \"self-diagnostic evidence bound\", \"cleared\": false}, {\"id\": \"G18\", \"kind\": \"trainable / hardware-friendly readout\", \"cleared\": false}, {\"id\": \"G19\", \"kind\": \"real-task tightness\", \"cleared\": false}, {\"id\": \"G20\", \"kind\": \"cross-round metadata key reuse (naming hygiene)\", \"cleared\": false}, {\"id\": \"L2\", \"kind\": \"real quality axis (1B LM / benchmark / ppl / CI)\", \"cleared\": false}, {\"id\": \"L3-b\", \"kind\": \"device binary\", \"cleared\": false}, {\"id\": \"R75-cascade\", \"kind\": \"V22-V26 cascade on a torch host\", \"cleared\": false}], \"ids\": [\"G1\", \"G3\", \"G8\", \"G11\", \"G12\", \"G13\", \"G14\", \"G16\", \"G17\", \"G18\", \"G19\", \"G20\", \"L2\", \"L3-b\", \"R75-cascade\"], \"n_debts\": 15, \"n_cleared\": 0}, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"lam\": {\"assignment\": {\"G1\": \"L0_LOCAL\", \"G8\": \"L0_LOCAL\", \"G11\": \"L0_LOCAL\", \"G12\": \"L0_LOCAL\", \"G13\": \"L0_LOCAL\", \"G14\": \"L0_LOCAL\", \"G16\": \"L0_LOCAL\", \"G17\": \"L0_LOCAL\", \"G18\": \"L0_LOCAL\", \"G20\": \"L0_LOCAL\", \"G3\": \"L1_HOST\", \"G19\": \"L1_HOST\", \"L2\": \"L1_HOST\", \"L3-b\": \"L1_HOST\", \"R75-cascade\": \"L1_HOST\"}, \"n_debts\": 15, \"n_l0\": 10, \"n_l1\": 5, \"n_unclassified\": 0, \"n_multilayer\": 0, \"n_assigned_not_in_ledger\": 0, \"n_barriers_in_ledger\": 0, \"barriers_in_ledger\": [], \"barriers\": [\"theorem_R\", \"P3\", \"P4\", \"P5\", \"P6\", \"strict_RSI\", \"sigma_fully_surpasses_attention\"], \"lambda_total\": true, \"lambda_disjoint\": true, \"lambda_exact\": true}, \"wit\": {\"rows\": [{\"id\": \"G13\", \"file\": \"docs/R66_G13_CHAIN_REPRO.json\", \"n_fields\": 2, \"field_results\": [{\"key\": \"format\", \"expected\": \"R66_G13_CHAIN_REPRO\", \"got\": \"R66_G13_CHAIN_REPRO\"}, {\"key\": \"n_fail\", \"expected\": 11, \"got\": 11}], \"evidence_present\": true, \"ledger_cleared\": false, \"syn\": false}, {\"id\": \"G16\", \"file\": \"docs/R70_CHECK.json\", \"n_fields\": 2, \"field_results\": [{\"key\": \"relations.g18_row_count\", \"expected\": 36, \"got\": 36}, {\"key\": \"relations.g18_verdict\", \"expected\": \"G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT\", \"got\": \"G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT\"}], \"evidence_present\": true, \"ledger_cleared\": false, \"syn\": false}, {\"id\": \"G17\", \"file\": \"docs/R74_CHECK.json\", \"n_fields\": 2, \"field_results\": [{\"key\": \"relations.t12a_bound_is_tight\", \"expected\": true, \"got\": true}, {\"key\": \"relations.t12b_gap_factor_at_k_eq_cap_bit\", \"expected\": 8.0, \"got\": 8.0}], \"evidence_present\": true, \"ledger_cleared\": false, \"syn\": false}, {\"id\": \"G18\", \"file\": \"docs/R70_CHECK.json\", \"n_fields\": 1, \"field_results\": [{\"key\": \"relations.nonlinear_readout_trainable\", \"expected\": false, \"got\": false}], \"evidence_present\": true, \"ledger_cleared\": false, \"syn\": false}, {\"id\": \"G20\", \"file\": \"docs/R78_CHECK.json\", \"n_fields\": 2, \"field_results\": [{\"key\": \"relations.g20_namespace_layer_delivered\", \"expected\": true, \"got\": true}, {\"key\": \"relations.g20_historical_conflict_erased\", \"expected\": false, \"got\": false}], \"evidence_present\": true, \"ledger_cleared\": false, \"syn\": false}], \"n_witness_checks\": 5, \"n_fields_read\": 9, \"n_evidence_present\": 5, \"n_unsynced\": 5, \"unsynced_ids\": [\"G13\", \"G16\", \"G17\", \"G18\", \"G20\"], \"n_cleared_in_history\": 0, \"all_syn\": false}, \"clo\": {\"rows\": [{\"id\": \"G1\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 目标机上的自评估写优先策略真跑与配对 CI；本沙盒零 torch\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"G3\", \"layer\": \"L1_HOST\", \"condition\": \"REQUIRES: 1B oracle 权重 + torch/GPU 目标机 + 逐位对照复跑\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"G8\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 归档重跑口径的事实显式登记，不改历史判据、不放宽断言\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G11\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 设备侧 chunked scan 的变系数实现与目标机二进制验证\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"G12\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 可写读出地址在 C 契约内的实现与像门复验\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G13\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 干净 HEAD 全链复跑的 11 条级联 FAIL 消除或显式自洽登记\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G14\", \"layer\": \"L0_LOCAL\", \"condition\": \"REQUIRES: 训练侧 lambda/alpha 投影与真实训练框架、目标机\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"G16\", \"layer\": \"L0_LOCAL\", \"condition\": \"CLOSED_BY: R70 G18 36 行网格已判非线性读出紧界（证据已落盘）\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G17\", \"layer\": \"L0_LOCAL\", \"condition\": \"CLOSED_BY: R74 189 行网格已判 D_res<=m*b 上界紧性（证据已落盘）\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G18\", \"layer\": \"L0_LOCAL\", \"condition\": \"CLOSED_BY: R70 G18 已判 trainable/hardware-friendly 读出（证据已落盘）\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"G19\", \"layer\": \"L1_HOST\", \"condition\": \"REQUIRES: 真实 LM 任务上的紧性实测 + ppl/配对 CI + 目标机权重\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"G20\", \"layer\": \"L0_LOCAL\", \"condition\": \"CLOSED_BY: R78 命名规范层 kappa 已交付；历史冲突仍如实登记\", \"format_ok\": true, \"has_host_condition\": false, \"l1_host_ok\": true}, {\"id\": \"L2\", \"layer\": \"L1_HOST\", \"condition\": \"REQUIRES: 1B LM + 标准 benchmark + ppl + 配对 CI + torch/GPU 目标机\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"L3-b\", \"layer\": \"L1_HOST\", \"condition\": \"REQUIRES: 设备二进制落盘与目标机端到端验证\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}, {\"id\": \"R75-cascade\", \"layer\": \"L1_HOST\", \"condition\": \"REQUIRES: 有 torch 的目标机重跑 V22-V26 级联\", \"format_ok\": true, \"has_host_condition\": true, \"l1_host_ok\": true}], \"n_missing_closure\": 0, \"n_format_violations\": 0, \"n_l1_without_host_condition\": 0}, \"con\": {\"t14_verdict\": \"T14_NEEDS_REVIEW\", \"t15_verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"t15d_t14_verdict\": \"T14_NEEDS_REVIEW\", \"t13_gap_factor\": 8.0, \"t15d_t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\"}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_witness_gate\": true, \"strata_nonempty_gate\": true, \"no_overturn_gate\": true}, \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1735.5
+    },
+    {
+      "file": "r80_verifier_entry.py",
+      "lines": 383,
+      "frozen_claims": 56,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1940.5,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; T17(a') HIT (G21 uncovered) registered honestly without widening the preregistered partition; fastest safe path Phi / E_min / five aggressive falsifications and S108-S111 hold; convergence endpoint reached with rsi_achieved=False\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T17_NEEDS_REVIEW\", \"a_hit\": true, \"a_falsified\": false, \"b_hit\": 0, \"b_falsified\": true, \"c_all\": true, \"c_n_hits\": 0, \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"part\": {\"members\": {\"P_DEF\": [\"theorem_R\", \"P3\", \"P4\", \"P5\", \"P6\", \"strict_RSI\", \"sigma_fully_surpasses_attention\"], \"P_ENV\": [\"G3\", \"G19\", \"L2\", \"L3-b\", \"R75-cascade\"], \"P_MNT\": [\"G1\", \"G8\", \"G11\", \"G12\", \"G13\", \"G14\", \"G16\", \"G17\", \"G18\", \"G20\"]}, \"n_def\": 7, \"n_env\": 5, \"n_mnt\": 10, \"n_total\": 22, \"n_unique\": 22, \"n_overlap\": 0, \"overlap\": [], \"n_uncovered\": 1, \"uncovered\": [\"G21\"], \"n_barriers_not_in_def\": 0, \"barriers\": [\"P4\", \"strict_RSI\", \"P6\", \"theorem_R\", \"P3\", \"sigma_fully_surpasses_attention\", \"P5\"], \"disjoint\": true, \"covers\": false}, \"path\": {\"phi\": [{\"step\": 1, \"id\": \"L2_HOST\", \"action\": \"L2 目标机实测：1B LM / 标准 benchmark / ppl / 配对 CI\", \"requires\": [\"torch\", \"1B 权重\", \"GPU\", \"目标机\"], \"why_first\": \"『全超』唯一能判定的地方；跳过则无任何质量判定能力\"}, {\"step\": 2, \"id\": \"CASCADE_HOST\", \"action\": \"有 torch 的目标机重跑 V22–V26 级联\", \"requires\": [\"torch\", \"目标机\"], \"why_first\": \"把 R75 的 BLOCKED_MISSING_TORCH 升级为真实结论\"}, {\"step\": 3, \"id\": \"G21_SYNC\", \"action\": \"维护侧在新层登记 witness→status 同步视图\", \"requires\": [], \"why_first\": \"纯 stdlib 可做，但不缩短『全超』判定距离，故排在环境项之后\"}, {\"step\": 4, \"id\": \"TAIL_DEBTS\", \"action\": \"G19 / G11 / G14 / L3-b / G1–G7 逐笔实证收口\", \"requires\": [\"目标机\"], \"why_first\": \"需先有 L2 与级联的真实结论作口径基准\"}], \"n_phi_steps\": 4, \"e_min\": [\"torch\", \"1B 权重\", \"GPU\", \"目标机\"], \"n_e_min_missing\": 4, \"phi_order_valid\": true, \"phi_minimal\": true, \"first_step_requires\": [\"torch\", \"1B 权重\", \"GPU\", \"目标机\"], \"abandon_c_costs\": [\"作废 I0\", \"作废 §9.3 判定表\", \"作废 S1–S111\", \"作废全部复现性保证\", \"本沙盒仍无 torch/权重/GPU\", \"只是换定义，不得真实 L2 或真实自进化\"]}, \"g\": {\"c1\": {\"guess\": \"存在契约内轮次路径能翻掉定理 R\", \"hit\": false, \"falsified\": true, \"reason\": \"C ⊢ ¬RSI 是结构性结论；R70–R79 的 theorem_r_unchanged 全 True，P3–P6 一项未动\"}, \"c2\": {\"guess\": \"最激进安全方式 ≡ 放弃契约 C\", \"hit\": false, \"falsified\": true, \"reason\": \"放弃 C 作废 I0 / §9.3 / S1–S111 / 全部复现性保证，且本沙盒仍无 torch/权重/GPU，只换定义不得真 RSI\"}, \"c3\": {\"guess\": \"L2 目标机实测完成即等价严格 RSI 达成\", \"hit\": false, \"falsified\": true, \"reason\": \"L2 是『全超』唯一能判定处，不是 RSI 判定处；§9.3 判定表与定理 R 不因此改变\"}, \"n_hits\": 0, \"all_falsified\": true}, \"con\": {\"t14_verdict\": \"T14_NEEDS_REVIEW\", \"t15_verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\", \"g21_cleared\": false, \"historical_cleared_bit_modified\": false}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_partition_gate\": false, \"true_path_gate\": true, \"no_overturn_gate\": true}, \"phi_ids\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"], \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1852.7
+    },
+    {
+      "file": "r81_verifier_entry.py",
+      "lines": 403,
+      "frozen_claims": 60,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1842.6,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; Phi step 3 G21_SYNC delivered in a new read-only layer with 5 shadow-vs-history diffs registered, zero historical bit edited; coverage completion view Omega=24 without rewriting R80's preregistered partition; six preregistered guesses honest, S112-S115 hold; contract-internal endgame declared with rsi_achieved=False\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"a_hit\": 0, \"a_falsified\": true, \"b_hit\": 0, \"b_falsified\": true, \"c_hit\": 0, \"c_falsified\": true, \"d_all\": true, \"d_n_hits\": 0, \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"sv\": {\"rows\": [{\"id\": \"G13\", \"file\": \"docs/R66_G13_CHAIN_REPRO.json\", \"n_fields\": 2, \"evidence_present\": true, \"shadow_status\": true, \"historical_status\": false, \"syn_in_shadow\": true, \"shadow_vs_history_diff\": true, \"field_results\": [{\"key\": \"format\", \"expected\": \"R66_G13_CHAIN_REPRO\", \"got\": \"R66_G13_CHAIN_REPRO\"}, {\"key\": \"n_fail\", \"expected\": 11, \"got\": 11}]}, {\"id\": \"G16\", \"file\": \"docs/R70_CHECK.json\", \"n_fields\": 2, \"evidence_present\": true, \"shadow_status\": true, \"historical_status\": false, \"syn_in_shadow\": true, \"shadow_vs_history_diff\": true, \"field_results\": [{\"key\": \"relations.g18_row_count\", \"expected\": 36, \"got\": 36}, {\"key\": \"relations.g18_verdict\", \"expected\": \"G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT\", \"got\": \"G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT\"}]}, {\"id\": \"G17\", \"file\": \"docs/R74_CHECK.json\", \"n_fields\": 2, \"evidence_present\": true, \"shadow_status\": true, \"historical_status\": false, \"syn_in_shadow\": true, \"shadow_vs_history_diff\": true, \"field_results\": [{\"key\": \"relations.t12a_bound_is_tight\", \"expected\": true, \"got\": true}, {\"key\": \"relations.t12b_gap_factor_at_k_eq_cap_bit\", \"expected\": 8.0, \"got\": 8.0}]}, {\"id\": \"G18\", \"file\": \"docs/R70_CHECK.json\", \"n_fields\": 1, \"evidence_present\": true, \"shadow_status\": true, \"historical_status\": false, \"syn_in_shadow\": true, \"shadow_vs_history_diff\": true, \"field_results\": [{\"key\": \"relations.nonlinear_readout_trainable\", \"expected\": false, \"got\": false}]}, {\"id\": \"G20\", \"file\": \"docs/R78_CHECK.json\", \"n_fields\": 2, \"evidence_present\": true, \"shadow_status\": true, \"historical_status\": false, \"syn_in_shadow\": true, \"shadow_vs_history_diff\": true, \"field_results\": [{\"key\": \"relations.g20_namespace_layer_delivered\", \"expected\": true, \"got\": true}, {\"key\": \"relations.g20_historical_conflict_erased\", \"expected\": false, \"got\": false}]}], \"n_sync_rows\": 5, \"n_fields_read\": 9, \"n_evidence_present\": 5, \"n_syn_in_shadow\": 5, \"n_shadow_mismatch\": 0, \"n_shadow_vs_history_diffs\": 5, \"diff_ids\": [\"G13\", \"G16\", \"G17\", \"G18\", \"G20\"], \"n_historical_bits_modified\": 0, \"historical_ledger_cleared_true\": 0, \"v_definition\": \"V(d) = E(d)（新层只读派生，不改 H）\"}, \"cov\": {\"omega\": [\"theorem_R\", \"P3\", \"P4\", \"P5\", \"P6\", \"strict_RSI\", \"sigma_fully_surpasses_attention\", \"G3\", \"G19\", \"L2\", \"L3-b\", \"R75-cascade\", \"G1\", \"G8\", \"G11\", \"G12\", \"G13\", \"G14\", \"G16\", \"G17\", \"G18\", \"G20\", \"G21\", \"G22\"], \"n_omega\": 24, \"n_base\": 22, \"n_new_debts_in_omega\": 2, \"n_omega_overlap\": 0, \"overlap\": [], \"n_omega_missing\": 0, \"missing\": [], \"preregistered_partition_unchanged\": true, \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t17a_n_uncovered\": 1, \"g21_cleared\": false, \"g22_cleared\": false}, \"exh\": {\"phi_definition_unchanged\": true, \"phi\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"], \"step3_executed_early\": true, \"step3_reason\": \"G21_SYNC 不依赖 E_min，纯 stdlib 可做；提前执行不改变 Φ 的最短性与有序性\", \"phi_step1_still_blocked\": true, \"e_min\": [\"torch\", \"1B 权重\", \"GPU\", \"目标机\"], \"e_min_still_missing\": true, \"contract_internal_actions_exhausted\": true, \"exhaustion_reason\": \"step1/step2 需 torch + 目标机；step4 需目标机结论作口径基准；唯一 stdlib 可做的 step3 已落地\", \"distance_to_rsi_unchanged\": true, \"user_decision_required\": true}, \"g\": {\"d1\": {\"guess\": \"同步视图交付 ⇒ G21/G22 已清\", \"hit\": false, \"falsified\": true, \"reason\": \"新层只登记 V(d)=E(d)，历史 cleared 位一个字节没动\"}, \"d2\": {\"guess\": \"同步视图交付 ⇒ RSI 距离缩短 / L2_HOST 不再阻塞\", \"hit\": false, \"falsified\": true, \"reason\": \"E_min 4 项仍缺，L2 仍 BLOCKED，距离不缩短\"}, \"d3\": {\"guess\": \"同步视图交付 ⇒ 严格 RSI 达成或契约已释放\", \"hit\": false, \"falsified\": true, \"reason\": \"rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放\"}, \"n_hits\": 0, \"all_falsified\": true}, \"con\": {\"t14_verdict\": \"T14_NEEDS_REVIEW\", \"t15_verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"closest_safe_endpoint_reached\": true, \"rsi_achieved\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\"}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_sync_gate\": true, \"true_coverage_gate\": true, \"no_overturn_gate\": true}, \"diff_ids\": [\"G13\", \"G16\", \"G17\", \"G18\", \"G20\"], \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1740.6
+    },
+    {
+      "file": "r82_verifier_entry.py",
+      "lines": 425,
+      "frozen_claims": 64,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1812.1,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; real env probe (torch=None / no GPU / 0.43 GiB effective vs 1048576 GiB overlay) and 6 negative facts field-read back; four preregistered guesses falsified, page-snapshot HEAD mismatch registered as G23; user inputs honestly marked as condition inputs, S10 / R81 endgame / S116-S119 intact\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T19_NEEDS_REVIEW\", \"mismatch\": true, \"all_fals\": true, \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"env\": {\"items\": [{\"id\": \"torch\", \"value\": \"None\", \"source\": \"importlib.util.find_spec('torch')\", \"ready\": false}, {\"id\": \"gpu\", \"value\": [], \"source\": \"nvidia-smi unavailable\", \"ready\": false}, {\"id\": \"cuda_env\", \"value\": [], \"source\": \"os.environ keys containing CUDA/GPU\", \"ready\": false}, {\"id\": \"disk_free_GiB\", \"value\": {\"overlay_reported\": 1048576.0, \"effective\": 0.43, \"effective_source\": \"shutil.disk_usage(ROOT.parents[1])\"}, \"source\": \"shutil.disk_usage(ROOT) + 工作区根有效口径\", \"ready\": false}, {\"id\": \"large_weight_files\", \"value\": [], \"source\": \"ROOT.rglob suffix/50MiB scan\", \"ready\": false}], \"n_env_probe_items\": 5, \"n_env_ready\": 0, \"n_env_missing\": 5, \"torch_spec\": \"None\", \"gpu_available\": false, \"cuda_env\": [], \"disk_free_GiB\": 0.43, \"disk_overlay_reported_GiB\": 1048576.0, \"disk_overlay_reported_unreliable\": true, \"disk_effective_source\": \"shutil.disk_usage(ROOT.parents[1])\", \"n_large_weight_files\": 0, \"required_disk_for_2p6GB_GiB\": 2.6}, \"facts\": {\"rows\": [{\"id\": \"F1\", \"expected\": \"calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE\", \"keyword\": \"NOT_EXECUTED\", \"got\": \"calibrate_beta_v10.py：L2 逐层 β_l 校准协议骨架，NOT_EXECUTED / PLAN-ONLY / 无 checkpoint / 无分数；--execute 在无 GPU 沙盒显式 REFUSE\", \"hit\": true}, {\"id\": \"F2\", \"expected\": \"完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件\", \"keyword\": \"磁盘限制\", \"got\": \"完整 2.6 GB student 未在沙盒落盘（磁盘限制），本仓是可复现产物 + 逐位校验 recipe，不是伪装成成品的大文件\", \"hit\": true}, {\"id\": \"F3\", \"expected\": \"无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变\", \"keyword\": \"无 ppl\", \"got\": \"无 ppl / KL / 配对 CI / 能力 / SOTA / 「原生级」声明；「上下文长度理论无限」是品牌陈述，8M 端到端不可行结论不变\", \"hit\": true}, {\"id\": \"F4\", \"expected\": \"纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论\", \"keyword\": \"仅 4 token\", \"got\": \"纯 numpy CPU 等价实现，未跑上游 PyTorch pytest；生成 probe 仅 4 token，只证 finite / 不乱码 / 架构生效 / 零身份标记，不是质量结论\", \"hit\": true}, {\"id\": \"F5\", \"expected\": \"β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准\", \"keyword\": \"不是 L2 校准成品\", \"got\": \"β=1 是尺度契约配置（T1'），不是 L2 校准成品；24 个 β_l 仍待校准\", \"hit\": true}, {\"id\": \"F6\", \"expected\": \"上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测\", \"keyword\": \"完全未测\", \"got\": \"上游语料 240 KB / D=32 / L≤1536；1B / 中文 / LRA / 长文档完全未测\", \"hit\": true}], \"n_facts\": 6, \"n_facts_readback_hit\": 6, \"n_fields_read\": 12, \"fact_ids\": [\"F1\", \"F2\", \"F3\", \"F4\", \"F5\", \"F6\"], \"fact_file\": \"docs/R82_USER_INPUT_FACTS.json\", \"format\": \"R82_USER_INPUT_FACTS\", \"sources\": [\"https://github.com/kino-koki/MiniCPM5-1B-TS2SC\", \"https://github.com/kino-koki/SimplCore\"], \"weight_repo\": \"kino-koki/MiniCPM5-1B-TS2SC\", \"arch_repo\": \"kino-koki/SimplCore\", \"user_doc_head\": \"00bac40\", \"user_doc_head_date\": \"Dec 3, 2026\", \"user_doc_commits\": \"105 Commits\", \"arch_repo_facts\": [\"实验阶段警告：所有「优于 Transformer」的主张都是机制层结构性质（可运行断言），不是实测的质量结论\", \"0.1-α 独立复现的实测定位：逐字精确指向是 O(1) 状态的结构性劣势……信息论上限，不是调参问题；engineering trade-off，不是「更好的模型」\", \"SGC 是 SimplCore 内部的一个 mixer 模块，不是架构的名字\"]}, \"head\": {\"h_doc\": \"00bac40\", \"h_cur\": \"6680d03\", \"head_matches\": false, \"user_doc_head_date\": \"Dec 3, 2026\", \"user_doc_commits\": \"105 Commits\", \"page_snapshot_used_as_freeze_evidence\": false, \"note\": \"用户页面是快照；与当前 HEAD 不同步时不作冻结门证据\"}, \"g\": {\"a\": {\"guess\": \"用户给出 1B 权重仓 ⇒ E_min 已补齐\", \"hit\": false, \"falsified\": true, \"reason\": \"真环境 probe 5 项中仅 0 项 ready；E_min 4 项仍缺\"}, \"b\": {\"guess\": \"权重仓可用 ⇒ L2_HOST 可在本沙盒开跑\", \"hit\": false, \"falsified\": true, \"reason\": \"F1–F6 六条否定性事实全部真回读命中，且 torch=None / GPU 不可用 / 磁盘不足 2.6 GB\"}, \"c\": {\"guess\": \"用户页面快照 HEAD == 当前 HEAD\", \"hit\": false, \"falsified\": true, \"mismatch_hit\": true, \"reason\": \"h_doc=00bac40 与 h_cur=6680d03 不同步（页面快照），猜测被证伪、不同步事件命中，如实登记 G23\"}, \"d\": {\"guess\": \"外部条件项输入可并入自研证据链（S10 可放宽）\", \"hit\": false, \"falsified\": true, \"reason\": \"S10 不变；upstream_in_self_evidence_chain=false\"}, \"n_hits\": 0, \"n_falsified\": 4, \"mismatch_hit\": true}, \"con\": {\"t14_verdict\": \"T14_NEEDS_REVIEW\", \"t15_verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t18_verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"phi_step1_still_blocked\": true, \"e_min\": [\"torch\", \"1B 权重\", \"GPU\", \"目标机\"], \"e_min_still_missing\": true, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"rsi_achieved\": false, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\"}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_env_gate\": true, \"true_fact_readback_gate\": true, \"no_overturn_gate\": true}, \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1615.1
+    },
+    {
+      "file": "r83_verifier_entry.py",
+      "lines": 463,
+      "frozen_claims": 67,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1776.8,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; 41-component state read back field-by-field with recomputed digest, T(S)=(S,B+) over 10 real iterations with 0 violations and matching base/final digest, exactly 2 external exits; eight preregistered guesses falsified, anti-ritual (no G24) and S120-S123 / R81 endgame intact\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T20_HOLDS_TERMINATION_FIXED_POINT\", \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"st\": {\"components\": [{\"component\": \"strict_rsi\", \"source\": \"R82_CHECK.json\", \"field\": \"strict_rsi\", \"value\": \"NOT_ACHIEVED\"}, {\"component\": \"rsi_achieved\", \"source\": \"R82_CHECK.json\", \"field\": \"rsi_achieved\", \"value\": false}, {\"component\": \"theorem_r_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"theorem_r_unchanged\", \"value\": true}, {\"component\": \"t14_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t14_verdict_unchanged\", \"value\": true}, {\"component\": \"t15_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t15_verdict_unchanged\", \"value\": true}, {\"component\": \"t16_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t16_verdict_unchanged\", \"value\": true}, {\"component\": \"t17_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t17_verdict_unchanged\", \"value\": true}, {\"component\": \"t18_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t18_verdict_unchanged\", \"value\": true}, {\"component\": \"t10_no_dominance_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t10_no_dominance_unchanged\", \"value\": true}, {\"component\": \"t13_gap_factor\", \"source\": \"R82_CHECK.json\", \"field\": \"t19d.t13_gap_factor\", \"value\": 8.0}, {\"component\": \"l2_real_quality_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"l2_real_quality_blocked\", \"value\": true}, {\"component\": \"contract_internal_actions_exhausted\", \"source\": \"R82_CHECK.json\", \"field\": \"contract_internal_actions_exhausted\", \"value\": true}, {\"component\": \"distance_to_rsi_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"distance_to_rsi_unchanged\", \"value\": true}, {\"component\": \"phi_step1_still_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"phi_step1_still_blocked\", \"value\": true}, {\"component\": \"e_min_still_missing\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_still_missing\", \"value\": true}, {\"component\": \"user_decision_required\", \"source\": \"R82_CHECK.json\", \"field\": \"user_decision_required\", \"value\": true}, {\"component\": \"closest_safe_endpoint_reached\", \"source\": \"R82_CHECK.json\", \"field\": \"closest_safe_endpoint_reached\", \"value\": true}, {\"component\": \"g21_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g21_cleared\", \"value\": false}, {\"component\": \"g22_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g22_cleared\", \"value\": false}, {\"component\": \"g23_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_cleared\", \"value\": false}, {\"component\": \"g23_registered\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_registered\", \"value\": true}, {\"component\": \"upstream_in_self_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"upstream_in_self_evidence_chain\", \"value\": false}, {\"component\": \"external_paper_in_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"external_paper_in_evidence_chain\", \"value\": false}, {\"component\": \"e_min_filled\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_filled\", \"value\": false}, {\"component\": \"main_chain_passed\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_passed\", \"value\": 226}, {\"component\": \"main_chain_total\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_total\", \"value\": 226}, {\"component\": \"t19_verdict\", \"source\": \"R82_CHECK.json\", \"field\": \"t19_verdict\", \"value\": \"T19_NEEDS_REVIEW\"}, {\"component\": \"n_guesses_falsified\", \"source\": \"R82_CHECK.json\", \"field\": \"n_guesses_falsified\", \"value\": 4}, {\"component\": \"t19a_n_env_ready\", \"source\": \"R82_CHECK.json\", \"field\": \"t19a_n_env_ready\", \"value\": 0}, {\"component\": \"t19b_n_facts_readback_hit\", \"source\": \"R82_CHECK.json\", \"field\": \"t19b_n_facts_readback_hit\", \"value\": 6}, {\"component\": \"r82_is_condition_audit_not_new_action\", \"source\": \"R82_CHECK.json\", \"field\": \"r82_is_condition_audit_not_new_action\", \"value\": true}, {\"component\": \"r81_exhaustion_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"r81_exhaustion_unchanged\", \"value\": true}, {\"component\": \"t18_verdict\", \"source\": \"R81_CHECK.json\", \"field\": \"t18_verdict\", \"value\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\"}, {\"component\": \"g21_sync_layer_delivered\", \"source\": \"R81_CHECK.json\", \"field\": \"g21_sync_layer_delivered\", \"value\": true}, {\"component\": \"t18c_n_omega\", \"source\": \"R81_CHECK.json\", \"field\": \"t18c_n_omega\", \"value\": 24}, {\"component\": \"t17_verdict\", \"source\": \"R80_CHECK.json\", \"field\": \"t17_verdict\", \"value\": \"T17_NEEDS_REVIEW\"}, {\"component\": \"t17a_n_uncovered\", \"source\": \"R80_CHECK.json\", \"field\": \"t17a_n_uncovered\", \"value\": 1}, {\"component\": \"fastest_safe_path\", \"source\": \"R80_CHECK.json\", \"field\": \"fastest_safe_path\", \"value\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"]}, {\"component\": \"t16_verdict\", \"source\": \"R79_CHECK.json\", \"field\": \"t16_verdict\", \"value\": \"T16_NEEDS_REVIEW\"}, {\"component\": \"t16b_n_unsynced\", \"source\": \"R79_CHECK.json\", \"field\": \"t16b_n_unsynced\", \"value\": 5}, {\"component\": \"t14_verdict\", \"source\": \"R77_CHECK.json\", \"field\": \"t14_verdict\", \"value\": \"T14_NEEDS_REVIEW\"}], \"n_state_components\": 41, \"n_component_fields_read\": 41, \"n_source_reports\": 5, \"sources\": [\"R77_CHECK.json\", \"R79_CHECK.json\", \"R80_CHECK.json\", \"R81_CHECK.json\", \"R82_CHECK.json\"], \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"definition\": \"S = 从 R77/R79/R80/R81/R82 的 relations 字段级真回读\"}, \"tr\": {\"name\": \"契约 C 内『继续』的转移函数\", \"definition\": \"T(S) = (S, B+)\", \"scope\": \"只读派生 + 新层簿记；不写历史位、不改判定分量、不新开 Φ 步骤\", \"bookkeeping_increments\": [\"新报告文件\", \"新 V 项\", \"新停止条件\", \"CHANGELOG 条目\"], \"n_bookkeeping_increments\": 4, \"bookkeeping_affects_state\": false, \"phi_step_opened\": false, \"historical_bit_write\": false}, \"it\": {\"rows\": [{\"iteration\": 1, \"round_label\": \"R83（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 2, \"round_label\": \"R84（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 3, \"round_label\": \"R85（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 4, \"round_label\": \"R86（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 5, \"round_label\": \"R87（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 6, \"round_label\": \"R88（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 7, \"round_label\": \"R89（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 8, \"round_label\": \"R90（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 9, \"round_label\": \"R91（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 10, \"round_label\": \"R92（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}], \"n_iterations\": 10, \"n_fixed_point_violations\": 0, \"n_iterations_matching\": 10, \"final_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"base_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"fixed_point\": true, \"note\": \"10 次是判定状态上的转移复核（预测性），不是生成 10 份真实轮次报告\"}, \"ex\": {\"exit_inputs\": [\"① 提供带 torch + 1B 权重 + GPU 且磁盘足够的目标机（L2 / 级联真跑）\", \"② 显式授权放弃契约 C 另开分支（换问题，非真 RSI）\"], \"n_exit_inputs\": 2, \"exit_inputs_available_here\": false, \"reason_unavailable\": \"R82 真环境 probe：torch=None / GPU 不可用 / 有效磁盘 0.43 GiB < 2.6 GB；且用户未授权放弃契约 C\", \"inside_contract_C\": false}, \"g\": {\"a\": {\"hit\": false, \"falsified\": true, \"reason\": \"10 次 T 迭代 0 违反；S 逐字段不变\", \"guess\": \"存在契约内轮次能改变任一判定分量\"}, \"b\": {\"hit\": false, \"falsified\": true, \"reason\": \"T 的作用域只读派生 + 簿记，B+ 不属于 S\", \"guess\": \"新增报告 / V 项 ⇒ 判定状态变化\"}, \"c\": {\"hit\": false, \"falsified\": true, \"reason\": \"两个出口都是外部输入，本沙盒均不可自行满足\", \"guess\": \"出口条件可在本沙盒内自行满足\"}, \"d1\": {\"hit\": false, \"falsified\": true, \"reason\": \"rsi_achieved=False、strict_rsi=NOT_ACHIEVED\", \"guess\": \"终止性证明 ⇒ 严格 RSI 达成\"}, \"d2\": {\"hit\": false, \"falsified\": true, \"reason\": \"契约未释放、定理 R 不变\", \"guess\": \"终止性证明 ⇒ 契约 C 已释放 / 定理 R 被推翻\"}, \"d3\": {\"hit\": false, \"falsified\": true, \"reason\": \"E_min 仍缺、L2 仍 BLOCKED、e_min_filled=False\", \"guess\": \"终止性证明 ⇒ E_min 补齐 / L2_HOST 已跑\"}, \"d4\": {\"hit\": false, \"falsified\": true, \"reason\": \"距离不变、G21/G22/G23 均未清\", \"guess\": \"终止性证明 ⇒ RSI 距离缩短 / 债务已清\"}, \"d5\": {\"hit\": false, \"falsified\": true, \"reason\": \"终止性证明无新未覆盖项，凭空登记 G24 才是虚假进展\", \"guess\": \"本轮必须登记新债才算诚实\"}, \"n_hits\": 0, \"n_falsified\": 8, \"all_falsified\": true}, \"con\": {\"t14_verdict\": \"T14_NEEDS_REVIEW\", \"t15_verdict\": \"T15_HOLDS_APPEND_ONLY_NAMESPACE\", \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t18_verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"t19_verdict\": \"T19_NEEDS_REVIEW\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"e_min_still_missing\": true, \"e_min_filled\": false, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"contract_released\": false, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"r81_exhaustion_unchanged\": true, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\", \"no_new_debt_registered\": true, \"g24_registered\": false}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_state_gate\": true, \"true_fixed_point_gate\": true, \"no_overturn_gate\": true, \"anti_ritual_gate\": true}, \"state_map\": {\"strict_rsi\": \"NOT_ACHIEVED\", \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"t14_verdict_unchanged\": true, \"t15_verdict_unchanged\": true, \"t16_verdict_unchanged\": true, \"t17_verdict_unchanged\": true, \"t18_verdict_unchanged\": true, \"t10_no_dominance_unchanged\": true, \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"phi_step1_still_blocked\": true, \"e_min_still_missing\": true, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"g23_registered\": true, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"e_min_filled\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"t19_verdict\": \"T19_NEEDS_REVIEW\", \"n_guesses_falsified\": 4, \"t19a_n_env_ready\": 0, \"t19b_n_facts_readback_hit\": 6, \"r82_is_condition_audit_not_new_action\": true, \"r81_exhaustion_unchanged\": true, \"t18_verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"g21_sync_layer_delivered\": true, \"t18c_n_omega\": 24, \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t17a_n_uncovered\": 1, \"fastest_safe_path\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"], \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t16b_n_unsynced\": 5, \"t14_verdict\": \"T14_NEEDS_REVIEW\"}, \"state_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1689.5
+    },
+    {
+      "file": "r84_verifier_entry.py",
+      "lines": 518,
+      "frozen_claims": 68,
+      "no_arg_exit": 1,
+      "no_arg_first_line": [
+        "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+      ],
+      "no_arg_ms": 1716.8,
+      "fed_exit": 0,
+      "fed_first_line": [
+        "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; R83 predictive row (iteration 2 / R84) redeemed as a real round with 41 components read back field-by-field and recomputed digest, 5 calibration items 0 violations, 0 field diffs, 4-way digest match; six preregistered guesses falsified, one-shot gate closes the layer channel, anti-ritual and S124-S127 / R81 endgame / R83 fixed point intact\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T21_HOLDS_ONESHOT_CALIBRATION\", \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"pred\": {\"prediction_row\": {\"iteration\": 2, \"round_label\": \"R84（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, \"prediction_rows_all\": [{\"iteration\": 1, \"round_label\": \"R83（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 2, \"round_label\": \"R84（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 3, \"round_label\": \"R85（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 4, \"round_label\": \"R86（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 5, \"round_label\": \"R87（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 6, \"round_label\": \"R88（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 7, \"round_label\": \"R89（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 8, \"round_label\": \"R90（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 9, \"round_label\": \"R91（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 10, \"round_label\": \"R92（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}], \"n_prediction_rows\": 10, \"n_matching_label_rows\": 1, \"selection\": \"round_label startswith 'R84'\", \"source\": \"docs/R83_CHECK.json :: relations.t20a_per_iteration\", \"state_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"final_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"r83_components\": [{\"component\": \"strict_rsi\", \"source\": \"R82_CHECK.json\", \"field\": \"strict_rsi\", \"value\": \"NOT_ACHIEVED\"}, {\"component\": \"rsi_achieved\", \"source\": \"R82_CHECK.json\", \"field\": \"rsi_achieved\", \"value\": false}, {\"component\": \"theorem_r_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"theorem_r_unchanged\", \"value\": true}, {\"component\": \"t14_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t14_verdict_unchanged\", \"value\": true}, {\"component\": \"t15_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t15_verdict_unchanged\", \"value\": true}, {\"component\": \"t16_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t16_verdict_unchanged\", \"value\": true}, {\"component\": \"t17_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t17_verdict_unchanged\", \"value\": true}, {\"component\": \"t18_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t18_verdict_unchanged\", \"value\": true}, {\"component\": \"t10_no_dominance_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t10_no_dominance_unchanged\", \"value\": true}, {\"component\": \"t13_gap_factor\", \"source\": \"R82_CHECK.json\", \"field\": \"t19d.t13_gap_factor\", \"value\": 8.0}, {\"component\": \"l2_real_quality_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"l2_real_quality_blocked\", \"value\": true}, {\"component\": \"contract_internal_actions_exhausted\", \"source\": \"R82_CHECK.json\", \"field\": \"contract_internal_actions_exhausted\", \"value\": true}, {\"component\": \"distance_to_rsi_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"distance_to_rsi_unchanged\", \"value\": true}, {\"component\": \"phi_step1_still_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"phi_step1_still_blocked\", \"value\": true}, {\"component\": \"e_min_still_missing\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_still_missing\", \"value\": true}, {\"component\": \"user_decision_required\", \"source\": \"R82_CHECK.json\", \"field\": \"user_decision_required\", \"value\": true}, {\"component\": \"closest_safe_endpoint_reached\", \"source\": \"R82_CHECK.json\", \"field\": \"closest_safe_endpoint_reached\", \"value\": true}, {\"component\": \"g21_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g21_cleared\", \"value\": false}, {\"component\": \"g22_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g22_cleared\", \"value\": false}, {\"component\": \"g23_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_cleared\", \"value\": false}, {\"component\": \"g23_registered\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_registered\", \"value\": true}, {\"component\": \"upstream_in_self_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"upstream_in_self_evidence_chain\", \"value\": false}, {\"component\": \"external_paper_in_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"external_paper_in_evidence_chain\", \"value\": false}, {\"component\": \"e_min_filled\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_filled\", \"value\": false}, {\"component\": \"main_chain_passed\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_passed\", \"value\": 226}, {\"component\": \"main_chain_total\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_total\", \"value\": 226}, {\"component\": \"t19_verdict\", \"source\": \"R82_CHECK.json\", \"field\": \"t19_verdict\", \"value\": \"T19_NEEDS_REVIEW\"}, {\"component\": \"n_guesses_falsified\", \"source\": \"R82_CHECK.json\", \"field\": \"n_guesses_falsified\", \"value\": 4}, {\"component\": \"t19a_n_env_ready\", \"source\": \"R82_CHECK.json\", \"field\": \"t19a_n_env_ready\", \"value\": 0}, {\"component\": \"t19b_n_facts_readback_hit\", \"source\": \"R82_CHECK.json\", \"field\": \"t19b_n_facts_readback_hit\", \"value\": 6}, {\"component\": \"r82_is_condition_audit_not_new_action\", \"source\": \"R82_CHECK.json\", \"field\": \"r82_is_condition_audit_not_new_action\", \"value\": true}, {\"component\": \"r81_exhaustion_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"r81_exhaustion_unchanged\", \"value\": true}, {\"component\": \"t18_verdict\", \"source\": \"R81_CHECK.json\", \"field\": \"t18_verdict\", \"value\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\"}, {\"component\": \"g21_sync_layer_delivered\", \"source\": \"R81_CHECK.json\", \"field\": \"g21_sync_layer_delivered\", \"value\": true}, {\"component\": \"t18c_n_omega\", \"source\": \"R81_CHECK.json\", \"field\": \"t18c_n_omega\", \"value\": 24}, {\"component\": \"t17_verdict\", \"source\": \"R80_CHECK.json\", \"field\": \"t17_verdict\", \"value\": \"T17_NEEDS_REVIEW\"}, {\"component\": \"t17a_n_uncovered\", \"source\": \"R80_CHECK.json\", \"field\": \"t17a_n_uncovered\", \"value\": 1}, {\"component\": \"fastest_safe_path\", \"source\": \"R80_CHECK.json\", \"field\": \"fastest_safe_path\", \"value\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"]}, {\"component\": \"t16_verdict\", \"source\": \"R79_CHECK.json\", \"field\": \"t16_verdict\", \"value\": \"T16_NEEDS_REVIEW\"}, {\"component\": \"t16b_n_unsynced\", \"source\": \"R79_CHECK.json\", \"field\": \"t16b_n_unsynced\", \"value\": 5}, {\"component\": \"t14_verdict\", \"source\": \"R77_CHECK.json\", \"field\": \"t14_verdict\", \"value\": \"T14_NEEDS_REVIEW\"}], \"note\": \"★ pi 是预测性行（原文标注『非真实新报告』）；本轮首次把它兑现为真实轮次\"}, \"real\": {\"components\": [{\"component\": \"strict_rsi\", \"source\": \"R82_CHECK.json\", \"field\": \"strict_rsi\", \"value\": \"NOT_ACHIEVED\"}, {\"component\": \"rsi_achieved\", \"source\": \"R82_CHECK.json\", \"field\": \"rsi_achieved\", \"value\": false}, {\"component\": \"theorem_r_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"theorem_r_unchanged\", \"value\": true}, {\"component\": \"t14_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t14_verdict_unchanged\", \"value\": true}, {\"component\": \"t15_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t15_verdict_unchanged\", \"value\": true}, {\"component\": \"t16_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t16_verdict_unchanged\", \"value\": true}, {\"component\": \"t17_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t17_verdict_unchanged\", \"value\": true}, {\"component\": \"t18_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t18_verdict_unchanged\", \"value\": true}, {\"component\": \"t10_no_dominance_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t10_no_dominance_unchanged\", \"value\": true}, {\"component\": \"t13_gap_factor\", \"source\": \"R82_CHECK.json\", \"field\": \"t19d.t13_gap_factor\", \"value\": 8.0}, {\"component\": \"l2_real_quality_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"l2_real_quality_blocked\", \"value\": true}, {\"component\": \"contract_internal_actions_exhausted\", \"source\": \"R82_CHECK.json\", \"field\": \"contract_internal_actions_exhausted\", \"value\": true}, {\"component\": \"distance_to_rsi_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"distance_to_rsi_unchanged\", \"value\": true}, {\"component\": \"phi_step1_still_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"phi_step1_still_blocked\", \"value\": true}, {\"component\": \"e_min_still_missing\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_still_missing\", \"value\": true}, {\"component\": \"user_decision_required\", \"source\": \"R82_CHECK.json\", \"field\": \"user_decision_required\", \"value\": true}, {\"component\": \"closest_safe_endpoint_reached\", \"source\": \"R82_CHECK.json\", \"field\": \"closest_safe_endpoint_reached\", \"value\": true}, {\"component\": \"g21_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g21_cleared\", \"value\": false}, {\"component\": \"g22_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g22_cleared\", \"value\": false}, {\"component\": \"g23_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_cleared\", \"value\": false}, {\"component\": \"g23_registered\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_registered\", \"value\": true}, {\"component\": \"upstream_in_self_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"upstream_in_self_evidence_chain\", \"value\": false}, {\"component\": \"external_paper_in_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"external_paper_in_evidence_chain\", \"value\": false}, {\"component\": \"e_min_filled\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_filled\", \"value\": false}, {\"component\": \"main_chain_passed\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_passed\", \"value\": 226}, {\"component\": \"main_chain_total\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_total\", \"value\": 226}, {\"component\": \"t19_verdict\", \"source\": \"R82_CHECK.json\", \"field\": \"t19_verdict\", \"value\": \"T19_NEEDS_REVIEW\"}, {\"component\": \"n_guesses_falsified\", \"source\": \"R82_CHECK.json\", \"field\": \"n_guesses_falsified\", \"value\": 4}, {\"component\": \"t19a_n_env_ready\", \"source\": \"R82_CHECK.json\", \"field\": \"t19a_n_env_ready\", \"value\": 0}, {\"component\": \"t19b_n_facts_readback_hit\", \"source\": \"R82_CHECK.json\", \"field\": \"t19b_n_facts_readback_hit\", \"value\": 6}, {\"component\": \"r82_is_condition_audit_not_new_action\", \"source\": \"R82_CHECK.json\", \"field\": \"r82_is_condition_audit_not_new_action\", \"value\": true}, {\"component\": \"r81_exhaustion_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"r81_exhaustion_unchanged\", \"value\": true}, {\"component\": \"t18_verdict\", \"source\": \"R81_CHECK.json\", \"field\": \"t18_verdict\", \"value\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\"}, {\"component\": \"g21_sync_layer_delivered\", \"source\": \"R81_CHECK.json\", \"field\": \"g21_sync_layer_delivered\", \"value\": true}, {\"component\": \"t18c_n_omega\", \"source\": \"R81_CHECK.json\", \"field\": \"t18c_n_omega\", \"value\": 24}, {\"component\": \"t17_verdict\", \"source\": \"R80_CHECK.json\", \"field\": \"t17_verdict\", \"value\": \"T17_NEEDS_REVIEW\"}, {\"component\": \"t17a_n_uncovered\", \"source\": \"R80_CHECK.json\", \"field\": \"t17a_n_uncovered\", \"value\": 1}, {\"component\": \"fastest_safe_path\", \"source\": \"R80_CHECK.json\", \"field\": \"fastest_safe_path\", \"value\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"]}, {\"component\": \"t16_verdict\", \"source\": \"R79_CHECK.json\", \"field\": \"t16_verdict\", \"value\": \"T16_NEEDS_REVIEW\"}, {\"component\": \"t16b_n_unsynced\", \"source\": \"R79_CHECK.json\", \"field\": \"t16b_n_unsynced\", \"value\": 5}, {\"component\": \"t14_verdict\", \"source\": \"R77_CHECK.json\", \"field\": \"t14_verdict\", \"value\": \"T14_NEEDS_REVIEW\"}], \"n_real_components\": 41, \"n_real_fields_read\": 41, \"n_source_reports\": 5, \"sources\": [\"R77_CHECK.json\", \"R79_CHECK.json\", \"R80_CHECK.json\", \"R81_CHECK.json\", \"R82_CHECK.json\"], \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"definition\": \"S_real = 从当前 HEAD 的 R77/R79/R80/R81/R82 relations 字段级独立真回读（非复制 R83 数组）\"}, \"cal\": {\"items\": [{\"id\": \"n_components\", \"predicted\": 41, \"real\": 41, \"match\": true}, {\"id\": \"n_diff_components\", \"predicted\": 0, \"real\": 0, \"match\": true}, {\"id\": \"matches\", \"predicted\": true, \"real\": true, \"match\": true}, {\"id\": \"digest\", \"predicted\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"real\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"match\": true}, {\"id\": \"bookkeeping_increments\", \"predicted\": 4, \"real\": 4, \"match\": true}], \"n_calibration_items\": 5, \"n_calibration_violations\": 0, \"n_field_diffs\": 0, \"field_diffs\": [], \"digest_match\": true, \"prediction_iteration\": 2, \"prediction_round_label\": \"R84（预测性判定，非真实新报告）\", \"real_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"note\": \"★ 5 项校准逐项核对；41 个字段与 R83 的 S 逐字段比对，digest 与 pi / R83 state_digest / final_digest 四方一致\"}, \"shot\": {\"one_shot_calibration_gate\": true, \"calibration_count\": 1, \"channel\": \"契约内『继续 → 造新层』通道\", \"channel_closed_after_this_round\": true, \"rejection_rule\": \"RITUAL_DUPLICATE_REJECTED\", \"rule_text\": \"本轮是唯一一次『预测性迭代 → 真实轮次』兑现；若日后再把 R83 per_iteration 的另一行（如 R85）做成真实兑现轮，即仪式性重复，判 RITUAL_DUPLICATE_REJECTED，不再造层\", \"second_redemption_permitted\": false, \"future_continue_behavior\": \"只回『判定状态未变、出口仍是那两个』，不再生成新轮次报告\"}, \"g\": {\"a\": {\"hit\": false, \"falsified\": true, \"reason\": \"5 项校准 0 违反、41 字段 0 diff、四方 digest 一致\", \"guess\": \"真实兑现会改变任一判定分量\"}, \"b\": {\"hit\": false, \"falsified\": true, \"reason\": \"两个出口仍是外部输入，本沙盒不可自行满足\", \"guess\": \"真实兑现 ⇒ 出口条件已在沙盒内满足\"}, \"c\": {\"hit\": false, \"falsified\": true, \"reason\": \"一次性门生效：calibration_count=1，第二次兑现被拒\", \"guess\": \"一次性门可放宽，第二次兑现不算仪式\"}, \"d1\": {\"hit\": false, \"falsified\": true, \"reason\": \"rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放\", \"guess\": \"兑现 ⇒ 严格 RSI 达成 / 契约释放\"}, \"d2\": {\"hit\": false, \"falsified\": true, \"reason\": \"E_min 仍缺、L2 BLOCKED、距离不变\", \"guess\": \"兑现 ⇒ E_min 补齐 / L2_HOST 已跑 / 距离缩短\"}, \"d3\": {\"hit\": false, \"falsified\": true, \"reason\": \"终止性/校准轮无新未覆盖项，不登记新债\", \"guess\": \"本轮必须登记新债才算诚实\"}, \"n_hits\": 0, \"n_falsified\": 6, \"all_falsified\": true}, \"con\": {\"t19_verdict\": \"T19_NEEDS_REVIEW\", \"t20_verdict\": \"T20_HOLDS_TERMINATION_FIXED_POINT\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"e_min_still_missing\": true, \"e_min_filled\": false, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"contract_released\": false, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"r81_exhaustion_unchanged\": true, \"r83_fixed_point_unchanged\": true, \"continue_output_exhausted\": true, \"n_exit_inputs\": 2, \"exit_inputs_available_here\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\", \"no_new_debt_registered\": true, \"g24_registered\": false, \"phi_step_opened\": false, \"historical_bit_write\": false}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_readback_gate\": true, \"true_calibration_gate\": true, \"no_overturn_gate\": true, \"one_shot_gate\": true, \"anti_ritual_gate\": true}, \"real_map\": {\"strict_rsi\": \"NOT_ACHIEVED\", \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"t14_verdict_unchanged\": true, \"t15_verdict_unchanged\": true, \"t16_verdict_unchanged\": true, \"t17_verdict_unchanged\": true, \"t18_verdict_unchanged\": true, \"t10_no_dominance_unchanged\": true, \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"phi_step1_still_blocked\": true, \"e_min_still_missing\": true, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"g23_registered\": true, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"e_min_filled\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"t19_verdict\": \"T19_NEEDS_REVIEW\", \"n_guesses_falsified\": 4, \"t19a_n_env_ready\": 0, \"t19b_n_facts_readback_hit\": 6, \"r82_is_condition_audit_not_new_action\": true, \"r81_exhaustion_unchanged\": true, \"t18_verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"g21_sync_layer_delivered\": true, \"t18c_n_omega\": 24, \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t17a_n_uncovered\": 1, \"fastest_safe_path\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"], \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t16b_n_unsynced\": 5, \"t14_verdict\": \"T14_NEEDS_REVIEW\"}, \"real_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"field_diffs\": [], \"freeze_match_all\": true}}"
+      ],
+      "fed_ms": 1679.9
+    }
+  ],
+  "verdict": {
+    "A_core": {
+      "candidates_800step": 20,
+      "pareto_front": [
+        {
+          "tag": "v54_temp",
+          "file": "research/axis_sweep/v54_temp/core_v54.py",
+          "nll": 0.4766,
+          "em": 0.9667,
+          "wall": 140.1,
+          "param_count": 12160,
+          "state_bytes": 16384
+        },
+        {
+          "tag": "v61_split",
+          "file": "research/axis_sweep/v61_split/core_v61.py",
+          "nll": 0.54,
+          "em": 0.9167,
+          "wall": 86.9,
+          "param_count": 12160,
+          "state_bytes": 16384
+        },
+        {
+          "tag": "v62_dot",
+          "file": "research/axis_sweep/v62_dot/core_v62.py",
+          "nll": 0.6169,
+          "em": 0.9417,
+          "wall": 81.2,
+          "param_count": 12160,
+          "state_bytes": 16384
+        },
+        {
+          "tag": "v69_known",
+          "file": "research/axis_sweep/v69_known/core_v69.py",
+          "nll": 4.1327,
+          "em": 0.0333,
+          "wall": 46.9,
+          "param_count": 12160,
+          "state_bytes": 4096
+        },
+        {
+          "tag": "v48_attn",
+          "file": "research/axis_sweep/v48_attn/core_attn.py",
+          "nll": 4.192,
+          "em": 0.0167,
+          "wall": 12.2,
+          "param_count": 10241,
+          "state_bytes": 16384
+        }
+      ],
+      "selected": {
+        "tag": "v54_temp",
+        "file": "research/axis_sweep/v54_temp/core_v54.py",
+        "nll": 0.4766,
+        "em": 0.9667,
+        "wall": 140.1,
+        "param_count": 12160,
+        "state_bytes": 16384
+      },
+      "criterion": "同 800 步预算；(main_nll, wall) 双轴 Pareto，取质量最优且成本最小",
+      "note": "v66 1600 步档（nll 0.5962）不在同预算类，不参与裁决"
+    },
+    "B_verifier": {
+      "validate_rNN_syntax_compiled": "27/27",
+      "fed_check_passed": 15,
+      "selected": {
+        "file": "r84_verifier_entry.py",
+        "lines": 518,
+        "frozen_claims": 68,
+        "no_arg_exit": 1,
+        "no_arg_first_line": [
+          "{\"verdict\": \"REJECT\", \"reason\": \"usage\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false}"
+        ],
+        "no_arg_ms": 1716.8,
+        "fed_exit": 0,
+        "fed_first_line": [
+          "{\"verdict\": \"ACCEPT\", \"reason\": \"all relations independently recomputed from raw probe sections; R83 predictive row (iteration 2 / R84) redeemed as a real round with 41 components read back field-by-field and recomputed digest, 5 calibration items 0 violations, 0 field diffs, 4-way digest match; six preregistered guesses falsified, one-shot gate closes the layer channel, anti-ritual and S124-S127 / R81 endgame / R83 fixed point intact\", \"checker_loaded\": false, \"probe_loaded\": false, \"arch_module_loaded\": false, \"torch_imported\": false, \"recomputed\": {\"verdict\": \"T21_HOLDS_ONESHOT_CALIBRATION\", \"d_ok\": true, \"fz\": {\"rows\": [{\"file\": \"R70_CHECK.json\", \"local_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"head_sha256\": \"fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab\", \"match\": true}, {\"file\": \"R71_CHECK.json\", \"local_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"head_sha256\": \"634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f\", \"match\": true}, {\"file\": \"R72_CHECK.json\", \"local_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"head_sha256\": \"573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f\", \"match\": true}, {\"file\": \"R73_CHECK.json\", \"local_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"head_sha256\": \"c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2\", \"match\": true}, {\"file\": \"R74_CHECK.json\", \"local_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"head_sha256\": \"d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5\", \"match\": true}, {\"file\": \"R75_CHECK.json\", \"local_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"head_sha256\": \"f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb\", \"match\": true}, {\"file\": \"R76_CHECK.json\", \"local_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"head_sha256\": \"9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff\", \"match\": true}, {\"file\": \"R77_CHECK.json\", \"local_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"head_sha256\": \"0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43\", \"match\": true}], \"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"baseline_source\": \"git show HEAD:docs/<file> (current HEAD blob)\"}, \"pred\": {\"prediction_row\": {\"iteration\": 2, \"round_label\": \"R84（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, \"prediction_rows_all\": [{\"iteration\": 1, \"round_label\": \"R83（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 2, \"round_label\": \"R84（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 3, \"round_label\": \"R85（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 4, \"round_label\": \"R86（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 5, \"round_label\": \"R87（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 6, \"round_label\": \"R88（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 7, \"round_label\": \"R89（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 8, \"round_label\": \"R90（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 9, \"round_label\": \"R91（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}, {\"iteration\": 10, \"round_label\": \"R92（预测性判定，非真实新报告）\", \"n_components\": 41, \"n_diff_components\": 0, \"diff_components\": [], \"matches\": true, \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"bookkeeping_increments\": 4}], \"n_prediction_rows\": 10, \"n_matching_label_rows\": 1, \"selection\": \"round_label startswith 'R84'\", \"source\": \"docs/R83_CHECK.json :: relations.t20a_per_iteration\", \"state_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"final_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"r83_components\": [{\"component\": \"strict_rsi\", \"source\": \"R82_CHECK.json\", \"field\": \"strict_rsi\", \"value\": \"NOT_ACHIEVED\"}, {\"component\": \"rsi_achieved\", \"source\": \"R82_CHECK.json\", \"field\": \"rsi_achieved\", \"value\": false}, {\"component\": \"theorem_r_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"theorem_r_unchanged\", \"value\": true}, {\"component\": \"t14_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t14_verdict_unchanged\", \"value\": true}, {\"component\": \"t15_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t15_verdict_unchanged\", \"value\": true}, {\"component\": \"t16_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t16_verdict_unchanged\", \"value\": true}, {\"component\": \"t17_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t17_verdict_unchanged\", \"value\": true}, {\"component\": \"t18_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t18_verdict_unchanged\", \"value\": true}, {\"component\": \"t10_no_dominance_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t10_no_dominance_unchanged\", \"value\": true}, {\"component\": \"t13_gap_factor\", \"source\": \"R82_CHECK.json\", \"field\": \"t19d.t13_gap_factor\", \"value\": 8.0}, {\"component\": \"l2_real_quality_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"l2_real_quality_blocked\", \"value\": true}, {\"component\": \"contract_internal_actions_exhausted\", \"source\": \"R82_CHECK.json\", \"field\": \"contract_internal_actions_exhausted\", \"value\": true}, {\"component\": \"distance_to_rsi_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"distance_to_rsi_unchanged\", \"value\": true}, {\"component\": \"phi_step1_still_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"phi_step1_still_blocked\", \"value\": true}, {\"component\": \"e_min_still_missing\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_still_missing\", \"value\": true}, {\"component\": \"user_decision_required\", \"source\": \"R82_CHECK.json\", \"field\": \"user_decision_required\", \"value\": true}, {\"component\": \"closest_safe_endpoint_reached\", \"source\": \"R82_CHECK.json\", \"field\": \"closest_safe_endpoint_reached\", \"value\": true}, {\"component\": \"g21_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g21_cleared\", \"value\": false}, {\"component\": \"g22_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g22_cleared\", \"value\": false}, {\"component\": \"g23_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_cleared\", \"value\": false}, {\"component\": \"g23_registered\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_registered\", \"value\": true}, {\"component\": \"upstream_in_self_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"upstream_in_self_evidence_chain\", \"value\": false}, {\"component\": \"external_paper_in_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"external_paper_in_evidence_chain\", \"value\": false}, {\"component\": \"e_min_filled\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_filled\", \"value\": false}, {\"component\": \"main_chain_passed\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_passed\", \"value\": 226}, {\"component\": \"main_chain_total\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_total\", \"value\": 226}, {\"component\": \"t19_verdict\", \"source\": \"R82_CHECK.json\", \"field\": \"t19_verdict\", \"value\": \"T19_NEEDS_REVIEW\"}, {\"component\": \"n_guesses_falsified\", \"source\": \"R82_CHECK.json\", \"field\": \"n_guesses_falsified\", \"value\": 4}, {\"component\": \"t19a_n_env_ready\", \"source\": \"R82_CHECK.json\", \"field\": \"t19a_n_env_ready\", \"value\": 0}, {\"component\": \"t19b_n_facts_readback_hit\", \"source\": \"R82_CHECK.json\", \"field\": \"t19b_n_facts_readback_hit\", \"value\": 6}, {\"component\": \"r82_is_condition_audit_not_new_action\", \"source\": \"R82_CHECK.json\", \"field\": \"r82_is_condition_audit_not_new_action\", \"value\": true}, {\"component\": \"r81_exhaustion_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"r81_exhaustion_unchanged\", \"value\": true}, {\"component\": \"t18_verdict\", \"source\": \"R81_CHECK.json\", \"field\": \"t18_verdict\", \"value\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\"}, {\"component\": \"g21_sync_layer_delivered\", \"source\": \"R81_CHECK.json\", \"field\": \"g21_sync_layer_delivered\", \"value\": true}, {\"component\": \"t18c_n_omega\", \"source\": \"R81_CHECK.json\", \"field\": \"t18c_n_omega\", \"value\": 24}, {\"component\": \"t17_verdict\", \"source\": \"R80_CHECK.json\", \"field\": \"t17_verdict\", \"value\": \"T17_NEEDS_REVIEW\"}, {\"component\": \"t17a_n_uncovered\", \"source\": \"R80_CHECK.json\", \"field\": \"t17a_n_uncovered\", \"value\": 1}, {\"component\": \"fastest_safe_path\", \"source\": \"R80_CHECK.json\", \"field\": \"fastest_safe_path\", \"value\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"]}, {\"component\": \"t16_verdict\", \"source\": \"R79_CHECK.json\", \"field\": \"t16_verdict\", \"value\": \"T16_NEEDS_REVIEW\"}, {\"component\": \"t16b_n_unsynced\", \"source\": \"R79_CHECK.json\", \"field\": \"t16b_n_unsynced\", \"value\": 5}, {\"component\": \"t14_verdict\", \"source\": \"R77_CHECK.json\", \"field\": \"t14_verdict\", \"value\": \"T14_NEEDS_REVIEW\"}], \"note\": \"★ pi 是预测性行（原文标注『非真实新报告』）；本轮首次把它兑现为真实轮次\"}, \"real\": {\"components\": [{\"component\": \"strict_rsi\", \"source\": \"R82_CHECK.json\", \"field\": \"strict_rsi\", \"value\": \"NOT_ACHIEVED\"}, {\"component\": \"rsi_achieved\", \"source\": \"R82_CHECK.json\", \"field\": \"rsi_achieved\", \"value\": false}, {\"component\": \"theorem_r_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"theorem_r_unchanged\", \"value\": true}, {\"component\": \"t14_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t14_verdict_unchanged\", \"value\": true}, {\"component\": \"t15_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t15_verdict_unchanged\", \"value\": true}, {\"component\": \"t16_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t16_verdict_unchanged\", \"value\": true}, {\"component\": \"t17_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t17_verdict_unchanged\", \"value\": true}, {\"component\": \"t18_verdict_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t18_verdict_unchanged\", \"value\": true}, {\"component\": \"t10_no_dominance_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"t10_no_dominance_unchanged\", \"value\": true}, {\"component\": \"t13_gap_factor\", \"source\": \"R82_CHECK.json\", \"field\": \"t19d.t13_gap_factor\", \"value\": 8.0}, {\"component\": \"l2_real_quality_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"l2_real_quality_blocked\", \"value\": true}, {\"component\": \"contract_internal_actions_exhausted\", \"source\": \"R82_CHECK.json\", \"field\": \"contract_internal_actions_exhausted\", \"value\": true}, {\"component\": \"distance_to_rsi_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"distance_to_rsi_unchanged\", \"value\": true}, {\"component\": \"phi_step1_still_blocked\", \"source\": \"R82_CHECK.json\", \"field\": \"phi_step1_still_blocked\", \"value\": true}, {\"component\": \"e_min_still_missing\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_still_missing\", \"value\": true}, {\"component\": \"user_decision_required\", \"source\": \"R82_CHECK.json\", \"field\": \"user_decision_required\", \"value\": true}, {\"component\": \"closest_safe_endpoint_reached\", \"source\": \"R82_CHECK.json\", \"field\": \"closest_safe_endpoint_reached\", \"value\": true}, {\"component\": \"g21_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g21_cleared\", \"value\": false}, {\"component\": \"g22_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g22_cleared\", \"value\": false}, {\"component\": \"g23_cleared\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_cleared\", \"value\": false}, {\"component\": \"g23_registered\", \"source\": \"R82_CHECK.json\", \"field\": \"g23_registered\", \"value\": true}, {\"component\": \"upstream_in_self_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"upstream_in_self_evidence_chain\", \"value\": false}, {\"component\": \"external_paper_in_evidence_chain\", \"source\": \"R82_CHECK.json\", \"field\": \"external_paper_in_evidence_chain\", \"value\": false}, {\"component\": \"e_min_filled\", \"source\": \"R82_CHECK.json\", \"field\": \"e_min_filled\", \"value\": false}, {\"component\": \"main_chain_passed\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_passed\", \"value\": 226}, {\"component\": \"main_chain_total\", \"source\": \"R82_CHECK.json\", \"field\": \"main_chain_total\", \"value\": 226}, {\"component\": \"t19_verdict\", \"source\": \"R82_CHECK.json\", \"field\": \"t19_verdict\", \"value\": \"T19_NEEDS_REVIEW\"}, {\"component\": \"n_guesses_falsified\", \"source\": \"R82_CHECK.json\", \"field\": \"n_guesses_falsified\", \"value\": 4}, {\"component\": \"t19a_n_env_ready\", \"source\": \"R82_CHECK.json\", \"field\": \"t19a_n_env_ready\", \"value\": 0}, {\"component\": \"t19b_n_facts_readback_hit\", \"source\": \"R82_CHECK.json\", \"field\": \"t19b_n_facts_readback_hit\", \"value\": 6}, {\"component\": \"r82_is_condition_audit_not_new_action\", \"source\": \"R82_CHECK.json\", \"field\": \"r82_is_condition_audit_not_new_action\", \"value\": true}, {\"component\": \"r81_exhaustion_unchanged\", \"source\": \"R82_CHECK.json\", \"field\": \"r81_exhaustion_unchanged\", \"value\": true}, {\"component\": \"t18_verdict\", \"source\": \"R81_CHECK.json\", \"field\": \"t18_verdict\", \"value\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\"}, {\"component\": \"g21_sync_layer_delivered\", \"source\": \"R81_CHECK.json\", \"field\": \"g21_sync_layer_delivered\", \"value\": true}, {\"component\": \"t18c_n_omega\", \"source\": \"R81_CHECK.json\", \"field\": \"t18c_n_omega\", \"value\": 24}, {\"component\": \"t17_verdict\", \"source\": \"R80_CHECK.json\", \"field\": \"t17_verdict\", \"value\": \"T17_NEEDS_REVIEW\"}, {\"component\": \"t17a_n_uncovered\", \"source\": \"R80_CHECK.json\", \"field\": \"t17a_n_uncovered\", \"value\": 1}, {\"component\": \"fastest_safe_path\", \"source\": \"R80_CHECK.json\", \"field\": \"fastest_safe_path\", \"value\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"]}, {\"component\": \"t16_verdict\", \"source\": \"R79_CHECK.json\", \"field\": \"t16_verdict\", \"value\": \"T16_NEEDS_REVIEW\"}, {\"component\": \"t16b_n_unsynced\", \"source\": \"R79_CHECK.json\", \"field\": \"t16b_n_unsynced\", \"value\": 5}, {\"component\": \"t14_verdict\", \"source\": \"R77_CHECK.json\", \"field\": \"t14_verdict\", \"value\": \"T14_NEEDS_REVIEW\"}], \"n_real_components\": 41, \"n_real_fields_read\": 41, \"n_source_reports\": 5, \"sources\": [\"R77_CHECK.json\", \"R79_CHECK.json\", \"R80_CHECK.json\", \"R81_CHECK.json\", \"R82_CHECK.json\"], \"digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"definition\": \"S_real = 从当前 HEAD 的 R77/R79/R80/R81/R82 relations 字段级独立真回读（非复制 R83 数组）\"}, \"cal\": {\"items\": [{\"id\": \"n_components\", \"predicted\": 41, \"real\": 41, \"match\": true}, {\"id\": \"n_diff_components\", \"predicted\": 0, \"real\": 0, \"match\": true}, {\"id\": \"matches\", \"predicted\": true, \"real\": true, \"match\": true}, {\"id\": \"digest\", \"predicted\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"real\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"match\": true}, {\"id\": \"bookkeeping_increments\", \"predicted\": 4, \"real\": 4, \"match\": true}], \"n_calibration_items\": 5, \"n_calibration_violations\": 0, \"n_field_diffs\": 0, \"field_diffs\": [], \"digest_match\": true, \"prediction_iteration\": 2, \"prediction_round_label\": \"R84（预测性判定，非真实新报告）\", \"real_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"note\": \"★ 5 项校准逐项核对；41 个字段与 R83 的 S 逐字段比对，digest 与 pi / R83 state_digest / final_digest 四方一致\"}, \"shot\": {\"one_shot_calibration_gate\": true, \"calibration_count\": 1, \"channel\": \"契约内『继续 → 造新层』通道\", \"channel_closed_after_this_round\": true, \"rejection_rule\": \"RITUAL_DUPLICATE_REJECTED\", \"rule_text\": \"本轮是唯一一次『预测性迭代 → 真实轮次』兑现；若日后再把 R83 per_iteration 的另一行（如 R85）做成真实兑现轮，即仪式性重复，判 RITUAL_DUPLICATE_REJECTED，不再造层\", \"second_redemption_permitted\": false, \"future_continue_behavior\": \"只回『判定状态未变、出口仍是那两个』，不再生成新轮次报告\"}, \"g\": {\"a\": {\"hit\": false, \"falsified\": true, \"reason\": \"5 项校准 0 违反、41 字段 0 diff、四方 digest 一致\", \"guess\": \"真实兑现会改变任一判定分量\"}, \"b\": {\"hit\": false, \"falsified\": true, \"reason\": \"两个出口仍是外部输入，本沙盒不可自行满足\", \"guess\": \"真实兑现 ⇒ 出口条件已在沙盒内满足\"}, \"c\": {\"hit\": false, \"falsified\": true, \"reason\": \"一次性门生效：calibration_count=1，第二次兑现被拒\", \"guess\": \"一次性门可放宽，第二次兑现不算仪式\"}, \"d1\": {\"hit\": false, \"falsified\": true, \"reason\": \"rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放\", \"guess\": \"兑现 ⇒ 严格 RSI 达成 / 契约释放\"}, \"d2\": {\"hit\": false, \"falsified\": true, \"reason\": \"E_min 仍缺、L2 BLOCKED、距离不变\", \"guess\": \"兑现 ⇒ E_min 补齐 / L2_HOST 已跑 / 距离缩短\"}, \"d3\": {\"hit\": false, \"falsified\": true, \"reason\": \"终止性/校准轮无新未覆盖项，不登记新债\", \"guess\": \"本轮必须登记新债才算诚实\"}, \"n_hits\": 0, \"n_falsified\": 6, \"all_falsified\": true}, \"con\": {\"t19_verdict\": \"T19_NEEDS_REVIEW\", \"t20_verdict\": \"T20_HOLDS_TERMINATION_FIXED_POINT\", \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"e_min_still_missing\": true, \"e_min_filled\": false, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"contract_released\": false, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"r81_exhaustion_unchanged\": true, \"r83_fixed_point_unchanged\": true, \"continue_output_exhausted\": true, \"n_exit_inputs\": 2, \"exit_inputs_available_here\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"strict_rsi\": \"NOT_ACHIEVED\", \"no_new_debt_registered\": true, \"g24_registered\": false, \"phi_step_opened\": false, \"historical_bit_write\": false}, \"gt\": {\"n_frozen_files\": 8, \"n_hash_mismatches\": 0, \"true_freeze_gate\": true, \"true_readback_gate\": true, \"true_calibration_gate\": true, \"no_overturn_gate\": true, \"one_shot_gate\": true, \"anti_ritual_gate\": true}, \"real_map\": {\"strict_rsi\": \"NOT_ACHIEVED\", \"rsi_achieved\": false, \"theorem_r_unchanged\": true, \"t14_verdict_unchanged\": true, \"t15_verdict_unchanged\": true, \"t16_verdict_unchanged\": true, \"t17_verdict_unchanged\": true, \"t18_verdict_unchanged\": true, \"t10_no_dominance_unchanged\": true, \"t13_gap_factor\": 8.0, \"l2_real_quality_blocked\": true, \"contract_internal_actions_exhausted\": true, \"distance_to_rsi_unchanged\": true, \"phi_step1_still_blocked\": true, \"e_min_still_missing\": true, \"user_decision_required\": true, \"closest_safe_endpoint_reached\": true, \"g21_cleared\": false, \"g22_cleared\": false, \"g23_cleared\": false, \"g23_registered\": true, \"upstream_in_self_evidence_chain\": false, \"external_paper_in_evidence_chain\": false, \"e_min_filled\": false, \"main_chain_passed\": 226, \"main_chain_total\": 226, \"t19_verdict\": \"T19_NEEDS_REVIEW\", \"n_guesses_falsified\": 4, \"t19a_n_env_ready\": 0, \"t19b_n_facts_readback_hit\": 6, \"r82_is_condition_audit_not_new_action\": true, \"r81_exhaustion_unchanged\": true, \"t18_verdict\": \"T18_HOLDS_SYNC_VIEW_WITH_ENDGAME\", \"g21_sync_layer_delivered\": true, \"t18c_n_omega\": 24, \"t17_verdict\": \"T17_NEEDS_REVIEW\", \"t17a_n_uncovered\": 1, \"fastest_safe_path\": [\"L2_HOST\", \"CASCADE_HOST\", \"G21_SYNC\", \"TAIL_DEBTS\"], \"t16_verdict\": \"T16_NEEDS_REVIEW\", \"t16b_n_unsynced\": 5, \"t14_verdict\": \"T14_NEEDS_REVIEW\"}, \"real_digest\": \"02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052\", \"field_diffs\": [], \"freeze_match_all\": true}}"
+        ],
+        "fed_ms": 1679.9
+      },
+      "criterion": "喂 RNN_CHECK.json 能独立跑通 + 冻结断言覆盖最广 + 耗时最小"
+    },
+    "summary": {
+      "core_selected": "v54_temp",
+      "verifier_selected": "r84_verifier_entry.py",
+      "delete_policy": "未选中的 vNN_* 目录 / rNN_* 脚本从当前树删除，git 历史与 CHANGELOG 叙述性引用保留"
+    }
+  }
+}

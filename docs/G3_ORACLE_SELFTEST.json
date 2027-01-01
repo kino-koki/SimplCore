@@ -1,0 +1,43 @@
+{
+  "scope": "判定器自检（numpy 合成数组），不是 1B 模型 logits 验证",
+  "verifies_model": false,
+  "g3_status": "protocol_delivered / logits_unverified",
+  "cases": [
+    {
+      "name": "正例：逐字节相同",
+      "got": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "name": "负例1：1 ULP fp32 差异",
+      "got": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "name": "负例2：-0.0/+0.0 位模式不同",
+      "got": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "name": "负例3：shape 不同",
+      "got": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "name": "负例4：dtype 不同",
+      "got": false,
+      "expected": false,
+      "ok": true
+    }
+  ],
+  "strictness": {
+    "array_equal_on_negz": true,
+    "bitwise_on_negz": false
+  },
+  "self_test_passed": true,
+  "checksum": "431f7fa446c6672ffdb2ddf1ddac4b7ccc810eb7f2708806f84d0989257e5391"
+}

@@ -1,0 +1,72 @@
+{
+ "source_1_BINDING_MEMORY_MIXER": {
+  "task": "MQAR-4, 2层, 300步, 3 seeds, 参数 31758 < TS 35816",
+  "bind_mean": 0.785,
+  "ts_mean": 0.325,
+  "mean_delta": 0.45999999999999996,
+  "ci95": [
+   0.38999999999999996,
+   0.5049999999999999
+  ],
+  "p_delta_le_0": 0.0,
+  "verdict": "3/3 seed 胜，CI 不跨 0 → 显著"
+ },
+ "source_2_constructive_probe": {
+  "task": "同状态预算 16 KiB, 5 seeds, 配对 bootstrap",
+  "by_length": {
+   "L=64": {
+    "mean_delta": 0.459375,
+    "ci95": [
+     0.43593750000000003,
+     0.4828125
+    ],
+    "p_delta_le_0": 0.0
+   },
+   "L=256": {
+    "mean_delta": 0.7843749999999999,
+    "ci95": [
+     0.7625,
+     0.809375
+    ],
+    "p_delta_le_0": 0.0
+   },
+   "L=1024": {
+    "mean_delta": 0.81875,
+    "ci95": [
+     0.7984375,
+     0.8343750000000001
+    ],
+    "p_delta_le_0": 0.0
+   },
+   "L=4096": {
+    "mean_delta": 0.85625,
+    "ci95": [
+     0.815625,
+     0.896875
+    ],
+    "p_delta_le_0": 0.0
+   }
+  },
+  "verdict": "所有 L 下 CI 下界 > 0 → 同预算下显著胜"
+ },
+ "source_3_recall_transfer": {
+  "task": "真实词分布 MQAR（噪声=语料一元频率采样）",
+  "seed": 0,
+  "sgc": 0.15,
+  "sgc_bind": 1.0,
+  "ts": 0.35,
+  "verdict": "单 seed，仅点估计，禁止做显著性宣称"
+ },
+ "source_4_ICML_revised": {
+  "task": "精确指向 8-way, 512 配对样本, 4000 次 bootstrap",
+  "transformer": 0.3984,
+  "sgc": 0.4199,
+  "delta": 0.0215,
+  "ci95": [
+   -0.0156,
+   0.0586
+  ],
+  "verdict": "噪声内打平（SGC 略高）"
+ },
+ "honesty": "构造性探针（source_2）是机制可达性验证，不是训练后质量；source_1 是仓库已训练的 3-seed 结果，但仅 2 层 / 300 步 / 合成任务。二者都不能写成「7B 上超越 attention」。"
+}

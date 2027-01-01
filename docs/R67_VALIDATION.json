@@ -1,0 +1,176 @@
+{
+  "format": "R67_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "探针进程退出 0",
+      "ok": true,
+      "value": "  报告 docs/R67_WRITABLE_ADDRESS_PROBE.json"
+    },
+    {
+      "name": "★ ★ P1 四个跨轮锚点全部逐位复现 R66（const/trans/kv/placebo）",
+      "ok": true,
+      "value": "const=0.2500 trans=0.1593 kv=0.9880 placebo=0.2500"
+    },
+    {
+      "name": "★ 结构项 5/5 seed：W 前缀 / α≡1 恒等 / coef 逐位对齐 R66",
+      "ok": true,
+      "value": "W[:, :M] 分块取后与 R66 w_lam 逐位一致"
+    },
+    {
+      "name": "★ 修掉一处会让 P1 假阳性的实现坑：一次性 (D,2M) 取数会错位",
+      "ok": true,
+      "value": "改为两次 (D,M) 取；修前 max|Δ|≈0.9，不是 ULP 级"
+    },
+    {
+      "name": "★ ★ H2 证伪（路径 B）：pair_split 0.1613 < const 0.2500，成对可写没突破",
+      "ok": true,
+      "value": "pair=0.1613 const=0.2500 Δ=-0.0887"
+    },
+    {
+      "name": "★ 如实登记：pair 比只开转移略高 +0.0020，但仍远低于只读基线，不构成收益",
+      "ok": true,
+      "value": "pair−trans=+0.0020 / const−pair=0.0887"
+    },
+    {
+      "name": "★ addr_only 0.2473 ≈ const：只开地址也无收益",
+      "ok": true,
+      "value": "addr_only=0.2473 vs const=0.2500"
+    },
+    {
+      "name": "★ 三个时变内容臂（trans/addr/pair_split/pair_shared）全部 ≤ const",
+      "ok": true,
+      "value": {
+        "trans_only": 0.1593,
+        "addr_only": 0.2473,
+        "pair_split": 0.1613,
+        "pair_shared": 0.1587
+      }
+    },
+    {
+      "name": "★ ★ WIDE_NO_GAIN：状态加宽 8× (2048→16384 B) 反而 0.1467，容量轴也不足以解释",
+      "ok": true,
+      "value": "wide=0.1467 const=0.2500 Δ=-0.1033 / 16384 B"
+    },
+    {
+      "name": "★ ★ kv_table 0.9880 是唯一跨过的上界，随 L 增长且不可部署",
+      "ok": true,
+      "value": "kv=0.9880 vs 最强 O(1) 0.2500"
+    },
+    {
+      "name": "★ 5/5 seed 结论一致（pair_split 每 seed 均低于 const）",
+      "ok": true,
+      "value": [
+        -0.0867,
+        -0.1067,
+        -0.07,
+        -0.0267,
+        -0.1533
+      ]
+    },
+    {
+      "name": "★ position_only 时变非内容臂同样退化",
+      "ok": true,
+      "value": "0.1613 < 0.2500"
+    },
+    {
+      "name": "★ 5 seed × 14 项结构不变量全 True",
+      "ok": true,
+      "value": "5×14 全 True"
+    },
+    {
+      "name": "★ 状态字节恒定 2048 / 16384 B，均与 L 无关",
+      "ok": true,
+      "value": "2048 B (M=8) / 16384 B (M=64)"
+    },
+    {
+      "name": "★ 分块扫描 5 种切分 0 ULP，标为平凡不变量不冒充区分力",
+      "ok": true,
+      "value": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "★ λ∈(0,1] / α∈(0,2)，L=4096 有界无 NaN",
+      "ok": true,
+      "value": "max|y|=4.252"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations + preregistered paths independently recomputed"
+    },
+    {
+      "name": "★ 验证器零探针 / 零 R66 / 零 torch，且独立重算两条预注册路径",
+      "ok": true,
+      "value": "{'conclusion': 'B', 'capacity': 'WIDE_NO_GAIN'}"
+    },
+    {
+      "name": "★ 独立重算 pair_minus_const 与报告逐字段一致",
+      "ok": true,
+      "value": -0.088667
+    },
+    {
+      "name": "★ 56/56 污染负例全被 REJECT",
+      "ok": true,
+      "value": "56/56"
+    },
+    {
+      "name": "★ 既有核心源码 + R66 交付物 + V22 历史脚本相对 HEAD 零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 新模块 ast 零二次型/softmax/KV/注意力标识符",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 契约先于代码：§3 预注册判据 + §10 实测后追加标注 + G11/G12/G14",
+      "ok": true,
+      "value": "契约关键段齐备"
+    },
+    {
+      "name": "★ 停止条件 §29 含 S56–S59 且 §27/§28 历史与 §9.3 判定表未改",
+      "ok": true,
+      "value": "§29 新增，历史逐字保留"
+    },
+    {
+      "name": "★ 主链 V33 已接入（但主链报告保留 226/226，不虚报全绿）",
+      "ok": true,
+      "value": "V33 spec 存在"
+    },
+    {
+      "name": "★ 如实登记局限：破坏 P1 锚点的自洽篡改被拒，但纯数值自洽伪造仍须外部复跑",
+      "ok": true,
+      "value": "relation wide_minus_const: expected -0.093333, got -0.103334"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED、契约未释放、G12/G14 未销账",
+      "ok": true,
+      "value": "NOT_ACHIEVED / G12=False / G14=False"
+    }
+  ],
+  "summary": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "5 seed × 9 臂合成 4-pair 指针；零真实 LM / 零标准 benchmark / 零端到端门训练 / 零注意力文件触碰 / 零既有源码改动 / 零设备二进制",
+    "verdict": "把读出地址也打开、与可写转移成对后，浅层指针仍停在 0.1613（只读基线 0.2500）；只开地址 0.2473；状态加宽 8× 反而 0.1467。三个跨轮锚点（const/trans/kv）逐位复现 R66，等参数安慰剂逐位一致，故实验有效。H2 被证伪（路径 B），WIDE_NO_GAIN：常数状态的瓶颈既不是可写性、也不是单纯状态维度，而是缺少按内容寻址的读出结构——kv_table 的 query×history 二次交互 0.9880 是唯一跨过的上界，但它随 L 增长、不可部署。λ/α 投影冻结（G14），不排除端到端训练后的改善。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

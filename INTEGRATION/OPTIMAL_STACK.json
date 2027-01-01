@@ -1,0 +1,597 @@
+{
+  "meta": {
+    "title": "SimplCore 全面最优栈（整合层机读版）",
+    "purpose": "把 146 个提交中已验证的唯一最优实现、正面能力层、证据链与诚实边界收成一套可查结构；不新增架构、不改判负结论",
+    "policy": "NAMING_POLICY.md §3/§4：每次只推已有的最好版本，改进原地改这一份，历史资产只读保留",
+    "generated_by": "integration layer (local) + ledger sync",
+    "sources": [
+      "GitHub API: 146 commits, 145 git trees, per-commit patches",
+      "落地快照逐文件 SHA-256 复算",
+      "README.md / CLAIM_STATUS.md / docs/CLAIMS.md / research/sgc_validation/INDEX.md"
+    ]
+  },
+  "base": {
+    "remote_head": "36da7dab62",
+    "head_date": "2026-12-29T14:06:32Z",
+    "head_message": "research(sgc): §35 自选最优——门控相加注入，LM 不掉点、无 softmax、纯度不重写",
+    "default_branch": "main",
+    "protected": true,
+    "head_files": 2453,
+    "validation_files": 199,
+    "local_manifest_entries": 198,
+    "root_manifest_entries": 345,
+    "root_manifest_mismatch": 0,
+    "local_replacement": "远端 main 最新快照完整落地，替换本地全部旧版本（前提：本地已提交）"
+  },
+  "recipe": {
+    "source": "research/sgc_validation/BEST_RECIPE.md",
+    "machine": "research/sgc_validation/BEST_RECIPE.json",
+    "version": "v2_global_audit",
+    "status": "CLOSED_SYNTHETIC",
+    "items": 10,
+    "audit": "第三十阶段全局最优性审计：37 份读数 / 199 行配置 / 127 行 pass，帕累托前沿 1 行，组合配方无同档支配者；配方 10 项一项未改",
+    "sync": "去重 meta.note 重复追加 4 次的 v2/v2b 背书句，追加 sync 字段；配方与既有键一项未改"
+  },
+  "main_architecture": {
+    "mixer": "sgc",
+    "long_context": "sgc_h_long_enabled=true（原地融入，非后缀名）",
+    "state_transition": "LTI IIR s <- p·s + x（未改动）",
+    "purity_guard": "11/11"
+  },
+  "best_variant_groups": [
+    {
+      "group": "mixer 主名",
+      "best": "sgc"
+    },
+    {
+      "group": "可变时间尺度可学性诊断台",
+      "best": "scripts/variable_delay_learnability_v2.py"
+    },
+    {
+      "group": "POLE_BANK 实极点基组读出",
+      "best": "sgc_fast.pole_bank_iir",
+      "speedup_median": "12.42x"
+    },
+    {
+      "group": "C++ 同构后端",
+      "best": "sgc_fast.cpp + sgc_fast.py",
+      "exports": 8
+    },
+    {
+      "group": "同构累乘核缓存",
+      "best": "sgc_fast.kernel_cache",
+      "speedup_median": "5.35x"
+    },
+    {
+      "group": "Mamba 对照臂 LTV 递推",
+      "best": "sgc_fast.selective_scan",
+      "speedup_median": "1.18x"
+    },
+    {
+      "group": "新增交付产物",
+      "best": "语义名，零编号"
+    }
+  ],
+  "cpp_exports": [
+    "sgc_analytic_energy",
+    "sgc_iir_stepwise",
+    "sgc_kernel_cache",
+    "sgc_kernel_recursive",
+    "sgc_kernel_weights",
+    "sgc_local_conv",
+    "sgc_pole_bank_iir",
+    "sgc_selective_scan"
+  ],
+  "capability_layers": [
+    {
+      "name": "C++ 同构后端 / 全采纳路径",
+      "status": "POSITIVE",
+      "evidence": [
+        "research/sgc_validation/sgc_fast.cpp",
+        "research/sgc_validation/sgc_fast.py",
+        "research/sgc_validation/OPTIMIZE_MORE.md",
+        "research/sgc_validation/CONTRACT_COVERAGE.md"
+      ],
+      "headline": "能力逐位等价、免费加速；8 导出原地扩展，未另存 v2"
+    },
+    {
+      "name": "流式三连：融合 IIR / 统一流式核 / 并发服务",
+      "status": "POSITIVE",
+      "evidence": [
+        "docs/BURST_STREAM_AUDIT.md",
+        "docs/STREAM_CORE_AUDIT.md",
+        "docs/CONCURRENT_SERVING_AUDIT.md",
+        "scripts/sgc_concurrent_serving.py"
+      ],
+      "headline": "状态 36→20（−44%）；LTI 对偶 3.6e-15；首次 LTV 流式 8 状态；B=1→64 每会话成本 9.3× 摊薄（LTV 11.0×）；热迁移逐位一致"
+    },
+    {
+      "name": "§33 渐近缩放律",
+      "status": "POSITIVE",
+      "evidence": [
+        "docs/ASYMPTOTIC_SCALING_AUDIT.md",
+        "docs/ASYMPTOTIC_SCALING_EVIDENCE.json",
+        "docs/ASYMPTOTIC_SCALING_DIAGNOSTIC.json"
+      ],
+      "headline": "可宣称、可外推到 1M、稳定复现"
+    },
+    {
+      "name": "§34 超长序列召回：product-key / int8 量化定容表",
+      "status": "POSITIVE_TASK_DEPENDENT",
+      "evidence": [
+        "docs/ULTRA_LONG_RECALL_AUDIT.md",
+        "docs/ULTRA_LONG_RECALL_EVIDENCE.json",
+        "docs/ULTRA_CHEAP_RECALL_DIAGNOSTIC.json",
+        "scripts/product_key_recall_arm.py",
+        "scripts/ultra_long_recall_check.py"
+      ],
+      "headline": "sgc-pk +0.0486 CI95[+0.0116,+0.0856]；int8 状态 10336 B（省 19.8%）、+0.0741 CI[+0.0370,+0.1111]、J2/J3/J4 过、dmax=0.0",
+      "main_verdict": "NOT_ALL_GATES",
+      "diagnostic_verdict": "DIAGNOSTIC_NOT_ALL_GATES"
+    },
+    {
+      "name": "§35 门控相加注入：统一挂载形式（自选最优一刀）",
+      "status": "POSITIVE_WITH_TASK_DEPENDENT_DENIAL",
+      "evidence": [
+        "docs/UNIFIED_SINGLE_CONFIG_AUDIT.md",
+        "docs/UNIFIED_SINGLE_CONFIG_EVIDENCE.json",
+        "docs/UNIFIED_SINGLE_CONFIG_CHECK.json",
+        "scripts/unified_pk_arm.py",
+        "scripts/unified_single_config_check.py"
+      ],
+      "headline": "LM 台 +0.00119 bpc（相对 §34 G5 +0.1172 收窄 99.0%）；四形式受控对照 add 唯一不劣（dual −0.0372 / replace −0.1422）；U1~U5 全过、状态 26304 B 恒定、dmax=0.0、AST 纯度零命中",
+      "verdict": "GATED_INJECTION_OPTIMAL_LM_SAFE",
+      "u6_denial": "单配置通吃在召回台不成立：−0.3102 CI[−0.3565,−0.2662]、7/432 胜、us/token ≈3×；召回精度仍由 §34 int8 任务相关配置承载"
+    },
+    {
+      "name": "等算力标定 / 纯度守卫",
+      "status": "POSITIVE_WITH_DENIAL",
+      "evidence": [
+        "docs/BEST_CALIB_AUDIT.md",
+        "docs/CLAIMS.md"
+      ],
+      "headline": "对 Mamba 差距 +0.6565→+0.0931（收窄 85.8%）；108/108 反超 Transformer（−0.5260 bpc）；每步成本 ≈1.08×；对 Mamba 仍 DENIED"
+    },
+    {
+      "name": "基线正向证据层（长期散落，本轮收口）",
+      "status": "POSITIVE_MECHANISM_CONTROL",
+      "evidence": [
+        "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+        "docs/SGC_H_LONGCONTEXT_REPORT.md",
+        "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+        "docs/FRESH_CHECKOUT_AUDIT.md",
+        "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+        "docs/FIXEDSTEP_REPRO_AUDIT.md",
+        "docs/VARDELAY_LEARNABILITY_AUDIT.md",
+        "docs/MICRO_JEPA_REPORT.md"
+      ],
+      "headline": "真实语料 648/648 窗赢 attention(−0.1061 bpc)/mamba(−0.0336)、状态 65.7×；召回 24/24 赢 mamba(+0.590 EM)；CI 资产 8/8、干净 checkout 224/224；core 复数梯度修对实数路径逐位不变",
+      "boundary": "冻结混合器 + 闭式 ridge 机制对照，按 P5 不与 §7 真训/等预算闸门冲抵；不宣称超越 Mamba、端到端梯度真训 LM 质量、跨环境 SOTA"
+    }
+  ],
+  "task_axes": {
+    "LM": "§33 LM 主干 + §35 门控相加注入（命中才写回、未命中不注入兜底项）；+0.00119 bpc、216 窗",
+    "recall": "§34 int8 product-key 定容表（任务相关配置，不冲抵）",
+    "hard_route_regression": "+0.1172 bpc（§34 G5 真负结果，216/216 窗全劣）",
+    "unified_arm_recall_regression": "−0.3102（§35 U6 真负结果，7/432 胜）"
+  },
+  "coverage_incident": {
+    "commit": "6a3ec0e958",
+    "record": "research/sgc_validation/DELIVERY_CHECK.json: stage39_restore_note",
+    "issue": "子轮 D 连跑 3 次 bench38.py 覆盖本地 results38_bench.json，推送后 1 个 hash 不一致",
+    "classification": "本地实验产物覆盖已交付读数（测量流程缺陷，非代码/结论缺陷）",
+    "fix": "从远程 git tree 恢复原字节并重算清单；重复读数登记在 results39.json E193",
+    "no_reading_changed": true,
+    "status": "RESOLVED"
+  },
+  "chaos_ledger": {
+    "commits": 146,
+    "span": "2026-12-15T15:04:11Z -> 2026-12-29T14:06:32Z",
+    "ever_existing_paths": 2472,
+    "removed_paths": 34,
+    "removed_note": "全部止于 12-15 首批三分支归一与纯度裁决，属旧 mixer 分支归档，非突破丢失",
+    "rollback_recurrence": [
+      "simplcore/core/model/config.py (096d5ec3 <-> d7a4385b 两轮来回)",
+      "simplcore/core/arch/sgc_h_long.py (97b30c92 <-> 8d87f0ff 两轮来回)",
+      "simplcore/core/training/trainer.py (e3d7a8e0 <-> 988ef00f 完整来回)",
+      "scripts/np_autograd.py (500ec5e3 <-> dc962fb3 反复四次)"
+    ],
+    "sync_churn": {
+      "CHANGELOG.md": 89,
+      "MANIFEST.sha256": 82,
+      "README.md": 74,
+      "docs/PRODUCTION_READINESS.json": 62
+    },
+    "duplicate_append": "research/sgc_validation/BEST_RECIPE.json meta.note 同一组 v2/v2b 背书句重复 4 次（本轮已去重）",
+    "parallel_push_observed": "整合层推送 787b0e73ad 后，云端并行推送 §35（36da7dab62）；本轮以最新 head 为基底重新同步，未覆盖其成果"
+  },
+  "ledger_sync": {
+    "status": "SYNCED",
+    "head": "36da7dab62",
+    "actions": [
+      "INDEX.md 追加当前 head 指向与 7 个正面能力入口（不改历史核对结论）",
+      "BEST_RECIPE.json meta.note 去重、追加 sync 字段；配方 10 项一项未改",
+      "BEST_VARIANT.json C++ 同构后端组 6 导出 -> 8 导出、追加 sync 字段",
+      "HEAD_SNAPSHOT.json 按 git tree 口径刷新为推送前快照",
+      "MANIFEST.sha256.local 重算 4 条 M 类哈希（清单自身排除）",
+      "根目录 MANIFEST.sha256 复算 345/345 零失配，不含验证目录路径故无需改动"
+    ],
+    "untouched": [
+      "DELIVERY_CHECK.json（历史快照字段）",
+      "BEST_RECIPE 配方 10 项",
+      "全部判负台与读数",
+      "DENIED / NOT_ALL_GATES / README §9"
+    ]
+  },
+  "boundaries": [
+    "同算力对 Mamba 仍 DENIED；不宣称超越 Mamba / 跨环境 SOTA",
+    "200M/10h 真机实验与 GPU 内核收益 NOT_EXECUTED，仅 --check 静态自证",
+    "端到端梯度真训 LM 质量、350m/1b/3b 与标准评测集空白",
+    "门禁 100% != 整体生产可用度 100%；README §9 诚实边界不撤销",
+    "DENIED 主判据、NOT_ALL_GATES、DIAGNOSTIC_NOT_ALL_GATES、§35 U6 全部保留"
+  ],
+  "integration_files": [
+    "INTEGRATION/OPTIMAL_VERSION.md",
+    "INTEGRATION/INTEGRATION_AUDIT.md",
+    "INTEGRATION/OPTIMAL_STACK.json",
+    "INTEGRATION/SYNC_REPORT.md",
+    "INTEGRATION/verify_integration.py",
+    "INTEGRATION/POST_PUSH_VERIFY.md",
+    "INTEGRATION/COVERAGE_COMPLETENESS.md",
+    "INTEGRATION/run_optimal_checks.py",
+    "INTEGRATION/OPTIMAL_CHECKS.md",
+    "INTEGRATION/PROJECT_MAP.md",
+    "INTEGRATION/PROJECT_MAP.json",
+    "INTEGRATION/QUICK_START.md",
+    "INTEGRATION/OPTIMALITY_LEDGER.md",
+    "INTEGRATION/OPTIMALITY_LEDGER.json",
+    "INTEGRATION/REVOLUTION.md",
+    "INTEGRATION/REVOLUTION_EVIDENCE.json",
+    "INTEGRATION/sgc_quality_fast.cpp",
+    "INTEGRATION/adaptive_optimal.py",
+    "INTEGRATION/EXTRAPOLATION_PROOF.md",
+    "INTEGRATION/EXTRAPOLATION_EVIDENCE.json",
+    "INTEGRATION/extreme_extrapolation.py",
+    "INTEGRATION/ULTIMATE_SCALE.md",
+    "INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json",
+    "INTEGRATION/ultimate_scale.py",
+    "INTEGRATION/STREAMING_INFINITY.md",
+    "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
+    "INTEGRATION/streaming_infinity.py",
+    "INTEGRATION/CONVERGENCE.md",
+    "INTEGRATION/CONVERGENCE_EVIDENCE.json",
+    "INTEGRATION/robustness_convergence.py",
+    "INTEGRATION/FINAL_DELIVERY.md"
+  ],
+  "unchanged_existing_files": false,
+  "post_push_verification": {
+    "status": "CLOSED",
+    "verified_head": "fa9296cfe1",
+    "trust_root": "远端 git tree → MANIFEST.sha256.local → 交付文件；DELIVERY_CHECK 背书清单自身；INDEX 只导航",
+    "stable": "198/198",
+    "mismatch": 0,
+    "unlisted": 0,
+    "new_A": 0,
+    "diff": [],
+    "root_manifest": "345/345 OK",
+    "local_manifest": "198/198 OK",
+    "tree_vs_workspace_diff": 0,
+    "live_selfchecks": {
+      "ultra_long_recall_check": "8/8 PASS",
+      "unified_single_config_check": "8/8 PASS",
+      "check_ci_equiv --check": "PASS (core 78 / package 3 / full 4)",
+      "verify_integration": "11/11 PASS (含 --tree 比对)",
+      "validate_imports --quick": "SKIP（无 torch，缺料记 SKIP 不记 FAIL）"
+    },
+    "overwrite_reproduced": "两个 *_check.py 写回覆盖 2 份 docs/*_CHECK.json，已从远端 git tree 恢复原字节（2590/3049 B），读数未变、清单未扰动；与 §39 stage39_restore_note 同型",
+    "report": "INTEGRATION/POST_PUSH_VERIFY.md"
+  },
+  "evidence_coverage": {
+    "status": "COMPLETE",
+    "method": "穷举 docs/*_AUDIT.md + docs/*_REPORT.md 共 77 份，按各报告自述主判据机械分类 + 逐份精读结论段",
+    "report": "INTEGRATION/COVERAGE_COMPLETENESS.md",
+    "correction_to_prior_rounds": "前几轮「无突破被埋没」仅对代码/文件字节成立；对结论可见性不成立——一批整体正向成果只在散落报告里，本轮按仓库「各自成立、不冲抵」纪律登记",
+    "classes": {
+      "A_已收口": "最优栈 capability_layers 已引用",
+      "B_正向未纳": "主结论整体正向成立，本轮补登记",
+      "B2_局部正向": "自身突破/局部判据成立但主判据 DENIED 或口径隔离，登记读数不冲抵",
+      "C_判负历史": "按纪律留在 docs/AXIS_ARCHIVE_INDEX.md"
+    },
+    "A": [
+      "docs/ASYMPTOTIC_SCALING_AUDIT.md",
+      "docs/BEST_CALIB_AUDIT.md",
+      "docs/BURST_STREAM_AUDIT.md",
+      "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+      "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+      "docs/CONCURRENT_SERVING_AUDIT.md",
+      "docs/FIXEDSTEP_REPRO_AUDIT.md",
+      "docs/FRESH_CHECKOUT_AUDIT.md",
+      "docs/MICRO_JEPA_REPORT.md",
+      "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+      "docs/SGC_H_LONGCONTEXT_REPORT.md",
+      "docs/STREAM_CORE_AUDIT.md",
+      "docs/ULTRA_LONG_RECALL_AUDIT.md",
+      "docs/UNIFIED_SINGLE_CONFIG_AUDIT.md",
+      "docs/VARDELAY_LEARNABILITY_AUDIT.md"
+    ],
+    "B": [
+      "docs/REAL_CORPUS_LONGCONTEXT_REPORT.md",
+      "docs/SGC_H_LONGCONTEXT_REPORT.md",
+      "docs/CI_WORKFLOW_SCOPE_AUDIT.md",
+      "docs/FRESH_CHECKOUT_AUDIT.md",
+      "docs/COMPLEX_GRAD_FIX_AUDIT.md",
+      "docs/FIXEDSTEP_REPRO_AUDIT.md",
+      "docs/VARDELAY_LEARNABILITY_AUDIT.md",
+      "docs/MICRO_JEPA_REPORT.md",
+      "docs/CI_COVERAGE_AUDIT.md",
+      "docs/COVERAGE_POLISH_REPORT.md",
+      "docs/EDGE_TRAINING_REPORT.md",
+      "docs/PRODUCTION_TRAIN_REPORT.md",
+      "TOKENIZER_FREE_GROUP: docs/TOKENIZER_FREE_* （11 份，可逆性硬判据成立）"
+    ],
+    "B2": [
+      "docs/BASES_DOWN_AUDIT.md",
+      "docs/BPE_LADDER_SCALE_REPORT.md",
+      "docs/POLE_SPECTRUM_SCALE_REPORT.md",
+      "docs/NATIVE_BREAKTHROUGH_REPORT.md",
+      "docs/HASH_ROUTE_SCALE_REPORT.md"
+    ],
+    "C_count": 47,
+    "C_index": "docs/AXIS_ARCHIVE_INDEX.md",
+    "discipline": "不改任何既有报告字节、不动 167 段 CHANGELOG、不改判负结论、不新增质量宣称、不回填历史快照"
+  },
+  "silent_loss_incident": {
+    "status": "RESOLVED",
+    "discovered_in": "可执行验收台首轮自证探测",
+    "symptom": "远端 tree 2455 文件，磁盘仅 2102、本地 git 索引 2101 ⇒ 354 个远端文件静默消失；claims_index_check / sgc_dose_check / verify_integration 出现 3 个假 FAIL",
+    "root_cause": "前几轮经 GitHub Data API 推送 commit 而未推进本地 git HEAD，索引停留在旧 tree；索引外文件不受 git status 看管；早期探测脚本用 git ls-files（默认 quotepath 转义中文路径）做快照，索引外文件既未快照又被当作新增清理且无法恢复",
+    "affected_examples": [
+      "docs/CI_EQUIV.json",
+      "research/sgc_validation/sgc_fast.cpp",
+      "research/axis_sweep/selected/*"
+    ],
+    "fix": [
+      "从远端 git tree 逐 blob 恢复 354 文件并校验 git blob sha",
+      "git add -f -A 补齐本地索引至 2456 条并本地对齐提交",
+      "验收台快照改为全量磁盘实态，不再依赖 git 索引",
+      "verify_integration 新增索引不落后与脚本可编译核验"
+    ],
+    "lesson": "git status 干净不等于远端文件齐全；只有 --tree 远端 git tree 全量比对能抓到索引外静默丢失",
+    "no_reading_changed": true
+  },
+  "executable_verification": {
+    "status": "GREEN",
+    "entry": "INTEGRATION/run_optimal_checks.py",
+    "command": "python INTEGRATION/run_optimal_checks.py",
+    "report": "INTEGRATION/OPTIMAL_CHECKS.md",
+    "checks": 26,
+    "PASS": 24,
+    "SKIP": 2,
+    "FAIL": 0,
+    "skip_reason": "无 torch：scripts/verify_gated_single_config.py、scripts/validate_imports.py --quick（缺料记 SKIP 不记 FAIL）",
+    "restored": 22,
+    "removed_new": 7,
+    "clean_workspace": true,
+    "mechanism": "全量磁盘字节快照 → 纯本地 CI 资产安装（W2 由 False 转 True，不推送）→ 串跑 22 个 *_check.py + 3 个只读/缺料脚本 → finally 恢复并清理 → verify_integration 终检",
+    "ci_install": "本地 install_ci.sh 生成被忽略的 .github/workflows/ci.yml，CI_ENTRYPOINT_CHECK 8/8 PASS；推送仍需 workflow scope",
+    "train_option": "--train 追加两条真实梯度训练 smoke（受同一全量快照保护）；实跑 27 项 26 PASS / 2 SKIP / 0 FAIL 口径见 OPTIMAL_CHECKS.md",
+    "revolution_check": "run_optimal_checks.py 默认纳入 adaptive_optimal.py（约 10s，自动编译 .so 到仓库外），机械核验单一配置同时最优仍成立",
+    "extrapolation_check": "run_optimal_checks.py 默认纳入 extreme_extrapolation.py --quick（约 17s，同统计力度，10 项判定）",
+    "ultimate_scale": "run_optimal_checks.py 默认纳入 million guard（约 5s）与 seeds（约 9s）；完整 1M Python 对偶约 130s，由 ULTIMATE_SCALE_EVIDENCE.json 背书",
+    "streaming": "run_optimal_checks.py 默认纳入 streaming_infinity.py --quick（约 3s）；正式 4M 档约 13s，由 STREAMING_INFINITY_EVIDENCE.json 背书",
+    "convergence": "run_optimal_checks.py 默认纳入 robustness_convergence.py --phase guard（约 12s）；正式全档约 19s 由 CONVERGENCE_EVIDENCE.json 背书"
+  },
+  "structure_optimization": {
+    "status": "IMPROVED_VIA_NAVIGATION_LAYER",
+    "report": "INTEGRATION/PROJECT_MAP.md",
+    "machine": "INTEGRATION/PROJECT_MAP.json",
+    "quick_start": "INTEGRATION/QUICK_START.md",
+    "optimality_ledger": "INTEGRATION/OPTIMALITY_LEDGER.md",
+    "total_files": 2457,
+    "top_level_dirs": 18,
+    "root_files": 48,
+    "reading_path_steps": 7,
+    "changes_to_existing_paths": 0,
+    "reason": "移动/重命名会破坏根清单 345 条、local 清单 198 条、INDEX 导航、167 段 CHANGELOG 引用与历史读数",
+    "new_files": [
+      "INTEGRATION/PROJECT_MAP.md",
+      "INTEGRATION/PROJECT_MAP.json",
+      "INTEGRATION/QUICK_START.md",
+      "INTEGRATION/OPTIMALITY_LEDGER.md",
+      "INTEGRATION/OPTIMALITY_LEDGER.json"
+    ]
+  },
+  "optimality_ledger": {
+    "verdict": "RESOLVED_BY_REVOLUTION",
+    "cheapest_and_best": "历史前沿 3 点确实无单一配置同时最优；本轮革命性迭代以质量臂 C++ 同构实现创造了 (6.4200, 1.96) 新点，支配全部 4 臂 ⇒ 同时最优秀+最便宜（详见 REVOLUTION.md）",
+    "marginal_cost_zero": "整合层全是文档/JSON/自检脚本，核心实现与既有 2457 文件字节零改动 ⇒ 运行边际成本 0、能力不减",
+    "extrapolation": "SELECTIVE_TRUE：state_law 与 quality_law 成立（状态与 L 无关、L=128→8192 不衰减 72/72 赢）；cost_law holdout good=0、rel_error 0.29~0.65 ⇒ wall-clock 成本律不可外推",
+    "real_training": "EXECUTABLE_WITH_PROTOCOL_GAP：本轮实跑 e2e_bpe_train --smoke（120 步，loss 5.5350→4.4074）与 production_train_bench --smoke（sgc 5.9194 vs mamba 5.9523 / tf 5.9542），由 run_optimal_checks --train 快照保护；200M/10h 真机仍 NOT_EXECUTED，DENIED 不撤销",
+    "smoke_overwrite": "e2e_bpe_train --smoke 写回覆盖 docs/E2E_BPE_SMOKE.json，已从远端 tree 恢复 4254 B 并纳入验收台 --train 保护"
+  },
+  "revolution": {
+    "status": "SINGLE_CONFIG_BOTH_BEST_AND_CHEAPEST",
+    "decision": "用户授权「折中或直接革命性迭代（你自己做）」；本轮选择直接革命性迭代，不做折中",
+    "report": "INTEGRATION/REVOLUTION.md",
+    "evidence": "INTEGRATION/REVOLUTION_EVIDENCE.json",
+    "cpp": "INTEGRATION/sgc_quality_fast.cpp",
+    "bench": "INTEGRATION/adaptive_optimal.py",
+    "main_point": {
+      "bpc": 6.42,
+      "us_per_token": 1.96,
+      "state_bytes": 15968
+    },
+    "speedup_vs_python_quality": 89.22,
+    "dual_max_abs": 2.384185791015625e-06,
+    "bpc_dev": 9.5367431640625e-07,
+    "dominates_all_four_arms": true,
+    "robustness_runs": 4,
+    "no_new_mechanism": true,
+    "boundaries": [
+      "状态轴仍 15968 B，不宣称状态最优",
+      "us/token 为同口径台内相对成本，不作跨环境绝对宣称",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销",
+      "折中/条件计算负读数如实登记"
+    ]
+  },
+  "extreme_value_route": {
+    "status": "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME",
+    "proof": "INTEGRATION/EXTRAPOLATION_PROOF.md",
+    "evidence": "INTEGRATION/EXTRAPOLATION_EVIDENCE.json",
+    "bench": "INTEGRATION/extreme_extrapolation.py",
+    "falsification": "FALSIFIED：冻结头绝对 bpc 6.3747→6.4063（+0.0317）突破 0.02/0.03 阈值；诊断显示是 sgc 共模 +0.0199 与相对优势饱和（L>=8192 稳定 0.101~0.102），非质量臂退化",
+    "new_route": "EXTREME_VALUE_ROUTE：闭式复杂度阶 + 共模校正相对优势 + 极大值实测 + 内存墙",
+    "measured_L_max": 131072,
+    "train_L": 256,
+    "length_ratio": 512,
+    "checks_all_pass": true,
+    "dual_max_abs": 1.0013580322265625e-05,
+    "ops_per_token": 2496,
+    "ops_order": "O(1)",
+    "state_bytes": 15968,
+    "state_order": "O(1)",
+    "attn_ops_order": "O(L^2)",
+    "attn_memory_wall_L": 16384,
+    "closed_form_extreme": {
+      "L=1M": {
+        "state_ratio": 16810.8
+      },
+      "L=1G": {
+        "state_ratio": 17214297.8
+      }
+    },
+    "boundaries": [
+      "闭式复杂度/状态律可外推，wall-clock 绝对时间不外推",
+      "cost_law good=0 判负不改写",
+      "状态轴仍 15968 B，不宣称最优",
+      "L>=65536 确定性周期平铺，tiled_eval 已登记",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
+    ]
+  },
+  "ultimate_scale": {
+    "status": "ULTIMATE_SCALE_CONFIRMED",
+    "report": "INTEGRATION/ULTIMATE_SCALE.md",
+    "evidence": "INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json",
+    "bench": "INTEGRATION/ultimate_scale.py",
+    "gaps_closed": [
+      "闭式 L=1M 外推 → 实测",
+      "单 seed 统计力度 → 3 seeds bootstrap CI"
+    ],
+    "measured_L": 1048576,
+    "cpp_seconds": 1.345,
+    "python_seconds": 130.771,
+    "speedup": 97.2,
+    "dual_max_abs": 1.0728836059570312e-05,
+    "resume_segments": 16,
+    "resume_max_abs": 0.0,
+    "state_size_bytes_cpp": 16040,
+    "state_logical_bytes": 15968,
+    "seeds": 3,
+    "sat_width": 0.00116,
+    "checks": "11/11 PASS",
+    "no_new_mechanism": true,
+    "boundaries": [
+      "L=1M 确定性周期平铺，tiled=true",
+      "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
+      "状态轴不宣称最优",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
+    ]
+  },
+  "streaming_infinity": {
+    "status": "STREAMING_INFINITY_CONFIRMED",
+    "report": "INTEGRATION/STREAMING_INFINITY.md",
+    "evidence": "INTEGRATION/STREAMING_INFINITY_EVIDENCE.json",
+    "bench": "INTEGRATION/streaming_infinity.py",
+    "measured_L": 4194304,
+    "coarse_segments": 64,
+    "fine_nonuniform_segments": 931,
+    "segmentation_max_abs": 0.0,
+    "persist_after_restore_max_abs": 0.0,
+    "persist_on_accumulated_state_max_abs": 0.0,
+    "state_size_bytes": 16040,
+    "cumulative_dual_ratio": 1.0714,
+    "len_ratio": 32,
+    "local_dual": 5.9604644775390625e-06,
+    "falsification_log": "台架设计错误（先推进再序列化）已抓到、修正并留痕，内核未改",
+    "checks": "11/11 PASS",
+    "no_new_mechanism": true,
+    "boundaries": [
+      "4M 周期平铺 tiled=true",
+      "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
+      "状态轴不宣称最优",
+      "局部对偶不冒充累计对偶",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销"
+    ]
+  },
+  "evidence_convergence": {
+    "status": "CONVERGENCE_CONFIRMED",
+    "report": "INTEGRATION/CONVERGENCE.md",
+    "evidence": "INTEGRATION/CONVERGENCE_EVIDENCE.json",
+    "bench": "INTEGRATION/robustness_convergence.py",
+    "gaps_closed": [
+      "「落盘/跨进程恢复」措辞超前 → 真 subprocess + 磁盘 state，3 进程 2 边界逐位 0",
+      "新内核缺 P90 多优化档/并发纪律 → 4 档逐位一致 + 负对照 + 3 进程并发逐位 0",
+      "对偶误差来源未解释 → 只读结构诊断，相对 RMS 2.99e-6、位置无放大、内核未改"
+    ],
+    "checks": "17/17 PASS",
+    "cross_process_max_abs": 0.0,
+    "two_boundaries_max_abs": 0.0,
+    "state_bytes_on_disk": 16040,
+    "compile_levels_bitwise_identical": 4,
+    "concurrent_max_abs": 0.0,
+    "relative_error_over_rms": 2.9900642546440967e-06,
+    "negative_control": "输出字节与交付档不同，dual 反而更小；如实登记且不交付",
+    "falsification_log": "2 次台架设计错误已抓到、修正并留痕（内核未改）",
+    "no_new_mechanism": true,
+    "boundaries": [
+      "wall-clock 绝对时间不外推；cost_law good=0 判负不改写",
+      "状态轴不宣称最优",
+      "机制对照台非端到端梯度真训 LM；DENIED 等边界不撤销",
+      "历史 sha 不回填"
+    ]
+  },
+  "final_closeout": {
+    "status": "DELIVERY_CLOSED",
+    "base_head": "c2dcbf35cf",
+    "live_entry": "INTEGRATION/FINAL_DELIVERY.md",
+    "index_section": "research/sgc_validation/INDEX.md 「最终收口」段",
+    "synced_files": [
+      "research/sgc_validation/INDEX.md",
+      "research/sgc_validation/BEST_RECIPE.json",
+      "research/sgc_validation/BEST_VARIANT.json",
+      "research/sgc_validation/DELIVERY_CHECK.json",
+      "research/sgc_validation/MANIFEST.sha256.local"
+    ],
+    "local_manifest_recomputed": 4,
+    "not_backfilled": [
+      "DELIVERY_CHECK.remote_head / as_of_head / manifest_self_sha256",
+      "HEAD_SNAPSHOT.head"
+    ],
+    "note": "主索引从落后 9 轮同步到当前基底；历史快照按 historical_note 不回填以免写循环；当前 head 由 --tree 复核",
+    "boundaries": "全部判负结论、配方 10 项、README §9 原样保留"
+  },
+  "perfection": {
+    "status": "PERFECTED",
+    "round": 13,
+    "items": [
+      "根 README.md 追加交付收口导航（§9/首屏数字/DENIED 未动），MANIFEST.sha256 重算 README.md 条目仍 345/345",
+      "verify_integration.py 新增 --remote，以远端 main git tree 实时复核，token 仅从 GH_TOKEN/GITHUB_TOKEN 读取不落盘",
+      "run_optimal_checks.py 把 install_ci.sh 的 next: git push 提示改为如实表述（workflow scope 已实证不可绕过）",
+      "FINAL_DELIVERY.md 增边界 10 与第 13 轮完善段；INTEGRATION_AUDIT.md 追加 §18"
+    ],
+    "remote_check": "GH_TOKEN=<token> python INTEGRATION/verify_integration.py --remote",
+    "ci_boundary": "本机 CI 资产就绪；远端启用需用户带 workflow scope 的 token，不是仓库内未完成工程缺口",
+    "no_token_in_repo": true
+  },
+  "timeline_claims": {
+    "status": "SYNCED",
+    "round": 14,
+    "items": [
+      "CHANGELOG.md 追加 2026-12-31 整合层收口总纲段（既有 167 段零改动），根清单重算 CHANGELOG.md 条目仍 345/345",
+      "docs/CLAIMS.md 主表追加 4 行整合层状态（精确子串 + 状态白名单），边界段追加说明不改原句",
+      "scripts/claims_index_check.py C1~C8 全过，rows 68→72、checked 72；docs/CLAIMS_INDEX_CHECK.json 同步更新"
+    ],
+    "note": "主时间线此前止于 12-29 §35、INTEGRATION/ 出现 0 次；口径表最后核验 12-27/29。两者均为追加式收口，不回填历史快照字段。",
+    "live_entry": "INTEGRATION/FINAL_DELIVERY.md"
+  }
+}

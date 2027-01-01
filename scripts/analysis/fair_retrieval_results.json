@@ -1,0 +1,851 @@
+{
+ "config": {
+  "d": 32,
+  "S": 16,
+  "TAU": 12.0,
+  "state_budget_floats": 2048,
+  "state_budget_bytes": 16384,
+  "B": 32,
+  "seeds": 5,
+  "lengths": [
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "Gs": [
+   1,
+   4,
+   8,
+   16
+  ]
+ },
+ "rows": [
+  {
+   "L": 64,
+   "G": 1,
+   "arm": "pure_static",
+   "acc": 0.275,
+   "sd": 0.0667317390751957,
+   "min": 0.15625,
+   "max": 0.34375,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 64,
+   "G": 1,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 1,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 4096,
+   "state_bytes": 32768
+  },
+  {
+   "L": 64,
+   "G": 1,
+   "arm": "attn_budget",
+   "acc": 0.53125,
+   "sd": 0.07905694150420949,
+   "min": 0.46875,
+   "max": 0.65625,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 4,
+   "arm": "pure_static",
+   "acc": 0.19375,
+   "sd": 0.04592793267718459,
+   "min": 0.125,
+   "max": 0.25,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 64,
+   "G": 4,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 4,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 4096,
+   "state_bytes": 32768
+  },
+  {
+   "L": 64,
+   "G": 4,
+   "arm": "attn_budget",
+   "acc": 0.55,
+   "sd": 0.12593401049756178,
+   "min": 0.34375,
+   "max": 0.6875,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 8,
+   "arm": "pure_static",
+   "acc": 0.18125,
+   "sd": 0.07756046028744285,
+   "min": 0.09375,
+   "max": 0.3125,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 64,
+   "G": 8,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 8,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 4096,
+   "state_bytes": 32768
+  },
+  {
+   "L": 64,
+   "G": 8,
+   "arm": "attn_budget",
+   "acc": 0.50625,
+   "sd": 0.06959705453537526,
+   "min": 0.40625,
+   "max": 0.5625,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 16,
+   "arm": "pure_static",
+   "acc": 0.2125,
+   "sd": 0.06059599821770412,
+   "min": 0.09375,
+   "max": 0.25,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 64,
+   "G": 16,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 64,
+   "G": 16,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 4096,
+   "state_bytes": 32768
+  },
+  {
+   "L": 64,
+   "G": 16,
+   "arm": "attn_budget",
+   "acc": 0.575,
+   "sd": 0.07551903733496608,
+   "min": 0.4375,
+   "max": 0.65625,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 1,
+   "arm": "pure_static",
+   "acc": 0.25,
+   "sd": 0.0625,
+   "min": 0.15625,
+   "max": 0.34375,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 256,
+   "G": 1,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 1,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 16384,
+   "state_bytes": 131072
+  },
+  {
+   "L": 256,
+   "G": 1,
+   "arm": "attn_budget",
+   "acc": 0.2375,
+   "sd": 0.0701560760020114,
+   "min": 0.1875,
+   "max": 0.375,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 4,
+   "arm": "pure_static",
+   "acc": 0.26875,
+   "sd": 0.0318688719599549,
+   "min": 0.21875,
+   "max": 0.3125,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 256,
+   "G": 4,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 4,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 16384,
+   "state_bytes": 131072
+  },
+  {
+   "L": 256,
+   "G": 4,
+   "arm": "attn_budget",
+   "acc": 0.2375,
+   "sd": 0.042389562394532926,
+   "min": 0.1875,
+   "max": 0.3125,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 8,
+   "arm": "pure_static",
+   "acc": 0.16875,
+   "sd": 0.0318688719599549,
+   "min": 0.125,
+   "max": 0.21875,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 256,
+   "G": 8,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 8,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 16384,
+   "state_bytes": 131072
+  },
+  {
+   "L": 256,
+   "G": 8,
+   "arm": "attn_budget",
+   "acc": 0.2125,
+   "sd": 0.023385358667337132,
+   "min": 0.1875,
+   "max": 0.25,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 16,
+   "arm": "pure_static",
+   "acc": 0.1375,
+   "sd": 0.0318688719599549,
+   "min": 0.09375,
+   "max": 0.1875,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 256,
+   "G": 16,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 256,
+   "G": 16,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 16384,
+   "state_bytes": 131072
+  },
+  {
+   "L": 256,
+   "G": 16,
+   "arm": "attn_budget",
+   "acc": 0.175,
+   "sd": 0.0701560760020114,
+   "min": 0.0625,
+   "max": 0.25,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 1,
+   "arm": "pure_static",
+   "acc": 0.26875,
+   "sd": 0.042389562394532926,
+   "min": 0.21875,
+   "max": 0.3125,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 1024,
+   "G": 1,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 1,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 65536,
+   "state_bytes": 524288
+  },
+  {
+   "L": 1024,
+   "G": 1,
+   "arm": "attn_budget",
+   "acc": 0.2125,
+   "sd": 0.053764532919016415,
+   "min": 0.125,
+   "max": 0.28125,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 4,
+   "arm": "pure_static",
+   "acc": 0.35,
+   "sd": 0.04592793267718459,
+   "min": 0.28125,
+   "max": 0.40625,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 1024,
+   "G": 4,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 4,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 65536,
+   "state_bytes": 524288
+  },
+  {
+   "L": 1024,
+   "G": 4,
+   "arm": "attn_budget",
+   "acc": 0.1625,
+   "sd": 0.036443449342783124,
+   "min": 0.125,
+   "max": 0.21875,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 8,
+   "arm": "pure_static",
+   "acc": 0.2,
+   "sd": 0.09395810236483067,
+   "min": 0.0625,
+   "max": 0.34375,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 1024,
+   "G": 8,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 8,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 65536,
+   "state_bytes": 524288
+  },
+  {
+   "L": 1024,
+   "G": 8,
+   "arm": "attn_budget",
+   "acc": 0.18125,
+   "sd": 0.0414578098794425,
+   "min": 0.125,
+   "max": 0.25,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 16,
+   "arm": "pure_static",
+   "acc": 0.14375,
+   "sd": 0.054486236794258416,
+   "min": 0.0625,
+   "max": 0.21875,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 1024,
+   "G": 16,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 1024,
+   "G": 16,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 65536,
+   "state_bytes": 524288
+  },
+  {
+   "L": 1024,
+   "G": 16,
+   "arm": "attn_budget",
+   "acc": 0.16875,
+   "sd": 0.042389562394532926,
+   "min": 0.09375,
+   "max": 0.21875,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 1,
+   "arm": "pure_static",
+   "acc": 0.21875,
+   "sd": 0.03423265984407288,
+   "min": 0.15625,
+   "max": 0.25,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 4096,
+   "G": 1,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 1,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 262144,
+   "state_bytes": 2097152
+  },
+  {
+   "L": 4096,
+   "G": 1,
+   "arm": "attn_budget",
+   "acc": 0.11875,
+   "sd": 0.036443449342783124,
+   "min": 0.0625,
+   "max": 0.15625,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 4,
+   "arm": "pure_static",
+   "acc": 0.3125,
+   "sd": 0.01976423537605237,
+   "min": 0.28125,
+   "max": 0.34375,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 4096,
+   "G": 4,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 4,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 262144,
+   "state_bytes": 2097152
+  },
+  {
+   "L": 4096,
+   "G": 4,
+   "arm": "attn_budget",
+   "acc": 0.18125,
+   "sd": 0.075,
+   "min": 0.09375,
+   "max": 0.3125,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 8,
+   "arm": "pure_static",
+   "acc": 0.19375,
+   "sd": 0.06059599821770412,
+   "min": 0.09375,
+   "max": 0.28125,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 4096,
+   "G": 8,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 8,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 262144,
+   "state_bytes": 2097152
+  },
+  {
+   "L": 4096,
+   "G": 8,
+   "arm": "attn_budget",
+   "acc": 0.1875,
+   "sd": 0.04419417382415922,
+   "min": 0.125,
+   "max": 0.25,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 16,
+   "arm": "pure_static",
+   "acc": 0.1625,
+   "sd": 0.07234898064243891,
+   "min": 0.09375,
+   "max": 0.25,
+   "state_floats": 1024,
+   "state_bytes": 8192
+  },
+  {
+   "L": 4096,
+   "G": 16,
+   "arm": "static+slots",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  },
+  {
+   "L": 4096,
+   "G": 16,
+   "arm": "full_attn",
+   "acc": 1.0,
+   "sd": 0.0,
+   "min": 1.0,
+   "max": 1.0,
+   "state_floats": 262144,
+   "state_bytes": 2097152
+  },
+  {
+   "L": 4096,
+   "G": 16,
+   "arm": "attn_budget",
+   "acc": 0.0875,
+   "sd": 0.023385358667337132,
+   "min": 0.0625,
+   "max": 0.125,
+   "state_floats": 2048,
+   "state_bytes": 16384
+  }
+ ],
+ "paired_delta": [
+  {
+   "L": 64,
+   "G": 1,
+   "delta": 0.46875,
+   "slots": 1.0,
+   "attn_budget": 0.53125
+  },
+  {
+   "L": 64,
+   "G": 4,
+   "delta": 0.44999999999999996,
+   "slots": 1.0,
+   "attn_budget": 0.55
+  },
+  {
+   "L": 64,
+   "G": 8,
+   "delta": 0.49375,
+   "slots": 1.0,
+   "attn_budget": 0.50625
+  },
+  {
+   "L": 64,
+   "G": 16,
+   "delta": 0.42500000000000004,
+   "slots": 1.0,
+   "attn_budget": 0.575
+  },
+  {
+   "L": 256,
+   "G": 1,
+   "delta": 0.7625,
+   "slots": 1.0,
+   "attn_budget": 0.2375
+  },
+  {
+   "L": 256,
+   "G": 4,
+   "delta": 0.7625,
+   "slots": 1.0,
+   "attn_budget": 0.2375
+  },
+  {
+   "L": 256,
+   "G": 8,
+   "delta": 0.7875,
+   "slots": 1.0,
+   "attn_budget": 0.2125
+  },
+  {
+   "L": 256,
+   "G": 16,
+   "delta": 0.825,
+   "slots": 1.0,
+   "attn_budget": 0.175
+  },
+  {
+   "L": 1024,
+   "G": 1,
+   "delta": 0.7875,
+   "slots": 1.0,
+   "attn_budget": 0.2125
+  },
+  {
+   "L": 1024,
+   "G": 4,
+   "delta": 0.8375,
+   "slots": 1.0,
+   "attn_budget": 0.1625
+  },
+  {
+   "L": 1024,
+   "G": 8,
+   "delta": 0.81875,
+   "slots": 1.0,
+   "attn_budget": 0.18125
+  },
+  {
+   "L": 1024,
+   "G": 16,
+   "delta": 0.83125,
+   "slots": 1.0,
+   "attn_budget": 0.16875
+  },
+  {
+   "L": 4096,
+   "G": 1,
+   "delta": 0.88125,
+   "slots": 1.0,
+   "attn_budget": 0.11875
+  },
+  {
+   "L": 4096,
+   "G": 4,
+   "delta": 0.81875,
+   "slots": 1.0,
+   "attn_budget": 0.18125
+  },
+  {
+   "L": 4096,
+   "G": 8,
+   "delta": 0.8125,
+   "slots": 1.0,
+   "attn_budget": 0.1875
+  },
+  {
+   "L": 4096,
+   "G": 16,
+   "delta": 0.9125,
+   "slots": 1.0,
+   "attn_budget": 0.0875
+  }
+ ],
+ "summary": {
+  "slots_min_acc": 1.0,
+  "attn_budget_at_L4096_G16": 0.0875,
+  "slots_at_L4096_G16": 1.0,
+  "full_attn_state_bytes_at_L4096": 2097152,
+  "slots_state_bytes": 16384,
+  "state_constant_in_L": true
+ }
+}

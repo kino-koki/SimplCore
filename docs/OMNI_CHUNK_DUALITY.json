@@ -1,0 +1,494 @@
+{
+  "meta": {
+    "kind": "分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒",
+    "tol": 2e-05,
+    "cases": 24,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "Ls": [
+      128,
+      512
+    ],
+    "Ks": [
+      2,
+      4,
+      7,
+      16
+    ],
+    "note": "numpy 公式级对偶；不等于 torch 三形式对偶"
+  },
+  "cases": [
+    {
+      "seed": 0,
+      "L": 128,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 128,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 128,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 128,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 128,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 128,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 128,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 128,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 128,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 128,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 128,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 128,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "K": 2,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "K": 4,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "K": 7,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "K": 16,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "boundary_bytes": [
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064,
+        16064
+      ],
+      "bytes_constant": true,
+      "state_keys": 9,
+      "pass": true
+    }
+  ],
+  "gates": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true
+  },
+  "verdict": "PASS"
+}

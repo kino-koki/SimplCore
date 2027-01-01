@@ -1,0 +1,179 @@
+{
+  "format": "R70_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  -> docs/R70_CHECK.json"
+    },
+    {
+      "name": "★ T8：Ψ 真实写入字段与 arch_status 交集为空",
+      "ok": true,
+      "value": "13 字段 / 交集 []"
+    },
+    {
+      "name": "★ T8：4 轮真实 session 容量 / N_max / theta_bytes 全恒定",
+      "ok": true,
+      "value": "[(18446744073709551616, 64, 192), (18446744073709551616, 64, 192)] …"
+    },
+    {
+      "name": "★ T8(c) 预注册强猜测「存在某轮使 N_max 上升」被证伪",
+      "ok": true,
+      "value": "T8_HOLDS"
+    },
+    {
+      "name": "★ B8 规格不变式支持 T8（Ψ 定义域 / theta_bytes / 默认关）",
+      "ok": true,
+      "value": "{'default_off': True, 'c_predicates_unchanged': True, 'psi_domain_unchanged': True, 'theta_bytes_independent_of_L': True, 'zero_attention_identifiers': True, 'registry_purity_unaffected': True}"
+    },
+    {
+      "name": "★ S68：T8 不包装成容量提升 / 定理 R 不翻案",
+      "ok": true,
+      "value": "T8_HOLDS / R 不变"
+    },
+    {
+      "name": "★ G18(a)：可训练光滑读出达到上界 ≥50% 的强猜测被证伪",
+      "ok": true,
+      "value": "最大 N 处最佳 exact=0.015625"
+    },
+    {
+      "name": "★ ★ 抓出 0.5-LSB 平凡通过：0/36 行状态被改变",
+      "ok": true,
+      "value": "整数格点上半 LSB 被 rint 抹掉，非鲁棒性证据"
+    },
+    {
+      "name": "★ 1-LSB 非平凡臂：G18(b) 全称判据被证伪，34/36 行崩",
+      "ok": true,
+      "value": "仍 True 的 2 行：[[4, 8, 1], [8, 8, 1]]"
+    },
+    {
+      "name": "★ ideal_int 恒 1.000 但不冒充架构可用（T5 必要非充分）",
+      "ok": true,
+      "value": "构造性存在证明 ≠ 可训练光滑读出"
+    },
+    {
+      "name": "★ 哈希读出参数量随 N 线性增长仍 fully=False（外部资源）",
+      "ok": true,
+      "value": "[4096, 8192, 12288, 16384, 20480, 24576, 32768, 40960, 49152]"
+    },
+    {
+      "name": "★ S69：闭式最小二乘不冒充反向传播；G18 不销账",
+      "ok": true,
+      "value": "lstsq / G18 未清"
+    },
+    {
+      "name": "★ S71：G19 只做口径澄清，不假测",
+      "ok": true,
+      "value": "G19 仍 BLOCKED"
+    },
+    {
+      "name": "★ B8 补丁候选：3/3 锚点逐字命中 + 补丁后整文件语法 OK",
+      "ok": true,
+      "value": "[('A', True), ('B', True), ('C', True)]"
+    },
+    {
+      "name": "★ S70：补丁候选未落地，registry 三符号与未污染核对通过",
+      "ok": true,
+      "value": "NOT_A_MIXER / landed=false"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw rows / raw T8 trace / raw B8 patch rows; T8(c) falsification registered,"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，3 组独立重算",
+      "ok": true,
+      "value": "['t8', 'g18', 'b8']"
+    },
+    {
+      "name": "★ 74/74 污染负例全被 REJECT",
+      "ok": true,
+      "value": "74/74"
+    },
+    {
+      "name": "★ G18 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 既有核心 / R66–R69 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §8 实测后追加 + T8/G18/B8 + S68–S71",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T8 四款 + 逐层加强 + 平凡通过复盘 + 守恒清单",
+      "ok": true,
+      "value": "T8 不翻案"
+    },
+    {
+      "name": "★ 停止条件 §32 含 S68–S71 且 §31/§30/§29 历史逐字保留",
+      "ok": true,
+      "value": "§32 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R70 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记平凡通过、全称判据修正、补丁未落地",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V36 已接入",
+      "ok": true,
+      "value": "V36 spec 存在"
+    },
+    {
+      "name": "★ R69 结论不翻案（T5(b) 证伪 / T6 / G13 副本绿）",
+      "ok": true,
+      "value": "R69 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：隐藏平凡通过的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "trivial-pass finding hidden (S69)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "归纳证明 + 有限空间复核 + 纯 NumPy 合成探针 + 临时副本语法/上下文验证；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "证成 T8 容量不变式（Ψ 写入 13 字段与 arch_status 交集为空，4 轮真实 session 容量/N_max/theta_bytes 全恒定，预注册 T8(c) 强猜测被证伪）；G18 实测两条强猜测均被证伪并抓出 0.5-LSB 平凡通过（34/36 行在 1-LSB 非平凡噪声下崩）；B8 交付 3/3 锚点 + 语法验证的补丁候选且未落地。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

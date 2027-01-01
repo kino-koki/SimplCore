@@ -1,0 +1,185 @@
+{
+  "generated_by": "scripts/full_arm_grid.py",
+  "created": "2026-12-20 14:58:24",
+  "preregistered_before_results": true,
+  "prereg_doc": "docs/FULL_ARM_GRID_PREREG.md",
+  "grid": {
+    "lrs": [
+      0.001,
+      0.003,
+      0.006
+    ],
+    "arms": [
+      "sgc",
+      "mamba",
+      "transformer"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "fixed": "sgc: gain=l2/1.0 + read_balance + gate_skip, arch_v4, zero new params, LTI"
+  },
+  "fairness": {
+    "all_arms_trained": true,
+    "opponent_windows_reused": false,
+    "same_cfg_same_lr_same_seeds": true,
+    "ledger_same_v4": true,
+    "v4_mamba_transformer_bitwise": true
+  },
+  "rows": [
+    {
+      "lr": 0.001,
+      "mean_bpc": {
+        "sgc": 3.611079519723234,
+        "mamba": 3.51890592370478,
+        "transformer": 4.174462531366522
+      },
+      "sgc_vs_mamba": {
+        "mean_diff": 0.0921735960184549,
+        "ci95": [
+          0.0841421249955991,
+          0.10019507979331115
+        ],
+        "wins": 4,
+        "windows": 144
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5633830116432882,
+        "ci95": [
+          -0.581244472930064,
+          -0.5451171003438863
+        ],
+        "wins": 144,
+        "windows": 144
+      }
+    },
+    {
+      "lr": 0.003,
+      "mean_bpc": {
+        "sgc": 3.305191795133291,
+        "mamba": 3.204858972491134,
+        "transformer": 3.878344038709143
+      },
+      "sgc_vs_mamba": {
+        "mean_diff": 0.10033282264215705,
+        "ci95": [
+          0.09093533192339413,
+          0.10981179357401187
+        ],
+        "wins": 6,
+        "windows": 144
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5731522435758524,
+        "ci95": [
+          -0.5947777443624944,
+          -0.5511969880508094
+        ],
+        "wins": 144,
+        "windows": 144
+      }
+    },
+    {
+      "lr": 0.006,
+      "mean_bpc": {
+        "sgc": 3.20021552824675,
+        "mamba": 3.093047662051145,
+        "transformer": 3.711679365478895
+      },
+      "sgc_vs_mamba": {
+        "mean_diff": 0.10716786619560552,
+        "ci95": [
+          0.09698199168596712,
+          0.11778101580317993
+        ],
+        "wins": 3,
+        "windows": 144
+      },
+      "sgc_vs_transformer": {
+        "mean_diff": -0.5114638372321437,
+        "ci95": [
+          -0.5389161381523064,
+          -0.48450805520775414
+        ],
+        "wins": 144,
+        "windows": 144
+      }
+    }
+  ],
+  "generation": [
+    {
+      "arm": "sgc",
+      "lr": 0.001,
+      "val_bpc": 3.6224011723092495,
+      "uniform": 5.954196310386875,
+      "unigram_entropy": 4.762652847087076,
+      "distinct_3": 0.907035175879397,
+      "distinct_5": 1.0,
+      "corpus_3gram_hit": 0.228643216080402,
+      "greedy_top1": 0.3193359375,
+      "unigram_hit_rate": 0.14923611111111112,
+      "unigram_tv": 0.12497222222222222,
+      "sample_head": "QF&\nUfis,no\nj pate i-\nThe yvirim siless nenCatar tobt hann,\nLTEQHads artet; oyt "
+    },
+    {
+      "arm": "mamba",
+      "lr": 0.001,
+      "val_bpc": 3.5332952135373263,
+      "uniform": 5.954196310386875,
+      "unigram_entropy": 4.762652847087076,
+      "distinct_3": 0.9120603015075377,
+      "distinct_5": 0.9949494949494949,
+      "corpus_3gram_hit": 0.22613065326633167,
+      "greedy_top1": 0.332763671875,
+      "unigram_hit_rate": 0.14923611111111112,
+      "unigram_tv": 0.1330185185185185,
+      "sample_head": "K:\n\nUplorti\nn thon i,\nVorayt, shas gits, gomdm oZrodk\nFans JeP ndiet artet'Fiyr "
+    },
+    {
+      "arm": "transformer",
+      "lr": 0.001,
+      "val_bpc": 4.183982108491192,
+      "uniform": 5.954196310386875,
+      "unigram_entropy": 4.762652847087076,
+      "distinct_3": 0.9221105527638191,
+      "distinct_5": 0.9949494949494949,
+      "corpus_3gram_hit": 0.13316582914572864,
+      "greedy_top1": 0.22509765625,
+      "unigram_hit_rate": 0.14923611111111112,
+      "unigram_tv": 0.124625,
+      "sample_head": "QE\n\nVniseus\nh s thd , riqAzwiriiase lstemaocet,S to;o hALha&e ZSBhave ptgunenyth"
+    }
+  ],
+  "generation_lr": 0.001,
+  "p4_detail": {
+    "ledger_same_v4": true,
+    "attention_free": true,
+    "gradcheck": true
+  },
+  "gates": {
+    "P1": false,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "P5": true
+  },
+  "failures": [
+    {
+      "gate": "P1"
+    }
+  ],
+  "verdict": "DENIED",
+  "cache_file": "docs/FULL_ARM_GRID_RUNS.json",
+  "cached_runs": 27,
+  "elapsed_s": 177.5,
+  "boundaries": [
+    "判据在产物生成前已固定，不放宽、不挑档",
+    "三档共同 lr 全部如实登记",
+    "三臂全部真训、不复用旧对手臂读数",
+    "tiny 规模，不是 350m/1b/3b 配方",
+    "与 V1/V2/V3/V4 真训表、轴 1/2/3 网格、§1.1 机制对照台各自成立、不得冲抵",
+    "§9 诚实边界不撤销"
+  ]
+}

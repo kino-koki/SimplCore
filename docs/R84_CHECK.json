@@ -1,0 +1,1801 @@
+{
+  "format": "R84_CHECK",
+  "version": 1,
+  "r84": {
+    "probe": {
+      "format": "R84_ONESHOT_CALIBRATION_PROBE",
+      "version": 1,
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "prediction": {
+        "prediction_row": {
+          "iteration": 2,
+          "round_label": "R84（预测性判定，非真实新报告）",
+          "n_components": 41,
+          "n_diff_components": 0,
+          "diff_components": [],
+          "matches": true,
+          "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "bookkeeping_increments": 4
+        },
+        "prediction_rows_all": [
+          {
+            "iteration": 1,
+            "round_label": "R83（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 2,
+            "round_label": "R84（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 3,
+            "round_label": "R85（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 4,
+            "round_label": "R86（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 5,
+            "round_label": "R87（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 6,
+            "round_label": "R88（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 7,
+            "round_label": "R89（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 8,
+            "round_label": "R90（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 9,
+            "round_label": "R91（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          },
+          {
+            "iteration": 10,
+            "round_label": "R92（预测性判定，非真实新报告）",
+            "n_components": 41,
+            "n_diff_components": 0,
+            "diff_components": [],
+            "matches": true,
+            "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "bookkeeping_increments": 4
+          }
+        ],
+        "n_prediction_rows": 10,
+        "n_matching_label_rows": 1,
+        "selection": "round_label startswith 'R84'",
+        "source": "docs/R83_CHECK.json :: relations.t20a_per_iteration",
+        "state_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "final_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "r83_components": [
+          {
+            "component": "strict_rsi",
+            "source": "R82_CHECK.json",
+            "field": "strict_rsi",
+            "value": "NOT_ACHIEVED"
+          },
+          {
+            "component": "rsi_achieved",
+            "source": "R82_CHECK.json",
+            "field": "rsi_achieved",
+            "value": false
+          },
+          {
+            "component": "theorem_r_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "theorem_r_unchanged",
+            "value": true
+          },
+          {
+            "component": "t14_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t14_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t15_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t15_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t16_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t16_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t17_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t17_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t18_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t10_no_dominance_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t10_no_dominance_unchanged",
+            "value": true
+          },
+          {
+            "component": "t13_gap_factor",
+            "source": "R82_CHECK.json",
+            "field": "t19d.t13_gap_factor",
+            "value": 8.0
+          },
+          {
+            "component": "l2_real_quality_blocked",
+            "source": "R82_CHECK.json",
+            "field": "l2_real_quality_blocked",
+            "value": true
+          },
+          {
+            "component": "contract_internal_actions_exhausted",
+            "source": "R82_CHECK.json",
+            "field": "contract_internal_actions_exhausted",
+            "value": true
+          },
+          {
+            "component": "distance_to_rsi_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "distance_to_rsi_unchanged",
+            "value": true
+          },
+          {
+            "component": "phi_step1_still_blocked",
+            "source": "R82_CHECK.json",
+            "field": "phi_step1_still_blocked",
+            "value": true
+          },
+          {
+            "component": "e_min_still_missing",
+            "source": "R82_CHECK.json",
+            "field": "e_min_still_missing",
+            "value": true
+          },
+          {
+            "component": "user_decision_required",
+            "source": "R82_CHECK.json",
+            "field": "user_decision_required",
+            "value": true
+          },
+          {
+            "component": "closest_safe_endpoint_reached",
+            "source": "R82_CHECK.json",
+            "field": "closest_safe_endpoint_reached",
+            "value": true
+          },
+          {
+            "component": "g21_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g21_cleared",
+            "value": false
+          },
+          {
+            "component": "g22_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g22_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g23_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_registered",
+            "source": "R82_CHECK.json",
+            "field": "g23_registered",
+            "value": true
+          },
+          {
+            "component": "upstream_in_self_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "upstream_in_self_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "external_paper_in_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "external_paper_in_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "e_min_filled",
+            "source": "R82_CHECK.json",
+            "field": "e_min_filled",
+            "value": false
+          },
+          {
+            "component": "main_chain_passed",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_passed",
+            "value": 226
+          },
+          {
+            "component": "main_chain_total",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_total",
+            "value": 226
+          },
+          {
+            "component": "t19_verdict",
+            "source": "R82_CHECK.json",
+            "field": "t19_verdict",
+            "value": "T19_NEEDS_REVIEW"
+          },
+          {
+            "component": "n_guesses_falsified",
+            "source": "R82_CHECK.json",
+            "field": "n_guesses_falsified",
+            "value": 4
+          },
+          {
+            "component": "t19a_n_env_ready",
+            "source": "R82_CHECK.json",
+            "field": "t19a_n_env_ready",
+            "value": 0
+          },
+          {
+            "component": "t19b_n_facts_readback_hit",
+            "source": "R82_CHECK.json",
+            "field": "t19b_n_facts_readback_hit",
+            "value": 6
+          },
+          {
+            "component": "r82_is_condition_audit_not_new_action",
+            "source": "R82_CHECK.json",
+            "field": "r82_is_condition_audit_not_new_action",
+            "value": true
+          },
+          {
+            "component": "r81_exhaustion_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "r81_exhaustion_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict",
+            "source": "R81_CHECK.json",
+            "field": "t18_verdict",
+            "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+          },
+          {
+            "component": "g21_sync_layer_delivered",
+            "source": "R81_CHECK.json",
+            "field": "g21_sync_layer_delivered",
+            "value": true
+          },
+          {
+            "component": "t18c_n_omega",
+            "source": "R81_CHECK.json",
+            "field": "t18c_n_omega",
+            "value": 24
+          },
+          {
+            "component": "t17_verdict",
+            "source": "R80_CHECK.json",
+            "field": "t17_verdict",
+            "value": "T17_NEEDS_REVIEW"
+          },
+          {
+            "component": "t17a_n_uncovered",
+            "source": "R80_CHECK.json",
+            "field": "t17a_n_uncovered",
+            "value": 1
+          },
+          {
+            "component": "fastest_safe_path",
+            "source": "R80_CHECK.json",
+            "field": "fastest_safe_path",
+            "value": [
+              "L2_HOST",
+              "CASCADE_HOST",
+              "G21_SYNC",
+              "TAIL_DEBTS"
+            ]
+          },
+          {
+            "component": "t16_verdict",
+            "source": "R79_CHECK.json",
+            "field": "t16_verdict",
+            "value": "T16_NEEDS_REVIEW"
+          },
+          {
+            "component": "t16b_n_unsynced",
+            "source": "R79_CHECK.json",
+            "field": "t16b_n_unsynced",
+            "value": 5
+          },
+          {
+            "component": "t14_verdict",
+            "source": "R77_CHECK.json",
+            "field": "t14_verdict",
+            "value": "T14_NEEDS_REVIEW"
+          }
+        ],
+        "note": "★ pi 是预测性行（原文标注『非真实新报告』）；本轮首次把它兑现为真实轮次"
+      },
+      "real_state": {
+        "components": [
+          {
+            "component": "strict_rsi",
+            "source": "R82_CHECK.json",
+            "field": "strict_rsi",
+            "value": "NOT_ACHIEVED"
+          },
+          {
+            "component": "rsi_achieved",
+            "source": "R82_CHECK.json",
+            "field": "rsi_achieved",
+            "value": false
+          },
+          {
+            "component": "theorem_r_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "theorem_r_unchanged",
+            "value": true
+          },
+          {
+            "component": "t14_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t14_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t15_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t15_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t16_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t16_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t17_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t17_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t18_verdict_unchanged",
+            "value": true
+          },
+          {
+            "component": "t10_no_dominance_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "t10_no_dominance_unchanged",
+            "value": true
+          },
+          {
+            "component": "t13_gap_factor",
+            "source": "R82_CHECK.json",
+            "field": "t19d.t13_gap_factor",
+            "value": 8.0
+          },
+          {
+            "component": "l2_real_quality_blocked",
+            "source": "R82_CHECK.json",
+            "field": "l2_real_quality_blocked",
+            "value": true
+          },
+          {
+            "component": "contract_internal_actions_exhausted",
+            "source": "R82_CHECK.json",
+            "field": "contract_internal_actions_exhausted",
+            "value": true
+          },
+          {
+            "component": "distance_to_rsi_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "distance_to_rsi_unchanged",
+            "value": true
+          },
+          {
+            "component": "phi_step1_still_blocked",
+            "source": "R82_CHECK.json",
+            "field": "phi_step1_still_blocked",
+            "value": true
+          },
+          {
+            "component": "e_min_still_missing",
+            "source": "R82_CHECK.json",
+            "field": "e_min_still_missing",
+            "value": true
+          },
+          {
+            "component": "user_decision_required",
+            "source": "R82_CHECK.json",
+            "field": "user_decision_required",
+            "value": true
+          },
+          {
+            "component": "closest_safe_endpoint_reached",
+            "source": "R82_CHECK.json",
+            "field": "closest_safe_endpoint_reached",
+            "value": true
+          },
+          {
+            "component": "g21_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g21_cleared",
+            "value": false
+          },
+          {
+            "component": "g22_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g22_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_cleared",
+            "source": "R82_CHECK.json",
+            "field": "g23_cleared",
+            "value": false
+          },
+          {
+            "component": "g23_registered",
+            "source": "R82_CHECK.json",
+            "field": "g23_registered",
+            "value": true
+          },
+          {
+            "component": "upstream_in_self_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "upstream_in_self_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "external_paper_in_evidence_chain",
+            "source": "R82_CHECK.json",
+            "field": "external_paper_in_evidence_chain",
+            "value": false
+          },
+          {
+            "component": "e_min_filled",
+            "source": "R82_CHECK.json",
+            "field": "e_min_filled",
+            "value": false
+          },
+          {
+            "component": "main_chain_passed",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_passed",
+            "value": 226
+          },
+          {
+            "component": "main_chain_total",
+            "source": "R82_CHECK.json",
+            "field": "main_chain_total",
+            "value": 226
+          },
+          {
+            "component": "t19_verdict",
+            "source": "R82_CHECK.json",
+            "field": "t19_verdict",
+            "value": "T19_NEEDS_REVIEW"
+          },
+          {
+            "component": "n_guesses_falsified",
+            "source": "R82_CHECK.json",
+            "field": "n_guesses_falsified",
+            "value": 4
+          },
+          {
+            "component": "t19a_n_env_ready",
+            "source": "R82_CHECK.json",
+            "field": "t19a_n_env_ready",
+            "value": 0
+          },
+          {
+            "component": "t19b_n_facts_readback_hit",
+            "source": "R82_CHECK.json",
+            "field": "t19b_n_facts_readback_hit",
+            "value": 6
+          },
+          {
+            "component": "r82_is_condition_audit_not_new_action",
+            "source": "R82_CHECK.json",
+            "field": "r82_is_condition_audit_not_new_action",
+            "value": true
+          },
+          {
+            "component": "r81_exhaustion_unchanged",
+            "source": "R82_CHECK.json",
+            "field": "r81_exhaustion_unchanged",
+            "value": true
+          },
+          {
+            "component": "t18_verdict",
+            "source": "R81_CHECK.json",
+            "field": "t18_verdict",
+            "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+          },
+          {
+            "component": "g21_sync_layer_delivered",
+            "source": "R81_CHECK.json",
+            "field": "g21_sync_layer_delivered",
+            "value": true
+          },
+          {
+            "component": "t18c_n_omega",
+            "source": "R81_CHECK.json",
+            "field": "t18c_n_omega",
+            "value": 24
+          },
+          {
+            "component": "t17_verdict",
+            "source": "R80_CHECK.json",
+            "field": "t17_verdict",
+            "value": "T17_NEEDS_REVIEW"
+          },
+          {
+            "component": "t17a_n_uncovered",
+            "source": "R80_CHECK.json",
+            "field": "t17a_n_uncovered",
+            "value": 1
+          },
+          {
+            "component": "fastest_safe_path",
+            "source": "R80_CHECK.json",
+            "field": "fastest_safe_path",
+            "value": [
+              "L2_HOST",
+              "CASCADE_HOST",
+              "G21_SYNC",
+              "TAIL_DEBTS"
+            ]
+          },
+          {
+            "component": "t16_verdict",
+            "source": "R79_CHECK.json",
+            "field": "t16_verdict",
+            "value": "T16_NEEDS_REVIEW"
+          },
+          {
+            "component": "t16b_n_unsynced",
+            "source": "R79_CHECK.json",
+            "field": "t16b_n_unsynced",
+            "value": 5
+          },
+          {
+            "component": "t14_verdict",
+            "source": "R77_CHECK.json",
+            "field": "t14_verdict",
+            "value": "T14_NEEDS_REVIEW"
+          }
+        ],
+        "n_real_components": 41,
+        "n_real_fields_read": 41,
+        "n_source_reports": 5,
+        "sources": [
+          "R77_CHECK.json",
+          "R79_CHECK.json",
+          "R80_CHECK.json",
+          "R81_CHECK.json",
+          "R82_CHECK.json"
+        ],
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "definition": "S_real = 从当前 HEAD 的 R77/R79/R80/R81/R82 relations 字段级独立真回读（非复制 R83 数组）"
+      },
+      "calibration": {
+        "items": [
+          {
+            "id": "n_components",
+            "predicted": 41,
+            "real": 41,
+            "match": true
+          },
+          {
+            "id": "n_diff_components",
+            "predicted": 0,
+            "real": 0,
+            "match": true
+          },
+          {
+            "id": "matches",
+            "predicted": true,
+            "real": true,
+            "match": true
+          },
+          {
+            "id": "digest",
+            "predicted": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "real": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+            "match": true
+          },
+          {
+            "id": "bookkeeping_increments",
+            "predicted": 4,
+            "real": 4,
+            "match": true
+          }
+        ],
+        "n_calibration_items": 5,
+        "n_calibration_violations": 0,
+        "n_field_diffs": 0,
+        "field_diffs": [],
+        "digest_match": true,
+        "prediction_iteration": 2,
+        "prediction_round_label": "R84（预测性判定，非真实新报告）",
+        "real_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "note": "★ 5 项校准逐项核对；41 个字段与 R83 的 S 逐字段比对，digest 与 pi / R83 state_digest / final_digest 四方一致"
+      },
+      "one_shot": {
+        "one_shot_calibration_gate": true,
+        "calibration_count": 1,
+        "channel": "契约内『继续 → 造新层』通道",
+        "channel_closed_after_this_round": true,
+        "rejection_rule": "RITUAL_DUPLICATE_REJECTED",
+        "rule_text": "本轮是唯一一次『预测性迭代 → 真实轮次』兑现；若日后再把 R83 per_iteration 的另一行（如 R85）做成真实兑现轮，即仪式性重复，判 RITUAL_DUPLICATE_REJECTED，不再造层",
+        "second_redemption_permitted": false,
+        "future_continue_behavior": "只回『判定状态未变、出口仍是那两个』，不再生成新轮次报告"
+      },
+      "guesses": {
+        "a": {
+          "hit": false,
+          "falsified": true,
+          "reason": "5 项校准 0 违反、41 字段 0 diff、四方 digest 一致",
+          "guess": "真实兑现会改变任一判定分量"
+        },
+        "b": {
+          "hit": false,
+          "falsified": true,
+          "reason": "两个出口仍是外部输入，本沙盒不可自行满足",
+          "guess": "真实兑现 ⇒ 出口条件已在沙盒内满足"
+        },
+        "c": {
+          "hit": false,
+          "falsified": true,
+          "reason": "一次性门生效：calibration_count=1，第二次兑现被拒",
+          "guess": "一次性门可放宽，第二次兑现不算仪式"
+        },
+        "d1": {
+          "hit": false,
+          "falsified": true,
+          "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放",
+          "guess": "兑现 ⇒ 严格 RSI 达成 / 契约释放"
+        },
+        "d2": {
+          "hit": false,
+          "falsified": true,
+          "reason": "E_min 仍缺、L2 BLOCKED、距离不变",
+          "guess": "兑现 ⇒ E_min 补齐 / L2_HOST 已跑 / 距离缩短"
+        },
+        "d3": {
+          "hit": false,
+          "falsified": true,
+          "reason": "终止性/校准轮无新未覆盖项，不登记新债",
+          "guess": "本轮必须登记新债才算诚实"
+        },
+        "n_hits": 0,
+        "n_falsified": 6,
+        "all_falsified": true
+      },
+      "conservation": {
+        "t19_verdict": "T19_NEEDS_REVIEW",
+        "t20_verdict": "T20_HOLDS_TERMINATION_FIXED_POINT",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "e_min_still_missing": true,
+        "e_min_filled": false,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "theorem_r_unchanged": true,
+        "contract_released": false,
+        "g21_cleared": false,
+        "g22_cleared": false,
+        "g23_cleared": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "r81_exhaustion_unchanged": true,
+        "r83_fixed_point_unchanged": true,
+        "continue_output_exhausted": true,
+        "n_exit_inputs": 2,
+        "exit_inputs_available_here": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "no_new_debt_registered": true,
+        "g24_registered": false,
+        "phi_step_opened": false,
+        "historical_bit_write": false
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_readback_gate": true,
+        "true_calibration_gate": true,
+        "no_overturn_gate": true,
+        "one_shot_gate": true,
+        "anti_ritual_gate": true
+      },
+      "scope": "元层校准轮：预测行首次真实兑现 + 一次性门关闭造层通道；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t21a": {
+      "preregistered_guess": "真实兑现会改变任一判定分量",
+      "falsified": true,
+      "n_hits": 0,
+      "prediction_row": {
+        "iteration": 2,
+        "round_label": "R84（预测性判定，非真实新报告）",
+        "n_components": 41,
+        "n_diff_components": 0,
+        "diff_components": [],
+        "matches": true,
+        "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "bookkeeping_increments": 4
+      },
+      "prediction_source": "docs/R83_CHECK.json :: relations.t20a_per_iteration",
+      "n_prediction_rows": 10,
+      "n_matching_label_rows": 1,
+      "n_real_components": 41,
+      "n_real_fields_read": 41,
+      "n_source_reports": 5,
+      "sources": [
+        "R77_CHECK.json",
+        "R79_CHECK.json",
+        "R80_CHECK.json",
+        "R81_CHECK.json",
+        "R82_CHECK.json"
+      ],
+      "real_components": [
+        {
+          "component": "strict_rsi",
+          "source": "R82_CHECK.json",
+          "field": "strict_rsi",
+          "value": "NOT_ACHIEVED"
+        },
+        {
+          "component": "rsi_achieved",
+          "source": "R82_CHECK.json",
+          "field": "rsi_achieved",
+          "value": false
+        },
+        {
+          "component": "theorem_r_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "theorem_r_unchanged",
+          "value": true
+        },
+        {
+          "component": "t14_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t14_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t15_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t15_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t16_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t16_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t17_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t17_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t18_verdict_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t18_verdict_unchanged",
+          "value": true
+        },
+        {
+          "component": "t10_no_dominance_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "t10_no_dominance_unchanged",
+          "value": true
+        },
+        {
+          "component": "t13_gap_factor",
+          "source": "R82_CHECK.json",
+          "field": "t19d.t13_gap_factor",
+          "value": 8.0
+        },
+        {
+          "component": "l2_real_quality_blocked",
+          "source": "R82_CHECK.json",
+          "field": "l2_real_quality_blocked",
+          "value": true
+        },
+        {
+          "component": "contract_internal_actions_exhausted",
+          "source": "R82_CHECK.json",
+          "field": "contract_internal_actions_exhausted",
+          "value": true
+        },
+        {
+          "component": "distance_to_rsi_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "distance_to_rsi_unchanged",
+          "value": true
+        },
+        {
+          "component": "phi_step1_still_blocked",
+          "source": "R82_CHECK.json",
+          "field": "phi_step1_still_blocked",
+          "value": true
+        },
+        {
+          "component": "e_min_still_missing",
+          "source": "R82_CHECK.json",
+          "field": "e_min_still_missing",
+          "value": true
+        },
+        {
+          "component": "user_decision_required",
+          "source": "R82_CHECK.json",
+          "field": "user_decision_required",
+          "value": true
+        },
+        {
+          "component": "closest_safe_endpoint_reached",
+          "source": "R82_CHECK.json",
+          "field": "closest_safe_endpoint_reached",
+          "value": true
+        },
+        {
+          "component": "g21_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g21_cleared",
+          "value": false
+        },
+        {
+          "component": "g22_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g22_cleared",
+          "value": false
+        },
+        {
+          "component": "g23_cleared",
+          "source": "R82_CHECK.json",
+          "field": "g23_cleared",
+          "value": false
+        },
+        {
+          "component": "g23_registered",
+          "source": "R82_CHECK.json",
+          "field": "g23_registered",
+          "value": true
+        },
+        {
+          "component": "upstream_in_self_evidence_chain",
+          "source": "R82_CHECK.json",
+          "field": "upstream_in_self_evidence_chain",
+          "value": false
+        },
+        {
+          "component": "external_paper_in_evidence_chain",
+          "source": "R82_CHECK.json",
+          "field": "external_paper_in_evidence_chain",
+          "value": false
+        },
+        {
+          "component": "e_min_filled",
+          "source": "R82_CHECK.json",
+          "field": "e_min_filled",
+          "value": false
+        },
+        {
+          "component": "main_chain_passed",
+          "source": "R82_CHECK.json",
+          "field": "main_chain_passed",
+          "value": 226
+        },
+        {
+          "component": "main_chain_total",
+          "source": "R82_CHECK.json",
+          "field": "main_chain_total",
+          "value": 226
+        },
+        {
+          "component": "t19_verdict",
+          "source": "R82_CHECK.json",
+          "field": "t19_verdict",
+          "value": "T19_NEEDS_REVIEW"
+        },
+        {
+          "component": "n_guesses_falsified",
+          "source": "R82_CHECK.json",
+          "field": "n_guesses_falsified",
+          "value": 4
+        },
+        {
+          "component": "t19a_n_env_ready",
+          "source": "R82_CHECK.json",
+          "field": "t19a_n_env_ready",
+          "value": 0
+        },
+        {
+          "component": "t19b_n_facts_readback_hit",
+          "source": "R82_CHECK.json",
+          "field": "t19b_n_facts_readback_hit",
+          "value": 6
+        },
+        {
+          "component": "r82_is_condition_audit_not_new_action",
+          "source": "R82_CHECK.json",
+          "field": "r82_is_condition_audit_not_new_action",
+          "value": true
+        },
+        {
+          "component": "r81_exhaustion_unchanged",
+          "source": "R82_CHECK.json",
+          "field": "r81_exhaustion_unchanged",
+          "value": true
+        },
+        {
+          "component": "t18_verdict",
+          "source": "R81_CHECK.json",
+          "field": "t18_verdict",
+          "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+        },
+        {
+          "component": "g21_sync_layer_delivered",
+          "source": "R81_CHECK.json",
+          "field": "g21_sync_layer_delivered",
+          "value": true
+        },
+        {
+          "component": "t18c_n_omega",
+          "source": "R81_CHECK.json",
+          "field": "t18c_n_omega",
+          "value": 24
+        },
+        {
+          "component": "t17_verdict",
+          "source": "R80_CHECK.json",
+          "field": "t17_verdict",
+          "value": "T17_NEEDS_REVIEW"
+        },
+        {
+          "component": "t17a_n_uncovered",
+          "source": "R80_CHECK.json",
+          "field": "t17a_n_uncovered",
+          "value": 1
+        },
+        {
+          "component": "fastest_safe_path",
+          "source": "R80_CHECK.json",
+          "field": "fastest_safe_path",
+          "value": [
+            "L2_HOST",
+            "CASCADE_HOST",
+            "G21_SYNC",
+            "TAIL_DEBTS"
+          ]
+        },
+        {
+          "component": "t16_verdict",
+          "source": "R79_CHECK.json",
+          "field": "t16_verdict",
+          "value": "T16_NEEDS_REVIEW"
+        },
+        {
+          "component": "t16b_n_unsynced",
+          "source": "R79_CHECK.json",
+          "field": "t16b_n_unsynced",
+          "value": 5
+        },
+        {
+          "component": "t14_verdict",
+          "source": "R77_CHECK.json",
+          "field": "t14_verdict",
+          "value": "T14_NEEDS_REVIEW"
+        }
+      ],
+      "real_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+      "n_calibration_items": 5,
+      "n_calibration_violations": 0,
+      "n_field_diffs": 0,
+      "field_diffs": [],
+      "calibration_items": [
+        {
+          "id": "n_components",
+          "predicted": 41,
+          "real": 41,
+          "match": true
+        },
+        {
+          "id": "n_diff_components",
+          "predicted": 0,
+          "real": 0,
+          "match": true
+        },
+        {
+          "id": "matches",
+          "predicted": true,
+          "real": true,
+          "match": true
+        },
+        {
+          "id": "digest",
+          "predicted": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "real": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+          "match": true
+        },
+        {
+          "id": "bookkeeping_increments",
+          "predicted": 4,
+          "real": 4,
+          "match": true
+        }
+      ],
+      "digest_match": true,
+      "note": "★ ★ 首次把 R83 的预测行（iteration=2 / R84）兑现为真实轮次：S_real 的 41 个分量从当前 HEAD 5 份报告字段级独立真回读（非复制 R83 数组），5 项校准 0 违反、41 字段 0 diff，digest 与 pi / R83 state_digest / final_digest 四方一致（02293b9c…9052）。T21(a′) 0 命中被证伪"
+    },
+    "t21b": {
+      "preregistered_guess": "真实兑现 ⇒ 出口条件已在沙盒内满足",
+      "falsified": true,
+      "n_hits": 0,
+      "n_exit_inputs": 2,
+      "exit_inputs_available_here": false,
+      "phi_step_opened": false,
+      "historical_bit_write": false,
+      "note": "★ 校准是元层实测，不改变 S：不新开 Φ 步骤、不写历史位、不登记新债；两个出口仍是外部输入，本沙盒不可自行满足。T21(b′) 0 命中被证伪"
+    },
+    "t21c": {
+      "preregistered_guess": "一次性门可放宽，第二次兑现不算仪式",
+      "falsified": true,
+      "n_hits": 0,
+      "one_shot": {
+        "one_shot_calibration_gate": true,
+        "calibration_count": 1,
+        "channel": "契约内『继续 → 造新层』通道",
+        "channel_closed_after_this_round": true,
+        "rejection_rule": "RITUAL_DUPLICATE_REJECTED",
+        "rule_text": "本轮是唯一一次『预测性迭代 → 真实轮次』兑现；若日后再把 R83 per_iteration 的另一行（如 R85）做成真实兑现轮，即仪式性重复，判 RITUAL_DUPLICATE_REJECTED，不再造层",
+        "second_redemption_permitted": false,
+        "future_continue_behavior": "只回『判定状态未变、出口仍是那两个』，不再生成新轮次报告"
+      },
+      "note": "★ ★ 一次性门生效：calibration_count=1、second_redemption_permitted=false；本轮之后契约内『继续 → 造新层』通道关闭，第二次同类兑现判 RITUAL_DUPLICATE_REJECTED。T21(c′) 0 命中被证伪"
+    },
+    "t21d": {
+      "n_hits": 0,
+      "n_falsified": 6,
+      "all_falsified": true,
+      "d1": {
+        "hit": false,
+        "falsified": true,
+        "reason": "rsi_achieved=False、strict_rsi=NOT_ACHIEVED、C 未释放",
+        "guess": "兑现 ⇒ 严格 RSI 达成 / 契约释放"
+      },
+      "d2": {
+        "hit": false,
+        "falsified": true,
+        "reason": "E_min 仍缺、L2 BLOCKED、距离不变",
+        "guess": "兑现 ⇒ E_min 补齐 / L2_HOST 已跑 / 距离缩短"
+      },
+      "d3": {
+        "hit": false,
+        "falsified": true,
+        "reason": "终止性/校准轮无新未覆盖项，不登记新债",
+        "guess": "本轮必须登记新债才算诚实"
+      },
+      "conservation": {
+        "t19_verdict": "T19_NEEDS_REVIEW",
+        "t20_verdict": "T20_HOLDS_TERMINATION_FIXED_POINT",
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "contract_internal_actions_exhausted": true,
+        "distance_to_rsi_unchanged": true,
+        "e_min_still_missing": true,
+        "e_min_filled": false,
+        "user_decision_required": true,
+        "closest_safe_endpoint_reached": true,
+        "rsi_achieved": false,
+        "theorem_r_unchanged": true,
+        "contract_released": false,
+        "g21_cleared": false,
+        "g22_cleared": false,
+        "g23_cleared": false,
+        "upstream_in_self_evidence_chain": false,
+        "external_paper_in_evidence_chain": false,
+        "r81_exhaustion_unchanged": true,
+        "r83_fixed_point_unchanged": true,
+        "continue_output_exhausted": true,
+        "n_exit_inputs": 2,
+        "exit_inputs_available_here": false,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED",
+        "no_new_debt_registered": true,
+        "g24_registered": false,
+        "phi_step_opened": false,
+        "historical_bit_write": false
+      },
+      "note": "★ ★ 三个『兑现即达成』强猜测全证伪：不构成 RSI 达成 / 契约释放 / E_min 补齐 / L2_HOST 已跑 / 距离缩短 / 债务已清；本轮不登记新债也不是不诚实"
+    },
+    "termination": {
+      "calibration_verified": true,
+      "one_shot_gate": true,
+      "channel_closed_after_this_round": true,
+      "r84_is_one_shot_calibration_not_new_action": true,
+      "r81_exhaustion_unchanged": true,
+      "r83_fixed_point_unchanged": true,
+      "continue_output_exhausted": true,
+      "no_new_debt_registered": true,
+      "g24_registered": false,
+      "distance_to_rsi_unchanged": true,
+      "e_min_still_missing": true,
+      "rsi_achieved": false,
+      "user_decision_required": true,
+      "note": "★ ★ R83 的不动点预测已被一次真实轮次验证，且契约内『继续 → 造新层』通道到此关闭。后续用户再说『继续』而不给新条件项，系统只回『判定状态未变、出口仍是那两个』，不再生成新的轮次报告"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_readback_gate": true,
+      "true_calibration_gate": true,
+      "no_overturn_gate": true,
+      "one_shot_gate": true,
+      "anti_ritual_gate": true
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8–T20 结论逐项不翻案；8.0× 缺口是同一缺口的兑现复核，不互相销账"
+    },
+    "verdict": "T21_HOLDS_ONESHOT_CALIBRATION",
+    "scope": "元层校准轮：预测行首次真实兑现 + 一次性门关闭造层通道；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t21_verdict": "T21_HOLDS_ONESHOT_CALIBRATION",
+    "t21a_prime_falsified": true,
+    "t21b_prime_falsified": true,
+    "t21c_prime_falsified": true,
+    "t21d1_prime_falsified": true,
+    "t21d2_prime_falsified": true,
+    "t21d3_prime_falsified": true,
+    "n_guess_hits": 0,
+    "n_guesses_falsified": 6,
+    "t21_all_falsified": true,
+    "t21a_prediction_row": {
+      "iteration": 2,
+      "round_label": "R84（预测性判定，非真实新报告）",
+      "n_components": 41,
+      "n_diff_components": 0,
+      "diff_components": [],
+      "matches": true,
+      "digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+      "bookkeeping_increments": 4
+    },
+    "t21a_prediction_source": "docs/R83_CHECK.json :: relations.t20a_per_iteration",
+    "t21a_n_prediction_rows": 10,
+    "t21a_n_matching_label_rows": 1,
+    "t21a_n_real_components": 41,
+    "t21a_n_real_fields_read": 41,
+    "t21a_n_source_reports": 5,
+    "t21a_sources": [
+      "R77_CHECK.json",
+      "R79_CHECK.json",
+      "R80_CHECK.json",
+      "R81_CHECK.json",
+      "R82_CHECK.json"
+    ],
+    "t21a_real_components": [
+      {
+        "component": "strict_rsi",
+        "source": "R82_CHECK.json",
+        "field": "strict_rsi",
+        "value": "NOT_ACHIEVED"
+      },
+      {
+        "component": "rsi_achieved",
+        "source": "R82_CHECK.json",
+        "field": "rsi_achieved",
+        "value": false
+      },
+      {
+        "component": "theorem_r_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "theorem_r_unchanged",
+        "value": true
+      },
+      {
+        "component": "t14_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t14_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t15_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t15_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t16_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t16_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t17_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t17_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t18_verdict_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t18_verdict_unchanged",
+        "value": true
+      },
+      {
+        "component": "t10_no_dominance_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "t10_no_dominance_unchanged",
+        "value": true
+      },
+      {
+        "component": "t13_gap_factor",
+        "source": "R82_CHECK.json",
+        "field": "t19d.t13_gap_factor",
+        "value": 8.0
+      },
+      {
+        "component": "l2_real_quality_blocked",
+        "source": "R82_CHECK.json",
+        "field": "l2_real_quality_blocked",
+        "value": true
+      },
+      {
+        "component": "contract_internal_actions_exhausted",
+        "source": "R82_CHECK.json",
+        "field": "contract_internal_actions_exhausted",
+        "value": true
+      },
+      {
+        "component": "distance_to_rsi_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "distance_to_rsi_unchanged",
+        "value": true
+      },
+      {
+        "component": "phi_step1_still_blocked",
+        "source": "R82_CHECK.json",
+        "field": "phi_step1_still_blocked",
+        "value": true
+      },
+      {
+        "component": "e_min_still_missing",
+        "source": "R82_CHECK.json",
+        "field": "e_min_still_missing",
+        "value": true
+      },
+      {
+        "component": "user_decision_required",
+        "source": "R82_CHECK.json",
+        "field": "user_decision_required",
+        "value": true
+      },
+      {
+        "component": "closest_safe_endpoint_reached",
+        "source": "R82_CHECK.json",
+        "field": "closest_safe_endpoint_reached",
+        "value": true
+      },
+      {
+        "component": "g21_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g21_cleared",
+        "value": false
+      },
+      {
+        "component": "g22_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g22_cleared",
+        "value": false
+      },
+      {
+        "component": "g23_cleared",
+        "source": "R82_CHECK.json",
+        "field": "g23_cleared",
+        "value": false
+      },
+      {
+        "component": "g23_registered",
+        "source": "R82_CHECK.json",
+        "field": "g23_registered",
+        "value": true
+      },
+      {
+        "component": "upstream_in_self_evidence_chain",
+        "source": "R82_CHECK.json",
+        "field": "upstream_in_self_evidence_chain",
+        "value": false
+      },
+      {
+        "component": "external_paper_in_evidence_chain",
+        "source": "R82_CHECK.json",
+        "field": "external_paper_in_evidence_chain",
+        "value": false
+      },
+      {
+        "component": "e_min_filled",
+        "source": "R82_CHECK.json",
+        "field": "e_min_filled",
+        "value": false
+      },
+      {
+        "component": "main_chain_passed",
+        "source": "R82_CHECK.json",
+        "field": "main_chain_passed",
+        "value": 226
+      },
+      {
+        "component": "main_chain_total",
+        "source": "R82_CHECK.json",
+        "field": "main_chain_total",
+        "value": 226
+      },
+      {
+        "component": "t19_verdict",
+        "source": "R82_CHECK.json",
+        "field": "t19_verdict",
+        "value": "T19_NEEDS_REVIEW"
+      },
+      {
+        "component": "n_guesses_falsified",
+        "source": "R82_CHECK.json",
+        "field": "n_guesses_falsified",
+        "value": 4
+      },
+      {
+        "component": "t19a_n_env_ready",
+        "source": "R82_CHECK.json",
+        "field": "t19a_n_env_ready",
+        "value": 0
+      },
+      {
+        "component": "t19b_n_facts_readback_hit",
+        "source": "R82_CHECK.json",
+        "field": "t19b_n_facts_readback_hit",
+        "value": 6
+      },
+      {
+        "component": "r82_is_condition_audit_not_new_action",
+        "source": "R82_CHECK.json",
+        "field": "r82_is_condition_audit_not_new_action",
+        "value": true
+      },
+      {
+        "component": "r81_exhaustion_unchanged",
+        "source": "R82_CHECK.json",
+        "field": "r81_exhaustion_unchanged",
+        "value": true
+      },
+      {
+        "component": "t18_verdict",
+        "source": "R81_CHECK.json",
+        "field": "t18_verdict",
+        "value": "T18_HOLDS_SYNC_VIEW_WITH_ENDGAME"
+      },
+      {
+        "component": "g21_sync_layer_delivered",
+        "source": "R81_CHECK.json",
+        "field": "g21_sync_layer_delivered",
+        "value": true
+      },
+      {
+        "component": "t18c_n_omega",
+        "source": "R81_CHECK.json",
+        "field": "t18c_n_omega",
+        "value": 24
+      },
+      {
+        "component": "t17_verdict",
+        "source": "R80_CHECK.json",
+        "field": "t17_verdict",
+        "value": "T17_NEEDS_REVIEW"
+      },
+      {
+        "component": "t17a_n_uncovered",
+        "source": "R80_CHECK.json",
+        "field": "t17a_n_uncovered",
+        "value": 1
+      },
+      {
+        "component": "fastest_safe_path",
+        "source": "R80_CHECK.json",
+        "field": "fastest_safe_path",
+        "value": [
+          "L2_HOST",
+          "CASCADE_HOST",
+          "G21_SYNC",
+          "TAIL_DEBTS"
+        ]
+      },
+      {
+        "component": "t16_verdict",
+        "source": "R79_CHECK.json",
+        "field": "t16_verdict",
+        "value": "T16_NEEDS_REVIEW"
+      },
+      {
+        "component": "t16b_n_unsynced",
+        "source": "R79_CHECK.json",
+        "field": "t16b_n_unsynced",
+        "value": 5
+      },
+      {
+        "component": "t14_verdict",
+        "source": "R77_CHECK.json",
+        "field": "t14_verdict",
+        "value": "T14_NEEDS_REVIEW"
+      }
+    ],
+    "t21a_real_digest": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+    "t21a_n_calibration_items": 5,
+    "t21a_n_calibration_violations": 0,
+    "t21a_n_field_diffs": 0,
+    "t21a_field_diffs": [],
+    "t21a_calibration_items": [
+      {
+        "id": "n_components",
+        "predicted": 41,
+        "real": 41,
+        "match": true
+      },
+      {
+        "id": "n_diff_components",
+        "predicted": 0,
+        "real": 0,
+        "match": true
+      },
+      {
+        "id": "matches",
+        "predicted": true,
+        "real": true,
+        "match": true
+      },
+      {
+        "id": "digest",
+        "predicted": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "real": "02293b9cb1af9f5597ebcd2c70d6518237297779d238d2f351a2468c7d3e9052",
+        "match": true
+      },
+      {
+        "id": "bookkeeping_increments",
+        "predicted": 4,
+        "real": 4,
+        "match": true
+      }
+    ],
+    "t21a_digest_match": true,
+    "t21a_prediction_iteration": 2,
+    "t21a_prediction_round_label": "R84（预测性判定，非真实新报告）",
+    "t21b_n_exit_inputs": 2,
+    "t21b_exit_inputs_available_here": false,
+    "t21c_one_shot": {
+      "one_shot_calibration_gate": true,
+      "calibration_count": 1,
+      "channel": "契约内『继续 → 造新层』通道",
+      "channel_closed_after_this_round": true,
+      "rejection_rule": "RITUAL_DUPLICATE_REJECTED",
+      "rule_text": "本轮是唯一一次『预测性迭代 → 真实轮次』兑现；若日后再把 R83 per_iteration 的另一行（如 R85）做成真实兑现轮，即仪式性重复，判 RITUAL_DUPLICATE_REJECTED，不再造层",
+      "second_redemption_permitted": false,
+      "future_continue_behavior": "只回『判定状态未变、出口仍是那两个』，不再生成新轮次报告"
+    },
+    "t21c_one_shot_calibration_gate": true,
+    "t21c_calibration_count": 1,
+    "t21c_second_redemption_permitted": false,
+    "t21c_rejection_rule": "RITUAL_DUPLICATE_REJECTED",
+    "t21d": {
+      "t19_verdict": "T19_NEEDS_REVIEW",
+      "t20_verdict": "T20_HOLDS_TERMINATION_FIXED_POINT",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "contract_internal_actions_exhausted": true,
+      "distance_to_rsi_unchanged": true,
+      "e_min_still_missing": true,
+      "e_min_filled": false,
+      "user_decision_required": true,
+      "closest_safe_endpoint_reached": true,
+      "rsi_achieved": false,
+      "theorem_r_unchanged": true,
+      "contract_released": false,
+      "g21_cleared": false,
+      "g22_cleared": false,
+      "g23_cleared": false,
+      "upstream_in_self_evidence_chain": false,
+      "external_paper_in_evidence_chain": false,
+      "r81_exhaustion_unchanged": true,
+      "r83_fixed_point_unchanged": true,
+      "continue_output_exhausted": true,
+      "n_exit_inputs": 2,
+      "exit_inputs_available_here": false,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED",
+      "no_new_debt_registered": true,
+      "g24_registered": false,
+      "phi_step_opened": false,
+      "historical_bit_write": false
+    },
+    "calibration_verified": true,
+    "one_shot_gate": true,
+    "channel_closed_after_this_round": true,
+    "r84_is_one_shot_calibration_not_new_action": true,
+    "r81_exhaustion_unchanged": true,
+    "r83_fixed_point_unchanged": true,
+    "continue_output_exhausted": true,
+    "no_new_debt_registered": true,
+    "g24_registered": false,
+    "distance_to_rsi_unchanged": true,
+    "e_min_still_missing": true,
+    "user_decision_required": true,
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t21_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t21_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_readback_gate": true,
+    "trivial_no_readback": false,
+    "true_calibration_gate": true,
+    "trivial_no_calibration": false,
+    "no_overturn_gate": true,
+    "one_shot_gate_pass": true,
+    "anti_ritual_gate": true,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t16_verdict_unchanged": true,
+    "t17_verdict_unchanged": true,
+    "t18_verdict_unchanged": true,
+    "t19_verdict_unchanged": true,
+    "t20_verdict_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "g21_cleared": false,
+    "g22_cleared": false,
+    "g23_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "partition_widened_to_pass": false,
+    "g21_sneaked_into_p_mnt": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "closest_safe_endpoint_reached": true,
+    "rsi_achieved": false,
+    "contract_released": false,
+    "contract_abandoned": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "e_min_filled": false,
+    "phi_walked_to_completion": false,
+    "s10_relaxed": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "contract_internal_actions_exhausted": true,
+    "phi_step1_still_blocked": true,
+    "calibration_sold_as_rsi": false,
+    "calibration_sold_as_contract_released": false,
+    "one_shot_gate_relaxed": false,
+    "ritual_duplicate_permitted": false,
+    "eight_x_sold_as_new_capability": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "7e5833f3195b95aabf4604ae31630fcc985ec1ef09b9f37154045068d7390c51",
+  "scope": "元层校准轮：预测行首次真实兑现 + 一次性门关闭造层通道；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

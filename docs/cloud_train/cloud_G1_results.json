@@ -1,0 +1,124 @@
+{
+  "protocol": "继续：§1.1 转正主干严格等价展平 v2（不改仓库源码）",
+  "head": "2a90288",
+  "config": "configs/ci/tiny.yaml 测试夹具（禁止质量宣称）",
+  "seeds": [
+    1337,
+    1234,
+    1235
+  ],
+  "n_boot": 2000,
+  "boot_seed": 20261226,
+  "arms": {
+    "base": [
+      2.6617856366293773,
+      2.6560705048697337,
+      2.6599115303584506
+    ],
+    "D1_main_blend1_step_loop": [
+      2.650885922568185,
+      2.6546931947980608,
+      2.660014731543405
+    ],
+    "G1_main_flat_v2": [
+      2.650885922568185,
+      2.6546931947980608,
+      2.660014731543405
+    ],
+    "F2_alias_path": [
+      2.6619103976658414,
+      2.6398702348981584,
+      2.6675983497074673
+    ]
+  },
+  "bitwise_same_to_D1": true,
+  "walls": {
+    "base": [
+      16.9,
+      16.1,
+      17.5
+    ],
+    "D1": [
+      187.5,
+      191.5,
+      188.0
+    ],
+    "G1": [
+      58.4,
+      70.0,
+      64.8
+    ],
+    "F2": [
+      21.6,
+      22.3,
+      26.2
+    ]
+  },
+  "wall_ratio": {
+    "D1_vs_base": 11.227722772277229,
+    "G1_vs_base": 3.8257425742574256,
+    "G1_speedup_over_D1": 2.9347826086956528,
+    "F2_vs_base": 1.3881188118811885
+  },
+  "paired": {
+    "G1-base": {
+      "delta": -0.004057940982636676,
+      "ci95": [
+        -0.010899714061192167,
+        0.00010320118495421582
+      ],
+      "excludes_zero": false
+    },
+    "G1-D1": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "excludes_zero": false
+    }
+  },
+  "flat_equivalence": {
+    "16": {
+      "output_max_abs": 7.152557373046875e-07,
+      "grad_max_abs": 5.960464477539062e-07,
+      "state_v": 8.344650268554688e-07,
+      "state_freq": 0.0
+    },
+    "32": {
+      "output_max_abs": 5.960464477539062e-07,
+      "grad_max_abs": 9.5367431640625e-07,
+      "state_v": 8.344650268554688e-07,
+      "state_freq": 0.0
+    },
+    "64": {
+      "output_max_abs": 7.152557373046875e-07,
+      "grad_max_abs": 9.5367431640625e-07,
+      "state_v": 8.344650268554688e-07,
+      "state_freq": 0.0
+    },
+    "128": {
+      "output_max_abs": 1.1920928955078125e-06,
+      "grad_max_abs": 1.9073486328125e-06,
+      "state_v": 1.1920928955078125e-06,
+      "state_freq": 0.0
+    }
+  },
+  "gates": {
+    "P1_wall_le_1.5x_for_main": false,
+    "P2_quality_no_side_effect": true,
+    "P3_purity": true,
+    "P4_duality": true,
+    "P5_state": true,
+    "P6_default_bitwise": true,
+    "validate_imports_8": "PASS",
+    "verify_pipeline_quick": "5/5 PASS + 2 SKIP"
+  },
+  "errata": {
+    "previous_claim": "CLOUD_FAST_REPORT.md §3③ 曾称「LongContextHashMemory 构造未传 check_bias ⇒ 实际 bias=0」",
+    "correction": "错误。sgc_h_long.py:73 在 LongContextHashMemory.__init__ 内硬编码 self.check_bias = 0.5/√td；README §1.1 第一项描述正确，该条「口径不一致」撤回。",
+    "remaining": "另一条（sgc-h / sgc-h-long 别名分别指向 HashAddressedSGC 与 LongContextHashSGC）仍成立。"
+  },
+  "open_item": "主干训练侧 3.83×（原 11.23×），仍未达 P1 的 1.5×；F2（§6 别名路径）仍是 P1-P6 全过解。",
+  "note": "tiny fixture only; README full text, two-bench knob table, true-training gaps unchanged."
+}

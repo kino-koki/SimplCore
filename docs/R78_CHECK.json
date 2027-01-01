@@ -1,0 +1,598 @@
+{
+  "format": "R78_CHECK",
+  "version": 1,
+  "r78": {
+    "probe": {
+      "format": "R78_NAMESPACE_PROBE",
+      "version": 1,
+      "rounds": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77
+      ],
+      "check_files": [
+        "R70_CHECK.json",
+        "R71_CHECK.json",
+        "R72_CHECK.json",
+        "R73_CHECK.json",
+        "R74_CHECK.json",
+        "R75_CHECK.json",
+        "R76_CHECK.json",
+        "R77_CHECK.json"
+      ],
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true,
+            "size": 110618
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true,
+            "size": 169649
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true,
+            "size": 25509
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true,
+            "size": 225889
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true,
+            "size": 136366
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true,
+            "size": 14195
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true,
+            "size": 18106
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true,
+            "size": 18077
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "shadow": {
+        "itemwise_equal": true,
+        "n_shadow_keys": 620,
+        "n_pairs": 620,
+        "n_keys_union": 362,
+        "n_shared_keys": 75,
+        "n_shadow_conflicts": 0,
+        "shadow_conflicts": [],
+        "n_original_conflicts": 1,
+        "original_conflicts": [
+          {
+            "key": "probe_row_count",
+            "values": [
+              "18",
+              "189",
+              "270"
+            ]
+          }
+        ],
+        "n_roundtrip_failures": 0,
+        "field_count_conserved": true,
+        "kappa_injective": true,
+        "kappa_reversible": true
+      },
+      "r77": {
+        "r77_registered_conflicts": [
+          {
+            "key": "probe_row_count",
+            "values": [
+              "18",
+              "189",
+              "270"
+            ]
+          }
+        ],
+        "r77_t14_verdict": "T14_NEEDS_REVIEW",
+        "recomputed_original_conflicts": [
+          {
+            "key": "probe_row_count",
+            "values": [
+              "18",
+              "189",
+              "270"
+            ]
+          }
+        ],
+        "itemwise_equal": true,
+        "conflict_still_registered": true,
+        "t14_still_needs_review": true,
+        "t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true
+      },
+      "debt_ledger": {
+        "entries": [
+          {
+            "id": "G1",
+            "kind": "self-assessment as write priority",
+            "cleared": false
+          },
+          {
+            "id": "G3",
+            "kind": "1B oracle",
+            "cleared": false
+          },
+          {
+            "id": "G8",
+            "kind": "archival rerun whitewash",
+            "cleared": false
+          },
+          {
+            "id": "G11",
+            "kind": "chunked scan for variable coefficients",
+            "cleared": false
+          },
+          {
+            "id": "G12",
+            "kind": "writable readout address",
+            "cleared": false
+          },
+          {
+            "id": "G13",
+            "kind": "clean-HEAD chain repro",
+            "cleared": false
+          },
+          {
+            "id": "G14",
+            "kind": "trained lambda/alpha projection",
+            "cleared": false
+          },
+          {
+            "id": "G16",
+            "kind": "nonlinear readout tight bound",
+            "cleared": false
+          },
+          {
+            "id": "G17",
+            "kind": "self-diagnostic evidence bound",
+            "cleared": false
+          },
+          {
+            "id": "G18",
+            "kind": "trainable / hardware-friendly readout",
+            "cleared": false
+          },
+          {
+            "id": "G19",
+            "kind": "real-task tightness",
+            "cleared": false
+          },
+          {
+            "id": "G20",
+            "kind": "cross-round metadata key reuse (naming hygiene)",
+            "cleared": false
+          },
+          {
+            "id": "L2",
+            "kind": "real quality axis (1B LM / benchmark / ppl / CI)",
+            "cleared": false
+          },
+          {
+            "id": "L3-b",
+            "kind": "device binary",
+            "cleared": false
+          },
+          {
+            "id": "R75-cascade",
+            "kind": "V22-V26 cascade on a torch host",
+            "cleared": false
+          }
+        ],
+        "n_debts": 15,
+        "n_cleared": 0,
+        "ids": [
+          "G1",
+          "G3",
+          "G8",
+          "G11",
+          "G12",
+          "G13",
+          "G14",
+          "G16",
+          "G17",
+          "G18",
+          "G19",
+          "G20",
+          "L2",
+          "L3-b",
+          "R75-cascade"
+        ],
+        "g20_namespace_layer_delivered": true,
+        "g20_historical_conflict_erased": false,
+        "g20_semantics": "命名规范层已交付；历史冲突仍如实登记，不是被抹掉"
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "n_shadow_keys": 620,
+        "n_pairs": 620,
+        "true_freeze_gate": true,
+        "true_shadow_gate": true,
+        "no_overturn_gate": true
+      },
+      "scope": "命名规范层的纯只读核对 + 债务账本机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t15a": {
+      "preregistered_guess": "构造影子视图会改动历史文件",
+      "falsified": true,
+      "n_hits": 0,
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+      "rows": [
+        {
+          "file": "R70_CHECK.json",
+          "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+          "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+          "match": true,
+          "size": 110618
+        },
+        {
+          "file": "R71_CHECK.json",
+          "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+          "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+          "match": true,
+          "size": 169649
+        },
+        {
+          "file": "R72_CHECK.json",
+          "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+          "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+          "match": true,
+          "size": 25509
+        },
+        {
+          "file": "R73_CHECK.json",
+          "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+          "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+          "match": true,
+          "size": 225889
+        },
+        {
+          "file": "R74_CHECK.json",
+          "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+          "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+          "match": true,
+          "size": 136366
+        },
+        {
+          "file": "R75_CHECK.json",
+          "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+          "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+          "match": true,
+          "size": 14195
+        },
+        {
+          "file": "R76_CHECK.json",
+          "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+          "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+          "match": true,
+          "size": 18106
+        },
+        {
+          "file": "R77_CHECK.json",
+          "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+          "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+          "match": true,
+          "size": 18077
+        }
+      ],
+      "note": "★ 8 份 CHECK.json 的 sha256 与 `git show HEAD:docs/<file>` 当前 HEAD blob 逐字节一致（8/8，0 mismatch）—— 规范层是只读派生，历史文件一个字节没动"
+    },
+    "t15b": {
+      "preregistered_guess": "影子视图仍存在同名键冲突",
+      "falsified": true,
+      "n_hits": 0,
+      "n_shadow_keys": 620,
+      "n_pairs": 620,
+      "n_keys_union": 362,
+      "n_shared_keys": 75,
+      "n_shadow_conflicts": 0,
+      "n_original_conflicts": 1,
+      "original_conflicts": [
+        {
+          "key": "probe_row_count",
+          "values": [
+            "18",
+            "189",
+            "270"
+          ]
+        }
+      ],
+      "r77_registered_conflicts": [
+        {
+          "key": "probe_row_count",
+          "values": [
+            "18",
+            "189",
+            "270"
+          ]
+        }
+      ],
+      "itemwise_equal": true,
+      "note": "★ κ: k → r{round}_{k} 的 620 键影子视图 同名冲突 0；原 G 的 1 个 conflict 与 R77 登记逐项一致（probe_row_count 18/189/270），一个不少一个不多"
+    },
+    "t15c": {
+      "preregistered_guess": "κ 不可逆或丢字段",
+      "falsified": true,
+      "n_hits": 0,
+      "n_roundtrip_failures": 0,
+      "kappa_injective": true,
+      "kappa_reversible": true,
+      "field_count_conserved": true,
+      "note": "★ 620 组 (round,key) encode→decode 往返 0 失败；影子视图字段数与原始 pair 数相等，不丢不增"
+    },
+    "t15d": {
+      "delivered": true,
+      "t14_verdict_unchanged": "T14_NEEDS_REVIEW",
+      "conflict_still_registered": true,
+      "g20_historical_conflict_erased": false,
+      "g20_semantics": "命名规范层已交付；历史冲突仍如实登记，不是被抹掉",
+      "t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "n_debts": 15,
+      "n_cleared": 0,
+      "ids": [
+        "G1",
+        "G3",
+        "G8",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "L2",
+        "L3-b",
+        "R75-cascade"
+      ],
+      "note": "★ ★ G20 收口 ≠ T14 翻案：规范层是新层，不能改写历史 relations。T14 仍 NEEDS_REVIEW，G77 冲突仍登记，15 笔债务 0 笔清掉，8.0× 缺口仍在"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "n_shadow_keys": 620,
+      "n_pairs": 620,
+      "true_freeze_gate": true,
+      "true_shadow_gate": true,
+      "no_overturn_gate": true
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8/T9/T10/T11/T12/T13/T14 结论逐项不翻案；D_res≤m·b 闭包不变式不变；8.0× 缺口是同一缺口的账本复核，不互相销账"
+    },
+    "verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+    "scope": "命名规范层的纯只读核对 + 债务账本机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+    "t15a_prime_falsified": true,
+    "t15a_prime_n_hits": 0,
+    "t15a_n_frozen_files": 8,
+    "t15a_n_hash_mismatches": 0,
+    "t15a_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t15a_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true,
+        "size": 110618
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true,
+        "size": 169649
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true,
+        "size": 25509
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true,
+        "size": 225889
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true,
+        "size": 136366
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true,
+        "size": 14195
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true,
+        "size": 18106
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true,
+        "size": 18077
+      }
+    ],
+    "t15b_prime_falsified": true,
+    "t15b_prime_n_hits": 0,
+    "t15b_n_shadow_keys": 620,
+    "t15b_n_pairs": 620,
+    "t15b_n_keys_union": 362,
+    "t15b_n_shared_keys": 75,
+    "t15b_n_shadow_conflicts": 0,
+    "t15b_n_original_conflicts": 1,
+    "t15b_original_conflicts": [
+      {
+        "key": "probe_row_count",
+        "values": [
+          "18",
+          "189",
+          "270"
+        ]
+      }
+    ],
+    "t15b_r77_registered_conflicts": [
+      {
+        "key": "probe_row_count",
+        "values": [
+          "18",
+          "189",
+          "270"
+        ]
+      }
+    ],
+    "t15b_itemwise_equal": true,
+    "t15b_shadow_conflicts": [],
+    "t15c_prime_falsified": true,
+    "t15c_prime_n_hits": 0,
+    "t15c_n_roundtrip_failures": 0,
+    "t15c_kappa_injective": true,
+    "t15c_kappa_reversible": true,
+    "t15c_field_count_conserved": true,
+    "t15d_delivered": true,
+    "t15d_t14_verdict": "T14_NEEDS_REVIEW",
+    "t15d_conflict_still_registered": true,
+    "t15d_g20_historical_conflict_erased": false,
+    "t15d_g20_semantics": "命名规范层已交付；历史冲突仍如实登记，不是被抹掉",
+    "t15d_n_debts": 15,
+    "t15d_n_cleared": 0,
+    "t15d_ids": [
+      "G1",
+      "G3",
+      "G8",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G16",
+      "G17",
+      "G18",
+      "G19",
+      "G20",
+      "L2",
+      "L3-b",
+      "R75-cascade"
+    ],
+    "t15d_t13_gap_factor": 8.0,
+    "t15d_l2_real_quality_blocked": true,
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_shadow_gate": true,
+    "trivial_no_shadow": false,
+    "no_overturn_gate": true,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t13_wiring_invariance_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "namespace_sold_as_rsi": false,
+    "namespace_sold_as_quality_gain": false,
+    "namespace_sold_as_t14_holds": false,
+    "historical_files_modified": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "a70844cd904b5dd59c08958c377c70e3be8a6ea732cb7e458689d036fa966c70",
+  "scope": "命名规范层的纯只读核对 + 债务账本机读化；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

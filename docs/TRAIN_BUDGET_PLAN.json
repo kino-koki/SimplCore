@@ -1,0 +1,138 @@
+{
+  "protocol": "可复算算力预算（不训练；Chinchilla 20× 算力最优下限口径）",
+  "created": "2026-12-18 19:01:25",
+  "config": "configs/pretrain/general-1b.yaml",
+  "hardware": "BW1000 (64GB HBM2e, fp16 480 TFLOPS)",
+  "params": {
+    "total": 825650763,
+    "non_embed": 760114763,
+    "embed": 65536000,
+    "per_layer": 50674181,
+    "dim": 2048,
+    "layers": 15,
+    "vocab": 32000,
+    "bases": 128,
+    "kernel": 4,
+    "hidden": 6144,
+    "mixer": "sgc-h"
+  },
+  "flops": {
+    "long_range_per_layer": 847872.0,
+    "base": 4560688578.0,
+    "mixer": 38154240.0,
+    "total": 4598842818.0,
+    "seq_len": 4096,
+    "inference_flops_per_token": 1539890326.0
+  },
+  "budget": {
+    "hours": 15.0,
+    "tflops": 480.0,
+    "mfu": 0.4,
+    "cards": 1,
+    "effective_flops_per_s": 192000000000000.0,
+    "budget_flops": 1.0368e+19,
+    "trainable_tokens": 2254480183.453837,
+    "chinchilla_tokens": 16513015260.0,
+    "chinchilla_ratio": 20.0,
+    "coverage": 0.1365274692693427,
+    "shortfall_x": 7.324533336417381,
+    "sufficient": false,
+    "card_hours_for_sufficiency": 109.86800004626072,
+    "cards_for_sufficiency": 8,
+    "steps_at_budget": 2150.039847806775,
+    "global_batch_tokens": 1048576
+  },
+  "card_grid": [
+    {
+      "cards": 1,
+      "tokens": 2254480183.453837,
+      "coverage": 0.1365274692693427,
+      "sufficient": false,
+      "steps": 2150.039847806775
+    },
+    {
+      "cards": 2,
+      "tokens": 4508960366.907674,
+      "coverage": 0.2730549385386854,
+      "sufficient": false,
+      "steps": 4300.07969561355
+    },
+    {
+      "cards": 4,
+      "tokens": 9017920733.815348,
+      "coverage": 0.5461098770773708,
+      "sufficient": false,
+      "steps": 8600.1593912271
+    },
+    {
+      "cards": 8,
+      "tokens": 18035841467.630695,
+      "coverage": 1.0922197541547416,
+      "sufficient": true,
+      "steps": 17200.3187824542
+    },
+    {
+      "cards": 16,
+      "tokens": 36071682935.26139,
+      "coverage": 2.184439508309483,
+      "sufficient": true,
+      "steps": 34400.6375649084
+    }
+  ],
+  "hour_grid": [
+    {
+      "hours": 15.0,
+      "tokens": 2254480183.453837,
+      "coverage": 0.1365274692693427,
+      "sufficient": false
+    },
+    {
+      "hours": 20.0,
+      "tokens": 3005973577.938449,
+      "coverage": 0.1820366256924569,
+      "sufficient": false
+    },
+    {
+      "hours": 40.0,
+      "tokens": 6011947155.876898,
+      "coverage": 0.3640732513849138,
+      "sufficient": false
+    },
+    {
+      "hours": 110.0,
+      "tokens": 16532854678.66147,
+      "coverage": 1.001201441308513,
+      "sufficient": true
+    }
+  ],
+  "stated_params_deviation": {
+    "total": 4.4813134075568027e-08,
+    "non_embed": 4.867685775885432e-08
+  },
+  "correction": {
+    "claim": "上一轮称「BW1000 20h 跑 0.5B 绰绰有余」过于乐观",
+    "config_350m": {
+      "total": 280216164,
+      "fpt": 1502260824.0,
+      "tokens_20h": 9202130401.824284,
+      "chinchilla": 5604323280.0,
+      "coverage": 1.6419699474981542,
+      "sufficient": true
+    },
+    "half_b_estimate": {
+      "fpt": 2750034013.2652617,
+      "tokens_20h": 5026846916.553599,
+      "chinchilla": 10000000000.0,
+      "coverage": 0.5026846916553599,
+      "shortfall_x": 1.989318585984709,
+      "method": "350m/1b 两点线性插值估算，非 analytic_params 实算"
+    },
+    "one_b_20h_coverage": 0.1820366256924569,
+    "conclusion": "显存装得下 != 喂得够：280M/20h 达标，0.5B/20h 欠训约 2x，1B/15h 欠训 7.3x"
+  },
+  "formula_source": [
+    "simplcore/core/model/config.py::analytic_params",
+    "simplcore/core/eval/scaling.py::train_flops_per_token"
+  ],
+  "note": "MFU 与峰值算力是假设值，不是实测；真机需以实测吞吐回填"
+}

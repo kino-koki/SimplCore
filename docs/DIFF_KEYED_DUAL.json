@@ -1,0 +1,24 @@
+{
+  "generated_by": "scripts/diff_keyed_bench.py --dual",
+  "created": "2026-12-22 20:12:30",
+  "verdict": "DUAL_PASS",
+  "default_off_forward_max_diff": 0.0,
+  "diff_fwd_vs_frozen": [
+    0.0,
+    0.0
+  ],
+  "gradcheck_max_err": 0.0,
+  "gradcheck_probes": 4,
+  "fft_vs_step_dual_max_diff": 1.9984014443252818e-15,
+  "attention_free": true,
+  "param_ledger_unchanged": true,
+  "nominal_ste_registered": true,
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "corpus": {
+    "kind": "synthetic keyed long-range",
+    "sha": "0d05dd54fa1a6a54",
+    "not_natural_language": true
+  },
+  "note": "桶号 J 与首次写入位置 p 仍由 xp.data 的 sign 硬路由 + scatter-min 决定、梯度为 0 ⇒ 名义 STE 如实登记；可微的只是槽内容 z[p] 经冻结 F 回投影与 cos 元数据的解析梯度（学什么码，不是存到哪/何时存）；冻结 LSH 投影 / 写规则 / 核 ρ/θ 均不改 ⇒ LTI；sgc_cold_* 是 sgc 专属结构先验，不宣称消除不对称"
+}

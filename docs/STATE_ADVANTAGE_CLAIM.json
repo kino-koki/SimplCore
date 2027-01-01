@@ -1,0 +1,104 @@
+{
+  "generated_by": "scripts/state_advantage_claim_check.py",
+  "created": "2026-12-29 20:41:55",
+  "verdict": "CLAIM_ALLOWED_STATE_ADVANTAGE_EXTRAPOLATED",
+  "gates": {
+    "V1": true,
+    "V2": true,
+    "V3": true,
+    "V4": true,
+    "V5": true,
+    "V6": true,
+    "V7": true,
+    "V8": true
+  },
+  "detail": {
+    "V1": {
+      "r2": 1.0,
+      "n": 13,
+      "slope": 0.01603206412825651,
+      "max_rel_error": 0.0
+    },
+    "V2": {
+      "k": 0.01603206412825651,
+      "holdout": {
+        "3072": {
+          "observed": 49.25050100200401,
+          "predicted": 49.250501002004,
+          "rel_error": 1.4427116908540446e-16
+        },
+        "4096": {
+          "observed": 65.66733466933867,
+          "predicted": 65.66733466933867,
+          "rel_error": 0.0
+        },
+        "6144": {
+          "observed": 98.50100200400801,
+          "predicted": 98.501002004008,
+          "rel_error": 1.4427116908540446e-16
+        },
+        "8192": {
+          "observed": 131.33466933867734,
+          "predicted": 131.33466933867734,
+          "rel_error": 0.0
+        }
+      },
+      "max_rel_error": 1.4427116908540446e-16
+    },
+    "V3": {
+      "n": 13,
+      "significant": 13,
+      "slope": -0.00044253616498136775,
+      "mamba": 13,
+      "worst_ci_hi": -0.1004
+    },
+    "V4": {
+      "dmax": 0.0,
+      "d8192": 9.999999999976694e-05
+    },
+    "V5": {
+      "state_h": 16810.8376753507,
+      "state_s": 131072.0,
+      "cost_law_negative": true,
+      "holdout_max": 0.6507
+    },
+    "V6": {
+      "main": "NOT_ALL_GATES",
+      "diag": "DIAGNOSTIC_NOT_ALL_GATES"
+    },
+    "V7": {
+      "boundaries": 9
+    },
+    "V8": {
+      "sha": "5b845410a64ff553",
+      "V": 96,
+      "D": 32,
+      "seeds": 3
+    }
+  },
+  "claim": {
+    "scope": "真实语料、冻结混合器+闭式 ridge 机制对照口径；SGC 系 O(1) 状态相对 RoPE attention 的渐近优势",
+    "extrapolated_number": {
+      "L_star": 1048576,
+      "state_saving_sgc_h_long": 16810.8376753507,
+      "state_saving_sgc_main": 131072.0,
+      "nature": "闭式解析外推，非 1M 实测；由 ≥9 档逐位实测与留一检验（误差<1e-9）支撑"
+    },
+    "quality": "128→8192 全 13 档 sgc-h-long−attention CI 上界<0、每档 72/72 窗赢、斜率 −0.00044 bpc/1024 不衰减；对 mamba 13/13 档显著",
+    "reproducibility": "两独立进程 dmax=0.0",
+    "gpu_handoff": "GPU 真机按 §6 协议：130M/790M、Pile/TxT-360、PG-19/LongBench-E/RULER、≥3 seeds、预注册 kill criteria；本台只给 CPU 侧渐近判据，不作 GPU 结论"
+  },
+  "not_claimed": [
+    "端到端梯度真训 LM 质量",
+    "跨环境 SOTA",
+    "超越 Mamba（LM 台 DENIED 不变）",
+    "1M 上下文实测",
+    "CPU us/token 单一幂律外推（H2/D1/D2 判负）",
+    "200M 主表读数改写"
+  ],
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；主台与成本诊断判负不改写、并列登记不冲抵",
+  "boundaries": [
+    "自证不是质量宣称",
+    "各台不冲抵；§9 不撤销"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "generated_by": "scripts/ci_entrypoint_check.py",
+  "created": "2026-12-29 21:07:27",
+  "verdict": "PASS",
+  "gates": {
+    "W1": true,
+    "W2": true,
+    "W3": true,
+    "W4": true,
+    "W5": true,
+    "W6": true,
+    "W7": true,
+    "W8": true
+  },
+  "detail": {
+    "W1": {
+      "jobs": [
+        "core",
+        "full",
+        "package"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "on": {
+        "push": {
+          "branches": [
+            "main"
+          ]
+        },
+        "pull_request": null,
+        "workflow_dispatch": null
+      }
+    },
+    "W2": {
+      "source_sha": "3c98c96d40dee2f212364ba8bc79d08d087bfb25ca3b8507b9de08a49c182cd6",
+      "installed_sha": "3c98c96d40dee2f212364ba8bc79d08d087bfb25ca3b8507b9de08a49c182cd6"
+    },
+    "W3": {
+      "rule": ".github/workflows/ci.yml",
+      "line": 120
+    },
+    "W4": {
+      "run_steps": {
+        "core": 78,
+        "package": 3,
+        "full": 4
+      },
+      "all_claimed": true
+    },
+    "W5": {
+      "testpaths_configured": [
+        "simplcore/core/tests",
+        "simplcore/safety/tests",
+        "experiments/sgc_parity/tests",
+        "ignore",
+        "ignore"
+      ],
+      "existing_dirs": [
+        "simplcore/core/tests",
+        "simplcore/safety/tests",
+        "experiments/sgc_parity/tests"
+      ]
+    },
+    "W6": {
+      "scopes": [
+        "repo"
+      ]
+    },
+    "W7": {
+      "experiments": {
+        "A": 422,
+        "B": 201,
+        "C": 201,
+        "D": 201,
+        "E": 404,
+        "F": 200
+      },
+      "push_verdict": "BLOCKED"
+    },
+    "W8": {
+      "in_local_index": false,
+      "remote_has_path": false,
+      "note": "c20 的 ci_enabled_remote 读 git ls-files；本地索引不含该路径 ⇒ 与远端实态一致"
+    }
+  },
+  "conclusion": "CI 资产与标准测试入口在本机全部就绪；远端启用被 workflow scope 拦截，需用户用带 workflow scope 的 token 执行 install_ci.sh 后推送。",
+  "boundaries": [
+    "纯静态自证：不训练、不测吞吐、不产生新质量宣称",
+    "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
+    "§9 不撤销；门禁 100% ≠ 整体生产可用度 100%"
+  ]
+}

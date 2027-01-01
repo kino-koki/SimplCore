@@ -1,0 +1,300 @@
+{
+ "protocol": "真实文本 char 级、冻结极点基 + 闭式系数拟合 + 闭式 ridge 读出头",
+ "preregistered": {
+  "A": "sgc-pole-fit vs sgc-fit 各 L 档配对 CI95 上界 < 0",
+  "B": "vs rope-attn 各档 CI95 上界 < 0",
+  "C": "vs mamba 各档 CI95 上界 < 0",
+  "D": "两臂 state_bytes 各档恒定且倍数 = RANK",
+  "E": "训练 L=128 外推到更大 L 时 A 仍成立（所有外推档 CI 上界 < 0）"
+ },
+ "config": {
+  "corpus": "corpus.txt",
+  "sha": "5b845410a64ff553",
+  "V": 96,
+  "chars": 240000,
+  "D": 32,
+  "M": 8,
+  "rank": 4,
+  "K": 32,
+  "lam": 0.01,
+  "coef_lam": 0.01,
+  "Ls": [
+   128,
+   512
+  ],
+  "n_train": 12,
+  "n_eval": 8,
+  "seeds": 3,
+  "quick": true,
+  "extrap": false,
+  "n_boot": 4000,
+  "arms": [
+   "rope-attn",
+   "sgc",
+   "mamba",
+   "sgc-h-long",
+   "sgc-fit",
+   "sgc-pole-fit"
+  ]
+ },
+ "grid": [
+  {
+   "L": 128,
+   "L_eval": null,
+   "res": {
+    "rope-attn": {
+     "bpc": 6.5256,
+     "bpc_seeds": [
+      6.5316,
+      6.5176,
+      6.5277
+     ],
+     "ppl": 92.133,
+     "us_per_token": 3.36,
+     "state_bytes": 32768
+    },
+    "sgc": {
+     "bpc": 6.5113,
+     "bpc_seeds": [
+      6.51,
+      6.5099,
+      6.5139
+     ],
+     "ppl": 91.219,
+     "us_per_token": 34.77,
+     "state_bytes": 2048
+    },
+    "mamba": {
+     "bpc": 6.454,
+     "bpc_seeds": [
+      6.4572,
+      6.4609,
+      6.4438
+     ],
+     "ppl": 87.669,
+     "us_per_token": 41.35,
+     "state_bytes": 1024
+    },
+    "sgc-h-long": {
+     "bpc": 6.5302,
+     "bpc_seeds": [
+      6.5227,
+      6.5401,
+      6.5278
+     ],
+     "ppl": 92.425,
+     "us_per_token": 87.9,
+     "state_bytes": 12896
+    },
+    "sgc-fit": {
+     "bpc": 6.5101,
+     "bpc_seeds": [
+      6.5123,
+      6.5038,
+      6.5143
+     ],
+     "ppl": 91.148,
+     "us_per_token": 13.86,
+     "state_bytes": 2048
+    },
+    "sgc-pole-fit": {
+     "bpc": 6.5071,
+     "bpc_seeds": [
+      6.5083,
+      6.4974,
+      6.5157
+     ],
+     "ppl": 90.96,
+     "us_per_token": 26.44,
+     "state_bytes": 8192
+    }
+   },
+   "paired": {
+    "rope-attn": {
+     "delta": -0.0185,
+     "ci95": [
+      -0.0242,
+      -0.0132
+     ],
+     "win_windows": 22,
+     "n_windows": 24
+    },
+    "sgc": {
+     "delta": -0.0041,
+     "ci95": [
+      -0.0088,
+      0.0005
+     ],
+     "win_windows": 16,
+     "n_windows": 24
+    },
+    "mamba": {
+     "delta": 0.0532,
+     "ci95": [
+      0.0449,
+      0.0618
+     ],
+     "win_windows": 0,
+     "n_windows": 24
+    },
+    "sgc-h-long": {
+     "delta": -0.023,
+     "ci95": [
+      -0.0336,
+      -0.0131
+     ],
+     "win_windows": 19,
+     "n_windows": 24
+    },
+    "sgc-fit": {
+     "delta": -0.003,
+     "ci95": [
+      -0.006,
+      0.0
+     ],
+     "win_windows": 16,
+     "n_windows": 24
+    }
+   }
+  },
+  {
+   "L": 512,
+   "L_eval": null,
+   "res": {
+    "rope-attn": {
+     "bpc": 6.5177,
+     "bpc_seeds": [
+      6.5172,
+      6.5167,
+      6.5193
+     ],
+     "ppl": 91.63,
+     "us_per_token": 6.37,
+     "state_bytes": 131072
+    },
+    "sgc": {
+     "bpc": 6.5101,
+     "bpc_seeds": [
+      6.5088,
+      6.5107,
+      6.5107
+     ],
+     "ppl": 91.145,
+     "us_per_token": 31.35,
+     "state_bytes": 2048
+    },
+    "mamba": {
+     "bpc": 6.4516,
+     "bpc_seeds": [
+      6.4543,
+      6.4575,
+      6.4429
+     ],
+     "ppl": 87.522,
+     "us_per_token": 33.22,
+     "state_bytes": 1024
+    },
+    "sgc-h-long": {
+     "bpc": 6.5146,
+     "bpc_seeds": [
+      6.5156,
+      6.5181,
+      6.51
+     ],
+     "ppl": 91.429,
+     "us_per_token": 86.98,
+     "state_bytes": 12896
+    },
+    "sgc-fit": {
+     "bpc": 6.4987,
+     "bpc_seeds": [
+      6.5,
+      6.4968,
+      6.4994
+     ],
+     "ppl": 90.43,
+     "us_per_token": 13.42,
+     "state_bytes": 2048
+    },
+    "sgc-pole-fit": {
+     "bpc": 6.496,
+     "bpc_seeds": [
+      6.4988,
+      6.4936,
+      6.4955
+     ],
+     "ppl": 90.256,
+     "us_per_token": 20.64,
+     "state_bytes": 8192
+    }
+   },
+   "paired": {
+    "rope-attn": {
+     "delta": -0.0218,
+     "ci95": [
+      -0.0248,
+      -0.019
+     ],
+     "win_windows": 24,
+     "n_windows": 24
+    },
+    "sgc": {
+     "delta": -0.0141,
+     "ci95": [
+      -0.0165,
+      -0.0119
+     ],
+     "win_windows": 24,
+     "n_windows": 24
+    },
+    "mamba": {
+     "delta": 0.0444,
+     "ci95": [
+      0.0407,
+      0.0482
+     ],
+     "win_windows": 0,
+     "n_windows": 24
+    },
+    "sgc-h-long": {
+     "delta": -0.0186,
+     "ci95": [
+      -0.0241,
+      -0.0138
+     ],
+     "win_windows": 23,
+     "n_windows": 24
+    },
+    "sgc-fit": {
+     "delta": -0.0028,
+     "ci95": [
+      -0.0041,
+      -0.0015
+     ],
+     "win_windows": 19,
+     "n_windows": 24
+    }
+   }
+  }
+ ],
+ "checks": {
+  "A_beats_sgc_fit": false,
+  "B_beats_rope_attn": true,
+  "C_beats_mamba": false,
+  "D_state_O1_and_rank": true,
+  "E_length_extrap": false
+ },
+ "verdict": "NOT_ALL_GATES",
+ "honest_boundaries": [
+  "冻结极点基 + 闭式系数 + 闭式 ridge 读出头是机制对照，不是端到端",
+  "  梯度训练 LM；不等于 350m/1b/3b 真训质量。",
+  "不与 §9–§14 的 torch 端到端口径互相冲抵，不挑一张报。",
+  "corpus.txt 是仓内真实英文戏剧文本，不是 PG-19 / LongBench-E 等",
+  "  公开基准；quick 档只做机制探路，不作为正式判定。",
+  "扩维臂状态是 sgc-fit 的 RANK 倍（仍 O(1) 与 L 无关），",
+  "  如实登记，不宣称状态免费、不宣称跨环境便宜。",
+  "CPU wall 为 2 vCPU 读数，不代表 GPU 成本比。",
+  "未与 Mamba/Llama/HAX/Caracal 真训对照；不宣称超越任何基线、",
+  "  不宣称 SOTA。"
+ ]
+}

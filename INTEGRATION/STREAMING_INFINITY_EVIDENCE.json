@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "title": "流式无限长：4M 非均匀分段无关 + 状态可持久化 + 累计对偶误差饱和（合并证据）",
+    "report": "INTEGRATION/STREAMING_INFINITY.md",
+    "bench": "INTEGRATION/streaming_infinity.py",
+    "cpp_sha256": "ce772e442342e03c8c06b57b148b131ccfc32faf4d0823c22ae58a53932a59eb",
+    "discipline": "no_new_mechanism；wall-clock 绝对时间不外推；不冲抵判负结论；不回填历史快照",
+    "relation": "把 ULTIMATE_SCALE.md 的「1M / 16 段续跑」推到 4M / 931 非均匀段，并新增状态持久化与误差饱和判据"
+  },
+  "main": {
+    "meta": {
+      "title": "流式无限长：4M 非均匀分段 + 状态持久化 + 误差饱和",
+      "cpp_sha256": "ce772e442342e03c8c06b57b148b131ccfc32faf4d0823c22ae58a53932a59eb",
+      "discipline": "no_new_mechanism；wall-clock 绝对时间不外推；不冲抵判负；不回填历史快照"
+    },
+    "L": 4194304,
+    "block_len": 65536,
+    "n_blocks": 64,
+    "corpus_tokens": 240000,
+    "tiled": true,
+    "fine_segments_per_block": {
+      "min": 11,
+      "max": 19,
+      "total": 931
+    },
+    "state_size_bytes": 16040,
+    "persist_at_block": 32,
+    "persist_bytes": 16040,
+    "stream_seconds": 10.335,
+    "stream_us_per_token": 2.464,
+    "max_abs_vs_reference": 0.0,
+    "max_abs_after_restore": 0.0,
+    "finite_all": true,
+    "feature_absmax_range": [
+      10.4461,
+      11.0213
+    ],
+    "tail_len": 8192,
+    "local_dual_max_abs": 5.9604644775390625e-06,
+    "local_python_seconds": 0.881,
+    "tail_from_accumulated_state": {
+      "finite": true,
+      "absmax": 10.146,
+      "persist_max_abs": 0.0
+    },
+    "known_cumulative_dual": {
+      "L=32768": 1.0013580322265625e-05,
+      "L=1048576": 1.0728836059570312e-05
+    },
+    "len_ratio": 32.0,
+    "dual_ratio": 1.0714,
+    "attn_logits_bytes_at_L": 70368744177664,
+    "ops_per_token": 2496,
+    "state_logical_bytes": 15968,
+    "checks": {
+      "length_beyond_1M": true,
+      "segmentation_invariance_bitwise": true,
+      "state_persistable_bitwise": true,
+      "state_size_constant": true,
+      "numeric_health_finite": true,
+      "local_dual_below_4e-5": true,
+      "cumulative_dual_saturates": true,
+      "accumulated_state_healthy": true,
+      "persist_on_accumulated_state": true,
+      "attn_impossible_at_L": true,
+      "ops_and_state_closed_form_O1": true
+    },
+    "verdict": "STREAMING_INFINITY_CONFIRMED",
+    "deferred_checks": []
+  },
+  "quick_guard": {
+    "L": 262144,
+    "verdict": "STREAMING_INFINITY_CONFIRMED",
+    "deferred_checks": [
+      "length_beyond_1M"
+    ],
+    "checks": {
+      "segmentation_invariance_bitwise": true,
+      "state_persistable_bitwise": true,
+      "state_size_constant": true,
+      "numeric_health_finite": true,
+      "local_dual_below_4e-5": true,
+      "cumulative_dual_saturates": true,
+      "accumulated_state_healthy": true,
+      "persist_on_accumulated_state": true,
+      "attn_impossible_at_L": true,
+      "ops_and_state_closed_form_O1": true
+    }
+  },
+  "falsification_log": {
+    "event": "测试设计错误（非内核问题）",
+    "symptom": "首次跑 quick 档时 persist_on_accumulated_state FAIL，persist_max_abs=0.00351721",
+    "cause": "先用参考状态 st_B 续跑 tail，再序列化 st_B；序列化到的是已被推进过的状态，两条分支起点不同",
+    "fix": "先快照 raw_before_tail=bytes(st_B.raw)，再分别推进 st_B 与从 raw 恢复的 st_B2",
+    "after_fix": "quick 档 persist_max_abs=0.0；正式 4M 档 persist_max_abs=0.0",
+    "disclosure": "如实留痕，不删不藏；内核循环体未因此改动"
+  },
+  "checks": {
+    "length_beyond_1M": true,
+    "segmentation_invariance_bitwise": true,
+    "state_persistable_bitwise": true,
+    "state_size_constant": true,
+    "numeric_health_finite": true,
+    "local_dual_below_4e-5": true,
+    "cumulative_dual_saturates": true,
+    "accumulated_state_healthy": true,
+    "persist_on_accumulated_state": true,
+    "attn_impossible_at_L": true,
+    "ops_and_state_closed_form_O1": true
+  },
+  "verdict": "STREAMING_INFINITY_CONFIRMED",
+  "final_verdict": "REVOLUTION_CONFIRMED_STREAMABLE_INFINITE_LENGTH",
+  "boundaries": [
+    "L=4194304 用确定性周期平铺（语料 240000 tokens），tiled=true 如实登记；不作 4M 真实语料多样性宣称",
+    "wall-clock 绝对时间不外推；stream_us_per_token=2.464 是本机同口径相对成本，受 §24 共模负载影响；cost_law good=0 判负不改写",
+    "状态轴 C++ sizeof(State)=16040 B / 逻辑 15968 B，不宣称状态轴最优",
+    "local_dual 是零状态短窗局部对偶，不是 4M 累计对偶；累计误差饱和只由已有 32768/1M 两点读数判定",
+    "机制对照台（冻结混合器 + 闭式 ridge）非端到端梯度真训 LM；DENIED / NOT_ALL_GATES / §35 U6 / README §9 全不撤销",
+    "attention 在 L=4M 的 O(L²) 打分矩阵需 7.037e13 B，不可执行；仅闭式登记"
+  ]
+}

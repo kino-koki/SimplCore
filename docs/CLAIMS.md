@@ -1,0 +1,174 @@
+# 宣称状态索引（一张表看清「已证 / 判负 / 未执行」）
+
+> 本文件是**索引，不是新的证据**，不产生任何新的质量或性能宣称。
+> 每条「关键读数」都要求是所列证据文件里的**精确子串**，由
+> `python3 scripts/claims_index_check.py` 逐条核验（不用正则，避免
+> `6.4164` 里的 `.` 被当通配符误命中）。
+> 判据口径沿用仓库纪律：各台各自成立，**不得互相冲抵**；
+> README §9 不撤销，门禁 100% ≠ 整体生产可用度 100%。
+
+## 怎么读这张表
+
+| 状态 | 含义 |
+|---|---|
+| `已证·机制对照` | 在冻结混合器 + 闭式 ridge 读出头的机制对照口径下成立，**不等于**端到端梯度真训 |
+| `已证·tiny 真训` | tiny 规模（d=64 / 2 层 / L=128 / V=62）真训台读数，不进 200M 主表 |
+| `已证·实现级等价` | 纯实现级重写，前向/梯度对偶通过，**不产生新的质量宣称** |
+| `部分成立` | 有显著改善或单项反超，但主判据 `DENIED` |
+| `判负` | 有完整读数与如实登记的 `DENIED`，不删档、不挑档 |
+| `未执行` | `NOT_EXECUTED`，只有协议/静态自证，无任何真机数字 |
+| `静态自证` | 纯静态/配置级断言，不实例化模型、不测吞吐 |
+
+**首屏那几个漂亮数字属于「机制对照」；决定性的判负结论属于「tiny 真训」与
+「同算力仲裁」。两者口径不同，不能拿前者抵消后者。**
+
+## 表
+
+| 宣称 | 口径 / 区制 | 状态 | 关键读数（精确子串） | 证据文件 | 最后核验 |
+|---|---|---|---|---|---|
+| `sgc-h-long` 长上下文机制对照优于 RoPE attention / Mamba | 冻结混合器 + 闭式 ridge 读出头；真实语料长窗口 | 已证·机制对照 | `6.4164` | `docs/REAL_CORPUS_LONGCONTEXT_REPORT.md` | 2026-12-27 |
+| 三臂公平同算力仲裁 `sgc−mamba` 差距 | tiny 真训 / 826 步预算 / 配对 bootstrap | 判负 | `+0.6565` | `docs/TOTAL_FAIR_REPORT.md` | 2026-12-27 |
+| 谱核线性融合：零新增参数/算子的等价重写 | Toeplitz / FFT 双路径前向+梯度对偶 | 已证·实现级等价 | `DUAL_PASS` | `docs/SPECTRAL_KERNEL_FUSION_DUAL.json` | 2026-12-27 |
+| 融合后同算力 `sgc−mamba` 差距 | seeds 3/4/5、387/826/1203 步、108 配对窗 | 部分成立 | `0.4003158408066422` | `docs/SPECTRAL_KERNEL_FUSION_ARBITRATION.json` | 2026-12-27 |
+| 融合后同算力 `sgc−transformer` 显著反超 | 同上表，CI95 全负、67/108 赢 | 部分成立 | `+0.4003` | `docs/SPECTRAL_KERNEL_FUSION.md` | 2026-12-27 |
+| 轴 E（LTI 关联扫描）比 Toeplitz 更慢 | tiny / 纯 numpy 2 线程 CPU 前向壁钟 | 判负 | `2.5–3.4×` | `docs/AXIS_BOUNDARY_AUDIT.md` | 2026-12-27 |
+| 轴 F（基组规模 M）同步数最好档 | 200 步 / seed=3 / 零新增参数插值展开 | 判负 | `3.2963` | `docs/AXIS_BOUNDARY_AUDIT.md` | 2026-12-27 |
+| B2 的 32 个核标量不构成实质偏袒 | seeds 3/4/5、两表、冻结−基线配对 | 判负 | `0.0033` | `docs/KERNEL_DYNAMICS_AUDIT.md` | 2026-12-27 |
+| 轴 G 全档网格 / B2 复核原始读数 | 诊断 + 15 档网格 + 108 配对窗复核 | 判负 | `DENIED` | `docs/KERNEL_DYNAMICS_EVIDENCE.json` | 2026-12-27 |
+| 200M/10h 真机协议预算覆盖 | 199.53M / 10h 单卡 / 20× 口径，`--check` 静态自证 | 未执行 | `177.8` | `docs/ICML_PROTOCOL.json` | 2026-12-27 |
+| 200M/10h 真机实验结论 | G1~G6 全部未跑，无 GPU/torch | 未执行 | `NOT_EXECUTED` | `docs/ICML_FINDINGS.md` | 2026-12-27 |
+| fastpath config→registry 接线 | 8 项静态判据，缺省 False 逐位不变 | 静态自证 | `PASS` | `docs/FASTPATH_WIRING_CHECK.json` | 2026-12-27 |
+| fastpath 预注册臂真跑 / 端到端壁钟 | GPU/torch 环境待跑，CPU 单层基准不得冲抵 | 未执行 | `1.27` | `docs/FASTPATH_BENCH.md` | 2026-12-27 |
+| 生产就绪门禁 | 224 项自建脚本，非标准 CI | 静态自证 | `224/224` | `docs/PRODUCTION_READINESS.md` | 2026-12-27 |
+| 基组向下 M=2 正式同算力仲裁 `sgc−mamba` | seeds 3/4/5、预算 26.76s、108 配对窗 | 部分成立 | `0.11517612384357248` | `docs/BASES_DOWN_FORMAL.json` | 2026-12-27 |
+| 基组向下 M=2 反超 Transformer | 同上表，CI95 全负、108/108 全赢 | 部分成立 | `−0.4024` | `docs/BASES_DOWN_AUDIT.md` | 2026-12-27 |
+| 每步成本（墙 1） | M=2 0.0346s vs mamba 0.0331s；M=1 0.0321s 已反超 | 部分成立 | `0.03213` | `docs/BASES_DOWN_PERSTEP.json` | 2026-12-27 |
+| 轴 I（逐基选择性读出）最佳改善 | 5 档 × 2 步数全列，gradcheck 1.40e-07 | 判负 | `0.0069` | `docs/BASES_DOWN_AUDIT.md` | 2026-12-27 |
+| 轴 J（低基档谱栅格锚点）最佳改善 | 11 档 × 2 步数全列，成本不变 | 判负 | `0.0124` | `docs/BASES_DOWN_AUDIT.md` | 2026-12-27 |
+| 轴 K 全臂同构 lr/warmup 网格最佳配对差 | 12 档全列、24 次真训、CI 全正 | 判负 | `0.08502699908682357` | `docs/LR_SYMMETRIC.json` | 2026-12-27 |
+| 轴 K 正面发现：全台 lr 欠标定 | `lr=1e-2/warm=0.20` 两臂各降约 0.17 bpc，配对差不变 | 部分成立 | `2.6071` | `docs/AXIS_CONVERGENCE_FINAL.md` | 2026-12-27 |
+| 轴 L 低基档选择性读出确认档 | 5 档 + 同构 lr 确认，gradcheck 通过 | 判负 | `0.0999` | `docs/LOWRANK_SELECTIVE.json` | 2026-12-27 |
+| 轴空间最终收敛（8 条轴穷尽） | 剩余差距指向 LTV 表达力，本机到此为止 | 判负 | `+0.085 ~ +0.115 bpc` | `docs/AXIS_CONVERGENCE_FINAL.md` | 2026-12-27 |
+| 最优全臂同构标定正式仲裁 `sgc−mamba` | seeds 3/4/5、`lr=1e-2`/warm=0.20、108 配对窗 | 部分成立 | `0.09307995676282949` | `docs/BEST_CALIB_FORMAL.json` | 2026-12-27 |
+| 最优标定下反超 Transformer | 同上表，CI95 全负、108/108 全赢 | 部分成立 | `−0.5260` | `docs/BEST_CALIB_AUDIT.md` | 2026-12-27 |
+| 轴 N · LTI/LTV 核族表达力下界诊断 | 纯前向最小二乘、无训练、3 门 | 已证·机制对照 | `0.5556520367956256` | `docs/LTV_EXPRESSIVITY.json` | 2026-12-27 |
+| 标准 CI 入口资产与测试入口就绪 | `deploy/ci/ci.yml` 三 job + pytest 入口、8 项静态自证 | 静态自证 | `W8` | `docs/CI_ENTRYPOINT_CHECK.json` | 2026-12-27 |
+| 远端启用标准 CI 被 workflow scope 拦截 | 六组对照实验、Git Data API 实测、未改 HEAD | 判负 | `BLOCKED` | `docs/CI_WORKFLOW_SCOPE_EVIDENCE.json` | 2026-12-27 |
+| 新增自证接入 CI core 只读复跑 | 5 个纯静态 step、产物前固定认领断言 | 静态自证 | `"run_steps": 78` | `docs/CI_EQUIV.json` | 2026-12-27 |
+| 接入动作抓出并修复两处落地缺陷 | `ROOT` 未定义 / 输出目录未创建，9 探针统一自创建 | 静态自证 | `64/3/4` | `docs/CI_COVERAGE_AUDIT.md` | 2026-12-27 |
+| 干净 checkout 抓出真实 CI 断裂（W2）并修复 | 远端归档快照、未装产物复现、前置安装双环境复验 | 静态自证 | `'installed_sha': None` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
+| 干净 checkout 全套复现 224/224 | 归档 2053 文件 / 1912 tracked、deliverables 零失配 | 静态自证 | `224/224 PASS readiness=100.00%` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
+| 17 项 untracked_entries 为本地残缺索引假象 | 主工作区 1005 vs 干净快照 1912 tracked | 静态自证 | `untracked_entries=[]` | `docs/FRESH_CHECKOUT_EVIDENCE.json` | 2026-12-27 |
+| 机制级 LTV 化（输入依赖阻尼）两代判负 | 放弃 ρ 常数/严格 LTI，守谱核与 O(1) 状态 | 判负 | `V2=False 判负` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
+| 输入依赖相位谱核 v3 梯度未验证、读数无效 | finite-diff gradcheck 未通过，core 复数缺陷已回退 | 判负 | `corr=0.008` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
+| 机制化不比既有轴更便宜 | v2 1.158× / v3 1.186× vs 既有 ≈1.08× | 判负 | `1.158` | `docs/MECHANISM_CEILING_EVIDENCE.json` | 2026-12-27 |
+| core 复数梯度修复、实数路径逐位不变 | Wirtinger 约定、8/8 finite-diff 自证入 CI | 静态自证 | `"verdict": "PASS"` | `docs/COMPLEX_GRADCHECK.json` | 2026-12-27 |
+| P″ 首个有效读数：便宜达标但质量未过闸门 | R1 PASS / R3 0.955× / R2 +0.0065 未过 0.03 | 判负 | `"r3": true` | `docs/COMPLEX_GRAD_FIX_EVIDENCE.json` | 2026-12-27 |
+| 机制臂同算力诊断：便宜换不到质量 | 3 seeds 108 窗，sgc_phase−mamba +0.1986 | 判负 | `0.19855772295700905` | `docs/MECH_EQUAL_COMPUTE_EVIDENCE.json` | 2026-12-27 |
+| 条件②可学性诊断：可变时间尺度任务上机制优势可学 | 端到端梯度训练、等核数 damp2−lti +0.3648 | 已证·机制对照 | `LEARNABLE_EQUAL_KERNELS` | `docs/VARDELAY_LEARNABILITY_EVIDENCE.json` | 2026-12-27 |
+| 等核数下机制臂更便宜 | damp2 每步 0.621× lti，M=2 状态维可比 | 已证·机制对照 | `0.6207075962539021` | `docs/VARDELAY_LEARNABILITY_EVIDENCE.json` | 2026-12-27 |
+| vardelay 两代 8 门自证入 CI | v1 发散配置修复、67/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/VARDELAY_CHECK.json` | 2026-12-27 |
+| 轴 T 探路：条件②机制搬上 LM 同步数更差 | 5 档改善 −0.0230，成本 0.704× Mamba | 判负 | `T1=False` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
+| 轴 T 正式复核：sgc_damp2−mamba +0.0776 | 3 seeds 108 窗，F1/F2 均 False | 判负 | `DENIED` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
+| 诊断台 +0.0259 收窄正式台未复现 | 成本校准波动致 1110 vs 953 步 | 判负 | `1110` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
+| 轴 T 正式台反超 Transformer 且更便宜 | 3 seeds 108 窗，−0.5416、108/108，0.867× | 已证·机制对照 | `-0.541569533039444` | `docs/DAMP2_LM_EVIDENCE.json` | 2026-12-27 |
+| 轴 T 三代 8 门自证入 CI | 探路/诊断/正式复核并列，68/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/DAMP2_LM_CHECK.json` | 2026-12-27 |
+| 轴 U 固定 wall-clock 端到端 CPU 真训 | W=20/120/600s，差距 +0.1176→+0.0080 渐近饱和 | 判负 | `+0.1176` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 轴 V 充分训练机制标定七档全列 | best=M2_a5，仍落后 Mamba +0.0553 | 判负 | `V2=False` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 20 分钟量级长训探路最优档未超越 | M2_a5−mamba +0.0066，CI 跨 0、15/36 | 判负 | `NEGATIVE` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 稳定复现硬约束：共享 CPU 步数漂移 | 同 W=600s，mamba 11347 vs 19908 步（差 75%） | 判负 | `11347` | `docs/WALLCLOCK_EVIDENCE.json` | 2026-12-27 |
+| 轴 U/V 8 门自证入 CI | 三代读数并列，69/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/WALLCLOCK_CHECK.json` | 2026-12-27 |
+| 固定步数确定性复现 | 两独立并行进程 dmax=0.0，逐位一致 | 已证·实现级等价 | `0.0` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
+| 固定步数稳定口径差距 | sgc_damp2_M1_a20−mamba +0.0485，CI 下界 >0 | 判负 | `+0.0485` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
+| 端到端训练学到输入依赖极点 | 可学版 − frozen −0.0261、70/108，gate 变化 0.5832 | 已证·tiny 真训 | `-0.02609343936392181` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
+| 稳定口径下机制臂更便宜 | 0.738× mamba 每步，参数增量 128 (0.348%) | 已证·实现级等价 | `0.738452404512171` | `docs/FIXEDSTEP_EVIDENCE.json` | 2026-12-27 |
+| 轴 W 8 门自证入 CI | 70/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/FIXEDSTEP_CHECK.json` | 2026-12-27 |
+| 多尺度独立门轴判负 | M≥2 独立门全劣于共享门，X1=False | 判负 | `X1=False` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 成本完全对齐最终差距 | 1096 步 vs 809，+0.0215、43/108 | 判负 | `0.02151100063756237` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 成本真对齐与确定性复现保持 | wall_ratio 0.935、每步 0.690×、dmax=0.0 | 已证·实现级等价 | `0.935` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 累计收窄 96.7% 与轴收敛 | +0.6565 → +0.0215，本机合法轴穷尽 | 部分成立 | `96.7` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 同构 LR 提高反而扩差距 | +0.0586，mamba 受益更多 | 判负 | `+0.0586` | `docs/FINAL_ALIGNED_EVIDENCE.json` | 2026-12-28 |
+| 轴 X/Y 8 门自证入 CI | 71/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/FINAL_ALIGNED_CHECK.json` | 2026-12-28 |
+| 严格逐位等成本首次达成 | wall_ratio 1.0020、每步 0.6916× | 已证·实现级等价 | `1.0019993736901693` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| 两轮独立 seeds 一致判负 | R1 +0.0236、R2 +0.0351，CI 上界均 >0 | 判负 | `0.023587850671312357` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| +0.02 稳定真实机制差距 | 排除算力/标定/校准/seed 噪声，指向 LTV | 判负 | `稳定真实的机制差距` | `docs/STRICT_EQUAL_EVIDENCE.json` | 2026-12-28 |
+| 轴 Z 8 门自证入 CI | 72/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/STRICT_EQUAL_CHECK.json` | 2026-12-28 |
+| 语义联想轴 v1 天花板效应 | 两臂 bpc≈0，S3/S5 False，读数全保留 | 判负 | `0.0008098502173499507` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想轴 v2 两轮一致落后 Mamba | +1.1736 / +1.2829 bpc，wins 6/108 | 判负 | `1.1736` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 第三种机制缺口：任意内容映射 | 机制臂学不会任意联想置换，Mamba 可内容寻址 | 判负 | `第三种机制缺口` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想轴离开天花板 | v2 R1/R2/R4 过，seed3 两臂 4.1617/1.2200 | 已证·tiny 真训 | `4.161737535681195` | `docs/SEMANTIC_ASSOC_EVIDENCE.json` | 2026-12-28 |
+| 语义联想 8 门自证入 CI | 73/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/SEMANTIC_ASSOC_CHECK.json` | 2026-12-28 |
+
+## 两堵墙（决定「便宜 + 高效 + 超 Mamba」是否成立）
+
+| 墙 | 读数 | 状态 | 出处 |
+|---|---|---|---|
+| 每步成本 | 融合后 0.0691 s vs mamba 0.0324 s（2.13×）→ M=2 0.0346 s（≈1.08×）、M=1 0.0321 s 已反超 | **基本攻破** | `docs/BASES_DOWN_AUDIT.md` |
+| 同步数质量 | 826 步对 826 步 +0.1008 bpc；200 步 sgc_M2 3.3346 vs mamba 3.2130 | **未攻破，被更多步数绕过** | `docs/BASES_DOWN_AUDIT.md` |
+
+本机（纯 numpy / 2 vCPU）先后补攻 8 条空白轴：LTI 关联扫描、基组规模 M 增大、
+核动态优化卫生、逐基选择性读出、低基谱栅格锚点、全臂同构 lr/warmup 网格、
+低基档选择性读出共 7 条判负；**基组规模 M 向下（轴 H）成立**
+⇒ **轴空间彻底收敛，不是漏了某个旋钮**。全链账本见 `docs/AXIS_CONVERGENCE_FINAL.md`。
+
+综合全链：同算力 `sgc−mamba` `+0.6565` → `+0.4003` → **`+0.1152`**
+（收窄 82.5% / 71.2%，显著但仍 `DENIED`）；`sgc−transformer` 扩大到
+**−0.4024、108/108 全赢**；每步成本从 2.13× 压到 ≈1.08×（M=1 反超）。
+剩余差距指向 LTI 固定基组相对 LTV 输入依赖状态转移的表达力差；
+要动它需机制级创新并先写清允许放弃哪些性质，或上 200M/10h 真机规模。
+
+## 口径澄清（关于首句「训练走 FFT」）
+
+首句描述的是**架构能力**：训练**可**走 FFT、推理走 O(1) 二阶 IIR。
+当前 numpy 参考实现的正式台默认 `sgc_kernel_path="toeplitz"`（解析核），
+轴 7 实测修复后的 FFT 核路径在 CPU/numpy 下仍慢 1.9–2.9× 故不采用；
+GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §4 的
+端到端 ≈1.27× 是否被压下去，全部是 `NOT_EXECUTED`。
+接线已完成、命令已就绪，见 `docs/FASTPATH_WIRING.md`。
+| 逐通道输入依赖极点轴 | 跨通道解耦首次实现，短训等成本判负 | 判负 | `B1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 长训严格等成本首个负向 mean | −0.0162，36 窗检验力不足（判负保留不撤销） | 判负 | `D1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 两轮独立 seeds 稳定证伪 | R1 +0.0265、R2 +0.0299，CI 下界均 >0 | 判负 | `0.026462263475966533` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 稳定翻盘所需效应量 ≥0.0484 | 两轮独立吻合，超观测上限 2.36 倍 | 判负 | `2.363389143946276` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 门 lr 标定判负 | scale=1.0 已最优，优化动态解释排除 | 判负 | `F1=False` | `docs/TURNAROUND_EVIDENCE.json` | 2026-12-28 |
+| 翻盘条件 8 门自证入 CI | 74/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/TURNAROUND_CHECK.json` | 2026-12-28 |
+| 复极点联合调制机制首次实现 | 模长+相位同时逐通道输入依赖，零新增参数 | 判负 | `G1=False` | `docs/COMPLEX_POLE_EVIDENCE.json` | 2026-12-29 |
+| 复极点逐位对偶回退 | AF1 ↔ 轴 AD pc_M2_a20/3 | 已证·实现级等价 | `7.700506898800086e-13` | `docs/COMPLEX_POLE_EVIDENCE.json` | 2026-12-29 |
+| 相位调制单调变差 | 2.2948→2.3312→2.3533→2.3597 | 判负 | `2.3597` | `docs/COMPLEX_POLE_EVIDENCE.json` | 2026-12-29 |
+| 复极点端到端成本 | wall_ratio 1.823~2.606，无严格等成本档 | 判负 | `2.6055767494448467` | `docs/COMPLEX_POLE_EVIDENCE.json` | 2026-12-29 |
+| 微基准不可靠方法学发现 | 首轮 3.005×、次轮 0.888×、端到端 1.8~2.6× | 判负·留痕 | `共享 CPU 微基准不可靠` | `docs/COMPLEX_POLE_EVIDENCE.json` | 2026-12-29 |
+| 轴 AF 8 门自证入 CI | 75/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/COMPLEX_POLE_CHECK.json` | 2026-12-29 |
+| 融合 IIR 流式解码器（正面能力补丁） | 状态 36→20、10240 B 常数、7 门 PASS | 已证·实现级等价 | `1.554312234475219e-14` | `docs/BURST_STREAM.json` | 2026-12-29 |
+| 长流式稳定爆流 | L=65536 吞吐稳定、数值不发散 | 已证·实现级等价 | `0.0196` | `docs/BURST_STREAM.json` | 2026-12-29 |
+| 跨实例状态迁移 | 10240 B blob → 新实例 2048 token 逐位一致 | 已证·实现级等价 | `0.0` | `docs/BURST_STREAM.json` | 2026-12-29 |
+| KV cache 对照 | L=65536 时 134217728 B vs SGC 10240 B | 已证·实现级等价 | `134217728` | `docs/BURST_STREAM.json` | 2026-12-29 |
+| 首屏负面轴归档 | ⑥~⑯ 降级至 AXIS_ARCHIVE_INDEX，原文全留 | 静态自证 | `原文完整保留` | `docs/AXIS_ARCHIVE_INDEX.md` | 2026-12-29 |
+| 流式补丁 8 门自证入 CI | 76/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/BURST_STREAM_CHECK.json` | 2026-12-29 |
+| 统一 SGC 流式核权重导出 | 训练侧同名公式逐位一致、修正 (1−ρ) 归一 | 已证·实现级等价 | `0.0` | `docs/STREAM_CORE.json` | 2026-12-29 |
+| LTI 融合 IIR 流式 | 20 状态、并行核逐位对偶 3.6e-15 | 已证·实现级等价 | `3.552713678800501e-15` | `docs/STREAM_CORE.json` | 2026-12-29 |
+| LTV 输入依赖极点流式首次实现 | `h_t=a_t·h_{t−1}+u_t`，8 状态 4096 B、无 scan | 已证·实现级等价 | `1.454392162258955e-14` | `docs/STREAM_CORE.json` | 2026-12-29 |
+| L=65536 双模式爆流 | 吞吐波动 1.008×、状态常数、数值有界 | 已证·实现级等价 | `0.02737` | `docs/STREAM_CORE.json` | 2026-12-29 |
+| 双模式跨实例状态迁移 | 2048 token 逐位一致（lti/ltv 均 0.0） | 已证·实现级等价 | `0.0` | `docs/STREAM_CORE.json` | 2026-12-29 |
+| 统一流式核 8 门自证入 CI | 77/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/STREAM_CORE_CHECK.json` | 2026-12-29 |
+| 并发流式服务回路通路等价 | 单路 logits ↔ 全量并行核重算 | 已证·实现级等价 | `3.1086244689504383e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 并发无交叉污染 | 8 路并发 ↔ 单跑状态+logits 逐位一致 | 已证·实现级等价 | `3.552713678800501e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 向量化爆流摊薄 | B=1→64 每会话每 token 0.024404→0.002619 ms | 已证·实现级等价 | `0.002619` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 64 路 × 4096 长爆流 | 状态恒定、finite、0.16375 ms/步 | 已证·实现级等价 | `0.16375` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 任意会话热迁移 | 10240/4096 B blob → 新实例 512 token 逐位一致 | 已证·实现级等价 | `1.5543122344752192e-15` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 64 路 KV cache 对照 | L=65536 时 8589934592 B vs SGC 655360 B | 已证·实现级等价 | `8589934592` | `docs/CONCURRENT_SERVING.json` | 2026-12-29 |
+| 并发服务 8 门自证入 CI | 78/3/4 代次 | 静态自证 | `"verdict": "PASS"` | `docs/CONCURRENT_SERVING_CHECK.json` | 2026-12-29 |
+
+| 整合层：质量最优臂 C++ 同构实现层翻译与逐位对偶 | 机制对照台（冻结混合器 + 闭式 ridge）实现级翻译延伸，不作端到端梯度真训 LM 质量宣称 | 已证·实现级等价 | `89.22` / `2.384185791015625e-06` | `INTEGRATION/REVOLUTION_EVIDENCE.json` | 2026-12-31 |
+| 整合层：闭式 O(1)/O(L²) 复杂度阶与极大值实测 | 同上机制对照台；L=131072 实测，wall-clock 绝对时间不外推 | 已证·实现级等价 | `131072` / `2496` | `INTEGRATION/EXTRAPOLATION_EVIDENCE.json` | 2026-12-31 |
+| 整合层：L=1M 实测、16 段续跑与 3 seeds 共模校正 | 同上机制对照台；确定性周期平铺 tiled=true | 已证·实现级等价 | `97.2` / `1.0728836059570312e-05` | `INTEGRATION/ULTIMATE_SCALE_EVIDENCE.json` | 2026-12-31 |
+| 整合层：4M 流式无限长、状态可持久化与证据链收敛 | 同上机制对照台；状态 16040 B 恒定，无跨环境性能宣称 | 已证·实现级等价 | `4194304` / `931` / `2.9900642546440967e-06` | `INTEGRATION/STREAMING_INFINITY_EVIDENCE.json`、`INTEGRATION/CONVERGENCE_EVIDENCE.json` | 2026-12-31 |
+
+## 边界
+
+本表最后核验日 2026-12-27，全部读数成立于 tiny 规模 / `corpus.txt` /
+纯 numpy 2 线程 CPU（除标注为机制对照、静态自证、协议预算的条目）。
+不与 `TOTAL_FAIR` / `FASTPATH` / §1.1 机制对照 / 融合轴正式台 /
+轴边界审计 / 核动态审计各台冲抵；**§9 不撤销**。
+
+2026-12-31 追加的 4 行整合层条目以各自证据文件与
+`INTEGRATION/FINAL_DELIVERY.md` 为准，由 `scripts/claims_index_check.py`
+的 C1~C8 逐条核验；上表原有条目与「最后核验日」原句不改写、不回填。

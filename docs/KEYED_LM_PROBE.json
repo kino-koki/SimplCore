@@ -1,0 +1,81 @@
+{
+  "generated_by": "scripts/keyed_lm_bench.py --probe",
+  "created": "2026-12-21 20:32:51",
+  "grid": [
+    "native",
+    "ladder",
+    "mamba_prior",
+    "transformer_prior"
+  ],
+  "configs": {
+    "native": {},
+    "ladder": {
+      "sgc_rho_ladder": "geometric",
+      "sgc_pole_expand": 8,
+      "sgc_pole_weight": "slow"
+    },
+    "mamba_prior": {},
+    "transformer_prior": {}
+  },
+  "results": {
+    "native": {
+      "arm": "sgc",
+      "bpc128": 4.6920867308287875,
+      "excess": 0.0003944925711064921,
+      "ci95": [
+        -0.001065458388065154,
+        0.002010278451513176
+      ],
+      "model_delta": 0.0007605061298445473,
+      "bigram_delta": 0.00036601355873805533,
+      "ci_lower_positive": false,
+      "wall_s": 27.72
+    },
+    "ladder": {
+      "arm": "sgc",
+      "bpc128": 4.638307792352447,
+      "excess": 0.0012907069270974901,
+      "ci95": [
+        -0.0027775931496358225,
+        0.004918143520035251
+      ],
+      "model_delta": 0.0016567204858355456,
+      "bigram_delta": 0.00036601355873805533,
+      "ci_lower_positive": false,
+      "wall_s": 26.15
+    },
+    "mamba_prior": {
+      "arm": "mamba",
+      "bpc128": 4.615940555173559,
+      "excess": -0.0015181222888742553,
+      "ci95": [
+        -0.006702957469255577,
+        0.0029745846407489675
+      ],
+      "model_delta": -0.0011521087301361998,
+      "bigram_delta": 0.00036601355873805533,
+      "ci_lower_positive": false,
+      "wall_s": 6.95
+    },
+    "transformer_prior": {
+      "arm": "transformer",
+      "bpc128": 4.562094145861631,
+      "excess": 1.0150947120033116,
+      "ci95": [
+        0.8136535651076351,
+        1.1838812430511918
+      ],
+      "model_delta": 1.0154607255620494,
+      "bigram_delta": 0.00036601355873805533,
+      "ci_lower_positive": true,
+      "wall_s": 8.49
+    }
+  },
+  "winner": "ladder",
+  "rule": "产物前固定：正式档 sgc_ladder 取上一轮机械 winner geometric_pole；sgc_native 作对照，两档都列出不挑档",
+  "boundaries": [
+    "1 seed / 200 步 / 先验臂不计入正式判据",
+    "2 档 sgc 全列出，不按结果挑档",
+    "语料可判定性由 dual 与正式档 G0 共同承担"
+  ]
+}

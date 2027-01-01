@@ -1,0 +1,126 @@
+{
+  "generated_by": "scripts/unified_single_config_check.py",
+  "created": "2026-12-29 22:05:29",
+  "verdict": "PASS",
+  "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true,
+    "Q7": true,
+    "Q8": true
+  },
+  "detail": {
+    "Q1": {
+      "verdict": "GATED_INJECTION_OPTIMAL_LM_SAFE",
+      "probe_rows": 4
+    },
+    "Q2": {
+      "lm": 9,
+      "forms": 9,
+      "recall_grid": 12
+    },
+    "Q3": {
+      "pooled": {
+        "diff": 0.0011886601094846373,
+        "ci95": [
+          0.0011055712346677428,
+          0.0012732236473648637
+        ],
+        "n": 216,
+        "wins": 208
+      }
+    },
+    "Q4": {
+      "pooled": {
+        "base": 6.41559730635749,
+        "add": 6.416785966466974,
+        "dual": 6.454015987890738,
+        "replace": 6.5589663805785
+      },
+      "add_vs_base": {
+        "diff": 0.0011886601094846373,
+        "ci95": [
+          0.0011055712346677428,
+          0.0012732236473648637
+        ],
+        "n": 216,
+        "wins": 208
+      },
+      "add_vs_dual": {
+        "diff": -0.0372300214237637,
+        "ci95": [
+          -0.038551136299415874,
+          -0.03597778302651865
+        ],
+        "n": 216,
+        "wins": 0
+      },
+      "add_vs_replace": {
+        "diff": -0.14218041411152593,
+        "ci95": [
+          -0.14544962070606374,
+          -0.13892645085299457
+        ],
+        "n": 216,
+        "wins": 0
+      }
+    },
+    "Q5": {
+      "lm_state_bytes": 26304,
+      "recall_states": [
+        26304
+      ],
+      "arm": "UnifiedPKArm",
+      "R": 16,
+      "gain": 1.0,
+      "store_dtype": "int8",
+      "note": "LM 台与召回台用同一臂规格，不是任务相关旋钮"
+    },
+    "Q6": {
+      "pooled": {
+        "diff": -0.3101851851851852,
+        "ci95": [
+          -0.35648148148148145,
+          -0.2662037037037037
+        ],
+        "n": 432,
+        "wins": 7
+      },
+      "em_by_L": {
+        "256": 0.027777777777777776,
+        "1024": 0.0,
+        "4096": 0.041666666666666664,
+        "8192": 0.027777777777777776,
+        "16384": 0.027777777777777776,
+        "32768": 0.013888888888888888
+      },
+      "note": "单配置通吃在召回台不成立：U2 式强判据判负，按任务相关旋钮纪律由 §34 配置承载召回能力"
+    },
+    "Q7": {
+      "dmax": 0.0,
+      "purity": {
+        "banned_hits": [],
+        "has_softmax": false,
+        "has_qkv": false,
+        "has_pairwise_score": false,
+        "normalizer": "常数 den=命中数（非跨槽归一化权重）",
+        "pole_rule": "codec.rho / codec.theta 常数，确定性 scatter/gather ⇒ LTI",
+        "verdict_source": [
+          "scripts/unified_pk_arm.py",
+          "scripts/product_key_recall_arm.py"
+        ]
+      }
+    },
+    "Q8": {
+      "boundaries": 5
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；单配置召回判负如实登记、不改写、不冲抵",
+  "boundaries": [
+    "自证不是质量宣称",
+    "各台不冲抵；§9 不撤销"
+  ]
+}

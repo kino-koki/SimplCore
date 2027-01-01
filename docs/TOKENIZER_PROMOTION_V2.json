@@ -1,0 +1,557 @@
+{
+  "generated_by": "scripts/tokenizer_promotion_v2.py",
+  "created": "2026-12-20 11:35:34",
+  "preregistered_before_results": true,
+  "prereg_doc": "docs/TOKENIZER_PROMOTION_PREREG_V2.md",
+  "budget_sequence": {
+    "A": "120/d32/seq64",
+    "B": "250/d48/seq64",
+    "C": "500/d64/seq96 (判定档)"
+  },
+  "judge_artifacts": [
+    "docs/TOKENIZER_FREE_BUDGET_C.json",
+    "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json"
+  ],
+  "curve_artifacts": {
+    "A": [
+      "docs/TOKENIZER_FREE_V4.json",
+      "docs/TOKENIZER_FREE_BYTE_BUDGET_V4.json"
+    ],
+    "B": [
+      "docs/TOKENIZER_FREE_CONVERGED_V4.json",
+      "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_V4.json"
+    ]
+  },
+  "gates": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+  ],
+  "rows": [
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.009034958156755249,
+        "ci95": [
+          -0.0017459141700910405,
+          0.019567421041901706
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 41,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 3.105115804771529,
+        "char_optimistic_lb": 3.096080846614774
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.0040063140880373105
+          },
+          {
+            "seed": 1,
+            "diff": 0.020203832961162682
+          },
+          {
+            "seed": 2,
+            "diff": 0.010907355597141066
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.062427878417280445,
+        "ci95": [
+          0.05098589293683571,
+          0.07347426375267681
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 11,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": true,
+      "detail": {
+        "no_tokenize_bpb": 0.18898754439749368,
+        "char_optimistic_lb": 0.26631393323095476
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.08336360923496557
+          },
+          {
+            "seed": 1,
+            "diff": 0.05449668705389915
+          },
+          {
+            "seed": 2,
+            "diff": 0.04942333896297657
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.009034958156755249,
+        "ci95": [
+          -0.0017459141700910405,
+          0.019567421041901706
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 41,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 3.105115804771529,
+        "char_optimistic_lb": 3.096080846614774
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.0040063140880373105
+          },
+          {
+            "seed": 1,
+            "diff": 0.020203832961162682
+          },
+          {
+            "seed": 2,
+            "diff": 0.010907355597141066
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.014554262094485388,
+        "ci95": [
+          -0.0010650250006079627,
+          0.029700708998192948
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 37,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": true,
+      "detail": {
+        "no_tokenize_bpb": 0.18898754439749368,
+        "char_optimistic_lb": 0.3141875495537498
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.035591557534025514
+          },
+          {
+            "seed": 1,
+            "diff": -0.001369208900225266
+          },
+          {
+            "seed": 2,
+            "diff": 0.009440437649655908
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256
+      }
+    }
+  ],
+  "failures": [
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.009034958156755249,
+        "ci95": [
+          -0.0017459141700910405,
+          0.019567421041901706
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "detail": {
+        "wins": 41,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 3.105115804771529,
+        "char_optimistic_lb": 3.096080846614774
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.0040063140880373105
+          },
+          {
+            "seed": 1,
+            "diff": 0.020203832961162682
+          },
+          {
+            "seed": 2,
+            "diff": 0.010907355597141066
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.062427878417280445,
+        "ci95": [
+          0.05098589293683571,
+          0.07347426375267681
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 11,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.08336360923496557
+          },
+          {
+            "seed": 1,
+            "diff": 0.05449668705389915
+          },
+          {
+            "seed": 2,
+            "diff": 0.04942333896297657
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.009034958156755249,
+        "ci95": [
+          -0.0017459141700910405,
+          0.019567421041901706
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "detail": {
+        "wins": 41,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 3.105115804771529,
+        "char_optimistic_lb": 3.096080846614774
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.0040063140880373105
+          },
+          {
+            "seed": 1,
+            "diff": 0.020203832961162682
+          },
+          {
+            "seed": 2,
+            "diff": 0.010907355597141066
+          }
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.014554262094485388,
+        "ci95": [
+          -0.0010650250006079627,
+          0.029700708998192948
+        ]
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 37,
+        "windows": 96
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.035591557534025514
+          },
+          {
+            "seed": 1,
+            "diff": -0.001369208900225266
+          },
+          {
+            "seed": 2,
+            "diff": 0.009440437649655908
+          }
+        ]
+      }
+    }
+  ],
+  "gate_summary": {
+    "G1": "0/4",
+    "G2": "0/4",
+    "G3": "2/4",
+    "G4": "0/4",
+    "G5": "4/4"
+  },
+  "learning_curve": {
+    "A": [
+      {
+        "artifact": "docs/TOKENIZER_FREE_V4.json",
+        "mode": "equal_symbol",
+        "unicode_diff": 1.39218127593468,
+        "ascii_diff": -0.02124403941106061
+      },
+      {
+        "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_V4.json",
+        "mode": "equal_byte",
+        "unicode_diff": 1.3224126700637362,
+        "ascii_diff": -0.02124403941106061
+      }
+    ],
+    "B": [
+      {
+        "artifact": "docs/TOKENIZER_FREE_CONVERGED_V4.json",
+        "mode": "equal_symbol",
+        "unicode_diff": 0.5259442810078886,
+        "ascii_diff": 0.01884026559848616
+      },
+      {
+        "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET_V4.json",
+        "mode": "equal_byte",
+        "unicode_diff": 0.32065949092668194,
+        "ascii_diff": 0.01884026559848616
+      }
+    ],
+    "C": [
+      {
+        "artifact": "docs/TOKENIZER_FREE_BUDGET_C.json",
+        "mode": "equal_symbol",
+        "unicode_diff": 0.062427878417280445,
+        "ascii_diff": 0.009034958156755249
+      },
+      {
+        "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET_C.json",
+        "mode": "equal_byte",
+        "unicode_diff": 0.014554262094485388,
+        "ascii_diff": 0.009034958156755249
+      }
+    ]
+  },
+  "unicode_mean_diff_by_budget": {
+    "A": 1.3572969729992082,
+    "B": 0.42330188596728524,
+    "C": 0.038491070255882914
+  },
+  "monotone_shrinking": true,
+  "verdict": "DENIED",
+  "default_codec_kind": "char",
+  "promotion_action": "无：默认 codec_kind 保持 char，byte 作为已有 opt-in codec 保留",
+  "falsified_paths": {
+    "arch_v5": "unicode +1.4580 vs v4 +1.3922，无增益、判否、不采用"
+  },
+  "boundaries": [
+    "判据在档 C 产物生成前已固定，事后不放宽、不挑档",
+    "档 A/B 判负不阻碍 GRANTED，但必须全部如实登记且 unicode 差单调缩小",
+    "本判据仍是 tiny 单变量消融，不新增规模化质量证据",
+    "不进 ICML 200M 主表，不与 V1/V2/V3 真训表 / 机制对照台 / 学内容诊断台冲抵",
+    "可逆性硬判据与 bpb 质量读数各自成立",
+    "§9 诚实边界不撤销，工程断言 100% ≠ 整体生产可用度 100%"
+  ]
+}

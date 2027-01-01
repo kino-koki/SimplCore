@@ -1,0 +1,88 @@
+{
+  "generated_by": "scripts/stream_core_check.py",
+  "created": "2026-12-29 20:57:16",
+  "verdict": "PASS",
+  "gates": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true
+  },
+  "detail": {
+    "N1": {
+      "sections": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "N2": {
+      "q1": 0.0,
+      "w_sum": 1.0
+    },
+    "N3": {
+      "stream": 3.552713678800501e-15,
+      "hk2": 4.440892098500626e-15,
+      "states": 20
+    },
+    "N4": {
+      "dual": 1.454392162258955e-14,
+      "dual_vs_recur": 0.0,
+      "states": 8,
+      "bytes": 4096
+    },
+    "N5": {
+      "lengths": [
+        128,
+        512,
+        2048,
+        8192,
+        16384,
+        65536
+      ],
+      "ms_range": [
+        0.02689,
+        0.02812
+      ],
+      "ratio": 1.0457419114912607
+    },
+    "N6": {
+      "migration": {
+        "lti": 0.0,
+        "ltv": 0.0
+      },
+      "first_pass": [
+        0.03007,
+        0.02735,
+        0.02803,
+        0.02726,
+        0.02811,
+        0.02995
+      ]
+    },
+    "N7": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true,
+      "Q7": true
+    },
+    "N8": {
+      "boundaries": 3
+    }
+  },
+  "note": "只读核验入库证据；不训练、不测 GPU 吞吐；自证不是 LM 质量宣称",
+  "boundaries": [
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "generated_by": "scripts/semantic_assoc_check.py",
+  "created": "2026-12-28 20:52:23",
+  "verdict": "PASS",
+  "gates": {
+    "M1": true,
+    "M2": true,
+    "M3": true,
+    "M4": true,
+    "M5": true,
+    "M6": true,
+    "M7": true,
+    "M8": true
+  },
+  "detail": {
+    "M1": {
+      "sections": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "M2": {
+      "v1_assoc": 12,
+      "v2_assoc": 17
+    },
+    "M3": {
+      "gates": {
+        "S1": true,
+        "S2": true,
+        "S3": false,
+        "S4": true,
+        "S5": false,
+        "S6": true
+      },
+      "readouts": 12
+    },
+    "M4": {
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": false,
+        "R4": true,
+        "R5": true,
+        "R6": true
+      }
+    },
+    "M5": {
+      "round1": {
+        "diff": 1.173630784341982,
+        "ci95": [
+          0.9349137004043223,
+          1.4274490688937702
+        ],
+        "wins": 6,
+        "windows": 108
+      },
+      "round2": {
+        "diff": 1.282880634489395,
+        "ci95": [
+          1.0183378098571307,
+          1.5482020917015051
+        ],
+        "wins": 6,
+        "windows": 108
+      }
+    },
+    "M6": {
+      "note": "机制臂 6 个 seeds 全部卡在 bpc 4.1380~4.1703（方差极小），只学到 target 集合/位置先验（均匀基线 5.954），**学不会任"
+    },
+    "M7": {
+      "dmax": [
+        0.0,
+        0.0
+      ]
+    },
+    "M8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

@@ -1,0 +1,184 @@
+{
+ "config": {
+  "N": 7068449316,
+  "N_nonemb": 6953761316,
+  "d": 3584,
+  "L": 36,
+  "M": 128,
+  "V": 32000,
+  "c_flops_per_token": 41882815704.0,
+  "D_chinchilla": 141368986320,
+  "C_FLOPs": 5.920931200301857e+21
+ },
+ "constants": {
+  "kTln2_J_per_bit": 2.870978885078724e-21,
+  "hbar": 1.054571817e-34,
+  "ML_ops_per_s_per_J": 6.036760722267447e+33,
+  "Bremermann_bit_per_s_per_kg": 1.3563924896521321e+50
+ },
+ "L0_quantum": {
+  "ML_ops_per_s_at_5600W": 3.38058600446977e+37,
+  "t_min_Margolus_Levitin_s": 1.7514511367180935e-16,
+  "E_min_for_1s_J": 9.808126365621323e-13,
+  "Lloyd_1kg_ops_per_s": 5.4255699619328795e+50,
+  "Bremermann_bit_per_s_per_kg": 1.3563924896521321e+50,
+  "verdict": "不约束：t_ML 比工程极限小 ~19 个数量级"
+ },
+ "L1_thermo": {
+  "scenarios": {
+   "low": {
+    "h_bit_per_token": 2.4,
+    "I_in_bit": 339285567168.0,
+    "I_w_state_bit": 113095189056,
+    "erased_bit": 226190378112.0,
+    "E_landauer_J": 6.493877995675247e-10,
+    "t_at_5600W_s": 1.1596210706562941e-13
+   },
+   "mid": {
+    "h_bit_per_token": 3.4,
+    "I_in_bit": 480654553488.0,
+    "I_w_state_bit": 113095189056,
+    "erased_bit": 367559364432.0,
+    "E_landauer_J": 1.0552551742972278e-09,
+    "t_at_5600W_s": 1.8843842398164782e-13
+   },
+   "high": {
+    "h_bit_per_token": 4.4,
+    "I_in_bit": 622023539808.0,
+    "I_w_state_bit": 113095189056,
+    "erased_bit": 508928350752.0,
+    "E_landauer_J": 1.4611225490269308e-09,
+    "t_at_5600W_s": 2.6091474089766623e-13
+   }
+  },
+  "I_w_empirical_3.6bit_per_param": 25446417537.600002,
+  "v1_wrong_E_J": 16.998868456070458,
+  "v2_corrected_E_J_mid": 1.0552551742972278e-09,
+  "correction_factor": 16108775270.76923,
+  "note": "Bennett 1982: 逻辑可逆计算不在 FLOP 处耗能，只惩罚净擦除/初始化/输出"
+ },
+ "L2_information": {
+  "log2_V": 14.965784284662087,
+  "bits_per_param_state": 16,
+  "bits_per_param_empirical": 3.6,
+  "memorizable_bit_per_token_at_20tok_param": 0.18,
+  "D_max_lossless_state": {
+   "low": 47122995440.0,
+   "mid": 33263290898.823532,
+   "high": 25703452058.181816
+  },
+  "D_max_lossless_empirical": {
+   "low": 10602673974.000002,
+   "mid": 7484240452.235295,
+   "high": 5783276713.090909
+  },
+  "D_chinchilla": 141368986320,
+  "overtrain_ratio_state_mid": 4.25,
+  "overtrain_ratio_empirical_mid": 18.888888888888886,
+  "verdict": "D >> D_max ⇒ 训练必为有损压缩/泛化，不是记忆；过训练是信息瓶颈下的必然"
+ },
+ "L3_algorithmic": {
+  "C_6ND": 5995557087943304142720,
+  "C_actual": 5.920931200301857e+21,
+  "c_over_6N": 0.9875531353389138,
+  "C_8ND_with_full_checkpointing": 7994076117257738856960,
+  "verdict": "一阶梯度+全参稠密下不可降；全 checkpointing 反而升到 8ND"
+ },
+ "L4_L7_ladder": [
+  {
+   "level": "L7 当前基线 (BF16/MFU.35/u.65)",
+   "hours": 913.7341032650141,
+   "gpu_hours": 7309.872826120113,
+   "days": 38.07225430270892
+  },
+  {
+   "level": "L6 条件计算 MoE r=0.15 (改 N)",
+   "hours": 63.94682524858291,
+   "gpu_hours": 511.5746019886633,
+   "days": 2.664451052024288
+  },
+  {
+   "level": "L5 工程可达下界 (FP8/MFU.45/u1)",
+   "hours": 230.85496479632815,
+   "gpu_hours": 1846.8397183706252,
+   "days": 9.618956866513672
+  },
+  {
+   "level": "L4 硬件理论下限 (FP8/MFU=1/u1)",
+   "hours": 103.88473415834768,
+   "gpu_hours": 831.0778732667815,
+   "days": 4.3285305899311535
+  },
+  {
+   "level": "L3 算术下界 6ND (C 固定)",
+   "hours": 103.88473415834768,
+   "gpu_hours": 831.0778732667815,
+   "days": 4.3285305899311535
+  }
+ ],
+ "loss_ledger": {
+  "core_chain": [
+   {
+    "item": "精度 BF16→FP8 稠密",
+    "factor": 2.001,
+    "zeroable": "可：需 FP32 master + 细粒度量化（T3）",
+    "reason": "Tensor Core 峰值 989→1979 TFLOPS"
+   },
+   {
+    "item": "MFU 1.00→0.35",
+    "factor": 2.8571,
+    "zeroable": "部分：roofline / 非矩阵乘算子 / 通信暴露",
+    "reason": "T5 + T7；Llama3 405B 实测 38–43%"
+   },
+   {
+    "item": "排期 u 1.00→0.65",
+    "factor": 1.5385,
+    "zeroable": "可：断点/评测/数据管线不阻塞",
+    "reason": "工程，非物理"
+   }
+  ],
+  "product_L4_to_L7": 8.795653285036499,
+  "L4_h": 103.88473415834768,
+  "L4_times_product": 913.7341032650143,
+  "L7_h": 913.7341032650141,
+  "identity_check_pass": true,
+  "risk_items_not_in_chain": [
+   {
+    "item": "fp32 FFT 常数税",
+    "factor": 1.057,
+    "zeroable": "部分：IIR 递推状态须 fp32（scaling.py 注释）",
+    "reason": "T5；mixer 占 0.38% FLOPs 却吃 5.4% 时间"
+   },
+   {
+    "item": "通信暴露 (B_global 不足)",
+    "factor": 1.11,
+    "zeroable": "可隐藏不可消除",
+    "reason": "T7：0.062 s/step 下界"
+   },
+   {
+    "item": "误开全 checkpointing",
+    "factor": 1.3333,
+    "zeroable": "不要开",
+    "reason": "T1：6ND→8ND，反而 +33%"
+   },
+   {
+    "item": "6ND 参数项",
+    "factor": 1.0,
+    "zeroable": "不可归零（除非 MoE 改 N_eff）",
+    "reason": "T1 硬墙"
+   }
+  ]
+ },
+ "loss_ledger_check": {
+  "L4_h": 103.88473415834768,
+  "L4_times_product": 913.7341032650143,
+  "L7_h": 913.7341032650141
+ },
+ "engineering_physics": {
+  "power_W_8cards": 5600.0,
+  "heat_flux_W_per_cm2_single_die": 85.99508599508599,
+  "light_cross_1m_s": 3.3356409519815204e-09,
+  "nvlink_comm_latency_floor_s": 0.061848931515,
+  "verdict": "功率密度与热阻才是 700W/卡 的物理来源；光速延迟不是瓶颈，带宽才是"
+ }
+}

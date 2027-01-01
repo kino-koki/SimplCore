@@ -1,0 +1,54 @@
+{
+  "generated_by": "scripts/fresh_checkout_check.py",
+  "created": "2026-12-27 16:44:26",
+  "verdict": "PASS",
+  "gates": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "F7": true,
+    "F8": true
+  },
+  "detail": {
+    "F1": {
+      "commit": "0f4beaa3d5782073968a209f18be3ed8f40c2c26",
+      "archive_bytes": 21677298,
+      "extracted_files": 2053
+    },
+    "F2": {
+      "title": "上轮接入的 CI entrypoint check step 在干净 checkout 必然 FAIL",
+      "verdict_after_fix": "干净快照按 CI step 原样执行 → CI_ENTRYPOINT_CHECK PASS（8/8）"
+    },
+    "F3": {
+      "command": "bash scripts/install_ci.sh && python scripts/ci_entrypoint_check.py",
+      "present": true
+    },
+    "F4": {
+      "assertion_present": true
+    },
+    "F5": {
+      "gate": "224/224 PASS readiness=100.00%",
+      "deliverables": "PASS, entries=345, duplicates=0, hash_mismatches=0, untracked_entries=[], illega"
+    },
+    "F6": {
+      "clean": 1912,
+      "main": 1005
+    },
+    "F7": {
+      "after_fix": "8/8 PASS",
+      "ci_equiv": "PASS {'core': 64, 'package': 3, 'full': 4}"
+    },
+    "F8": {
+      "boundaries": 5
+    }
+  },
+  "note": "只读入库证据与资产，不依赖 .github/workflows/ci.yml 安装产物、不依赖本地 git 索引完整性 ⇒ 在干净 checkout 的 CI 环境同样可跑",
+  "boundaries": [
+    "静态自证：不训练、不测吞吐、不产生新质量宣称",
+    "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
+    "§9 不撤销；门禁 100% ≠ 整体生产可用度 100%"
+  ]
+}

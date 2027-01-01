@@ -1,0 +1,32 @@
+{
+  "generated_by": "scripts/capacity_wiring_bench.py --dual",
+  "created": "2026-12-21 20:58:06",
+  "verdict": "DUAL_PASS",
+  "default_forward_unchanged": 0.0,
+  "capacity_terms": {
+    "specialization": 0.5990413275665155,
+    "balance": 0.0033003848547869643
+  },
+  "gate_grad_max": 2.4890366491268208e-05,
+  "dual_forward_max_diff": 1.7763568394002505e-15,
+  "attention_free": true,
+  "param_ledger_unchanged": true,
+  "param_ledger": {
+    "E": 3968,
+    "L0.W1": 4096,
+    "L0.W2": 4096,
+    "L0.W3": 4096,
+    "L0.W4": 4096,
+    "L0.logit_rho": 8,
+    "L0.theta": 8,
+    "L1.W1": 4096,
+    "L1.W2": 4096,
+    "L1.W3": 4096,
+    "L1.W4": 4096,
+    "L1.logit_rho": 8,
+    "L1.theta": 8
+  },
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "note": "容量项只作用于已有内容门 σ(x·W1)；numpy 台最后一维是通道维，torch 侧 capacity.py 是基维 M，公式对应但不宣称同形"
+}

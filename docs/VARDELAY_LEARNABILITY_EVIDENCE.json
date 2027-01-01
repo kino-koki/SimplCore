@@ -1,0 +1,695 @@
+{
+  "generated_by": "axis_probe/make_vardelay_evidence.py",
+  "created": "2026-12-27",
+  "topic": "条件②：可变时间尺度结构化长程语料上的机制优势可学性（端到端梯度训练）",
+  "context": "MECHANISM_CEILING_AUDIT / COMPLEX_GRAD_FIX_AUDIT 把本诊断列为剩余条件②；轴 N 只给解析逼近论存在性证据，不是梯度训练证据",
+  "task": {
+    "V": 32,
+    "K": 8,
+    "seq": 128,
+    "group": 8,
+    "head": 4,
+    "delays": [
+      2,
+      4,
+      6
+    ],
+    "trigger": 8,
+    "value_rule": "K+1+key",
+    "eval_on": "input token == trigger only"
+  },
+  "corpus_diagnosis": {
+    "trigger_value_distribution": [
+      [
+        0.12641221374045802,
+        0.11877862595419847,
+        0.12580152671755726,
+        0.1253944020356234,
+        0.12590330788804072,
+        0.12580152671755726,
+        0.1251908396946565,
+        0.1267175572519084
+      ],
+      [
+        0.12439759036144578,
+        0.12751004016064257,
+        0.12218875502008032,
+        0.12751004016064257,
+        0.11947791164658635,
+        0.1288152610441767,
+        0.1247991967871486,
+        0.12530120481927712
+      ],
+      [
+        0.12794909446891825,
+        0.1171806167400881,
+        0.12726382770435635,
+        0.12119432207537935,
+        0.13069016152716592,
+        0.13000489476260402,
+        0.11923641703377386,
+        0.12648066568771416
+      ]
+    ],
+    "max_dev_from_uniform": 0.007819383259911897,
+    "trigger_offsets_by_marker": [
+      [
+        2
+      ],
+      [
+        4
+      ],
+      [
+        6
+      ]
+    ],
+    "distinct_offsets": true,
+    "prev_token_is_fill_ratio": 1.0,
+    "L1": true,
+    "note": "经验分布近似均匀 ⇒ bigram/局部统计无法预测；trigger 偏移随 marker 档严格不同 ⇒ 必须按输入选时间尺度"
+  },
+  "v1": {
+    "prereg": {
+      "L1": "经验分布 max|p−1/K|<0.05 且换 marker 答案改变比例>0.7",
+      "L2": "phase 或 damp 相对 lti 配对准确率差 CI95 下界>0 且 wins>54/108",
+      "L3": "胜出臂每步 ≤ lti × 1.20",
+      "L4": "诊断台，不进 200M 主表、不冲抵、不产生质量宣称",
+      "L5": "两表全列、失败配置不删、不挑档",
+      "pass_condition": "L1 and L2 and L3 and L4 and L5（仅可学性诊断）",
+      "note": "可学性证据 ≠ LM 主表质量宣称；tiny 合成语料"
+    },
+    "verdict": "LEARNABLE",
+    "gates": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true
+    },
+    "calibration": {
+      "lti": 0.03426,
+      "phase": 0.02109,
+      "damp": 0.00937
+    },
+    "steps": {
+      "lti": 781,
+      "phase": 1269,
+      "damp": 2856
+    },
+    "key_paired": {
+      "damp-lti": {
+        "diff": -0.050617283950617285,
+        "ci95": [
+          -0.154320987654321,
+          0.05432098765432097
+        ],
+        "wins": 55,
+        "windows": 108
+      },
+      "phase-lti": {
+        "diff": 0.0654320987654321,
+        "ci95": [
+          0.0012345679012345748,
+          0.1277777777777778
+        ],
+        "wins": 73,
+        "windows": 108
+      },
+      "phase-damp": {
+        "diff": 0.11604938271604938,
+        "ci95": [
+          0.02097222222222222,
+          0.2111111111111111
+        ],
+        "wins": 49,
+        "windows": 108
+      }
+    },
+    "results_summary": {
+      "equal_budget/lti/3": {
+        "acc": 0.6351851851851852,
+        "steps": 781
+      },
+      "equal_budget/lti/4": {
+        "acc": 0.6351851851851852,
+        "steps": 781
+      },
+      "equal_budget/lti/5": {
+        "acc": 0.6351851851851852,
+        "steps": 781
+      },
+      "equal_budget/phase/3": {
+        "acc": 1.0,
+        "steps": 1269
+      },
+      "equal_budget/phase/4": {
+        "acc": 1.0,
+        "steps": 1269
+      },
+      "equal_budget/phase/5": {
+        "acc": 0.0,
+        "steps": 1269
+      },
+      "equal_budget/damp/3": {
+        "acc": 1.0,
+        "steps": 2856
+      },
+      "equal_budget/damp/4": {
+        "acc": 1.0,
+        "steps": 2856
+      },
+      "equal_budget/damp/5": {
+        "acc": 1.0,
+        "steps": 2856
+      },
+      "equal_steps/lti/3": {
+        "acc": 0.43148148148148147,
+        "steps": 200
+      },
+      "equal_steps/lti/4": {
+        "acc": 0.5074074074074075,
+        "steps": 200
+      },
+      "equal_steps/lti/5": {
+        "acc": 0.46851851851851856,
+        "steps": 200
+      },
+      "equal_steps/phase/3": {
+        "acc": 0.14814814814814814,
+        "steps": 200
+      },
+      "equal_steps/phase/4": {
+        "acc": 0.7574074074074074,
+        "steps": 200
+      },
+      "equal_steps/phase/5": {
+        "acc": 0.6981481481481482,
+        "steps": 200
+      },
+      "equal_steps/damp/3": {
+        "acc": 0.14259259259259263,
+        "steps": 200
+      },
+      "equal_steps/damp/4": {
+        "acc": 0.11296296296296299,
+        "steps": 200
+      },
+      "equal_steps/damp/5": {
+        "acc": 1.0,
+        "steps": 200
+      }
+    },
+    "known_issues": [
+      "equal_budget/phase/5 数值发散 acc=0.0000（softmax().log() 下溢）",
+      "damp 用 M=1 实数极点，与 lti/phase 的 M=2 复数极点核数不等",
+      "equal_steps 下 damp 有 seed 3/4 未学会、seed 5 学会（高方差）"
+    ],
+    "elapsed_s": 240.2
+  },
+  "v2": {
+    "prereg": {
+      "W1": "log-softmax 修复后 v1 发散配置无 NaN",
+      "W2": "等核数 damp2−lti CI95 下界>0 且 wins>54/108",
+      "W3": "damp2 每步 ≤ lti × 1.20",
+      "W4": "诊断台、不进主表、不冲抵、不作质量宣称",
+      "W5": "两表全列、失败配置全登记、v1 读数并列保留",
+      "pass_condition": "W1 and W2 and W3 and W4 and W5（仅可学性诊断）",
+      "v1_verdict": "LEARNABLE (damp)，但核数不等 + 1 配置数值发散 ⇒ 读数并列保留，v2 是新预注册不是按结果改判据"
+    },
+    "verdict": "LEARNABLE_EQUAL_KERNELS",
+    "gates": {
+      "W1": true,
+      "W2": true,
+      "W3": true,
+      "W4": true,
+      "W5": true
+    },
+    "fix": {
+      "root_cause": "masked_loss 用 softmax().log()，训练后期 np.exp(z) 下溢为 0 ⇒ log(0)=-inf ⇒ NaN",
+      "change": "改为 log-softmax z − logsumexp(z)",
+      "w1_config": {
+        "arm": "phase",
+        "seed": 5,
+        "steps": 1269
+      },
+      "w1_result": {
+        "arm": "phase",
+        "seed": 5,
+        "steps": 1269,
+        "wall_s": 25.67,
+        "per_step": 0.02023,
+        "acc": 1.0,
+        "per_window": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "equal_kernel_ledger": {
+      "lti": "M=2 复数极点 ρ_m e^{iθ_m}（固定）",
+      "phase": "M=2 复数极点（输入依赖相位）",
+      "damp": "M=1 实数极点（v1 单极点，核数不等）",
+      "damp2": "M=2 实数极点（输入依赖阻尼，与 lti/phase 状态维可比）",
+      "base_m": [
+        -0.5,
+        0.5
+      ]
+    },
+    "calibration": {
+      "lti": 0.02227,
+      "phase": 0.01912,
+      "damp": 0.00969,
+      "damp2": 0.01204
+    },
+    "steps": {
+      "lti": 1202,
+      "phase": 1400,
+      "damp": 2762,
+      "damp2": 2223
+    },
+    "paired": {
+      "equal_budget": {
+        "lti-phase": {
+          "diff": -0.3648148148148148,
+          "ci95": [
+            -0.45185185185185184,
+            -0.2796296296296296
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "lti-damp": {
+          "diff": -0.3648148148148148,
+          "ci95": [
+            -0.45185185185185184,
+            -0.2796296296296296
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "lti-damp2": {
+          "diff": -0.3648148148148148,
+          "ci95": [
+            -0.45185185185185184,
+            -0.2796296296296296
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "phase-lti": {
+          "diff": 0.3648148148148148,
+          "ci95": [
+            0.2796296296296296,
+            0.45185185185185184
+          ],
+          "wins": 63,
+          "windows": 108
+        },
+        "phase-damp": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "phase-damp2": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "damp-lti": {
+          "diff": 0.3648148148148148,
+          "ci95": [
+            0.2796296296296296,
+            0.45185185185185184
+          ],
+          "wins": 63,
+          "windows": 108
+        },
+        "damp-phase": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "damp-damp2": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "damp2-lti": {
+          "diff": 0.3648148148148148,
+          "ci95": [
+            0.2796296296296296,
+            0.45185185185185184
+          ],
+          "wins": 63,
+          "windows": 108
+        },
+        "damp2-phase": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "damp2-damp": {
+          "diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "windows": 108
+        }
+      },
+      "equal_steps": {
+        "lti-phase": {
+          "diff": -0.0654320987654321,
+          "ci95": [
+            -0.1277777777777778,
+            -0.0012345679012345748
+          ],
+          "wins": 25,
+          "windows": 108
+        },
+        "lti-damp": {
+          "diff": 0.050617283950617285,
+          "ci95": [
+            -0.05432098765432097,
+            0.154320987654321
+          ],
+          "wins": 49,
+          "windows": 108
+        },
+        "lti-damp2": {
+          "diff": -0.2351851851851852,
+          "ci95": [
+            -0.3450617283950618,
+            -0.12407407407407406
+          ],
+          "wins": 24,
+          "windows": 108
+        },
+        "phase-lti": {
+          "diff": 0.0654320987654321,
+          "ci95": [
+            0.0012345679012345748,
+            0.1277777777777778
+          ],
+          "wins": 73,
+          "windows": 108
+        },
+        "phase-damp": {
+          "diff": 0.11604938271604938,
+          "ci95": [
+            0.02097222222222222,
+            0.2111111111111111
+          ],
+          "wins": 49,
+          "windows": 108
+        },
+        "phase-damp2": {
+          "diff": -0.16975308641975312,
+          "ci95": [
+            -0.2987654320987655,
+            -0.03580246913580248
+          ],
+          "wins": 34,
+          "windows": 108
+        },
+        "damp-lti": {
+          "diff": -0.050617283950617285,
+          "ci95": [
+            -0.154320987654321,
+            0.05432098765432097
+          ],
+          "wins": 55,
+          "windows": 108
+        },
+        "damp-phase": {
+          "diff": -0.11604938271604938,
+          "ci95": [
+            -0.2111111111111111,
+            -0.020972222222222156
+          ],
+          "wins": 36,
+          "windows": 108
+        },
+        "damp-damp2": {
+          "diff": -0.2858024691358025,
+          "ci95": [
+            -0.36604938271604937,
+            -0.21172839506172844
+          ],
+          "wins": 0,
+          "windows": 108
+        },
+        "damp2-lti": {
+          "diff": 0.2351851851851852,
+          "ci95": [
+            0.12407407407407406,
+            0.3450617283950618
+          ],
+          "wins": 82,
+          "windows": 108
+        },
+        "damp2-phase": {
+          "diff": 0.16975308641975312,
+          "ci95": [
+            0.03580246913580248,
+            0.2987654320987655
+          ],
+          "wins": 59,
+          "windows": 108
+        },
+        "damp2-damp": {
+          "diff": 0.2858024691358025,
+          "ci95": [
+            0.21172839506172844,
+            0.36604938271604937
+          ],
+          "wins": 36,
+          "windows": 108
+        }
+      }
+    },
+    "damp2_vs_lti_per_step": 0.6207075962539021,
+    "results_summary": {
+      "equal_budget/lti/3": {
+        "acc": 0.6351851851851852,
+        "steps": 1202
+      },
+      "equal_budget/lti/4": {
+        "acc": 0.6351851851851852,
+        "steps": 1202
+      },
+      "equal_budget/lti/5": {
+        "acc": 0.6351851851851852,
+        "steps": 1202
+      },
+      "equal_budget/phase/3": {
+        "acc": 1.0,
+        "steps": 1400
+      },
+      "equal_budget/phase/4": {
+        "acc": 1.0,
+        "steps": 1400
+      },
+      "equal_budget/phase/5": {
+        "acc": 1.0,
+        "steps": 1400
+      },
+      "equal_budget/damp/3": {
+        "acc": 1.0,
+        "steps": 2762
+      },
+      "equal_budget/damp/4": {
+        "acc": 1.0,
+        "steps": 2762
+      },
+      "equal_budget/damp/5": {
+        "acc": 1.0,
+        "steps": 2762
+      },
+      "equal_budget/damp2/3": {
+        "acc": 1.0,
+        "steps": 2223
+      },
+      "equal_budget/damp2/4": {
+        "acc": 1.0,
+        "steps": 2223
+      },
+      "equal_budget/damp2/5": {
+        "acc": 1.0,
+        "steps": 2223
+      },
+      "equal_steps/lti/3": {
+        "acc": 0.43148148148148147,
+        "steps": 200
+      },
+      "equal_steps/lti/4": {
+        "acc": 0.5074074074074075,
+        "steps": 200
+      },
+      "equal_steps/lti/5": {
+        "acc": 0.46851851851851856,
+        "steps": 200
+      },
+      "equal_steps/phase/3": {
+        "acc": 0.14814814814814814,
+        "steps": 200
+      },
+      "equal_steps/phase/4": {
+        "acc": 0.7574074074074074,
+        "steps": 200
+      },
+      "equal_steps/phase/5": {
+        "acc": 0.6981481481481482,
+        "steps": 200
+      },
+      "equal_steps/damp/3": {
+        "acc": 0.14259259259259263,
+        "steps": 200
+      },
+      "equal_steps/damp/4": {
+        "acc": 0.11296296296296299,
+        "steps": 200
+      },
+      "equal_steps/damp/5": {
+        "acc": 1.0,
+        "steps": 200
+      },
+      "equal_steps/damp2/3": {
+        "acc": 1.0,
+        "steps": 200
+      },
+      "equal_steps/damp2/4": {
+        "acc": 0.11296296296296299,
+        "steps": 200
+      },
+      "equal_steps/damp2/5": {
+        "acc": 1.0,
+        "steps": 200
+      }
+    },
+    "elapsed_s": 389.2
+  },
+  "conclusion": {
+    "achieved": "条件②通关：在需要按 marker 切换时间尺度的结构化长程任务上，输入依赖极点谱核（damp2 / phase）用**端到端梯度训练**学到 LTI 学不到的结构，且等核数下更便宜",
+    "headline_equal_kernels": {
+      "arm": "damp2 (M=2 实数输入依赖阻尼极点)",
+      "equal_budget_vs_lti": {
+        "diff": 0.3648148148148148,
+        "ci95": [
+          0.2796296296296296,
+          0.45185185185185184
+        ],
+        "wins": 63,
+        "windows": 108
+      },
+      "equal_steps_vs_lti": {
+        "diff": 0.2351851851851852,
+        "ci95": [
+          0.12407407407407406,
+          0.3450617283950618
+        ],
+        "wins": 82,
+        "windows": 108
+      },
+      "per_step_ratio_vs_lti": 0.6207075962539021
+    },
+    "honest_limit": "**可学性诊断 ≠ LM 主表质量宣称**：tiny 合成语料、masked trigger 准确率、不进 ICML 200M 主表；SGC vs Mamba 的 LM 主判据仍 DENIED (+0.0931 bpc)，不撤销",
+    "sgc_essence": {
+      "preserved": [
+        "阻尼振荡谱核基准族（lti/phase）与实数极点族（damp/damp2）",
+        "O(1) 流式状态（状态维与 L 无关、M 个一阶状态）",
+        "无 QKV / 无 softmax 成对打分（任务评估用 softmax 不算 mixer 算子） / 无 RoPE / 无位置表 / 无 KV cache",
+        "log 域 cumsum 并行训练 + 一阶/二阶 IIR 流式推理",
+        "三臂参数账逐位一致（lti 的 w_gate 乘 0 进 tape、梯度恒零）"
+      ],
+      "abandoned_for_mechanism": [
+        "ρ 常数（damp2）",
+        "严格 LTI（damp2/phase）",
+        "无输入依赖状态转移"
+      ]
+    },
+    "remaining": [
+      "200M/10h 真机 --execute（需设备）——唯一能改 LM 主表结论的路径",
+      "需 torch/GPU 的 fastpath 预注册臂、带 workflow scope 的 CI 启用",
+      "把可学性结果迁移到 LM 语料需要新预注册台，不外推"
+    ]
+  },
+  "boundaries": [
+    "可学性诊断，**不是 LM 质量宣称**",
+    "不进 ICML 200M 主表、不与既有各台冲抵；v1/v2 两代并列不互相冲抵",
+    "tiny 合成语料 / 纯 numpy 2 线程 CPU",
+    "不改变 DENIED 主判据、不作质量宣称；§9 不撤销",
+    "口径纪律：不冲抵既有各台与两代读数，失败配置全登记不删",
+    "门禁 100% ≠ 整体生产可用度 100%"
+  ],
+  "push_base_drift": {
+    "detected_at_push": "远端 HEAD 由 90fd51ec 漂移到 7b994433",
+    "external_commit": {
+      "sha": "7b994433f8f120888845cb99b3c056807bba45bb",
+      "author": "SGC Validation",
+      "date": "2026-12-27T09:41:05Z",
+      "message": "research(sgc): analytic calibration + plateau robustness + strongest-opponent retest",
+      "parent": "90fd51ec56",
+      "files": 8,
+      "scope": "全部位于 research/sgc_validation/（1 modified + 7 added）"
+    },
+    "conflict_check": "与本轮 16 个待推送文件零重叠",
+    "action": "改用新 HEAD 的 tree 作 base_tree，保留对方 8 个文件，未覆盖、未 force",
+    "note": "对方为 frozen mixer + ridge readout 的解析定标/最强对手复判，与本轮端到端梯度可学性诊断口径不同，不冲抵、不作质量宣称"
+  }
+}

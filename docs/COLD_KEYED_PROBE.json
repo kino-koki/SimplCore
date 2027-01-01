@@ -1,0 +1,92 @@
+{
+  "generated_by": "scripts/cold_keyed_bench.py --probe",
+  "created": "2026-12-22 18:42:13",
+  "grid": [
+    "native",
+    "cold_read",
+    "cold_inject",
+    "cold_both",
+    "transformer_prior"
+  ],
+  "configs": {
+    "native": {},
+    "cold_read": {
+      "sgc_cold_store": true
+    },
+    "cold_inject": {
+      "sgc_cold_inject": true
+    },
+    "cold_both": {
+      "sgc_cold_store": true,
+      "sgc_cold_inject": true
+    },
+    "transformer_prior": {}
+  },
+  "results": {
+    "native": {
+      "arm": "sgc",
+      "bpc128": 4.6920867308287875,
+      "excess": 0.0003944925711064921,
+      "ci95": [
+        -0.001065458388065154,
+        0.002010278451513176
+      ],
+      "model_delta": 0.0007605061298445473,
+      "bigram_delta": 0.00036601355873805533,
+      "wall_s": 29.79
+    },
+    "cold_read": {
+      "arm": "sgc",
+      "bpc128": 4.675931256755529,
+      "excess": 0.0022840049461685078,
+      "ci95": [
+        -0.003799327382562612,
+        0.008269773101945705
+      ],
+      "model_delta": 0.002650018504906563,
+      "bigram_delta": 0.00036601355873805533,
+      "wall_s": 33.82
+    },
+    "cold_inject": {
+      "arm": "sgc",
+      "bpc128": 4.682223460494062,
+      "excess": 0.004055035386163571,
+      "ci95": [
+        -0.004397621896969519,
+        0.012351392761239473
+      ],
+      "model_delta": 0.004421048944901627,
+      "bigram_delta": 0.00036601355873805533,
+      "wall_s": 34.57
+    },
+    "cold_both": {
+      "arm": "sgc",
+      "bpc128": 4.664764879251557,
+      "excess": 0.007119001535005587,
+      "ci95": [
+        0.0015154758232858339,
+        0.012459815012971394
+      ],
+      "model_delta": 0.007485015093743642,
+      "bigram_delta": 0.00036601355873805533,
+      "wall_s": 33.93
+    },
+    "transformer_prior": {
+      "arm": "transformer",
+      "bpc128": 4.562094145861631,
+      "excess": 1.0150947120033116,
+      "ci95": [
+        0.8136535651076351,
+        1.1838812430511918
+      ],
+      "model_delta": 1.0154607255620494,
+      "bigram_delta": 0.00036601355873805533,
+      "wall_s": 13.41
+    }
+  },
+  "boundaries": [
+    "1 seed / 200 步 / transformer 先验不计入正式判据",
+    "四档全列出，不按结果挑档，系数不扫",
+    "语料可判定性另由 dual 与既有 KEYED_LM_DUAL 承担"
+  ]
+}

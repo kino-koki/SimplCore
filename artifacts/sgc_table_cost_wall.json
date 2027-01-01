@@ -1,0 +1,97 @@
+{
+ "protocol": "同环境交替 fwd+bwd step 口径：5 轮 × 5 步中位数，同一份 §14 gated 权重，只换实现/开关",
+ "preregistered": {
+  "A": "gated_old 与 gated_new 输出逐位相同",
+  "B": "sparse 相对 best ≤+20%",
+  "C": "sparse 相对 gated_old 下降 ≥10% 且 5/5 轮同号",
+  "D": "每轮读数全登记、取中位数",
+  "E": "纯度 0、对偶<5e-5、参数/状态账相同"
+ },
+ "config": {
+  "batch": 4,
+  "seq_len": 128,
+  "rounds": 5,
+  "steps_per_round": 5,
+  "ckpt": "/data/workspace/simplcore_repo/runs/gated_true_1234/best.pt",
+  "modes": [
+   "best",
+   "gated_old",
+   "gated_new",
+   "sparse"
+  ],
+  "note": "step 口径不等于端到端训练总账；不与 §9–§20 混算"
+ },
+ "equivalence": {
+  "old_vs_new_max_diff": 0.0
+ },
+ "rounds_ms": {
+  "best": [
+   37.24675178527832,
+   37.78071403503418,
+   38.36617469787598,
+   43.16539764404297,
+   50.10514259338379
+  ],
+  "gated_old": [
+   65.63315391540527,
+   64.58826065063477,
+   66.14460945129395,
+   105.43093681335449,
+   69.80581283569336
+  ],
+  "gated_new": [
+   68.21036338806152,
+   72.49870300292969,
+   69.62518692016602,
+   70.43700218200684,
+   70.59602737426758
+  ],
+  "sparse": [
+   65.5097484588623,
+   64.64128494262695,
+   65.32783508300781,
+   64.17083740234375,
+   64.53127861022949
+  ]
+ },
+ "median_ms": {
+  "best": 38.36617469787598,
+  "gated_old": 66.14460945129395,
+  "gated_new": 70.43700218200684,
+  "sparse": 64.64128494262695
+ },
+ "cost": {
+  "sparse_vs_best_pct": 0.6848509253700921,
+  "drop_vs_gated_old_pct": 0.022727846171258687,
+  "per_round_same_sign": false,
+  "params": {
+   "best": 518274,
+   "gated_old": 522756,
+   "gated_new": 522756,
+   "sparse": 522756
+  },
+  "state_bytes": {
+   "gated_old": 140840,
+   "gated_new": 140840,
+   "sparse": 140840
+  },
+  "purity_hits": 0,
+  "three_form_dual": [
+   1.862645149230957e-08
+  ]
+ },
+ "checks": {
+  "A_bitwise_equivalence": true,
+  "B_within_20pct_of_best": false,
+  "C_cost_drop_vs_section14": false,
+  "D_round_honesty": true,
+  "E_invariants": true
+ },
+ "verdict": "NOT_ALL_GATES",
+ "honest_boundaries": [
+  "第一刀（硬门稀疏）是 §14 软门的规则变更，不宣称逐位等价；  第二刀（展平写路径优化）与 §14 原实现逐位等价由 A 判定。",
+  "本脚本只判计算成本；LM 质量与召回结论见   verify_sparse_readout.py 的 E/F，不在此重复宣称。",
+  "step 口径为同环境交替中位数，端到端训练 wall 受 2 vCPU 负载  尖峰影响（主判定单 seed 139.3s），两种口径各自成立、不混算。",
+  "不宣称表计算归零、不宣称跨环境便宜、不宣称超越任何基线或 SOTA。"
+ ]
+}

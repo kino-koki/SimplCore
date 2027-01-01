@@ -1,0 +1,89 @@
+{
+  "generated_by": "scripts/selective_addr_bench.py --probe",
+  "created": "2026-12-22 22:30:23",
+  "grid": [
+    "native",
+    "cold_both",
+    "addr",
+    "addr_cold",
+    "transformer_prior"
+  ],
+  "configs": {
+    "native": {},
+    "cold_both": {
+      "sgc_cold_store": true,
+      "sgc_cold_inject": true
+    },
+    "addr": {
+      "sgc_selective_addr": true
+    },
+    "addr_cold": {
+      "sgc_selective_addr": true,
+      "sgc_cold_store": true,
+      "sgc_cold_inject": true
+    },
+    "transformer_prior": {}
+  },
+  "results": {
+    "native": {
+      "arm": "sgc",
+      "bpc128": 4.6920867308287875,
+      "excess": 0.0003944925711064921,
+      "ci95": [
+        -0.001065458388065154,
+        0.002010278451513176
+      ],
+      "model_delta": 0.0007605061298445473,
+      "wall_s": 149.18
+    },
+    "cold_both": {
+      "arm": "sgc",
+      "bpc128": 4.664764879251557,
+      "excess": 0.007119001535005587,
+      "ci95": [
+        0.0015154758232858339,
+        0.012459815012971394
+      ],
+      "model_delta": 0.007485015093743642,
+      "wall_s": 105.53
+    },
+    "addr": {
+      "arm": "sgc",
+      "bpc128": 4.5099634721429736,
+      "excess": 0.002075569730846383,
+      "ci95": [
+        -0.0011151751476830194,
+        0.005041957164130835
+      ],
+      "model_delta": 0.0024415832895844382,
+      "wall_s": 208.8
+    },
+    "addr_cold": {
+      "arm": "sgc",
+      "bpc128": 4.495663454152002,
+      "excess": 0.005374950744252917,
+      "ci95": [
+        0.0005296571948462702,
+        0.010323887694718648
+      ],
+      "model_delta": 0.00574096430299097,
+      "wall_s": 287.56
+    },
+    "transformer_prior": {
+      "arm": "transformer",
+      "bpc128": 4.562094145861631,
+      "excess": 1.0150947120033116,
+      "ci95": [
+        0.8136535651076351,
+        1.1838812430511918
+      ],
+      "model_delta": 1.0154607255620494,
+      "wall_s": 241.44
+    }
+  },
+  "boundaries": [
+    "1 seed / 200 步 / 先验臂不计入正式判据",
+    "四档全列出，不按结果挑档",
+    "只测 sgc 自身突破，不宣称跨臂公平反超"
+  ]
+}

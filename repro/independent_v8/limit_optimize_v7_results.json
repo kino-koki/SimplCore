@@ -1,0 +1,829 @@
+{
+  "fingerprint": {
+    "master_seed": 20261125,
+    "python": "3.12.12",
+    "numpy": "2.5.5",
+    "platform": "Linux-6.6.69-cube.bm.guest.005.x-g039db8913c80-x86_64-with-glibc2.35",
+    "script_sha256": "ca6a6c053e84d16e",
+    "corpus_bytes": 240000,
+    "vocab": 62
+  },
+  "diagnosis": {
+    "sgc_output_norm_by_L": {
+      "L48": 30.58,
+      "L768": 275.42
+    },
+    "attn_last_norm_by_L": {
+      "L48": 1.7,
+      "L768": 1.76
+    },
+    "missing_residual_in_previous_sgc_arm": true,
+    "conclusion": "A2 掉点主因是输出未归一化 + 公平性缺陷, 不是纯结构上限"
+  },
+  "optimizations": [
+    "O1 因果长度归一化 n[t]=(t+1)^-alpha (O(1) 计数器, 核不变)",
+    "O2 补 residual X@Wres.T (与 attention 臂对齐)",
+    "O3 RMSNorm 两臂共享 gamma 可训练",
+    "O4 长度课程 {48,96,192}, attention 位置表扩到 384(更强对手)",
+    "O5 超参网格 alpha×res×rms×M×lr×curriculum",
+    "O6 训练步数 800 -> 4000 + attention 2× 对照",
+    "O7 3 seeds 决定性重测 + 中心差分梯度 + 独立复跑"
+  ],
+  "ci": {
+    "passed": 12,
+    "total": 12,
+    "all_pass": true
+  },
+  "phase1_grid": [
+    {
+      "name": "a0.5_lr0.0015",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.0015,
+      "curriculum": null,
+      "A1": -0.1349,
+      "A2": {
+        "L96": -1.5547,
+        "L192": -0.61,
+        "L384": -0.4121
+      },
+      "A2min": -1.5547,
+      "A3": -0.2089,
+      "sgc_bpc": 4.4391,
+      "attn_bpc": 4.574
+    },
+    {
+      "name": "a0.5_M512",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 512,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": 0.0336,
+      "A2": {
+        "L96": -1.4255,
+        "L192": -0.149,
+        "L384": -0.0085
+      },
+      "A2min": -1.4255,
+      "A3": -0.1664,
+      "sgc_bpc": 4.3527,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a1.0_res1_rms1",
+      "alpha": 1.0,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": -0.0238,
+      "A2": {
+        "L96": -1.3908,
+        "L192": -0.2528,
+        "L384": -0.3096
+      },
+      "A2min": -1.3908,
+      "A3": -0.0757,
+      "sgc_bpc": 4.2953,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.0_res1_rms1",
+      "alpha": 0.0,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": -0.0244,
+      "A2": {
+        "L96": -1.3907,
+        "L192": -0.2516,
+        "L384": -0.3095
+      },
+      "A2min": -1.3907,
+      "A3": -0.0747,
+      "sgc_bpc": 4.2948,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.25_res1_rms1",
+      "alpha": 0.25,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": -0.0244,
+      "A2": {
+        "L96": -1.3907,
+        "L192": -0.2516,
+        "L384": -0.3095
+      },
+      "A2min": -1.3907,
+      "A3": -0.0747,
+      "sgc_bpc": 4.2948,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.5_res1_rms1",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": -0.0244,
+      "A2": {
+        "L96": -1.3907,
+        "L192": -0.2516,
+        "L384": -0.3095
+      },
+      "A2min": -1.3907,
+      "A3": -0.0747,
+      "sgc_bpc": 4.2948,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.75_res1_rms1",
+      "alpha": 0.75,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": -0.0244,
+      "A2": {
+        "L96": -1.3907,
+        "L192": -0.2516,
+        "L384": -0.3095
+      },
+      "A2min": -1.3907,
+      "A3": -0.0746,
+      "sgc_bpc": 4.2948,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.5_res0_rms1",
+      "alpha": 0.5,
+      "residual": 0,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": 0.0772,
+      "A2": {
+        "L96": -1.3397,
+        "L192": -0.2538,
+        "L384": -0.1957
+      },
+      "A2min": -1.3397,
+      "A3": -0.106,
+      "sgc_bpc": 4.3963,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.5_M128",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 128,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": 0.1233,
+      "A2": {
+        "L96": -1.2226,
+        "L192": -0.1421,
+        "L384": -0.276
+      },
+      "A2min": -1.2226,
+      "A3": 0.0277,
+      "sgc_bpc": 4.4424,
+      "attn_bpc": 4.3191
+    },
+    {
+      "name": "a0.5_lr0.006",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.006,
+      "curriculum": null,
+      "A1": 0.205,
+      "A2": {
+        "L96": -0.7686,
+        "L192": 0.1406,
+        "L384": 0.0947
+      },
+      "A2min": -0.7686,
+      "A3": 0.0383,
+      "sgc_bpc": 4.3192,
+      "attn_bpc": 4.1142
+    },
+    {
+      "name": "a0.5_res1_rms0",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 0,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": 0.0499,
+      "A2": {
+        "L96": -0.7367,
+        "L192": -0.1376,
+        "L384": -0.1096
+      },
+      "A2min": -0.7367,
+      "A3": 0.0379,
+      "sgc_bpc": 4.503,
+      "attn_bpc": 4.4531
+    },
+    {
+      "name": "a0.5_res0_rms0",
+      "alpha": 0.5,
+      "residual": 0,
+      "rms": 0,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": null,
+      "A1": 0.1104,
+      "A2": {
+        "L96": -0.6548,
+        "L192": -0.0722,
+        "L384": -0.044
+      },
+      "A2min": -0.6548,
+      "A3": 0.0214,
+      "sgc_bpc": 4.5635,
+      "attn_bpc": 4.4531
+    },
+    {
+      "name": "a0.5_curr",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": [
+        48,
+        96,
+        192
+      ],
+      "A1": 0.0697,
+      "A2": {
+        "L96": 0.1157,
+        "L192": 0.16,
+        "L384": -0.1396
+      },
+      "A2min": -0.1396,
+      "A3": 0.1074,
+      "sgc_bpc": 4.5864,
+      "attn_bpc": 4.5166
+    },
+    {
+      "name": "a0.75_curr",
+      "alpha": 0.75,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.003,
+      "curriculum": [
+        48,
+        96,
+        192
+      ],
+      "A1": 0.0697,
+      "A2": {
+        "L96": 0.1156,
+        "L192": 0.16,
+        "L384": -0.1396
+      },
+      "A2min": -0.1396,
+      "A3": 0.1074,
+      "sgc_bpc": 4.5864,
+      "attn_bpc": 4.5166
+    }
+  ],
+  "phase2_final": {
+    "a0.5_lr0.0015": {
+      "tag": "a0.5_lr0.0015",
+      "opt": {
+        "name": "a0.5_lr0.0015",
+        "alpha": 0.5,
+        "residual": 1,
+        "rms": 1,
+        "M": 256,
+        "lr": 0.0015,
+        "curriculum": null
+      },
+      "steps": 4000,
+      "attn_scale": 1.0,
+      "per_seed": {
+        "seed11": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 38942,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 4.1299,
+            "attn": 3.9983,
+            "delta": 0.1316
+          },
+          "A2": {
+            "L96": {
+              "sgc": 3.6799,
+              "attn": 5.4809,
+              "delta": -1.801
+            },
+            "L192": {
+              "sgc": 4.244,
+              "attn": 4.3741,
+              "delta": -0.13
+            },
+            "L384": {
+              "sgc": 4.4607,
+              "attn": 4.7372,
+              "delta": -0.2766
+            }
+          },
+          "A3": {
+            "sgc": 3.7546,
+            "attn": 3.8123,
+            "delta": -0.0577
+          }
+        },
+        "seed22": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 38942,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 3.5491,
+            "attn": 3.5716,
+            "delta": -0.0225
+          },
+          "A2": {
+            "L96": {
+              "sgc": 3.7616,
+              "attn": 3.991,
+              "delta": -0.2293
+            },
+            "L192": {
+              "sgc": 3.9766,
+              "attn": 4.5431,
+              "delta": -0.5664
+            },
+            "L384": {
+              "sgc": 3.7358,
+              "attn": 4.0656,
+              "delta": -0.3297
+            }
+          },
+          "A3": {
+            "sgc": 3.7919,
+            "attn": 3.855,
+            "delta": -0.0631
+          }
+        },
+        "seed33": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 38942,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 3.683,
+            "attn": 3.5795,
+            "delta": 0.1035
+          },
+          "A2": {
+            "L96": {
+              "sgc": 4.2179,
+              "attn": 4.9871,
+              "delta": -0.7692
+            },
+            "L192": {
+              "sgc": 4.1048,
+              "attn": 4.567,
+              "delta": -0.4622
+            },
+            "L384": {
+              "sgc": 4.2573,
+              "attn": 4.4452,
+              "delta": -0.1879
+            }
+          },
+          "A3": {
+            "sgc": 3.9746,
+            "attn": 3.8142,
+            "delta": 0.1605
+          }
+        }
+      },
+      "verdict": {
+        "A1_delta": 0.0709,
+        "A1_per_seed": [
+          0.1316,
+          -0.0225,
+          0.1035
+        ],
+        "A2_deltas": {
+          "L96": -0.9332,
+          "L192": -0.3862,
+          "L384": -0.2647
+        },
+        "A3_delta": 0.0132,
+        "A1_ok": false,
+        "A2_ok": true,
+        "A3_ok": true,
+        "gradcheck_all": true,
+        "QUALITY_COMPLETE": false
+      }
+    },
+    "a0.5_M512": {
+      "tag": "a0.5_M512",
+      "opt": {
+        "name": "a0.5_M512",
+        "alpha": 0.5,
+        "residual": 1,
+        "rms": 1,
+        "M": 512,
+        "lr": 0.003,
+        "curriculum": null
+      },
+      "steps": 4000,
+      "attn_scale": 1.0,
+      "per_seed": {
+        "seed11": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 64286,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 4.1089,
+            "attn": 3.8708,
+            "delta": 0.2382
+          },
+          "A2": {
+            "L96": {
+              "sgc": 3.5974,
+              "attn": 5.175,
+              "delta": -1.5776
+            },
+            "L192": {
+              "sgc": 4.0605,
+              "attn": 4.1237,
+              "delta": -0.0632
+            },
+            "L384": {
+              "sgc": 4.6302,
+              "attn": 4.5881,
+              "delta": 0.0421
+            }
+          },
+          "A3": {
+            "sgc": 3.7137,
+            "attn": 3.7698,
+            "delta": -0.0561
+          }
+        },
+        "seed22": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 64286,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 3.4705,
+            "attn": 3.4414,
+            "delta": 0.0291
+          },
+          "A2": {
+            "L96": {
+              "sgc": 3.5947,
+              "attn": 3.8169,
+              "delta": -0.2222
+            },
+            "L192": {
+              "sgc": 4.0351,
+              "attn": 4.4102,
+              "delta": -0.3751
+            },
+            "L384": {
+              "sgc": 3.7227,
+              "attn": 3.926,
+              "delta": -0.2032
+            }
+          },
+          "A3": {
+            "sgc": 3.7651,
+            "attn": 3.8614,
+            "delta": -0.0963
+          }
+        },
+        "seed33": {
+          "gradcheck": {
+            "sgc": 0.0,
+            "attn": 0.0,
+            "bad": [],
+            "passed": true
+          },
+          "params": {
+            "sgc": 64286,
+            "attn": 27934
+          },
+          "A1": {
+            "sgc": 3.4888,
+            "attn": 3.4964,
+            "delta": -0.0077
+          },
+          "A2": {
+            "L96": {
+              "sgc": 3.9728,
+              "attn": 4.6631,
+              "delta": -0.6903
+            },
+            "L192": {
+              "sgc": 3.8677,
+              "attn": 4.4061,
+              "delta": -0.5384
+            },
+            "L384": {
+              "sgc": 3.8976,
+              "attn": 4.5553,
+              "delta": -0.6578
+            }
+          },
+          "A3": {
+            "sgc": 3.8843,
+            "attn": 3.7556,
+            "delta": 0.1287
+          }
+        }
+      },
+      "verdict": {
+        "A1_delta": 0.0865,
+        "A1_per_seed": [
+          0.2382,
+          0.0291,
+          -0.0077
+        ],
+        "A2_deltas": {
+          "L96": -0.83,
+          "L192": -0.3256,
+          "L384": -0.273
+        },
+        "A3_delta": -0.0079,
+        "A1_ok": false,
+        "A2_ok": true,
+        "A3_ok": true,
+        "gradcheck_all": true,
+        "QUALITY_COMPLETE": false
+      }
+    }
+  },
+  "attention_2x_control": {
+    "tag": "attn2x",
+    "opt": {
+      "name": "a0.5_lr0.0015",
+      "alpha": 0.5,
+      "residual": 1,
+      "rms": 1,
+      "M": 256,
+      "lr": 0.0015,
+      "curriculum": null
+    },
+    "steps": 4000,
+    "attn_scale": 2.0,
+    "per_seed": {
+      "seed11": {
+        "gradcheck": {
+          "sgc": 0.0,
+          "attn": 0.0,
+          "bad": [],
+          "passed": true
+        },
+        "params": {
+          "sgc": 38942,
+          "attn": 27934
+        },
+        "A1": {
+          "sgc": 4.1299,
+          "attn": 3.8634,
+          "delta": 0.2665
+        },
+        "A2": {
+          "L96": {
+            "sgc": 3.6799,
+            "attn": 5.3928,
+            "delta": -1.7129
+          },
+          "L192": {
+            "sgc": 4.244,
+            "attn": 4.1373,
+            "delta": 0.1067
+          },
+          "L384": {
+            "sgc": 4.4607,
+            "attn": 4.7009,
+            "delta": -0.2402
+          }
+        },
+        "A3": {
+          "sgc": 3.7546,
+          "attn": 3.6408,
+          "delta": 0.1137
+        }
+      },
+      "seed22": {
+        "gradcheck": {
+          "sgc": 0.0,
+          "attn": 0.0,
+          "bad": [],
+          "passed": true
+        },
+        "params": {
+          "sgc": 38942,
+          "attn": 27934
+        },
+        "A1": {
+          "sgc": 3.5491,
+          "attn": 3.3217,
+          "delta": 0.2274
+        },
+        "A2": {
+          "L96": {
+            "sgc": 3.7616,
+            "attn": 3.8084,
+            "delta": -0.0468
+          },
+          "L192": {
+            "sgc": 3.9766,
+            "attn": 4.4405,
+            "delta": -0.4638
+          },
+          "L384": {
+            "sgc": 3.7358,
+            "attn": 3.8133,
+            "delta": -0.0774
+          }
+        },
+        "A3": {
+          "sgc": 3.7919,
+          "attn": 3.7503,
+          "delta": 0.0416
+        }
+      },
+      "seed33": {
+        "gradcheck": {
+          "sgc": 0.0,
+          "attn": 0.0,
+          "bad": [],
+          "passed": true
+        },
+        "params": {
+          "sgc": 38942,
+          "attn": 27934
+        },
+        "A1": {
+          "sgc": 3.683,
+          "attn": 3.3702,
+          "delta": 0.3128
+        },
+        "A2": {
+          "L96": {
+            "sgc": 4.2179,
+            "attn": 4.7894,
+            "delta": -0.5714
+          },
+          "L192": {
+            "sgc": 4.1048,
+            "attn": 4.4559,
+            "delta": -0.3511
+          },
+          "L384": {
+            "sgc": 4.2573,
+            "attn": 4.3781,
+            "delta": -0.1208
+          }
+        },
+        "A3": {
+          "sgc": 3.9746,
+          "attn": 3.5375,
+          "delta": 0.4372
+        }
+      }
+    },
+    "verdict": {
+      "A1_delta": 0.2689,
+      "A1_per_seed": [
+        0.2665,
+        0.2274,
+        0.3128
+      ],
+      "A2_deltas": {
+        "L96": -0.777,
+        "L192": -0.2361,
+        "L384": -0.1461
+      },
+      "A3_delta": 0.1975,
+      "A1_ok": false,
+      "A2_ok": true,
+      "A3_ok": false,
+      "gradcheck_all": true,
+      "QUALITY_COMPLETE": false
+    }
+  },
+  "deterministic_check": {
+    "fields": 4,
+    "differing": 0,
+    "identical": true,
+    "diffs": [],
+    "level": "REAL_RUN"
+  },
+  "deterministic_feasibility": [
+    {
+      "budget_gib": 0.5,
+      "budget_bytes": 536870912,
+      "attention_Lmax_by_score_matrix": 8192,
+      "attention_Lmax_by_kv": 1048576,
+      "attention_Lmax": 8192,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    },
+    {
+      "budget_gib": 2.0,
+      "budget_bytes": 2147483648,
+      "attention_Lmax_by_score_matrix": 16384,
+      "attention_Lmax_by_kv": 4194304,
+      "attention_Lmax": 16384,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    },
+    {
+      "budget_gib": 80.0,
+      "budget_bytes": 85899345920,
+      "attention_Lmax_by_score_matrix": 103621,
+      "attention_Lmax_by_kv": 167772160,
+      "attention_Lmax": 103621,
+      "sgc_Lmax": "无上限(状态与 L 无关)",
+      "sgc_state_bytes": 1024,
+      "level": "LEDGER_ALGEBRAIC",
+      "note": "确定性代数上界, 不依赖机器速度/负载, 两次复跑完全一致"
+    }
+  ],
+  "final": {
+    "QUALITY_COMPLETE": false,
+    "achieved_by": [],
+    "A1_ok_any": false,
+    "A2_ok_any": true,
+    "A3_ok_any": true,
+    "FEASIBILITY_COMPLETE": true,
+    "gradcheck_all": true,
+    "deterministic": true,
+    "state_bytes_best": 43784,
+    "params_best": {
+      "sgc": 38942,
+      "attn": 27934
+    }
+  },
+  "wall_s": 415.04
+}

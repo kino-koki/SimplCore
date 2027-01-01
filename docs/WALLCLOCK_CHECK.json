@@ -1,0 +1,59 @@
+{
+  "generated_by": "scripts/wallclock_check.py",
+  "created": "2026-12-27 21:01:00",
+  "verdict": "PASS",
+  "gates": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true,
+    "C7": true,
+    "C8": true
+  },
+  "detail": {
+    "C1": {
+      "sections": [
+        true,
+        true,
+        true
+      ]
+    },
+    "C2": {
+      "method": "while elapsed < W；全臂同构 LR=1e-2 / warmup=100 / steps=100000（cosine 近似常数）；cross_entropy + Ad"
+    },
+    "C3": {
+      "trend": "sgc_damp2_M1−mamba 随 wall-clock 收窄但渐近饱和；W=600s 时 CI 跨 0、wins"
+    },
+    "C4": {
+      "best": "sgc_damp2_M2_a5",
+      "delta": 0.05528589390757155
+    },
+    "C5": {
+      "paired": {
+        "diff": 0.00662497597328245,
+        "ci95": [
+          -0.06849044451228535,
+          0.07597882770612413
+        ],
+        "wins": 15,
+        "windows": 36
+      }
+    },
+    "C6": {
+      "note": "固定 wall-clock 消除了『成本校准反推步数』波动，但**引入共享 CPU 负载波动**：同为 W=600s，mamba 在轴 U 轮拿到 11347 步 / 0.0528"
+    },
+    "C7": {
+      "U1": "U1 主判据（3 seeds CI 上界<0 且 wins>54/108）**从未进入正式复核**：探路与筛选的方向性读"
+    },
+    "C8": {
+      "boundaries": 6
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐",
+  "boundaries": [
+    "自证不是质量宣称",
+    "不进 200M 主表、不与既有各台冲抵；§9 不撤销"
+  ]
+}

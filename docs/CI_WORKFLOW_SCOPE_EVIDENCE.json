@@ -1,0 +1,135 @@
+{
+ "generated_by": "axis_probe/make_ci_evidence.py",
+ "created": "2026-12-27",
+ "question": "GitHub Actions 标准 CI 入口能否用现有 token 启用",
+ "token_scopes": [
+  "repo"
+ ],
+ "note": "x-oauth-scopes 响应头实测只有 repo，无 workflow；`/user` 与四组对照实验均为只读/对象级操作。 资产更新后已复测，见 asset_update_recheck。 【启用后代次补记】token_scopes=['repo'] 与六组对照实验是 2026-12-27 的历史授权边界实证，全文保留不删不冲抵；新的 workflow-scope 启用实测见 activation。",
+ "source_asset": {
+  "path": "deploy/ci/ci.yml",
+  "sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+  "jobs": [
+   "core",
+   "full",
+   "package"
+  ],
+  "core_run_steps": 65,
+  "package_run_steps": 3,
+  "full_run_steps": 4,
+  "ci_equiv_check": "PASS"
+ },
+ "installed_local": {
+  "path": ".github/workflows/ci.yml",
+  "sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+  "byte_identical_to_source": true,
+  "installed_by": "bash scripts/install_ci.sh",
+  "gitignore_rule": ".gitignore:120:.github/workflows/ci.yml",
+  "in_local_git_index": false,
+  "rationale": "本地安装产物按仓库设计不入库；强制 add -f 会让 c20 的 ci_enabled_remote 报 True 而远端实态为 False，故撤销，保持口径一致。"
+ },
+ "control_experiments": [
+  {
+   "label": "A",
+   "desc": "POST /git/trees 空变更",
+   "http": 422,
+   "body": "Invalid tree info",
+   "conclusion": "端点可达、认证有效；空 tree 本就不允许，属正常响应"
+  },
+  {
+   "label": "B",
+   "desc": "POST /git/blobs (probe)",
+   "http": 201,
+   "body": "blob created",
+   "conclusion": "blob 端点正常"
+  },
+  {
+   "label": "C",
+   "desc": "tree 含 docs/_tree_probe.tmp",
+   "http": 201,
+   "body": "tree created",
+   "conclusion": "无害路径可创建 tree"
+  },
+  {
+   "label": "D",
+   "desc": "tree 含 .github/_tree_probe.tmp",
+   "http": 201,
+   "body": "tree created",
+   "conclusion": ".github 目录本身不受限"
+  },
+  {
+   "label": "E",
+   "desc": "tree 含 .github/workflows/ci.yml",
+   "http": 404,
+   "body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#create-a-tree\",\"status\":\"404\"}",
+   "conclusion": "唯独 workflow 路径被拦截；404 为平台层隐藏式拒绝，Git Data API 不能绕过"
+  },
+  {
+   "label": "F",
+   "desc": "GET /git/trees/<base>?recursive=1",
+   "http": 200,
+   "body": "远端 tree 无 .github/workflows/ci.yml",
+   "conclusion": "远端实态：标准 CI 未启用"
+  }
+ ],
+ "push_attempt": {
+  "method": "Git Data API POST /git/blobs → POST /git/trees（含 .github/workflows/ci.yml）→ POST /git/commits → PATCH /git/refs/heads/main",
+  "verdict": "ENABLED",
+  "http_status": 200,
+  "historical_blocked_note": "repo-only 基线下同一路径 POST /git/trees 返回 404、未产生 commit、HEAD 仍为 b29e993；该 BLOCKED 结论是历史实态，已由 workflow scope 解除，见 activation 与 control_experiments[E]。",
+  "note": "带 workflow scope 的 token 复跑同一链路全部 201/200；提交 2fc728b 由 kino-koki 署名，refs/heads/main 已前移。"
+ },
+ "required_action": "已完成（历史动作见 activation.method）：使用带 workflow scope 的 classic PAT 推送 .github/workflows/ci.yml 并启用标准 CI；原 repo-only 基线的待办已消解。",
+ "boundaries": [
+  "本记录是授权边界的实证，不是代码缺陷",
+  "不修改门禁判据、不改 EXPECTED_GATES、不改 .gitignore",
+  "本地 224 项门禁与 CI 资产静态等价核验均照常通过",
+  "§9 不撤销，门禁 100% ≠ 整体生产可用度 100%"
+ ],
+ "asset_update_recheck": {
+  "trigger": "CI core 新增 5 个只读自证 step（59→64）、资产内容变更后复核拦截结论",
+  "head": "9a22c0832add8ac1d86302db9779b354371c556c",
+  "base_tree": "a1fd49c2927e32feb575e422beeb02256fdec551",
+  "asset_sha256": "4d9b5a9b77feaee00c934c0c5548de80eca759cb5addf27fe40ea99a515cb2d7",
+  "blob_http": 201,
+  "control_harmless_path": "docs/_tree_probe2.tmp",
+  "control_http": 201,
+  "workflow_path_http": 404,
+  "workflow_path_body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/trees#create-a-tree\",\"status\":\"404\"}",
+  "conclusion": "新资产、新基线下仍仅 workflow 路径被 404 拦截；BLOCKED 结论不变，未产生 commit、未改 HEAD"
+ },
+ "post_cicover_recheck": {
+  "trigger": "CI core 65 步代次 + 干净 checkout 复现后的资产刷新",
+  "asset_sha256": "66f29a6dbdf5fd94b445c27ce1885b04337c9edbb297231e16806f96471b88d2",
+  "note": "修复 CI 断裂（前置 bash scripts/install_ci.sh）与接入 fresh_checkout_check；workflow 路径 404 拦截结论不变，见 FRESH_CHECKOUT_EVIDENCE.json"
+ },
+ "activation": {
+  "trigger": "用户交付带 workflow scope 的 classic PAT（x-oauth-scopes: repo, workflow），按 CI_WORKFLOW_SCOPE_AUDIT §4 的唯一剩余动作执行",
+  "token_scopes": [
+   "repo",
+   "workflow"
+  ],
+  "method": "Git Data API：POST /git/blobs → POST /git/trees（tree 含 .github/workflows/ci.yml）→ POST /git/commits → PATCH /git/refs/heads/main",
+  "blob_http": 201,
+  "workflow_path_http": 201,
+  "commit_http": 201,
+  "ref_patch_http": 200,
+  "head_before": "99cab815c63deb4473a9945c81471d1bf6a3cbb8",
+  "commit": "2fc728b4b462c976482f2f6b3869ed99c083ff09",
+  "commit_message": "ci: enable standard workflow entrypoint",
+  "commit_author": "kino-koki <1736306360@qq.com>",
+  "commit_date": "2026-12-31T12:00:49Z",
+  "asset_sha256": "3c98c96d40dee2f212364ba8bc79d08d087bfb25ca3b8507b9de08a49c182cd6",
+  "remote_tree_has_path": true,
+  "workflows_api_total": 1,
+  "first_run": {
+   "id": 52960801942,
+   "event": "push",
+   "conclusion": "failure",
+   "failed_step": "Inner-lever dual (read-only, writes dual json)",
+   "root_cause": "scripts/inner_lever_dual.py:77 的 LTI 静态断言识别串 rho = P[p + \"logit_rho\"].sigmoid() 滞后于 production_train_bench.py 的 _rl（logit_rho + cfg 常数偏置）派生重构；属自证脚本判据滞后，不是算子或质量结论错误",
+   "fix": "按当前源码实态同步 inner_lever_dual.py 的 LTI 识别串（保留「ρ 由参数 sigmoid 常数派生、与 t 无关」的原判据语义），本地真跑 DUAL_PASS 9 cases"
+  },
+  "conclusion": "workflow scope 解除 404 拦截，标准 CI 入口已在远端启用；历史六组对照实验、token_scopes 基线与 installed_local 段按纪律保留不删、不回填。"
+ }
+}

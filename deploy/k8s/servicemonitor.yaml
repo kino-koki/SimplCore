@@ -1,0 +1,6 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: simplcore, labels: {release: prometheus}}
+spec:
+  selector: {matchLabels: {app: simplcore, monitoring: enabled}}
+  endpoints: [{port: http, path: /metrics, interval: 15s}]

@@ -1,0 +1,19 @@
+{
+  "generated_by": "scripts/cold_keyed_bench.py --dual",
+  "created": "2026-12-22 18:39:37",
+  "verdict": "DUAL_PASS",
+  "default_off_forward_max_diff": 0.0,
+  "cold_vector_vs_stream_max_diff": 4.440892098500626e-16,
+  "cold_f2_vs_stream_max_diff": 1.1102230246251565e-16,
+  "fft_vs_step_dual_max_diff": 1.9984014443252818e-15,
+  "attention_free": true,
+  "param_ledger_unchanged": true,
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "corpus": {
+    "kind": "synthetic keyed long-range",
+    "sha": "0d05dd54fa1a6a54",
+    "not_natural_language": true
+  },
+  "note": "冷存旁路是 sgc 专属结构先验（mamba/transformer 无对应轴），如实登记不对称存在、不宣称消除；核 ρ/θ 仍常数 ⇒ LTI"
+}

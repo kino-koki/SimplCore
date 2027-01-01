@@ -1,0 +1,43 @@
+{
+  "source": {
+    "repo": "kino-koki/MiniCPM5-1B-TS2SC",
+    "path": "model.safetensors.index.json",
+    "ref": "main",
+    "api_blob_sha": "cf879b05899b5bc495992c2a7759b283957e573c",
+    "content_sha256": "162add042e75abc3d571c4a8679523fa4f1ffc55d1fea25fc6658a19d6e957ee",
+    "retrieved_by": "anonymous GitHub contents API",
+    "network_required": false
+  },
+  "metadata": {
+    "total_size": 2161265664
+  },
+  "tensor_count": 219,
+  "shards": [
+    "model-00000-of-00001.safetensors"
+  ],
+  "category_counts": {
+    "embed_lm_head": 2,
+    "mlp": 72,
+    "norm": 49,
+    "self_attn": 96
+  },
+  "sgc_or_adapter_tensor_count": 0,
+  "sample_attention_keys": [
+    "model.layers.0.self_attn.o_proj.weight",
+    "model.layers.1.self_attn.o_proj.weight",
+    "model.layers.2.self_attn.o_proj.weight",
+    "model.layers.3.self_attn.o_proj.weight",
+    "model.layers.4.self_attn.o_proj.weight",
+    "model.layers.5.self_attn.o_proj.weight"
+  ],
+  "sample_other_keys": [
+    "model.embed_tokens.weight",
+    "lm_head.weight",
+    "model.layers.0.mlp.gate_proj.weight",
+    "model.layers.0.mlp.up_proj.weight",
+    "model.layers.1.mlp.gate_proj.weight",
+    "model.layers.1.mlp.up_proj.weight"
+  ],
+  "finding": "219 tensors 全部为 attention-based teacher 主干权重（96 self_attn / 72 mlp / 49 norm / 2 embed+lm_head），零个 SGC/SMM/adapter 张量；外挂分支在 weights_v10 分片与代码里，不在 safetensors index 中。",
+  "arch_mismatch": "该上游是 attention-based teacher + 外挂 SGC/SMM；SimplCore 是无注意力主干。此 manifest 只能作「融合臂零贡献」的对照臂，不能冒充「SimplCore 主干零贡献」的 logits oracle。"
+}

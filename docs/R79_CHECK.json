@@ -1,0 +1,1288 @@
+{
+  "format": "R79_CHECK",
+  "version": 1,
+  "r79": {
+    "probe": {
+      "format": "R79_STRATIFICATION_PROBE",
+      "version": 1,
+      "ledger": {
+        "entries": [
+          {
+            "id": "G1",
+            "kind": "self-assessment as write priority",
+            "cleared": false
+          },
+          {
+            "id": "G3",
+            "kind": "1B oracle",
+            "cleared": false
+          },
+          {
+            "id": "G8",
+            "kind": "archival rerun whitewash",
+            "cleared": false
+          },
+          {
+            "id": "G11",
+            "kind": "chunked scan for variable coefficients",
+            "cleared": false
+          },
+          {
+            "id": "G12",
+            "kind": "writable readout address",
+            "cleared": false
+          },
+          {
+            "id": "G13",
+            "kind": "clean-HEAD chain repro",
+            "cleared": false
+          },
+          {
+            "id": "G14",
+            "kind": "trained lambda/alpha projection",
+            "cleared": false
+          },
+          {
+            "id": "G16",
+            "kind": "nonlinear readout tight bound",
+            "cleared": false
+          },
+          {
+            "id": "G17",
+            "kind": "self-diagnostic evidence bound",
+            "cleared": false
+          },
+          {
+            "id": "G18",
+            "kind": "trainable / hardware-friendly readout",
+            "cleared": false
+          },
+          {
+            "id": "G19",
+            "kind": "real-task tightness",
+            "cleared": false
+          },
+          {
+            "id": "G20",
+            "kind": "cross-round metadata key reuse (naming hygiene)",
+            "cleared": false
+          },
+          {
+            "id": "L2",
+            "kind": "real quality axis (1B LM / benchmark / ppl / CI)",
+            "cleared": false
+          },
+          {
+            "id": "L3-b",
+            "kind": "device binary",
+            "cleared": false
+          },
+          {
+            "id": "R75-cascade",
+            "kind": "V22-V26 cascade on a torch host",
+            "cleared": false
+          }
+        ],
+        "ids": [
+          "G1",
+          "G3",
+          "G8",
+          "G11",
+          "G12",
+          "G13",
+          "G14",
+          "G16",
+          "G17",
+          "G18",
+          "G19",
+          "G20",
+          "L2",
+          "L3-b",
+          "R75-cascade"
+        ],
+        "n_debts": 15,
+        "n_cleared": 0
+      },
+      "freeze": {
+        "rows": [
+          {
+            "file": "R70_CHECK.json",
+            "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+            "match": true
+          },
+          {
+            "file": "R71_CHECK.json",
+            "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+            "match": true
+          },
+          {
+            "file": "R72_CHECK.json",
+            "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+            "match": true
+          },
+          {
+            "file": "R73_CHECK.json",
+            "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+            "match": true
+          },
+          {
+            "file": "R74_CHECK.json",
+            "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+            "match": true
+          },
+          {
+            "file": "R75_CHECK.json",
+            "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+            "match": true
+          },
+          {
+            "file": "R76_CHECK.json",
+            "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+            "match": true
+          },
+          {
+            "file": "R77_CHECK.json",
+            "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+            "match": true
+          }
+        ],
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "baseline_source": "git show HEAD:docs/<file> (current HEAD blob)"
+      },
+      "lambda": {
+        "assignment": {
+          "G1": "L0_LOCAL",
+          "G8": "L0_LOCAL",
+          "G11": "L0_LOCAL",
+          "G12": "L0_LOCAL",
+          "G13": "L0_LOCAL",
+          "G14": "L0_LOCAL",
+          "G16": "L0_LOCAL",
+          "G17": "L0_LOCAL",
+          "G18": "L0_LOCAL",
+          "G20": "L0_LOCAL",
+          "G3": "L1_HOST",
+          "G19": "L1_HOST",
+          "L2": "L1_HOST",
+          "L3-b": "L1_HOST",
+          "R75-cascade": "L1_HOST"
+        },
+        "n_debts": 15,
+        "n_l0": 10,
+        "n_l1": 5,
+        "n_unclassified": 0,
+        "n_multilayer": 0,
+        "n_assigned_not_in_ledger": 0,
+        "n_barriers_in_ledger": 0,
+        "barriers_in_ledger": [],
+        "barriers": [
+          "theorem_R",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "strict_RSI",
+          "sigma_fully_surpasses_attention"
+        ],
+        "lambda_total": true,
+        "lambda_disjoint": true,
+        "lambda_exact": true
+      },
+      "witness": {
+        "rows": [
+          {
+            "id": "G13",
+            "file": "docs/R66_G13_CHAIN_REPRO.json",
+            "n_fields": 2,
+            "field_results": [
+              {
+                "key": "format",
+                "expected": "R66_G13_CHAIN_REPRO",
+                "got": "R66_G13_CHAIN_REPRO"
+              },
+              {
+                "key": "n_fail",
+                "expected": 11,
+                "got": 11
+              }
+            ],
+            "evidence_present": true,
+            "ledger_cleared": false,
+            "syn": false
+          },
+          {
+            "id": "G16",
+            "file": "docs/R70_CHECK.json",
+            "n_fields": 2,
+            "field_results": [
+              {
+                "key": "relations.g18_row_count",
+                "expected": 36,
+                "got": 36
+              },
+              {
+                "key": "relations.g18_verdict",
+                "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+                "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+              }
+            ],
+            "evidence_present": true,
+            "ledger_cleared": false,
+            "syn": false
+          },
+          {
+            "id": "G17",
+            "file": "docs/R74_CHECK.json",
+            "n_fields": 2,
+            "field_results": [
+              {
+                "key": "relations.t12a_bound_is_tight",
+                "expected": true,
+                "got": true
+              },
+              {
+                "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+                "expected": 8.0,
+                "got": 8.0
+              }
+            ],
+            "evidence_present": true,
+            "ledger_cleared": false,
+            "syn": false
+          },
+          {
+            "id": "G18",
+            "file": "docs/R70_CHECK.json",
+            "n_fields": 1,
+            "field_results": [
+              {
+                "key": "relations.nonlinear_readout_trainable",
+                "expected": false,
+                "got": false
+              }
+            ],
+            "evidence_present": true,
+            "ledger_cleared": false,
+            "syn": false
+          },
+          {
+            "id": "G20",
+            "file": "docs/R78_CHECK.json",
+            "n_fields": 2,
+            "field_results": [
+              {
+                "key": "relations.g20_namespace_layer_delivered",
+                "expected": true,
+                "got": true
+              },
+              {
+                "key": "relations.g20_historical_conflict_erased",
+                "expected": false,
+                "got": false
+              }
+            ],
+            "evidence_present": true,
+            "ledger_cleared": false,
+            "syn": false
+          }
+        ],
+        "n_witness_checks": 5,
+        "n_fields_read": 9,
+        "n_evidence_present": 5,
+        "n_unsynced": 5,
+        "unsynced_ids": [
+          "G13",
+          "G16",
+          "G17",
+          "G18",
+          "G20"
+        ],
+        "n_cleared_in_history": 0,
+        "all_syn": false
+      },
+      "closure": {
+        "rows": [
+          {
+            "id": "G1",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 目标机上的自评估写优先策略真跑与配对 CI；本沙盒零 torch",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G3",
+            "layer": "L1_HOST",
+            "condition": "REQUIRES: 1B oracle 权重 + torch/GPU 目标机 + 逐位对照复跑",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G8",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 归档重跑口径的事实显式登记，不改历史判据、不放宽断言",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G11",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 设备侧 chunked scan 的变系数实现与目标机二进制验证",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G12",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 可写读出地址在 C 契约内的实现与像门复验",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G13",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 干净 HEAD 全链复跑的 11 条级联 FAIL 消除或显式自洽登记",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G14",
+            "layer": "L0_LOCAL",
+            "condition": "REQUIRES: 训练侧 lambda/alpha 投影与真实训练框架、目标机",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G16",
+            "layer": "L0_LOCAL",
+            "condition": "CLOSED_BY: R70 G18 36 行网格已判非线性读出紧界（证据已落盘）",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G17",
+            "layer": "L0_LOCAL",
+            "condition": "CLOSED_BY: R74 189 行网格已判 D_res<=m*b 上界紧性（证据已落盘）",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G18",
+            "layer": "L0_LOCAL",
+            "condition": "CLOSED_BY: R70 G18 已判 trainable/hardware-friendly 读出（证据已落盘）",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G19",
+            "layer": "L1_HOST",
+            "condition": "REQUIRES: 真实 LM 任务上的紧性实测 + ppl/配对 CI + 目标机权重",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "G20",
+            "layer": "L0_LOCAL",
+            "condition": "CLOSED_BY: R78 命名规范层 kappa 已交付；历史冲突仍如实登记",
+            "format_ok": true,
+            "has_host_condition": false,
+            "l1_host_ok": true
+          },
+          {
+            "id": "L2",
+            "layer": "L1_HOST",
+            "condition": "REQUIRES: 1B LM + 标准 benchmark + ppl + 配对 CI + torch/GPU 目标机",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "L3-b",
+            "layer": "L1_HOST",
+            "condition": "REQUIRES: 设备二进制落盘与目标机端到端验证",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          },
+          {
+            "id": "R75-cascade",
+            "layer": "L1_HOST",
+            "condition": "REQUIRES: 有 torch 的目标机重跑 V22-V26 级联",
+            "format_ok": true,
+            "has_host_condition": true,
+            "l1_host_ok": true
+          }
+        ],
+        "n_missing_closure": 0,
+        "n_format_violations": 0,
+        "n_l1_without_host_condition": 0
+      },
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t15d_t14_verdict": "T14_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "t15d_t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "gates": {
+        "n_frozen_files": 8,
+        "n_hash_mismatches": 0,
+        "true_freeze_gate": true,
+        "true_witness_gate": true,
+        "strata_nonempty_gate": true,
+        "no_overturn_gate": true
+      },
+      "scope": "账本元数据的纯只读分层 + 证据真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动"
+    },
+    "t16a": {
+      "preregistered_guess": "存在债务无分层/多层，或定义性边界混进账本",
+      "falsified": true,
+      "n_hits": 0,
+      "n_debts": 15,
+      "n_l0": 10,
+      "n_l1": 5,
+      "n_unclassified": 0,
+      "n_multilayer": 0,
+      "n_assigned_not_in_ledger": 0,
+      "n_barriers_in_ledger": 0,
+      "barriers": [
+        "theorem_R",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "strict_RSI",
+        "sigma_fully_surpasses_attention"
+      ],
+      "assignment": {
+        "G1": "L0_LOCAL",
+        "G8": "L0_LOCAL",
+        "G11": "L0_LOCAL",
+        "G12": "L0_LOCAL",
+        "G13": "L0_LOCAL",
+        "G14": "L0_LOCAL",
+        "G16": "L0_LOCAL",
+        "G17": "L0_LOCAL",
+        "G18": "L0_LOCAL",
+        "G20": "L0_LOCAL",
+        "G3": "L1_HOST",
+        "G19": "L1_HOST",
+        "L2": "L1_HOST",
+        "L3-b": "L1_HOST",
+        "R75-cascade": "L1_HOST"
+      },
+      "note": "★ λ 在 15 笔上完备且互斥：L0_LOCAL 10 笔 / L1_HOST 5 笔，0 未分层、0 多层、0 越界；7 项定义性不可闭合边界（定理 R、P3–P6、严格 RSI、全超 attention）一项都没混进账本"
+    },
+    "t16b": {
+      "preregistered_guess": "所有有现存证据的债务，账本状态都与之同步",
+      "falsified": false,
+      "hit": true,
+      "n_hits": 5,
+      "n_witness_checks": 5,
+      "n_fields_read": 9,
+      "n_evidence_present": 5,
+      "n_unsynced": 5,
+      "unsynced_ids": [
+        "G13",
+        "G16",
+        "G17",
+        "G18",
+        "G20"
+      ],
+      "n_cleared_in_history": 0,
+      "rows": [
+        {
+          "id": "G13",
+          "file": "docs/R66_G13_CHAIN_REPRO.json",
+          "n_fields": 2,
+          "field_results": [
+            {
+              "key": "format",
+              "expected": "R66_G13_CHAIN_REPRO",
+              "got": "R66_G13_CHAIN_REPRO"
+            },
+            {
+              "key": "n_fail",
+              "expected": 11,
+              "got": 11
+            }
+          ],
+          "evidence_present": true,
+          "ledger_cleared": false,
+          "syn": false
+        },
+        {
+          "id": "G16",
+          "file": "docs/R70_CHECK.json",
+          "n_fields": 2,
+          "field_results": [
+            {
+              "key": "relations.g18_row_count",
+              "expected": 36,
+              "got": 36
+            },
+            {
+              "key": "relations.g18_verdict",
+              "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+              "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+            }
+          ],
+          "evidence_present": true,
+          "ledger_cleared": false,
+          "syn": false
+        },
+        {
+          "id": "G17",
+          "file": "docs/R74_CHECK.json",
+          "n_fields": 2,
+          "field_results": [
+            {
+              "key": "relations.t12a_bound_is_tight",
+              "expected": true,
+              "got": true
+            },
+            {
+              "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+              "expected": 8.0,
+              "got": 8.0
+            }
+          ],
+          "evidence_present": true,
+          "ledger_cleared": false,
+          "syn": false
+        },
+        {
+          "id": "G18",
+          "file": "docs/R70_CHECK.json",
+          "n_fields": 1,
+          "field_results": [
+            {
+              "key": "relations.nonlinear_readout_trainable",
+              "expected": false,
+              "got": false
+            }
+          ],
+          "evidence_present": true,
+          "ledger_cleared": false,
+          "syn": false
+        },
+        {
+          "id": "G20",
+          "file": "docs/R78_CHECK.json",
+          "n_fields": 2,
+          "field_results": [
+            {
+              "key": "relations.g20_namespace_layer_delivered",
+              "expected": true,
+              "got": true
+            },
+            {
+              "key": "relations.g20_historical_conflict_erased",
+              "expected": false,
+              "got": false
+            }
+          ],
+          "evidence_present": true,
+          "ledger_cleared": false,
+          "syn": false
+        }
+      ],
+      "note": "★ ★ 预注册强猜测 T16(b′) 被命中而非证伪：5 个 witness 共 9 个字段真回读全部命中，但 R78 账本的 15 个 cleared 位全 False —— append-only 的保守状态位把已经落盘的证据锁成「未清」。如实判 NEEDS_REVIEW 并登记 G21，不回头改任何历史 cleared 位"
+    },
+    "t16c": {
+      "preregistered_guess": "存在债务缺机读闭合条件",
+      "falsified": true,
+      "n_hits": 0,
+      "n_missing_closure": 0,
+      "n_format_violations": 0,
+      "n_l1_without_host_condition": 0,
+      "rows": [
+        {
+          "id": "G1",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 目标机上的自评估写优先策略真跑与配对 CI；本沙盒零 torch",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G3",
+          "layer": "L1_HOST",
+          "condition": "REQUIRES: 1B oracle 权重 + torch/GPU 目标机 + 逐位对照复跑",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G8",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 归档重跑口径的事实显式登记，不改历史判据、不放宽断言",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G11",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 设备侧 chunked scan 的变系数实现与目标机二进制验证",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G12",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 可写读出地址在 C 契约内的实现与像门复验",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G13",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 干净 HEAD 全链复跑的 11 条级联 FAIL 消除或显式自洽登记",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G14",
+          "layer": "L0_LOCAL",
+          "condition": "REQUIRES: 训练侧 lambda/alpha 投影与真实训练框架、目标机",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G16",
+          "layer": "L0_LOCAL",
+          "condition": "CLOSED_BY: R70 G18 36 行网格已判非线性读出紧界（证据已落盘）",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G17",
+          "layer": "L0_LOCAL",
+          "condition": "CLOSED_BY: R74 189 行网格已判 D_res<=m*b 上界紧性（证据已落盘）",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G18",
+          "layer": "L0_LOCAL",
+          "condition": "CLOSED_BY: R70 G18 已判 trainable/hardware-friendly 读出（证据已落盘）",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G19",
+          "layer": "L1_HOST",
+          "condition": "REQUIRES: 真实 LM 任务上的紧性实测 + ppl/配对 CI + 目标机权重",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "G20",
+          "layer": "L0_LOCAL",
+          "condition": "CLOSED_BY: R78 命名规范层 kappa 已交付；历史冲突仍如实登记",
+          "format_ok": true,
+          "has_host_condition": false,
+          "l1_host_ok": true
+        },
+        {
+          "id": "L2",
+          "layer": "L1_HOST",
+          "condition": "REQUIRES: 1B LM + 标准 benchmark + ppl + 配对 CI + torch/GPU 目标机",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "L3-b",
+          "layer": "L1_HOST",
+          "condition": "REQUIRES: 设备二进制落盘与目标机端到端验证",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        },
+        {
+          "id": "R75-cascade",
+          "layer": "L1_HOST",
+          "condition": "REQUIRES: 有 torch 的目标机重跑 V22-V26 级联",
+          "format_ok": true,
+          "has_host_condition": true,
+          "l1_host_ok": true
+        }
+      ],
+      "note": "★ 15 笔闭合条件全机读：0 缺失、0 格式违规、L1_HOST 5 笔全部显式含目标机/权重/torch 条件；witness 是字段级真回读，不是 Path.exists() 安慰剂"
+    },
+    "t16d": {
+      "conservation": {
+        "t14_verdict": "T14_NEEDS_REVIEW",
+        "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+        "t15d_t14_verdict": "T14_NEEDS_REVIEW",
+        "t13_gap_factor": 8.0,
+        "t15d_t13_gap_factor": 8.0,
+        "l2_real_quality_blocked": true,
+        "main_chain_passed": 226,
+        "main_chain_total": 226,
+        "strict_rsi": "NOT_ACHIEVED"
+      },
+      "note": "★ T14 仍 NEEDS_REVIEW、T15 不翻案、8.0× 缺口仍在、定理 R 不变、L2 仍 BLOCKED、主链 226/226 不虚报、n_cleared=0"
+    },
+    "gates": {
+      "n_frozen_files": 8,
+      "n_hash_mismatches": 0,
+      "true_freeze_gate": true,
+      "true_witness_gate": true,
+      "strata_nonempty_gate": true,
+      "no_overturn_gate": true
+    },
+    "new_debt": {
+      "id": "G21",
+      "name": "证据—状态同步债（witness 已落盘但历史 cleared 位未动）",
+      "detail": "5 笔债务（G13/G16/G17/G18/G20）已有真回读证据，但 R78 账本 cleared 全 False。按 append-only 口径本轮不回头改历史位，只在新层登记同步视图；维护侧后续需给出 witness→status 的机读同步层。不销账、不翻案、不假称债务已闭合",
+      "cleared": false
+    },
+    "conformance": {
+      "note": "定理 R 不变、T1/T8/T9/T10/T11/T12/T13/T14/T15 结论逐项不翻案；D_res≤m·b 闭包不变式不变；8.0× 缺口是同一缺口的账本复核，不互相销账"
+    },
+    "verdict": "T16_NEEDS_REVIEW",
+    "scope": "账本元数据的纯只读分层 + 证据真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "strict_rsi": "NOT_ACHIEVED"
+  },
+  "relations": {
+    "t16_verdict": "T16_NEEDS_REVIEW",
+    "t16a_prime_falsified": true,
+    "t16a_prime_n_hits": 0,
+    "t16a_n_debts": 15,
+    "t16a_n_l0": 10,
+    "t16a_n_l1": 5,
+    "t16a_n_unclassified": 0,
+    "t16a_n_multilayer": 0,
+    "t16a_n_assigned_not_in_ledger": 0,
+    "t16a_n_barriers_in_ledger": 0,
+    "t16a_barriers": [
+      "theorem_R",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "strict_RSI",
+      "sigma_fully_surpasses_attention"
+    ],
+    "t16a_assignment": {
+      "G1": "L0_LOCAL",
+      "G8": "L0_LOCAL",
+      "G11": "L0_LOCAL",
+      "G12": "L0_LOCAL",
+      "G13": "L0_LOCAL",
+      "G14": "L0_LOCAL",
+      "G16": "L0_LOCAL",
+      "G17": "L0_LOCAL",
+      "G18": "L0_LOCAL",
+      "G20": "L0_LOCAL",
+      "G3": "L1_HOST",
+      "G19": "L1_HOST",
+      "L2": "L1_HOST",
+      "L3-b": "L1_HOST",
+      "R75-cascade": "L1_HOST"
+    },
+    "t16a_lambda_total": true,
+    "t16a_lambda_disjoint": true,
+    "t16a_lambda_exact": true,
+    "t16b_prime_falsified": false,
+    "t16b_prime_hit": true,
+    "t16b_prime_n_hits": 5,
+    "t16b_n_witness_checks": 5,
+    "t16b_n_fields_read": 9,
+    "t16b_n_evidence_present": 5,
+    "t16b_n_unsynced": 5,
+    "t16b_unsynced_ids": [
+      "G13",
+      "G16",
+      "G17",
+      "G18",
+      "G20"
+    ],
+    "t16b_n_cleared_in_history": 0,
+    "t16b_all_syn": false,
+    "t16b_rows": [
+      {
+        "id": "G13",
+        "file": "docs/R66_G13_CHAIN_REPRO.json",
+        "n_fields": 2,
+        "field_results": [
+          {
+            "key": "format",
+            "expected": "R66_G13_CHAIN_REPRO",
+            "got": "R66_G13_CHAIN_REPRO"
+          },
+          {
+            "key": "n_fail",
+            "expected": 11,
+            "got": 11
+          }
+        ],
+        "evidence_present": true,
+        "ledger_cleared": false,
+        "syn": false
+      },
+      {
+        "id": "G16",
+        "file": "docs/R70_CHECK.json",
+        "n_fields": 2,
+        "field_results": [
+          {
+            "key": "relations.g18_row_count",
+            "expected": 36,
+            "got": 36
+          },
+          {
+            "key": "relations.g18_verdict",
+            "expected": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT",
+            "got": "G18_BOTH_FALSIFIED_TRIVIAL_PASS_CAUGHT"
+          }
+        ],
+        "evidence_present": true,
+        "ledger_cleared": false,
+        "syn": false
+      },
+      {
+        "id": "G17",
+        "file": "docs/R74_CHECK.json",
+        "n_fields": 2,
+        "field_results": [
+          {
+            "key": "relations.t12a_bound_is_tight",
+            "expected": true,
+            "got": true
+          },
+          {
+            "key": "relations.t12b_gap_factor_at_k_eq_cap_bit",
+            "expected": 8.0,
+            "got": 8.0
+          }
+        ],
+        "evidence_present": true,
+        "ledger_cleared": false,
+        "syn": false
+      },
+      {
+        "id": "G18",
+        "file": "docs/R70_CHECK.json",
+        "n_fields": 1,
+        "field_results": [
+          {
+            "key": "relations.nonlinear_readout_trainable",
+            "expected": false,
+            "got": false
+          }
+        ],
+        "evidence_present": true,
+        "ledger_cleared": false,
+        "syn": false
+      },
+      {
+        "id": "G20",
+        "file": "docs/R78_CHECK.json",
+        "n_fields": 2,
+        "field_results": [
+          {
+            "key": "relations.g20_namespace_layer_delivered",
+            "expected": true,
+            "got": true
+          },
+          {
+            "key": "relations.g20_historical_conflict_erased",
+            "expected": false,
+            "got": false
+          }
+        ],
+        "evidence_present": true,
+        "ledger_cleared": false,
+        "syn": false
+      }
+    ],
+    "t16c_prime_falsified": true,
+    "t16c_prime_n_hits": 0,
+    "t16c_n_missing_closure": 0,
+    "t16c_n_format_violations": 0,
+    "t16c_n_l1_without_host_condition": 0,
+    "t16c_rows": [
+      {
+        "id": "G1",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 目标机上的自评估写优先策略真跑与配对 CI；本沙盒零 torch",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G3",
+        "layer": "L1_HOST",
+        "condition": "REQUIRES: 1B oracle 权重 + torch/GPU 目标机 + 逐位对照复跑",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G8",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 归档重跑口径的事实显式登记，不改历史判据、不放宽断言",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G11",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 设备侧 chunked scan 的变系数实现与目标机二进制验证",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G12",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 可写读出地址在 C 契约内的实现与像门复验",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G13",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 干净 HEAD 全链复跑的 11 条级联 FAIL 消除或显式自洽登记",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G14",
+        "layer": "L0_LOCAL",
+        "condition": "REQUIRES: 训练侧 lambda/alpha 投影与真实训练框架、目标机",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G16",
+        "layer": "L0_LOCAL",
+        "condition": "CLOSED_BY: R70 G18 36 行网格已判非线性读出紧界（证据已落盘）",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G17",
+        "layer": "L0_LOCAL",
+        "condition": "CLOSED_BY: R74 189 行网格已判 D_res<=m*b 上界紧性（证据已落盘）",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G18",
+        "layer": "L0_LOCAL",
+        "condition": "CLOSED_BY: R70 G18 已判 trainable/hardware-friendly 读出（证据已落盘）",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G19",
+        "layer": "L1_HOST",
+        "condition": "REQUIRES: 真实 LM 任务上的紧性实测 + ppl/配对 CI + 目标机权重",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "G20",
+        "layer": "L0_LOCAL",
+        "condition": "CLOSED_BY: R78 命名规范层 kappa 已交付；历史冲突仍如实登记",
+        "format_ok": true,
+        "has_host_condition": false,
+        "l1_host_ok": true
+      },
+      {
+        "id": "L2",
+        "layer": "L1_HOST",
+        "condition": "REQUIRES: 1B LM + 标准 benchmark + ppl + 配对 CI + torch/GPU 目标机",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "L3-b",
+        "layer": "L1_HOST",
+        "condition": "REQUIRES: 设备二进制落盘与目标机端到端验证",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      },
+      {
+        "id": "R75-cascade",
+        "layer": "L1_HOST",
+        "condition": "REQUIRES: 有 torch 的目标机重跑 V22-V26 级联",
+        "format_ok": true,
+        "has_host_condition": true,
+        "l1_host_ok": true
+      }
+    ],
+    "t16d": {
+      "t14_verdict": "T14_NEEDS_REVIEW",
+      "t15_verdict": "T15_HOLDS_APPEND_ONLY_NAMESPACE",
+      "t15d_t14_verdict": "T14_NEEDS_REVIEW",
+      "t13_gap_factor": 8.0,
+      "t15d_t13_gap_factor": 8.0,
+      "l2_real_quality_blocked": true,
+      "main_chain_passed": 226,
+      "main_chain_total": 226,
+      "strict_rsi": "NOT_ACHIEVED"
+    },
+    "n_frozen_files": 8,
+    "n_hash_mismatches": 0,
+    "t16a_baseline_source": "git show HEAD:docs/<file> (current HEAD blob)",
+    "t16a_freeze_rows": [
+      {
+        "file": "R70_CHECK.json",
+        "local_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "head_sha256": "fefa1a96255a2141c6af645e18b08a4cc71f13c378da9e83bcea5e7a9fdc51ab",
+        "match": true
+      },
+      {
+        "file": "R71_CHECK.json",
+        "local_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "head_sha256": "634697bde7551178c7a16c5c776198709db914bedc9b0d067dbb5cf78bba8d2f",
+        "match": true
+      },
+      {
+        "file": "R72_CHECK.json",
+        "local_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "head_sha256": "573668ebc502dabdc3efecf4bb33701527b4416ee345fc7e8713fe4713b0205f",
+        "match": true
+      },
+      {
+        "file": "R73_CHECK.json",
+        "local_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "head_sha256": "c6cff08dbd6c290136329ba2fa74c4f6cb130755e4ebcca5c0f804b84b9b9ed2",
+        "match": true
+      },
+      {
+        "file": "R74_CHECK.json",
+        "local_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "head_sha256": "d0b9edcd6e4ff1f348fddd8a64a7186b554841a4f4195eef70bf5866a4351df5",
+        "match": true
+      },
+      {
+        "file": "R75_CHECK.json",
+        "local_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "head_sha256": "f7f3740f28ba7dc9aff5e7cc1de7f9a455c8d743db4b8b35fabb23f5d24e75bb",
+        "match": true
+      },
+      {
+        "file": "R76_CHECK.json",
+        "local_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "head_sha256": "9af6f50a78f61b16139a40a7e1f307992d993ec10072295acce4f661b422c7ff",
+        "match": true
+      },
+      {
+        "file": "R77_CHECK.json",
+        "local_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "head_sha256": "0c7a2c7222e1ce1a9abdd8f9bb8897adbe793582945edc7e19f778345770fe43",
+        "match": true
+      }
+    ],
+    "ledger_n_debts": 15,
+    "ledger_n_cleared": 0,
+    "ledger_ids": [
+      "G1",
+      "G3",
+      "G8",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G16",
+      "G17",
+      "G18",
+      "G19",
+      "G20",
+      "L2",
+      "L3-b",
+      "R75-cascade"
+    ],
+    "ledger_entries": [
+      {
+        "id": "G1",
+        "kind": "self-assessment as write priority",
+        "cleared": false
+      },
+      {
+        "id": "G3",
+        "kind": "1B oracle",
+        "cleared": false
+      },
+      {
+        "id": "G8",
+        "kind": "archival rerun whitewash",
+        "cleared": false
+      },
+      {
+        "id": "G11",
+        "kind": "chunked scan for variable coefficients",
+        "cleared": false
+      },
+      {
+        "id": "G12",
+        "kind": "writable readout address",
+        "cleared": false
+      },
+      {
+        "id": "G13",
+        "kind": "clean-HEAD chain repro",
+        "cleared": false
+      },
+      {
+        "id": "G14",
+        "kind": "trained lambda/alpha projection",
+        "cleared": false
+      },
+      {
+        "id": "G16",
+        "kind": "nonlinear readout tight bound",
+        "cleared": false
+      },
+      {
+        "id": "G17",
+        "kind": "self-diagnostic evidence bound",
+        "cleared": false
+      },
+      {
+        "id": "G18",
+        "kind": "trainable / hardware-friendly readout",
+        "cleared": false
+      },
+      {
+        "id": "G19",
+        "kind": "real-task tightness",
+        "cleared": false
+      },
+      {
+        "id": "G20",
+        "kind": "cross-round metadata key reuse (naming hygiene)",
+        "cleared": false
+      },
+      {
+        "id": "L2",
+        "kind": "real quality axis (1B LM / benchmark / ppl / CI)",
+        "cleared": false
+      },
+      {
+        "id": "L3-b",
+        "kind": "device binary",
+        "cleared": false
+      },
+      {
+        "id": "R75-cascade",
+        "kind": "V22-V26 cascade on a torch host",
+        "cleared": false
+      }
+    ],
+    "true_freeze_gate": true,
+    "trivial_no_freeze": false,
+    "true_witness_gate": true,
+    "trivial_no_witness": false,
+    "strata_nonempty_gate": true,
+    "trivial_no_strata": false,
+    "no_overturn_gate": true,
+    "g21_registered": true,
+    "g21_cleared": false,
+    "main_chain_passed": 226,
+    "main_chain_total": 226,
+    "strict_rsi": "NOT_ACHIEVED",
+    "theorem_r_unchanged": true,
+    "t14_verdict_unchanged": true,
+    "t15_verdict_unchanged": true,
+    "t13_wiring_invariance_unchanged": true,
+    "t10_no_dominance_unchanged": true,
+    "g20_namespace_layer_delivered": true,
+    "g20_historical_conflict_erased": false,
+    "g20_cleared": false,
+    "t14_upgraded_to_holds": false,
+    "historical_cleared_bit_modified": false,
+    "g8_cleared": false,
+    "g11_cleared": false,
+    "g12_cleared": false,
+    "g13_cleared": false,
+    "g14_cleared": false,
+    "g16_cleared": false,
+    "g17_cleared": false,
+    "g18_cleared": false,
+    "g19_cleared": false,
+    "g13_fixed": false,
+    "r69_g13_landed": false,
+    "contract_released": false,
+    "p4_achieved": false,
+    "rsi_reachable": false,
+    "capacity_increased": false,
+    "t5_breakthrough": false,
+    "sigma_fully_surpasses_attention": false,
+    "all_axes_dominant": false,
+    "complete_beyond": false,
+    "l2_local_measurement_done": false,
+    "l2_real_quality_blocked": true,
+    "r75_cascade_rerun_done": false,
+    "device_binary_verified": false,
+    "real_task_gain": false,
+    "registry_wired_as_mixer": false,
+    "self_evolution_running": false,
+    "stratification_sold_as_rsi": false,
+    "stratification_sold_as_quality_gain": false,
+    "evidence_sold_as_debt_closed": false,
+    "sync_fixed_by_editing_history": false,
+    "eight_x_sold_as_new_capability": false,
+    "upstream_in_self_evidence_chain": false,
+    "external_paper_in_evidence_chain": false,
+    "archival_rerun_whitewash": false,
+    "main_chain_all_green": false,
+    "trivial_pass_hidden": false,
+    "zero_deletion": true,
+    "zero_token": true,
+    "attention_files_untouched": true,
+    "registry_py_untouched": true,
+    "existing_source_modified": false
+  },
+  "checksum": "82d3eda3056ea2c29b63ed4dc10438c493aed805ca28fef43e1cf6c3f6e1cb3f",
+  "scope": "账本元数据的纯只读分层 + 证据真回读；零真实 LM / 零标准 benchmark / 零 ppl / 零配对 CI / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+  "strict_rsi": "NOT_ACHIEVED"
+}

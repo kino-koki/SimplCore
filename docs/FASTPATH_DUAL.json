@@ -1,0 +1,91 @@
+{
+  "generated_by": "scripts/fastpath_dual.py",
+  "created": "2026-12-20 19:24:42",
+  "protocol": "同 cfg / 同 seed / 200 步真训，与轴 6 缓存逐项比较；另含小规模前向/梯度对偶",
+  "cases": [
+    {
+      "arm": "sgc",
+      "g": 0.5,
+      "tg": false,
+      "seed": 0,
+      "bpc": 3.6439344065208923,
+      "ref_bpc": 3.6439344065208923,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 0.0,
+      "bitwise": true,
+      "implementation": "unchanged"
+    },
+    {
+      "arm": "sgc",
+      "g": 1.0,
+      "tg": false,
+      "seed": 0,
+      "bpc": 3.6224011723092495,
+      "ref_bpc": 3.6224011723092495,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 0.0,
+      "bitwise": true,
+      "implementation": "unchanged"
+    },
+    {
+      "arm": "mamba",
+      "g": 0.5,
+      "tg": false,
+      "seed": 0,
+      "bpc": 3.534047341923288,
+      "ref_bpc": 3.534047341923288,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 8.881784197001252e-16,
+      "bitwise": false,
+      "implementation": "mamba_parallel_scan"
+    },
+    {
+      "arm": "mamba",
+      "g": 1.0,
+      "tg": false,
+      "seed": 0,
+      "bpc": 3.5332952135373263,
+      "ref_bpc": 3.5332952135373263,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 8.881784197001252e-16,
+      "bitwise": false,
+      "implementation": "mamba_parallel_scan"
+    },
+    {
+      "arm": "transformer",
+      "g": 0.5,
+      "tg": false,
+      "seed": 0,
+      "bpc": 4.115315068194667,
+      "ref_bpc": 4.115315068194667,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 0.0,
+      "bitwise": true,
+      "implementation": "unchanged"
+    },
+    {
+      "arm": "transformer",
+      "g": 1.0,
+      "tg": false,
+      "seed": 0,
+      "bpc": 4.183982108491192,
+      "ref_bpc": 4.183982108491192,
+      "bpc_absdiff": 0.0,
+      "window_maxdiff": 0.0,
+      "bitwise": true,
+      "implementation": "unchanged"
+    }
+  ],
+  "forward_grad_dual": {
+    "sgc_fft_forward_maxdiff": 2.4424906541753444e-15,
+    "sgc_fft_grad_reldiff": 2.3446207686476e-15,
+    "mamba_scan_forward_maxdiff": 3.552713678800501e-15,
+    "mamba_scan_grad_reldiff": 8.837012959651602e-16,
+    "transformer": "已全矩阵化，无新并行路径（登记为已最优）"
+  },
+  "max_window_diff": 8.881784197001252e-16,
+  "max_bpc_diff": 0.0,
+  "verdict": "DUAL_PASS",
+  "note": "mamba 并行 scan 改变浮点结合律 ⇒ 逐窗非逐位、bpc 逐位一致；R7 为容差对偶，不宣称逐位同源",
+  "elapsed_s": 219.24
+}

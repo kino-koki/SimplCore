@@ -1,0 +1,169 @@
+{
+  "format": "R84_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R84_CHECK.json"
+    },
+    {
+      "name": "★ ★ 预注册结论：T21_HOLDS_ONESHOT_CALIBRATION",
+      "ok": true,
+      "value": "T21_HOLDS_ONESHOT_CALIBRATION"
+    },
+    {
+      "name": "★ ★ 预测行是 R83 的 iteration=2 / R84 且原文标注非真实新报告",
+      "ok": true,
+      "value": "T21(a) 的预测来源"
+    },
+    {
+      "name": "★ ★ S_real=41 分量从当前 HEAD 5 份报告独立真回读",
+      "ok": true,
+      "value": "digest 可复算"
+    },
+    {
+      "name": "★ ★ 5 项校准 0 违反 / 41 字段 0 diff / 四方 digest 一致",
+      "ok": true,
+      "value": "T21(a′) 0 命中被证伪"
+    },
+    {
+      "name": "★ 校准是元层实测：不新开 Φ 步、不写历史位、出口仍在沙盒外",
+      "ok": true,
+      "value": "T21(b′) 证伪"
+    },
+    {
+      "name": "★ ★ 一次性门：calibration_count=1，造层通道关闭",
+      "ok": true,
+      "value": "T21(c′) 证伪"
+    },
+    {
+      "name": "★ ★ 六个预注册强猜测全证伪（含 3 个兑现即达成类）",
+      "ok": true,
+      "value": "6/6"
+    },
+    {
+      "name": "★ ★ 一次性声明：后续继续不再生成新轮次报告，不登记新债",
+      "ok": true,
+      "value": "反仪式约定"
+    },
+    {
+      "name": "★ 六道门与冻结：真冻结/真回读/真校准/不翻案/一次性/反仪式",
+      "ok": true,
+      "value": "基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ 守恒：T19/T20 判定不变、8.0× 仍在、L2 BLOCKED、226/226",
+      "ok": true,
+      "value": "同一缺口的兑现复核"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe sections; R83 predictive row (iteration 2 / R84) redeemed as a real round wi"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，14 项独立重算",
+      "ok": true,
+      "value": "14"
+    },
+    {
+      "name": "★ 221/221 污染负例全被 REJECT",
+      "ok": true,
+      "value": "221/221"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 纯只读派生：零写文件调用 / 零架构模块 import",
+      "ok": true,
+      "value": "冻结基线来自当前 HEAD blob"
+    },
+    {
+      "name": "★ 独立验证器自包含：零外部报告文件读取",
+      "ok": true,
+      "value": "S126 自包含"
+    },
+    {
+      "name": "★ ★ 相对 R83 HEAD 零既有源码改动",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §7 一次性声明 + S124–S127",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T21 + 兑现校准 + 一次性门 + 守恒清单",
+      "ok": true,
+      "value": "不冒充达成"
+    },
+    {
+      "name": "★ 停止条件 §46 含 S124–S127 且 §45/§44/§43 历史逐字保留",
+      "ok": true,
+      "value": "§46 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R84 置顶且 R83 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记兑现校准、一次性门与 NOT_ACHIEVED",
+      "ok": true,
+      "value": "不冒充达成"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V50 已接入",
+      "ok": true,
+      "value": "V50 spec 存在"
+    },
+    {
+      "name": "★ R83 结论不翻案（T20 HOLDS / 不动点 / G24 未登记）",
+      "ok": true,
+      "value": "R83 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉通道关闭告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause termination.note: channel-closure clause removed (S127)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "元层校准轮：预测行首次真实兑现 + 一次性门关闭造层通道；零真实 LM / 零标准 benchmark / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "元层校准轮：把 R83 的一条预测性迭代首次兑现为真实轮次，然后关闭造层通道。★ ★ R83 的 `per_iteration[1]`（iteration=2 / R84）预测41 分量、0 diff、`matches=true`、digest `02293b9c…9052`；本轮 `S_real` 从当前 HEAD 5 份报告字段级独立真回读 41 分量（非复制 R83 数组），5 项校准 0 违反、41 字段 0 diff、pi / R83 state_digest / final_digest / S_real 四方 digest 一致。★ ★ 六个预注册强猜测全证伪：真实兑现不改判定分量、出口仍在沙盒外、一次性门不可放宽、三个『兑现即达成』类全不成立。★ ★ 一次性门生效：calibration_count=1，契约内『继续 → 造新层』通道关闭，第二次同类兑现判RITUAL_DUPLICATE_REJECTED；本轮不登记新债。T19/T20 判定、8.0× 缺口、定理 R、L2 BLOCKED、226/226 全部不翻案；严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

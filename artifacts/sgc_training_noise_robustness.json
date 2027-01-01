@@ -1,0 +1,338 @@
+{
+ "protocol": "训练噪声下的端到端梯度真训：3 臂 × 2 噪声档 × 3 seeds，嵌入级高斯扰动（相对 std），评估零噪声",
+ "preregistered": {
+  "A": "18 组 val_loss 有限且比初始 NLL 低 >0.3",
+  "B": "三臂 noise−clean 劣化 CI95 上界<0.25",
+  "C": "sparse 劣化 − best/gated 劣化 的 CI95 上界<0.10",
+  "D": "noisy(sparse)−noisy(best) CI95 下界>−0.05",
+  "F": "噪声档不新增参数/状态/算子，参数账与 clean 相同"
+ },
+ "config": {
+  "steps": 200,
+  "batch": 4,
+  "lr": 0.0003,
+  "seq_len": 128,
+  "seeds": [
+   1234,
+   1235,
+   1236
+  ],
+  "noise": [
+   0.0,
+   0.1
+  ],
+  "data": "data/processed/expansion_demo",
+  "arms": {
+   "best": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0"
+   ],
+   "gated": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0",
+    "sgc_u_pole_recall_enabled=true",
+    "sgc_u_pole_recall_sub_slots=32",
+    "sgc_h_code_dim=8",
+    "sgc_h_tag_dim=8",
+    "sgc_u_pole_recall_bits=12",
+    "sgc_u_pole_recall_read_scale=1.0",
+    "sgc_u_pole_recall_write_gate=false",
+    "sgc_u_pole_recall_code_source=content",
+    "sgc_u_pole_recall_gated_only=true"
+   ],
+   "sparse": [
+    "vocab_size=64",
+    "sgc_init_mode=linear",
+    "sgc_kernel_norm=analytic_l2",
+    "sgc_u_pole_expand_enabled=true",
+    "sgc_u_pole_expand_rank=4",
+    "sgc_u_pole_expand_readout_gain=10.0",
+    "sgc_u_pole_recall_enabled=true",
+    "sgc_u_pole_recall_sub_slots=32",
+    "sgc_h_code_dim=8",
+    "sgc_h_tag_dim=8",
+    "sgc_u_pole_recall_bits=12",
+    "sgc_u_pole_recall_read_scale=1.0",
+    "sgc_u_pole_recall_write_gate=false",
+    "sgc_u_pole_recall_code_source=content",
+    "sgc_u_pole_recall_gated_only=true",
+    "sgc_u_pole_recall_sparse_readout=true"
+   ]
+  },
+  "config": "与 §9–§14 同量级的自写轻量循环；与 CLI 训练读数不混算"
+ },
+ "results": {
+  "best_0.0": [
+   {
+    "arm": "best",
+    "noise": 0.0,
+    "seed": 1234,
+    "init_nll": 4.203828130449567,
+    "val_nll": 2.4771199907575334,
+    "delta": -1.7267081396920338,
+    "params": 518274,
+    "wall_s": 12.104689836502075
+   },
+   {
+    "arm": "best",
+    "noise": 0.0,
+    "seed": 1235,
+    "init_nll": 4.208451611655099,
+    "val_nll": 2.4865170887538364,
+    "delta": -1.7219345229012628,
+    "params": 518274,
+    "wall_s": 12.203099250793457
+   },
+   {
+    "arm": "best",
+    "noise": 0.0,
+    "seed": 1236,
+    "init_nll": 4.1763531139918735,
+    "val_nll": 2.497532435825893,
+    "delta": -1.6788206781659807,
+    "params": 518274,
+    "wall_s": 11.453256607055664
+   }
+  ],
+  "best_0.1": [
+   {
+    "arm": "best",
+    "noise": 0.1,
+    "seed": 1234,
+    "init_nll": 4.2031290871756415,
+    "val_nll": 2.477118764604841,
+    "delta": -1.7260103225708003,
+    "params": 518274,
+    "wall_s": 10.31447720527649
+   },
+   {
+    "arm": "best",
+    "noise": 0.1,
+    "seed": 1235,
+    "init_nll": 4.2081162588936945,
+    "val_nll": 2.4868084362574985,
+    "delta": -1.721307822636196,
+    "params": 518274,
+    "wall_s": 10.590331554412842
+   },
+   {
+    "arm": "best",
+    "noise": 0.1,
+    "seed": 1236,
+    "init_nll": 4.178211757114956,
+    "val_nll": 2.4977780069623674,
+    "delta": -1.6804337501525883,
+    "params": 518274,
+    "wall_s": 11.953257322311401
+   }
+  ],
+  "gated_0.0": [
+   {
+    "arm": "gated",
+    "noise": 0.0,
+    "seed": 1234,
+    "init_nll": 4.223950181688581,
+    "val_nll": 2.4975933688027516,
+    "delta": -1.7263568128858293,
+    "params": 522756,
+    "wall_s": 18.169435262680054
+   },
+   {
+    "arm": "gated",
+    "noise": 0.0,
+    "seed": 1235,
+    "init_nll": 4.206222466060093,
+    "val_nll": 2.497985771724156,
+    "delta": -1.708236694335937,
+    "params": 522756,
+    "wall_s": 17.71647047996521
+   },
+   {
+    "arm": "gated",
+    "noise": 0.0,
+    "seed": 1236,
+    "init_nll": 4.204743453434536,
+    "val_nll": 2.5024425983428955,
+    "delta": -1.7023008550916403,
+    "params": 522756,
+    "wall_s": 18.070494651794434
+   }
+  ],
+  "gated_0.1": [
+   {
+    "arm": "gated",
+    "noise": 0.1,
+    "seed": 1234,
+    "init_nll": 4.223208291190011,
+    "val_nll": 2.493831600461687,
+    "delta": -1.7293766907283241,
+    "params": 522756,
+    "wall_s": 17.832810401916504
+   },
+   {
+    "arm": "gated",
+    "noise": 0.1,
+    "seed": 1235,
+    "init_nll": 4.2101978574480325,
+    "val_nll": 2.496085916246687,
+    "delta": -1.7141119412013457,
+    "params": 522756,
+    "wall_s": 16.57457947731018
+   },
+   {
+    "arm": "gated",
+    "noise": 0.1,
+    "seed": 1236,
+    "init_nll": 4.200780255453927,
+    "val_nll": 2.5007703644888744,
+    "delta": -1.700009890965053,
+    "params": 522756,
+    "wall_s": 17.774805784225464
+   }
+  ],
+  "sparse_0.0": [
+   {
+    "arm": "sparse",
+    "noise": 0.0,
+    "seed": 1234,
+    "init_nll": 4.2240183012826105,
+    "val_nll": 2.496342965534755,
+    "delta": -1.7276753357478554,
+    "params": 522756,
+    "wall_s": 16.55619168281555
+   },
+   {
+    "arm": "sparse",
+    "noise": 0.0,
+    "seed": 1235,
+    "init_nll": 4.206351552690778,
+    "val_nll": 2.4982572964259555,
+    "delta": -1.7080942562648227,
+    "params": 522756,
+    "wall_s": 16.817513465881348
+   },
+   {
+    "arm": "sparse",
+    "noise": 0.0,
+    "seed": 1236,
+    "init_nll": 4.204574516841343,
+    "val_nll": 2.5026975018637523,
+    "delta": -1.7018770149775908,
+    "params": 522756,
+    "wall_s": 18.270871877670288
+   }
+  ],
+  "sparse_0.1": [
+   {
+    "arm": "sparse",
+    "noise": 0.1,
+    "seed": 1234,
+    "init_nll": 4.2230866977146695,
+    "val_nll": 2.493999753679548,
+    "delta": -1.7290869440351213,
+    "params": 522756,
+    "wall_s": 18.387717247009277
+   },
+   {
+    "arm": "sparse",
+    "noise": 0.1,
+    "seed": 1235,
+    "init_nll": 4.21050671168736,
+    "val_nll": 2.4964326790400913,
+    "delta": -1.714074032647269,
+    "params": 522756,
+    "wall_s": 18.585920810699463
+   },
+   {
+    "arm": "sparse",
+    "noise": 0.1,
+    "seed": 1236,
+    "init_nll": 4.200135707855225,
+    "val_nll": 2.500069788524083,
+    "delta": -1.7000659193311418,
+    "params": 522756,
+    "wall_s": 18.6020085811615
+   }
+  ]
+ },
+ "init_nll_mean": 4.206436997368222,
+ "degradation": {
+  "best": {
+   "mean": 0.0001785641624814834,
+   "ci95": [
+    -1.2261526922685562e-06,
+    0.0002913475036621094
+   ],
+   "n": 3,
+   "seeds_positive": 1
+  },
+  "gated": {
+   "mean": -0.0024446192241849296,
+   "ci95": [
+    -0.003761768341064453,
+    -0.0016722338540211545
+   ],
+   "n": 3,
+   "seeds_positive": 3
+  },
+  "sparse": {
+   "mean": -0.0022651808602468884,
+   "ci95": [
+    -0.0026277133396694907,
+    -0.0018246173858642578
+   ],
+   "n": 3,
+   "seeds_positive": 3
+  }
+ },
+ "paired_sparse_minus_best_deg": {
+  "mean": -0.002443745022728372,
+  "ci95": [
+   -0.0028732844761441,
+   -0.002115964889526367
+  ],
+  "n": 3,
+  "seeds_positive": 3
+ },
+ "paired_sparse_minus_gated_deg": {
+  "mean": 0.0001794383639380411,
+  "ci95": [
+   -0.0009554794856483362,
+   0.0014185564858575361
+  ],
+  "n": 3,
+  "seeds_positive": 1
+ },
+ "noisy_sparse_minus_noisy_best": {
+  "mean": 0.009599004473005065,
+  "ci95": [
+   0.002291781561715389,
+   0.01688098907470703
+  ],
+  "n": 3,
+  "seeds_positive": 0
+ },
+ "checks": {
+  "A_converge": true,
+  "B_degradation_bounded": true,
+  "C_not_worse_than_arms": true,
+  "D_noisy_no_regression": true,
+  "F_no_cost_growth": true
+ },
+ "verdict": "TRAINING_NOISE_ROBUST",
+ "honest_boundaries": [
+  "噪声只加在训练侧 tok_emb 输出（相对 std 的嵌入级扰动），  不是标签噪声/数据增强；评估侧零噪声。",
+  "自写轻量训练循环与 CLI 口径同量级但不等价，  不与 verify_sparse_readout.py 或 §9–§14 的 wall/NLL 读数混算。",
+  "tiny.yaml 规模、200 步 / 102400 tokens 量级、2 vCPU，  不等于 §6 的 130M/790M 规模化真训或公开基准横评。",
+  "只判定「表/门控轴在训练噪声下不比无表主干更脆」，  不宣称任意噪声强度或训练扰动类型下的普适稳健性。",
+  "三形式对偶与纯度由 verify_sparse_readout.py 的 A/B 判定，  本脚本不重复宣称；不宣称超越任何基线、SOTA 或跨环境便宜。"
+ ]
+}

@@ -1,0 +1,410 @@
+{
+  "meta": {
+    "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
+    "generated_by": "scripts/omni_ledger.py",
+    "claims": 16,
+    "verdict_counts": {
+      "PASS": 15,
+      "FAIL": 0,
+      "NOT_EXECUTED": 1
+    },
+    "note": "各台判据互相独立、不冲抵；边界列逐条如实登记"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "title": "零状态增量：折叠档 = 历史最佳单臂",
+      "sources": [
+        "OMNI_SGC_BENCH.json",
+        "OMNI_ZERO_COST_PREREG.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=128": 16064,
+        "L=512": 16064
+      },
+      "boundary": "状态与 L 无关；每路账，不是并发路数总和"
+    },
+    {
+      "id": "C2",
+      "title": "零时间代价：≤ 历史最佳 ×1.10",
+      "sources": [
+        "OMNI_SGC_BENCH.json"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=128": [
+          113.8,
+          118.0
+        ],
+        "L=512": [
+          97.1,
+          100.84
+        ]
+      },
+      "boundary": "小数组测量有噪声；相对 mamba3 常数并非更便宜"
+    },
+    {
+      "id": "C3",
+      "title": "质量不劣于历史最佳（+0.001 bpc）",
+      "sources": [
+        "OMNI_SGC_BENCH.json"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=128": [
+          6.4145,
+          6.4145
+        ],
+        "L=512": [
+          6.419,
+          6.4191
+        ]
+      },
+      "boundary": "机制对照，非端到端真训"
+    },
+    {
+      "id": "C4",
+      "title": "超 Transformer 与 Mamba3（严格 Z4：CI 上界<0 且赢窗全胜）",
+      "sources": [
+        "OMNI_SGC_BENCH.json",
+        "OMNI_ZERO_COST_PREREG.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=128/rope-attn": [
+          -0.1087,
+          [
+            -0.1187,
+            -0.0981
+          ],
+          "18/18"
+        ],
+        "L=128/mamba3": [
+          -0.1492,
+          [
+            -0.158,
+            -0.1402
+          ],
+          "18/18"
+        ],
+        "L=512/rope-attn": [
+          -0.1011,
+          [
+            -0.1068,
+            -0.0949
+          ],
+          "18/18"
+        ],
+        "L=512/mamba3": [
+          -0.1217,
+          [
+            -0.1266,
+            -0.1165
+          ],
+          "18/18"
+        ]
+      },
+      "boundary": "冻结混合器 + 闭式 ridge readout；mamba3 为三理念公式级复刻"
+    },
+    {
+      "id": "C5",
+      "title": "10M token 流式：状态恒定、数值有限、吞吐稳定、流式 bpc 占优",
+      "sources": [
+        "OMNI_10M_BENCH.json",
+        "OMNI_10M_BENCH.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "tokens": 10000000,
+        "state_per_lane": 16064,
+        "us_per_token_first_last": [
+          6.726,
+          6.615
+        ],
+        "stream_bpc": [
+          6.4031,
+          6.5851
+        ]
+      },
+      "boundary": "语料为 corpus.txt 确定性循环扩展；不冒充 10M token 真训"
+    },
+    {
+      "id": "C6",
+      "title": "单路 ⇄ 批量逐位对偶（同套公式凭据）",
+      "sources": [
+        "OMNI_DUALITY.json",
+        "OMNI_DUALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "cases": 12,
+        "passed": 12,
+        "max_err": 5e-07,
+        "tol": 2e-05
+      },
+      "boundary": "numpy 公式级对偶；不等于 torch 三形式对偶"
+    },
+    {
+      "id": "C7",
+      "title": "端到端梯度真训 E1~E4（numpy 自动微分）",
+      "sources": [
+        "OMNI_E2E_TRAIN.json",
+        "OMNI_E2E_PREREG.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "gradcheck": 1.5125297636399717e-07,
+        "bpc": {
+          "omni": 4.69826010590877,
+          "sgc": 4.698212976437584,
+          "mamba": 4.793906654981147,
+          "transformer": 4.935046635838945
+        },
+        "vs_mamba": -0.0956465490723769,
+        "vs_transformer": -0.236786529930175
+      },
+      "boundary": "折叠语义构造期吸收入 E 初始化；fold_probe 轴在本台无对应算子"
+    },
+    {
+      "id": "C8",
+      "title": "第二真实语料 CHANGELOG.md 同档复跑",
+      "sources": [
+        "OMNI_SECOND_CORPUS_BENCH.json",
+        "OMNI_ROBUSTNESS.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=128": {
+          "bpc": 6.3824,
+          "win_vs_attn": "17/18"
+        },
+        "L=512": {
+          "bpc": 6.3718,
+          "win_vs_attn": "18/18"
+        }
+      },
+      "boundary": "复跑口径 = 逐位等于最佳 + CI95 上界<0；L=128 赢窗 17/18 在严格 Z4 口径下 FAIL，如实登记，不冲抵主台"
+    },
+    {
+      "id": "C9",
+      "title": "长度外推：训练 L=256 → 4 个更大评估档全胜",
+      "sources": [
+        "OMNI_EXTRAP_BENCH.json"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "eval=512": {
+          "bpc": 6.4118,
+          "state": 16064,
+          "vs_attn": -0.1105
+        },
+        "eval=1024": {
+          "bpc": 6.4116,
+          "state": 16064,
+          "vs_attn": -0.1138
+        },
+        "eval=2048": {
+          "bpc": 6.4091,
+          "state": 16064,
+          "vs_attn": -0.1166
+        },
+        "eval=4096": {
+          "bpc": 6.4098,
+          "state": 16064,
+          "vs_attn": -0.1153
+        }
+      },
+      "boundary": "评估窗由独立种子切分，内容区不重叠"
+    },
+    {
+      "id": "C10",
+      "title": "联想召回台：精确取回 EM 保持且状态逐格相等",
+      "sources": [
+        "OMNI_RECALL_BENCH.json",
+        "OMNI_RECALL_BENCH.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "L=256/p=4": [
+          0.7222,
+          0.7083,
+          12976
+        ],
+        "L=256/p=16": [
+          0.6806,
+          0.6528,
+          12976
+        ],
+        "L=1024/p=4": [
+          0.7917,
+          0.7917,
+          12976
+        ],
+        "L=1024/p=16": [
+          0.625,
+          0.625,
+          12976
+        ],
+        "L=4096/p=4": [
+          0.8194,
+          0.7917,
+          12976
+        ],
+        "L=4096/p=16": [
+          0.6528,
+          0.5972,
+          12976
+        ]
+      },
+      "boundary": "召回台口径 local_kernel=0 / pole_bank_gain=0 / sgc_blend=0，不与建模台冲抵"
+    },
+    {
+      "id": "C11",
+      "title": "折叠消融：A1 状态恒定 / A2 不劣 / A3 全变体胜两对手",
+      "sources": [
+        "OMNI_ABLATION_BENCH.json",
+        "OMNI_ABLATION_BENCH.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "gates": {
+          "A1": true,
+          "A2": true,
+          "A3": true,
+          "A4": true
+        },
+        "delta_vs_full": {
+          "L=128/no_u": 0.0,
+          "L=128/no_probe": 0.0,
+          "L=128/spec_on": 0.0,
+          "L=128/bare": 0.0,
+          "L=512/no_u": 0.0,
+          "L=512/no_probe": 0.0,
+          "L=512/spec_on": 0.0001,
+          "L=512/bare": 0.0001
+        }
+      },
+      "boundary": "事后归因，正式档增益产物前固定；消融不做选档"
+    },
+    {
+      "id": "C12",
+      "title": "单变量敏感性：λ / 训练预算 / seeds / 词表宽度",
+      "sources": [
+        "OMNI_SENSITIVITY_BENCH.json"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "gates": {
+          "S1": true,
+          "S2": true,
+          "S3": true
+        },
+        "cells": 10,
+        "grid": [
+          "lambda=1e-3",
+          "lambda=1e-2",
+          "lambda=1e-1",
+          "n_train=6",
+          "n_train=8",
+          "n_train=12",
+          "seeds=5",
+          "V=64",
+          "V=96",
+          "V=128"
+        ]
+      },
+      "boundary": "corpus.txt 实际仅 62 个不同字符；V 变化只加未用 one-hot 列，非跨词表规模证据"
+    },
+    {
+      "id": "C13",
+      "title": "全 SGC 模块覆盖账本 + 门禁自证",
+      "sources": [
+        "OMNI_SGC_GATE.json",
+        "OMNI_SGC.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "modules": 11,
+        "gate_pass_count": 49,
+        "gate_fail_count": 0,
+        "not_executed": [
+          "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
+          "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照",
+          "350M/1B/3B 端到端梯度真训与规模化质量仲裁",
+          "GPU 内核 / 编译前向 / 融合热路径的实测收益",
+          "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"
+        ]
+      },
+      "boundary": "覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测"
+    },
+    {
+      "id": "C15",
+      "title": "状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4",
+      "sources": [
+        "OMNI_STATE_ACCOUNTING.json",
+        "OMNI_STATE_ACCOUNTING.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "folded_real_bytes": 16064,
+        "folded_declared": 16064,
+        "arms": 12,
+        "all_diffs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gates": {
+          "M1": true,
+          "M2": true,
+          "M3": true,
+          "M4": true
+        },
+        "L_probe": [
+          "1024",
+          "256",
+          "64"
+        ]
+      },
+      "boundary": "修正五处 state_bytes 口径后重跑全部受影响台架；实占不含 Python 对象头，与 state_bytes 同口径"
+    },
+    {
+      "id": "C16",
+      "title": "分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒",
+      "sources": [
+        "OMNI_CHUNK_DUALITY.json",
+        "OMNI_CHUNK_DUALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "cases": 24,
+        "max_readout_err": 0.0,
+        "max_state_err": 0.0,
+        "tol": 2e-05
+      },
+      "boundary": "numpy 公式级对偶，不等于 torch 三形式对偶"
+    },
+    {
+      "id": "C14",
+      "title": "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
+      "sources": [
+        "OMNI_ROBUSTNESS.md"
+      ],
+      "verdict": "NOT_EXECUTED",
+      "evidence": {
+        "torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"
+      },
+      "boundary": "只有 AST 静态契约核对与 numpy 侧公式对偶；350M/1B/3B、MMLU/FLORES、GPU 内核均未执行"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.git
+**/__pycache__
+*.pyc
+atlas/
+paper/
+research/
+repro/
+theory_work/
+artifacts/
+*.bundle
+*.tar.gz

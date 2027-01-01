@@ -1,0 +1,58 @@
+{
+  "protocol": "扩容两轴消融：定位增益来源（与配对主对照同口径）",
+  "status": "mechanism_attribution",
+  "claim_eligible_quality": false,
+  "setup": {
+    "data": "corpus.txt → data/processed/expansion_demo",
+    "config": "configs/ci/tiny.yaml",
+    "seq_len": 128,
+    "max_steps": 200,
+    "tokens_per_run": 102400,
+    "warmup": 20,
+    "lr": 0.0003,
+    "micro_batch": 4,
+    "vocab_size": 64,
+    "sgc_init_mode": "linear",
+    "sgc_kernel_norm": "analytic_l2",
+    "seeds": [1234, 1235, 1236],
+    "params_all_arms": 563978,
+    "note": "关一路只把该路注入增益置 0，模块与参数仍在 ⇒ 四臂参数量一致（除 off 基线的 505794），排除参数量差异解释"
+  },
+  "arms": {
+    "off": "主干基线（无扩容模块）",
+    "on": "两轴全开（bank_scale=0.3, content_scale=0.05）",
+    "bank_only": "关定容表读出（content_scale=0.0），仅谱态 LTI 扩维",
+    "mem_only": "关谱态注入（bank_scale=0.0），仅定容表读出"
+  },
+  "val_loss_step200": {
+    "off": [2.5984, 2.5980, 2.5883],
+    "on": [2.5004, 2.5140, 2.4992],
+    "bank_only": [2.5015, 2.5139, 2.5001],
+    "mem_only": [2.5932, 2.5879, 2.5851]
+  },
+  "mean_val_loss": {
+    "off": 2.59490,
+    "on": 2.50453,
+    "bank_only": 2.50517,
+    "mem_only": 2.58873
+  },
+  "delta_vs_off": {
+    "on": -0.09037,
+    "bank_only": -0.08973,
+    "mem_only": -0.00617
+  },
+  "delta_on_vs_bank_only": 0.00064,
+  "findings": [
+    "增益几乎全部来自谱态 LTI 扩维 bank：bank_only 与 on 的三 seed 读数逐位接近（均值差 0.00064），合计解释 99.3% 的降损。",
+    "关掉 bank 后（mem_only）读数回落到主干基线附近（−0.0062，量级比主效应小 14.6×），说明定容表读出在短窗口 LM 任务上基本不贡献 —— 召回轴没被激活，符合设计预期。",
+    "这解释了上一轮为什么'方向微正但统计不可分'：两轴共用一个被压到 0.05 的 content_scale，等于把唯一有效的 bank 轴关掉，只留下没被激活的 mem 轴。解耦后 bank 以独立可学增益 0.3 注入，增益立刻显现。",
+    "与仓库既有结论同族：真实语料建模台靠固定实极点基组读出（pole_bank_gain=24）与局部卷积读出拿增益，联想召回台靠离散精确保留的绑定拿增益；本改造把前者推广为可学复振荡极点字典扩维，后者独立为 product-key 定容表，两台各自成立、不互相冲抵。"
+  ],
+  "honest_boundaries": [
+    "消融只解释本夹具上增益来自哪条轴，不是 LM 质量 / SOTA 结论。",
+    "tiny.yaml 为测试夹具，seq_len=128 / 102k tokens 不构成长序列或召回任务。",
+    "两臂参数量不对齐（+11.5%）、CPU wall 不对齐，本对照不判等预算优越性。",
+    "mem 轴在此任务上无贡献 ≠ 召回轴无效；召回能力须按 docs/SGC_EXPANSION.md §6 非合成协议判定。",
+    "未与 Mamba / Llama / HAX / Caracal 对照；不宣称超越、不宣称 SOTA、不宣称便宜。"
+  ]
+}

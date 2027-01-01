@@ -1,0 +1,1025 @@
+{
+  "generated_by": "scripts/tokenizer_promotion_gate.py",
+  "created": "2026-12-19 21:18:55",
+  "preregistered_before_results": true,
+  "question": "删除 tokenize 是否真的优于带 tokenize 的 SimplCore",
+  "artifacts": [
+    "docs/TOKENIZER_FREE_RESULTS.json",
+    "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+    "docs/TOKENIZER_FREE_CONVERGED.json",
+    "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json"
+  ],
+  "corpora": [
+    "ascii",
+    "unicode"
+  ],
+  "gates": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+  ],
+  "gate_definitions": {
+    "G1": "mean_diff CI95 上界 < 0（bpb 更优）",
+    "G2": "配对窗 wins/windows > 0.5",
+    "G3": "no_tokenize bpb < char bpb 乐观下界（口径修正后仍赢）",
+    "G4": "逐 seed 全赢（不是靠均值）",
+    "G5": "参数账逐位一致 + 严格 UTF-8 往返 + 零 OOV + 256 闭合 + 纯度"
+  },
+  "rows": [
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": true,
+      "detail": {
+        "mean_diff": -0.016078459144308957,
+        "ci95": [
+          -0.02909848889026538,
+          -0.003844635706413246
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 31,
+        "windows": 72,
+        "ratio": 0.4306,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": true,
+      "detail": {
+        "no_tokenize_bpb": 4.637744386253888,
+        "char_optimistic_lb": 4.653822845398197,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.08183582749021134
+          },
+          {
+            "seed": 1,
+            "diff": 0.008613609772345932
+          },
+          {
+            "seed": 2,
+            "diff": 0.024986840284939582
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 1.4385968307401678,
+        "ci95": [
+          1.3341833026317076,
+          1.5506114787393923
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 0,
+        "windows": 72,
+        "ratio": 0.0,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 4.8766196317533215,
+        "char_optimistic_lb": 3.5777770682638956,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 1.3393419448258137
+          },
+          {
+            "seed": 1,
+            "diff": 1.5364292557125578
+          },
+          {
+            "seed": 2,
+            "diff": 1.44001929168213
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": true,
+      "detail": {
+        "mean_diff": -0.016078459144308957,
+        "ci95": [
+          -0.02909848889026538,
+          -0.003844635706413246
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 31,
+        "windows": 72,
+        "ratio": 0.4306,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": true,
+      "detail": {
+        "no_tokenize_bpb": 4.637744386253888,
+        "char_optimistic_lb": 4.653822845398197,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.08183582749021134
+          },
+          {
+            "seed": 1,
+            "diff": 0.008613609772345932
+          },
+          {
+            "seed": 2,
+            "diff": 0.024986840284939582
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 1.437816241440177,
+        "ci95": [
+          1.332249465982547,
+          1.5494793695449471
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 0,
+        "windows": 72,
+        "ratio": 0.0,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 4.8766196317533215,
+        "char_optimistic_lb": 3.5785576575638856,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 1.353518165054556
+          },
+          {
+            "seed": 1,
+            "diff": 1.5339503369645984
+          },
+          {
+            "seed": 2,
+            "diff": 1.425980222301375
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.0027108194262000754,
+        "ci95": [
+          -0.02428138338395403,
+          0.030621492704460688
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": true,
+      "detail": {
+        "wins": 40,
+        "windows": 72,
+        "ratio": 0.5556,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 3.9437924979613705,
+        "char_optimistic_lb": 3.941081678535171,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.04352425216720457
+          },
+          {
+            "seed": 1,
+            "diff": 0.1291736296752628
+          },
+          {
+            "seed": 2,
+            "diff": -0.07751691922945847
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.7278973183947336,
+        "ci95": [
+          0.624606919072998,
+          0.8329668948595504
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 1,
+        "windows": 72,
+        "ratio": 0.0139,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 2.6841765716575785,
+        "char_optimistic_lb": 2.0960335205135863,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.5960029904125312
+          },
+          {
+            "seed": 1,
+            "diff": 1.0069719818300702
+          },
+          {
+            "seed": 2,
+            "diff": 0.5807169829415999
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.0027108194262000754,
+        "ci95": [
+          -0.02428138338395403,
+          0.030621492704460688
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "passed": true,
+      "detail": {
+        "wins": 40,
+        "windows": 72,
+        "ratio": 0.5556,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 3.9437924979613705,
+        "char_optimistic_lb": 3.941081678535171,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.04352425216720457
+          },
+          {
+            "seed": 1,
+            "diff": 0.1291736296752628
+          },
+          {
+            "seed": 2,
+            "diff": -0.07751691922945847
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "passed": false,
+      "detail": {
+        "mean_diff": 0.5627845759538693,
+        "ci95": [
+          0.45129467193942696,
+          0.6819314022024743
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "passed": false,
+      "detail": {
+        "wins": 7,
+        "windows": 72,
+        "ratio": 0.0972,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "passed": false,
+      "detail": {
+        "no_tokenize_bpb": 2.6841765716575785,
+        "char_optimistic_lb": 2.2611462629544503,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "passed": false,
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.43501855634557884
+          },
+          {
+            "seed": 1,
+            "diff": 0.8353286105275326
+          },
+          {
+            "seed": 2,
+            "diff": 0.41800656098849664
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G5",
+      "passed": true,
+      "detail": {
+        "param_tensors_bitwise_identical": true,
+        "byte_roundtrip_exact": true,
+        "oov": 0.0,
+        "closed_vocab": 256,
+        "needs": "结构契约全项成立"
+      }
+    }
+  ],
+  "failures": [
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "detail": {
+        "wins": 31,
+        "windows": 72,
+        "ratio": 0.4306,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.08183582749021134
+          },
+          {
+            "seed": 1,
+            "diff": 0.008613609772345932
+          },
+          {
+            "seed": 2,
+            "diff": 0.024986840284939582
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 1.4385968307401678,
+        "ci95": [
+          1.3341833026317076,
+          1.5506114787393923
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 0,
+        "windows": 72,
+        "ratio": 0.0,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 4.8766196317533215,
+        "char_optimistic_lb": 3.5777770682638956,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_RESULTS.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 1.3393419448258137
+          },
+          {
+            "seed": 1,
+            "diff": 1.5364292557125578
+          },
+          {
+            "seed": 2,
+            "diff": 1.44001929168213
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G2",
+      "detail": {
+        "wins": 31,
+        "windows": 72,
+        "ratio": 0.4306,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.08183582749021134
+          },
+          {
+            "seed": 1,
+            "diff": 0.008613609772345932
+          },
+          {
+            "seed": 2,
+            "diff": 0.024986840284939582
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 1.437816241440177,
+        "ci95": [
+          1.332249465982547,
+          1.5494793695449471
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 0,
+        "windows": 72,
+        "ratio": 0.0,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 4.8766196317533215,
+        "char_optimistic_lb": 3.5785576575638856,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 1.353518165054556
+          },
+          {
+            "seed": 1,
+            "diff": 1.5339503369645984
+          },
+          {
+            "seed": 2,
+            "diff": 1.425980222301375
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.0027108194262000754,
+        "ci95": [
+          -0.02428138338395403,
+          0.030621492704460688
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 3.9437924979613705,
+        "char_optimistic_lb": 3.941081678535171,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.04352425216720457
+          },
+          {
+            "seed": 1,
+            "diff": 0.1291736296752628
+          },
+          {
+            "seed": 2,
+            "diff": -0.07751691922945847
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.7278973183947336,
+        "ci95": [
+          0.624606919072998,
+          0.8329668948595504
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 1,
+        "windows": 72,
+        "ratio": 0.0139,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 2.6841765716575785,
+        "char_optimistic_lb": 2.0960335205135863,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.5960029904125312
+          },
+          {
+            "seed": 1,
+            "diff": 1.0069719818300702
+          },
+          {
+            "seed": 2,
+            "diff": 0.5807169829415999
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.0027108194262000754,
+        "ci95": [
+          -0.02428138338395403,
+          0.030621492704460688
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 3.9437924979613705,
+        "char_optimistic_lb": 3.941081678535171,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "ascii",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": -0.04352425216720457
+          },
+          {
+            "seed": 1,
+            "diff": 0.1291736296752628
+          },
+          {
+            "seed": 2,
+            "diff": -0.07751691922945847
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G1",
+      "detail": {
+        "mean_diff": 0.5627845759538693,
+        "ci95": [
+          0.45129467193942696,
+          0.6819314022024743
+        ],
+        "needs": "CI 上界 < 0"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G2",
+      "detail": {
+        "wins": 7,
+        "windows": 72,
+        "ratio": 0.0972,
+        "needs": "多数窗赢"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G3",
+      "detail": {
+        "no_tokenize_bpb": 2.6841765716575785,
+        "char_optimistic_lb": 2.2611462629544503,
+        "needs": "低于 char 乐观下界"
+      }
+    },
+    {
+      "artifact": "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json",
+      "corpus": "unicode",
+      "gate": "G4",
+      "detail": {
+        "per_seed": [
+          {
+            "seed": 0,
+            "diff": 0.43501855634557884
+          },
+          {
+            "seed": 1,
+            "diff": 0.8353286105275326
+          },
+          {
+            "seed": 2,
+            "diff": 0.41800656098849664
+          }
+        ],
+        "needs": "逐 seed 全赢"
+      }
+    }
+  ],
+  "gate_summary": {
+    "G1": "2/8",
+    "G2": "2/8",
+    "G3": "2/8",
+    "G4": "0/8",
+    "G5": "8/8"
+  },
+  "artifact_modes": {
+    "docs/TOKENIZER_FREE_RESULTS.json": "equal_symbol",
+    "docs/TOKENIZER_FREE_BYTE_BUDGET.json": "equal_byte",
+    "docs/TOKENIZER_FREE_CONVERGED.json": "equal_symbol",
+    "docs/TOKENIZER_FREE_CONVERGED_BYTE_BUDGET.json": "equal_byte"
+  },
+  "legacy_artifact_note": "TOKENIZER_FREE_RESULTS.json 生成于 budget_mode 字段引入前，按当时 equal_symbol 口径读（append-only）",
+  "purity": {
+    "forbidden_identifiers": [],
+    "third_party_runtime_imports": []
+  },
+  "verdict": "DENIED",
+  "default_codec_kind": "char",
+  "promotion_action": "无：默认 codec_kind 保持 char，byte 作为已有 opt-in codec 保留；等 200M 真机同预算对照再重跑本判据",
+  "boundaries": [
+    "四份产物（2 预算口径 × 2 训练预算）与两档语料各自成立、不得冲抵或只引用有利档",
+    "可逆性硬判据与 bpb 质量读数各自成立、不得冲抵",
+    "本判据不新增规模化质量证据，不进 ICML 200M 主表",
+    "§9 诚实边界不撤销；工程断言 100% ≠ 整体生产可用度 100%"
+  ]
+}

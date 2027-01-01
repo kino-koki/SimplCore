@@ -1,0 +1,115 @@
+{
+  "generated_by": "scripts/ultra_long_recall_check.py",
+  "created": "2026-12-29 21:19:57",
+  "verdict": "PASS",
+  "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true,
+    "Q7": true,
+    "Q8": true
+  },
+  "detail": {
+    "Q1": {
+      "main": "NOT_ALL_GATES",
+      "diag": "DIAGNOSTIC_NOT_ALL_GATES"
+    },
+    "Q2": {
+      "grid": 12,
+      "diag_cells": 36,
+      "W": {
+        "L": 256,
+        "pairs": 4,
+        "n_train": 48,
+        "lam": 0.01,
+        "train_seed": 20269169
+      }
+    },
+    "Q3": {
+      "checks": {
+        "G1_precision": false,
+        "G2_no_decay": true,
+        "G3_cheap": false,
+        "G4_determinism": true,
+        "G5_lm_no_regression": false,
+        "G6_all": false
+      },
+      "ultra": {
+        "diff": 0.0625,
+        "ci95": [
+          0.0,
+          0.125
+        ],
+        "n": 144,
+        "wins": 15
+      }
+    },
+    "Q4": {
+      "pooled": {
+        "diff": 0.04861111111111111,
+        "ci95": [
+          0.011574074074074073,
+          0.08564814814814815
+        ],
+        "n": 432,
+        "wins": 45
+      },
+      "slope": 0.005310457516339888,
+      "em_by_L": {
+        "256": 0.38888888888888884,
+        "1024": 0.3055555555555556,
+        "4096": 0.4027777777777778,
+        "8192": 0.4444444444444444,
+        "16384": 0.3472222222222222,
+        "32768": 0.4027777777777778
+      }
+    },
+    "Q5": {
+      "checks": {
+        "J1_no_loss": false,
+        "J2_cheap_strong": true,
+        "J3_no_decay": true,
+        "J4_reproducible": true,
+        "J5_all": false
+      },
+      "state": 10336,
+      "pooled": {
+        "diff": 0.07407407407407407,
+        "ci95": [
+          0.037037037037037035,
+          0.1111111111111111
+        ],
+        "n": 432,
+        "wins": 51
+      },
+      "quant_dmax": 1
+    },
+    "Q6": {
+      "main": 0.0,
+      "diag": 0.0
+    },
+    "Q7": {
+      "lm_pooled": {
+        "diff": 0.11721470179381194,
+        "ci95": [
+          0.11546181087140683,
+          0.11893181006113689
+        ],
+        "n": 216,
+        "wins": 216
+      },
+      "mounting": "主台 G5 判负 +0.1172 bpc 不改写；按仓库『任务相关旋钮、两台各自成立、不冲抵』纪律，LM 轴沿用 §11/§33 无表配方，召回轴挂 §34 量"
+    },
+    "Q8": {
+      "boundaries": 10
+    }
+  },
+  "note": "只读核验入库证据；不重跑训练、不测吞吐；主台与诊断判负如实登记、不改写、不冲抵",
+  "boundaries": [
+    "自证不是质量宣称",
+    "各台不冲抵；§9 不撤销"
+  ]
+}

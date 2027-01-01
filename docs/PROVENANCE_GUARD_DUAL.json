@@ -1,0 +1,21 @@
+{
+  "generated_by": "scripts/provenance_guard.py --dual",
+  "created": "2026-12-24 21:07:20",
+  "verdict": "DUAL_PASS",
+  "certificate_vs_iir_max_diff": 1.5543122344752192e-15,
+  "default_off_forward_max_diff": 0.0,
+  "span_identity_coverage": 0.9999999999997297,
+  "value_channel_readonly": true,
+  "human_veto_registry_readonly": true,
+  "unknown_override_rejected": true,
+  "v1_v2_hard_veto_unoverridable": true,
+  "cap_on_unsupported_single_direction": true,
+  "reach_margin_loss_monotone": true,
+  "sparse_penalty_monotone": true,
+  "four_state_vocab_matches_abstain": true,
+  "zero_new_params": true,
+  "zero_new_operators": true,
+  "kernel_still_lti": true,
+  "nominal_ste": true,
+  "note": "纯 NumPy 独立复算；证书与逐步二阶 IIR 状态逐位同形；无 torch 环境下真跑"
+}

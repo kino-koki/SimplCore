@@ -1,0 +1,132 @@
+{
+  "generated_by": "scripts/capacity_wiring_bench.py --merge",
+  "created": "2026-12-21 21:06:43",
+  "prereg": "docs/CAPACITY_WIRING_PREREG.md",
+  "gates": {
+    "C1": false,
+    "C2": false,
+    "C3": true,
+    "C4": true,
+    "C5": true
+  },
+  "verdict": "DENIED",
+  "pass_condition": "C1 ∧ C2",
+  "winner": "balance",
+  "mean_bpc": {
+    "baseline": {
+      "128": 3.569578359680192,
+      "256": 3.6031401359601176,
+      "512": 3.58044706488829
+    },
+    "specialization": {
+      "128": 3.569631591229963,
+      "256": 3.6031931646337814,
+      "512": 3.5804861487487454
+    },
+    "balance": {
+      "128": 3.5695718291592886,
+      "256": 3.6031321877751656,
+      "512": 3.580442025435091
+    },
+    "both": {
+      "128": 3.569624430135258,
+      "256": 3.603184522049787,
+      "512": 3.580480453628361
+    }
+  },
+  "paired_summary": {
+    "L128/specialization_minus_baseline": {
+      "mean_diff": 5.323154977042598e-05,
+      "ci95": [
+        5.9009842311253465e-06,
+        0.00010188882189839254
+      ],
+      "wins": 13,
+      "windows": 36
+    },
+    "L256/specialization_minus_baseline": {
+      "mean_diff": 5.3028673663635395e-05,
+      "ci95": [
+        1.6030223312384844e-05,
+        9.272538837211686e-05
+      ],
+      "wins": 12,
+      "windows": 36
+    },
+    "L512/specialization_minus_baseline": {
+      "mean_diff": 3.908386045577602e-05,
+      "ci95": [
+        1.3163506550936062e-05,
+        6.684573344919638e-05
+      ],
+      "wins": 11,
+      "windows": 36
+    },
+    "L128/balance_minus_baseline": {
+      "mean_diff": -6.530520903849337e-06,
+      "ci95": [
+        -1.768813660949405e-05,
+        5.871909459840047e-06
+      ],
+      "wins": 23,
+      "windows": 36
+    },
+    "L256/balance_minus_baseline": {
+      "mean_diff": -7.948184951472253e-06,
+      "ci95": [
+        -1.6979564495527167e-05,
+        1.3487951842333665e-06
+      ],
+      "wins": 24,
+      "windows": 36
+    },
+    "L512/balance_minus_baseline": {
+      "mean_diff": -5.039453198444714e-06,
+      "ci95": [
+        -1.1233391396515813e-05,
+        1.5006419538314093e-06
+      ],
+      "wins": 22,
+      "windows": 36
+    },
+    "L128/both_minus_baseline": {
+      "mean_diff": 4.6070455065920037e-05,
+      "ci95": [
+        6.6476665971247796e-06,
+        8.64797405371965e-05
+      ],
+      "wins": 13,
+      "windows": 36
+    },
+    "L256/both_minus_baseline": {
+      "mean_diff": 4.4386089669563094e-05,
+      "ci95": [
+        1.3608439722937213e-05,
+        7.779764356531135e-05
+      ],
+      "wins": 14,
+      "windows": 36
+    },
+    "L512/both_minus_baseline": {
+      "mean_diff": 3.338874007168751e-05,
+      "ci95": [
+        1.0669268904200328e-05,
+        5.714527672164696e-05
+      ],
+      "wins": 11,
+      "windows": 36
+    }
+  },
+  "mean_excess": {
+    "both": -0.00239343633336683,
+    "baseline": -0.0023869762340463217
+  },
+  "boundaries": [
+    "两台各自报数、不得冲抵或挑一张报",
+    "系数 0.01 取自 CAPACITY_UTILIZATION 推荐起点，不扫系数",
+    "torch 侧无 torch 未实跑 validate_imports/verify_pipeline",
+    "numpy 台为理念映射不冒充 torch 同形实证",
+    "tiny 规模，§9 不撤销"
+  ],
+  "note": "判据产物前固定、产出后不修改；两台各自成立不得冲抵；equal 档/单 seed 有利读数不得冲抵主判据"
+}

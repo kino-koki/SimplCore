@@ -1,0 +1,360 @@
+{
+  "verdict": "PASS",
+  "kind": "static source-level self-check (torch-free)",
+  "pass_count": 49,
+  "skip_count": 0,
+  "fail_count": 0,
+  "checks": [
+    {
+      "name": "syntax: three edited files",
+      "status": "PASS",
+      "detail": "ast.parse OK"
+    },
+    {
+      "name": "purity: definition-level identifier scan (sgc_omni.py)",
+      "status": "PASS",
+      "detail": "hits=[]"
+    },
+    {
+      "name": "axes: OMNI_AXES matches gate ledger",
+      "status": "PASS",
+      "detail": "declared=('u', 'hash_long', 'hash', 'spectral')"
+    },
+    {
+      "name": "bus: three forms for every axis",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "bus: single getattr dispatch",
+      "status": "PASS",
+      "detail": "getattr(self, f\"_{form}_{name}\")"
+    },
+    {
+      "name": "state: _axis_init covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "state: _axis_bytes covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "state: single LayerStreamState.content_state container",
+      "status": "PASS",
+      "detail": "init_state / streaming_state_bytes / _content_residual"
+    },
+    {
+      "name": "naming: mixer registry unchanged",
+      "status": "PASS",
+      "detail": "registered=('sgc', 'sgc-nogate', 'sgc-nolocal', 'sgc-h', 'sgc-h-long')"
+    },
+    {
+      "name": "naming: SGC_FAMILY single source kept",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "naming: omni branch is opt-in and first",
+      "status": "PASS",
+      "detail": "_build_sgc top branch"
+    },
+    {
+      "name": "naming: no letter+number iteration names",
+      "status": "PASS",
+      "detail": "sgc_omni.py"
+    },
+    {
+      "name": "knobs: config fields complete",
+      "status": "PASS",
+      "detail": "fields=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_enabled', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale']"
+    },
+    {
+      "name": "knobs: builder consumes every omni field",
+      "status": "PASS",
+      "detail": "consumed=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale']"
+    },
+    {
+      "name": "knobs: builder unifies previously exclusive families",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "config: omni flag declared in validate",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "config: mutual-exclusion checks released under omni",
+      "status": "PASS",
+      "detail": "release_sites=5"
+    },
+    {
+      "name": "config: omni self-validation present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "ci: omni gate wired",
+      "status": "PASS",
+      "detail": "one read-only step"
+    },
+    {
+      "name": "docs: honest boundary registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_SGC.md / gate self-registration"
+    },
+    {
+      "name": "compat: aliases route to omni when enabled",
+      "status": "PASS",
+      "detail": "sgc-h / sgc-h-long"
+    },
+    {
+      "name": "compat: main axis full, complementary gains zero-init learnable",
+      "status": "PASS",
+      "detail": "冻结态逐位等于历史最佳；零点梯度非零"
+    },
+    {
+      "name": "zero-cost: state bytes = historical best (Z1)",
+      "status": "PASS",
+      "detail": "折叠档与历史最佳单臂逐位同形"
+    },
+    {
+      "name": "zero-cost: throughput not worse than 1.10x (Z2)",
+      "status": "PASS",
+      "detail": "每步仅多 O(D) 逐元素乘"
+    },
+    {
+      "name": "zero-cost: quality not worse (Z3)",
+      "status": "PASS",
+      "detail": "预注册容差 +0.001 bpc"
+    },
+    {
+      "name": "bench: best profile matches historical best & beats both",
+      "status": "PASS",
+      "detail": "seeds=3, Ls=[128, 512]"
+    },
+    {
+      "name": "bench: lean profile state = historical-best bytes",
+      "status": "PASS",
+      "detail": "axes=['hash_long']"
+    },
+    {
+      "name": "bench: all-axes coexistence still beats both",
+      "status": "PASS",
+      "detail": "全轴真实共存；相对最佳档的回退如实登记于 PROBE 文档"
+    },
+    {
+      "name": "10M: state constant, finite, beats mamba3 on stream bpc",
+      "status": "PASS",
+      "detail": "tokens=10000000, us/tok=6.615, stream_bpc=6.4031 vs 6.5851"
+    },
+    {
+      "name": "duality: single-lane vs batched bitwise contract",
+      "status": "PASS",
+      "detail": "12/12 档, max=0.0000005"
+    },
+    {
+      "name": "e2e: E1/E2/E3/E4 gradient-training gates",
+      "status": "PASS",
+      "detail": "bpc omni=4.6983 / sgc=4.6982 / mamba=4.7939 / transformer=4.9350"
+    },
+    {
+      "name": "fold: three-form hooks + contract (static, torch absent)",
+      "status": "PASS",
+      "detail": "hooks=['_content_branch', '_content_chunk', '_content_residual', '_content_step', '_project_content', 'extra_repr']; 状态账由父类统一计，不重复加"
+    },
+    {
+      "name": "robust: second corpus keeps historical-best & beats both",
+      "status": "PASS",
+      "detail": "corpus=CHANGELOG.md, Ls=[128, 512], seeds=3; 复跑口径=CI95 上界<0（主台 Z4 不套用）"
+    },
+    {
+      "name": "robust: second corpus win-window ledger (strict Z4 not met)",
+      "status": "PASS",
+      "detail": "vs attn 赢窗=[17, 18]/18；L=128 的 17/18 在严格 Z4 口径下 FAIL，如实登记，不修判据、不挑档"
+    },
+    {
+      "name": "robust: length extrapolation beats both, state constant",
+      "status": "PASS",
+      "detail": "train_L=256, eval_Ls=[512, 1024, 2048, 4096]"
+    },
+    {
+      "name": "robust: associative recall EM preserved under fold",
+      "status": "PASS",
+      "detail": "L=[256, 1024, 4096], pairs=[4, 16], seeds=3"
+    },
+    {
+      "name": "accounting: declared bytes == real bytes (M1~M4)",
+      "status": "PASS",
+      "detail": "arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B"
+    },
+    {
+      "name": "accounting: corrected formula, no under-reporting",
+      "status": "PASS",
+      "detail": "longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正"
+    },
+    {
+      "name": "chunk: block-resume bitwise duality (K1~K3)",
+      "status": "PASS",
+      "detail": "cases=24, max_readout=0.0000000, max_state=0.0000000"
+    },
+    {
+      "name": "ci: duality / chunk / accounting wired read-only",
+      "status": "PASS",
+      "detail": ".github/workflows/ci.yml + deploy/ci/ci.yml"
+    },
+    {
+      "name": "ablation: A1/A2/A3 gates, attribution registered",
+      "status": "PASS",
+      "detail": "variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档"
+    },
+    {
+      "name": "sensitivity: S1/S2/S3 across lambda/budget/seeds/V",
+      "status": "PASS",
+      "detail": "cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记"
+    },
+    {
+      "name": "ledger: machine-derived claim ledger consistent",
+      "status": "PASS",
+      "detail": "claims=16, counts={'PASS': 15, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+    },
+    {
+      "name": "docs: claim ledger registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_CLAIM_LEDGER.md"
+    },
+    {
+      "name": "boundary: torch absence registered, static-only claim",
+      "status": "PASS",
+      "detail": "docs/OMNI_ROBUSTNESS.md"
+    },
+    {
+      "name": "docs: e2e prereg registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_E2E_PREREG.md"
+    },
+    {
+      "name": "docs: zero-cost prereg registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_ZERO_COST_PREREG.md"
+    },
+    {
+      "name": "docs: probe ledger registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_SGC_PROBE.md"
+    },
+    {
+      "name": "compat: every sgc module registered in coverage ledger",
+      "status": "PASS",
+      "detail": "modules=11, missing_ledger=[], missing_file=[]"
+    }
+  ],
+  "module_coverage": [
+    {
+      "module": "sgc.py",
+      "coverage": "主干：OmniSGC 继承链的原点，三形式钩子与状态容器"
+    },
+    {
+      "module": "sgc_omni.py",
+      "coverage": "总线本体：单一 content_state + 三形式适配器；FoldedOmniSGC 为零代价折叠档（构造期重参数化）"
+    },
+    {
+      "module": "sgc_u.py",
+      "coverage": "u 轴：三理念抽成 UnifiedContentPath（等价实现）"
+    },
+    {
+      "module": "sgc_uh.py",
+      "coverage": "u + hash 两轴等价覆盖（UnifiedHashSGC 的多重继承语义）"
+    },
+    {
+      "module": "sgc_h_long.py",
+      "coverage": "hash_long 轴：直接复用 LongContextHashMemory"
+    },
+    {
+      "module": "hsgc.py",
+      "coverage": "hash 轴：直接复用 HashAddressedMemory"
+    },
+    {
+      "module": "sgc_spectral_ssm.py",
+      "coverage": "spectral 轴：直接复用 SpectralStateBank"
+    },
+    {
+      "module": "spectral_product_memory.py",
+      "coverage": "spectral 轴：直接复用 SpectralProductKeyMemory"
+    },
+    {
+      "module": "sgc_expanded.py",
+      "coverage": "spectral 轴等价覆盖（ExpandedSGC = bank + pk 同一组合）"
+    },
+    {
+      "module": "sgc_pole_expand.py",
+      "coverage": "主干：直接继承 PoleExpandedSGC；PoleRecallSGC 由 pole 主干 + spectral 轴等价覆盖"
+    },
+    {
+      "module": "fastpath.py",
+      "coverage": "构造参数透传：fast_proj / compile_forward"
+    }
+  ],
+  "analytic_ledger": {
+    "basis": "解析账目：状态公式摘自各组件 state_bytes，非实测",
+    "axes": [
+      {
+        "axis": "u",
+        "sources": [
+          "sgc_u.py"
+        ],
+        "state": "(h_prev(B,1,D), theta(B,1)) 两个常数项",
+        "state_bytes": "B·(D+1)·4",
+        "per_token": "O(R·D)，R 为读出秩",
+        "extra_fft": 0,
+        "purity": "LTI 核不变；宽度 2 输入卷积 / 累计角投影 / rank-R 读出"
+      },
+      {
+        "axis": "hash_long",
+        "sources": [
+          "sgc_h_long.py"
+        ],
+        "state": "定容表 dict(v,t,occ,freq,pj,pt[,pz,lbuf,pb])",
+        "state_bytes": "B·(S·(cd+td)+2S+td+[wg]·cd+K·D+[pb]·4D)·4",
+        "per_token": "O(P·cd)，P 为探针数",
+        "extra_fft": 0,
+        "purity": "严格校验门 + 高频碰撞槽选择性淘汰 + 实极点基组，全部 LTI"
+      },
+      {
+        "axis": "hash",
+        "sources": [
+          "hsgc.py"
+        ],
+        "state": "单 Tensor (B,S+1,cd+td)",
+        "state_bytes": "B·(S+1)·(cd+td)·4",
+        "per_token": "O(P·cd)",
+        "extra_fft": 0,
+        "purity": "确定性整数索引读出，无成对打分、无跨槽归一化"
+      },
+      {
+        "axis": "spectral",
+        "sources": [
+          "sgc_spectral_ssm.py",
+          "spectral_product_memory.py"
+        ],
+        "state": "dict(bank:{y1,y2,length}, pk:定容表)",
+        "state_bytes": "2·K·D·B·4 + B·(S·(cd+td)+2S+P+td+[wg]·cd)·4",
+        "per_token": "O(K·D) 递推 + 展平表读出",
+        "extra_fft": 1,
+        "purity": "LTI 谱态扩容 + 谱同源 product-key 定容表"
+      }
+    ],
+    "main_fft": 1,
+    "mixer_names": 5,
+    "unified_knob_families": 5
+  },
+  "not_executed": [
+    "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
+    "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照",
+    "350M/1B/3B 端到端梯度真训与规模化质量仲裁",
+    "GPU 内核 / 编译前向 / 融合热路径的实测收益",
+    "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"
+  ]
+}

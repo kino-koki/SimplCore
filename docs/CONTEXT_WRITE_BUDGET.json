@@ -1,0 +1,27 @@
+{
+  "generated_by": "scripts/context_write_bench.py --budget",
+  "created": "2026-12-23 20:39:06",
+  "protocol": "产物前 20 步 wall 探测固定同算力步数（BEFORE results）",
+  "probe_steps": 20,
+  "wall_s": {
+    "sgc/native": 4.880274772644043,
+    "sgc/ctxwrite": 4.620942115783691,
+    "mamba": 1.6398913860321045,
+    "transformer": 2.458298444747925
+  },
+  "wall_per_step": {
+    "sgc/native": 0.24401373863220216,
+    "sgc/ctxwrite": 0.23104710578918458,
+    "mamba": 0.08199456930160523,
+    "transformer": 0.12291492223739624
+  },
+  "steps_equal_budget": {
+    "sgc/native": 200,
+    "sgc/ctxwrite": 211,
+    "mamba": 595,
+    "transformer": 397
+  },
+  "ctxwrite_to_native_wall_ratio": 0.9468610541533402,
+  "cheap_cap_ratio": 1.1,
+  "note": "步数在正式档产物前固定；每步 wall 增幅 ≤10% 是 W1 硬判据"
+}

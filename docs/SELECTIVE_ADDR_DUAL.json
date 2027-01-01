@@ -1,0 +1,35 @@
+{
+  "generated_by": "scripts/selective_addr_bench.py --dual",
+  "created": "2026-12-22 22:13:25",
+  "verdict": "DUAL_PASS",
+  "default_off_forward_max_diff": 0.0,
+  "fft_vs_step_dual_max_diff": 8.881784197001252e-16,
+  "causal_prefix_suffix": [
+    0.0,
+    2.4045235087047496
+  ],
+  "gradcheck_max_err": 6.366002169855278e-11,
+  "gradcheck_probes": 5,
+  "param_ledger_identical": true,
+  "attention_free": true,
+  "placebo_transformer_on_off_diff": 0.0,
+  "state_bytes": 2048,
+  "state_independent_of_L": true,
+  "addr_meta": {
+    "K": 8,
+    "J": 64,
+    "H": 8,
+    "addr_kind": "frozen_marker_hard_map",
+    "write_rule": "last_occurrence_hard_overwrite",
+    "readout": "single_slot_one_hot_gather",
+    "nominal_ste": true,
+    "state_bytes": 2048,
+    "state_independent_of_L": true
+  },
+  "corpus": {
+    "kind": "synthetic keyed long-range",
+    "sha": "0d05dd54fa1a6a54",
+    "not_natural_language": true
+  },
+  "note": "语义标记硬映射地址零碰撞、最后一次硬覆盖、单槽 one-hot 读出（无跨槽归一化权重）；槽内容可微，地址硬路由仍为名义 STE、不宣称梯度学会存到哪；零新增可学参数/算子"
+}

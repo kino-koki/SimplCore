@@ -1,0 +1,154 @@
+{
+  "format": "R77_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "检查器进程退出 0",
+      "ok": true,
+      "value": "  → docs/R77_CHECK.json"
+    },
+    {
+      "name": "★ ★ 预注册结论：T14_NEEDS_REVIEW（冲突门命中，不洗掉）",
+      "ok": true,
+      "value": "T14_NEEDS_REVIEW"
+    },
+    {
+      "name": "★ ★ T14(a′) 被命中：65 个共享键里 1 个同名元数据键复用",
+      "ok": true,
+      "value": "probe_row_count 18/270/189，非结论矛盾"
+    },
+    {
+      "name": "★ 结论型冻结键零冲突：strict_rsi 7/7、g19_cleared 7/7",
+      "ok": true,
+      "value": "命名卫生债，不是证据链结论裂缝"
+    },
+    {
+      "name": "★ ★ T14(b′) 被证伪：σ* 上 14/14 联合判据同时为真",
+      "ok": true,
+      "value": "T11 紧界与 T12 上界在同一参数点同时成立"
+    },
+    {
+      "name": "★ ★ T14(c′) 被证伪：7 模块 / 5 网格 / 585 行 / 0 门违反",
+      "ok": true,
+      "value": "36/72/18/270/189 行全量重算"
+    },
+    {
+      "name": "★ 守恒：8.0× 缺口仍在、定理 R 与 T1/T8/T10/T11/T12/T13 不变",
+      "ok": true,
+      "value": "同一缺口的联合见证复核"
+    },
+    {
+      "name": "★ ★ 新增债 G20 如实登记、不销账",
+      "ok": true,
+      "value": "跨轮同名元数据键复用"
+    },
+    {
+      "name": "★ L2 仍 BLOCKED，R75 级联真跑仍待有 torch 的目标机",
+      "ok": true,
+      "value": "主链 226/226 不虚报"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw probe sections; preregistered conflict gate pinned verdict to T14_NEEDS_REVIEW wit"
+    },
+    {
+      "name": "★ 验证器零检查器/零探针/零架构模块/零 torch，34 项独立重算",
+      "ok": true,
+      "value": "34"
+    },
+    {
+      "name": "★ 132/132 污染负例全被 REJECT",
+      "ok": true,
+      "value": "132/132"
+    },
+    {
+      "name": "★ 探针 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零注意力算子标识符",
+      "ok": true,
+      "value": "S10 / 纯度约束"
+    },
+    {
+      "name": "★ 复用 7 个历轮真实探针 + 7 份 CHECK.json（按文件路径）",
+      "ok": true,
+      "value": "真实重算，非另起炉灶"
+    },
+    {
+      "name": "★ ★ 相对 R76 HEAD 零既有源码改动",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 13 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 追加 + 三个强猜测 + S96–S99",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T14 联合见证 + 命中与 G20 如实登记",
+      "ok": true,
+      "value": "不洗掉冲突"
+    },
+    {
+      "name": "★ 停止条件 §39 含 S96–S99 且 §38/§37/§36 历史逐字保留",
+      "ok": true,
+      "value": "§39 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R77 置顶且 R76 基线原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记 NEEDS_REVIEW、G20、两个证伪与 BLOCKED",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66 延续）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V43 已接入",
+      "ok": true,
+      "value": "V43 spec 存在"
+    },
+    {
+      "name": "★ R76 结论不翻案（三个证伪 / 8.0× / 零既有源码改动）",
+      "ok": true,
+      "value": "R76 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：抹掉钉住告诫的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "clause t14a.note: pinned-by-contract clause removed (S97)"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 28,
+    "passed": 28,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "证据链的纯 NumPy 闭包核对；零真实 LM / 零标准 benchmark / 零设备二进制 / 零 torch / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "沿 7 个历轮真实探针与 7 份 relations 做证据链闭包核对：σ*=(2,3,2,6) 上 14/14 联合判据同时为真（T14(b′) 证伪）、5 个网格 585 行零门违反（T14(c′) 证伪）。★ ★ 但预注册冲突门命中：65 个跨轮共享键里 1 个同名元数据键 probe_row_count 在 R72/R73/R74 分别为 18/270/189，按 §3 判 T14_NEEDS_REVIEW，不洗掉、不假称零冲突，如实登记为新增命名卫生债 G20（结论型冻结键零冲突）。T14(b′)/T14(c′) 两个证伪、8.0× 缺口、定理 R 与 T1/T8/T9/T10/T11/T12/T13 全部不翻案。L2 真实质量轴与 R75 级联真跑仍 BLOCKED，全超 attention 仍未达成，严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

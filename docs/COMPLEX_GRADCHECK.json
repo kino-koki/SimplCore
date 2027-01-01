@@ -1,0 +1,64 @@
+{
+  "generated_by": "scripts/complex_gradcheck.py",
+  "created": "2026-12-27 17:25:42",
+  "verdict": "PASS",
+  "tolerance": 1e-06,
+  "gates": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true,
+    "C7": true,
+    "C8": true
+  },
+  "detail": {
+    "C1": {
+      "desc": "exp 全纯回传 g·conj(y)",
+      "rel_err": 2.1212381209743964e-10
+    },
+    "C2": {
+      "desc": "log 全纯回传 g/conj(z)",
+      "rel_err": 4.5724958118600314e-11
+    },
+    "C3": {
+      "desc": "__mul__ 复数×复数（grad_a/b 双路）",
+      "rel_err": 2.923993539763086e-11
+    },
+    "C4": {
+      "desc": "__truediv__ 复数/复数常数（分子路）",
+      "rel_err": 5.4511047329059134e-11
+    },
+    "C5": {
+      "desc": "__truediv__ 分母路（a/z）",
+      "rel_err": 2.939009176056465e-11
+    },
+    "C6": {
+      "desc": "__matmul__ 复数右操作 + 实数左操作",
+      "rel_err": 3.4944491656315644e-11
+    },
+    "C7": {
+      "desc": "实数路径逐位不变（前向+梯度锚）",
+      "forward": 9.535098414095076,
+      "expect_forward": 9.5350984141,
+      "grad_head": [
+        1.8932953443722362,
+        1.1966619218270198
+      ]
+    },
+    "C8": {
+      "desc": "P″ _pole_parallel 节点 u/theta_t gradcheck",
+      "rel_err": {
+        "u": 8.796186083850345e-10,
+        "theta_t": 3.3811244311811884e-10
+      }
+    }
+  },
+  "note": "finite-diff 双边差分，分别扰动实部/虚部；实数路径 conj/_cast_like 均为恒等 ⇒ 既有实数台逐位不变",
+  "boundaries": [
+    "纯梯度正确性自证，不是质量证据",
+    "不训练 LM / 不测吞吐 / 不产生新质量宣称",
+    "不修改既有判据、不冲抵各台；§9 不撤销"
+  ]
+}

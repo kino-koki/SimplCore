@@ -1,0 +1,128 @@
+# 全能型 SGC 证据总账
+
+> 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
+
+共 **16** 条：PASS 15 / FAIL 0 / NOT_EXECUTED 1。
+
+| ID | 主张 | 判据 | 来源 |
+|---|---|---|---|
+| C1 | 零状态增量：折叠档 = 历史最佳单臂 | **PASS** | `OMNI_SGC_BENCH.json`, `OMNI_ZERO_COST_PREREG.md` |
+| C2 | 零时间代价：≤ 历史最佳 ×1.10 | **PASS** | `OMNI_SGC_BENCH.json` |
+| C3 | 质量不劣于历史最佳（+0.001 bpc） | **PASS** | `OMNI_SGC_BENCH.json` |
+| C4 | 超 Transformer 与 Mamba3（严格 Z4：CI 上界<0 且赢窗全胜） | **PASS** | `OMNI_SGC_BENCH.json`, `OMNI_ZERO_COST_PREREG.md` |
+| C5 | 10M token 流式：状态恒定、数值有限、吞吐稳定、流式 bpc 占优 | **PASS** | `OMNI_10M_BENCH.json`, `OMNI_10M_BENCH.md` |
+| C6 | 单路 ⇄ 批量逐位对偶（同套公式凭据） | **PASS** | `OMNI_DUALITY.json`, `OMNI_DUALITY.md` |
+| C7 | 端到端梯度真训 E1~E4（numpy 自动微分） | **PASS** | `OMNI_E2E_TRAIN.json`, `OMNI_E2E_PREREG.md` |
+| C8 | 第二真实语料 CHANGELOG.md 同档复跑 | **PASS** | `OMNI_SECOND_CORPUS_BENCH.json`, `OMNI_ROBUSTNESS.md` |
+| C9 | 长度外推：训练 L=256 → 4 个更大评估档全胜 | **PASS** | `OMNI_EXTRAP_BENCH.json` |
+| C10 | 联想召回台：精确取回 EM 保持且状态逐格相等 | **PASS** | `OMNI_RECALL_BENCH.json`, `OMNI_RECALL_BENCH.md` |
+| C11 | 折叠消融：A1 状态恒定 / A2 不劣 / A3 全变体胜两对手 | **PASS** | `OMNI_ABLATION_BENCH.json`, `OMNI_ABLATION_BENCH.md` |
+| C12 | 单变量敏感性：λ / 训练预算 / seeds / 词表宽度 | **PASS** | `OMNI_SENSITIVITY_BENCH.json` |
+| C13 | 全 SGC 模块覆盖账本 + 门禁自证 | **PASS** | `OMNI_SGC_GATE.json`, `OMNI_SGC.md` |
+| C15 | 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4 | **PASS** | `OMNI_STATE_ACCOUNTING.json`, `OMNI_STATE_ACCOUNTING.md` |
+| C16 | 分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒 | **PASS** | `OMNI_CHUNK_DUALITY.json`, `OMNI_CHUNK_DUALITY.md` |
+| C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
+
+## 逐条实测数字与边界
+
+### C1 · 零状态增量：折叠档 = 历史最佳单臂（PASS）
+
+- 来源：`OMNI_SGC_BENCH.json`, `OMNI_ZERO_COST_PREREG.md`
+- 实测：`{"L=128": 16064, "L=512": 16064}`
+- 边界：状态与 L 无关；每路账，不是并发路数总和
+
+### C2 · 零时间代价：≤ 历史最佳 ×1.10（PASS）
+
+- 来源：`OMNI_SGC_BENCH.json`
+- 实测：`{"L=128": [113.8, 118.0], "L=512": [97.1, 100.84]}`
+- 边界：小数组测量有噪声；相对 mamba3 常数并非更便宜
+
+### C3 · 质量不劣于历史最佳（+0.001 bpc）（PASS）
+
+- 来源：`OMNI_SGC_BENCH.json`
+- 实测：`{"L=128": [6.4145, 6.4145], "L=512": [6.419, 6.4191]}`
+- 边界：机制对照，非端到端真训
+
+### C4 · 超 Transformer 与 Mamba3（严格 Z4：CI 上界<0 且赢窗全胜）（PASS）
+
+- 来源：`OMNI_SGC_BENCH.json`, `OMNI_ZERO_COST_PREREG.md`
+- 实测：`{"L=128/rope-attn": [-0.1087, [-0.1187, -0.0981], "18/18"], "L=128/mamba3": [-0.1492, [-0.158, -0.1402], "18/18"], "L=512/rope-attn": [-0.1011, [-0.1068, -0.0949], "18/18"], "L=512/mamba3": [-0.1217, [-0.1266, -0.1165], "18/18"]}`
+- 边界：冻结混合器 + 闭式 ridge readout；mamba3 为三理念公式级复刻
+
+### C5 · 10M token 流式：状态恒定、数值有限、吞吐稳定、流式 bpc 占优（PASS）
+
+- 来源：`OMNI_10M_BENCH.json`, `OMNI_10M_BENCH.md`
+- 实测：`{"tokens": 10000000, "state_per_lane": 16064, "us_per_token_first_last": [6.726, 6.615], "stream_bpc": [6.4031, 6.5851]}`
+- 边界：语料为 corpus.txt 确定性循环扩展；不冒充 10M token 真训
+
+### C6 · 单路 ⇄ 批量逐位对偶（同套公式凭据）（PASS）
+
+- 来源：`OMNI_DUALITY.json`, `OMNI_DUALITY.md`
+- 实测：`{"cases": 12, "passed": 12, "max_err": 5e-07, "tol": 2e-05}`
+- 边界：numpy 公式级对偶；不等于 torch 三形式对偶
+
+### C7 · 端到端梯度真训 E1~E4（numpy 自动微分）（PASS）
+
+- 来源：`OMNI_E2E_TRAIN.json`, `OMNI_E2E_PREREG.md`
+- 实测：`{"gradcheck": 1.5125297636399717e-07, "bpc": {"omni": 4.69826010590877, "sgc": 4.698212976437584, "mamba": 4.793906654981147, "transformer": 4.935046635838945}, "vs_mamba": -0.0956465490723769, "vs_transformer": -0.236786529930175}`
+- 边界：折叠语义构造期吸收入 E 初始化；fold_probe 轴在本台无对应算子
+
+### C8 · 第二真实语料 CHANGELOG.md 同档复跑（PASS）
+
+- 来源：`OMNI_SECOND_CORPUS_BENCH.json`, `OMNI_ROBUSTNESS.md`
+- 实测：`{"L=128": {"bpc": 6.3824, "win_vs_attn": "17/18"}, "L=512": {"bpc": 6.3718, "win_vs_attn": "18/18"}}`
+- 边界：复跑口径 = 逐位等于最佳 + CI95 上界<0；L=128 赢窗 17/18 在严格 Z4 口径下 FAIL，如实登记，不冲抵主台
+
+### C9 · 长度外推：训练 L=256 → 4 个更大评估档全胜（PASS）
+
+- 来源：`OMNI_EXTRAP_BENCH.json`
+- 实测：`{"eval=512": {"bpc": 6.4118, "state": 16064, "vs_attn": -0.1105}, "eval=1024": {"bpc": 6.4116, "state": 16064, "vs_attn": -0.1138}, "eval=2048": {"bpc": 6.4091, "state": 16064, "vs_attn": -0.1166}, "eval=4096": {"bpc": 6.4098, "state": 16064, "vs_attn": -0.1153}}`
+- 边界：评估窗由独立种子切分，内容区不重叠
+
+### C10 · 联想召回台：精确取回 EM 保持且状态逐格相等（PASS）
+
+- 来源：`OMNI_RECALL_BENCH.json`, `OMNI_RECALL_BENCH.md`
+- 实测：`{"L=256/p=4": [0.7222, 0.7083, 12976], "L=256/p=16": [0.6806, 0.6528, 12976], "L=1024/p=4": [0.7917, 0.7917, 12976], "L=1024/p=16": [0.625, 0.625, 12976], "L=4096/p=4": [0.8194, 0.7917, 12976], "L=4096/p=16": [0.6528, 0.5972, 12976]}`
+- 边界：召回台口径 local_kernel=0 / pole_bank_gain=0 / sgc_blend=0，不与建模台冲抵
+
+### C11 · 折叠消融：A1 状态恒定 / A2 不劣 / A3 全变体胜两对手（PASS）
+
+- 来源：`OMNI_ABLATION_BENCH.json`, `OMNI_ABLATION_BENCH.md`
+- 实测：`{"gates": {"A1": true, "A2": true, "A3": true, "A4": true}, "delta_vs_full": {"L=128/no_u": 0.0, "L=128/no_probe": 0.0, "L=128/spec_on": 0.0, "L=128/bare": 0.0, "L=512/no_u": 0.0, "L=512/no_probe": 0.0, "L=512/spec_on": 0.0001, "L=512/bare": 0.0001}}`
+- 边界：事后归因，正式档增益产物前固定；消融不做选档
+
+### C12 · 单变量敏感性：λ / 训练预算 / seeds / 词表宽度（PASS）
+
+- 来源：`OMNI_SENSITIVITY_BENCH.json`
+- 实测：`{"gates": {"S1": true, "S2": true, "S3": true}, "cells": 10, "grid": ["lambda=1e-3", "lambda=1e-2", "lambda=1e-1", "n_train=6", "n_train=8", "n_train=12", "seeds=5", "V=64", "V=96", "V=128"]}`
+- 边界：corpus.txt 实际仅 62 个不同字符；V 变化只加未用 one-hot 列，非跨词表规模证据
+
+### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
+
+- 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
+- 实测：`{"modules": 11, "gate_pass_count": 49, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
+
+### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
+
+- 来源：`OMNI_STATE_ACCOUNTING.json`, `OMNI_STATE_ACCOUNTING.md`
+- 实测：`{"folded_real_bytes": 16064, "folded_declared": 16064, "arms": 12, "all_diffs": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "gates": {"M1": true, "M2": true, "M3": true, "M4": true}, "L_probe": ["1024", "256", "64"]}`
+- 边界：修正五处 state_bytes 口径后重跑全部受影响台架；实占不含 Python 对象头，与 state_bytes 同口径
+
+### C16 · 分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒（PASS）
+
+- 来源：`OMNI_CHUNK_DUALITY.json`, `OMNI_CHUNK_DUALITY.md`
+- 实测：`{"cases": 24, "max_readout_err": 0.0, "max_state_err": 0.0, "tol": 2e-05}`
+- 边界：numpy 公式级对偶，不等于 torch 三形式对偶
+
+### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
+
+- 来源：`OMNI_ROBUSTNESS.md`
+- 实测：`{"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"}`
+- 边界：只有 AST 静态契约核对与 numpy 侧公式对偶；350M/1B/3B、MMLU/FLORES、GPU 内核均未执行
+
+## 使用说明
+
+- 本表用于**定位证据**，不替代各台报告；引用结论请回到 `sources` 列的原始 JSON / 预注册文件；
+- 新台架落盘后重跑 `python scripts/omni_ledger.py` 即可刷新，门禁对账总账与各源的一致性；
+- `NOT_EXECUTED` 项不得被任何 `PASS` 项冲抵或包装成已证。

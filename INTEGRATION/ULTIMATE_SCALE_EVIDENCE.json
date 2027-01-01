@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "title": "极大值补实：L=1M 实测 + 流式续跑逐位对偶 + 3 seeds 共模校正（合并证据）",
+    "purpose": "补上一轮明确标注的两处缺口：闭式 L=1M 外推非实测、单 seed 统计力度不足",
+    "cpp_sha256": "ce772e442342e03c8c06b57b148b131ccfc32faf4d0823c22ae58a53932a59eb",
+    "source": "INTEGRATION/ultimate_scale.py",
+    "discipline": "no_new_mechanism：resume 导出只把状态所有权交给调用方，不新增算子/状态/参数/门控/路由；不冲抵判负结论；wall-clock 绝对时间不外推"
+  },
+  "gaps_closed": [
+    {
+      "gap": "EXTRAPOLATION_PROOF.md 明确标注「闭式外推 1M/1G 非实测」",
+      "closed_by": "L=1048576 单窗口实跑（C++ 1.345s / Python 质量臂 130.771s，97.2×，逐位对偶 1.073e-05）"
+    },
+    {
+      "gap": "上一轮共模诊断只有单 seed、--smoke 标注 statistical_power_insufficient",
+      "closed_by": "3 seeds（3000/3001/3002）× 5 档，逐档 bootstrap CI 下界全 >0，饱和宽度 0.00116，6/6 窗全赢"
+    }
+  ],
+  "million": {
+    "L": 1048576,
+    "segments": 16,
+    "segment_len": 65536,
+    "corpus_tokens": 240000,
+    "tiled": true,
+    "cpp_once_seconds": 1.345,
+    "cpp_once_us_per_token": 1.2827,
+    "cpp_resume_seconds": 1.325,
+    "resume_max_abs": 0.0,
+    "python_dual_seconds": 130.771,
+    "python_dual_max_abs": 1.0728836059570312e-05,
+    "speedup_vs_python_quality": 97.2,
+    "state_size_bytes_cpp": 16040,
+    "state_logical_bytes": 15968,
+    "attn_logits_bytes_at_L": 4398046511104,
+    "attn_state_bytes_at_L": 268435456,
+    "ops_per_token": 2496,
+    "feature_matrix_bytes": 134217728,
+    "checks": {
+      "million_executed": true,
+      "resume_bitwise_identical": true,
+      "dual_below_4e-5": true,
+      "state_size_constant_and_matches_logical": true,
+      "cpp_faster_than_python": true,
+      "attn_impossible_at_L": true
+    }
+  },
+  "seeds": {
+    "seeds": [
+      3000,
+      3001,
+      3002
+    ],
+    "lens": [
+      256,
+      1024,
+      4096,
+      16384,
+      32768
+    ],
+    "n_train": 12,
+    "n_eval": 2,
+    "per_seed": [
+      {
+        "seed": 3000,
+        "rows": [
+          {
+            "L": 256,
+            "bpc_quality": 6.3521,
+            "bpc_sgc": 6.48891,
+            "adv": 0.13681,
+            "ci95": [
+              0.1271,
+              0.14652
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 1024,
+            "bpc_quality": 6.37089,
+            "bpc_sgc": 6.48471,
+            "adv": 0.11382,
+            "ci95": [
+              0.11198,
+              0.11566
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 4096,
+            "bpc_quality": 6.38702,
+            "bpc_sgc": 6.49686,
+            "adv": 0.10984,
+            "ci95": [
+              0.1097,
+              0.10998
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 16384,
+            "bpc_quality": 6.40534,
+            "bpc_sgc": 6.50612,
+            "adv": 0.10078,
+            "ci95": [
+              0.0974,
+              0.10417
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 32768,
+            "bpc_quality": 6.40532,
+            "bpc_sgc": 6.50717,
+            "adv": 0.10186,
+            "ci95": [
+              0.10063,
+              0.10309
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          }
+        ]
+      },
+      {
+        "seed": 3001,
+        "rows": [
+          {
+            "L": 256,
+            "bpc_quality": 6.34752,
+            "bpc_sgc": 6.49376,
+            "adv": 0.14624,
+            "ci95": [
+              0.13777,
+              0.15472
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 1024,
+            "bpc_quality": 6.36809,
+            "bpc_sgc": 6.48441,
+            "adv": 0.11632,
+            "ci95": [
+              0.1135,
+              0.11914
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 4096,
+            "bpc_quality": 6.38417,
+            "bpc_sgc": 6.49621,
+            "adv": 0.11204,
+            "ci95": [
+              0.10972,
+              0.11436
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 16384,
+            "bpc_quality": 6.40149,
+            "bpc_sgc": 6.50676,
+            "adv": 0.10526,
+            "ci95": [
+              0.1025,
+              0.10803
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 32768,
+            "bpc_quality": 6.40046,
+            "bpc_sgc": 6.5073,
+            "adv": 0.10684,
+            "ci95": [
+              0.10579,
+              0.10788
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          }
+        ]
+      },
+      {
+        "seed": 3002,
+        "rows": [
+          {
+            "L": 256,
+            "bpc_quality": 6.34505,
+            "bpc_sgc": 6.48359,
+            "adv": 0.13854,
+            "ci95": [
+              0.13132,
+              0.14577
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 1024,
+            "bpc_quality": 6.3666,
+            "bpc_sgc": 6.48598,
+            "adv": 0.11938,
+            "ci95": [
+              0.11907,
+              0.11968
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 4096,
+            "bpc_quality": 6.38279,
+            "bpc_sgc": 6.4985,
+            "adv": 0.11571,
+            "ci95": [
+              0.11428,
+              0.11713
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 16384,
+            "bpc_quality": 6.40061,
+            "bpc_sgc": 6.5083,
+            "adv": 0.1077,
+            "ci95": [
+              0.10404,
+              0.11135
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          },
+          {
+            "L": 32768,
+            "bpc_quality": 6.40005,
+            "bpc_sgc": 6.50858,
+            "adv": 0.10853,
+            "ci95": [
+              0.10779,
+              0.10927
+            ],
+            "wins": 2,
+            "n_windows": 2,
+            "tiled": false
+          }
+        ]
+      }
+    ],
+    "aggregate": {
+      "256": {
+        "adv_mean": 0.14053,
+        "adv_min": 0.13681,
+        "adv_max": 0.14624,
+        "ci_all_positive": true,
+        "wins_total": 6,
+        "n_windows_total": 6
+      },
+      "1024": {
+        "adv_mean": 0.11651,
+        "adv_min": 0.11382,
+        "adv_max": 0.11938,
+        "ci_all_positive": true,
+        "wins_total": 6,
+        "n_windows_total": 6
+      },
+      "4096": {
+        "adv_mean": 0.11253,
+        "adv_min": 0.10984,
+        "adv_max": 0.11571,
+        "ci_all_positive": true,
+        "wins_total": 6,
+        "n_windows_total": 6
+      },
+      "16384": {
+        "adv_mean": 0.10458,
+        "adv_min": 0.10078,
+        "adv_max": 0.1077,
+        "ci_all_positive": true,
+        "wins_total": 6,
+        "n_windows_total": 6
+      },
+      "32768": {
+        "adv_mean": 0.10574,
+        "adv_min": 0.10186,
+        "adv_max": 0.10853,
+        "ci_all_positive": true,
+        "wins_total": 6,
+        "n_windows_total": 6
+      }
+    },
+    "sat_width": 0.00116,
+    "checks": {
+      "three_seeds": true,
+      "all_ci_positive_every_L": true,
+      "advantage_saturates_across_seeds": true,
+      "advantage_never_negative": true,
+      "wins_majority": true
+    }
+  },
+  "checks": {
+    "million_executed": true,
+    "resume_bitwise_identical": true,
+    "dual_below_4e-5": true,
+    "state_size_constant_and_matches_logical": true,
+    "cpp_faster_than_python": true,
+    "attn_impossible_at_L": true,
+    "three_seeds": true,
+    "all_ci_positive_every_L": true,
+    "advantage_saturates_across_seeds": true,
+    "advantage_never_negative": true,
+    "wins_majority": true
+  },
+  "verdict": "ULTIMATE_SCALE_CONFIRMED",
+  "final_verdict": "REVOLUTION_CONFIRMED_EXTRAPOLABLE_TO_EXTREME_MEASURED_AT_1M",
+  "boundaries": [
+    "L=1M 用确定性周期平铺（语料 240000 tokens），tiled=true 如实登记",
+    "wall-clock 绝对时间不外推；us/token 受 §24 共模负载影响；cost_law good=0 判负不改写",
+    "状态轴 C++ 16040 B / 逻辑 15968 B（差 72 B 为布局计数口径），不宣称状态轴最优",
+    "机制对照台（冻结混合器 + 闭式 ridge）非端到端梯度真训 LM；DENIED / NOT_ALL_GATES / §35 U6 / README §9 全不撤销",
+    "attention 在 L=1M 的 O(L²) 打分矩阵需 4.398e12 B，不可执行；仅闭式登记"
+  ]
+}

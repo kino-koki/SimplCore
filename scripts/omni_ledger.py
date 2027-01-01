@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""证据总账：从全部 OMNI_*.json **机器派生**一张 claim 表，杜绝结论碎片化。
+
+仓库既有问题是口径碎片化（多张台各有旋钮与结论，容易互相冲抵）。
+本脚本只读各台产物 JSON，把每条主张钉在「来源 + 实测数字 + 判据 +
+边界」四要素上；不手写结论、不二次解读，全部数字由源 JSON 计算。
+
+输出：`docs/OMNI_CLAIM_LEDGER.json` 与 `docs/OMNI_CLAIM_LEDGER.md`。
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+def load(name):
+    p = DOCS / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def beats(v, ref):
+    d = v.get(f"vs_{ref}")
+    return bool(d and d["diff"] < 0 and d["ci95"][1] < 0)
+
+
+def full_z4(v, ref):
+    d = v.get(f"vs_{ref}")
+    return bool(d and d["diff"] < 0 and d["ci95"][1] < 0
+               and d["win_windows"] == d["n_windows"])
+
+
+def build():
+    C = []
+
+    def add(cid, title, sources, verdict, evidence, boundary):
+        C.append(dict(id=cid, title=title, sources=sources,
+                      verdict="PASS" if verdict else
+                      ("NOT_EXECUTED" if verdict is None else "FAIL"),
+                      evidence=evidence, boundary=boundary))
+
+    b = load("OMNI_SGC_BENCH.json")
+    if b:
+        g = b["grid"]
+        add("C1", "零状态增量：折叠档 = 历史最佳单臂",
+            ["OMNI_SGC_BENCH.json", "OMNI_ZERO_COST_PREREG.md"],
+            all(r["res"]["sgc-omni"]["state_bytes"]
+                == r["res"]["sgc-h-long"]["state_bytes"] for r in g),
+            {f"L={r['L']}": r["res"]["sgc-omni"]["state_bytes"] for r in g},
+            "状态与 L 无关；每路账，不是并发路数总和")
+        add("C2", "零时间代价：≤ 历史最佳 ×1.10",
+            ["OMNI_SGC_BENCH.json"],
+            all(r["res"]["sgc-omni"]["us_per_token"]
+                <= r["res"]["sgc-h-long"]["us_per_token"] * 1.10 for r in g),
+            {f"L={r['L']}": [r["res"]["sgc-omni"]["us_per_token"],
+                             r["res"]["sgc-h-long"]["us_per_token"]] for r in g},
+            "小数组测量有噪声；相对 mamba3 常数并非更便宜")
+        add("C3", "质量不劣于历史最佳（+0.001 bpc）",
+            ["OMNI_SGC_BENCH.json"],
+            all(r["res"]["sgc-omni"]["bpc"]
+                <= r["res"]["sgc-h-long"]["bpc"] + 0.001 for r in g),
+            {f"L={r['L']}": [r["res"]["sgc-omni"]["bpc"],
+                             r["res"]["sgc-h-long"]["bpc"]] for r in g},
+            "机制对照，非端到端真训")
+        add("C4", "超 Transformer 与 Mamba3（严格 Z4：CI 上界<0 且赢窗全胜）",
+            ["OMNI_SGC_BENCH.json", "OMNI_ZERO_COST_PREREG.md"],
+            all(full_z4(r["res"]["sgc-omni"], ref)
+                for r in g for ref in ("rope-attn", "mamba3")),
+            {f"L={r['L']}/{ref}": [
+                r["res"]["sgc-omni"][f"vs_{ref}"]["diff"],
+                r["res"]["sgc-omni"][f"vs_{ref}"]["ci95"],
+                f"{r['res']['sgc-omni'][f'vs_{ref}']['win_windows']}"
+                f"/{r['res']['sgc-omni'][f'vs_{ref}']['n_windows']}"]
+             for r in g for ref in ("rope-attn", "mamba3")},
+            "冻结混合器 + 闭式 ridge readout；mamba3 为三理念公式级复刻")
+
+    t = load("OMNI_10M_BENCH.json")
+    if t:
+        o, m = t["arms"]["sgc-omni"], t["arms"]["mamba3"]
+        add("C5", "10M token 流式：状态恒定、数值有限、吞吐稳定、流式 bpc 占优",
+            ["OMNI_10M_BENCH.json", "OMNI_10M_BENCH.md"],
+            t["meta"]["tokens"] == 10_000_000 and o["state_constant"]
+            and o["all_finite"] and o["throughput_ratio"] <= 1.10
+            and o["stream_bpc"] < m["stream_bpc"],
+            {"tokens": t["meta"]["tokens"],
+             "state_per_lane": o["state_bytes_per_lane"],
+             "us_per_token_first_last": [o["throughput_first"],
+                                         o["throughput_last"]],
+             "stream_bpc": [o["stream_bpc"], m["stream_bpc"]]},
+            "语料为 corpus.txt 确定性循环扩展；不冒充 10M token 真训")
+
+    d = load("OMNI_DUALITY.json")
+    if d:
+        add("C6", "单路 ⇄ 批量逐位对偶（同套公式凭据）",
+            ["OMNI_DUALITY.json", "OMNI_DUALITY.md"],
+            d["verdict"] == "PASS",
+            {"cases": len(d["cases"]),
+             "passed": sum(c["pass"] for c in d["cases"]),
+             "max_err": max(c["max_err"] for c in d["cases"]),
+             "tol": d["meta"]["tol"]},
+            "numpy 公式级对偶；不等于 torch 三形式对偶")
+
+    e = load("OMNI_E2E_TRAIN.json")
+    if e:
+        g = e["gates"]
+        add("C7", "端到端梯度真训 E1~E4（numpy 自动微分）",
+            ["OMNI_E2E_TRAIN.json", "OMNI_E2E_PREREG.md"],
+            g["E1"] and g["E2_pass"] and g["E3"] and g["E4"],
+            {"gradcheck": g["E2"],
+             "bpc": {k: e["eval"][f"mean_bpc_{k}"] for k in e["meta"]["arms"]},
+             "vs_mamba": e["eval"]["omni_vs_mamba"]["mean_diff_bpc"],
+             "vs_transformer": e["eval"]["omni_vs_transformer"]["mean_diff_bpc"]},
+            "折叠语义构造期吸收入 E 初始化；fold_probe 轴在本台无对应算子")
+
+    sec = load("OMNI_SECOND_CORPUS_BENCH.json")
+    if sec:
+        add("C8", "第二真实语料 CHANGELOG.md 同档复跑",
+            ["OMNI_SECOND_CORPUS_BENCH.json", "OMNI_ROBUSTNESS.md"],
+            all(r["res"]["sgc-omni"]["bpc"]
+                == r["res"]["sgc-h-long"]["bpc"]
+                and beats(r["res"]["sgc-omni"], "rope-attn")
+                and beats(r["res"]["sgc-omni"], "mamba3")
+                for r in sec["grid"]),
+            {f"L={r['L']}": {
+                "bpc": r["res"]["sgc-omni"]["bpc"],
+                "win_vs_attn":
+                    f"{r['res']['sgc-omni']['vs_rope-attn']['win_windows']}"
+                    f"/{r['res']['sgc-omni']['vs_rope-attn']['n_windows']}"}
+             for r in sec["grid"]},
+            "复跑口径 = 逐位等于最佳 + CI95 上界<0；L=128 赢窗 17/18 在"
+            "严格 Z4 口径下 FAIL，如实登记，不冲抵主台")
+
+    x = load("OMNI_EXTRAP_BENCH.json")
+    if x:
+        add("C9", "长度外推：训练 L=256 → 4 个更大评估档全胜",
+            ["OMNI_EXTRAP_BENCH.json"],
+            x["verdict"] == "PASS",
+            {f"eval={r['L_eval']}": {
+                "bpc": r["res"]["sgc-omni"]["bpc"],
+                "state": r["res"]["sgc-omni"]["state_bytes"],
+                "vs_attn": r["res"]["sgc-omni"]["vs_rope-attn"]["diff"]}
+             for r in x["grid"]},
+            "评估窗由独立种子切分，内容区不重叠")
+
+    rec = load("OMNI_RECALL_BENCH.json")
+    if rec:
+        rows = rec["grid"]
+        add("C10", "联想召回台：精确取回 EM 保持且状态逐格相等",
+            ["OMNI_RECALL_BENCH.json", "OMNI_RECALL_BENCH.md"],
+            all(r["res"]["sgc-omni-fold"]["em"]
+                >= r["res"]["sgc-h-long"]["em"] - 0.02
+                and r["res"]["sgc-omni-fold"]["state_bytes"]
+                == r["res"]["sgc-h-long"]["state_bytes"] for r in rows),
+            {f"L={r['L']}/p={r['pairs']}": [
+                r["res"]["sgc-omni-fold"]["em"],
+                r["res"]["sgc-h-long"]["em"],
+                r["res"]["sgc-omni-fold"]["state_bytes"]] for r in rows},
+            "召回台口径 local_kernel=0 / pole_bank_gain=0 / sgc_blend=0，"
+            "不与建模台冲抵")
+
+    ab = load("OMNI_ABLATION_BENCH.json")
+    if ab:
+        add("C11", "折叠消融：A1 状态恒定 / A2 不劣 / A3 全变体胜两对手",
+            ["OMNI_ABLATION_BENCH.json", "OMNI_ABLATION_BENCH.md"],
+            all(ab["gates"][k] for k in ("A1", "A2", "A3")),
+            {"gates": ab["gates"],
+             "delta_vs_full": {
+                 f"L={r['L']}/{k}": r["res"][k]["delta_vs_full"]
+                 for r in ab["grid"] for k in r["res"]
+                 if "delta_vs_full" in r["res"][k]}},
+            "事后归因，正式档增益产物前固定；消融不做选档")
+
+    sen = load("OMNI_SENSITIVITY_BENCH.json")
+    if sen:
+        add("C12", "单变量敏感性：λ / 训练预算 / seeds / 词表宽度",
+            ["OMNI_SENSITIVITY_BENCH.json"],
+            all(sen["gates"][k] for k in ("S1", "S2", "S3")),
+            {"gates": sen["gates"], "cells": len(sen["cells"]),
+             "grid": sen["meta"]["grid"]},
+            sen["meta"]["V_note"])
+
+    gate = load("OMNI_SGC_GATE.json")
+    if gate:
+        mod = gate.get("module_coverage", [])
+        add("C13", "全 SGC 模块覆盖账本 + 门禁自证",
+            ["OMNI_SGC_GATE.json", "OMNI_SGC.md"],
+            bool(mod) and len(mod) == 11,
+            {"modules": len(mod),
+             "gate_pass_count": gate.get("pass_count"),
+             "gate_fail_count": gate.get("fail_count"),
+             "not_executed": gate.get("not_executed")},
+            "覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测")
+
+    acc = load("OMNI_STATE_ACCOUNTING.json")
+    if acc:
+        add("C15", "状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4",
+            ["OMNI_STATE_ACCOUNTING.json", "OMNI_STATE_ACCOUNTING.md"],
+            acc["verdict"] == "PASS"
+            and all(acc["gates"][k] for k in ("M1", "M2", "M3", "M4")),
+            {"folded_real_bytes": acc["rows"][0]["real"],
+             "folded_declared": acc["rows"][0]["declared"],
+             "arms": acc["meta"]["arms"],
+             "all_diffs": [r["diff"] for r in acc["rows"]],
+             "gates": acc["gates"],
+             "L_probe": acc["meta"]["L_probe"]},
+            "修正五处 state_bytes 口径后重跑全部受影响台架；"
+            "实占不含 Python 对象头，与 state_bytes 同口径")
+
+    chk = load("OMNI_CHUNK_DUALITY.json")
+    if chk:
+        add("C16", "分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒",
+            ["OMNI_CHUNK_DUALITY.json", "OMNI_CHUNK_DUALITY.md"],
+            chk["verdict"] == "PASS"
+            and all(chk["gates"][k] for k in ("K1", "K2", "K3")),
+            {"cases": chk["meta"]["cases"],
+             "max_readout_err": max(c["readout_err"] for c in chk["cases"]),
+             "max_state_err": max(c["state_err"] for c in chk["cases"]),
+             "tol": chk["meta"]["tol"]},
+            "numpy 公式级对偶，不等于 torch 三形式对偶")
+
+    add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
+        ["OMNI_ROBUSTNESS.md"], None,
+        {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},
+        "只有 AST 静态契约核对与 numpy 侧公式对偶；"
+        "350M/1B/3B、MMLU/FLORES、GPU 内核均未执行")
+
+    return {"meta": {
+        "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
+        "generated_by": "scripts/omni_ledger.py",
+        "claims": len(C),
+        "verdict_counts": {k: sum(c["verdict"] == k for c in C)
+                           for k in ("PASS", "FAIL", "NOT_EXECUTED")},
+        "note": "各台判据互相独立、不冲抵；边界列逐条如实登记",
+    }, "claims": C}
+
+
+def render(d):
+    L = ["# 全能型 SGC 证据总账", "",
+         "> 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；"
+         "每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。", "",
+         f"共 **{d['meta']['claims']}** 条："
+         f"PASS {d['meta']['verdict_counts']['PASS']} / "
+         f"FAIL {d['meta']['verdict_counts']['FAIL']} / "
+         f"NOT_EXECUTED {d['meta']['verdict_counts']['NOT_EXECUTED']}。", "",
+         "| ID | 主张 | 判据 | 来源 |", "|---|---|---|---|"]
+    for c in d["claims"]:
+        L.append(f"| {c['id']} | {c['title']} | **{c['verdict']}** | "
+                 f"{', '.join('`' + s + '`' for s in c['sources'])} |")
+    L += ["", "## 逐条实测数字与边界", ""]
+    for c in d["claims"]:
+        L += [f"### {c['id']} · {c['title']}（{c['verdict']}）", "",
+              f"- 来源：{', '.join('`' + s + '`' for s in c['sources'])}",
+              f"- 实测：`{json.dumps(c['evidence'], ensure_ascii=False)}`",
+              f"- 边界：{c['boundary']}", ""]
+    L += ["## 使用说明", "",
+          "- 本表用于**定位证据**，不替代各台报告；引用结论请回到 `sources` "
+          "列的原始 JSON / 预注册文件；",
+          "- 新台架落盘后重跑 `python scripts/omni_ledger.py` 即可刷新，"
+          "门禁对账总账与各源的一致性；",
+          "- `NOT_EXECUTED` 项不得被任何 `PASS` 项冲抵或包装成已证。", ""]
+    return "\n".join(L)
+
+
+def main():
+    d = build()
+    (DOCS / "OMNI_CLAIM_LEDGER.json").write_text(
+        json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DOCS / "OMNI_CLAIM_LEDGER.md").write_text(render(d), encoding="utf-8")
+    print("wrote docs/OMNI_CLAIM_LEDGER.json + .md",
+          "claims=", d["meta"]["claims"], d["meta"]["verdict_counts"])
+    for c in d["claims"]:
+        print(f"  {c['id']:4s} {c['verdict']:13s} {c['title']}")
+
+
+if __name__ == "__main__":
+    main()

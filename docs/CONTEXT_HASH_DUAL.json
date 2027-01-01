@@ -1,0 +1,59 @@
+{
+  "generated_by": "scripts/context_hash_bench.py --dual",
+  "created": "2026-12-23 19:21:37",
+  "verdict": "DUAL_PASS",
+  "default_off_forward_max_diff": 0.0,
+  "fft_vs_step_dual_max_diff": 9.992007221626409e-16,
+  "causal_prefix_suffix": [
+    0.0,
+    2.734083807937524
+  ],
+  "gradcheck_max_err": 2.3841273399938245e-10,
+  "gradcheck_probes": 5,
+  "param_ledger_identical": true,
+  "static_weight_ledger": {
+    "total": 36768,
+    "embed": 3968,
+    "non_embed": 32800,
+    "per_tensor": {
+      "E": 3968,
+      "L0.W1": 4096,
+      "L0.W2": 4096,
+      "L0.W3": 4096,
+      "L0.W4": 4096,
+      "L0.logit_rho": 8,
+      "L0.theta": 8,
+      "L1.W1": 4096,
+      "L1.W2": 4096,
+      "L1.W3": 4096,
+      "L1.W4": 4096,
+      "L1.logit_rho": 8,
+      "L1.theta": 8
+    }
+  },
+  "attention_free": true,
+  "placebo_transformer_on_off_diff": 0.0,
+  "state_bytes": 2048,
+  "state_independent_of_L": true,
+  "state_within_budget": true,
+  "addr_meta": {
+    "J": 64,
+    "H": 8,
+    "K": 2,
+    "addr_kind": "frozen_ngram_integer_hash",
+    "write_rule": "last_occurrence_hard_overwrite",
+    "readout": "single_slot_one_hot_gather",
+    "nominal_ste": true,
+    "state_bytes": 2048,
+    "state_independent_of_L": true,
+    "zero_new_params": true,
+    "zero_new_operators": true
+  },
+  "corpus": {
+    "kind": "real char corpus",
+    "sha": "5b845410a64ff553",
+    "chars": 216000,
+    "V": 62
+  },
+  "note": "n-gram 冻结整数地址零参数、最后一次硬覆盖、单槽 one-hot 读出（无跨槽归一化权重）；槽内容可微，地址硬路由仍为名义 STE；零新增可学参数/算子；旁路状态 2048 B 与 L 无关"
+}

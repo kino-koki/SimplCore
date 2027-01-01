@@ -1,0 +1,194 @@
+{
+  "format": "R69_VALIDATION",
+  "version": 1,
+  "items": [
+    {
+      "name": "定理复核进程退出 0",
+      "ok": true,
+      "value": "  -> docs/R69_THEOREM_CHECK.json"
+    },
+    {
+      "name": "★ G13：依赖闭包副本（全扩展名资产），空 __init__.py 误判已修",
+      "ok": true,
+      "value": "2540 -> 665 / 合法空文件 3"
+    },
+    {
+      "name": "★ ★ 防假绿：第一次 v1 全绿是假的（3 个 suite exit=1 却读旧报告），已修",
+      "ok": true,
+      "value": "记录 mtime/bytes 判真重写（不删文件）+ exit==0 + 真刷新 + summary.all_pass 四重门"
+    },
+    {
+      "name": "★ G13：5 个 suite exit 全 0 / 报告全部真刷新 / 全绿",
+      "ok": true,
+      "value": "[('V22', 78, 78), ('V23', 78, 78), ('V24', 87, 87), ('V25', 83, 83), ('V26', 88, 88)]"
+    },
+    {
+      "name": "★ 补丁语法真编译过（R67 正则提取的 \\\\ 双反斜杠已修）",
+      "ok": true,
+      "value": "ast.literal_eval 解析 + py_compile"
+    },
+    {
+      "name": "★ 干净环境因果对照：原谓词 False / 加严补丁 True，伪造偏差仍拒",
+      "ok": true,
+      "value": "OLD=False→NEW=True（G13 级联源头），加严非放宽"
+    },
+    {
+      "name": "★ S66：副本全绿不等于落地，landed_in_repo / g13_fixed 全 False",
+      "ok": true,
+      "value": "主链报告仍保留 226/226，不虚报"
+    },
+    {
+      "name": "★ T5(a)：192 组穷举，信息论必要界 0 违反",
+      "ok": true,
+      "value": "192 组 / 可枚举超界臂 6"
+    },
+    {
+      "name": "★ 如实分层：不可枚举超界臂单独计数，不冒充已验证",
+      "ok": true,
+      "value": "不可枚举 34 臂"
+    },
+    {
+      "name": "★ ★ 预注册 T5(b) 被穷举证伪并如实收窄（不藏反例）",
+      "ok": true,
+      "value": "{'m': 4, 'b': 4, 'Q': 2, 'N': 5}"
+    },
+    {
+      "name": "★ S64：非线性反例不包装成实用精确寻址 / R67 翻案",
+      "ok": true,
+      "value": "构造性存在证明 ≠ 可训练 / 真实任务"
+    },
+    {
+      "name": "★ T3 线性秩界不被推翻（是 T5 的特例）",
+      "ok": true,
+      "value": "R67 WIDE_NO_GAIN / d=16 卡死仍成立"
+    },
+    {
+      "name": "★ T6：数据处理不等式 20/20 H(f(s)) ≤ H(s)",
+      "ok": true,
+      "value": "20 个确定性映射"
+    },
+    {
+      "name": "★ T6：16384 bit 诊断下界 / 2048 bit O(1) 上界 = 8.0×",
+      "ok": true,
+      "value": "m=64,b=32 → 2048 位"
+    },
+    {
+      "name": "★ S65：上界对照 ≠ 实测能力比较；外部论文不进证据链",
+      "ok": true,
+      "value": "S10 不归本仓能力"
+    },
+    {
+      "name": "★ B8：3/3 补丁上下文与真实 HEAD 逐字匹配，NOT_A_MIXER",
+      "ok": true,
+      "value": "[('A', True), ('B', True), ('C', True)]"
+    },
+    {
+      "name": "★ S67：规格验证 ≠ 已接线，landed=False",
+      "ok": true,
+      "value": "既有源码零改动"
+    },
+    {
+      "name": "★ 独立子进程 verdict=ACCEPT",
+      "ok": true,
+      "value": "all relations independently recomputed from raw rows + raw G13 cascade report; T5(b) falsification registered; S64-S67 g"
+    },
+    {
+      "name": "★ 验证器零复核脚本 / 零架构模块 / 零 torch，且独立重读原始 G13 报告",
+      "ok": true,
+      "value": "3 组独立重算"
+    },
+    {
+      "name": "★ 独立验证器锁住 T5(b) 证伪与 S66 克隆绿语义门",
+      "ok": true,
+      "value": "all relations independently recomputed from raw rows + raw G13 cascade report; T5(b) falsification r"
+    },
+    {
+      "name": "★ 67/67 污染负例全被 REJECT",
+      "ok": true,
+      "value": "67/67"
+    },
+    {
+      "name": "★ B8 规格模块 ast 零 exec/eval/compile/__import__",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 新增模块零 torch / 零上游仓库名 / 零外部权重文件",
+      "ok": true,
+      "value": "S10 不进自研证据链"
+    },
+    {
+      "name": "★ 既有核心 / R66–R68 交付物零改动",
+      "ok": true,
+      "value": "git diff --quiet 全干净"
+    },
+    {
+      "name": "★ 零删除",
+      "ok": true,
+      "value": "空"
+    },
+    {
+      "name": "★ 本轮 15 个变更文件零 token / 零沙盒绝对路径",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "★ 契约：§3 预注册 + §9 实测后追加 + T5/T6/T7 + G18/G19/B8",
+      "ok": true,
+      "value": "判据先于代码"
+    },
+    {
+      "name": "★ 定理文档：T5/T6/T7 + 修正记录 + 鸽巢 + 数据处理不等式 + min(m,d) 不翻案",
+      "ok": true,
+      "value": "T5(b) 收窄留痕"
+    },
+    {
+      "name": "★ 停止条件 §31 含 S64–S67 且 §30/§29/§28 历史逐字保留",
+      "ok": true,
+      "value": "§31 新增，历史不动"
+    },
+    {
+      "name": "★ CHANGELOG R69 置顶且 HEAD 原文逐字保留",
+      "ok": true,
+      "value": "append-only"
+    },
+    {
+      "name": "★ CHANGELOG 如实登记 v1 假绿与三处修复",
+      "ok": true,
+      "value": "不藏失败"
+    },
+    {
+      "name": "★ 主链报告保留 226/226，不虚报（S66）",
+      "ok": true,
+      "value": "226/226"
+    },
+    {
+      "name": "★ 主链 V35 已接入",
+      "ok": true,
+      "value": "V35 spec 存在"
+    },
+    {
+      "name": "★ R68 结论不翻案（T2(c) 证伪登记 / T3 秩界 / NOT_ACHIEVED）",
+      "ok": true,
+      "value": "R68 原文未改"
+    },
+    {
+      "name": "★ 如实登记局限：隐藏证伪的自洽篡改被拒；多处字段自洽且不翻转结论的纯数值伪造仍须外部复跑",
+      "ok": true,
+      "value": "claim t5b_falsified must stay True"
+    },
+    {
+      "name": "★ 严格 RSI 仍 NOT_ACHIEVED，定理 R 不变，契约未释放",
+      "ok": true,
+      "value": "NOT_ACHIEVED / R 不变 / C 未释放"
+    }
+  ],
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "all_pass": true,
+    "scope": "计数/鸽巢证明 + 有限穷举 + 静态规格验证 + 副本级联复跑；零真实 LM / 零标准 benchmark / 零设备二进制 / 零注意力文件触碰 / 零既有源码改动",
+    "verdict": "闭合 G13 冷启动级联（依赖闭包副本，5/5 suite exit=0 + 报告真刷新 + 全绿，干净环境谓词对照证明加严补丁是原因），并抓出第一次 v1 全绿是假绿；证成 T5 信息论紧界 N ≤ m·b/log₂Q（覆盖非线性读出）、T6 自诊断证据量上界 D ≤ m·b（16384 bit 下界 / 2048 bit 上界 = 8.0×），预注册 T5(b) 被穷举证伪并如实收窄；交付 B8 接线规格（3/3 上下文逐字命中，未落地）。严格 RSI 仍 NOT_ACHIEVED。"
+  }
+}

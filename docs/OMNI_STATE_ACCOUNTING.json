@@ -1,0 +1,913 @@
+{
+  "meta": {
+    "kind": "状态账目实测：声明值 vs ndarray.nbytes 真实占用",
+    "method": "递归遍历 init() 状态容器全部 numpy 数组，按真实 dtype 计字节",
+    "arms": 12,
+    "L_probe": [
+      "1024",
+      "256",
+      "64"
+    ],
+    "attn_analytic": {
+      "128": 32768,
+      "512": 131072,
+      "4096": 1048576,
+      "10000000": 2560000000
+    },
+    "note": "attention 为公式解析账，非状态容器实测；本地实测不与 equal_budget 真训表冲抵"
+  },
+  "rows": [
+    {
+      "name": "sgc-omni (folded)",
+      "declared": 16064,
+      "real": 16064,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 512,
+          "shape": [
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pj",
+          "bytes": 32,
+          "shape": [
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-h-long (historical best)",
+      "declared": 16064,
+      "real": 16064,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 512,
+          "shape": [
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pj",
+          "bytes": 32,
+          "shape": [
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-omni-full (all axes)",
+      "declared": 57504,
+      "real": 57504,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 22,
+      "items": [
+        {
+          "key": "pole",
+          "bytes": 8192,
+          "shape": [
+            2,
+            32,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "u.hp",
+          "bytes": 128,
+          "shape": [
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "hash_long.freq",
+          "bytes": 512,
+          "shape": [
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.pj",
+          "bytes": 32,
+          "shape": [
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "hash_long.pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash.v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash.t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash.occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "hash.pj",
+          "bytes": 16,
+          "shape": [
+            2
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "hash.pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "bank",
+          "bytes": 8192,
+          "shape": [
+            2,
+            32,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pk.v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pk.t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pk.occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "pk.pj",
+          "bytes": 16,
+          "shape": [
+            2
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pk.pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-omni-full lean",
+      "declared": 16064,
+      "real": 16064,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "hash_long.v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "hash_long.freq",
+          "bytes": 512,
+          "shape": [
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.pj",
+          "bytes": 32,
+          "shape": [
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "hash_long.pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "hash_long.pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc",
+      "declared": 2048,
+      "real": 2048,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 1,
+      "items": [
+        {
+          "key": "root",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-pole",
+      "declared": 8192,
+      "real": 8192,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 1,
+      "items": [
+        {
+          "key": "root",
+          "bytes": 8192,
+          "shape": [
+            2,
+            32,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-h",
+      "declared": 12464,
+      "real": 12464,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 5,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "pj",
+          "bytes": 16,
+          "shape": [
+            2
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "mamba",
+      "declared": 1024,
+      "real": 1024,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 1,
+      "items": [
+        {
+          "key": "root",
+          "bytes": 1024,
+          "shape": [
+            8,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "mamba3",
+      "declared": 1152,
+      "real": 1152,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 2,
+      "items": [
+        {
+          "key": "s",
+          "bytes": 1024,
+          "shape": [
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "prev",
+          "bytes": 128,
+          "shape": [
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "u-path",
+      "declared": 128,
+      "real": 128,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 1,
+      "items": [
+        {
+          "key": "hp",
+          "bytes": 128,
+          "shape": [
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "product-key",
+      "declared": 12464,
+      "real": 12464,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 5,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "pj",
+          "bytes": 16,
+          "shape": [
+            2
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "name": "sgc-omni batched nb=64",
+      "declared": 1028096,
+      "real": 1028096,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 524288,
+          "shape": [
+            64,
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 262144,
+          "shape": [
+            64,
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 8192,
+          "shape": [
+            64,
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 32768,
+          "shape": [
+            64,
+            128
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pj",
+          "bytes": 2048,
+          "shape": [
+            64,
+            4
+          ],
+          "dtype": "int64"
+        },
+        {
+          "key": "pt",
+          "bytes": 2048,
+          "shape": [
+            64,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 131072,
+          "shape": [
+            64,
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 32768,
+          "shape": [
+            64,
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 32768,
+          "shape": [
+            64,
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    }
+  ],
+  "shape_by_L": {
+    "64": {
+      "bytes": 16064,
+      "shapes": {
+        "v": [
+          128,
+          16
+        ],
+        "t": [
+          128,
+          8
+        ],
+        "occ": [
+          128
+        ],
+        "freq": [
+          128
+        ],
+        "pj": [
+          4
+        ],
+        "pt": [
+          8
+        ],
+        "sgc": [
+          2,
+          8,
+          32
+        ],
+        "lbuf": [
+          4,
+          32
+        ],
+        "pb": [
+          4,
+          32
+        ]
+      }
+    },
+    "256": {
+      "bytes": 16064,
+      "shapes": {
+        "v": [
+          128,
+          16
+        ],
+        "t": [
+          128,
+          8
+        ],
+        "occ": [
+          128
+        ],
+        "freq": [
+          128
+        ],
+        "pj": [
+          4
+        ],
+        "pt": [
+          8
+        ],
+        "sgc": [
+          2,
+          8,
+          32
+        ],
+        "lbuf": [
+          4,
+          32
+        ],
+        "pb": [
+          4,
+          32
+        ]
+      }
+    },
+    "1024": {
+      "bytes": 16064,
+      "shapes": {
+        "v": [
+          128,
+          16
+        ],
+        "t": [
+          128,
+          8
+        ],
+        "occ": [
+          128
+        ],
+        "freq": [
+          128
+        ],
+        "pj": [
+          4
+        ],
+        "pt": [
+          8
+        ],
+        "sgc": [
+          2,
+          8,
+          32
+        ],
+        "lbuf": [
+          4,
+          32
+        ],
+        "pb": [
+          4,
+          32
+        ]
+      }
+    }
+  },
+  "gates": {
+    "M1": true,
+    "M2": true,
+    "M3": true,
+    "M4": true
+  },
+  "verdict": "PASS"
+}

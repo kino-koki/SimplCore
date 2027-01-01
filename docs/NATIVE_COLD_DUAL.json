@@ -1,0 +1,73 @@
+{
+  "generated_by": "scripts/native_breakthrough_bench.py --dual",
+  "created": "2026-12-21 07:42:31",
+  "verdict": "DUAL_PASS",
+  "cases": [
+    {
+      "scale": "s64",
+      "vectorized_vs_stream_vec": 6.661338147750939e-16,
+      "vectorized_vs_stream_f2": 1.1102230246251565e-16,
+      "dual_forward": 2.248201624865942e-15,
+      "dual_grad_rel": 2.3019060981790198e-15,
+      "causal_maxdev": 0.0,
+      "param_ledger": {
+        "E": 3968,
+        "L0.W1": 4096,
+        "L0.W2": 4096,
+        "L0.W3": 4096,
+        "L0.W4": 4096,
+        "L0.logit_rho": 8,
+        "L0.theta": 8,
+        "L1.W1": 4096,
+        "L1.W2": 4096,
+        "L1.W3": 4096,
+        "L1.W4": 4096,
+        "L1.logit_rho": 8,
+        "L1.theta": 8
+      },
+      "f2_nonzero": 61,
+      "f2_range": [
+        -0.5368573006083809,
+        0.9999999992606606
+      ],
+      "eval_chunk_dual": true,
+      "eval_no_grad_dual": true
+    },
+    {
+      "scale": "s128",
+      "vectorized_vs_stream_vec": 3.3306690738754696e-16,
+      "vectorized_vs_stream_f2": 2.220446049250313e-16,
+      "dual_forward": 2.4424906541753444e-15,
+      "dual_grad_rel": 1.8565897945339466e-15,
+      "causal_maxdev": 0.0,
+      "param_ledger": {
+        "E": 7936,
+        "L0.W1": 16384,
+        "L0.W2": 16384,
+        "L0.W3": 16384,
+        "L0.W4": 16384,
+        "L0.logit_rho": 8,
+        "L0.theta": 8,
+        "L1.W1": 16384,
+        "L1.W2": 16384,
+        "L1.W3": 16384,
+        "L1.W4": 16384,
+        "L1.logit_rho": 8,
+        "L1.theta": 8
+      },
+      "f2_nonzero": 57,
+      "f2_range": [
+        -0.6208233590686478,
+        0.999999998942902
+      ],
+      "eval_chunk_dual": true,
+      "eval_no_grad_dual": true
+    }
+  ],
+  "param_ledger_unchanged": true,
+  "attention_free": true,
+  "lti_state_transition": true,
+  "state_bytes_independent_of_L": true,
+  "strictly_causal": true,
+  "note": "冷存元数据是冻结确定性信号：不进参数账、不进 tape、不改变 a/b/ρ/θ 常数状态转移；梯度只经被调制的 u/W4 回传"
+}

@@ -1,0 +1,21 @@
+{
+  "protocol": "fair wall-clock probe (200 steps, 1 seed, before results)",
+  "created": "2026-12-20 19:06:29",
+  "steps_ref": 200,
+  "lr": 0.001,
+  "wall_s": {
+    "sgc": 75.38,
+    "mamba": 8.38,
+    "transformer": 7.62
+  },
+  "steps_equal_budget": {
+    "sgc": 200,
+    "mamba": 1799,
+    "transformer": 1978
+  },
+  "ratio_vs_sgc": {
+    "sgc": 1.0,
+    "mamba": 0.1112,
+    "transformer": 0.1011
+  }
+}

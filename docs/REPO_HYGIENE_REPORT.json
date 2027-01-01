@@ -1,0 +1,210 @@
+{
+  "format": "REPO_HYGIENE",
+  "version": 3,
+  "cloud_head": "82692ff84ceceddb33eed3e30d9556b4677bac1e",
+  "path_hygiene": {
+    "files": 0,
+    "literals": 0,
+    "compat": "SIMPLCORE_AXIS_ROOT restores the original absolute root",
+    "default": "Path(__file__).parents[1] == research/axis_sweep"
+  },
+  "coding_hygiene": {
+    "syntax_warning_fixed": [],
+    "module_docstrings_added": [],
+    "n_added": 0
+  },
+  "number_hygiene": {
+    "files": 0,
+    "lines": 0,
+    "tags_replaced": 0,
+    "scope": "comment/docstring text only; identifiers, data strings, file names, reports and relation keys untouched"
+  },
+  "weights_root_hygiene": {
+    "files": 0,
+    "literals": 0,
+    "compat": "SIMPLCORE_WEIGHTS_ROOT restores any historical root",
+    "default": "os.path.expanduser('~')/sn9b/weights",
+    "historical_result_annotation_kept": [
+      "research/axis_sweep/v40_long/results/formal_merged.json"
+    ]
+  },
+  "export_hygiene": {
+    "files": 0,
+    "note": "__all__ only affects `from pkg import *`; direct attribute imports are unchanged"
+  },
+  "docstring_polish": {
+    "files": 0,
+    "rows": []
+  },
+  "engineering_docstrings": {
+    "files": 0,
+    "rows": [],
+    "scope": "engineering entry only; research snapshots and theory drafts are read-only historical layers"
+  },
+  "gate": {
+    "py_compiled": 1027,
+    "syntax_errors": [],
+    "syntax_warnings": [],
+    "n_warnings": 0,
+    "core_modules_missing_docstring": [],
+    "token_hits": [],
+    "absolute_root_left": [],
+    "init_all_missing": [],
+    "round_tag_residual": [],
+    "system_module_naming_violations": [],
+    "docstring_placeholders": [],
+    "all_green": true
+  },
+  "equivalence": {
+    "core_modules_checked": 385,
+    "ast_mismatches": [],
+    "core_logic_unchanged": true,
+    "method": "ast.dump after stripping module/class/function docstrings, declarative __all__ / _WEIGHTS_ROOT statements, and folding _WEIGHTS_ROOT back to the original constant (4 explicit normalisation rules; no original statement is modified or removed)"
+  },
+  "export_resolution": {
+    "init_with_all_checked": 26,
+    "unresolvable": [],
+    "lazy_export_packages": [
+      "simplcore/core/arch/__init__.py"
+    ],
+    "star_imports": [],
+    "star_import_count": 0,
+    "impact": "with zero star imports, __all__ declarations cannot change any runtime import behaviour",
+    "method": "AST: top-level defs/imports/assigns, plus explicit name==... and name-in-__all__ branches of __getattr__"
+  },
+  "layers": {
+    "layers": {
+      "system": {
+        "files": 385,
+        "missing_docstring": 0,
+        "missing_docstring_rows": [],
+        "naming_violations": [],
+        "round_tag_residual": 0,
+        "round_tag_role": "system module prose — MUST be 0",
+        "absolute_root_literals": [],
+        "policy": "must be 100% compliant"
+      },
+      "engineering": {
+        "files": 165,
+        "missing_docstring": 0,
+        "missing_docstring_rows": [],
+        "naming_violations": [],
+        "round_tag_residual": 265,
+        "round_tag_role": "evidence keys / historical report references — append-only, registered not stripped",
+        "absolute_root_literals": [],
+        "policy": "must be 100% compliant"
+      },
+      "read_only_history": {
+        "files": 477,
+        "missing_docstring": 37,
+        "missing_docstring_rows": [
+          "research/axis_sweep/v26_gate/gradcheck.py",
+          "research/axis_sweep/v28_chan/gradcheck.py",
+          "research/axis_sweep/v29_indep/gradcheck.py",
+          "research/axis_sweep/v32_combo/gradcheck.py",
+          "research/axis_sweep/v33_split/gradcheck.py",
+          "research/axis_sweep/v34_dual/gradcheck.py",
+          "research/axis_sweep/v35_asym/gradcheck.py",
+          "research/axis_sweep/v35_asym/screen.py",
+          "research/axis_sweep/v50_comp/gradcheck.py",
+          "research/axis_sweep/v51_win/gradcheck.py",
+          "research/axis_sweep/v51_win/merge_grid.py",
+          "research/axis_sweep/v52_alloc/gradcheck.py",
+          "research/axis_sweep/v52_alloc/merge_grid.py",
+          "research/axis_sweep/v53_mix/gradcheck.py",
+          "research/axis_sweep/v54_temp/gradcheck.py",
+          "research/axis_sweep/v56_slots/gradcheck.py",
+          "research/axis_sweep/v57_avg/gradcheck.py",
+          "research/axis_sweep/v58_ablate/gradcheck.py",
+          "research/axis_sweep/v59_beta/gradcheck.py",
+          "research/axis_sweep/v60_deep/gradcheck.py"
+        ],
+        "naming_violations": [],
+        "round_tag_residual": 58,
+        "round_tag_role": "evidence keys / historical report references — append-only, registered not stripped",
+        "absolute_root_literals": [],
+        "policy": "read-only; historical names/notes kept verbatim, no renames or rewrites"
+      }
+    },
+    "total_py": 1027,
+    "judgement_scope": "zero-round-tag is preregistered for the system package only; audit-script evidence coordinates are explicitly exempt and counted, not silently ignored",
+    "system_compliant": true,
+    "engineering_compliant": true
+  },
+  "runtime_checks": {
+    "sandbox_home": "/home/box",
+    "historical_root": "/home/user",
+    "engineering_entry_ast_unchanged": [
+      [
+        "conftest.py",
+        true
+      ]
+    ],
+    "default_reproduces_historical_root": false,
+    "env_override_reproduces_exactly": true,
+    "env_override_expected": "/home/user/sn9b/weights",
+    "env_override_got": "['/home/user/sn9b/weights', '/home/user/sn9b/weights', '/home/user/sn9b/weights']",
+    "dynamic_all_static_proof": [
+      [
+        "simplcore/core/eval/__init__.py",
+        true
+      ],
+      [
+        "simplcore/core/memory/__init__.py",
+        true
+      ],
+      [
+        "simplcore/core/model/__init__.py",
+        true
+      ]
+    ],
+    "dynamic_all_method": "import * without __all__ exports every non-underscore globals() key; the appended line snapshots exactly that set after the re-export loop and its del",
+    "dynamic_all_runtime_import": "BLOCKED_NO_TORCH",
+    "note": "default root differs on this sandbox; SIMPLCORE_WEIGHTS_ROOT is the exact-reproduction path"
+  },
+  "outcome": {
+    "tracked_files_modified": 0,
+    "by_area": {},
+    "lines_added": 0,
+    "lines_deleted_in_diff": 0,
+    "hygiene_artifacts_in_diff": [],
+    "truly_untracked": [],
+    "source": "git status --porcelain / git diff --numstat"
+  },
+  "conservation": {
+    "no_file_deleted": true,
+    "no_file_renamed": true,
+    "no_logic_line_changed": true,
+    "no_history_report_rewritten": true,
+    "no_relation_key_renamed": true,
+    "no_new_round_number_or_v_item": true,
+    "no_changelog_entry": true,
+    "no_attention_file_touched": true,
+    "no_historical_result_annotation_modified": true
+  },
+  "idempotency": {
+    "judgement_fields_stable": true,
+    "judgement_fields_compared": [
+      "coding_hygiene",
+      "conservation",
+      "docstring_polish",
+      "engineering_docstrings",
+      "equivalence",
+      "export_hygiene",
+      "export_resolution",
+      "format",
+      "gate",
+      "layers",
+      "number_hygiene",
+      "path_hygiene",
+      "runtime_checks",
+      "version",
+      "weights_root_hygiene"
+    ],
+    "runtime_snapshot_fields": [
+      "cloud_head",
+      "outcome"
+    ],
+    "note": "cloud_head / outcome describe the moment of generation (HEAD and worktree) and legitimately change after a commit; they are NOT cleanup actions and NOT judgement fields.  Every other field is byte-identical across runs."
+  }
+}
