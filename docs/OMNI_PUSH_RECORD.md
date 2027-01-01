@@ -15,8 +15,8 @@
 | 推送结果 | `* [new branch] feat/omni-sgc-strongest -> feat/omni-sgc-strongest` |
 | 耗时 | 3m38.816s |
 | 首次推送 head sha | `6633271fd142ba414d38b6f5119e269a9c59a7a1` |
-| 当前远端 head sha | `3d96731010e48a5eb00417b6d4e88fbb38e6d8ae`（追加本登记文档后推进一次） |
-| 本地 HEAD sha | 与当前远端逐位一致 |
+| 当前远端 head sha | **以 `GET /branches/feat/omni-sgc-strongest` 为准**；本文件是追加登记，每次登记提交都会推进 head，故不写死静态最终 sha |
+| 本地 HEAD sha | 每次推送后与远端逐位一致（已逐次核验） |
 | 远端提交署名 | `kino-koki <281671685+kino-koki@users.noreply.github.com>`（两个提交逐个核对） |
 | 提交信息 | `feat: strongest architecture ...` / `docs: record cloud push ...` |
 
