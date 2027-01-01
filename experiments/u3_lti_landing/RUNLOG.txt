@@ -1,0 +1,16 @@
+start 2027-01-01 15:40:46 CST
+recall 256 4 p0-sgc=0.056 p1-delta=0.361 u1-det-write=0.278 u2-prototype=0.056 u3-lti=0.486
+recall 256 8 p0-sgc=0.014 p1-delta=0.278 u1-det-write=0.222 u2-prototype=0.014 u3-lti=0.431
+recall 256 16 p0-sgc=0.069 p1-delta=0.236 u1-det-write=0.153 u2-prototype=0.069 u3-lti=0.347
+recall 1024 4 p0-sgc=0.042 p1-delta=0.375 u1-det-write=0.250 u2-prototype=0.042 u3-lti=0.458
+recall 1024 8 p0-sgc=0.014 p1-delta=0.264 u1-det-write=0.167 u2-prototype=0.014 u3-lti=0.333
+recall 1024 16 p0-sgc=0.028 p1-delta=0.236 u1-det-write=0.208 u2-prototype=0.028 u3-lti=0.361
+recall 2048 4 p0-sgc=0.000 p1-delta=0.236 u1-det-write=0.181 u2-prototype=0.000 u3-lti=0.333
+recall 2048 8 p0-sgc=0.028 p1-delta=0.278 u1-det-write=0.125 u2-prototype=0.028 u3-lti=0.264
+recall 2048 16 p0-sgc=0.042 p1-delta=0.208 u1-det-write=0.194 u2-prototype=0.042 u3-lti=0.306
+quality 128 p0-sgc=5.9429 p1-delta=5.9515 u1-det-write=5.9549 u2-prototype=5.9430 u3-lti=5.9562
+quality 256 p0-sgc=5.9425 p1-delta=5.9514 u1-det-write=5.9552 u2-prototype=5.9430 u3-lti=5.9562
+quality 512 p0-sgc=5.9421 p1-delta=5.9504 u1-det-write=5.9552 u2-prototype=5.9428 u3-lti=5.9568
+=== PURITY === {"p0-sgc": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": null, "mode": "none", "read_score": false, "write_score": "none", "slot_tag": "none", "state_bytes": 8192, "paired_score_layers": 0}, "p1-delta": {"paired_score_calls": 4, "dynamic_content_writes": 2, "reclaim_pct": 0.0, "mode": "content", "read_score": true, "write_score": "content", "slot_tag": "content", "state_bytes": 19552, "paired_score_layers": 1}, "u1-det-write": {"paired_score_calls": 2, "dynamic_content_writes": 2, "reclaim_pct": 50.0, "mode": "det_write", "read_score": true, "write_score": "deterministic", "slot_tag": "content", "state_bytes": 19552, "paired_score_layers": 1}, "u2-prototype": {"paired_score_calls": 2, "dynamic_content_writes": 0, "reclaim_pct": 50.0, "mode": "prototype", "read_score": true, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1}, "u3-lti": {"paired_score_calls": 0, "dynamic_content_writes": 0, "reclaim_pct": 100.0, "mode": "lti", "read_score": false, "write_score": "deterministic", "slot_tag": "prototype", "state_bytes": 19552, "paired_score_layers": 1}}
+written RESULTS.json
+end 2027-01-01 15:58:56 CST
