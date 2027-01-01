@@ -10,8 +10,10 @@
 - 配置 `user.name=kino-koki`、`user.email=281671685+kino-koki@users.noreply.github.com`
   （**local + global 双保险**，逐位核对）；
 - 分支切到 `main`，做一次本地初始提交：
-  `acae697 feat: zero-cost folded OmniSGC with full evidence ledger`，
-  **2173 个文件**入库，`git status` 干净；
+  `acae697 feat: zero-cost folded OmniSGC with full evidence ledger`
+  （**2173 个文件**入库），后续收口提交
+  `a70df1e chore: local CI dry-run, delivery self-check, evidence ledger v17`；
+  两个提交署名均为 `kino-koki`，`git status` 干净；
 - 未配置带 token 的 remote、未执行任何 push。
 
 署名规则「无论本地 git 工作还是推送云端，git 署名永远 kino-koki」至此
@@ -21,7 +23,7 @@
 
 | 命令 | 结果 |
 |---|---|
-| `make state` | `repo_state check PASS acae697 224 / 224` |
+| `make state` | `repo_state check PASS a70df1e 224 / 224` |
 | `make deliverables` | `deliverables check PASS`：345 项清单、0 重复、0 哈希失配、**0 untracked**、281 必需产物齐全、HEAD 匹配、冲突标记 0 |
 
 上一轮"需要有效 git HEAD"的本地限制**已解除**。

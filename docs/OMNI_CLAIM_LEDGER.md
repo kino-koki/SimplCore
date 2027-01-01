@@ -101,7 +101,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 49, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 52, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -119,7 +119,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "acae697", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "a70df1e", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）

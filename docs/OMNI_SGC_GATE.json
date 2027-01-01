@@ -193,7 +193,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=acae697, gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=a70df1e (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",

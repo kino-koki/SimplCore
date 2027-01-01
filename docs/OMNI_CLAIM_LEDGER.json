@@ -326,7 +326,7 @@
       "verdict": "PASS",
       "evidence": {
         "modules": 11,
-        "gate_pass_count": 49,
+        "gate_pass_count": 52,
         "gate_fail_count": 0,
         "not_executed": [
           "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "acae697",
+        "head": "a70df1e",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []

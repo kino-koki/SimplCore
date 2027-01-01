@@ -80,7 +80,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` robust: length extrapolation beats both, state constant — train_L=256, eval_Ls=[512, 1024, 2048, 4096]
 - `PASS` robust: associative recall EM preserved under fold — L=[256, 1024, 4096], pairs=[4, 16], seeds=3
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=acae697, gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=a70df1e (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
 - `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正

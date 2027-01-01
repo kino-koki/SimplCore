@@ -124,3 +124,17 @@ ridge readout 吸收，所以建模台的增益**不可夸大**。折叠带来�
 `ndarray.nbytes` 实测账。绝对值 +32 B（16032 → 16064），但所有"折叠档 =
 历史最佳"的相等判据不受影响；相对 attention 的解析差距由 159,744× 校正为
 **159362.5×**，相对 mamba3 的常数劣势依旧成立。全部受影响产物已重跑。
+
+## 再续轮：本地交付收口与 CI 预演（全部本地，未推送）
+
+| 项 | 实测 | 报告 |
+|---|---|---|
+| 本地初始提交 | `acae697` + `a70df1e`，署名逐位为 `kino-koki`，2173 文件入库 | `OMNI_LOCAL_DELIVERY.md` |
+| 交付校验限制解除 | `make state` 224/224、`make deliverables` 345 项零失配 / 零 untracked / 281 必需产物 | 同上 |
+| CI 抽样预演 | 按 ci.yml 87 步顺序抽样 10 条只读步骤，10/10 rc=0；两份 ci.yml 完全一致 | `OMNI_CI_DRYRUN.md` |
+| 全仓编译 | 首次 120s 超时（沙盒 IO 限制），单独 600s 复跑成功 | 同上 |
+| 门禁 / 总账 | **52/52 PASS**；17 条：16 PASS / 0 FAIL / 1 NOT_EXECUTED | `OMNI_SGC_GATE.json` / `OMNI_CLAIM_LEDGER.md` |
+
+**云端推送仍未执行**：token 已具备 `repo, workflow` 权限、署名已固定，
+但缺用户明确给出的目标仓库 / 分支 / 时机，不做擅自推送。
+远端 CI 实际运行、torch 三形式逐位对偶、规模化真训仍为 `NOT_EXECUTED`。

@@ -447,17 +447,20 @@ def run_checks():
             f"不冒称全量 CI 已通过")
 
     # 27. 本地交付校验（完整 git 历史下）
+    import subprocess
     st = bench("REPO_STATE.json")
     add("delivery: repo_state self-check 224/224 under valid HEAD",
-        bool(st) and st["git"]["head_short"] == "acae697"
+        bool(st) and st["git"]["head"] == subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+            text=True).stdout.strip()
         and st["manifest"]["hash_mismatches"] == []
-        and st["git"]["commit_count"] >= 1,
-        f"head={st['git']['head_short'] if st else None}, "
+        and st["git"]["commit_count"] >= 2,
+        f"head={st['git']['head_short'] if st else None} (动态核对), "
         f"gates={st['gate_matrix']['gates'] if st else None}; "
         f"完整 git 历史下 make state / make deliverables 已 PASS")
 
     # 28. git 署名硬规则核对（本地与全局双保险）
-    import subprocess as _sp
+    _sp = subprocess
     def _cfg(key, scope):
         args = ["git", "config", "--get", key]
         if scope == "global":
