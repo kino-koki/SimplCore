@@ -433,9 +433,12 @@ class _CPJointBranch(nn.Module):
         self.num_bases = int(num_bases)
         self.cp_t_causal = bool(cp_t_causal)
         # 命名避开 mm/purity.py 的 attention hints（q_proj/k_proj/.../attn.）
-        self.cp_lambda = nn.Parameter(torch.zeros(cp_rank))
-        self.cp_mix = nn.Parameter(torch.zeros(cp_rank, 3, num_bases))
+        self.cp_lambda = nn.Parameter(torch.empty(cp_rank))
+        self.cp_mix = nn.Parameter(torch.empty(cp_rank, 3, num_bases))
         with torch.no_grad():
+            # λ 不能零初始化：否则联合项恒 0，cp_mix 首步梯度全 0（死参数）。
+            # 小随机起步既稳定又让所有 CP 参数从第一步起可训练。
+            self.cp_lambda.normal_(0.0, 0.01)
             self.cp_mix.normal_(0.0, 0.02)
 
     def _rho_theta(self, dtype):
@@ -466,7 +469,10 @@ class _CPJointBranch(nn.Module):
         L = v.shape[1]
         rest = v.shape[2] * v.shape[3]
         vv = v.reshape(B, L, rest * D)
-        kw = kernel.unsqueeze(1).expand(-1, rest, -1).reshape(2 * L - 1, rest * D)
+        # kernel 是逐通道共享的 1D 标核 (2L-1,)；展开成 (2L-1, rest, D)
+        # 再并成 (2L-1, rest*D)，与 fft_full_conv 的 (2L-1, channels) 契约一致。
+        kw = (kernel[:, None, None].expand(-1, rest, D)
+              .reshape(2 * L - 1, rest * D))
         work = torch.float64 if vv.dtype == torch.float64 else torch.float32
         y = fft_full_conv(vv, kw, work)
         y = y.reshape(B, L, v.shape[2], v.shape[3], D).movedim(1, axis + 1)

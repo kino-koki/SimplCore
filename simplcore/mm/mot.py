@@ -74,10 +74,11 @@ class _MoTBlock(nn.Module):
 
     def __init__(self, cfg: MoTConfig) -> None:
         super().__init__()
+        self.cp_rank = int(cfg.cp_rank)
         self.text_mix = SpectralGlobalConv(
             cfg.dim, num_bases=cfg.num_bases, decay_max=4096.0,
             local_kernel=cfg.local_kernel, norm=cfg.norm, eps=cfg.eps)
-        if cfg.cp_rank > 0:
+        if self.cp_rank > 0:
             from .bidir import SegmentSpectral3D
             self.vis_mix = SegmentSpectral3D(
                 cfg.dim, num_bases=cfg.num_bases, decay_max=(4096.0,) * 3,
@@ -98,7 +99,7 @@ class _MoTBlock(nn.Module):
             y[:, a:b] = self.text_mix(x[:, a:b])
         for seg in vis_segs:
             a, b = seg[0], seg[1]
-            if self.cfg.cp_rank > 0:
+            if self.cp_rank > 0:
                 y[:, a:b] = self.vis_mix(x[:, a:b],
                                          segments=[(0, b - a, seg[2])])
             else:
@@ -118,6 +119,7 @@ class SGCMoT(nn.Module):
     def __init__(self, cfg: MoTConfig) -> None:
         super().__init__()
         self.cfg = cfg
+        self.cp_rank = int(cfg.cp_rank)
         self.tok_emb = nn.Embedding(cfg.vocab_size, cfg.dim)
         # 模态标记嵌入：告诉残差流"这段是图不是字"（无位置表，只有模态表）
         self.modality_emb = nn.Parameter(torch.zeros(2, cfg.dim))
@@ -140,7 +142,7 @@ class SGCMoT(nn.Module):
             img_tok, grid = self.image_patch(image)
             img_tok = img_tok + self.modality_emb[1]
             x = torch.cat([x, img_tok], dim=1)
-            if self.cfg.cp_rank > 0:
+            if self.cp_rank > 0:
                 vis_segs = [(Lt, x.shape[1], (1, grid[0], grid[1]))]
             else:
                 vis_segs = [(Lt, x.shape[1])]

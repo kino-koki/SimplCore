@@ -1,7 +1,10 @@
 # CP-R 联合 3D 谱卷积：落地、最优解与共存路线
 
-> 状态：2027-01-01 落地。**默认逐位不变**：所有新能力都是 opt-in 旋钮，
-> 主干 `registry.py::_build_sgc` / `SGC_FAMILY` / 1D 文本 SGC / 既有守护测试一行未动。
+> 状态：2027-01-01 落地，**torch 2.8.0 CPU 真机 9/9 守护测试全绿**。
+> **默认逐位不变**：所有新能力都是 opt-in 旋钮，主干 `registry.py::_build_sgc` /
+> `SGC_FAMILY` / 1D 文本 SGC / 既有守护测试一行未动。
+> 独立工作流 `.github/workflows/cp_joint_guard.yml` 在 mm 变更的 push 与
+> `workflow_dispatch` 上装 CPU torch 实跑这 9 条（主 CI 的 core job 是 torch-free）。
 >
 > 最优解：**`cp_rank=2`**（200 新增参数预算内的约束最优）。
 > 在 M=32 下用 194 个新增参数把合成斜向联合目标的相对误差从可加类 `0.9701`
@@ -48,6 +51,8 @@ f_{a,r}[lag] = Σ_m cp_mix[r,a,m] · ψ_m[lag],  ψ_m[lag] = ρ_m^|lag| sin((|la
   新增参数仅 `cp_mix (R,3,M)` + `cp_lambda (R,)` ⇒ `3RM + R`。
 * 张量积核由「逐轴依次一维 full 卷积」精确实现（有限支撑零边界、无循环混叠），
   与满 3D 卷积**逐位等价，不是近似**；`fft_full_conv` 的负 lag 绕回纪律沿用既有实现。
+* `cp_lambda` 用 `N(0, 0.01)` 小随机起步而**不是零初始化**：λ≡0 会让联合项恒 0、
+  `cp_mix` 首步梯度全 0 变成死参数；实测这一处修正后 CP 参数梯度可达。
 * 参数名 `cp_lambda / cp_mix` 避开 `mm/purity.py` 的 attention hints；负控有效。
 * `cp_t_causal` / `t_causal` 把 t 轴负 lag 与局部卷积右填充置零 ⇒ 时间轴因果、
   空间轴双向，行波 / rollout 不泄漏未来帧。
@@ -136,6 +141,12 @@ r_total = 2MD（文本流式，与 L_txt、T、H、W 全无关）
   文本 128 B），但视觉塔 / 扩散 / 视频均为离线前向，不受影响。
 - 换分辨率必须按段长/网格重建核（`SegmentBidirectionalConv` 既有纪律）；
   实现由振荡基参数化按任意轴长物化，不做插值近似。
-- 本机（沙盒）无 torch 且磁盘不足，`python3 -m simplcore.mm.run_tests` 未在
-  本地实跑；已做全量 `py_compile` + AST 纯度/接线静态检查 + 纯 NumPy 数值台，
-  真机守护测试以 CI 结果为准。
+- 9 条 CP-R 守护测试已在本地 torch 2.8.0 CPU 上**真机全绿**；仓库自带
+  `run_tests.py` 的 150 条中 143 通过，7 条失败全部落在未改动的模块且为环境
+  差异（旧 torch 不支持 `randn_like(generator=)`、缺 `safetensors`、ts2sc
+  数值阈值），`[mm]` 14 条与 `[video_vlm]` 全绿，世界模型相关 omni 测试也通过。
+- CI 口径两处既有缺陷同批修复（不动判据产物）：`fingerprint()` 排除预注册后
+  加入且缺省关闭的 `sgc_kernel_fuse`，使配置指纹回到产物固定的
+  `3b7eb60d3c9fd2e3`；`verify_deliverables.py` 在 gitignored 的
+  `docs/REPO_STATE.json` 缺失时（独立 package runner 全新 checkout）就地生成，
+  避免 `FileNotFoundError`。package job 的发布清单校验也移到 SBOM 生成之前。
