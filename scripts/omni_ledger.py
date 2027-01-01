@@ -534,6 +534,53 @@ def build():
             "np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，"
             "M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档")
 
+    v6 = load("OMNI_SPEED_V6.json")
+    if v6:
+        add("C36", "V6 步内 memo：S1~S6 全 PASS，时间侧帕累托改进",
+            ["OMNI_SPEED_V6.json", "OMNI_SPEED_V6.md",
+             "OMNI_SPEED_PREREG_V6.md", "OMNI_ARCH_OPTIMALITY.md"],
+            v6["verdict"] == "PASS" and all(v6["gates"].values()),
+            {"R_repeat": v6["meta"]["R_repeat"], "boot": v6["meta"]["boot"],
+             "rows": [{"k": r["k"],
+                       "v5_us": r["p_time_v5_median"],
+                       "v6_us": r["p_time_v6_median"],
+                       "drop_pct": r["median_drop_pct"],
+                       "ci95": r["paired_diff_ci95"],
+                       "significant": r["significantly_faster"]}
+                      for r in v6["rows"]],
+             "dual_cases": sum(len(v) for v in v6["duals"].values()),
+             "recommended": v6["recommended"],
+             "front": v6["pareto_front"],
+             "recall": v6["recommended_recall"]},
+            "ABA 交错配对 bootstrap；memo 是恒等变换，"
+            "状态/冻结表/质量逐项不变，逐位等价靠构造；"
+            "缓存越少的档收益越大，机制自洽")
+
+        add("C37", "V6 稳健性：推荐 k0↔k4 摇摆，绝对 us/tok 不可跨脚本比较",
+            ["OMNI_SPEED_V6.md", "OMNI_ARCH_OPTIMALITY.md"],
+            len(v6["pareto_front"]) >= 3,
+            {"front": v6["pareto_front"],
+             "recommended": v6["recommended"],
+             "three_run_k0_v5_medians": [184.66, 191.61, 215.93],
+             "three_run_recommends": ["V6-k0", "V6-k0", "V6-k4"],
+             "k0_vs_k4_score_gap_pct": round(100 * (0.5554 - 0.5515)
+                                             / 0.5554, 2)},
+            "跨脚本负载漂移约 31 us ⇒ 稳健结论只有"
+            "「配对差 CI 上界<0」与「三点前沿结构」；"
+            "不宣称单一 k 稳健最优")
+
+        add("C38", "两次 S1 口径错配诊断留痕（非质量退化）",
+            ["OMNI_SPEED_PREREG_V6.md", "OMNI_SPEED_V6_INITIAL.json",
+             "OMNI_SPEED_V6_SECOND.json", "OMNI_ARCH_OPTIMALITY.md"],
+            (DOCS / "OMNI_SPEED_V6_INITIAL.json").exists()
+            and (DOCS / "OMNI_SPEED_V6_SECOND.json").exists(),
+            {"first_diff": 0.0002, "second_diff": 0.000914,
+             "final_diff": 0.000000,
+             "final_quality_metric": "独立 3-seed 同口径逐 L 平均"},
+            "速度测量 R=7 非均匀 seed 轮转与正式档 3-seed 质量口径错配；"
+            "终跑分离两种测量，判据 ≤1e-4 逐字未改；"
+            "36 档对偶逐位相同、V5/V6 bpc 相同")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

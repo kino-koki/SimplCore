@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **35** 条：PASS 33 / FAIL 1 / NOT_EXECUTED 1。
+共 **38** 条：PASS 36 / FAIL 1 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -40,6 +40,9 @@
 | C33 | V5 平衡评估：6 档扫描、B1~B5 全 PASS、推荐 V5-k4 | **PASS** | `OMNI_BALANCE_V5.json`, `OMNI_BALANCE_V5.md`, `OMNI_BALANCE_PREREG_V5.md` |
 | C34 | 平衡前沿：质量逐位不变，价格两维折中，推荐不稳健 | **PASS** | `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md` |
 | C35 | 账目与边界留痕：1B 标量修正、k=96 可行性更正 | **PASS** | `OMNI_BALANCE_PREREG_V5.md`, `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md` |
+| C36 | V6 步内 memo：S1~S6 全 PASS，时间侧帕累托改进 | **PASS** | `OMNI_SPEED_V6.json`, `OMNI_SPEED_V6.md`, `OMNI_SPEED_PREREG_V6.md`, `OMNI_ARCH_OPTIMALITY.md` |
+| C37 | V6 稳健性：推荐 k0↔k4 摇摆，绝对 us/tok 不可跨脚本比较 | **PASS** | `OMNI_SPEED_V6.md`, `OMNI_ARCH_OPTIMALITY.md` |
+| C38 | 两次 S1 口径错配诊断留痕（非质量退化） | **PASS** | `OMNI_SPEED_PREREG_V6.md`, `OMNI_SPEED_V6_INITIAL.json`, `OMNI_SPEED_V6_SECOND.json`, `OMNI_ARCH_OPTIMALITY.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -119,7 +122,7 @@
 ### C13 · 全 SGC 模块覆盖账本 + 门禁自证（PASS）
 
 - 来源：`OMNI_SGC_GATE.json`, `OMNI_SGC.md`
-- 实测：`{"modules": 11, "gate_pass_count": 73, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
+- 实测：`{"modules": 11, "gate_pass_count": 77, "gate_fail_count": 0, "not_executed": ["torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）", "同预算真实语料 / 联想召回 / Mamba-Transformer 配对质量对照", "350M/1B/3B 端到端梯度真训与规模化质量仲裁", "GPU 内核 / 编译前向 / 融合热路径的实测收益", "远端 CI workflow 的实际运行结果（本门禁只保证静态接线）"]}`
 - 边界：覆盖账本登记的是进入 OmniSGC 的方式，非逐模块运行时实测
 
 ### C15 · 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4（PASS）
@@ -137,7 +140,7 @@
 ### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
 
 - 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
-- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "176081a", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "fe3cc26", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
 - 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C18 · 更便宜且逐位无损：状态紧凑化 16064 → 15652 B（PASS）
@@ -247,6 +250,24 @@
 - 来源：`OMNI_BALANCE_PREREG_V5.md`, `OMNI_BALANCE_V5.md`, `OMNI_ARCH_OPTIMALITY.md`
 - 实测：`{"prior_real": 2856, "declared": 2857, "fixed_real": 2857, "k_upper_before": 96, "k_upper_after": 64, "E_rows": 64}`
 - 边界：np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档
+
+### C36 · V6 步内 memo：S1~S6 全 PASS，时间侧帕累托改进（PASS）
+
+- 来源：`OMNI_SPEED_V6.json`, `OMNI_SPEED_V6.md`, `OMNI_SPEED_PREREG_V6.md`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"R_repeat": 7, "boot": 2000, "rows": [{"k": 0, "v5_us": 215.93, "v6_us": 175.63, "drop_pct": 18.66, "ci95": [-46.765, -25.484], "significant": true}, {"k": 4, "v5_us": 170.06, "v6_us": 152.65, "drop_pct": 10.24, "ci95": [-17.049, -4.468], "significant": true}, {"k": 32, "v5_us": 139.12, "v6_us": 133.24, "drop_pct": 4.23, "ci95": [-13.844, 5.671], "significant": false}], "dual_cases": 36, "recommended": "V6-k4", "front": ["V6-k0", "V6-k4", "V5-V5-k32"], "recall": [{"L": 256, "pairs": 4, "em": 0.7222, "ref_em": 0.7222}, {"L": 256, "pairs": 16, "em": 0.6806, "ref_em": 0.6806}, {"L": 4096, "pairs": 4, "em": 0.8194, "ref_em": 0.8194}, {"L": 4096, "pairs": 16, "em": 0.6528, "ref_em": 0.6528}]}`
+- 边界：ABA 交错配对 bootstrap；memo 是恒等变换，状态/冻结表/质量逐项不变，逐位等价靠构造；缓存越少的档收益越大，机制自洽
+
+### C37 · V6 稳健性：推荐 k0↔k4 摇摆，绝对 us/tok 不可跨脚本比较（PASS）
+
+- 来源：`OMNI_SPEED_V6.md`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"front": ["V6-k0", "V6-k4", "V5-V5-k32"], "recommended": "V6-k4", "three_run_k0_v5_medians": [184.66, 191.61, 215.93], "three_run_recommends": ["V6-k0", "V6-k0", "V6-k4"], "k0_vs_k4_score_gap_pct": 0.7}`
+- 边界：跨脚本负载漂移约 31 us ⇒ 稳健结论只有「配对差 CI 上界<0」与「三点前沿结构」；不宣称单一 k 稳健最优
+
+### C38 · 两次 S1 口径错配诊断留痕（非质量退化）（PASS）
+
+- 来源：`OMNI_SPEED_PREREG_V6.md`, `OMNI_SPEED_V6_INITIAL.json`, `OMNI_SPEED_V6_SECOND.json`, `OMNI_ARCH_OPTIMALITY.md`
+- 实测：`{"first_diff": 0.0002, "second_diff": 0.000914, "final_diff": 0.0, "final_quality_metric": "独立 3-seed 同口径逐 L 平均"}`
+- 边界：速度测量 R=7 非均匀 seed 轮转与正式档 3-seed 质量口径错配；终跑分离两种测量，判据 ≤1e-4 逐字未改；36 档对偶逐位相同、V5/V6 bpc 相同
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 

@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 77,
+  "pass_count": 81,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -291,6 +291,26 @@
       "detail": "np.generic 标量计入；k 上界由 96 更正为 E 行数 64，留痕"
     },
     {
+      "name": "speed-v6: S1~S6 PASS, bitwise-invariant compute-side lever",
+      "status": "PASS",
+      "detail": "36 档对偶逐位相同, state=2857 B 不变, 推荐 V6-k4, 前沿 3 点"
+    },
+    {
+      "name": "speed-v6: >=2 k significantly faster by paired bootstrap CI",
+      "status": "PASS",
+      "detail": "k=0 drop=18.66% CI=[-46.77,-25.48]; k=4 drop=10.24% CI=[-17.05,-4.47]; k=32 drop=4.23% CI=[-13.84,5.67]"
+    },
+    {
+      "name": "speed-v6: two S1 measurement-mismatch diagnoses preserved",
+      "status": "PASS",
+      "detail": "首跑/二跑 S1 FAIL 属速度-质量口径错配非质量退化；终跑改独立 3-seed 同口径，判据逐字未改"
+    },
+    {
+      "name": "speed-v6: recommendation instability registered, not hidden",
+      "status": "PASS",
+      "detail": "三次跑推荐在 k0/k4 间摇摆，跨脚本负载漂移约 31 us；稳健结论只有时间改善与三点前沿"
+    },
+    {
       "name": "compact: 412 B cheaper, bitwise P1~P3",
       "status": "PASS",
       "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
@@ -318,7 +338,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=176081a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=fe3cc26 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -358,7 +378,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=35, counts={'PASS': 33, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=38, counts={'PASS': 36, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

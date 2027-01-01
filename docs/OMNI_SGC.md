@@ -41,7 +41,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 门禁结果
 
-**PASS**（77/77 PASS，静态自证）。
+**PASS**（81/81 PASS，静态自证）。
 
 - `PASS` syntax: three edited files — ast.parse OK
 - `PASS` purity: definition-level identifier scan (sgc_omni.py) — hits=[]
@@ -100,12 +100,16 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` balance-v5: pareto front has >=3 points — 前沿: V5-k0, V5-k4, V5-k32
 - `PASS` balance-v5: recommended-vs-k0 gap within time noise registered — k4 0.5539 vs k0 0.5564，差 0.45% 落在 us/tok 噪声内，不宣称稳健最优；前沿本身才是结论
 - `PASS` balance-v5: 1B accounting fix and k=96 feasibility correction — np.generic 标量计入；k 上界由 96 更正为 E 行数 64，留痕
+- `PASS` speed-v6: S1~S6 PASS, bitwise-invariant compute-side lever — 36 档对偶逐位相同, state=2857 B 不变, 推荐 V6-k4, 前沿 3 点
+- `PASS` speed-v6: >=2 k significantly faster by paired bootstrap CI — k=0 drop=18.66% CI=[-46.77,-25.48]; k=4 drop=10.24% CI=[-17.05,-4.47]; k=32 drop=4.23% CI=[-13.84,5.67]
+- `PASS` speed-v6: two S1 measurement-mismatch diagnoses preserved — 首跑/二跑 S1 FAIL 属速度-质量口径错配非质量退化；终跑改独立 3-seed 同口径，判据逐字未改
+- `PASS` speed-v6: recommendation instability registered, not hidden — 三次跑推荐在 k0/k4 间摇摆，跨脚本负载漂移约 31 us；稳健结论只有时间改善与三点前沿
 - `PASS` compact: 412 B cheaper, bitwise P1~P3 — 16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配
 - `PASS` docs: compact state registered — docs/OMNI_COMPACT_STATE.md
 - `PASS` proof: T1/T2/T3 extrapolation theorems — T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配
 - `PASS` docs: extrapolation proof + non-extrapolatable list — docs/OMNI_EXTRAPOLATION_PROOF.md
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=176081a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=fe3cc26 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
 - `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
@@ -113,7 +117,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
 - `PASS` ablation: A1/A2/A3 gates, attribution registered — variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档
 - `PASS` sensitivity: S1/S2/S3 across lambda/budget/seeds/V — cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记
-- `PASS` ledger: machine-derived claim ledger consistent — claims=35, counts={'PASS': 33, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
+- `PASS` ledger: machine-derived claim ledger consistent — claims=38, counts={'PASS': 36, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
 - `PASS` docs: claim ledger registered — docs/OMNI_CLAIM_LEDGER.md
 - `PASS` boundary: torch absence registered, static-only claim — docs/OMNI_ROBUSTNESS.md
 - `PASS` docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md

@@ -2,9 +2,9 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 35,
+    "claims": 38,
     "verdict_counts": {
-      "PASS": 33,
+      "PASS": 36,
       "FAIL": 1,
       "NOT_EXECUTED": 1
     },
@@ -326,7 +326,7 @@
       "verdict": "PASS",
       "evidence": {
         "modules": 11,
-        "gate_pass_count": 73,
+        "gate_pass_count": 77,
         "gate_fail_count": 0,
         "not_executed": [
           "torch 整段/分块/流式三形式逐位对偶实测（需 torch，本机门禁不安装）",
@@ -408,7 +408,7 @@
         "ci_executed": 10,
         "ci_skipped": 77,
         "two_ci_files_identical": true,
-        "head": "176081a",
+        "head": "fe3cc26",
         "gate_matrix": 224,
         "manifest_entries": 345,
         "untracked": []
@@ -1065,6 +1065,137 @@
         "E_rows": 64
       },
       "boundary": "np.generic 标量 pt 未计入 walk() 的 1 B 瑕疵已修，M1~M4 复跑 PASS；k=96 越界属可行性边界修正非挑档"
+    },
+    {
+      "id": "C36",
+      "title": "V6 步内 memo：S1~S6 全 PASS，时间侧帕累托改进",
+      "sources": [
+        "OMNI_SPEED_V6.json",
+        "OMNI_SPEED_V6.md",
+        "OMNI_SPEED_PREREG_V6.md",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "R_repeat": 7,
+        "boot": 2000,
+        "rows": [
+          {
+            "k": 0,
+            "v5_us": 215.93,
+            "v6_us": 175.63,
+            "drop_pct": 18.66,
+            "ci95": [
+              -46.765,
+              -25.484
+            ],
+            "significant": true
+          },
+          {
+            "k": 4,
+            "v5_us": 170.06,
+            "v6_us": 152.65,
+            "drop_pct": 10.24,
+            "ci95": [
+              -17.049,
+              -4.468
+            ],
+            "significant": true
+          },
+          {
+            "k": 32,
+            "v5_us": 139.12,
+            "v6_us": 133.24,
+            "drop_pct": 4.23,
+            "ci95": [
+              -13.844,
+              5.671
+            ],
+            "significant": false
+          }
+        ],
+        "dual_cases": 36,
+        "recommended": "V6-k4",
+        "front": [
+          "V6-k0",
+          "V6-k4",
+          "V5-V5-k32"
+        ],
+        "recall": [
+          {
+            "L": 256,
+            "pairs": 4,
+            "em": 0.7222,
+            "ref_em": 0.7222
+          },
+          {
+            "L": 256,
+            "pairs": 16,
+            "em": 0.6806,
+            "ref_em": 0.6806
+          },
+          {
+            "L": 4096,
+            "pairs": 4,
+            "em": 0.8194,
+            "ref_em": 0.8194
+          },
+          {
+            "L": 4096,
+            "pairs": 16,
+            "em": 0.6528,
+            "ref_em": 0.6528
+          }
+        ]
+      },
+      "boundary": "ABA 交错配对 bootstrap；memo 是恒等变换，状态/冻结表/质量逐项不变，逐位等价靠构造；缓存越少的档收益越大，机制自洽"
+    },
+    {
+      "id": "C37",
+      "title": "V6 稳健性：推荐 k0↔k4 摇摆，绝对 us/tok 不可跨脚本比较",
+      "sources": [
+        "OMNI_SPEED_V6.md",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "front": [
+          "V6-k0",
+          "V6-k4",
+          "V5-V5-k32"
+        ],
+        "recommended": "V6-k4",
+        "three_run_k0_v5_medians": [
+          184.66,
+          191.61,
+          215.93
+        ],
+        "three_run_recommends": [
+          "V6-k0",
+          "V6-k0",
+          "V6-k4"
+        ],
+        "k0_vs_k4_score_gap_pct": 0.7
+      },
+      "boundary": "跨脚本负载漂移约 31 us ⇒ 稳健结论只有「配对差 CI 上界<0」与「三点前沿结构」；不宣称单一 k 稳健最优"
+    },
+    {
+      "id": "C38",
+      "title": "两次 S1 口径错配诊断留痕（非质量退化）",
+      "sources": [
+        "OMNI_SPEED_PREREG_V6.md",
+        "OMNI_SPEED_V6_INITIAL.json",
+        "OMNI_SPEED_V6_SECOND.json",
+        "OMNI_ARCH_OPTIMALITY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "first_diff": 0.0002,
+        "second_diff": 0.000914,
+        "final_diff": 0.0,
+        "final_quality_metric": "独立 3-seed 同口径逐 L 平均"
+      },
+      "boundary": "速度测量 R=7 非均匀 seed 轮转与正式档 3-seed 质量口径错配；终跑分离两种测量，判据 ≤1e-4 逐字未改；36 档对偶逐位相同、V5/V6 bpc 相同"
     },
     {
       "id": "C14",

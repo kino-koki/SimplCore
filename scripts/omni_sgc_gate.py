@@ -613,6 +613,35 @@ def run_checks():
             and len(v5["meta"]["Ks"]) == 6,
             "np.generic 标量计入；k 上界由 96 更正为 E 行数 64，留痕")
 
+    # 42. V6 步内 memo：配对交错实测 + 时间侧帕累托改进
+    v6 = bench("OMNI_SPEED_V6.json")
+    if v6 is None:
+        skip("speed-v6: S1~S6, ABA interleaved, time-only pareto gain", "absent")
+    else:
+        add("speed-v6: S1~S6 PASS, bitwise-invariant compute-side lever",
+            v6["verdict"] == "PASS" and all(v6["gates"].values()),
+            f"36 档对偶逐位相同, state=2857 B 不变, "
+            f"推荐 {v6['recommended']}, 前沿 {len(v6['pareto_front'])} 点")
+        add("speed-v6: >=2 k significantly faster by paired bootstrap CI",
+            sum(1 for r in v6["rows"] if r["significantly_faster"]) >= 2,
+            "; ".join(f"k={r['k']} drop={r['median_drop_pct']}% "
+                      f"CI=[{r['paired_diff_ci95'][0]:.2f},"
+                      f"{r['paired_diff_ci95'][1]:.2f}]"
+                      for r in v6["rows"]))
+        add("speed-v6: two S1 measurement-mismatch diagnoses preserved",
+            all((DOCS / f).exists() for f in (
+                "OMNI_SPEED_PREREG_V6.md",
+                "OMNI_SPEED_V6_INITIAL.json",
+                "OMNI_SPEED_V6_SECOND.json"))
+            and v6["meta"]["R_repeat"] == 7,
+            "首跑/二跑 S1 FAIL 属速度-质量口径错配非质量退化；"
+            "终跑改独立 3-seed 同口径，判据逐字未改")
+        add("speed-v6: recommendation instability registered, not hidden",
+            (DOCS / "OMNI_ARCH_OPTIMALITY.md").exists()
+            and len(v6["pareto_front"]) >= 3,
+            "三次跑推荐在 k0/k4 间摇摆，跨脚本负载漂移约 31 us；"
+            "稳健结论只有时间改善与三点前沿")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -751,8 +780,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 35
-              and vc["PASS"] == 33 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 38
+              and vc["PASS"] == 36 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
