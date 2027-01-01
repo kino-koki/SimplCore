@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """Phase 1 / Phase 2 训练驱动 —— 分块流式训练的课程循环。
 

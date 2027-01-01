@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """``mixer="sgc-h"`` 守护测试：确定性哈希索引、O(1) 状态、三形式对偶、纯洁性。
 

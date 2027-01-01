@@ -1,6 +1,6 @@
 # 打捞可行性实验报告：`u3-lti` 独立分支复跑
 
-> 分支 `exp/u3-lti-landing`，基底 `main@609e37af`。署名恒 `kino-koki`。
+> 分支 `exp/u3-lti-landing`，基底 `main@609e37af`。署名恒 `kino-kino`。
 > 判据产物前固定在 `PURITY_RECLAIM_PREREG.md`，由 `purity_reclaim_check.py`
 > 原样复算（`CHECK.json`）；跨环境比对见 `REPRO.json`，实跑日志见 `RUNLOG.txt`。
 > 本文件不产生新证据、不改写任何既有结论、不冲抵既有各台。

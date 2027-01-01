@@ -82,7 +82,7 @@ quality `L∈{128,256,512} × 3 seeds`；`n_train/n_eval=36/24`，
   `CONFIDENCE_CHECK.json`，退出码非 0 表示有闸判负。
 - 判据产物前修订只允许发生在正式读数之前并留代次说明；
   复算实现修正只改口径、不改判据、不改读数，并如实登记。
-- 署名恒 `kino-koki`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE`
+- 署名恒 `kino-kino`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE`
   及既有各台**并列登记、不冲抵**；既有判据结论一字不改。
 
 ## 5 边界（必须随任何结论一起读）

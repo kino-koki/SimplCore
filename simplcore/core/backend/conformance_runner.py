@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """后端一致性跑批器 —— 把 ``backend_contract.py`` 从清单变成**可执行验收**。
 

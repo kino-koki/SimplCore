@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """Simpl Model Memory（SMM）—— SimplCore 的**最大自主学习整合架构**。
 

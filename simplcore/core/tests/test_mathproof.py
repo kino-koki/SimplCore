@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """mathproof 的守护测试：每项数学证明必须保持通过。"""
 from __future__ import annotations

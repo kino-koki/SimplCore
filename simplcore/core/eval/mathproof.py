@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """mathproof —— 架构数学主张的机器可验证证明（符号 + fp64 数值）。
 

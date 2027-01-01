@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """三层精确引用架构 —— L1 旁路档案 + L2 指针取回通路（0.1-α）。
 
@@ -39,7 +39,7 @@ GCD。O(1) 状态的价值不是「存储器」，是**选择性寻址器**—�
 * 指针分布 softmax(0·gist) 初始为均匀分布——未训练时检索无判别力，
   这是有意的诚实默认。
 
-Copyright 2026 (C) 六安市青奈科技有限责任公司
+Copyright 2026 (C) kino-kino
 """
 from __future__ import annotations
 

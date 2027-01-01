@@ -6,7 +6,7 @@
 >
 > **不改 `main`、不改 `registry.mixer_kinds`、不改 `SimplCoreConfig` 白名单、
 > 不改主名、不落地 torch 算子、不改 `EXPECTED_GATES`、不改 §9 / CLAIMS 原表行。**
-> 署名恒 `kino-koki`。
+> 署名恒 `kino-kino`。
 
 ## 为什么独立开分支
 

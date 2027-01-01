@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """定容绑定记忆（既有实验，0.1-α 实验件）—— 修复轴 D 的 key→value 绑定缺陷.
 

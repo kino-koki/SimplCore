@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """SimplUnity 粘合模型：冻结 SGC 基座 + 路由门 + 多个小专家 → MoE 效果。
 

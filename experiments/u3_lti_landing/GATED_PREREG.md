@@ -86,7 +86,7 @@ quality `L∈{128,256,512} × 3 seeds`；`n_train/n_eval=36/24`，
 - 与 `CONFIDENCE` / `NEWBIND` 轮的产物**并列登记、不冲抵**；
   `CONFIDENCE_CHECK.json` 的 M2/M6、`NEWBIND_CHECK.json` 的 N4/N6
   判负结论一字不改、不回填；本轮 N2 正向读数亦不冲抵其整体 `不触发`。
-- 署名恒 `kino-koki`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
+- 署名恒 `kino-kino`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
   `CONFIDENCE` / `NEWBIND` 及既有各台并列登记、不冲抵。
 
 ## 5 边界（必须随任何结论一起读）

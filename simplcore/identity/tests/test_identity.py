@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """身份层守护测试：语料规模、模板不泄漏、事实单源、评测判据不误判."""
 from __future__ import annotations

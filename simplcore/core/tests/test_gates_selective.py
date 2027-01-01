@@ -1,4 +1,4 @@
-# Copyright 2026 (C) 六安市青奈科技有限责任公司
+# Copyright 2026 (C) kino-kino
 # -*- coding: utf-8 -*-
 """既有实验 修复守护：γ/β 双门（gate_ab）分支的 L2/L3 闸门。
 
