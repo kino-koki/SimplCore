@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 61,
+  "pass_count": 66,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -211,6 +211,31 @@
       "detail": "建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15540 B; 首跑 P 误配已诊断并修正复跑"
     },
     {
+      "name": "bitpack2: -636 B total, O1~O3 bitwise gates",
+      "status": "PASS",
+      "detail": "15540 → 15428 B; 相对历史档共省 636 B (3.959%), 12 档零失配"
+    },
+    {
+      "name": "docs: bitpack2 report registered",
+      "status": "PASS",
+      "detail": "docs/OMNI_BITPACK2_STATE.md"
+    },
+    {
+      "name": "optimality: T6 lower bound / T3c / T7 inclusion / T8 pareto",
+      "status": "PASS",
+      "detail": "T6 bound=15428 B at_bound; T3c 6594 转移零失配; T7 9/9 退化对偶; T8 modules=11"
+    },
+    {
+      "name": "docs: architecture optimality + non-extrapolatable list",
+      "status": "PASS",
+      "detail": "docs/OMNI_ARCH_OPTIMALITY.md"
+    },
+    {
+      "name": "bridge2: bpc & EM inherited at information-theoretic bound",
+      "status": "PASS",
+      "detail": "建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15428 B"
+    },
+    {
       "name": "compact: 412 B cheaper, bitwise P1~P3",
       "status": "PASS",
       "detail": "16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配"
@@ -238,7 +263,7 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=e03040f (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=cf435b4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
       "name": "delivery: git identity pinned to kino-koki (local + global)",
@@ -278,7 +303,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=23, counts={'PASS': 21, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=26, counts={'PASS': 24, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

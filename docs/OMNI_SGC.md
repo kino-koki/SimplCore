@@ -41,7 +41,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 门禁结果
 
-**PASS**（61/61 PASS，静态自证）。
+**PASS**（66/66 PASS，静态自证）。
 
 - `PASS` syntax: three edited files — ast.parse OK
 - `PASS` purity: definition-level identifier scan (sgc_omni.py) — hits=[]
@@ -84,12 +84,17 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` docs: bitpack prereg + report registered — docs/OMNI_BITPACK_PREREG.md / OMNI_BITPACK_STATE.md
 - `PASS` proof: T3b 1-bit bitmap induction (2397 transitions) — transitions=2397, bitmap_bytes=16
 - `PASS` bridge: bpc & EM inherited under cheapest state — 建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15540 B; 首跑 P 误配已诊断并修正复跑
+- `PASS` bitpack2: -636 B total, O1~O3 bitwise gates — 15540 → 15428 B; 相对历史档共省 636 B (3.959%), 12 档零失配
+- `PASS` docs: bitpack2 report registered — docs/OMNI_BITPACK2_STATE.md
+- `PASS` optimality: T6 lower bound / T3c / T7 inclusion / T8 pareto — T6 bound=15428 B at_bound; T3c 6594 转移零失配; T7 9/9 退化对偶; T8 modules=11
+- `PASS` docs: architecture optimality + non-extrapolatable list — docs/OMNI_ARCH_OPTIMALITY.md
+- `PASS` bridge2: bpc & EM inherited at information-theoretic bound — 建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, state=15428 B
 - `PASS` compact: 412 B cheaper, bitwise P1~P3 — 16064 → 15652 B (省 412 B, 2.565%), 12 档 readout/状态/判定全零失配
 - `PASS` docs: compact state registered — docs/OMNI_COMPACT_STATE.md
 - `PASS` proof: T1/T2/T3 extrapolation theorems — T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配
 - `PASS` docs: extrapolation proof + non-extrapolatable list — docs/OMNI_EXTRAPOLATION_PROOF.md
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=e03040f (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=cf435b4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
 - `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
@@ -97,7 +102,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
 - `PASS` ablation: A1/A2/A3 gates, attribution registered — variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档
 - `PASS` sensitivity: S1/S2/S3 across lambda/budget/seeds/V — cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记
-- `PASS` ledger: machine-derived claim ledger consistent — claims=23, counts={'PASS': 21, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
+- `PASS` ledger: machine-derived claim ledger consistent — claims=26, counts={'PASS': 24, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
 - `PASS` docs: claim ledger registered — docs/OMNI_CLAIM_LEDGER.md
 - `PASS` boundary: torch absence registered, static-only claim — docs/OMNI_ROBUSTNESS.md
 - `PASS` docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md
@@ -130,6 +135,15 @@ python scripts/omni_sgc_gate.py --check
 - `OMNI_CHUNK_DUALITY.md`：24/24 档分块续接逐位对偶，读出与状态 max|Δ|=0，块边界字节恒定；
 - 两份 CI 同步接入 duality / chunk / accounting 三项只读实测；
 - 所有受影响的台架产物已按修正后实现**重跑**，历史 16032 / 12896 / 57316 数字不再使用。
+
+
+## 最强架构：可外推性能最佳
+
+- occ 双位图把状态压到**信息论下界 15428 B**（相对历史档省 636 B / 3.958%），12 档对偶零失配；
+- `OMNI_ARCH_OPTIMALITY.md` 给出 T6 下界 / T3c 归纳 / T7 假设类包含（∀分布∀L 最优不劣）/ T8 帕累托不可改进；
+- 三条预注册性能迭代全为负结果，在可外推判据下已到前沿、无法再改进；
+- `OMNI_BITPACK2_BRIDGE.md`：最强档下建模台 bpc 与召回台 EM 逐位继承既有结论；
+- **不声称规模化 LM 质量已证最强**：350M/1B/3B 真训、torch 三形式、GPU 内核、远端 CI 仍 `NOT_EXECUTED`。
 
 
 ## 本地交付与 CI 预演

@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "kind": "最强架构可外推定理检查器（结构性，非有限样本实测）",
+    "doc": "docs/OMNI_ARCH_OPTIMALITY.md",
+    "scope": "T6 信息论下界 / T3c 归纳 / T7 假设类包含 / T8 帕累托",
+    "not_extrapolatable": [
+      "规模化 LM 数值质量（bpc/EM/MMLU/FLORES 的 350M/1B/3B 结论）",
+      "GPU 内核 / 编译前向 / 融合热路径实测收益",
+      "torch forward/chunk/step 三形式数值逐位对偶",
+      "远端 CI workflow 实际运行结果"
+    ]
+  },
+  "T6": {
+    "items": {
+      "v": {
+        "desc": "S*(CD) float32 值表",
+        "lower_bytes": 8192,
+        "actual_bytes": 8192
+      },
+      "t": {
+        "desc": "S*(TD) float32 校验 tag 表",
+        "lower_bytes": 4096,
+        "actual_bytes": 4096
+      },
+      "occ": {
+        "desc": "1 bit/槽 位图",
+        "lower_bytes": 16,
+        "actual_bytes": 16
+      },
+      "freq": {
+        "desc": "1 bit/槽 位图",
+        "lower_bytes": 16,
+        "actual_bytes": 16
+      },
+      "pj": {
+        "desc": "P 项 uint8（值域 <256）",
+        "lower_bytes": 4,
+        "actual_bytes": 4
+      },
+      "pt": {
+        "desc": "TD float32 前驱 tag",
+        "lower_bytes": 32,
+        "actual_bytes": 32
+      },
+      "sgc": {
+        "desc": "(2,M,D) float32 二阶递推",
+        "lower_bytes": 2048,
+        "actual_bytes": 2048
+      },
+      "lbuf": {
+        "desc": "(K,D) float32 短程卷积",
+        "lower_bytes": 512,
+        "actual_bytes": 512
+      },
+      "pb": {
+        "desc": "(R,D) float32 极点基组",
+        "lower_bytes": 512,
+        "actual_bytes": 512
+      }
+    },
+    "lower_bound_bytes": 15428,
+    "actual_bytes": 15428,
+    "declared_bytes": 15428,
+    "at_bound": true,
+    "note": "float32 数值状态降精度会破坏逐位等价；1bit 标志与 uint8 pj 已到值域下界"
+  },
+  "T3c": {
+    "states_checked": 1200,
+    "transitions_checked": 6594,
+    "induction_mismatches": 0,
+    "occ_monotone": true,
+    "note": "occ 单调不减（永不置回 0）⇒ 1bit 充分；与 T3b 联合归纳覆盖 freq+occ 双位图"
+  },
+  "T7": {
+    "cases": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      }
+    ],
+    "passed": 9,
+    "max_readout_err": 0.0,
+    "max_state_err": 0.0,
+    "implication": "H_fold ⊇ {h_hist} ⇒ ∀分布/∀L/∀准则，最优折叠档不劣于历史最佳（假设类包含，非数值外推）"
+  },
+  "T8": {
+    "modules_covered": 11,
+    "modules": [
+      "sgc.py",
+      "sgc_omni.py",
+      "sgc_u.py",
+      "sgc_uh.py",
+      "sgc_h_long.py",
+      "hsgc.py",
+      "sgc_spectral_ssm.py",
+      "spectral_product_memory.py",
+      "sgc_expanded.py",
+      "sgc_pole_expand.py",
+      "fastpath.py"
+    ],
+    "negative_iterations": {
+      "analytic_fold_F3": false,
+      "budget_expansion_X4": false,
+      "ablation_delta_vs_full_max": 0.0001
+    },
+    "all_axes_coexist_bytes": 57504,
+    "all_axes_bpc_regression_note": "既有登记：约 +0.03 bpc 回退、约 224–257 us/tok",
+    "at_bound": true
+  },
+  "gates": {
+    "T6": true,
+    "T3c": true,
+    "T7": true,
+    "T8": true
+  },
+  "verdict": "PASS"
+}

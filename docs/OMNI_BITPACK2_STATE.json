@@ -1,0 +1,320 @@
+{
+  "meta": {
+    "kind": "occ 双位图压缩：freq+occ 各 1bit/槽，逐位无损且可外推",
+    "method": "occ 首次写入置 1 后永不回 0；读规则只消费布尔判定",
+    "tol": 2e-05,
+    "cases": 12,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "Ls": [
+      64,
+      512,
+      2048,
+      4096
+    ],
+    "S": 128,
+    "theta": 2.0,
+    "bitmap_bytes_each": 16,
+    "note": "严格归纳见 OMNI_ARCH_OPTIMALITY.md T6/T3c；本地实测不与 equal_budget 真训表冲抵"
+  },
+  "cases": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "pj_err": 0.0,
+      "dual_decision_mismatches": 0,
+      "pass": true
+    }
+  ],
+  "accounting": {
+    "bitpack": {
+      "name": "bitpack",
+      "declared": 15540,
+      "real": 15540,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "bool"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bitpack2": {
+      "name": "bitpack2",
+      "declared": 15428,
+      "real": 15428,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 8192,
+          "shape": [
+            128,
+            16
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "t",
+          "bytes": 4096,
+          "shape": [
+            128,
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 32,
+          "shape": [
+            8
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bytes_saved": 112,
+    "total_vs_hist": 636,
+    "pct_vs_hist": 3.959
+  },
+  "gates": {
+    "O1": true,
+    "O2": true,
+    "O3": true
+  },
+  "verdict": "PASS"
+}

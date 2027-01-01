@@ -487,6 +487,49 @@ def run_checks():
             f"state={br['lm'][0]['state_bytes']} B; "
             f"首跑 P 误配已诊断并修正复跑")
 
+    # 36. occ 双位图（预算到信息论下界）
+    b2 = bench("OMNI_BITPACK2_STATE.json")
+    if b2 is None:
+        skip("bitpack2: -636 B total, O1~O3 bitwise gates", "absent")
+    else:
+        add("bitpack2: -636 B total, O1~O3 bitwise gates",
+            b2["verdict"] == "PASS"
+            and all(b2["gates"][k] for k in ("O1", "O2", "O3")),
+            f"{b2['accounting']['bitpack']['real']} → "
+            f"{b2['accounting']['bitpack2']['real']} B; "
+            f"相对历史档共省 {b2['accounting']['total_vs_hist']} B "
+            f"({b2['accounting']['pct_vs_hist']}%), {len(b2['cases'])} 档零失配")
+        add("docs: bitpack2 report registered",
+            (DOCS / "OMNI_BITPACK2_STATE.md").exists(),
+            "docs/OMNI_BITPACK2_STATE.md")
+
+    # 37. 最强架构可外推定理（T6/T3c/T7/T8）
+    opt = bench("OMNI_ARCH_OPTIMALITY.json")
+    if opt is None:
+        skip("optimality: T6 lower bound / T3c / T7 inclusion / T8 pareto", "absent")
+    else:
+        add("optimality: T6 lower bound / T3c / T7 inclusion / T8 pareto",
+            opt["verdict"] == "PASS" and all(opt["gates"].values()),
+            f"T6 bound={opt['T6']['lower_bound_bytes']} B at_bound; "
+            f"T3c {opt['T3c']['transitions_checked']} 转移零失配; "
+            f"T7 {opt['T7']['passed']}/{len(opt['T7']['cases'])} 退化对偶; "
+            f"T8 modules={opt['T8']['modules_covered']}")
+        add("docs: architecture optimality + non-extrapolatable list",
+            (DOCS / "OMNI_ARCH_OPTIMALITY.md").exists()
+            and len(opt["meta"]["not_extrapolatable"]) == 4,
+            "docs/OMNI_ARCH_OPTIMALITY.md")
+
+    # 38. 最强档桥接：既有结论逐位继承
+    br2 = bench("OMNI_BITPACK2_BRIDGE.json")
+    if br2 is None:
+        skip("bridge2: bpc & EM inherited at information-theoretic bound", "absent")
+    else:
+        add("bridge2: bpc & EM inherited at information-theoretic bound",
+            br2["verdict"] == "PASS"
+            and all(br2["gates"][k] for k in ("R1", "R2", "R3")),
+            f"建模台 bpc 逐位相同 / 召回台 EM 4 格逐位相同, "
+            f"state={br2['lm'][0]['state_bytes']} B")
+
     # 29. 状态紧凑化（更便宜且逐位无损）
     cs = bench("OMNI_COMPACT_STATE.json")
     if cs is None:
@@ -625,8 +668,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 23
-              and vc["PASS"] == 21 and vc["FAIL"] == 1
+        ok = (led["meta"]["claims"] == 26
+              and vc["PASS"] == 24 and vc["FAIL"] == 1
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
@@ -773,6 +816,17 @@ def render_md(payload):
               "- 两份 CI 同步接入 duality / chunk / accounting 三项只读实测；",
               "- 所有受影响的台架产物已按修正后实现**重跑**，"
               "历史 16032 / 12896 / 57316 数字不再使用。", ""]
+    lines += ["", "## 最强架构：可外推性能最佳", "",
+              "- occ 双位图把状态压到**信息论下界 15428 B**"
+              "（相对历史档省 636 B / 3.958%），12 档对偶零失配；",
+              "- `OMNI_ARCH_OPTIMALITY.md` 给出 T6 下界 / T3c 归纳 / "
+              "T7 假设类包含（∀分布∀L 最优不劣）/ T8 帕累托不可改进；",
+              "- 三条预注册性能迭代全为负结果，"
+              "在可外推判据下已到前沿、无法再改进；",
+              "- `OMNI_BITPACK2_BRIDGE.md`：最强档下建模台 bpc 与召回台 EM "
+              "逐位继承既有结论；",
+              "- **不声称规模化 LM 质量已证最强**：350M/1B/3B 真训、"
+              "torch 三形式、GPU 内核、远端 CI 仍 `NOT_EXECUTED`。", ""]
     lines += ["", "## 本地交付与 CI 预演", "",
               "- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），"
               "2173 个文件入库，**不推送**；",

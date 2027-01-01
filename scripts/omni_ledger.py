@@ -346,6 +346,60 @@ def build():
             "已诊断、修正为 P=2 复跑，首跑结果不用于结论；"
             "召回台抽样 4/6 格，其余由 T3b 定理覆盖")
 
+    b2 = load("OMNI_BITPACK2_STATE.json")
+    if b2:
+        add("C24", "occ 双位图：状态到信息论下界 15428 B（共省 636 B）",
+            ["OMNI_BITPACK2_STATE.json", "OMNI_BITPACK2_STATE.md",
+             "OMNI_ARCH_OPTIMALITY.md"],
+            b2["verdict"] == "PASS"
+            and all(b2["gates"][k] for k in ("O1", "O2", "O3")),
+            {"bitpack_bytes": b2["accounting"]["bitpack"]["real"],
+             "bitpack2_bytes": b2["accounting"]["bitpack2"]["real"],
+             "saved": b2["accounting"]["bytes_saved"],
+             "total_vs_hist": b2["accounting"]["total_vs_hist"],
+             "pct_vs_hist": b2["accounting"]["pct_vs_hist"],
+             "cases": len(b2["cases"]),
+             "max_readout_err": max(c["readout_err"] for c in b2["cases"]),
+             "dual_decision_mismatches":
+                 sum(c["dual_decision_mismatches"] for c in b2["cases"])},
+            "occ 单调不减、读规则只消费布尔判定 ⇒ 1bit/槽；"
+            "T3c 归纳 6594 转移零失配，覆盖任意 L；"
+            "T6 证明 15428 B 为该表示族下界；不宣称性能更佳")
+
+    opt = load("OMNI_ARCH_OPTIMALITY.json")
+    if opt:
+        add("C25", "最强架构可外推定理：T6 下界 / T7 包含 / T8 帕累托不可改进",
+            ["OMNI_ARCH_OPTIMALITY.json", "OMNI_ARCH_OPTIMALITY.md"],
+            opt["verdict"] == "PASS" and all(opt["gates"].values()),
+            {"T6_lower_bound": opt["T6"]["lower_bound_bytes"],
+             "T6_at_bound": opt["T6"]["at_bound"],
+             "T3c_transitions": opt["T3c"]["transitions_checked"],
+             "T3c_mismatches": opt["T3c"]["induction_mismatches"],
+             "T7_cases": opt["T7"]["passed"],
+             "T7_max_err": opt["T7"]["max_readout_err"],
+             "T8_modules": opt["T8"]["modules_covered"],
+             "T8_negative": opt["T8"]["negative_iterations"],
+             "not_extrapolatable": opt["meta"]["not_extrapolatable"]},
+            "H_fold ⊇ {h_hist} ⇒ ∀分布/∀L/∀准则最优不劣（假设类包含，"
+            "非数值外推）；可外推判据下帕累托前沿不可改进；"
+            "**不声称规模化 LM 质量已证最强**，四项明确隔离")
+
+    br2 = load("OMNI_BITPACK2_BRIDGE.json")
+    if br2:
+        add("C26", "最强档桥接：下界状态下 bpc 与 EM 逐位继承",
+            ["OMNI_BITPACK2_BRIDGE.json", "OMNI_BITPACK2_BRIDGE.md"],
+            br2["verdict"] == "PASS"
+            and all(br2["gates"][k] for k in ("R1", "R2", "R3")),
+            {"lm": [{"L": x["L"], "bpc": x["bpc"],
+                     "ref": x["ref_bpc"], "delta": x["delta_vs_official"],
+                     "state": x["state_bytes"]} for x in br2["lm"]],
+             "recall": [{"L": x["L"], "p": x["pairs"],
+                         "em": x["em"], "ref": x["ref_em"]}
+                        for x in br2["recall"]],
+             "gates": br2["gates"]},
+            "唯一变量是臂实现；召回台抽样 4/6 格，其余由 T3b/T3c 定理覆盖；"
+            "不改写既有台架产物")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},
