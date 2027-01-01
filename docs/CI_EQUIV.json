@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2027-01-01 20:41:51",
+  "created": "2027-01-01 20:53:08",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
@@ -18,7 +18,7 @@
   ],
   "jobs": {
     "core": {
-      "run_steps": 80,
+      "run_steps": 78,
       "uses": [
         "actions/checkout@v4",
         "actions/setup-python@v5",
@@ -40,14 +40,6 @@
         {
           "kind": "script",
           "ref": "scripts/production_readiness_gate.py"
-        },
-        {
-          "kind": "script",
-          "ref": "scripts/omni_sgc_gate.py"
-        },
-        {
-          "kind": "script",
-          "ref": "scripts/omni_duality_check.py"
         },
         {
           "kind": "make",

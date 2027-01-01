@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/claims_index_check.py",
-  "created": "2027-01-01 20:42:51",
+  "created": "2027-01-01 20:53:09",
   "verdict": "PASS",
   "gates": {
     "C1": true,

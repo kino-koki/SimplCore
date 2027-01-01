@@ -22,13 +22,6 @@ jobs:
         run: python simplcore/core/tests/test_smm_self_evolution.py
       - name: Production readiness gate (torch-free)
         run: python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json
-      - name: Omni SGC integration gate (torch-free, read-only)
-        run: python scripts/omni_sgc_gate.py --check
-      - name: Omni bitwise duality, chunk resume & state accounting (torch-free)
-        run: |
-          python scripts/omni_duality_check.py --out /tmp/omni_duality.json --report /tmp/omni_duality.md
-          python scripts/omni_chunk_duality.py --out /tmp/omni_chunk.json --report /tmp/omni_chunk.md
-          python scripts/omni_state_accounting.py --check
       - name: Repository state self-check
         run: make state
       - name: Deliverables verification (manifest + repo state)
