@@ -141,6 +141,83 @@ seeds 3/4/5 与 6/7/8 两轮独立，各 108 配对窗、配对 bootstrap CI95�
 8. 不撤销 README §9；门禁 100% ≠ 整体生产可用度 100%；
    本次为本地预注册实验，未修改 `EXPECTED_GATES`，未推送云端。
 
+## 8. 实现自查与结论限定（本轮追加，**不改已作出的判定**）
+
+自查动机：外部质疑「判负是否由实现/口径造成，而非扩散-SGC 架构本身」。
+以下逐项复算，**预注册门槛与 `DENIED` 判定不改写**，只限定其外推范围。
+复算：`python3 scripts/diffusion_budget_diagnostic.py`（诊断，不是新预注册判据）。
+
+### 8.1 主判据扩散臂是简化实现（决定性问题）
+
+台 B 真训主判据用的是 `scripts/diffusion_assoc_train.py` 的
+`mix_sgc_diffusion`，**不是** arch 侧 `sgc_diffusion.py`，也**不是**
+机制对照台的全量 `diffusion_sgc_numpy.py`：
+
+| 设计机制 | arch 侧 | 机制对照台 | **真训主判据** |
+|---|---|---|---|
+| D3 谱态跨步复用 `carry` | 有 | 有（`free_response` + 稀疏增量） | **无**：`denoise_eval` 的 `carry` 参数在函数体里从未出现 |
+| D4 严格逐槽校验门 `check_gain` | 有 | 有 | **无** |
+| D4 高频碰撞槽选择性淘汰 | 有 | 有 | **无**（`frozen_lsh_slots` 只是 LSH 桶号） |
+| D4 固定实极点基组 `POLE_BANK` | 常量 | 有 | **无** |
+| D4 SGC 原生短程深度因果卷积读出 | 局部卷积 | 有 | 仅 `shift_loc` 局部读出 |
+| D4 定容表写入/读出 | `HashBoundedTable` | 有 | **无**：`read = P["E"][:S_SLOTS][slots]` 只是嵌入表前 32 行切片 |
+
+也就是说，**主判据恰恰用了唯一没接上「内容寻址旁路」的那个实现**，
+而设计 §5 说台 B「唯一能证伪本方案动机」的前提是
+「任意内容映射由反复改写序列 + 哈希定容表精确绑定间接实现」。
+⇒ 本轮 `DENIED` **不构成对「过程级内容寻址」动机的有效检验**。
+这正是 `docs/WIRING_PROBE.json` 批评过的接线断层类型，被我自己复刻了。
+
+### 8.2 其余实现/口径瑕疵（如实登记）
+
+- **评估泄漏**：`denoise_eval.fwd` 里 `safe = np.where(w >= 0, w, 0)`，
+  把 `[M]` 位置替换成 token id 0 后才喂给 `frozen_lsh_slots`，
+  于是掩码位置的哈希读出携带 cue 0 身份。方向是引入虚假固定身份，
+  不解释为何判负，但属实现瑕疵。
+- **训练/评估目标错位**：训练走随机 λ 吸收态掩码、CE 只在 `[M]`
+  位置（每 step 约 538 个监督位置，λ=0.5）；评估只挖空 target 位置
+  做 T 步精修、取 `TRIG+1` 位置 logits。AR 臂每 step 只有 80 个 TRIG
+  监督位置。信号密度与归一化口径均不同，未做口径对齐。
+- **同步数 ≠ 等算力**：`sgc_diff` 与 `sgc` 同为 564 步，
+  但单步算子（双向 Toeplitz 矩阵乘 vs cumsum）FLOPs 不同；
+  严格 `wall_ratio≈1.0020` 等成本仲裁属台 C，`NOT_EXECUTED`。
+- **纯度约束的方向性差异**：扩散臂 ρ/θ 固定（设计 D2 纯度要求，
+  不是 bug），而对照 sgc 臂 `damp2` 是输入依赖可学极点族；
+  这是设计自身的代价，不能靠改实现消除（改了就破纯度守卫）。
+- `np_autograd` 的 `divide by zero` RuntimeWarning（§6.4）在放大步数
+  的诊断里同样出现，未定位根因，如实登记。
+
+### 8.3 「预算不足」嫌疑：排除，但方向相反
+
+设计 §7.1 自认掩码扩散单 epoch 需最多 16× 算力才匹配 AR 验证 NLL，
+所以「用 AR 预算跑扩散臂再判负」是最像"我的口径问题"的一条。
+同一份实现、单 seed=3、只拉长步数（warmup / Adam schedule 随 steps
+自洽拉长），其余逐字一致：
+
+| 臂 | 步数 | bpc |
+|---|---|---|
+| `sgc_diff` | 564 | 4.3600 |
+| `sgc_diff` | **2256（4×）** | **5.9343** |
+| `sgc` | **2256（4×）** | **4.0697** |
+
+均匀基线 `log2(62)=5.954`。扩散臂放大预算后**塌向均匀输出**，
+而 sgc 同预算从 4.1617 改善到 4.0697。⇒ 不是亏待预算，
+而是这份实现在更长训练下发散/塌缩，指向实现缺陷，不是架构命题。
+（`runs/diffusion/SGC_DIFFUSION_BUDGET_DIAGNOSTIC.json`）
+
+### 8.4 结论的正确读法
+
+- **保持**：本轮 `DENIED` 判定、两轮读数、纯度 9/9、对偶 DUAL_PASS、
+  失败配置全档，一概不改写、不删档、不按本自查改判据。
+- **限定**：`DENIED` 读作「**本轮这份简化实现 + 这份 AR 预算口径**的判负」，
+  **不得外推为「扩散-SGC 架构范式 / 过程级内容寻址被证伪」**。
+- **仍成立的部分**：纯度与三形式对偶是算子/静态层验证，与真训台的
+  实现断层无关，各自成立，但不能替代架构级检验。
+- **要真正检验设计动机，需要另开一轮新预注册**：把 D3 `carry` 与
+  D4 五项机制接进真训主判据、修掉掩码位置泄漏、对齐训练/评估口径、
+  按扩散范式配算力（台 C 等成本），**产物前写死判据再跑**；
+  不得用本轮读数按结果挑档或翻案。
+
 ## 7. 复现
 
 ```bash
@@ -150,4 +227,5 @@ python3 scripts/diffusion_assoc_train.py        # 台 B 主判据（两轮独立
 python3 scripts/diffusion_sgc_bench.py --bench assoc   # 冻结机制对照（并列口径）
 python3 scripts/diffusion_sgc_bench.py --bench real    # 台 A 长度外推
 python3 scripts/diffusion_sgc_bench.py --bench search  # 失败配置单变量扫
+python3 scripts/diffusion_budget_diagnostic.py          # 自查诊断（非判据）
 ```
