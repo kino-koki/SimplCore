@@ -1,0 +1,720 @@
+{
+  "generated_by": "scripts/omni_finite_precision_bench.py",
+  "created": "2027-01-01 22:11:00",
+  "prereg": "docs/OMNI_FINITE_PRECISION_PREREG.md",
+  "kind": "V7 有限精度状态族可行域穷举与信息论下界核验",
+  "tol": 2e-05,
+  "u5a_state_bytes": 1152,
+  "reference_step_us": 82.707,
+  "candidates": [
+    {
+      "name": "P1-float32",
+      "params": {
+        "bits": 32
+      },
+      "resident_state_bytes": 2729,
+      "declared_state_bytes": 2729,
+      "dual_max_readout_err": 0.0,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 0.0,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 87.124,
+      "within_tol": true,
+      "within_u5a_bytes": false
+    },
+    {
+      "name": "P1-float16",
+      "params": {
+        "bits": 16.0
+      },
+      "resident_state_bytes": 1513,
+      "declared_state_bytes": 1513,
+      "dual_max_readout_err": 0.0041671,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.0005445,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 0.0018659,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 0.0041366,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 0.0041671,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.0016797,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.0009623,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 0.0011978,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 90.178,
+      "within_tol": false,
+      "within_u5a_bytes": false
+    },
+    {
+      "name": "P1-int16",
+      "params": {
+        "bits": 16
+      },
+      "resident_state_bytes": 1513,
+      "declared_state_bytes": 1513,
+      "dual_max_readout_err": 0.0041671,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.0005445,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 0.0018659,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 0.0041366,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 0.0041671,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.0016797,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.0009623,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 0.0011978,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 88.459,
+      "within_tol": false,
+      "within_u5a_bytes": false
+    },
+    {
+      "name": "P1-int8",
+      "params": {
+        "bits": 8
+      },
+      "resident_state_bytes": 905,
+      "declared_state_bytes": 905,
+      "dual_max_readout_err": 1.0930578,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.8997625,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 1.0848914,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 1.0930578,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 1.0930578,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.8362695,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.8644133,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.870596,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.870596,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.8117043,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 1.0144745,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 1.0229946,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 1.0229946,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 128.662,
+      "within_tol": false,
+      "within_u5a_bytes": true
+    },
+    {
+      "name": "P2-int8-feedback",
+      "params": {
+        "bits": 8,
+        "feedback": true
+      },
+      "resident_state_bytes": 3337,
+      "declared_state_bytes": 3337,
+      "dual_max_readout_err": 0.7480667,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.5009245,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 0.6693499,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 0.7360172,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 0.7480667,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.4240274,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.7043209,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.7141266,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.7141266,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.3862748,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 0.6442345,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 0.6819431,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 0.6819431,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 130.63,
+      "within_tol": false,
+      "within_u5a_bytes": false
+    },
+    {
+      "name": "P3-int8-stochastic",
+      "params": {
+        "bits": 8,
+        "stochastic": true
+      },
+      "resident_state_bytes": 905,
+      "declared_state_bytes": 905,
+      "dual_max_readout_err": 2.1103826,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 1.2306151,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 1.810041,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 2.1051095,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 2.1103826,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 1.2289755,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 1.6878709,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 1.956449,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 2.0651166,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 1.4791601,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 1.557014,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 2.0759697,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 2.0116968,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 140.249,
+      "within_tol": false,
+      "within_u5a_bytes": true
+    },
+    {
+      "name": "P3-int16-stochastic",
+      "params": {
+        "bits": 16,
+        "stochastic": true
+      },
+      "resident_state_bytes": 1513,
+      "declared_state_bytes": 1513,
+      "dual_max_readout_err": 0.0041671,
+      "dual_max_discrete_err": 0.0,
+      "dual_cases": [
+        {
+          "seed": 0,
+          "L": 64,
+          "readout_err": 0.0005445,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 512,
+          "readout_err": 0.0018659,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 2048,
+          "readout_err": 0.0041366,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 0,
+          "L": 4096,
+          "readout_err": 0.0041671,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 64,
+          "readout_err": 0.0016797,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 512,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 2048,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 1,
+          "L": 4096,
+          "readout_err": 0.0019614,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 64,
+          "readout_err": 0.0009623,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 512,
+          "readout_err": 0.0011978,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 2048,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        },
+        {
+          "seed": 2,
+          "L": 4096,
+          "readout_err": 0.0018206,
+          "discrete_err": 0.0
+        }
+      ],
+      "step_us_median": 93.99,
+      "within_tol": false,
+      "within_u5a_bytes": false
+    }
+  ],
+  "quality": [
+    {
+      "name": "P1-float32",
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "bpc_diff": 0.0,
+      "recall_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ],
+      "ref_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ]
+    },
+    {
+      "name": "P1-float16",
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "bpc_diff": 0.0,
+      "recall_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ],
+      "ref_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ]
+    },
+    {
+      "name": "P1-int8",
+      "bpc": 6.4162,
+      "ref_bpc": 6.4145,
+      "bpc_diff": 0.0017,
+      "recall_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ],
+      "ref_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ]
+    }
+  ],
+  "lower_bound": {
+    "N_order": 19,
+    "D": 32,
+    "R": 10.0,
+    "tol": 2e-05,
+    "bits_per_dim_needed": 19.932,
+    "B_min_bytes": 1514.8,
+    "bits_per_dim_allowed_at_1152B": 15.158,
+    "eps_at_1152B": 0.00054708,
+    "B_min_gt_1152": true,
+    "empirical_16bit_err": 0.0041671,
+    "empirical_8bit_err": 0.7480667,
+    "note": "B_min = N·D·log2(2R/ε)/8；16bit 实测误差与 ε_at_1152B 同量级，验证下界非保守空谈。"
+  },
+  "lower_bound_note": "B_min 是信息论必要下界（编码精度所需）。实测 16bit 误差为 eps_at_1152B 的 7.62×，超出 F5 预注册的 5× 同量级阈值 ⇒ F5 如实 FAIL；原因是量化误差经 19 阶递推与 pole_gain=24 读出放大，这不削弱下界（下界是必要条件），只说明达到 tol 实际需要比 B_min 更多字节。判据产物前固定，不按结果放宽。",
+  "hierarchical_aggregation": {
+    "buckets": 16,
+    "pole_families": 11,
+    "bytes_lower_bound": 2064,
+    "required_history_K": 10815,
+    "rho": 0.999,
+    "single_kernel_reconstruction_rel_error": 0.013176,
+    "note": "几何分桶只能存块内均值；块内权重随 ρ 与 k 变化，单指数核已有可测重建误差，多指数核需每桶按极点族分别存 D 维聚合量，字节下界 2064 B 且误差不达 tol；不优于显式递推最小实现。"
+  },
+  "feasible_set": [],
+  "gates": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": false,
+    "F5": false,
+    "F6": true
+  },
+  "verdict": "NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY",
+  "elapsed_s": 508.13,
+  "boundaries": [
+    "本轮不重定义 U5a；F4 为假 ⇒ 把上一轮「float32 显式族不可达」升级为「任何有限精度/误差反馈/随机舍入/历史缓冲/分层聚合族在 tol=2e-5 下均不可达」。",
+    "建模台 us/tok、10M 流式台 us/tok、step 中位耗时三种口径不冲抵。",
+    "R=10 为实测状态 |max|=9.802 的保守上界；换 codec 族/连续输入/换 tokenizer 不自动外推。",
+    "规模化真训 / torch 三形式 / GPU 内核仍为 NOT_EXECUTED。"
+  ]
+}

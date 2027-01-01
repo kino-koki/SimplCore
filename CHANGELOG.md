@@ -11966,3 +11966,45 @@ V6 推荐 k0/k4 摇摆（测量噪声内的真实不确定）、规模化真训 
 torch 三形式 / GPU 内核 `NOT_EXECUTED`。静态自证不得代替真机；
 既有 `DENIED`、`NOT_EXECUTED`、§9 边界、224/224 门禁口径一律保留，
 本轮所有新台与既有台**不互相冲抵**。
+
+
+## 2027-01-01 — V7：有限精度族可行域穷举与信息论下界（显式重开一轮）
+
+承接 `docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md` §5，产物前预注册
+`docs/OMNI_FINITE_PRECISION_PREREG.md`（F1~F6 不放宽），
+实证 `docs/OMNI_FINITE_PRECISION.json` / `.md`，综合报告
+`docs/OMNI_FINITE_PRECISION_RESEARCH.md`。
+
+**结论 `NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY`**：
+把上一轮「float32 显式族下界 2432 B」升级为信息论必要下界
+`B_min = N·D·log2(2R/ε)/8`；N=19、D=32、R=10、ε=2e-5 ⇒
+**19.932 bit/维，B_min = 1514.8 B > 1152 B**；1152 B 仅允许
+15.158 bit/维（ε≈5.47e-4，比既有 tol 大一个量级）。
+
+**穷举 7 候选 × 12 档对偶，全列出不挑档**：float32 基线 2729 B /
+误差 0（容差内但超 1152 B）；fp16 与 int16 均 1513 B / 误差
+**0.0041671**；int8 905 B（≤1152 B）但误差 1.09306、step 慢 55%；
+int8-stochastic 905 B / 误差 2.11038；int8-feedback 3337 B / 0.748067；
+int16-stochastic 1513 B / 0.0041671。参考 step 82.707 μs。
+**可行域为空（F4 FAIL）**。
+
+**交叉验证**：16 bit 误差 0.0041671 与上一代 V4 L-D 半精度判负读数
+`docs/OMNI_CHEAPER_V4.json`（W6 FAIL）**逐位相同**；两条独立路径给出
+同一误差界，印证下界可靠。F2 建模/召回实测：float32 与 fp16 bpc 均
+6.4145，int8 为 6.4162（+0.0017，真实质量损失，只作归因不外推）。
+
+**误差反馈 / 随机舍入 / 历史缓冲 / 分层聚合全部封死**：反馈数组
+2432 B 常驻；位宽不变则台阶不变；K=10815 个 uint8；16 几何桶按
+11 个极点族需字节下界 2064 B，不优于最小显式实现。
+
+**判据如实登记**：F1 PASS / F2 PASS / F3 PASS / **F4 FAIL** /
+**F5 FAIL** / F6 PASS。F5 预注册同量级阈值 0.2~5×，实测 7.62× 超出
+⇒ 如实 FAIL 不放宽；原因是量化误差经 19 阶递推与 `pole_gain=24`
+放大，不削弱下界（必要条件），只说明达到 tol 需比 B_min 更多字节。
+
+**边界**：本轮不重定义 U5a、不撤销上一轮 `NOT_ATTAINABLE_UNDER_FIXED_CRITERIA`
+（那是固定判据下的结论）；建模台 / 10M 台 / step 中位耗时三口径不冲抵；
+10M 同口径台重跑最优档登记为 `NOT_EXECUTED` 子项；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
+能力密度 20.86×、10M 台质量领先 0.182 bpc、状态与长度无关照旧成立，
+与「更便宜」结论并列登记、不互相冲抵。

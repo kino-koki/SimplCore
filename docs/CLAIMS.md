@@ -169,6 +169,8 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 零极点恒等消去 Z4（时间不劣） | 产物前固定 Z1~Z5；严格逐位版与分离求和版均变慢，不按结果改判据、不挑档呈现 | 判负 | `88.17` | `docs/OMNI_ZERO_POLE_ELIM.json` | 2027-01-01 |
 | 「绝对更便宜于 mamba3」在固定判据下的可达性 | 19 阶最小显式实现 = float32 显式状态族下界；环形缓冲族 10815 项 uint8；10M 台时间 4.221×；不冲抵 U5b 能力密度 | 判负 | `2432` | `docs/OMNI_ABSOLUTE_CHEAPER_BOUND.json` | 2027-01-01 |
 | 集成版文件内容署名与 git 身份统一为 kino-koki | 版权行 / __author__ / authors / LICENSE / delivery 判据同步；omni gate 79/81，余 2 项 CI 接线 FAIL 如实登记 | 静态自证 | `kino-koki` | `docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md` | 2027-01-01 |
+| 有限精度状态族信息论下界：任何量化/反馈/舍入/分层表示均不可达 U5a | N=19 阶 × D=32 × log2(2R/ε)/8；ε=2e-5 ⇒ 19.932 bit/维，B_min 1514.8 B > 1152 B；7 候选 × 12 档对偶可行域为空 | 判负 | `1514.8` | `docs/OMNI_FINITE_PRECISION.json` | 2027-01-01 |
+| 16 bit 谱状态量化误差与 V4 L-D 半精度判负读数逐位相同 | 两条独立路径同一误差界；fp16 / int16 / int16-stochastic 三档均 0.0041671；int8 建模台 bpc 6.4162 vs 6.4145 如实登记 | 判负 | `0.0041671` | `docs/OMNI_FINITE_PRECISION.json` | 2027-01-01 |
 
 ## 边界
 
