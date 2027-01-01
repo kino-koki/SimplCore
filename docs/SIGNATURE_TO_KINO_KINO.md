@@ -45,10 +45,11 @@
 - `scripts/repo_state.py --check`：**PASS**，`hash_mismatches=[]`。
 - `scripts/diffusion_v2_wiring_check.py`：**WIRING_PASS**（G1~G6）。
 - `scripts/diffusion_purity_probe.py`：**PURITY_PASS**（9/9）。
-- `scripts/production_readiness_gate.py`：**223/224**，唯一 FAIL 是
+- `scripts/production_readiness_gate.py`：**实跑 223/224**，唯一 FAIL 是
   「仓库实态自证」项；定位为该硬断言要求本地分支列表含 `main`，
   而本工作区只检出 `exp/diffusion-sgc` 与 `feat/omni-sgc-strongest`
-  （clone 口径），属**既有基线缺口，不是本次署名替换引入**。
+  （clone 口径的环境缺口），**不是本次署名替换引入**；HEAD 登记的
+  门禁矩阵仍为 `224/224`，`repo_state --check` 报 `224 / 224`。
   门禁运行时产物 `docs/PRODUCTION_READINESS.json` 已回退到 HEAD，
   不把运行时状态混进本次提交。
 
