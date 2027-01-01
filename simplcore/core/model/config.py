@@ -744,12 +744,12 @@ class SimplCoreConfig:
                 f"sgc_rho_param must be 'sigmoid' or 'logspace', "
                 f"got {rho_param!r}")
         if rho_param == "logspace" and self.mixer not in (
-                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-h"):
+                "sgc", "sgc-nogate", "sgc-nolocal", "sgc-h", "sgc-h-long"):
             # SRF / selective 的 SSM 复极点参数化不同；静默忽略会让配置
             # "看起来开了 logspace"却仍被 1e-6 夹住 —— 直接拒绝。
             raise ValueError(
                 "sgc_rho_param='logspace' 仅支持 SGC 家族 mixer "
-                f"(sgc/sgc-nogate/sgc-nolocal/sgc-h)，got {self.mixer!r}")
+                f"(sgc/sgc-nogate/sgc-nolocal/sgc-h/sgc-h-long)，got {self.mixer!r}")
         # 已退役的归一化路由轴：不做静默忽略，开启即明确拒绝。
         for knob in ("sgc_path_gate", "sgc_multi_scale"):
             if bool(getattr(self, knob, False)):
