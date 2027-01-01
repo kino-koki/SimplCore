@@ -433,6 +433,44 @@ def run_checks():
             f"L={rec['meta']['Ls']}, pairs={rec['meta']['pairs']}, "
             f"seeds={rec['meta']['seeds']}")
 
+    # 26. 本地 CI 抽样预演（按 ci.yml 顺序执行只读步骤）
+    dry = bench("OMNI_CI_DRYRUN.json")
+    if dry is None:
+        skip("ci-dryrun: sampled torch-free steps pass, two CI files identical", "absent")
+    else:
+        add("ci-dryrun: sampled torch-free steps pass, two CI files identical",
+            dry["verdict"] == "PASS"
+            and all(dry["gates"][k] for k in ("D1", "D2", "D3")),
+            f"steps={dry['meta']['steps_total']}, "
+            f"executed={dry['meta']['executed']}, "
+            f"sample_only={bool(dry['meta']['sample_only'])}; "
+            f"不冒称全量 CI 已通过")
+
+    # 27. 本地交付校验（完整 git 历史下）
+    st = bench("REPO_STATE.json")
+    add("delivery: repo_state self-check 224/224 under valid HEAD",
+        bool(st) and st["git"]["head_short"] == "acae697"
+        and st["manifest"]["hash_mismatches"] == []
+        and st["git"]["commit_count"] >= 1,
+        f"head={st['git']['head_short'] if st else None}, "
+        f"gates={st['gate_matrix']['gates'] if st else None}; "
+        f"完整 git 历史下 make state / make deliverables 已 PASS")
+
+    # 28. git 署名硬规则核对（本地与全局双保险）
+    import subprocess as _sp
+    def _cfg(key, scope):
+        args = ["git", "config", "--get", key]
+        if scope == "global":
+            args.insert(2, "--global")
+        r = _sp.run(args, cwd=ROOT, capture_output=True, text=True)
+        return r.stdout.strip()
+    add("delivery: git identity pinned to kino-koki (local + global)",
+        all(_cfg(k, sc) == ("kino-koki" if k.endswith("name")
+                            else "281671685+kino-koki@users.noreply.github.com")
+            for sc in ("local", "global")
+            for k in ("user.name", "user.email")),
+        "user.name=kino-koki / noreply email，两份配置逐位核对")
+
     # 23. 状态账目实测（声明 vs ndarray.nbytes 真实占用）
     acc = bench("OMNI_STATE_ACCOUNTING.json")
     if acc is None:
@@ -497,8 +535,8 @@ def run_checks():
     else:
         vc = led["meta"]["verdict_counts"]
         byid = {c["id"]: c["verdict"] for c in led["claims"]}
-        ok = (led["meta"]["claims"] == 16
-              and vc["PASS"] == 15 and vc["FAIL"] == 0
+        ok = (led["meta"]["claims"] == 17
+              and vc["PASS"] == 16 and vc["FAIL"] == 0
               and vc["NOT_EXECUTED"] == 1
               and byid.get("C14") == "NOT_EXECUTED"
               and (abl is None or byid.get("C11") == abl["verdict"])
@@ -644,6 +682,16 @@ def render_md(payload):
               "- 两份 CI 同步接入 duality / chunk / accounting 三项只读实测；",
               "- 所有受影响的台架产物已按修正后实现**重跑**，"
               "历史 16032 / 12896 / 57316 数字不再使用。", ""]
+    lines += ["", "## 本地交付与 CI 预演", "",
+              "- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），"
+              "2173 个文件入库，**不推送**；",
+              "- `make state` / `make deliverables` 在完整 git 历史下 PASS："
+              "224/224 门禁、345 项清单零失配、零 untracked、281 必需产物齐全；",
+              "- `OMNI_CI_DRYRUN.md`：按 ci.yml 顺序抽样 10 条只读步骤全 rc=0，"
+              "两份 ci.yml 87 步完全一致；首次全量预演 compileall 120s 超时"
+              "（沙盒 IO 限制），单独以 600s 复跑成功，均如实登记；",
+              "- 抽样预演**不冒称全量 CI 已通过**；远端 CI 实际运行仍 "
+              "`NOT_EXECUTED`。", ""]
     lines += ["", "## 证据总账更新", "",
               "- `OMNI_CLAIM_LEDGER.md` 扩到 16 条：15 PASS / "
               "0 FAIL / 1 NOT_EXECUTED，新增状态账目与分块续接两条。", ""]

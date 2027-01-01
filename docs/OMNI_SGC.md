@@ -41,7 +41,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 门禁结果
 
-**PASS**（49/49 PASS，静态自证）。
+**PASS**（52/52 PASS，静态自证）。
 
 - `PASS` syntax: three edited files — ast.parse OK
 - `PASS` purity: definition-level identifier scan (sgc_omni.py) — hits=[]
@@ -79,13 +79,16 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` robust: second corpus win-window ledger (strict Z4 not met) — vs attn 赢窗=[17, 18]/18；L=128 的 17/18 在严格 Z4 口径下 FAIL，如实登记，不修判据、不挑档
 - `PASS` robust: length extrapolation beats both, state constant — train_L=256, eval_Ls=[512, 1024, 2048, 4096]
 - `PASS` robust: associative recall EM preserved under fold — L=[256, 1024, 4096], pairs=[4, 16], seeds=3
+- `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=acae697, gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
 - `PASS` chunk: block-resume bitwise duality (K1~K3) — cases=24, max_readout=0.0000000, max_state=0.0000000
 - `PASS` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
 - `PASS` ablation: A1/A2/A3 gates, attribution registered — variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档
 - `PASS` sensitivity: S1/S2/S3 across lambda/budget/seeds/V — cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记
-- `PASS` ledger: machine-derived claim ledger consistent — claims=16, counts={'PASS': 15, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
+- `PASS` ledger: machine-derived claim ledger consistent — claims=17, counts={'PASS': 16, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
 - `PASS` docs: claim ledger registered — docs/OMNI_CLAIM_LEDGER.md
 - `PASS` boundary: torch absence registered, static-only claim — docs/OMNI_ROBUSTNESS.md
 - `PASS` docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md
@@ -118,6 +121,14 @@ python scripts/omni_sgc_gate.py --check
 - `OMNI_CHUNK_DUALITY.md`：24/24 档分块续接逐位对偶，读出与状态 max|Δ|=0，块边界字节恒定；
 - 两份 CI 同步接入 duality / chunk / accounting 三项只读实测；
 - 所有受影响的台架产物已按修正后实现**重跑**，历史 16032 / 12896 / 57316 数字不再使用。
+
+
+## 本地交付与 CI 预演
+
+- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），2173 个文件入库，**不推送**；
+- `make state` / `make deliverables` 在完整 git 历史下 PASS：224/224 门禁、345 项清单零失配、零 untracked、281 必需产物齐全；
+- `OMNI_CI_DRYRUN.md`：按 ci.yml 顺序抽样 10 条只读步骤全 rc=0，两份 ci.yml 87 步完全一致；首次全量预演 compileall 120s 超时（沙盒 IO 限制），单独以 600s 复跑成功，均如实登记；
+- 抽样预演**不冒称全量 CI 已通过**；远端 CI 实际运行仍 `NOT_EXECUTED`。
 
 
 ## 证据总账更新

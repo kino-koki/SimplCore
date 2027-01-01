@@ -2,7 +2,7 @@
 
 > 由 `scripts/omni_ledger.py` 从各台 JSON **机器派生**，无手写结论；每条主张绑定来源、实测数字、判据与边界。各台判据互相独立，不冲抵。
 
-共 **16** 条：PASS 15 / FAIL 0 / NOT_EXECUTED 1。
+共 **17** 条：PASS 16 / FAIL 0 / NOT_EXECUTED 1。
 
 | ID | 主张 | 判据 | 来源 |
 |---|---|---|---|
@@ -21,6 +21,7 @@
 | C13 | 全 SGC 模块覆盖账本 + 门禁自证 | **PASS** | `OMNI_SGC_GATE.json`, `OMNI_SGC.md` |
 | C15 | 状态账目：12 个臂声明 == ndarray.nbytes 实占，M1~M4 | **PASS** | `OMNI_STATE_ACCOUNTING.json`, `OMNI_STATE_ACCOUNTING.md` |
 | C16 | 分块续接对偶：O(1) 状态跨块 clone/恢复逐位守恒 | **PASS** | `OMNI_CHUNK_DUALITY.json`, `OMNI_CHUNK_DUALITY.md` |
+| C17 | 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名 | **PASS** | `OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md` |
 | C14 | torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益 | **NOT_EXECUTED** | `OMNI_ROBUSTNESS.md` |
 
 ## 逐条实测数字与边界
@@ -114,6 +115,12 @@
 - 来源：`OMNI_CHUNK_DUALITY.json`, `OMNI_CHUNK_DUALITY.md`
 - 实测：`{"cases": 24, "max_readout_err": 0.0, "max_state_err": 0.0, "tol": 2e-05}`
 - 边界：numpy 公式级对偶，不等于 torch 三形式对偶
+
+### C17 · 本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名（PASS）
+
+- 来源：`OMNI_CI_DRYRUN.json`, `REPO_STATE.json`, `OMNI_LOCAL_DELIVERY.md`
+- 实测：`{"ci_steps_total": 87, "ci_executed": 10, "ci_skipped": 77, "two_ci_files_identical": true, "head": "acae697", "gate_matrix": 224, "manifest_entries": 345, "untracked": []}`
+- 边界：抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送
 
 ### C14 · torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益（NOT_EXECUTED）
 

@@ -1,0 +1,653 @@
+{
+  "meta": {
+    "kind": "本地 CI 预演：按 ci.yml 顺序执行 torch-free 步骤",
+    "source": ".github/workflows/ci.yml",
+    "steps_total": 87,
+    "executed": 10,
+    "skipped": 77,
+    "include_dual": false,
+    "only_checks": true,
+    "sample_only": "Omni SGC integration gate,Omni bitwise duality,Keyed corpus,Two-axis LM/longctx,Cold-store keyed,Table-eviction,Hash route scale,Fair arbitration,CI static equivalence,LM learnability diagnosis",
+    "timeout_s": 300,
+    "scope_note": "首次全量预演第 2 步 compileall 在 120s 超时（沙盒 IO 限制）；本轮收窄为只读 --check 步骤，compileall 另以 600s 单独复跑，二者都如实登记",
+    "two_ci_files_identical": true,
+    "note": "本地预演，非远端 CI 实际运行；后者仍为 NOT_EXECUTED"
+  },
+  "steps": [
+    {
+      "i": 1,
+      "name": "Install minimal deps",
+      "cmd": "python -m pip install -q numpy pyyaml pytest setuptools wheel",
+      "skip": "dependency/git-history step (verified separately)",
+      "rc": null
+    },
+    {
+      "i": 2,
+      "name": "Byte-compile every Python file",
+      "cmd": "python -m compileall -q .",
+      "skip": "full-tree byte-compile (sandbox IO limit; 600s rerun separately)",
+      "rc": null
+    },
+    {
+      "i": 3,
+      "name": "Naming policy guard (torch-free)",
+      "cmd": "python simplcore/core/tests/test_smm_self_evolution.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 4,
+      "name": "Production readiness gate (torch-free)",
+      "cmd": "python scripts/production_readiness_gate.py --out docs/PRODUCTION_READINESS.json",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 5,
+      "name": "Omni SGC integration gate (torch-free, read-only)",
+      "cmd": "python scripts/omni_sgc_gate.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 2.93,
+      "tail": "rch absence registered, static-only claim — docs/OMNI_ROBUSTNESS.md\n[PASS] docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md\n[PASS] docs: zero-cost prereg registered — docs/OMNI_ZERO_COST_PREREG.md\n[PASS] docs: probe ledger registered — docs/OMNI_SGC_PROBE.md\n[PASS] compat: every sgc module registered in coverage ledger — modules=11, missing_ledger=[], missing_file=[]\nverdict=PASS (49/49 PASS)"
+    },
+    {
+      "i": 6,
+      "name": "Omni bitwise duality, chunk resume & state accounting (torch-free)",
+      "cmd": "python scripts/omni_duality_check.py --out /tmp/omni_duality.json --report /tmp/omni_duality.md && python scripts/omni_chunk_duality.py --out /tmp/omni_chunk.json --report /tmp/omni_chunk.md && python scripts/omni_state_accounting.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 10.19,
+      "tail": "                        declared=   1024 real=   1024 diff=+0\nmamba3                           declared=   1152 real=   1152 diff=+0\nu-path                           declared=    128 real=    128 diff=+0\nproduct-key                      declared=  12464 real=  12464 diff=+0\nsgc-omni batched nb=64           declared=1028096 real=1028096 diff=+0\ngates {'M1': True, 'M2': True, 'M3': True, 'M4': True}"
+    },
+    {
+      "i": 7,
+      "name": "Repository state self-check",
+      "cmd": "make state",
+      "skip": "dependency/git-history step (verified separately)",
+      "rc": null
+    },
+    {
+      "i": 8,
+      "name": "Deliverables verification (manifest + repo state)",
+      "cmd": "make deliverables",
+      "skip": "dependency/git-history step (verified separately)",
+      "rc": null
+    },
+    {
+      "i": 9,
+      "name": "Tokenizer-free ablation (quick, single-variable contract)",
+      "cmd": "python scripts/tokenizer_free_bench.py --quick --out /tmp/tf_quick.json --report /tmp/tf_quick.md",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 10,
+      "name": "Tokenizer promotion gate (preregistered, read-only)",
+      "cmd": "python scripts/tokenizer_promotion_gate.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 11,
+      "name": "LM learnability diagnosis (read-only)",
+      "cmd": "python scripts/lm_learnability_bench.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 2.76,
+      "tail": "lm_learnability check PASS (before FAIL / after PASS)"
+    },
+    {
+      "i": 12,
+      "name": "Tokenizer promotion V2 (preregistered budget C, read-only)",
+      "cmd": "python scripts/tokenizer_promotion_v2.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 13,
+      "name": "SGC injection prereg search (read-only)",
+      "cmd": "python scripts/sgc_injection_search.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 14,
+      "name": "SGC zero-param structure search (read-only)",
+      "cmd": "python scripts/sgc_v6_search.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 15,
+      "name": "SGC readout path prereg search (read-only)",
+      "cmd": "python scripts/sgc_readout_search.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 16,
+      "name": "Full three-arm grid prereg (read-only)",
+      "cmd": "python scripts/full_arm_grid.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 17,
+      "name": "SGC convergence/search prereg (read-only)",
+      "cmd": "python scripts/sgc_convergence_search.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 18,
+      "name": "Fair arbitration prereg (read-only)",
+      "cmd": "python scripts/fair_arbitration.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 4.61,
+      "tail": "fair_arbitration check PASS (prereg / symmetric grid / R6 bitwise / B5 clean)"
+    },
+    {
+      "i": 19,
+      "name": "Fastpath arbitration prereg (read-only)",
+      "cmd": "python scripts/fastpath_arbitration.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 20,
+      "name": "Fastpath dual check (read-only)",
+      "cmd": "python scripts/fastpath_dual.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 21,
+      "name": "Two-axis LM/longctx prereg + contracts (read-only)",
+      "cmd": "python scripts/longctx_lm_bench.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 4.71,
+      "tail": "longctx_lm_bench check PASS (参数账 / 缺省对偶 / 7 杠杆双路径对偶 / 长程判据)"
+    },
+    {
+      "i": 22,
+      "name": "Inner-lever dual (read-only, writes dual json)",
+      "cmd": "python scripts/inner_lever_dual.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 23,
+      "name": "Native cold-store dual (read-only)",
+      "cmd": "python scripts/native_breakthrough_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 24,
+      "name": "Native breakthrough prereg (read-only)",
+      "cmd": "python scripts/native_breakthrough_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 25,
+      "name": "Cold-store attack prereg + contracts (read-only)",
+      "cmd": "python scripts/cold_store_attack.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 26,
+      "name": "Rho-ladder dual (read-only, writes dual json)",
+      "cmd": "python scripts/rho_ladder_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 27,
+      "name": "Rho-ladder prereg + contracts (read-only)",
+      "cmd": "python scripts/rho_ladder_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 28,
+      "name": "Source-chain wiring probe (read-only)",
+      "cmd": "python scripts/wiring_probe.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 29,
+      "name": "Capacity wiring dual (read-only, writes dual json)",
+      "cmd": "python scripts/capacity_wiring_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 30,
+      "name": "Capacity wiring prereg (read-only)",
+      "cmd": "python scripts/capacity_wiring_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 31,
+      "name": "Keyed long-range corpus dual (read-only, writes dual json)",
+      "cmd": "python scripts/keyed_lm_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 32,
+      "name": "Keyed corpus prereg + contracts (read-only)",
+      "cmd": "python scripts/keyed_lm_bench.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 3.51,
+      "tail": "keyed_lm check PASS (语料可判定 / 预注册 / 两表 / 五判据 / 不冲抵)"
+    },
+    {
+      "i": 33,
+      "name": "Source wiring static audit (read-only, no torch)",
+      "cmd": "python scripts/wiring_probe.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 34,
+      "name": "Cold-store keyed dual (read-only, writes dual json)",
+      "cmd": "python scripts/cold_keyed_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 35,
+      "name": "Cold-store keyed prereg (read-only)",
+      "cmd": "python scripts/cold_keyed_bench.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 3.88,
+      "tail": "cold_keyed check PASS (预注册 / 四档 / 契约 / 五判据 / 不冲抵)"
+    },
+    {
+      "i": 36,
+      "name": "Table-eviction dual (read-only, writes dual json)",
+      "cmd": "python scripts/evict_keyed_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 37,
+      "name": "Table-eviction prereg (read-only)",
+      "cmd": "python scripts/evict_keyed_bench.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 3.63,
+      "tail": "evict_keyed check PASS (预注册 / 四档 / 契约 / 五判据 / 不冲抵)"
+    },
+    {
+      "i": 38,
+      "name": "Soft-gate dual (read-only, writes dual json)",
+      "cmd": "python scripts/soft_keyed_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 39,
+      "name": "Soft-gate prereg (read-only)",
+      "cmd": "python scripts/soft_keyed_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 40,
+      "name": "Diff-table dual (read-only, writes dual json)",
+      "cmd": "python scripts/diff_keyed_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 41,
+      "name": "Diff-table prereg (read-only)",
+      "cmd": "python scripts/diff_keyed_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 42,
+      "name": "Selective-addr dual (read-only, writes dual json)",
+      "cmd": "python scripts/selective_addr_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 43,
+      "name": "Selective-addr prereg (read-only)",
+      "cmd": "python scripts/selective_addr_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 44,
+      "name": "Context-hash dual (read-only, writes dual json)",
+      "cmd": "python scripts/context_hash_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 45,
+      "name": "Context-hash prereg (read-only)",
+      "cmd": "python scripts/context_hash_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 46,
+      "name": "Context-write dual (read-only, writes dual json)",
+      "cmd": "python scripts/context_write_bench.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 47,
+      "name": "Context-write prereg (read-only)",
+      "cmd": "python scripts/context_write_bench.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 48,
+      "name": "Context-write interaction prereg (read-only)",
+      "cmd": "python scripts/context_write_interaction.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 49,
+      "name": "Provenance guard dual (writes dual json)",
+      "cmd": "python scripts/provenance_guard.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 50,
+      "name": "Provenance guard prereg (read-only)",
+      "cmd": "python scripts/provenance_guard.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 51,
+      "name": "Provenance train-guard prereg (read-only)",
+      "cmd": "python scripts/provenance_train_guard.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 52,
+      "name": "Provenance decision-grid prereg (read-only)",
+      "cmd": "python scripts/provenance_decision_grid.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 53,
+      "name": "Provenance fixed-baseline / net-gain prereg (read-only)",
+      "cmd": "python scripts/provenance_decision_grid.py --check-fixed && python scripts/provenance_decision_grid.py --check-net",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 54,
+      "name": "Provenance intersection prereg (read-only)",
+      "cmd": "python scripts/provenance_decision_grid.py --check-inter",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 55,
+      "name": "BPE ladder scale prereg (read-only)",
+      "cmd": "python scripts/bpe_ladder_scale.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 56,
+      "name": "BPE scale extrap prereg (read-only)",
+      "cmd": "python scripts/bpe_scale_extrap.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 57,
+      "name": "Pole spectrum scale prereg (read-only)",
+      "cmd": "python scripts/pole_spectrum_scale.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 58,
+      "name": "Iso compute anchor prereg (read-only)",
+      "cmd": "python scripts/iso_compute_anchor.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 59,
+      "name": "Hash route scale prereg (read-only)",
+      "cmd": "python scripts/hash_route_scale.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 4.14,
+      "tail": "hash_route_scale check PASS (冻结 LSH 硬路由 / 对称 4 档 / 锁定补步不重探测 / 复现位 / 零参数谱 / 便宜轴仅描述 / 两表全列 / 不冲抵)"
+    },
+    {
+      "i": 60,
+      "name": "Total-fair dual (read-only, writes dual json)",
+      "cmd": "python scripts/total_fair_arbitration.py --dual",
+      "skip": "dual artifact step (excluded by default)",
+      "rc": null
+    },
+    {
+      "i": 61,
+      "name": "Total-fair prereg (read-only)",
+      "cmd": "python scripts/total_fair_arbitration.py --check",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 62,
+      "name": "Claims index check (static, 8 gates)",
+      "cmd": "python scripts/claims_index_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 63,
+      "name": "Fastpath wiring check (static, 8 gates)",
+      "cmd": "python scripts/fastpath_wiring_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 64,
+      "name": "Install CI asset then entrypoint check (static, 8 gates)",
+      "cmd": "bash scripts/install_ci.sh && python scripts/ci_entrypoint_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 65,
+      "name": "CI static equivalence check",
+      "cmd": "python scripts/check_ci_equiv.py --check",
+      "skip": null,
+      "rc": 0,
+      "wall_s": 2.6,
+      "tail": "ci_equiv check PASS {'core': 80, 'package': 3, 'full': 4}"
+    },
+    {
+      "i": 66,
+      "name": "Fresh checkout reproduction check (static, 8 gates)",
+      "cmd": "python scripts/fresh_checkout_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 67,
+      "name": "Complex gradient check (8 gates, finite-diff)",
+      "cmd": "python scripts/complex_gradcheck.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 68,
+      "name": "Variable-delay learnability check (8 gates, static)",
+      "cmd": "python scripts/vardelay_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 69,
+      "name": "Damp2 LM evidence check (8 gates, static)",
+      "cmd": "python scripts/damp2_lm_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 70,
+      "name": "Wall-clock LM evidence check (8 gates, static)",
+      "cmd": "python scripts/wallclock_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 71,
+      "name": "Fixed-step reproducibility check (8 gates, static)",
+      "cmd": "python scripts/fixedstep_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 72,
+      "name": "Final aligned evidence check (8 gates, static)",
+      "cmd": "python scripts/final_aligned_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 73,
+      "name": "Strict equal-cost evidence check (8 gates, static)",
+      "cmd": "python scripts/strict_equal_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 74,
+      "name": "Turnaround condition audit check (8 gates, static)",
+      "cmd": "python scripts/turnaround_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 75,
+      "name": "Complex-pole mechanism check (8 gates, static)",
+      "cmd": "python scripts/complex_pole_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 76,
+      "name": "Fused IIR burst-stream capability check (8 gates, static)",
+      "cmd": "python scripts/burst_stream_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 77,
+      "name": "Unified stream core check (8 gates, static)",
+      "cmd": "python scripts/stream_core_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 78,
+      "name": "Concurrent stream serving check (8 gates, static)",
+      "cmd": "python scripts/concurrent_serving_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 79,
+      "name": "Semantic association evidence check (8 gates, static)",
+      "cmd": "python scripts/semantic_assoc_check.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 80,
+      "name": "LTV expressivity diagnosis (forward-only, no training)",
+      "cmd": "python scripts/ltv_expressivity_probe.py",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 81,
+      "name": "Build wheel (no build isolation, offline-safe)",
+      "cmd": "python -m pip install -q setuptools wheel && python setup.py -q bdist_wheel --dist-dir dist",
+      "skip": "dependency/git-history step (verified separately)",
+      "rc": null
+    },
+    {
+      "i": 82,
+      "name": "Generate SBOM",
+      "cmd": "python scripts/make_sbom.py --wheel \"$(ls dist/*.whl)\" --out docs/SBOM.json",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 83,
+      "name": "Verify publish manifest (bidirectional + required artifacts)",
+      "cmd": "python scripts/verify_deliverables.py --quick",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 84,
+      "name": "Install torch (CPU) for full checks",
+      "cmd": "python -m pip install -q numpy pyyaml pytest torch --index-url https://download.pytorch.org/whl/cpu",
+      "skip": "dependency/git-history step (verified separately)",
+      "rc": null
+    },
+    {
+      "i": 85,
+      "name": "Architecture self-check",
+      "cmd": "python scripts/validate_imports.py --quick",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 86,
+      "name": "Full pytest suite",
+      "cmd": "python -m pytest -q -p no:cacheprovider simplcore/core/tests",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    },
+    {
+      "i": 87,
+      "name": "Pipeline verification (quick)",
+      "cmd": "python scripts/verify_pipeline.py --quick",
+      "skip": "out of sampled scope (--only)",
+      "rc": null
+    }
+  ],
+  "gates": {
+    "D1": true,
+    "D2": true,
+    "D3": true
+  },
+  "verdict": "PASS"
+}

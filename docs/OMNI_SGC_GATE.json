@@ -1,7 +1,7 @@
 {
   "verdict": "PASS",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 49,
+  "pass_count": 52,
   "skip_count": 0,
   "fail_count": 0,
   "checks": [
@@ -186,6 +186,21 @@
       "detail": "L=[256, 1024, 4096], pairs=[4, 16], seeds=3"
     },
     {
+      "name": "ci-dryrun: sampled torch-free steps pass, two CI files identical",
+      "status": "PASS",
+      "detail": "steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过"
+    },
+    {
+      "name": "delivery: repo_state self-check 224/224 under valid HEAD",
+      "status": "PASS",
+      "detail": "head=acae697, gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+    },
+    {
+      "name": "delivery: git identity pinned to kino-koki (local + global)",
+      "status": "PASS",
+      "detail": "user.name=kino-koki / noreply email，两份配置逐位核对"
+    },
+    {
       "name": "accounting: declared bytes == real bytes (M1~M4)",
       "status": "PASS",
       "detail": "arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B"
@@ -218,7 +233,7 @@
     {
       "name": "ledger: machine-derived claim ledger consistent",
       "status": "PASS",
-      "detail": "claims=16, counts={'PASS': 15, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
+      "detail": "claims=17, counts={'PASS': 16, 'FAIL': 0, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界"
     },
     {
       "name": "docs: claim ledger registered",

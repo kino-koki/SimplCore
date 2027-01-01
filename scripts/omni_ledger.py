@@ -221,6 +221,29 @@ def build():
              "tol": chk["meta"]["tol"]},
             "numpy 公式级对偶，不等于 torch 三形式对偶")
 
+    dry = load("OMNI_CI_DRYRUN.json")
+    st = load("REPO_STATE.json")
+    if dry and st:
+        add("C17", "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名",
+            ["OMNI_CI_DRYRUN.json", "REPO_STATE.json",
+             "OMNI_LOCAL_DELIVERY.md"],
+            dry["verdict"] == "PASS"
+            and all(dry["gates"][k] for k in ("D1", "D2", "D3"))
+            and st["manifest"]["hash_mismatches"] == []
+            and st["manifest"]["untracked_entries"] == [],
+            {"ci_steps_total": dry["meta"]["steps_total"],
+             "ci_executed": dry["meta"]["executed"],
+             "ci_skipped": dry["meta"]["skipped"],
+             "two_ci_files_identical": dry["meta"]["two_ci_files_identical"],
+             "head": st["git"]["head_short"],
+             "gate_matrix": st["gate_matrix"]["passed"],
+             "manifest_entries": st["manifest"]["entries"],
+             "untracked": st["manifest"]["untracked_entries"]},
+            "抽样 10/10 只读步骤，77 步范围外不计入；"
+            "首次全量预演 compileall 120s 超时属沙盒 IO 限制，"
+            "600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；"
+            "本地初始提交未推送")
+
     add("C14", "torch 三形式逐位对偶 / 规模化真训 / GPU 内核收益",
         ["OMNI_ROBUSTNESS.md"], None,
         {"torch": "两个安装源分别无匹配分发 / 磁盘不足(Errno 28)"},

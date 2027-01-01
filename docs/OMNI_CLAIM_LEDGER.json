@@ -2,9 +2,9 @@
   "meta": {
     "kind": "机器派生证据总账（只读各 OMNI_*.json，无手写结论）",
     "generated_by": "scripts/omni_ledger.py",
-    "claims": 16,
+    "claims": 17,
     "verdict_counts": {
-      "PASS": 15,
+      "PASS": 16,
       "FAIL": 0,
       "NOT_EXECUTED": 1
     },
@@ -393,6 +393,27 @@
         "tol": 2e-05
       },
       "boundary": "numpy 公式级对偶，不等于 torch 三形式对偶"
+    },
+    {
+      "id": "C17",
+      "title": "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名",
+      "sources": [
+        "OMNI_CI_DRYRUN.json",
+        "REPO_STATE.json",
+        "OMNI_LOCAL_DELIVERY.md"
+      ],
+      "verdict": "PASS",
+      "evidence": {
+        "ci_steps_total": 87,
+        "ci_executed": 10,
+        "ci_skipped": 77,
+        "two_ci_files_identical": true,
+        "head": "acae697",
+        "gate_matrix": 224,
+        "manifest_entries": 345,
+        "untracked": []
+      },
+      "boundary": "抽样 10/10 只读步骤，77 步范围外不计入；首次全量预演 compileall 120s 超时属沙盒 IO 限制，600s 单独复跑成功；**不冒称全量/远端 CI 已通过**；本地初始提交未推送"
     },
     {
       "id": "C14",
