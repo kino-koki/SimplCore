@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """受控 A/B：SGC vs attention，同数据 / 同步数 / 同评测。
 

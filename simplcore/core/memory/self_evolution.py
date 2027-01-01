@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SMM 自进化治理闭环——接在 ``SimplModelMemory`` 内部的**唯一**实现。
 

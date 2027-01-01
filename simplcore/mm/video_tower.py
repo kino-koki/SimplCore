@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 视觉塔（视频版）：逐帧 patch → 双向谱卷积块 → 投到大模型隐层.
 

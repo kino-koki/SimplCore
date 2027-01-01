@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """三人会议调度器：**任何时刻显存里只有一个模型**，换人靠预取藏起来.
 

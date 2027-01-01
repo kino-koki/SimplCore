@@ -1,4 +1,4 @@
-// Copyright 2026 (C) kino-kino
+// Copyright 2026 (C) kino-koki
 // -*- coding: utf-8 -*-
 //
 // SimplCore 流式热路径：融合的逐 token mixer 算子（CPU 参考实现 + 可复用的

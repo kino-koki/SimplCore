@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """默认反思/合成/巩固/校验钩子（全部可被注入替换）。"""

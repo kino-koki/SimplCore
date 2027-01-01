@@ -95,7 +95,7 @@
   ③ 只读 git 核验：`main`、`EXPECTED_GATES`、`.gitignore`、
   `simplcore/` 算子、README §9、`CLAIMS.md` 原表行、`FINAL_*` /
   `PORT_*` / `WIRING_RANK_*` / `GAP_DIAGNOSIS_*` 既有读数与判据
-  **全部未改**；④ 署名恒 `kino-kino`。
+  **全部未改**；④ 署名恒 `kino-koki`。
 
 ### 「可视为 SGC」的触发与口径（产物前声明）
 

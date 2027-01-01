@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplUnity —— SGC 栈上的「模型粘合 / MoE 效果」模块。
 

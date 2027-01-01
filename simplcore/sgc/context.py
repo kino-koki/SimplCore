@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """10M 上下文怎么在一条 FIR 上做到：**多速率金字塔**（不是 10M token 的注意力）.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """双向（非因果）谱卷积 —— 扩散 / 视觉塔 / 视频 DiT 的 token 混合器.
 

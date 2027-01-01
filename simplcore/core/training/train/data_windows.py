@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """训练窗口数据集：memmap LMWindows 与数据目录解析。"""

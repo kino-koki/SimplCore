@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """多模态入口（0.1-α）—— 把连续模态变成**软 token 拼接**进残差流.
 

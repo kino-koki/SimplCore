@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """全模态统一训练编排器 + 推理入口（SGC 原生，无注意力）.
 

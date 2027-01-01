@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Phase 1 / Phase 2 训练驱动 —— 分块流式训练的课程循环。
 

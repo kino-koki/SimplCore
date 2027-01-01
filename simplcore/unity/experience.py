@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """把真实经验文本转成 Unity 后台训练 batch（域专属 loader）。
 

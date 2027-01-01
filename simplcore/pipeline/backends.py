@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """流水线的四类后端：文本优化 / 生图 / 图生视频 / 落盘.
 

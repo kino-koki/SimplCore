@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore configuration objects and GPU scale presets."""
 from __future__ import annotations

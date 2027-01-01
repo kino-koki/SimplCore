@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """波场核（WFC）守护测试：运动可测、稳定可证、可解释、跨模态共享.
 

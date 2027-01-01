@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群成本实测：把 ``pool`` 的账算成可复现的数字.
 

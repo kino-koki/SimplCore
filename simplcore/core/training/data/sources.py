@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """语料读取：流式迭代 parquet、文本列识别、未完成文件跳过。"""

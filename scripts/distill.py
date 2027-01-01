@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蒸馏：冻结教师 → 纯 SGC 学生（默认启用多尺度分层记忆）。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """纯度安全杠杆阶梯 —— "追平 attention"只允许按这个顺序加东西。
 

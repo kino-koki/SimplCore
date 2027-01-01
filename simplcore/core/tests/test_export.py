@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Round-trip tests for the safetensors export path (`simplcore.core.export`)."""
 from __future__ import annotations

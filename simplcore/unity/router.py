@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplUnity 路由门：token 级 top-k 软选择 + 负载均衡 / z-loss 辅助项。
 

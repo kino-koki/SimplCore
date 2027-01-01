@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """部署侧 HBM 账本 —— 1M 上下文完整放下 ≤ 2 GB，翻倍增量 ≤ 1 GB。
 

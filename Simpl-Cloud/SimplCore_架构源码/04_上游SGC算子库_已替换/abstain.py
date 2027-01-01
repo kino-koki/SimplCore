@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L4 拒答门 (abstention gate) —— 四层闸门的输出侧闸门。
 

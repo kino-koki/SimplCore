@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """多语言身份语料生成器：**模板交叉 + 留出模板**，不是同一句话抄 30 遍.
 

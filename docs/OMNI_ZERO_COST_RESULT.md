@@ -129,7 +129,7 @@ ridge readout 吸收，所以建模台的增益**不可夸大**。折叠带来�
 
 | 项 | 实测 | 报告 |
 |---|---|---|
-| 本地初始提交 | `acae697` + `a70df1e`，署名逐位为 `kino-kino`，2173 文件入库 | `OMNI_LOCAL_DELIVERY.md` |
+| 本地初始提交 | `acae697` + `a70df1e`，署名逐位为 `kino-koki`，2173 文件入库 | `OMNI_LOCAL_DELIVERY.md` |
 | 交付校验限制解除 | `make state` 224/224、`make deliverables` 345 项零失配 / 零 untracked / 281 必需产物 | 同上 |
 | CI 抽样预演 | 按 ci.yml 87 步顺序抽样 10 条只读步骤，10/10 rc=0；两份 ci.yml 完全一致 | `OMNI_CI_DRYRUN.md` |
 | 全仓编译 | 首次 120s 超时（沙盒 IO 限制），单独 600s 复跑成功 | 同上 |
@@ -238,7 +238,7 @@ bpc / EM 结论，无需重跑耗时台架**，与 T3b 定理互为佐证。
 
 ### 4. 门禁捕获的环境波动（如实登记）
 
-门禁 `delivery: git identity pinned to kino-kino` 与动态 HEAD 核对报 FAIL，
+门禁 `delivery: git identity pinned to kino-koki` 与动态 HEAD 核对报 FAIL，
 定位为沙盒全局 `/home/box/.gitconfig` 在会话间丢失（连带 `safe.directory`
 消失）。已恢复 global + local 双保险配置并复跑 **61/61 PASS**。
 署名硬规则因此有可执行检查兜底，不依赖一次性配置。

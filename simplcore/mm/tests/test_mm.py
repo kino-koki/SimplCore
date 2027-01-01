@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """``simplcore.mm`` 的守护测试（CPU、小尺寸、秒级）。
 

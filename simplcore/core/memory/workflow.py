@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """候选 C：确定性工作流归纳与门控注入（AWM 的降级版）。
 

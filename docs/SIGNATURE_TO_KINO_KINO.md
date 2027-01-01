@@ -1,23 +1,23 @@
-# 文件署名统一登记：kino-kino
+# 文件署名统一登记：kino-koki
 
 > 范围：本地分支 `exp/diffusion-sgc`，**只在本地开发，不推送云端**。
 > git 提交署名沿用此前定下的 `kino-koki` 规则（本登记只涉及**文件内容署名**）。
 
 ## 1. 改了什么
 
-把全分支文件里的**版权/作者署名主体**统一为 `kino-kino`，不再使用
+把全分支文件里的**版权/作者署名主体**统一为 `kino-koki`，不再使用
 虚构公司名「青奈科技」及其变体。共 **362 个文件、369 行署名 + 7 条清单同步**：
 
 | 原署名形态 | 行数 | 新署名 |
 |---|---|---|
-| `# Copyright 20XX (C) 六安市青奈科技有限责任公司` | 337 | `# Copyright 20XX (C) kino-kino` |
-| `// Copyright ...`（C++ 头） | 11 | `// Copyright 20XX (C) kino-kino` |
-| 无前缀 `Copyright ...` | 8 | `Copyright 20XX (C) kino-kino` |
-| 英文双名 `# Copyright ... Lu'an Qingnai Sciences Technology Co., Ltd. / 六安市青奈科技有限责任公司` | 7 | `# Copyright 20XX (C) kino-kino` |
-| BOM 开头版权行 | 2 | 保留 BOM，`kino-kino` |
-| `LICENSE`：`Copyright (c) 2026 kino-koki` | 1 | `Copyright (c) 2026 kino-kino` |
-| `pyproject.toml`：`authors = [{ name = "青奈科技青小团团队" }]` | 1 | `authors = [{ name = "kino-kino" }]` |
-| `__author__ = "..."`（2 处） | 2 | `__author__ = "kino-kino"` |
+| `# Copyright 20XX (C) 六安市青奈科技有限责任公司` | 337 | `# Copyright 20XX (C) kino-koki` |
+| `// Copyright ...`（C++ 头） | 11 | `// Copyright 20XX (C) kino-koki` |
+| 无前缀 `Copyright ...` | 8 | `Copyright 20XX (C) kino-koki` |
+| 英文双名 `# Copyright ... Lu'an Qingnai Sciences Technology Co., Ltd. / 六安市青奈科技有限责任公司` | 7 | `# Copyright 20XX (C) kino-koki` |
+| BOM 开头版权行 | 2 | 保留 BOM，`kino-koki` |
+| `LICENSE`：`Copyright (c) 2026 kino-koki` | 1 | 本次统一后维持 `kino-koki`（原改为 `kino-kino`，已回退） |
+| `pyproject.toml`：`authors = [{ name = "青奈科技青小团团队" }]` | 1 | `authors = [{ name = "kino-koki" }]` |
+| `__author__ = "..."`（2 处） | 2 | `__author__ = "kino-koki"` |
 | `MANIFEST.sha256` 受影响条目 | 7 | 按新内容重算，不回填别处 |
 
 替换按**行**精确匹配署名位置，年份、前缀风格（`#` / `//` / BOM / 无）、
@@ -60,3 +60,8 @@ git diff -U0            # 逐行核对：全部为署名行 / 清单 hash 行
 python3 scripts/repo_state.py --check
 python3 scripts/diffusion_v2_wiring_check.py
 ```
+
+
+## 5. 本次（集成后）口径
+
+按用户指令「署名改为 kino-koki」，集成版 main 已把全部文件内容署名（版权行、`__author__` / `authors`、LICENSE、git 身份判据）统一为 `kino-koki`；git author/committer 恒为 `kino-koki`。本文件记录的是当时 `exp/diffusion-sgc` 分支的旧口径操作，**文件名按「不删任何文件」原则保留**，不作为当前署名依据；当前口径以 `CHANGELOG.md` 本次登记与 `scripts/omni_sgc_gate.py` 的 `delivery: git identity pinned to kino-koki` 为准。

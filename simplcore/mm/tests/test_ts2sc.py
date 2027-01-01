@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """TS2SC 对齐 + 核分解 + 成本对账 的守护测试.
 

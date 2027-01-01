@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """文本 → 向量：给"选图/看片"打分一个可比的语言侧锚点.
 

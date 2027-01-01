@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """R54 G8-b 声明纠偏：可证伪验收（真编译 + 真 dlopen + 独立子进程）。
 

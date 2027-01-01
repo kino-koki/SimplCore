@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """让 SenseNova-Loop **原生看视频**：照 LLaVA-OneVision-2-8B-Instruct 的分工重画，
 但把每一处注意力换成谱卷积。

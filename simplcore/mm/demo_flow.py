@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """波场视觉塔 vs SGC 视觉 DiT：同一 toy 任务上的"便宜好用"对账.
 

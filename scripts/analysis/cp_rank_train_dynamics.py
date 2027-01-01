@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """CP-R 的**训练动态**验证：预算内最优秩在梯度下降下是否仍成立。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Phase 1 训练执行器 —— packed 语料 → 课程窗口流 → StreamingTrainer 的端到端。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """HuggingFace / 任意 ``torch.nn.Module`` → SimplCore 互操作桥接.
 

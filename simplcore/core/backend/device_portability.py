@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """设备后端探测：把「用哪个后端」从架构里拿掉，交给部署期决定。
 

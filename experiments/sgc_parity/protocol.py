@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """追平判据 —— 把"在完全 SGC 纯度下追平 attention"写成机器可读的裁决。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """端到端流程自检：把"这条流水线到底靠不靠得住"变成 11 条断言。
 

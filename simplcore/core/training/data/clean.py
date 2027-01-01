@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """文本清洗：NFKC、控制字符剥离、代码/日志噪声行剔除、长度门限。"""

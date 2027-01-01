@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """TS2SC 对齐审计：新架构加进来之后，迁移链路还"接得上"吗.
 

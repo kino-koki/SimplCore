@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """对话运行时：把 SimplCore + CMT 记忆 + 四层闸门串成一条可用管线。
 

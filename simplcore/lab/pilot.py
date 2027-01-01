@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Pilot：A1/A2 最小证伪实验 —— 「自主学习闭环」在小规模上跑真数据。
 

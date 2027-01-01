@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """自主纠错：把 U1.6 那套"首稿 → 自检 → 带问题再修"从"汉字纠错"扩到全类型缺陷.
 

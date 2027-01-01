@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Shared evaluation utilities split out of the former monolithic ``eval.py``:
 device/dtype resolution, JSON-safe conversion, provenance helpers, and the

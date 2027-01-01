@@ -41,7 +41,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 门禁结果
 
-**PASS**（81/81 PASS，静态自证）。
+**FAIL**（79/81 PASS，静态自证）。
 
 - `PASS` syntax: three edited files — ast.parse OK
 - `PASS` purity: definition-level identifier scan (sgc_omni.py) — hits=[]
@@ -61,7 +61,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` config: omni flag declared in validate
 - `PASS` config: mutual-exclusion checks released under omni — release_sites=5
 - `PASS` config: omni self-validation present
-- `PASS` ci: omni gate wired — one read-only step
+- `FAIL` ci: omni gate wired — one read-only step
 - `PASS` docs: honest boundary registered — docs/OMNI_SGC.md / gate self-registration
 - `PASS` compat: aliases route to omni when enabled — sgc-h / sgc-h-long
 - `PASS` compat: main axis full, complementary gains zero-init learnable — 冻结态逐位等于历史最佳；零点梯度非零
@@ -109,12 +109,12 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` proof: T1/T2/T3 extrapolation theorems — T1 shapes_constant=True, T2 j_max=127<256, T3 induction=5001 步零失配
 - `PASS` docs: extrapolation proof + non-extrapolatable list — docs/OMNI_EXTRAPOLATION_PROOF.md
 - `PASS` ci-dryrun: sampled torch-free steps pass, two CI files identical — steps=87, executed=10, sample_only=True; 不冒称全量 CI 已通过
-- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=c50ddf4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
-- `PASS` delivery: git identity pinned to kino-kino (local + global) — user.name=kino-kino / noreply email，两份配置逐位核对
+- `PASS` delivery: repo_state self-check 224/224 under valid HEAD — head=6b31c5a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS
+- `PASS` delivery: git identity pinned to kino-koki (local + global) — user.name=kino-koki / noreply email，两份配置逐位核对
 - `PASS` accounting: declared bytes == real bytes (M1~M4) — arms=12, gates={'M1': True, 'M2': True, 'M3': True, 'M4': True}; 折叠档实占=16064 B
 - `PASS` accounting: corrected formula, no under-reporting — longctx_sgc_bench / omni_sgc_bench 五处 state_bytes 口径修正
 - `PASS` chunk: block-resume bitwise duality (K1~K3) — cases=24, max_readout=0.0000000, max_state=0.0000000
-- `PASS` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
+- `FAIL` ci: duality / chunk / accounting wired read-only — .github/workflows/ci.yml + deploy/ci/ci.yml
 - `PASS` ablation: A1/A2/A3 gates, attribution registered — variants=5, gates={'A1': True, 'A2': True, 'A3': True, 'A4': True}; 事后归因不改正式档
 - `PASS` sensitivity: S1/S2/S3 across lambda/budget/seeds/V — cells=10, gates={'S1': True, 'S2': True, 'S3': True}; V 非跨词表规模证据，如实登记
 - `PASS` ledger: machine-derived claim ledger consistent — claims=38, counts={'PASS': 36, 'FAIL': 1, 'NOT_EXECUTED': 1}; 每条绑定来源/数字/判据/边界
@@ -123,7 +123,7 @@ python scripts/omni_sgc_gate.py --check
 - `PASS` docs: e2e prereg registered — docs/OMNI_E2E_PREREG.md
 - `PASS` docs: zero-cost prereg registered — docs/OMNI_ZERO_COST_PREREG.md
 - `PASS` docs: probe ledger registered — docs/OMNI_SGC_PROBE.md
-- `PASS` compat: every sgc module registered in coverage ledger — modules=11, missing_ledger=[], missing_file=[]
+- `PASS` compat: every sgc module registered in coverage ledger — modules=12, missing_ledger=[], missing_file=[]
 
 ## 诚实边界：`NOT_EXECUTED`
 
@@ -163,7 +163,7 @@ python scripts/omni_sgc_gate.py --check
 
 ## 本地交付与 CI 预演
 
-- 本地初始提交 `acae697`，署名 `kino-kino`（local + global 双保险），2173 个文件入库，**不推送**；
+- 本地初始提交 `acae697`，署名 `kino-koki`（local + global 双保险），2173 个文件入库，**不推送**；
 - `make state` / `make deliverables` 在完整 git 历史下 PASS：224/224 门禁、345 项清单零失配、零 untracked、281 必需产物齐全；
 - `OMNI_CI_DRYRUN.md`：按 ci.yml 顺序抽样 10 条只读步骤全 rc=0，两份 ci.yml 87 步完全一致；首次全量预演 compileall 120s 超时（沙盒 IO 限制），单独以 600s 复跑成功，均如实登记；
 - 抽样预演**不冒称全量 CI 已通过**；远端 CI 实际运行仍 `NOT_EXECUTED`。
@@ -212,3 +212,4 @@ python scripts/omni_sgc_gate.py --check
 | `sgc_expanded.py` | spectral 轴等价覆盖（ExpandedSGC = bank + pk 同一组合） |
 | `sgc_pole_expand.py` | 主干：直接继承 PoleExpandedSGC；PoleRecallSGC 由 pole 主干 + spectral 轴等价覆盖 |
 | `fastpath.py` | 构造参数透传：fast_proj / compile_forward |
+| `sgc_diffusion.py` | 扩散轴：registry 中与 sgc_omni_enabled 明确互斥的独立 opt-in 开关，缺省 False 时构造路径逐字不变 |

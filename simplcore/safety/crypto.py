@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """AES-256-GCM 加密引擎 — 模型权重 / 敏感数据静态加密。
 

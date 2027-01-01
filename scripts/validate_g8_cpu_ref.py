@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """G8-a cpu_ref 数值规格层：可证伪验收（真跑独立子进程）。
 

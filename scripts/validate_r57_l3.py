@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """R57 L3 设备二进制判据分层：可证伪验收（本机真 BLOCKED）。
 

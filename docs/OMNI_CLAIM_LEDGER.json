@@ -396,7 +396,7 @@
     },
     {
       "id": "C17",
-      "title": "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-kino 署名",
+      "title": "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名",
       "sources": [
         "OMNI_CI_DRYRUN.json",
         "REPO_STATE.json",

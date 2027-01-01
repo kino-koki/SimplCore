@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """身份层：多语言身份事实、语料生成、评测与（可选）训练配方.
 

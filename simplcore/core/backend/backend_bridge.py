@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """后端 C-ABI 桥接层 —— :class:`BackendAdapter` 16 算子的设备内核调用约定。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """深度推理 —— 在 SimplCore 流式状态上做"迭代式思考"的控制器。
 

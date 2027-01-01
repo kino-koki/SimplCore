@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore 无词表模式：可插拔编解码器 + 嵌入/头可配.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """成本对账：新视觉算子必须**和 SGC 一样便宜**，否则不配上生产.
 

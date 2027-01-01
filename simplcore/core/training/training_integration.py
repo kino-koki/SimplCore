@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """训练增强集成 —— 把六个「可运行但未接入训练」的控制器真正接入训练闭环。
 

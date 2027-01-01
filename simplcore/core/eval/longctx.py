@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """长上下文检索评测（验收协议 ``X-longctx-retrieval`` + ``X-stream-consistency``）.
 
@@ -38,7 +38,7 @@
     python -m simplcore.core.longctx --lengths 8192 --trials-per-depth 4
     python -m simplcore.core.longctx --lengths 1048576,2097152,4194304 --ledger-only
 
-Copyright 2026 (C) kino-kino
+Copyright 2026 (C) kino-koki
 """
 from __future__ import annotations
 

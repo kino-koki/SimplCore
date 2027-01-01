@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore 门控增强 + 多头谱基 mixer: 当前最强 linear-attention 结构并集.
 

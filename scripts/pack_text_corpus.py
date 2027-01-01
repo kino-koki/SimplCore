@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """把本地文本打成训练目录 —— 打通"原始文本 → 可训练分片"这一段。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplUnity 黏合层：让 Nanbeige / Loop / GUI-Owl 三个模型真的黏成一个蜂群.
 

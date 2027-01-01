@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L3 受控实验态本地验收：改进器策略被数据替换（非 RSI）。
 

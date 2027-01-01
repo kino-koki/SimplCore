@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """整条人物生成流水线：改词 → 多投 → 选优 → 自纠错 → 图生视频 → Loop 看片."""
 import json

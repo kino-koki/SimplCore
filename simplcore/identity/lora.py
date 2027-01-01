@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """最小 LoRA（只包 nn.Linear），不依赖 peft，能挂在任何 torch 模型上.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """内存保护 — 金丝雀检测 / 越界防护 / 敏感内存清理。
 

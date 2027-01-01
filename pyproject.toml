@@ -35,7 +35,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
-authors = [{ name = "青奈科技青小团团队" }]
+authors = [{ name = "kino-koki" }]
 keywords = ["architecture", "attention-free", "state-space", "spectral", "streaming"]
 classifiers = [
     "Programming Language :: Python :: 3",

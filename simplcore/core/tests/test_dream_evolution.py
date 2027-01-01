@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """自进化链的守护测试：反思产出真实信号 / 记忆可召回 / gate 判定可信。
 

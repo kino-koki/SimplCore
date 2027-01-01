@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L2 经验账本本地验收 —— 纯标准库，零 torch / 零 GPU / 零注意力。
 

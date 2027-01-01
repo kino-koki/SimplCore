@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """对话数据管线：特殊 token、chat 模板、带掩码的 SFT 数据集、序列打包。
 

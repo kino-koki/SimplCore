@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """环境学习 —— 在真实环境里学本领，并把学到的东西**分阶段蒸馏进权重**。
 

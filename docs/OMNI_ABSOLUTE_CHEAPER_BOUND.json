@@ -1,0 +1,85 @@
+{
+  "generated_by": "scripts/omni_absolute_cheaper_bound.py",
+  "created": "2027-01-01 21:22:39",
+  "question": "在逐位等价 + 不放宽 U5a + 不冲抵既有台下，能否把 Omni 状态压到 mamba3 1152 B 以下且时间不劣？",
+  "criteria": {
+    "U5a": "状态 ≤ 1152 B 且时间不劣（V3 预注册原文）",
+    "U5": "U5a 或 能力/字节比 ≥10× mamba3",
+    "tol": 2e-05,
+    "no_redefine": true
+  },
+  "minimal_realization": {
+    "complex_pole_pairs": 8,
+    "sgc_real_order": 16,
+    "pole_bank_positive_real_poles": [
+      0.5,
+      0.9,
+      0.99
+    ],
+    "pole_bank_order": 3,
+    "total_real_order": 19,
+    "D": 32,
+    "float32_explicit_state_lower_bound_bytes": 2432,
+    "current_spectral_state_bytes": 2432,
+    "coincides_with_lower_bound": true,
+    "note": "rho=0 行已由零极点消去移除；消去后状态恰好是不同特征根的最小显式实现，无冗余极点可再合并。"
+  },
+  "ring_buffer_alternative": {
+    "rho_max": 0.9990000128746033,
+    "tol": 2e-05,
+    "min_uint8_history_items": 10815,
+    "min_bytes": 10815,
+    "vs_mamba3_bytes": 9.39,
+    "note": "以 uint8 tid 环形缓冲重建 xf 历史时，需 rho^K < tol；该方案比显式递推状态更贵一个数量级。"
+  },
+  "quantization_alternative": {
+    "source": "docs/OMNI_CHEAPER_V4.json L-D",
+    "max_error": 0.0041671,
+    "gate_tolerance": 0.001,
+    "verdict": "判负（W6 FAIL，撤销不改判据）"
+  },
+  "zero_pole_elimination": {
+    "source": "docs/OMNI_ZERO_POLE_ELIM.json",
+    "state_bytes": 2729,
+    "bytes_saved": 128,
+    "dual_max_readout_err": 0.0,
+    "timing": {
+      "base_us_per_step": 79.554,
+      "new_us_per_step": 83.904,
+      "drop_pct": -5.47,
+      "note": "同进程 ABA 交错中位数，仅相对口径；不与 10M 流式台或建模台 us/tok 冲抵"
+    },
+    "verdict": "FAIL",
+    "note": "严格逐位等价但 Z4（时间不劣）未达；分离求和变体对偶误差 9.5e-7（≤TOL）仍慢 2.07%，两档都不挑档列出。",
+    "split_sum_variant": {
+      "readout_err": 9.5367431640625e-07,
+      "step_time_drop_pct": -2.07,
+      "note": "同进程 ABA 交错中位数，避免 vstack 重组但仍慢"
+    }
+  },
+  "same_caliber_10M": {
+    "omni_us_per_token": 6.615,
+    "omni_state_bytes_per_lane": 16064,
+    "omni_stream_bpc": 6.4031,
+    "mamba3_us_per_token": 1.567,
+    "mamba3_state_bytes_per_lane": 1152,
+    "mamba3_stream_bpc": 6.5851,
+    "time_ratio": 4.221,
+    "state_ratio_folded": 13.944,
+    "state_ratio_best_known": 2.369,
+    "quality_gain_bpc": 0.182,
+    "capability_per_byte_ratio": 20.86
+  },
+  "verdict": "NOT_ATTAINABLE_UNDER_FIXED_CRITERIA",
+  "attainable": [
+    "能力/字节比 20.86× mamba3（U5b，已证）",
+    "同口径 10M 流式台质量领先（bpc 低）",
+    "零极点恒等消去 −128 B 且建模/召回质量逐位不变（Z4 时间代价如实登记）"
+  ],
+  "not_attainable_zero_cost": [
+    "U5a 状态 ≤1152 B：消去冗余后仍为 2729 B（2.37×），最小显式实现 2432 B 已是该族下界",
+    "U5a 时间不劣：同口径 10M 台 Omni 为 mamba3 的 4.22×",
+    "规模化真训 / torch 三形式 / GPU 内核：需真机与 torch，不能由静态自证代替，登记 NOT_EXECUTED",
+    "V6 推荐在 k0/k4 间摇摆：属测量噪声内的真实不确定，不能靠声明消除"
+  ]
+}

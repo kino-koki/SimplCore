@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群编排守护测试：交棒不越权、门不撒谎、开会不超员、失败不无限转."""
 from __future__ import annotations

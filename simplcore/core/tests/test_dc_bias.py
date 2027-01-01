@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """直流偏置迁移的契约测试（纯 tensor，不依赖任何外部模型权重）。"""
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Adafactor（R-edge）的守护测试——2GB 级机器上 1 亿参数可训的机制锁定.
 

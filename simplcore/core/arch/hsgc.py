@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """simplcore/core/arch/hsgc.py —— 哈希寻址 SGC（mixer="sgc-h"）。
 

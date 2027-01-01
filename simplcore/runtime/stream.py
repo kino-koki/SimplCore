@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 蜂的流式运行时：逐 token 走一遍，金字塔状态自己往前滚.
 

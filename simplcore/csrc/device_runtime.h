@@ -1,4 +1,4 @@
-// Copyright 2026 (C) kino-kino
+// Copyright 2026 (C) kino-koki
 // -*- coding: utf-8 -*-
 //
 // SimplCore 设备后端可移植层 —— 同一份算子源码由 nvcc 或 hipcc 编译。

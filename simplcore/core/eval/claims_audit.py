@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """理论优势的可执行验证 —— 把 ``docs/THEORETICAL_EDGE.md`` 的每条主张变成断言。
 

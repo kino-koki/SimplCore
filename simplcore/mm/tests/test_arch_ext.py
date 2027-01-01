@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """架构硬化三件套的守护测试：推理裁剪 / 局部运动 / 交付与微调边界.
 

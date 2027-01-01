@@ -1,7 +1,7 @@
 # 云端 CI 迭代修复审计（从 failure 到全绿）
 
 > 分支 `exp/u3-lti-landing`，标准 `ci`（`.github/workflows/ci.yml`）。
-> 全程 `workflow_dispatch`，每次 run 保留不删；署名恒 `kino-kino`。
+> 全程 `workflow_dispatch`，每次 run 保留不删；署名恒 `kino-koki`。
 > 本文件不改写任何既有结论、不冲抵既有各台；所有修复只动 CI 编排/依赖，
 > 不动 `EXPECTED_GATES`、不动判据、不动算子、不动 `main`。
 

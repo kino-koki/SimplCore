@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """核 → 波基分解：TS2SC 迁移视觉/生成模型时，怎么把教师的卷积核装进波场核.
 

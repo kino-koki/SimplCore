@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """身份事实表：**唯一事实源**，所有语言的措辞都由它派生.
 

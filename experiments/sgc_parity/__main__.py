@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """命令行入口：``python -m experiments.sgc_parity <rung|ladder|distill>``。
 

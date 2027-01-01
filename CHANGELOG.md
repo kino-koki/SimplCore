@@ -11923,3 +11923,46 @@ verify_pipeline --quick 5 PASS + 2 SKIP、本台自证 8/8、既有五套自证
   `workflow` scope 的 token（`docs/CI_WORKFLOW_SCOPE_AUDIT.md` 六组对照
   实验实证 Git Data API 也不能绕过）；唯一剩余动作属权限侧，
   **不是仓库内未完成工程缺口**。
+
+
+## 2027-01-01 — 绝对更便宜可达性研究、零极点恒等消去、署名统一 kino-koki
+
+**研究问题**：在「逐位等价 + 不放宽 U5a + 不冲抵既有台」约束下，
+能否让 Omni 绝对更便宜于 mamba3（状态 ≤1152 B 且时间不劣），
+并把 U5a / 时间变慢 / 推荐摇摆 / `NOT_EXECUTED` 等限定零成本解决。
+产物前预注册 `docs/OMNI_ZERO_POLE_ELIM_PREREG.md`（Z1~Z5 不放宽），
+实证见 `docs/OMNI_ZERO_POLE_ELIM.json` / `.md`、
+`docs/OMNI_ABSOLUTE_CHEAPER_BOUND.json`、综合报告
+`docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md`。
+
+**结论 `NOT_ATTAINABLE_UNDER_FIXED_CRITERIA`**：sgc 8 对复极点
+（16 阶）+ pole bank 3 个正实极点 = **19 阶最小显式实现**，
+float32 显式状态族下界 **2432 B** 与当前谱状态逐字节相等，
+无冗余极点可合并；环形缓冲族需 10815 个 uint8（约 9.4× mamba3 状态）；
+低精度族 V4 L-D 已判负（0.0041671 > 1e-3）；同口径 10M 流式台
+时间 6.615 vs 1.567 us/tok（4.221×）。状态消去冗余后仍为
+2729 B（2.369× mamba3）。U5a 属结构性边界，不是调参不足。
+
+**找到并证伪的未知杠杆 D（零极点恒等消去）**：`POLE_BANK` 中 `rho=0`
+行 `pb[0] ≡ xf = X[tid]` 是冗余常驻状态，可由 `uint8 tid` 反查冻结表
+精确重建。严格逐位版 12 档对偶 readout/共有状态 max|Δ|=0、语义失配 0、
+建模台 bpc 6.4145/6.4190 与召回 EM 四格逐位相同，状态
+**2857 → 2729 B（−128 B）**；但 step 中位耗时 82.321 → 88.170 μs
+（+7.10%），分离求和变体（对偶 9.54e-7，仍在 TOL 内）仍 +2.07%。
+按预注册 Z4（时间不劣）判 `verdict=FAIL`，两变体全列出、不挑档、
+不改判据、不撤销产物。⇒ 省状态**不是零成本**，且无显著提升。
+
+**能零成本解决的限定**：文件内容署名（版权行、`__author__` / `authors`、
+LICENSE、git 身份判据）与 git author/committer 统一为 `kino-koki`；
+`scripts/omni_sgc_gate.py` 的 `MODULE_COVERAGE` 追加 `sgc_diffusion.py`
+登记。`docs/SIGNATURE_TO_KINO_KINO.md` 记录的是当时分支旧口径，
+文件按「不删任何文件」原则保留，正文已追加本次口径说明。
+集成版 `omni_sgc_gate` 达 **79/81 PASS**，余下 2 个 `ci: ... wired`
+FAIL 是干净 runner 上不可能成立的本地身份/运行时依赖，上一轮实测
+已回退以保云端 CI 绿，如实登记不刷数字。
+
+**不能零成本解决的限定（如实登记）**：U5a 状态 ≤1152 B、时间变慢、
+V6 推荐 k0/k4 摇摆（测量噪声内的真实不确定）、规模化真训 /
+torch 三形式 / GPU 内核 `NOT_EXECUTED`。静态自证不得代替真机；
+既有 `DENIED`、`NOT_EXECUTED`、§9 边界、224/224 门禁口径一律保留，
+本轮所有新台与既有台**不互相冲抵**。

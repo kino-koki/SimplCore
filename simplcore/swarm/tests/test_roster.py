@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """旧版（Qwen4 单大脑）的守护测试 —— 已于 2026-12-04 第 4 次改口后作废。
 

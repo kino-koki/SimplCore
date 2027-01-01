@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """训练主循环：DDP 分片、梯度累积、JSONL 指标、断点续训。"""

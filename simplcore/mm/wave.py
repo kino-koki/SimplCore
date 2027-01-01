@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """波场谱核（Wave Field Core, WFC）—— 不是"把注意力换成卷积"的又一种写法.
 

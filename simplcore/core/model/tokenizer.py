@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore 分词器 —— 字节级 BPE 与字符级回退 (ByteLevel BPE tokenizer and char fallback).
 
@@ -48,7 +48,7 @@
 "训练看到的字面量 ≠ 推理输入的编码" 的静默不一致。
 char 后端不做任何归一化, 因此在词表覆盖范围内是精确往返的。
 
-Copyright 2026 (C) kino-kino
+Copyright 2026 (C) kino-koki
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """支柱 C 端到端：训练信号必须**真的**写进权重，且退化时必须真的回滚。
 

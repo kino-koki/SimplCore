@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """架构纯洁性守卫 —— 把"脱离 Transformer"变成**可测试**的硬约束。
 

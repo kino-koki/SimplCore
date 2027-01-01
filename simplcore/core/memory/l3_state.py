@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L3 状态的跨进程持久化桥接（只搬状态，不搬规则）。
 

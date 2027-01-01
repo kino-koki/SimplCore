@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """单卡驻留调度：一块 64 GB 卡上，谁常驻、谁让位、换一次要几秒.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """全能型 SGC：把注册表中全部 SGC 能力线收进**一份**实现。
 

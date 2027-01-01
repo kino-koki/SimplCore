@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """全模态 CLI 入口守护测试：参数解析、合成数据构造、纯度。
 

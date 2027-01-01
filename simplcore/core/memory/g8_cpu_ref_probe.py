@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """a：cpu_ref **数值规格层**的逐位探针（零借壳、零上游权重）。
 

@@ -72,7 +72,7 @@ quality `L∈{128,256,512} × 3 seeds`；`n_train/n_eval=36/24`，
   `NEWBIND_CHECK.json`，退出码非 0 表示有闸判负。
 - 与 `CONFIDENCE` 轮的产物**并列登记、不冲抵**；
   `CONFIDENCE_CHECK.json` 的 M2/M6 判负结论一字不改、不回填。
-- 署名恒 `kino-kino`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
+- 署名恒 `kino-koki`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
   `CONFIDENCE` 及既有各台并列登记、不冲抵；既有判据结论一字不改。
 
 ## 5 边界（必须随任何结论一起读）

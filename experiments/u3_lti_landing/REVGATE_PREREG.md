@@ -81,7 +81,7 @@ quality `L∈{128,256,512} × 3 seeds`；`n_train/n_eval=36/24`，
 - 与 `CONFIDENCE` / `NEWBIND` / `GATED` 轮**并列登记、不冲抵**；
   既有各轮的判负结论一字不改、不回填；本轮正向读数亦不冲抵
   任何一轮的整体 `不触发`。
-- 署名恒 `kino-kino`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
+- 署名恒 `kino-koki`；与 `PURITY_RECLAIM` / `FINAL_OPT` / `DECOUPLE` /
   既有各台并列登记、不冲抵。
 
 ## 5 边界（必须随任何结论一起读）

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """波场核的可复核数字：参数对账 / 增益上界 / 群速度可学性.
 

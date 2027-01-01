@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """2B×24h·4090D 战役计划的守护测试（纯解析账本，不建模型、秒级）。
 

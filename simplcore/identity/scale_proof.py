@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """身份缩放与"少背一点"：把落权证明从 44 万参数放大一个量级，并加抗复读.
 

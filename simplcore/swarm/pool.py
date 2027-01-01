@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """蜂群权重驻留池：把"多模型同时在场"的成本压到**物理下限**.
 

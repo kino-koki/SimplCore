@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SimplCore 真实数据管道 —— 清洗、打包、分片与内存映射数据集.
 
@@ -32,7 +32,7 @@ CLI 用法 (usage)::
     python -m simplcore.core.data --parquet-dir data/raw/fineweb_zh \\
         --out data/processed/tuan_zh --tokenizer data/processed/tuan_zh --seq-len 4096
 
-Copyright 2026 (C) kino-kino
+Copyright 2026 (C) kino-koki
 """
 from .constants import (DEFAULT_TEXT_COLUMNS, MANIFEST_NAME,
                         MIN_SYMBOL_RATIO_CHARS, SKIP_DIR_NAMES,

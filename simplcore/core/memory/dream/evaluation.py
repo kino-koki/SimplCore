@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """held-out 评测与 no-regression 闸门：EvalScores / GateVerdict / bootstrap。"""

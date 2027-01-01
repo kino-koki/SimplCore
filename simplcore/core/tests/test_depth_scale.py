@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """守护测试：DepthScale（ReZero/LayerScale 式 block 级深度缩放）。
 

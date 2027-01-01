@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """BindingSpectralConv（``mixer="sgc-bind"``）—— SGC + 定容绑定记忆辅助通道.
 

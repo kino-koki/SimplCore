@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """工业级字节级主路径：字节编解码 + 动态分块 + 任意 SimplCore mixer 桥接.
 

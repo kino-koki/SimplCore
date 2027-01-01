@@ -224,7 +224,7 @@ def build():
     dry = load("OMNI_CI_DRYRUN.json")
     st = load("REPO_STATE.json")
     if dry and st:
-        add("C17", "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-kino 署名",
+        add("C17", "本地交付收口：CI 抽样预演 10/10 + 交付校验 + kino-koki 署名",
             ["OMNI_CI_DRYRUN.json", "REPO_STATE.json",
              "OMNI_LOCAL_DELIVERY.md"],
             dry["verdict"] == "PASS"

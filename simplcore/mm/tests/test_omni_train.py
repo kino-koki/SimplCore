@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """omni_train 编排器守护测试：build/train_step 分派、checkpoint 往返、推理入口。
 

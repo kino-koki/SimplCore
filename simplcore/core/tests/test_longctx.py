@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """长上下文检索评测（X-longctx-retrieval + X-stream-consistency）的守护测试。
 

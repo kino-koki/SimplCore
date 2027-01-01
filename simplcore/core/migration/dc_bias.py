@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """TS2SC 直流偏置修复（Direct-Current Bias Transfer）。
 

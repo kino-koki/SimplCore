@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """多模态迁移：把注意力的 token-mixing 用**频域系统辨识**换成谱核.
 

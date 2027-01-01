@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """不依赖 pytest 的守护测试入口（本机环境未装 pytest）。
 

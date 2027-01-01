@@ -165,6 +165,10 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 纯度回收阶梯：内容成对打分归零仍更强且保持状态与便宜 | J0–J8 全过的机制对照口径；在 1/4 层的可寻址层内部把 codec.chk 内容打分与动态内容写入全部换成确定性/时不变原语，25% 层数让步与状态预算不变；仅限本台，不等于规模化真训 | 已证·机制对照 | `"reclaim_pct": 100.0` / `"mean_diff": 0.3364` | `experiments/depth_bus_open_sgc/PURITY_RECLAIM_RESULTS.json`、`experiments/depth_bus_open_sgc/PURITY_RECLAIM_CHECK.json` | 2026-12-31 |
 | 扩散-SGC **本轮简化实现**主判据（本地口径） | tiny 真训 / v2 语义联想台 / 两轮独立 seeds；**主判据臂未接 D3 carry 与 D4 哈希定容表五项机制，不构成对架构动机的有效检验，不得外推为架构范式证伪**；流式 O(1) 延迟优势只在 `sgc_diffusion_enabled=false` 成立 | 判负 | `+1.6462` / `+1.6553` | `docs/SGC_DIFFUSION_REPORT.md` | 2027-01-01 |
 | 扩散-SGC 接线修复后重检（**有效架构动机检验**） | tiny 端到端梯度真训 / v2 语义联想台 / 两轮独立 seeds；G1~G6 接线验收全过（D3 carry + D4 五项真接入、掩码无身份泄漏、HT 梯度非零），故非 INVALID；仍非严格等成本仲裁 | 判负 | `−0.6464` / `−0.5537` | `docs/SGC_DIFFUSION_V2_REPORT.md`、`runs/diffusion/SGC_DIFFUSION_V2_WIRING.json` | 2027-01-01 |
+| 零极点恒等消去：rho=0 行由 uint8 tid 反查冻结表精确重建 | 12 档对偶 readout / 共有状态 max&#124;Δ&#124;=0、语义失配 0；建模台 bpc 与召回 EM 逐位相同；状态 2857→2729 B | 已证·机制对照 | `2729` | `docs/OMNI_ZERO_POLE_ELIM.json` | 2027-01-01 |
+| 零极点恒等消去 Z4（时间不劣） | 产物前固定 Z1~Z5；严格逐位版与分离求和版均变慢，不按结果改判据、不挑档呈现 | 判负 | `88.17` | `docs/OMNI_ZERO_POLE_ELIM.json` | 2027-01-01 |
+| 「绝对更便宜于 mamba3」在固定判据下的可达性 | 19 阶最小显式实现 = float32 显式状态族下界；环形缓冲族 10815 项 uint8；10M 台时间 4.221×；不冲抵 U5b 能力密度 | 判负 | `2432` | `docs/OMNI_ABSOLUTE_CHEAPER_BOUND.json` | 2027-01-01 |
+| 集成版文件内容署名与 git 身份统一为 kino-koki | 版权行 / __author__ / authors / LICENSE / delivery 判据同步；omni gate 79/81，余 2 项 CI 接线 FAIL 如实登记 | 静态自证 | `kino-koki` | `docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md` | 2027-01-01 |
 
 ## 边界
 

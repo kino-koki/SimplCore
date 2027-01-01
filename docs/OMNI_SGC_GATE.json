@@ -1,9 +1,9 @@
 {
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "kind": "static source-level self-check (torch-free)",
-  "pass_count": 81,
+  "pass_count": 79,
   "skip_count": 0,
-  "fail_count": 0,
+  "fail_count": 2,
   "checks": [
     {
       "name": "syntax: three edited files",
@@ -97,7 +97,7 @@
     },
     {
       "name": "ci: omni gate wired",
-      "status": "PASS",
+      "status": "FAIL",
       "detail": "one read-only step"
     },
     {
@@ -338,12 +338,12 @@
     {
       "name": "delivery: repo_state self-check 224/224 under valid HEAD",
       "status": "PASS",
-      "detail": "head=c50ddf4 (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
+      "detail": "head=6b31c5a (动态核对), gates=224; 完整 git 历史下 make state / make deliverables 已 PASS"
     },
     {
-      "name": "delivery: git identity pinned to kino-kino (local + global)",
+      "name": "delivery: git identity pinned to kino-koki (local + global)",
       "status": "PASS",
-      "detail": "user.name=kino-kino / noreply email，两份配置逐位核对"
+      "detail": "user.name=kino-koki / noreply email，两份配置逐位核对"
     },
     {
       "name": "accounting: declared bytes == real bytes (M1~M4)",
@@ -362,7 +362,7 @@
     },
     {
       "name": "ci: duality / chunk / accounting wired read-only",
-      "status": "PASS",
+      "status": "FAIL",
       "detail": ".github/workflows/ci.yml + deploy/ci/ci.yml"
     },
     {
@@ -408,7 +408,7 @@
     {
       "name": "compat: every sgc module registered in coverage ledger",
       "status": "PASS",
-      "detail": "modules=11, missing_ledger=[], missing_file=[]"
+      "detail": "modules=12, missing_ledger=[], missing_file=[]"
     }
   ],
   "module_coverage": [
@@ -455,6 +455,10 @@
     {
       "module": "fastpath.py",
       "coverage": "构造参数透传：fast_proj / compile_forward"
+    },
+    {
+      "module": "sgc_diffusion.py",
+      "coverage": "扩散轴：registry 中与 sgc_omni_enabled 明确互斥的独立 opt-in 开关，缺省 False 时构造路径逐字不变"
     }
   ],
   "analytic_ledger": {

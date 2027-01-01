@@ -1,4 +1,4 @@
-// Copyright 2026 (C) kino-kino
+// Copyright 2026 (C) kino-koki
 // -*- coding: utf-8 -*-
 //
 // SimplCore 流式热路径的设备 kernel（CUDA / HIP 同源，不再绑定单一后端）。

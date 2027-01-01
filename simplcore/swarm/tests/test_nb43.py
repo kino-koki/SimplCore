@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """登记表的守护测试：模态不许缺、显存账不许算错、上下文不许虚报.
 

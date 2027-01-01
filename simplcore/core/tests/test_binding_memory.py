@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """定容绑定记忆（既有实验）的守护测试——针对复现报告的三条教训.
 

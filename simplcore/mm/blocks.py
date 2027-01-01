@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """多模态块：adaLN 调制的「谱卷积 + SwiGLU」双残差块.
 

@@ -1,4 +1,4 @@
-﻿# Copyright 2026 (C) kino-kino
+﻿# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """Download a real Simplified-Chinese pretraining corpus.
 

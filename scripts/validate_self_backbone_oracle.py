@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """M3 本仓自研主干 logits 逐位 oracle：可证伪验收（真跑子进程）。
 

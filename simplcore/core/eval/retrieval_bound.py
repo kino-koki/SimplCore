@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """O(1) 状态的检索容量账（原创清单 B 的可证伪起点）。
 

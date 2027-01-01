@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """生成一份真实可训练的中文语料目录 (供 SimplCore 训练入口 --data-dir 使用)。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """mathproof 的守护测试：每项数学证明必须保持通过。"""
 from __future__ import annotations

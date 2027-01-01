@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """按 chat template 做身份 SFT（system 人设 + 多轮 → 只学最后一句回答）.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """Dreaming 数据类型：阶段枚举、轨迹、洞见、训练样本、报告。"""

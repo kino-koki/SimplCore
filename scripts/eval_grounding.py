@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """证据绑定 / 拒答门的**实测**脚本（构造标签，非模型自评）。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """黑板：蜂群之间唯一合法的信息通道是**落盘产物**，不是聊天记录.
 

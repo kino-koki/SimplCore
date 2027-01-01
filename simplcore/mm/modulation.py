@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """条件调制（adaLN）与跨模态条件通路 —— SGC 原生替代 cross-attention.
 

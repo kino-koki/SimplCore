@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """L3 受控实验态：改进器策略被数据替换并跨轮持久继承（雏形）。
 

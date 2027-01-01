@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """R56 L1 集成跑批：可证伪验收（真编译 + 真调函数入口 + 独立子进程）。
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """记忆通道的守护测试（SFT 数据层 → 模型注入 → 训练梯度）。
 

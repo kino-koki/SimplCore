@@ -1,0 +1,339 @@
+{
+  "generated_by": "scripts/omni_zero_pole_elim_bench.py",
+  "created": "2027-01-01 21:22:13",
+  "kind": "零极点恒等消去（rho=0 行由 tid 反查冻结表精确重建）",
+  "prereg": "docs/OMNI_ZERO_POLE_ELIM_PREREG.md",
+  "tol": 2e-05,
+  "dual_cases": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 0.0,
+      "state_err": 0.0,
+      "semantic_mismatches": 0,
+      "pass": true
+    }
+  ],
+  "accounting": {
+    "base": {
+      "name": "lever3",
+      "declared": 2857,
+      "real": 2857,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 1,
+          "shape": [],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "new": {
+      "name": "zero_pole",
+      "declared": 2729,
+      "real": 2729,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 1,
+          "shape": [],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 384,
+          "shape": [
+            3,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "bytes_saved": 128,
+    "pct": 4.48
+  },
+  "lm": [
+    {
+      "L": 128,
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "state_bytes": 2729,
+      "us_per_token": 94.93,
+      "ref_us_per_token": 102.47
+    },
+    {
+      "L": 512,
+      "bpc": 6.419,
+      "ref_bpc": 6.419,
+      "state_bytes": 2729,
+      "us_per_token": 106.4,
+      "ref_us_per_token": 106.88
+    }
+  ],
+  "recall": [
+    {
+      "L": 256,
+      "pairs": 4,
+      "em": 0.7222,
+      "ref_em": 0.7222,
+      "state_bytes": 2723
+    },
+    {
+      "L": 256,
+      "pairs": 16,
+      "em": 0.6806,
+      "ref_em": 0.6806,
+      "state_bytes": 2723
+    },
+    {
+      "L": 4096,
+      "pairs": 4,
+      "em": 0.8194,
+      "ref_em": 0.8194,
+      "state_bytes": 2723
+    },
+    {
+      "L": 4096,
+      "pairs": 16,
+      "em": 0.6528,
+      "ref_em": 0.6528,
+      "state_bytes": 2723
+    }
+  ],
+  "timing": {
+    "base_us_per_step": 79.554,
+    "new_us_per_step": 83.904,
+    "drop_pct": -5.47,
+    "note": "同进程 ABA 交错中位数，仅相对口径；不与 10M 流式台或建模台 us/tok 冲抵"
+  },
+  "gates": {
+    "Z1": true,
+    "Z2": true,
+    "Z3": true,
+    "Z4": false,
+    "Z5": true
+  },
+  "verdict": "FAIL",
+  "elapsed_s": 140.13,
+  "boundary": "本档不改写 U5 / W1~W6 / S1~S6 等任何既有判据；相对 mamba3 1152 B 仍为 2.369×，U5a 未达成；规模化真训 / torch 三形式 / GPU 内核仍为 NOT_EXECUTED，不与本档结果冲抵。"
+}

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """代码 pass@k 对照评测（验收协议 ``X-code-passk`` 的可执行化）.
 
@@ -36,7 +36,7 @@
     python -m simplcore.core.code_passk --k 8 --temperature 0.8 \\
         --simplcore-gen mypkg:my_generator --ts-gen otherpkg:ts_generator
 
-Copyright 2026 (C) kino-kino
+Copyright 2026 (C) kino-koki
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """自主纠错：查得出、指得到位、修完真的变少、视频也管（不依赖 pytest）."""
 import os

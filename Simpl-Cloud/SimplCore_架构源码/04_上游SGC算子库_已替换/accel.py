@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """思考加速 —— 在不引入注意力的前提下，按 token 难度动态削减推理算力。
 

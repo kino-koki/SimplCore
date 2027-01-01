@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """身份微调的**成本与约束**：让"写进权重"变成可执行的配置，而不是口号.
 

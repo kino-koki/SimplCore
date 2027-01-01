@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 
 """ReflectionLoop 主循环 + ReflectionConfig（四模式巩固、可恢复、硬预算）。"""

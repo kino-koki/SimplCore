@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """非线性思考模块（nonlinear.py）的测试。"""
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 """SGC 视觉编码器 —— 替换 ViT 塔里的自注意力（迁移用）。
 

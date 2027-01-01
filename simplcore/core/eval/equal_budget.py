@@ -1,4 +1,4 @@
-# Copyright 2026 (C) kino-kino
+# Copyright 2026 (C) kino-koki
 # -*- coding: utf-8 -*-
 # purity: allow-attention-reference —— 本模块内含 **TS 对照臂**（标准 Transformer），
 # 用于等预算 A/B 的对照组；对照臂自包含、不进运行时、不进 mixer 注册表，
@@ -59,7 +59,7 @@
     simplcore-equal-budget --preset small --mode equal_flops \\
         --tokens 2000000 --corpus data/processed/tuan_zh
 
-Copyright 2026 (C) kino-kino
+Copyright 2026 (C) kino-koki
 """
 from __future__ import annotations
 
