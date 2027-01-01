@@ -1,0 +1,97 @@
+{
+  "seed": 20260103,
+  "grid": [
+    12,
+    12,
+    12
+  ],
+  "num_bases_per_axis": 32,
+  "budget_params": 200,
+  "optimal_rank_under_budget": 2,
+  "optimal_rel_err_under_budget": 0.47556376723361626,
+  "target": "正交 CP 秩-5 交互 + 少量可加主效应",
+  "lambda_spectrum": [
+    0.8,
+    0.576,
+    0.41472,
+    0.2985984,
+    0.21499084799999998
+  ],
+  "A3_additive_rel_err": 0.970142500145332,
+  "rows": [
+    {
+      "rank": 0,
+      "analytic_rel_err": 0.9701425001453322,
+      "als_rel_err_vs_full_target": 0.970142500145332,
+      "params": 0,
+      "params_vs_A3": 0,
+      "fft_1d_passes": 3,
+      "interaction_energy_captured": 0.0
+    },
+    {
+      "rank": 1,
+      "analytic_rel_err": 0.6857665804464365,
+      "als_rel_err_vs_full_target": 0.6857665804464362,
+      "params": 97,
+      "params_vs_A3": 97,
+      "fft_1d_passes": 6,
+      "interaction_energy_captured": 0.5003319594642266
+    },
+    {
+      "rank": 2,
+      "analytic_rel_err": 0.47556376723361626,
+      "als_rel_err_vs_full_target": 0.4755637672336161,
+      "params": 194,
+      "params_vs_A3": 194,
+      "fft_1d_passes": 9,
+      "interaction_energy_captured": 0.7597040472504817
+    },
+    {
+      "rank": 3,
+      "analytic_rel_err": 0.31561325915802674,
+      "als_rel_err_vs_full_target": 0.3156132591580266,
+      "params": 291,
+      "params_vs_A3": 291,
+      "fft_1d_passes": 12,
+      "interaction_energy_captured": 0.8941625375588763
+    },
+    {
+      "rank": 4,
+      "analytic_rel_err": 0.18441431886540172,
+      "als_rel_err_vs_full_target": 0.18441431886540174,
+      "params": 388,
+      "params_vs_A3": 388,
+      "fft_1d_passes": 15,
+      "interaction_energy_captured": 0.9638658189347481
+    },
+    {
+      "rank": 5,
+      "analytic_rel_err": 0.0,
+      "als_rel_err_vs_full_target": 0.18441431886540174,
+      "params": 485,
+      "params_vs_A3": 485,
+      "fft_1d_passes": 18,
+      "interaction_energy_captured": 1.0
+    }
+  ],
+  "marginal_gain_per_param": [
+    0.00293171051235975,
+    0.002167039311472373,
+    0.001648974310057624,
+    0.0013525663947693302,
+    0.0019011785450041413
+  ],
+  "elbow_rank": 5,
+  "pareto_ranks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "pareto_note": "误差随 R 单调降、参数随 R 单调升 ⇒ 全部秩都在 Pareto 前沿；必须给预算或成本权重才有唯一最优点",
+  "recommended_rank": 2,
+  "recommendation_reason": "在 200 新增参数预算内的**约束最优**是 R=2：用 194 个参数把误差从 A3 的 0.9701 降到 0.4756（解析秩-R 截断界，ALS 复核一致），且 R 为常数 ⇒ 复杂度阶 O(N log N)、纯度、文本主干 2M 流式状态全不变。R 再增大即超预算，边际收益按 0.72^R 衰减、1D FFT 趟数线性增加。",
+  "honest_boundary": "表达能力/参数账的架构命题，不是质量结论；解析等号依赖正交 CP 分解；无训练、无 ppl / benchmark、无与注意力/Mamba 同算力对标。"
+}

@@ -356,14 +356,17 @@ class WorldModelConfig:
     local_kernel: int = 3
     norm: str = "rmsnorm"
     eps: float = 1e-6
+    cp_rank: int = 0             # >0：启用 CP-R 联合转移核（行波仍为 t 轴因果）
 
 
 class SGCWorldModel(nn.Module):
     """物理世界模型：给定观测 latent 序列与动作，预测下一观测 latent。
 
-    转移核是 :class:`SpectralConv3D` 行波（时间轴因果、空间轴双向），动作经
+    转移核是 :class:`SpectralConv3D` 行波（**时间轴因果、空间轴双向**），动作经
     ``TimestepEmbedding`` 式正弦编码 + ``AdaLNModulation`` 注入，不进打分矩阵。
     teacher forcing 下就是下一状态回归；``rollout`` 自回归展开做规划/想象。
+    t 轴因果由 ``SpectralConv3D(t_causal=True)`` 显式落实（负 lag 置零），
+    不再是"注释说因果、实现全双向"。
     """
 
     def __init__(self, cfg: WorldModelConfig) -> None:
@@ -376,7 +379,7 @@ class SGCWorldModel(nn.Module):
             nn.Linear(cfg.hidden, cfg.hidden))
         self.blocks = nn.ModuleList([
             _WorldBlock(cfg.hidden, cfg.num_bases, cfg.local_kernel,
-                        cfg.norm, cfg.eps)
+                        cfg.norm, cfg.eps, cp_rank=cfg.cp_rank)
             for _ in range(cfg.depth)])
         self.out_proj = nn.Linear(cfg.hidden, cfg.obs_channels, bias=False)
 
@@ -424,12 +427,14 @@ class SGCWorldModel(nn.Module):
 
 
 class _WorldBlock(nn.Module):
-    def __init__(self, dim, num_bases, local_kernel, norm, eps):
+    def __init__(self, dim, num_bases, local_kernel, norm, eps, cp_rank=0):
         super().__init__()
         self.mix = SpectralConv3D(dim, num_bases=num_bases,
                                   decay_max=(64.0, 64.0, 64.0),
                                   local_kernel=local_kernel, norm=norm,
-                                  eps=eps, residual=True)
+                                  eps=eps, residual=True,
+                                  cp_rank=cp_rank, cp_t_causal=True,
+                                  t_causal=True)
         self.mod = AdaLNModulation(dim, dim)   # 6 路：s1,c1,g1,s2,c2,g2
         self.norm = make_norm(norm, dim, eps=eps)
         self.w1 = nn.Linear(dim, dim * 4, bias=False)

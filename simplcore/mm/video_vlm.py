@@ -87,12 +87,14 @@ class TemporalSGCFusion(nn.Module):
     """池化网格上的时间融合：``(B, T·h·w, D)`` + grid ``(T,h,w)``，纯谱卷积。"""
 
     def __init__(self, dim: int, depth: int = 2, num_bases: int = 32,
-                 norm: str = "rmsnorm", eps: float = 1e-6) -> None:
+                 norm: str = "rmsnorm", eps: float = 1e-6,
+                 cp_rank: int = 0) -> None:
         super().__init__()
         self.blocks = nn.ModuleList([
             SpectralConv3D(dim, num_bases=num_bases,
                            decay_max=(32.0, 8.0, 8.0),   # 时间轴允许更长的核
-                           local_kernel=3, norm=norm, eps=eps, residual=True)
+                           local_kernel=3, norm=norm, eps=eps, residual=True,
+                           cp_rank=cp_rank)
             for _ in range(depth)])
 
     def forward(self, x: torch.Tensor, grid: Tuple[int, int, int]) -> torch.Tensor:

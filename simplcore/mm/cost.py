@@ -21,7 +21,16 @@ from typing import Dict, Sequence, Tuple
 import torch
 import torch.nn as nn
 
-__all__ = ["mixer_params", "per_token_flops", "benchmark_mixers", "cost_table"]
+__all__ = ["mixer_params", "per_token_flops", "benchmark_mixers", "cost_table",
+           "cp_joint_params"]
+
+
+def cp_joint_params(num_bases: int, cp_rank: int) -> int:
+    """CP-R 联合项新增参数解析账（``3·R·M + R``，不含共享投影 / FFN / adaLN）。
+
+    R=0 时为 0，与默认路径逐位一致；R 为常数，参数与序列长度、网格尺寸无关。
+    """
+    return 3 * int(cp_rank) * int(num_bases) + int(cp_rank)
 
 
 def mixer_params(dim: int, kind: str, bases: int = 8, sgc_bases: int = 64,

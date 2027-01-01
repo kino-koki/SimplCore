@@ -47,6 +47,8 @@ __all__ = [
     "SpectralBidirectionalConv",
     "SegmentBidirectionalConv",
     "SpectralConv3D",
+    "SegmentSpectral3D",
+    "cp_joint_params",
 ]
 
 
@@ -307,7 +309,7 @@ class SegmentBidirectionalConv(SpectralBidirectionalConv):
 
 
 class SpectralConv3D(nn.Module):
-    """三维**可分离**谱卷积：沿 T / H / W 三个轴各做一次双边一维谱卷积再相加。
+    """三维**可分离 + 可选 CP 联合**谱卷积：T / H / W 三轴各一次一维谱卷积再相加。
 
     为什么这样替代 3D 注意力（MiniMax-H3 用 3D MM-RoPE + 全注意力）
     ---------------------------------------------------------------
@@ -321,8 +323,28 @@ class SpectralConv3D(nn.Module):
     kernel 相位表达，不需要 MM-RoPE。复杂度 O(N log max(T,H,W))，
     参数只有 O((M_t+M_h+M_w)·D)。
 
-    诚实边界：轴分解表达不了"联合的时空斜向依赖"（例如物体沿对角线运动），
-    这类依赖要靠堆叠层数 + FFN 的通道混合间接表达。文档里写明，不吹成等价。
+    CP-R 联合项（``cp_rank=R>0``，opt-in）
+    --------------------------------------
+    轴分解是符号张量的**可加类** ``K̂ = f_t + f_h + f_w``，其混合差分恒为 0，
+    因此表达不了"联合的时空斜向依赖"（例如物体沿对角线运动）。本类用秩-R
+    张量积补上这块缺口，**不新建家族、不覆盖既有实现**：
+
+        K̂ = (f_t + f_h + f_w) + Σ_{r=1..R} λ_r · f_{t,r} ⊗ f_{h,r} ⊗ f_{w,r}
+
+    * 每个因子复用与可加项**同一套振荡基字典** (ρ, θ)，只多 ``3·R·M`` 个系数
+      与 R 个 λ；共享 ``in_proj / gate_proj / out_proj``，参数 O((3+R)·M·D)。
+    * 张量积核由「逐轴依次做一维卷积」精确实现（有限支撑零边界下与满 3D
+      卷积逐位等价，不是近似），复杂度仍 O(N log N)，无 QKV / softmax / N² 打分。
+    * 同参数量级下，对秩-2 纯交互目标：可加类相对误差 ≈ 1，秩-1 张量积降到
+      ``√(1−λ_max²/‖K‖²)``，秩-2 为 0；解析与数值台见 ``docs/CP_JOINT_3D.md``。
+    * ``cp_rank=0``（默认）时**不构造任何新参数、不走新分支**，逐位不变。
+
+    ``t_causal`` / ``cp_t_causal``：把 t 轴核的负 lag 置零（时间轴因果、空间轴
+    双向），给行波 / rollout 类世界模型用。默认 False 保持既有全双向语义；
+    开启后扰动末帧不再改变过去帧输出。
+
+    诚实边界：CP-R 只补表达类，不构成任何质量结论；流式 O(1) 常驻状态在
+    多维分支上不成立（缓冲随 H·W 增长），文本 1D SGC 主干不受影响。
     """
 
     def __init__(
@@ -336,10 +358,19 @@ class SpectralConv3D(nn.Module):
         norm: str = "rmsnorm",
         eps: float = 1e-6,
         residual: bool = True,
+        cp_rank: int = 0,
+        cp_t_causal: bool = False,
+        t_causal: bool = False,
     ) -> None:
         super().__init__()
+        if int(cp_rank) < 0:
+            raise ValueError("cp_rank must be >= 0")
         self.dim = int(dim)
         self.residual = bool(residual)
+        self.cp_rank = int(cp_rank)
+        self.cp_t_causal = bool(cp_t_causal)
+        self.t_causal = bool(t_causal)
+        self.num_bases = int(num_bases)
         self.norm = make_norm(norm, dim, eps=eps)
         self.in_proj = nn.Linear(dim, dim, bias=False)
         self.gate_proj = nn.Linear(dim, dim, bias=False) if content_gate else None
@@ -347,9 +378,12 @@ class SpectralConv3D(nn.Module):
         # 三个轴各一套独立核（共享投影，省参数）
         self.axes = nn.ModuleList([
             _AxisSpectralConv(dim, num_bases, decay_max[i], local_kernel,
-                              kernel_norm)
+                              kernel_norm, causal=t_causal and i == 0)
             for i in range(3)
         ])
+        # CP-R 联合项：cp_rank=0 时不构造、不注册参数、不走分支（逐位不变）
+        self.cp = (_CPJointBranch(self.axes[0], num_bases, cp_rank,
+                                  cp_t_causal) if cp_rank > 0 else None)
         self.feed = nn.Parameter(torch.ones(dim))
         self.out_scale = nn.Parameter(torch.ones(1))
 
@@ -371,19 +405,119 @@ class SpectralConv3D(nn.Module):
         y = y + self.axes[0](u, grid, axis=0)
         y = y + self.axes[1](u, grid, axis=1)
         y = y + self.axes[2](u, grid, axis=2)
+        if self.cp is not None:
+            y = y + self.cp(u, grid)
         out = self.out_scale * self.out_proj(y)
         return residual + out if self.residual else out
+
+
+def cp_joint_params(num_bases: int, cp_rank: int) -> int:
+    """CP-R 项新增参数解析账：``3·R·M`` 个因子系数 + R 个 λ（不含共享投影）。"""
+    return 3 * int(cp_rank) * int(num_bases) + int(cp_rank)
+
+
+class _CPJointBranch(nn.Module):
+    """秩-R 张量积联合项的精确可分离实现（内部件）。
+
+    符号 ``K̂_cp = Σ_r λ_r f_{t,r}⊗f_{h,r}⊗f_{w,r}``；每个因子由**共享的**
+    振荡基字典 ``ψ_m[lag]=ρ_m^|lag| sin((|lag|+1)θ_m)`` 线性组合给出：
+    ``f_{a,r}[lag] = Σ_m cp_mix[r,a,m] ψ_m[lag]``。逐轴依次做一维 full 卷积即
+    张量积核的精确作用（有限支撑零边界、无循环混叠），与满 3D 卷积等价。
+    """
+
+    def __init__(self, base_axis: "_AxisSpectralConv", num_bases: int,
+                 cp_rank: int, cp_t_causal: bool) -> None:
+        super().__init__()
+        self.base = base_axis                 # 共享 (raw_rho, raw_theta)，不新增极点参数
+        self.rank = int(cp_rank)
+        self.num_bases = int(num_bases)
+        self.cp_t_causal = bool(cp_t_causal)
+        # 命名避开 mm/purity.py 的 attention hints（q_proj/k_proj/.../attn.）
+        self.cp_lambda = nn.Parameter(torch.zeros(cp_rank))
+        self.cp_mix = nn.Parameter(torch.zeros(cp_rank, 3, num_bases))
+        with torch.no_grad():
+            self.cp_mix.normal_(0.0, 0.02)
+
+    def _rho_theta(self, dtype):
+        r = torch.sigmoid(self.base.raw_rho).clamp(max=1.0 - 1e-6).to(dtype)
+        t = (torch.sigmoid(self.base.raw_theta) * math.pi).clamp(
+            self.base._theta_floor, math.pi - 1e-3).to(dtype)
+        return r, t
+
+    def _kernel(self, length: int, dtype, r: int, axis: int) -> torch.Tensor:
+        """第 r 个 CP 项在第 axis 轴上的 1D 核，shape (2L-1,)，原点居中。"""
+        rho, theta = self._rho_theta(dtype)
+        lag = torch.arange(-(length - 1), length, device=self.cp_mix.device,
+                           dtype=dtype).unsqueeze(0)                  # (1, 2L-1)
+        psi = (torch.exp(torch.log(rho).unsqueeze(1) * lag.abs())
+               * torch.sin((lag.abs() + 1.0) * theta.unsqueeze(1)))   # (M, 2L-1)
+        if self.cp_t_causal and axis == 0:
+            psi = psi * (lag >= 0).to(dtype)                          # 时间轴因果
+        c = self.cp_mix[r, axis].to(dtype)
+        c = c * torch.rsqrt(sym_kernel_energy(rho, theta))             # 单位能量纪律
+        return (c @ psi)                                               # (2L-1,)
+
+    def _axis_apply(self, u: torch.Tensor, grid: Tuple[int, int, int],
+                    axis: int, kernel: torch.Tensor) -> torch.Tensor:
+        T, H, W = grid
+        B, _, D = u.shape
+        shape = (B, T, H, W, D)
+        v = u.reshape(shape).movedim(axis + 1, 1)
+        L = v.shape[1]
+        rest = v.shape[2] * v.shape[3]
+        vv = v.reshape(B, L, rest * D)
+        kw = kernel.unsqueeze(1).expand(-1, rest, -1).reshape(2 * L - 1, rest * D)
+        work = torch.float64 if vv.dtype == torch.float64 else torch.float32
+        y = fft_full_conv(vv, kw, work)
+        y = y.reshape(B, L, v.shape[2], v.shape[3], D).movedim(1, axis + 1)
+        return y.reshape(u.shape)
+
+    def forward(self, u: torch.Tensor, grid: Tuple[int, int, int]) -> torch.Tensor:
+        out = torch.zeros_like(u)
+        for r in range(self.rank):
+            v = u
+            for axis in range(3):
+                v = self._axis_apply(v, grid, axis,
+                                     self._kernel(grid[axis], u.dtype, r, axis))
+            out = out + self.cp_lambda[r] * v
+        return out
+
+
+class SegmentSpectral3D(SpectralConv3D):
+    """**分段** 3D（可加 + CP-R）谱卷积：每段内部双向，段间严格隔离。
+
+    ``segments`` 形如 ``[(start, end, (T,H,W)), ...]``；核按**段长/网格**物化，
+    因此长短不齐的视觉段各自精确、不做截断。视觉段的双向感受野不跨进文本段，
+    自回归 LM 不偷看未来 token。与 :class:`SegmentBidirectionalConv` 同纪律。
+    """
+
+    def forward(self, x: torch.Tensor,
+                segments: Optional[Sequence[Tuple[int, int, Tuple[int, int, int]]]] = None,
+                mod: Optional[Tuple[torch.Tensor, torch.Tensor]] = None):
+        B, L, D = x.shape
+        if not segments:
+            segments = [(0, L, (1, 1, L))]
+        out = torch.empty_like(x)
+        for start, end, grid in segments:
+            if end <= start:
+                continue
+            if grid[0] * grid[1] * grid[2] != end - start:
+                raise ValueError(f"grid {grid} does not match segment length {end-start}")
+            out[:, start:end] = super().forward(x[:, start:end], grid, mod=mod)
+        return out
 
 
 class _AxisSpectralConv(nn.Module):
     """单轴双边谱卷积（内部件）：核沿该轴物化，其余轴展平成通道。"""
 
     def __init__(self, dim: int, num_bases: int, decay_max: float,
-                 local_kernel: int, kernel_norm: str) -> None:
+                 local_kernel: int, kernel_norm: str,
+                 causal: bool = False) -> None:
         super().__init__()
         self.dim = dim
         self.local_kernel = local_kernel
         self.kernel_norm = kernel_norm
+        self.causal = bool(causal)
         std = 0.02
         self.raw_rho = nn.Parameter(torch.zeros(num_bases))
         self.raw_theta = nn.Parameter(torch.zeros(num_bases))
@@ -413,6 +547,8 @@ class _AxisSpectralConv(nn.Module):
         lag = torch.arange(-(length - 1), length, device=c.device, dtype=dtype).unsqueeze(0)
         psi = (torch.exp(torch.log(rho).unsqueeze(1) * lag.abs())
                * torch.sin((lag.abs() + 1.0) * theta.unsqueeze(1)))
+        if self.causal:
+            psi = psi * (lag >= 0).to(dtype)      # 行波/rollout：时间轴因果、空间轴双向
         return (c.t() @ psi).t()
 
     def forward(self, u: torch.Tensor, grid: Tuple[int, int, int], axis: int) -> torch.Tensor:
@@ -428,7 +564,7 @@ class _AxisSpectralConv(nn.Module):
         kernel = kernel.unsqueeze(1).expand(-1, rest, -1).reshape(2 * L - 1, rest * self.dim)
         y = fft_full_conv(vv, kernel, torch.float32)
         # 短程项（同轴 depthwise）：权重按通道组复制，保持逐通道语义
-        left = (self.local_kernel - 1) // 2
+        left = (self.local_kernel - 1) // 2 if not self.causal else self.local_kernel - 1
         w = self.local_conv.weight.repeat(rest, 1, 1)
         yl = F.conv1d(F.pad(vv.transpose(1, 2),
                             (left, self.local_kernel - 1 - left)), w,

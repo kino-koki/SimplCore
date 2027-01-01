@@ -81,6 +81,9 @@ class SGCMMBlock(nn.Module):
         eps: float = 1e-6,
         mode: str = "1d",
         cross_cond: bool = False,
+        cp_rank: int = 0,
+        cp_t_causal: bool = False,
+        t_causal: bool = False,
     ) -> None:
         super().__init__()
         from .modulation import AdaLNModulation, SpectralCondMixer
@@ -88,7 +91,10 @@ class SGCMMBlock(nn.Module):
         if mode == "3d":
             self.mixer = SpectralConv3D(dim, num_bases=num_bases,
                                         decay_max=(decay_max,) * 3,
-                                        local_kernel=local_kernel, norm=norm, eps=eps)
+                                        local_kernel=local_kernel, norm=norm, eps=eps,
+                                        cp_rank=cp_rank,
+                                        cp_t_causal=cp_t_causal,
+                                        t_causal=t_causal)
         else:
             self.mixer = SpectralBidirectionalConv(
                 dim, num_bases=num_bases, decay_max=decay_max,

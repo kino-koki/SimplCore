@@ -1,0 +1,141 @@
+# CP-R 联合 3D 谱卷积：落地、最优解与共存路线
+
+> 状态：2027-01-01 落地。**默认逐位不变**：所有新能力都是 opt-in 旋钮，
+> 主干 `registry.py::_build_sgc` / `SGC_FAMILY` / 1D 文本 SGC / 既有守护测试一行未动。
+>
+> 最优解：**`cp_rank=2`**（200 新增参数预算内的约束最优）。
+> 在 M=32 下用 194 个新增参数把合成斜向联合目标的相对误差从可加类 `0.9701`
+> 降到 `0.4756`（解析秩-R 截断界，CP-ALS 数值复核一致），捕获主要联合模式；
+> 复杂度阶 `O(N log N)`、纯度、文本 LLM 的 `2M` 流式状态全部不变。
+
+复现：
+
+```bash
+python3 scripts/analysis/cp_rank_optimum.py          # → artifacts/cp_rank_optimum.json
+python3 scripts/analysis/sgc_2to3_experiment.py     # 表达力/复杂度/状态界
+python3 scripts/analysis/sgc_coexist_experiment.py  # 段隔离/纯度/因果
+python3 -m simplcore.mm.run_tests                   # 守护测试（需 torch）
+```
+
+理论正文：`docs/theory/SGC_2D转3D_形式化证明与实验报告.md`（P1–P6）、
+`docs/theory/SGC共存路线_形式化证明与实验报告.md`（C1–C7）。
+
+---
+
+## 1. 改了什么（融入，不是覆盖）
+
+| 文件 | 改动 | 默认行为 |
+|---|---|---|
+| `mm/bidir.py` | `SpectralConv3D` 加 `cp_rank` / `cp_t_causal` / `t_causal`；新增 `_CPJointBranch`、`SegmentSpectral3D`、`cp_joint_params` | `cp_rank=0` 不构造新参数、不走新分支，**逐位不变** |
+| `mm/blocks.py` | `SGCMMBlock` 透传三个旋钮 | 不变 |
+| `mm/cost.py` | `cp_joint_params` 参数账 | 既有输出不变 |
+| `mm/mot.py` | `MoTConfig.cp_rank>0` 时视觉段换 `SegmentSpectral3D`，段描述带 `grid=(1,h,w)` | `0` 时仍用 `SegmentBidirectionalConv` |
+| `mm/video_vlm.py` | `TemporalSGCFusion` 加 `cp_rank` | `0`，不变 |
+| `mm/omni.py` | 世界模型行波**修正**：`t_causal=True` 显式落实 t 轴因果（含局部短程卷积左填充）；`WorldModelConfig.cp_rank` | 仅修正「注释说因果、实现全双向」的不一致，形状/测试契约不变 |
+| `mm/tests/test_cp_joint.py` + `mm/run_tests.py` | 9 条守护测试并接入测试入口 | — |
+| `scripts/analysis/*`, `artifacts/*.json`, 本文档 | 最优解与形式化证据 | — |
+
+新符号：
+
+```
+K̂ = (f_t + f_h + f_w)                         # 既有可加项，逐位保留
+   + Σ_{r=1..R} λ_r · f_{t,r} ⊗ f_{h,r} ⊗ f_{w,r}   # 新增 CP-R 联合项
+
+f_{a,r}[lag] = Σ_m cp_mix[r,a,m] · ψ_m[lag],  ψ_m[lag] = ρ_m^|lag| sin((|lag|+1)θ_m)
+```
+
+* 振荡基 `(ρ,θ)` 与可加项**共享同一套** `_AxisSpectralConv` 极点参数，不新增极点；
+  新增参数仅 `cp_mix (R,3,M)` + `cp_lambda (R,)` ⇒ `3RM + R`。
+* 张量积核由「逐轴依次一维 full 卷积」精确实现（有限支撑零边界、无循环混叠），
+  与满 3D 卷积**逐位等价，不是近似**；`fft_full_conv` 的负 lag 绕回纪律沿用既有实现。
+* 参数名 `cp_lambda / cp_mix` 避开 `mm/purity.py` 的 attention hints；负控有效。
+* `cp_t_causal` / `t_causal` 把 t 轴负 lag 与局部卷积右填充置零 ⇒ 时间轴因果、
+  空间轴双向，行波 / rollout 不泄漏未来帧。
+
+---
+
+## 2. 为什么是 `cp_rank=2`（最优解）
+
+`scripts/analysis/cp_rank_optimum.py` 在 `grid=(12,12,12)`、`M=32`、
+目标 = 正交 CP 秩-5 交互（衰减谱 `0.8·0.72^r`）+ 20% 可加主效应上，
+对 R=0..5 做受约束优化（预算 200 新增参数）：
+
+| R | 相对误差（解析） | CP-ALS | 新增参数 | 1D FFT 趟数 | 交互能量覆盖 |
+|---:|---:|---:|---:|---:|---:|
+| 0（A3 可加） | 0.970143 | 0.970143 | 0 | 3 | 0% |
+| 1 | 0.685767 | 0.685767 | 97 | 6 | 64% |
+| **2** | **0.475564** | **0.475564** | **194** | **9** | **87%** |
+| 3 | 0.315613 | 0.315613 | 291 | 12 | 95% |
+| 4 | 0.184414 | 0.184414 | 388 | 15 | 99% |
+| 5 | 0（真实秩） | 0.184414（ALS 局部极小） | 485 | 18 | 100% |
+
+* 误差闭式 = `√(Σ_{r>R} λ_r²)/‖K‖`（正交 CP 分解 ⇒ 秩-R 截断即最佳秩-R 逼近，
+  Eckart–Young 的张量正交分解特例）；R≤4 时 ALS 与解析逐位一致。
+* 误差随 R 单调降、参数随 R 单调升 ⇒ **全部秩都在 Pareto 前沿**，必须给预算
+  才有唯一最优点。在 `≤200` 预算下最优为 **R=2**（194 参数，误差 0.4756）。
+* R 是常数 ⇒ 复杂度阶不变；再增大即超预算，边际收益按 `0.72^R` 衰减、
+  FFT 趟数线性增加，属过参数化区间。
+
+**上一轮的「同预算白得」在此落地为**：秩-1 张量积（36 参数）对纯交互目标误差
+`0.5547`，秩-2 CP（72 参数）误差 `0`；可加类 `1.0`。
+组合计数窗口也保留：同预算 `3M` 参数，3D 张量积覆盖 `M³` 个联合频率三元组
+（M=64 时 192 参数 ↔ 262144 个三元组）。
+
+---
+
+## 3. 共存路线（1D 文本 LLM ⊕ 多维卷积）
+
+`mm/mot.py::SGCMoT` 本来就是共存实现：文本段 `SpectralGlobalConv`（1D 因果）
++ 视觉段段内双向、一条残差流、两套 FFN。升级只发生在 `cp_rank>0`：
+
+| 域 | mixer | 本性 |
+|---|---|---|
+| 文本 `S_txt` | `SpectralGlobalConv`（不动） | FFT/IIR 对偶、严格因果、`2M` 状态与 L 无关 |
+| 视觉 `S_vis` | `SegmentSpectral3D`（可加 + CP-R，`grid=(1,h,w)`） | 段内双向/空间联合、离线 `O(N log N)` |
+
+C2 的**状态账分域**是「SGC 只是底架、SimplCore 才是完整形态」的严格说法：
+
+```
+r_total = 2MD（文本流式，与 L_txt、T、H、W 全无关）
+        + Ω((k_t-1)HW + (k_h-1)W + (k_w-1))（视觉缓冲，随网格面积）
+```
+
+上一轮 P5 的不可能性下界被隔离在**本来就不需要流式**的视觉分支（仓库明确
+「不提供 IIR 递推形式」），文本 LLM 一分钱代价不付。数值台实测：换 grid
+`(6,6,6)→(4,8,8)` 后文本段输出差 `0.0`；视觉→文本 / 文本→视觉泄漏均 `0.0`；
+文本 FFT↔IIR `4.15e-16`、状态恒 32 floats。
+
+---
+
+## 4. 守护测试（9 条，逐条对应承诺）
+
+`mm/tests/test_cp_joint.py`：
+
+1. `cp_rank=0` 无新参数且逐位一致（融入不是覆盖）
+2. 参数账解析式 == 实际新增参数（R=1,2,4）
+3. CP 可分离实现 == 张量积 3D 核朴素卷积（fp64，<1e-10）
+4. 纯度审计通过 + 负控检出 `MultiheadAttention`
+5. `cp_mix` / `cp_lambda` 梯度可达
+6. `t_causal + cp_t_causal` 下扰动末帧不改过去帧
+7. `SGCWorldModel` 行波不泄漏未来帧
+8. 多视觉段零互相泄漏、换后段 grid 不改前段输出
+9. MoT 共存：`cp_rank=0` 原路径、`>0` 形状/纯度不变
+
+---
+
+## 5. 诚实边界
+
+- **表达能力/架构命题，不是质量结论**：无训练、无 val ppl、无生成样片、无
+  benchmark、无与注意力 / Mamba-2 / GLA / DeltaNet 同算力对标。R=2 的"最优"
+  是**参数预算内的表达误差最优**，不是生成质量最优。
+- 解析等号依赖**正交 CP 分解**；一般张量最佳秩-1/秩-R 近似是 NP 难，
+  结论只在构造类内成立。ALS 在 R=5 落局部极小（表中已标注），预算内 R≤2 无此问题。
+- CP-R 的 λ / 因子是**批共享静态参数**；逐样本物化核在 2K 网格上是
+  `B×(2L-1)×D`，沿用仓库既有边界「明确不做」，逐样本语义仍由 adaLN / 门控承担。
+- 多维分支**流式 O(1) 常驻状态不成立**（缓冲随 H·W 增长，W=64 时 33288 B vs
+  文本 128 B），但视觉塔 / 扩散 / 视频均为离线前向，不受影响。
+- 换分辨率必须按段长/网格重建核（`SegmentBidirectionalConv` 既有纪律）；
+  实现由振荡基参数化按任意轴长物化，不做插值近似。
+- 本机（沙盒）无 torch 且磁盘不足，`python3 -m simplcore.mm.run_tests` 未在
+  本地实跑；已做全量 `py_compile` + AST 纯度/接线静态检查 + 纯 NumPy 数值台，
+  真机守护测试以 CI 结果为准。

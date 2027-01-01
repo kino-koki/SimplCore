@@ -15,6 +15,11 @@ colliding in capacity"），总权重 17.53B，Apache 2.0。
 
 这样"理解"和"生成"仍然是一个模型、一条残差流、一次前向；区别只在
 每段 token 用哪条 mixer —— 与 MoT 的"按模态分专家"同构，没有引入注意力。
+
+共存升级（``cp_rank>0``，opt-in）：视觉段从「1D 段内双向」换成
+``SegmentSpectral3D``（可加 + CP-R 联合核），段描述携带 ``grid=(1,h,w)``；
+文本段 ``SpectralGlobalConv`` 一行不动，FFT/IIR 对偶、2M 流式状态、严格因果
+全部保持。``cp_rank=0``（默认）时逐位沿用原 ``SegmentBidirectionalConv``。
 """
 from __future__ import annotations
 
@@ -45,6 +50,8 @@ class MoTConfig:
     norm: str = "rmsnorm"
     eps: float = 1e-6
     tie: bool = False
+    cp_rank: int = 0           # >0：视觉段启用 3D 可加 + CP-R 联合核（共存升级）
+    cp_t_causal: bool = False
 
 
 class _Expert(nn.Module):
@@ -70,9 +77,16 @@ class _MoTBlock(nn.Module):
         self.text_mix = SpectralGlobalConv(
             cfg.dim, num_bases=cfg.num_bases, decay_max=4096.0,
             local_kernel=cfg.local_kernel, norm=cfg.norm, eps=cfg.eps)
-        self.vis_mix = SegmentBidirectionalConv(
-            cfg.dim, num_bases=cfg.num_bases, decay_max=4096.0,
-            local_kernel=cfg.local_kernel, norm=cfg.norm, eps=cfg.eps)
+        if cfg.cp_rank > 0:
+            from .bidir import SegmentSpectral3D
+            self.vis_mix = SegmentSpectral3D(
+                cfg.dim, num_bases=cfg.num_bases, decay_max=(4096.0,) * 3,
+                local_kernel=cfg.local_kernel, norm=cfg.norm, eps=cfg.eps,
+                cp_rank=cfg.cp_rank, cp_t_causal=cfg.cp_t_causal)
+        else:
+            self.vis_mix = SegmentBidirectionalConv(
+                cfg.dim, num_bases=cfg.num_bases, decay_max=4096.0,
+                local_kernel=cfg.local_kernel, norm=cfg.norm, eps=cfg.eps)
         self.text_ffn = _Expert(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
         self.vis_ffn = _Expert(cfg.dim, cfg.ffn, cfg.norm, cfg.eps)
 
@@ -82,12 +96,18 @@ class _MoTBlock(nn.Module):
         y = x.clone()
         for a, b in text_segs:
             y[:, a:b] = self.text_mix(x[:, a:b])
-        for a, b in vis_segs:
-            y[:, a:b] = self.vis_mix(x[:, a:b])
+        for seg in vis_segs:
+            a, b = seg[0], seg[1]
+            if self.cfg.cp_rank > 0:
+                y[:, a:b] = self.vis_mix(x[:, a:b],
+                                         segments=[(0, b - a, seg[2])])
+            else:
+                y[:, a:b] = self.vis_mix(x[:, a:b])
         out = y.clone()
         for a, b in text_segs:
             out[:, a:b] = y[:, a:b] + self.text_ffn(y[:, a:b])
-        for a, b in vis_segs:
+        for seg in vis_segs:
+            a, b = seg[0], seg[1]
             out[:, a:b] = y[:, a:b] + self.vis_ffn(y[:, a:b])
         return out
 
@@ -120,7 +140,10 @@ class SGCMoT(nn.Module):
             img_tok, grid = self.image_patch(image)
             img_tok = img_tok + self.modality_emb[1]
             x = torch.cat([x, img_tok], dim=1)
-            vis_segs = [(Lt, x.shape[1])]
+            if self.cfg.cp_rank > 0:
+                vis_segs = [(Lt, x.shape[1], (1, grid[0], grid[1]))]
+            else:
+                vis_segs = [(Lt, x.shape[1])]
         else:
             vis_segs = []
         for blk in self.blocks:

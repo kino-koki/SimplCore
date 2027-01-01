@@ -1,0 +1,186 @@
+{
+  "seed": 20260101,
+  "sections": {
+    "expressivity": {
+      "grid": [
+        12,
+        12,
+        12
+      ],
+      "target": "正交秩-2 张量积和，零主效应（纯交互 / 斜向联合依赖）",
+      "lam": [
+        0.8320502943378436,
+        0.5547001962252291
+      ],
+      "norm_K2": 1.0,
+      "rel_err_A2": 1.0,
+      "rel_err_A3": 1.0,
+      "rel_err_T1": 0.5547001962252317,
+      "rel_err_T1_analytic": 0.5547001962252293,
+      "rel_err_CP2": 5.128233469175514e-16,
+      "rank1_energy": 0.6923076923076894,
+      "best_rank1_energy_analytic": 0.6923076923076922,
+      "mixed_diff_target": 0.266771567667366,
+      "mixed_diff_A3": 1.9019510476204255e-33,
+      "gain_2to3_additive_squared": 0.0,
+      "third_axis_main_effect_energy_squared": 1.3870441508252718e-34,
+      "params_A2": 23,
+      "params_A3": 34,
+      "params_T1": 36,
+      "params_CP2": 72,
+      "params_F": 1728,
+      "multiseed": [
+        {
+          "seed": 20260201,
+          "rel_err_A3": 1.0,
+          "rel_err_T1": 0.5547001962252252,
+          "analytic_T1": 0.5547001962252293
+        },
+        {
+          "seed": 20260202,
+          "rel_err_A3": 1.0,
+          "rel_err_T1": 0.5547001962252298,
+          "analytic_T1": 0.5547001962252293
+        },
+        {
+          "seed": 20260203,
+          "rel_err_A3": 1.0,
+          "rel_err_T1": 0.5547001962252287,
+          "analytic_T1": 0.5547001962252293
+        },
+        {
+          "seed": 20260204,
+          "rel_err_A3": 1.0,
+          "rel_err_T1": 0.5547001962252286,
+          "analytic_T1": 0.5547001962252293
+        },
+        {
+          "seed": 20260205,
+          "rel_err_A3": 1.0,
+          "rel_err_T1": 0.5547001962252309,
+          "analytic_T1": 0.5547001962252293
+        }
+      ]
+    },
+    "gain_additive": {
+      "target": "秩-2 交互 + 仅 w 轴主效应 β·(1⊗1⊗p_w)",
+      "beta": 0.7,
+      "rel_err_A2": 1.0,
+      "rel_err_A3": 0.11821288978511237,
+      "gain_squared": 0.9860257126886529,
+      "analytic_gain_squared": 0.9860257126886529,
+      "abs_gap": 0.0,
+      "note": "白得量 = 第三轴主效应能量 / ||K||²，闭式与实测一致"
+    },
+    "frequency_cover": [
+      {
+        "M_per_axis": 8,
+        "param_budget": 24,
+        "1d_distinguishable_freq": 24,
+        "3d_joint_triples": 512,
+        "combination_gain": 21.333333333333332
+      },
+      {
+        "M_per_axis": 16,
+        "param_budget": 48,
+        "1d_distinguishable_freq": 48,
+        "3d_joint_triples": 4096,
+        "combination_gain": 85.33333333333333
+      },
+      {
+        "M_per_axis": 32,
+        "param_budget": 96,
+        "1d_distinguishable_freq": 96,
+        "3d_joint_triples": 32768,
+        "combination_gain": 341.3333333333333
+      },
+      {
+        "M_per_axis": 64,
+        "param_budget": 192,
+        "1d_distinguishable_freq": 192,
+        "3d_joint_triples": 262144,
+        "combination_gain": 1365.3333333333333
+      }
+    ],
+    "complexity": {
+      "timings": [
+        {
+          "n": 8,
+          "N": 512,
+          "fftn_seconds": 0.0005433820000083264,
+          "t_over_NlogN": 1.701246781077125e-07
+        },
+        {
+          "n": 12,
+          "N": 1728,
+          "fftn_seconds": 4.1322333345306106e-05,
+          "t_over_NlogN": 3.207818337246575e-09
+        },
+        {
+          "n": 16,
+          "N": 4096,
+          "fftn_seconds": 8.403466669430297e-05,
+          "t_over_NlogN": 2.4665608093796355e-09
+        },
+        {
+          "n": 24,
+          "N": 13824,
+          "fftn_seconds": 0.0005248826666957029,
+          "t_over_NlogN": 3.982410297853891e-09
+        },
+        {
+          "n": 32,
+          "N": 32768,
+          "fftn_seconds": 0.0012874123333403986,
+          "t_over_NlogN": 3.7787747983591355e-09
+        },
+        {
+          "n": 48,
+          "N": 110592,
+          "fftn_seconds": 0.005325751333278579,
+          "t_over_NlogN": 4.146581401257705e-09
+        }
+      ],
+      "loglog_slope_time_vs_N": 0.6306859447230402,
+      "note": "小数组常数/缓存主导，log-log 斜率非渐近判据；t/(N log N) 近似常数即与 1D O(L log L) 同阶"
+    },
+    "streaming_state": {
+      "formula": "buffer ≈ ((kt-1)·H·W + (kh-1)·W + (kw-1))·4B，随网格宽度增长",
+      "rows": [
+        {
+          "W": 8,
+          "H": 8,
+          "sgc_1d_bytes": 512,
+          "conv3d_causal_buffer_bytes": 584,
+          "ratio": 1.140625
+        },
+        {
+          "W": 16,
+          "H": 16,
+          "sgc_1d_bytes": 512,
+          "conv3d_causal_buffer_bytes": 2184,
+          "ratio": 4.265625
+        },
+        {
+          "W": 32,
+          "H": 32,
+          "sgc_1d_bytes": 512,
+          "conv3d_causal_buffer_bytes": 8456,
+          "ratio": 16.515625
+        },
+        {
+          "W": 64,
+          "H": 64,
+          "sgc_1d_bytes": 512,
+          "conv3d_causal_buffer_bytes": 33288,
+          "ratio": 65.015625
+        }
+      ]
+    },
+    "feasibility": {
+      "separable_impl_vs_full_3d_symbol_rel_err": 2.0589141590488864e-15,
+      "pass": true,
+      "note": "秩-1/CP 张量积符号可由逐轴一维 IIR/FFT 精确实现，无近似"
+    }
+  }
+}

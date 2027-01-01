@@ -1,0 +1,135 @@
+{
+  "seed": 20260102,
+  "sections": {
+    "text_domain": {
+      "L": 24,
+      "M": 16,
+      "fft_iir_dual_rel_err": 4.14526795702146e-16,
+      "causal_past_diff_after_future_perturb": 0.0,
+      "iir_state_floats": 32,
+      "iir_state_floats_at_3L": 32,
+      "state_constant": true,
+      "note": "主干 SpectralGlobalConv 本性：2M 状态、严格因果、FFT/IIR 对偶"
+    },
+    "vision_domain": {
+      "grid": [
+        6,
+        6,
+        6
+      ],
+      "target": "秩-2 CP 纯交互（斜向联合依赖）",
+      "lam": [
+        0.8320502943378436,
+        0.5547001962252291
+      ],
+      "norm_K": 0.9999999999999999,
+      "rel_err_A3_additive": 0.9849719149511903,
+      "rel_err_T1_rank1": 0.5547001962252291,
+      "rel_err_T1_analytic": 0.5547001962252293,
+      "rel_err_CP2_exact": 0.0,
+      "separable_impl_rel_err": 4.678912509483679e-16,
+      "mixed_diff_target": 1.8662129178840632,
+      "mixed_diff_A3": 2.174683625778294e-17
+    },
+    "segment_isolation": {
+      "leak_vis_to_txt": 0.0,
+      "leak_txt_to_vis": 0.0,
+      "vis_segment_bidirectional_response": 0.7001770520386659,
+      "text_segment_causal_past_diff": 2.5589376332604516e-16,
+      "text_output_invariance_when_grid_changes": 0.0,
+      "grid_changed_to": [
+        4,
+        8,
+        8
+      ],
+      "pass": true
+    },
+    "temporal_causality": {
+      "full_bidirectional_CPR_past_frames_leak": 3.441226047705313,
+      "t_causal_CPR_past_frames_leak": 0.0,
+      "note": "SGCWorldModel 行波/rollout 要求 t 轴因果；全双向 CP-R 会泄漏未来帧"
+    },
+    "state_ledger": {
+      "formula": "文本 2M·D·4B 恒定；视觉 ((kt-1)HW+(kh-1)W+(kw-1))·4B",
+      "rows": [
+        {
+          "W": 8,
+          "text_iir_bytes_fp32": 128,
+          "vision_buffer_bytes": 584,
+          "total_bytes": 712,
+          "text_part_constant": true
+        },
+        {
+          "W": 16,
+          "text_iir_bytes_fp32": 128,
+          "vision_buffer_bytes": 2184,
+          "total_bytes": 2312,
+          "text_part_constant": true
+        },
+        {
+          "W": 32,
+          "text_iir_bytes_fp32": 128,
+          "vision_buffer_bytes": 8456,
+          "total_bytes": 8584,
+          "text_part_constant": true
+        },
+        {
+          "W": 64,
+          "text_iir_bytes_fp32": 128,
+          "vision_buffer_bytes": 33288,
+          "total_bytes": 33416,
+          "text_part_constant": true
+        }
+      ]
+    },
+    "purity": {
+      "new_component": {
+        "pure": true,
+        "violations": []
+      },
+      "negative_control": {
+        "pure": false,
+        "violations": [
+          "module MultiheadAttention",
+          "param q_proj.weight"
+        ]
+      },
+      "negative_control_detects": true
+    },
+    "contract": {
+      "signature": "mixer(x:(B,T*H*W,D), grid:(T,H,W)) -> (B,T*H*W,D)",
+      "SpectralConv3D_call_sites": [
+        {
+          "file": "bidir.py",
+          "line": 309
+        },
+        {
+          "file": "blocks.py",
+          "line": 89
+        },
+        {
+          "file": "cost.py",
+          "line": 73
+        },
+        {
+          "file": "dit.py",
+          "line": 67
+        },
+        {
+          "file": "encoder.py",
+          "line": 56
+        },
+        {
+          "file": "omni.py",
+          "line": 429
+        },
+        {
+          "file": "video_vlm.py",
+          "line": 93
+        }
+      ],
+      "n_call_sites": 7,
+      "note": "替换面只落在 mm 包；主干 registry/_build_sgc 不在扫描结果内"
+    }
+  }
+}
