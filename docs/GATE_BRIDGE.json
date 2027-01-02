@@ -1,0 +1,251 @@
+{
+  "meta": {
+    "kind": "冻结常量包桥接轮：第五条正交杠杆（能力轴构造期折叠）",
+    "prereg": "docs/GATE_BRIDGE_PREREG.md",
+    "proof": "docs/GATE_BRIDGE.md",
+    "bench": "docs/GATE_BRIDGE_10M.json",
+    "family": "换族新族（5 阶/维、N=160）内，不再次换族、不改能力口径",
+    "note": "仅状态/判定逐位等价；readout 差异属构造期重参数化的能力变化"
+  },
+  "B0": {
+    "max_abs_delta": 0.0,
+    "within_tol": true,
+    "default_off_equals_gate": true
+  },
+  "B2": {
+    "duals": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_abs_delta": 0.048940182,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_abs_delta": 0.052462101,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_abs_delta": 0.052491188,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_abs_delta": 0.052491188,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_abs_delta": 0.062551975,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_abs_delta": 0.062551975,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_abs_delta": 0.062551975,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_abs_delta": 0.062551975,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_abs_delta": 0.056634426,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_abs_delta": 0.059681892,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_abs_delta": 0.059714317,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_abs_delta": 0.059714317,
+        "state_err": 0.0
+      }
+    ],
+    "readout_max": 0.062551975,
+    "state_max": 0.0,
+    "state_keys": [
+      "freq",
+      "lbuf",
+      "occ",
+      "pb",
+      "pj",
+      "pt",
+      "sgc",
+      "t",
+      "v"
+    ],
+    "pass": true
+  },
+  "B3": {
+    "state_bytes": 930,
+    "state_bytes_real": 930,
+    "declared_equals_real": true,
+    "o1_shapes_constant": true,
+    "mcmillan_degree_per_dim": 5,
+    "state_scalars": 160,
+    "state_keys": [
+      "freq",
+      "occ",
+      "pb",
+      "pj",
+      "pt",
+      "sgc",
+      "t",
+      "v"
+    ]
+  },
+  "B3_live_u": {
+    "state_bytes": 1062,
+    "state_bytes_real": 1062,
+    "declared_equals_real": true,
+    "o1_shapes_constant": true,
+    "mcmillan_degree_per_dim": 5,
+    "state_scalars": 160,
+    "state_keys": [
+      "freq",
+      "hp",
+      "occ",
+      "pb",
+      "pj",
+      "pt",
+      "sgc",
+      "t",
+      "th",
+      "v"
+    ]
+  },
+  "B4": {
+    "detail": {
+      "J": 96,
+      "G": 3104,
+      "LUT": 256,
+      "const": 40,
+      "ZV": 12288,
+      "scalars": 24
+    },
+    "total": 15808,
+    "linear_gate_detail": {
+      "J": 96,
+      "G": 3104,
+      "LUT": 256,
+      "const": 40,
+      "ZV": 12288,
+      "scalars": 24
+    },
+    "linear_gate_total": 15808,
+    "failed_gram_total": 15808,
+    "folded_total": 31510,
+    "zero_new_bytes": true,
+    "below_folded": true
+  },
+  "B6": {
+    "bpc": 6.41193,
+    "ref_bpc": 6.41447,
+    "gate_bpc": 6.41187,
+    "delta_vs_ref": -0.00253,
+    "delta_vs_gate": 7e-05,
+    "per_seed": [
+      6.4055,
+      6.4201,
+      6.4102
+    ],
+    "not_worse": true
+  },
+  "B7": {
+    "em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "ref_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "bitwise_or_better": true,
+    "reason": "P>1 一律走父类既有通用路径、不施加折叠；u/spectrum 落点在召回档不进入算式，probe 以 self.P==1 显式限定 ⇒ 判定与取回逐位继承"
+  },
+  "B8": {
+    "axes": [
+      "u",
+      "probe",
+      "spectrum"
+    ],
+    "P": 4,
+    "state_bytes": 933,
+    "omni_state_bytes": 16064,
+    "state_below_omni": true,
+    "wide_step_us": 4.018,
+    "gate_step_us": 1.399
+  },
+  "single_batch_duality": {
+    "max_abs_delta": 0.0,
+    "within_tol": true
+  },
+  "B5_detail": {
+    "mamba3_us_per_token": 1.692,
+    "sgc_omni_us_per_token": 6.181,
+    "linear_gate_us_per_token": 1.683,
+    "gate_bridge_us_per_token": 1.678,
+    "time_ratio_to_mamba3": 0.9917,
+    "time_not_worse_than_mamba3": true,
+    "time_vs_omni": 0.2715,
+    "omni_speedup": 3.6836,
+    "time_vs_linear_gate": 0.997,
+    "time_ratio_to_folded": 0.9894,
+    "time_ratio_to_failed_gram": 0.9545,
+    "state_bytes": 930,
+    "state_ratio_to_mamba3": 0.8073,
+    "state_ratio_to_omni": 0.0579,
+    "state_within_u5a": true,
+    "stream_bpc": 6.3963,
+    "stream_bpc_vs_mamba3": -0.1888,
+    "stream_bpc_vs_omni": -0.0068,
+    "stream_bpc_vs_v12": -0.0068,
+    "stream_bpc_vs_gate": 0.0,
+    "state_constant": true,
+    "all_finite": true
+  },
+  "B5_verdict": "BRIDGE_LEVER_ATTAINABLE",
+  "gates": {
+    "B1": true,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "B5": true,
+    "B6": true,
+    "B7": true,
+    "B8": true,
+    "B9": true
+  },
+  "verdict": "BRIDGE_LEVER_ATTAINABLE",
+  "elapsed_s": 227.02
+}
