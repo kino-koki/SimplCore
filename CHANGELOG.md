@@ -12209,3 +12209,68 @@ V11 冻结校验门与常量，都是「把只依赖 tid / 冻结表索引 / 冻
 不与状态节省冲抵（四轮里第一次出现较大足迹增长，如实登记）。
 建模台 / 10M 台 / step 中位三口径不冲抵；
 规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
+
+
+## 2027-01-01 — V12：统一 SGC 收口 + 冻结足迹砍半 + 绝对便宜再尝试
+
+承接用户「使得完全的全局最优；把旧 sgc 时代的 sgc 块全部并入 Omni
+体系，统一叫 SGC（不再带任何后缀与标识，记载入命名规则文件）；尝试
+相较于 mamba3 绝对便宜同时完全保持目前质量，保持 O(1) 增长并且翻倍
+HBM 需求增加砍低（不减质量、能力，0 代价）」，产物前预注册
+`docs/OMNI_UNIFIED_SGC_PREREG.md`（M1~M7 不放宽），
+实证 `docs/OMNI_UNIFIED_SGC.json` / `.md`，综合报告
+`docs/OMNI_UNIFIED_SGC_RESEARCH.md`；新增
+`scripts/omni_symmetric_chk.py` / `omni_compact_symmetric.py` /
+`omni_10m_symmetric_chk.py` / `omni_10m_compact_symmetric.py` /
+`omni_10m_vectorized_chk.py` / `omni_unified_sgc_bench.py`；
+`NAMING_POLICY.md` 追加 §6，新增 `docs/SGC_UNIFICATION.md`。
+
+**命名统一**：架构主线只有一个语义名 `SGC`。§6 禁止给 SGC 加任何后缀
+或标识，以后命名也不许以加后缀的方式表达能力线、档位、轮次或实验
+分支；旧 sgc 时代全部块并入同一份实现，历史名只作兼容别名只读保留；
+既有 API / 旧平铺路径 / `state_dict()` 键全部保留，缺省逐位不变，
+不删任何文件。既有配置字段名属历史兼容设施，不受禁令约束但不得新增
+同类字段。收口映射见 `docs/SGC_UNIFICATION.md`。
+
+**HBM 砍低三条恒等冗余**：(1) C 对称（内积对称）⇒ 只存上三角；
+(2) `Text[V]` 是零向量 ⇒ `C[V,j]=C[j,V]` 全为同一常数
+`sigmoid(-g·bias)`，整行整列压成 1 个 float64；
+(3) `i·(i+1)/2` 查 97 项 uint16 ROW 表。LUT 由 int64 改 uint8。
+单路 C 75,272 → **37,458 B**，批量 C 37,636 → **18,830 B**，
+**冻结总足迹 77,816 → 38,210 B（−50.90%）**。为让压缩不付时间代价，
+把 8 次 C 查表合并成 2 次 `(B,P)` 向量化 gather，循环内仍逐列取、
+`outs +=` 累加顺序完全不变。
+
+**结论 `UNIFIED_SGC_SYMMETRIC_PASS`（M1~M7 全 PASS）**：
+M1 3 seeds 单路/批量非对称项 0、上三角展开违例 0；
+M2 12 档对偶 × 2 档 readout / 共有状态 max|Δ| = **0**；
+M3 建模台 bpc 6.4145 与召回 EM 四格逐位相同；
+M4 常驻状态 2857 / 2729 B 不变、账目 diff=0，冻结增量 38,210 B ≤ 38,908 B；
+M7 不删文件、不破坏兼容别名、不改缺省。
+
+**10M 同口径台七臂**（10M token / 64 路 / 同 corpus / codec / ridge）：
+`mamba3` 1152 B / 2.828 us/tok / 6.5851 bpc；`sgc-omni` 16064 / 9.706 /
+6.4031；`omni-zero-pole` 2729 / 15.104 / 6.4031；
+`omni-frozen-chk-lever3` 2857 / 6.803 / 6.4031；
+`omni-frozen-chk-zp` 2729 / 6.659 / 6.4031；
+**`omni-unified-lever3` 2857 / 6.529 / 6.4031**；
+**`omni-unified-zp` 2729 / 6.608 / 6.4031**。
+相对 V11 最优 6.659 → **6.608**（0.992×，略快）；
+五 Omni 档 bpc 全 6.4031，相对 mamba3 领先 0.182 bpc；
+七臂状态恒定、数值有限、O(1) 与长度无关。
+
+**绝对便宜再尝试：`U5A_STILL_NOT_ATTAINABLE`**。跨族 3 候选全列出：
+fp16 谱态 1513 B / readout err 0.0041671；int8 量化 905 B /
+err 1.0930578；int8 + 误差反馈 3337 B / err 0.7480667。可行域空：
+唯一 ≤1152 B 的档误差爆表且更慢，容差内档状态仍 >1152 B。
+fp16 误差与 V4 L-D 判负及 V7 独立路径读数逐位相同，交叉印证下界。
+
+**边界**：本轮不是 U5a 达标声明，不重定义 U5a、不撤销 V7
+`NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY` 与 V8
+`U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER`；相对 mamba3 仍状态 2.369×、
+时间 2.336×。对称表杠杆不改变算子、状态族、判据或缺省行为。
+单路 ABA 交错 step 中位耗时紧凑表仍比 V11 方阵慢 1.38~1.57×
+（单路 fold 未向量化合并），与 M5 的 10M 台口径不冲抵，如实登记。
+冻结表随 `(V+1)²` 增长，换真实词表会爆到 GB 级；
+建模台 / 10M 台 / step 中位三口径不冲抵；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。

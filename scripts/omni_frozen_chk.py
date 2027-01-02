@@ -42,7 +42,7 @@ _LUT_CACHE = {}
 def sentinel_lut(n):
     """n = Text.shape[0] = V+1；返回把 255 / 越界键夹到 V 的 256 项 LUT。"""
     if n not in _LUT_CACHE:
-        lut = np.arange(256, dtype=np.int64)
+        lut = np.arange(256, dtype=np.uint8)
         lut[n:] = n - 1
         _LUT_CACHE[n] = lut
     return _LUT_CACHE[n]
