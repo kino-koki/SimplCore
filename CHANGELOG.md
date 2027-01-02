@@ -12480,3 +12480,140 @@ gather、val_proj matmul），定理 6 推论 6.1 已说明谱降维无法再压
 建模台 bpc / 10M 流式台 bpc / us/tok 口径不冲抵；10M 台语料是
 corpus.txt 确定性循环扩展（非独立语料）。规模化真训 / torch 三形式 /
 GPU 内核仍 `NOT_EXECUTED`。
+
+
+## 2027-01-02 — 常数项杠杆：时间侧 U5a 可达，新族内 U5a 完整达成
+
+承接上一轮遗留（状态侧 930 B 可达，时间侧 1.1598× mamba3、Q5 FAIL，
+剩余开销定位在与 N 无关的常数项）。产物前预注册
+`docs/FUSED_READOUT_PREREG.md`（R1~R7 不放宽），定理与证明
+`docs/FUSED_READOUT.md`，实测报告 `docs/FUSED_READOUT_REPORT.md`，
+数值证据 `docs/FUSED_READOUT.json` / `docs/FUSED_READOUT_10M.json`，
+实现 `scripts/fused_readout_batch.py` / `minimal_constants_batch.py` /
+`fused_readout_bench.py`，台架扩臂 `scripts/reduced_spectrum_10m.py`。
+
+**定理 10（时间正交分解）**：`T_step = αN + β`，αN 是谱递推算术量，
+β 是与 McMillan 度无关的常数项（哈希定容表读/写、冻结校验门 gather、
+val_proj matmul、位图 unpack/pack、多探针副本、numpy 每步调用）。
+换族（N:608→160）只压 αN ⇒ 本轮唯一有效方向是压缩 β，与谱降维正交可叠加。
+
+**引理 10**：P=1 ⇒ `den ≡ 1`（hits 长度 1，max(1, 0 or 1)=1），
+`outs` zeros / `hits` list / `np.stack` / `(h>0.5)` / `/den` 全为死代码。
+**引理 11**：由矩阵乘对标量乘的线性性，
+`r = chk·G[v]`，`G[v] = Zt[v] @ val_proj` 只依赖表索引 v ⇒
+构造期 (96,32) 冻结表 12,288 B。搬走 outs 分配、Zt 的 CD 维 gather、
+`@val_proj` 的 (B,16)@(16,32) matmul。
+浮点重排是 **ε-等价**（12 档对偶 readout max|Δ| = **1.613e−06** ≤ 2e−5、
+共有状态 **0**），如实登记、**不声称逐位质量相同**。
+**引理 12**：pb 权重拆分免除每步 `concatenate([xf, pb])`。
+
+**三类杠杆穷举（R6，不挑档）**：
+- **L1 fused-readout（ADOPTED）**：引理 10+11+12，冻结表 +12,288 B；
+  本地原型 5.489→3.521 us/tok。
+- **L2 minimal-constants（REJECTED）**：展开方阵 + 单槽原位写 +
+  位图单点操作。与 L1 **逐位等价**（readout/状态 max|Δ|=0），
+  但本地 3.807 > 3.521 且多付 37,636 B（冻结表 69,146 B）⇒ 净负收益，
+  如实判负、不挑档。
+- **L3 pb 权重拆分**：并入 L1，不单列臂。
+
+**10M 同口径台五臂同批 token**：
+`mamba3` 1152 B / 5.144 us/tok / 6.5851 bpc；
+`sgc-omni` 16064 / 16.870 / 6.4031；`omni-unified-zp` 2729 / 12.520 /
+6.4031；`reduced-spectrum` 930 / 5.666 / 6.3963；
+**`fused-readout` 930 / 3.622 / 6.3963**。
+⇒ 相对 mamba3 时间 **0.7041×（快 29.6%）**、状态 **0.8073×**、
+流式 bpc **好 0.1888**；相对 reduced-spectrum 加速 **1.5643×**，
+相对 V12 档流式 bpc 好 0.0068。五臂 `state_constant`/`all_finite` 皆真。
+机器负载说明：本轮 mamba3 5.144 vs 上一轮同口径 2.515 —— 负载不同，
+如实登记、不冲抵、不回填，只有同轮内比较有效。
+
+**定理 12（新族内 U5a 完整可达）**：状态 930 ≤1152、时间 3.622 ≤5.144、
+质量不劣、O(1)、数值有限、账目 diff=0 ⇒
+`U5A_ATTAINABLE_IN_NEW_FAMILY` / `TIME_SIDE_ATTAINABLE`，R1~R7 全 PASS。
+建模台 bpc 6.41187 与新族基线逐位相同、召回 4 格 EM 逐位相同
+（构造期折叠只作用于 10M 批量路径；单路实现与降阶谱档同配置），
+单路/批量一致性 max|Δ| = 4.77e−07。
+
+**不冲抵条款**：V13 定理 2（旧族 ε-等价不可达）、V14 递推紧下界、
+换族定理 6/7、V8 时间结论**均不撤销、未被推翻**；本轮是换族 +
+常数项压缩的叠加，各结论在自己口径内成立、并列登记。能力口径沿用
+上一轮显式变更后的任务级口径。冻结表 19,222 → **31,510 B** 属构造期
+真实代价，不与 930 B 状态节省或时间收益冲抵；判负档 L2 的 +37,636 B
+只作登记。L1 依赖 P=1 与「v 恒为表索引」写规则，换族 / 连续输入 /
+换 tokenizer / 动态增益不自动外推。10M 台语料是 corpus.txt 确定性
+循环扩展（非独立语料），规模化真训 / torch 三形式 / GPU 内核仍
+`NOT_EXECUTED`。
+
+
+## 2027-01-02 — 常数项折叠：完整 U5a 首次可达
+
+承接用户「再突破」。上一轮换族已达成**状态侧** U5a（930 B < 1152 B），
+但 10M 台时间 1.1598× mamba3、Q5 判 FAIL，登记为「剩余开销全在
+与 N 无关的常数项」。定理 6 推论 6.1 已说明降 N 无法再压低它们。
+本轮杠杆与之**正交**：不动 N、不再换族、不改能力口径，
+只处理常数项。产物前预注册 `docs/FOLDED_READOUT_PREREG.md`
+（R1~R8 不放宽），定理与证明 `docs/FOLDED_READOUT.md`，
+实测报告 `docs/FOLDED_READOUT_REPORT.md`，数值证据
+`docs/FOLDED_READOUT.json` / `docs/FOLDED_READOUT_10M.json`，
+实现 `scripts/folded_readout.py` / `folded_readout_bench.py` /
+`folded_readout_10m.py`。
+
+**六条恒等式（定理 8，常数项折叠律）**：
+- 引理 5 `den ≡ 1`（P=1 ⇒ hits 单元素）⇒ 消去 hits 列表 / 比较 /
+  stack / sum / maximum / 除法；
+- 引理 6 投影折叠 `ZV = Zt @ val_proj`（构造期冻结，(V,D) float32）
+  ⇒ `(Σ chk_p·Zt[v_p]) @ val_proj ≡ Σ chk_p·ZV[v_p]`，
+  消去每步 (B,CD)@(CD,D) matmul；
+- 引理 7 紧凑对称表索引内联（同一 flat、同一索引，逐位相同，
+  绕过 Python `__getitem__` 封装）；
+- 引理 8 K=1 ⇒ `r_sgc` 的 reduce 退化为单项乘；
+- 引理 9 `sgc` 原地轮换替代每步 `np.stack` 分配；
+- 引理 10 pb 增益拆分 `g·w₀x + g·Σwᵢpbᵢ` 替代 `pb_full` concatenate。
+
+定理 8：六条同用**不改 McMillan 度**（N=160）、不改状态键与字节、
+不改下界链（覆盖 398.63 B / 递推 522.22 B / 含哈希 819.22 B），
+并消去/搬走全部与 N 无关的常数项；剩余仅哈希定容表读写、
+冻结门 gather 与位图 pack/unpack。推论 8.1：N 线性律与常数项
+折叠**正交可叠加**。
+
+**定理 9（完整 U5a 可达）**：新族 + 常数项折叠后，状态、O(1)、
+不丢能力、10M 时间四条同时成立，`FULL_U5A_ATTAINABLE_IN_NEW_FAMILY`。
+
+**10M 同口径台五臂**（10,000,000 token / 64 路 / 同 corpus / codec /
+ridge readout / 同批 token；本轮机器负载偏高，同轮内比较有效）：
+
+| 臂 | 状态 B | us/tok | 流式 bpc |
+|---|---|---|---|
+| mamba3 | 1152 | 5.235 | 6.5851 |
+| sgc-omni | 16064 | 16.910 | 6.4031 |
+| omni-unified-zp | 2729 | 12.686 | 6.4031 |
+| reduced-spectrum | 930 | 5.665 | 6.3963 |
+| **folded-readout** | **930** | **3.783** | **6.3963** |
+
+折叠档 **0.7226× mamba3 时间（快 27.7%）**、**0.8073× 状态**、
+流式 bpc 比 m3 好 0.1888、比 V12 好 0.0068、与换族档**差 0.0**；
+相对换族档时间 **0.6678×（−33.2%）** ⇒ 常数项折叠只动时间、不动质量。
+`state_constant` / `all_finite` 均为真。
+
+**判据 R1~R8 全 PASS**：R2 12 档对偶 readout max|Δ| =
+**1.575e−06**、共有状态 max|Δ| = **0**（≤ 2e−5）；
+R3 930 B / declared=real / O(1) / 5 阶/维；
+R4 建模台 bpc **6.41187**（与换族档差 0.0、比旧族基线好 0.00260）；
+R5 召回 4 格 EM 0.7222 / 0.6806 / 0.8194 / 0.6528 **逐位相同**；
+单路/批量一致性 max|Δ| = **0.0**。
+
+**浮点严谨性**：引理 6/8/10 改变累加顺序 ⇒ 只声称**新族内
+ε-等价**，不声称逐位相同；相对 V12 旧族的 readout ε-等价
+仍不成立（换族差 1.45839），两者严格区分、不混用。
+
+**代价**：唯一新增构造期参数 ZV 表 12,288 B，冻结表总足迹
+19,222 → **31,510 B（+12,288）**；按总内存足迹口径是真实代价，
+不与 930 B 常驻状态或任何时间/质量收益冲抵。
+
+**边界**：恒等式依赖 P=1 / K=1 / zero_pole / 固定实极点基组，
+改旋钮须重证并另开一轮；V8
+`U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER` 与 V13
+`U5A_IMPOSSIBLE_WITHOUT_CAPABILITY_LOSS` 在 19 阶旧族内**不撤销**，
+并列登记、不冲抵；10M 台语料是 corpus.txt 确定性循环扩展
+（非独立语料）；规模化真训 / torch 三形式 / GPU 内核仍
+`NOT_EXECUTED`。
