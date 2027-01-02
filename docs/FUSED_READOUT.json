@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "kind": "常数项杠杆：读分支折叠使时间侧 U5a 可达",
+    "prereg": "docs/FUSED_READOUT_PREREG.md",
+    "proof": "docs/FUSED_READOUT.md",
+    "bench": "docs/FUSED_READOUT_10M.json",
+    "note": "能力口径沿用上一轮显式变更后的任务级口径"
+  },
+  "R2": {
+    "state_bytes": 930,
+    "state_bytes_real": 930,
+    "declared_equals_real": true,
+    "o1_shapes_constant": true,
+    "mcmillan_degree_per_dim": 5,
+    "P": 1,
+    "state_arrays": {
+      "v": [
+        128
+      ],
+      "t": [
+        128
+      ],
+      "occ": [
+        16
+      ],
+      "freq": [
+        16
+      ],
+      "pj": [
+        1
+      ],
+      "sgc": [
+        2,
+        1,
+        32
+      ],
+      "pb": [
+        3,
+        32
+      ]
+    }
+  },
+  "R3": {
+    "duals": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 1.013e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 1.155e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 1.196e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 1.454e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 9.8e-07,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 1.194e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 1.569e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 1.528e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 7.1e-07,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 1.191e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 1.613e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 1.356e-06,
+        "state_err": 0.0,
+        "minimal_vs_fused": 0.0
+      }
+    ],
+    "readout_max": 1.613e-06,
+    "state_max": 0.0,
+    "minimal_vs_fused_max": 0.0
+  },
+  "R4": {
+    "bpc": 6.41187,
+    "ref_bpc": 6.41187,
+    "delta": 0.0,
+    "not_worse": true,
+    "em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "ref_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "em_bitwise": true,
+    "single_path_note": "构造期折叠只作用于 10M 批量路径；单路建模/召回实现与降阶谱档同配置"
+  },
+  "R6": {
+    "reduced-spectrum": {
+      "us_per_token_local": 5.489,
+      "frozen_table": {
+        "J": 96,
+        "C": 18830,
+        "LUT": 256,
+        "const": 40
+      },
+      "frozen_total": 19222,
+      "state_bytes": 930
+    },
+    "fused-readout": {
+      "us_per_token_local": 3.521,
+      "frozen_table": {
+        "J": 96,
+        "C": 18830,
+        "LUT": 256,
+        "const": 40,
+        "G": 12288
+      },
+      "frozen_total": 31510,
+      "state_bytes": 930
+    },
+    "minimal-constants": {
+      "us_per_token_local": 3.807,
+      "frozen_table": {
+        "J": 96,
+        "C": 18830,
+        "LUT": 256,
+        "const": 40,
+        "G": 12288,
+        "C_full": 37636
+      },
+      "frozen_total": 69146,
+      "state_bytes": 930
+    }
+  },
+  "R6_verdict": {
+    "L1_fused": "ADOPTED",
+    "L2_minimal": "REJECTED",
+    "L3_pb_split": "ADOPTED (merged into L1)",
+    "L2_reason": "与 L1 逐位等价但更慢且多付 37636 B 冻结表"
+  },
+  "single_batch_duality": {
+    "max_abs_delta": 4.77e-07,
+    "within_tol": true
+  },
+  "frozen_table": {
+    "J": 96,
+    "C": 18830,
+    "LUT": 256,
+    "const": 40,
+    "G": 12288
+  },
+  "frozen_table_total": 31510,
+  "R5_detail": {
+    "reduced_spectrum_us_per_token": 5.666,
+    "fused_vs_reduced_speedup": 1.5643,
+    "mamba3_us_per_token": 5.144,
+    "reduced_us_per_token": 3.622,
+    "time_ratio_to_mamba3": 0.7041,
+    "time_not_worse_than_mamba3": true,
+    "state_ratio_to_mamba3": 0.8073,
+    "state_within_u5a": true,
+    "stream_bpc_vs_mamba3": -0.1888,
+    "stream_bpc_vs_v12": -0.0068
+  },
+  "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true,
+    "R6": true,
+    "R7": true
+  },
+  "verdict": "U5A_ATTAINABLE_IN_NEW_FAMILY",
+  "time_side": "TIME_SIDE_ATTAINABLE",
+  "elapsed_s": 225.13
+}

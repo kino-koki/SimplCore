@@ -28,6 +28,7 @@ import longctx_sgc_bench as L
 import omni_10m_bench as T
 from omni_10m_vectorized_chk import BatchVectorizedSymmetricChk
 from reduced_spectrum_batch import ReducedSpectrumBatch
+from fused_readout_batch import FusedReadoutBatch
 
 B = O.B
 D = B.D
@@ -63,6 +64,7 @@ def main():
         'sgc-omni': T.BatchOmni(),
         'omni-unified-zp': BatchVectorizedSymmetricChk(zero_pole=True),
         'reduced-spectrum': ReducedSpectrumBatch(sel=(7,), P=1),
+        'fused-readout': FusedReadoutBatch(),
     }
     tr, _ = corpus.windows(128, 8, 6, 0)
     W_by_arm = {}
@@ -124,8 +126,12 @@ def main():
 
     A = out['arms']
     m3 = A['mamba3']['throughput_last']
-    new = A['reduced-spectrum']
+    new = A['fused-readout']
     out['comparison'] = {
+        'reduced_spectrum_us_per_token': A['reduced-spectrum']['throughput_last'],
+        'fused_vs_reduced_speedup': round(
+            A['reduced-spectrum']['throughput_last']
+            / new['throughput_last'], 4),
         'mamba3_us_per_token': m3,
         'reduced_us_per_token': new['throughput_last'],
         'time_ratio_to_mamba3': round(new['throughput_last'] / m3, 4),
