@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/ci_entrypoint_check.py",
-  "created": "2027-01-02 10:30:47",
+  "created": "2027-01-02 11:16:33",
   "verdict": "PASS",
   "gates": {
     "W1": true,

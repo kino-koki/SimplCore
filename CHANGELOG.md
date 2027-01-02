@@ -12048,3 +12048,47 @@ T4 为假只是把「时间不劣」升级为 10M 台下的实测结论，
 有机器负载差异，不冲抵、不回填、不挑档呈现；同轮内四臂比较才有效。
 建模台 us/tok、10M 流式台 us/tok、step 中位耗时三口径互不冲抵；
 规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
+
+
+## 2027-01-01 — V9：恒等反查消除（未知杠杆，零代价显著加速）
+
+承接用户「可能是未知杠杆，需要自己去找，并且完全不丢失任何现有质量和能力，
+甚至有显著提升」，产物前预注册
+`docs/OMNI_TID_IDENTITY_PREREG.md`（I1~I6 不放宽），
+实证 `docs/OMNI_TID_IDENTITY.json` / `.md`，综合报告
+`docs/OMNI_TID_IDENTITY_RESEARCH.md`；新增
+`scripts/omni_tid_identity.py` / `_bench.py` /
+`scripts/omni_10m_tid_identity.py`。
+
+**杠杆与恒等式引理**：`X = E*g`，`xf = E[t]*(1+u_gain*w) = X[t]`，
+`tid_exact(X, xf) ≡ t`（距离 0 唯一）。各旧档每步对 `(V,D)` 码本做
+距离计算 + argmin 是结构性冗余：答案在调用方已知（token id），
+且 `xf` 可由冻结表 `X[t]` 直接查得。新档以 token id 为输入，
+`xf=X[t]` / `tid=t`，其余递推、写规则、极点基组、局部卷积、
+求和顺序逐式不变；不新增状态键、不新增冻结表、不改算子。
+
+**结论 `IDENTITY_LEVER_PASS`（I1~I6 全 PASS）**：
+I1 恒等式 3 seeds × 全 V=96 违例 0；I2 12 档对偶 × 2 档 readout /
+共有状态 max|Δ| = **0**；I3 建模台 bpc 6.4145 与召回 EM 四格逐位相同；
+I4 状态实占 2857 / 2729 B 不变、账目 diff=0；I6 独立可选实现。
+
+**10M 同口径台六臂**（10M token / 64 路 / 同 corpus / codec / ridge）：
+`mamba3` 1152 B / 2.552 us/tok / 6.5851 bpc；`sgc-omni` 16064 / 9.752 /
+6.4031；`omni-lever3` 2857 / 14.682 / 6.4031；`omni-zero-pole` 2729 /
+15.012 / 6.4031；**`omni-tid-lever3` 2857 / 9.081 / 6.4031**；
+**`omni-tid-zp` 2729 / 9.090 / 6.4031**。
+
+**显著提升**：相对各自基线省 **38.15% / 39.45%** 时间；
+`omni-tid-zp` 比折叠历史档还快 **6.79%**，状态仅其 1/5.9
+（省 13335 B，−83.01%）；单路 ABA step 中位耗时 −13.34% / −18.39%。
+四 Omni 档 `stream_bpc` 全部 6.4031，相对 mamba3 领先 0.182 bpc；
+六臂状态恒定、数值有限。10M 台上 `omni-tid-zp` 是**状态最小且
+时间最省**的 Omni 档，且无任何质量或能力损失。
+
+**边界**：本轮是 Omni 族内零代价加速，**不是 U5a 达标声明**；
+不重定义 U5a、不撤销 V7 `NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY`
+与 V8 `U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER`。最优新档相对 mamba3
+仍为状态 2.369×、时间 3.562×，如实登记。恒等式依赖固定嵌入表 +
+构造期增益族；换 codec 族 / 连续输入 / 换 tokenizer / 动态增益
+不自动外推。建模台 / 10M 台 / step 中位三口径不冲抵；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
