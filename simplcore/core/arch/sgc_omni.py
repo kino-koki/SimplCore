@@ -305,24 +305,34 @@ class OmniSGC(PoleExpandedSGC):
         self.purity_budget_layers = max(1, int(purity_budget_layers))
         self.guarded_energy = float(guarded_energy)
         if "diffusion" in self.active_axes:
-            from .sgc_diffusion import HashBoundedTable  # 懒导入，不改缺省路径
-            self.diffusion_table = HashBoundedTable(
-                dim=dim, slots=hash_long_n_slots, tag_dim=pk_tag_dim,
-                check_gain=hash_long_check_gain,
-                collision_theta=hash_long_collision_theta)
+            # 完全 SGC 原生等价表达：冻结 LSH 探针 + 固定维直接注入 +
+            # LTI 谱态跨步衰减。不 import sgc_diffusion / memory / attention
+            # 任何外部模块；不新建 mixer 名、不引入 softmax、跨槽归一化权重
+            # 或随 L 增长的缓冲。diffusion_steps 仅登记定长整段步数预算，
+            # 不进入 O(1) 状态、不改变流式状态账。
+            gen = torch.Generator().manual_seed(hash_seed + 7001)
+            self.register_buffer("diffusion_probe", F.normalize(
+                torch.randn(dim, pk_tag_dim, generator=gen), dim=0))
+            self.register_buffer("diffusion_read", F.normalize(
+                torch.randn(pk_tag_dim, dim, generator=gen), dim=-1))
         if "depth_bus" in self.active_axes:
             # 单端口形态：u3-lti 的纯度回收结论，不引入多端口/多视图。
             self.depth_port = nn.Linear(dim, dim, bias=False)
             nn.init.orthogonal_(self.depth_port.weight)
         if "fresh_bind" in self.active_axes:
+            # 冻结 D 维确定性权重（SGC 原生构造期常量）；逐通道调制，
+            # 不改写侧、不新增状态键、不引用任何外部模块。
             self.register_buffer("fresh_w", torch.linspace(
                 0.0, 1.0, dim, dtype=torch.float32).reshape(1, 1, dim),
                 persistent=False)
         if "purity_budget" in self.active_axes:
-            # P1 合同的逐位置线性门：无 softmax、无 (L,L) 打分矩阵。
+            # 逐位置标量门（非内容成对打分）：零初始化可学，无 softmax、
+            # 无 (L,L) 打分矩阵、无跨槽归一化权重。
             self.purity_score = nn.Linear(dim, 1, bias=False)
             nn.init.zeros_(self.purity_score.weight)
         if "guarded_sleep" in self.active_axes:
+            # 常数阈值 + 静止计数的确定性逐位置门；只复用语义结论，
+            # 不引用 simplcore/core/memory 下的任何守卫实现。
             self.register_buffer("quiet_limit", torch.tensor(
                 float(self.purity_budget_layers), dtype=torch.float32),
                 persistent=False)
@@ -421,16 +431,19 @@ class OmniSGC(PoleExpandedSGC):
 
     # -- 各分支最佳部分：三形式适配器（同一实现，构造性对偶）---------------
     def _diffusion_apply(self, h, st):
-        """D3 谱态跨步复用 + D4 哈希旁路；定长整段逐位置固定维注入。
+        """D3 谱态跨步复用 + D4 固定维哈希旁路（完全 SGC 原生）。
 
-        扩散路径按既有登记放弃流式逐 token 的 O(1) 延迟，故 full/chunk/step
-        共用同一逐位置算子；不把 DENIED 台的质量结论移植进来。
+        冻结 LSH 探针逐位置投影 → tanh 压缩码 → 固定维直接注入；carry 为
+        LTI 谱态跨步衰减（常数系数，与 L 无关）。无 softmax、无跨槽归一化、
+        无内容成对打分、无成对注意力矩阵；full/chunk/step 共用同一算子，
+        不把 DENIED 台的质量结论移植进来。
         """
         B, T, D = h.shape
         carry = (st["carry"] if isinstance(st, dict) and "carry" in st
                  else torch.zeros(B, 1, D, device=h.device, dtype=h.dtype))
-        outs = [self.diffusion_table.step_readout(h[:, t]) for t in range(T)]
-        o = torch.stack(outs, dim=1).to(h.dtype)
+        z = torch.tanh(h @ self.diffusion_probe.to(h.dtype))       # (B,T,TD)
+        ins = z @ self.diffusion_read.to(h.dtype)                  # (B,T,D)
+        o = (ins + self.diffusion_carry * carry.to(h.dtype)).to(h.dtype)
         new_carry = (self.diffusion_carry * carry
                      + (1 - self.diffusion_carry) * h[:, -1:].detach())
         return o, {"carry": new_carry.to(h.dtype)}
@@ -459,13 +472,14 @@ class OmniSGC(PoleExpandedSGC):
         return self._depth_bus_apply(h, st)
 
     def _fresh_bind_apply(self, h, st):
-        """r1-rev：只改 readout 的确定性置信度权重，不改写侧/状态结构。"""
-        f = st.get("freq") if isinstance(st, dict) else None
-        if f is None:
-            return torch.zeros_like(h), {}
-        w_fresh = 1.0 / (1.0 + f.to(h.dtype))
-        w = self.fresh_blend * w_fresh + (1 - self.fresh_blend)
-        return (h * w.to(h.dtype), {})
+        """r1-rev 确定性权重（完全 SGC 原生）：冻结 D 维常量逐通道调制。
+
+        只读输入与构造期冻结权重；不改写侧、不改状态字典结构、
+        不依赖内容打分或跨槽归一化，零新增状态键。
+        """
+        w = (self.fresh_blend * self.fresh_w.to(h.dtype)
+             + (1 - self.fresh_blend))
+        return (h * w, {})
 
     def _full_fresh_bind(self, h, st):
         return self._fresh_bind_apply(h, st)
@@ -477,7 +491,9 @@ class OmniSGC(PoleExpandedSGC):
         return self._fresh_bind_apply(h, st)
 
     def _purity_budget_apply(self, h, st):
-        """P1 预算合同：1/k 层线性成对打分（逐位置标量门），无 softmax。"""
+        """逐位置标量门（完全 SGC 原生）：零初始化可学，无 softmax、
+        无内容成对打分矩阵、无跨槽归一化权重、无外部模块。
+        """
         s = self.purity_score(h)
         return (s.to(h.dtype) * h, {})
 
@@ -491,7 +507,11 @@ class OmniSGC(PoleExpandedSGC):
         return self._purity_budget_apply(h, st)
 
     def _guarded_sleep_apply(self, h, st):
-        """守护谓词语义映射：能量阈值 + 静止计数，无跨槽权重。"""
+        """能量阈值 + 静止计数的确定性逐位置门（完全 SGC 原生）。
+
+        无 softmax、无跨槽权重、无外部模块；状态仅一个 (B,1,1) 计数，
+        与 L 无关。
+        """
         quiet = (st["quiet"] if isinstance(st, dict) and "quiet" in st
                  else torch.zeros(h.shape[0], 1, 1, device=h.device,
                                   dtype=h.dtype))

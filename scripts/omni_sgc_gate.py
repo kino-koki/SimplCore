@@ -46,8 +46,9 @@ MODULE_COVERAGE = {
     "sgc_expanded.py": "spectral 轴等价覆盖（ExpandedSGC = bank + pk 同一组合）",
     "sgc_pole_expand.py": "主干：直接继承 PoleExpandedSGC；PoleRecallSGC 由 pole 主干 + spectral 轴等价覆盖",
     "fastpath.py": "构造参数透传：fast_proj / compile_forward",
-    "sgc_diffusion.py": "扩散轴：由内容总线的 diffusion 轴统一消费（互斥已解除），"
-                        "缺省轴增益零初始化、冻结态逐位不变；DENIED 结论并列保留",
+    "sgc_diffusion.py": "扩散轴：由内容总线的 diffusion 轴以 SGC 原生原语统一消费"
+                        "（互斥已解除、不引入本模块）；缺省轴增益零初始化、"
+                        "冻结态逐位不变；DENIED 结论并列保留",
 }
 MIXER_NAMES = ("sgc", "sgc-nogate", "sgc-nolocal", "sgc-h", "sgc-h-long")
 

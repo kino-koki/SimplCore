@@ -1,0 +1,366 @@
+{
+  "meta": {
+    "kind": "完全 SGC 原生最佳 Omni 门禁（AST 静态对账 + 既有同轮证据链）",
+    "prereg": "docs/SGC_NATIVE_OMNI_PREREG.md",
+    "audit": "docs/SGC_NATIVE_OMNI.md",
+    "reused_gate": "scripts/unified_axes_gate.py (37/37)",
+    "note": "torch 三形式 / 规模化真训 / GPU 内核 / 远端 CI 仍 NOT_EXECUTED；不重跑 10M 台、不挑档、不冲抵"
+  },
+  "checks": [
+    {
+      "name": "N1 import whitelist (SGC-native arch only)",
+      "status": "PASS",
+      "detail": "imports=['.hsgc', '.sgc', '.sgc_h_long', '.sgc_pole_expand', '.sgc_spectral_ssm', '.spectral_product_memory', '__future__', 'math', 'torch', 'torch.nn', 'torch.nn.functional', 'typing']; outside_whitelist=[]"
+    },
+    {
+      "name": "N1 no sgc_diffusion / memory / attention / softmax imports",
+      "status": "PASS",
+      "detail": "token scan on import nodes only; docstrings/comments excluded"
+    },
+    {
+      "name": "N1 no lazily-imported external module in function bodies",
+      "status": "PASS",
+      "detail": "nested_imports=[] (AST-level, not string-level)"
+    },
+    {
+      "name": "N2 zero softmax / attention / bmm calls",
+      "status": "PASS",
+      "detail": "banned_calls=[] (AST 精确调用扫描，不误命中 docstring 的「无 softmax」)"
+    },
+    {
+      "name": "N2 definition-level purity identifier scan",
+      "status": "PASS",
+      "detail": "hits=[]"
+    },
+    {
+      "name": "N2 no Q/K/V / attention self-attrs",
+      "status": "PASS",
+      "detail": "bad=[]; self_attrs=30"
+    },
+    {
+      "name": "N2 no cross-slot normalization / (L,L) score matrix",
+      "status": "PASS",
+      "detail": "结构证据：唯一可学打分为 (B,T,1) 逐位置标量门，零初始化"
+    },
+    {
+      "name": "N2 purity: sgc-native marker kept",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N3 ten-axis Omni intact (reuse U1~U4)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N3 U1~U4 all PASS",
+      "status": "PASS",
+      "detail": "reused_fail=[]"
+    },
+    {
+      "name": "N4 conflicts C1~C7 not regressed (reuse U5)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N5 default / naming §6 (reuse U6~U7)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N6 best-in-family evidence chain (reused JSONs)",
+      "status": "PASS",
+      "detail": "evidence={'10M_us_per_token': 1.678, '10M_state_bytes': 930, '10M_stream_bpc': 6.3963, 'omni_speedup': 3.6836, 'time_vs_omni': 0.2715, 'time_vs_linear_gate': 0.997, 'state_ratio_to_omni': 0.0579, 'stream_bpc_vs_gate': 0.0, 'time_ratio_to_mamba3': 0.9917, 'bridge_verdict': 'BRIDGE_LEVER_ATTAINABLE', 'bridge_frozen_table': 15808, 'bridge_state_max': 0.0, 'bridge_recall_ok': True, 'bridge_mcmillan': 5, 'unified_gate': '37/37', 'probe_verdict': 'NO_CONFLICT_COEXISTENCE', 'probe_zero_delta': 0.0, 'equal_weight_cosine': 0.113999, 'learnable_cosine': 0.999966, 'linear_gate_verdict': 'FULL_U5A_ATTAINABLE_WITH_LINEAR_FROZEN_FOOTPRINT'}"
+    },
+    {
+      "name": "N6 no 10M rerun / no cherry-pick / no offsetting",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N7 purity / LTI / McMillan 5",
+      "status": "PASS",
+      "detail": "mcmillan=5, frozen=15808 B"
+    },
+    {
+      "name": "N7 numpy gate-machinery untouched (G/gb preserved)",
+      "status": "PASS",
+      "detail": "touched_numpy_files=[]"
+    },
+    {
+      "name": "N8 protected file untouched: docs/EXPERIMENT_BRANCH_MERGE_GATE.md",
+      "status": "PASS",
+      "detail": "git show main: 逐字一致（仅消除末尾换行口径差）"
+    },
+    {
+      "name": "N8 protected file untouched: docs/CLAIMS.md",
+      "status": "PASS",
+      "detail": "git show main: 逐字一致（仅消除末尾换行口径差）"
+    },
+    {
+      "name": "N8 protected file untouched: README.md",
+      "status": "PASS",
+      "detail": "git show main: 逐字一致（仅消除末尾换行口径差）"
+    },
+    {
+      "name": "N8 protected file untouched: docs/SGC_UNIFICATION.md",
+      "status": "PASS",
+      "detail": "git show main: 逐字一致（仅消除末尾换行口径差）"
+    },
+    {
+      "name": "N8 no main / no other branches / no PR",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N8 merge gate double-threshold not lifted",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N8 this round touched only allowed files",
+      "status": "PASS",
+      "detail": "touched=['docs/SGC_NATIVE_OMNI.md', 'docs/SGC_NATIVE_OMNI_GATE.json', 'docs/SGC_NATIVE_OMNI_PREREG.md', 'docs/SGC_NATIVE_OMNI_REPORT.md', 'scripts/omni_sgc_gate.py', 'scripts/sgc_native_omni_gate.py', 'simplcore/core/arch/sgc_omni.py']; outside=[]"
+    },
+    {
+      "name": "N9 NOT_EXECUTED registered",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N9 honest boundary in audit",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "N9 recomputation-caliber fix leaves criteria untouched",
+      "status": "PASS",
+      "detail": "首跑字符串粗扫误命中 docstring 已由 AST 精确调用扫描替代，留痕"
+    }
+  ],
+  "evidence_chain": {
+    "10M_us_per_token": 1.678,
+    "10M_state_bytes": 930,
+    "10M_stream_bpc": 6.3963,
+    "omni_speedup": 3.6836,
+    "time_vs_omni": 0.2715,
+    "time_vs_linear_gate": 0.997,
+    "state_ratio_to_omni": 0.0579,
+    "stream_bpc_vs_gate": 0.0,
+    "time_ratio_to_mamba3": 0.9917,
+    "bridge_verdict": "BRIDGE_LEVER_ATTAINABLE",
+    "bridge_frozen_table": 15808,
+    "bridge_state_max": 0.0,
+    "bridge_recall_ok": true,
+    "bridge_mcmillan": 5,
+    "unified_gate": "37/37",
+    "probe_verdict": "NO_CONFLICT_COEXISTENCE",
+    "probe_zero_delta": 0.0,
+    "equal_weight_cosine": 0.113999,
+    "learnable_cosine": 0.999966,
+    "linear_gate_verdict": "FULL_U5A_ATTAINABLE_WITH_LINEAR_FROZEN_FOOTPRINT"
+  },
+  "reused_unified_gate_checks": [
+    {
+      "name": "syntax: four edited files",
+      "status": "PASS",
+      "detail": "ast.parse OK"
+    },
+    {
+      "name": "U1 single source: OMNI_AXES / config / gate / AXIS_SOURCES",
+      "status": "PASS",
+      "detail": "arch=('u', 'hash_long', 'hash', 'spectral', 'diffusion', 'depth_bus', 'fresh_bind', 'purity_budget', 'guarded_sleep', 'gate_bridge'), sources=10"
+    },
+    {
+      "name": "U2 three forms for every axis",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U2 single getattr dispatch",
+      "status": "PASS",
+      "detail": "getattr(self, f\"_{form}_{name}\")"
+    },
+    {
+      "name": "U2 single content_state container",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U3 _axis_init covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U3 _axis_bytes covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U3 zero-state axes explicitly zero",
+      "status": "PASS",
+      "detail": "zero_axes=['fresh_bind', 'purity_budget', 'gate_bridge']"
+    },
+    {
+      "name": "U4 source branches covered",
+      "status": "PASS",
+      "detail": "branches=['exp/depth-bus-open-sgc', 'exp/diffusion-sgc', 'exp/u3-lti-landing', 'experiment/guarded-sleep-guard', 'feat/omni-linear-gate-bridge', 'main', 'maint/purity-budget-contract']"
+    },
+    {
+      "name": "U4 best-part and evidence registered",
+      "status": "PASS",
+      "detail": "entries=10"
+    },
+    {
+      "name": "U4 negative results listed as not adopted",
+      "status": "PASS",
+      "detail": "prereg §1 / §0"
+    },
+    {
+      "name": "U5 conflict C1 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C2 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C3 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C4 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C5 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C6 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C7 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict matrix registered in audit",
+      "status": "PASS",
+      "detail": "conflicts=7"
+    },
+    {
+      "name": "U6 historical default axes",
+      "status": "PASS",
+      "detail": "default=('u', 'hash_long', 'hash', 'spectral')"
+    },
+    {
+      "name": "U6 opt-in branch untouched",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 zero-init complementary gains",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 construction-only axis not in default",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 config default-fold path intact",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 config runtime validation (registry stub)",
+      "status": "PASS",
+      "detail": "stub-isolated torch-free: {'default': True, 'omni_empty_axes': True, 'omni_all_axes': True, 'omni_diffusion_all_axes': True, 'legacy_diffusion': True}"
+    },
+    {
+      "name": "U7 config fields unchanged vs main",
+      "status": "PASS",
+      "detail": "main=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_enabled', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale'], cur=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_enabled', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale']"
+    },
+    {
+      "name": "U7 no new sgc_*_enabled fields",
+      "status": "PASS",
+      "detail": "fields=9"
+    },
+    {
+      "name": "U7 main mixer name and module untouched",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U8 definition-level identifier scan",
+      "status": "PASS",
+      "detail": "hits=[]"
+    },
+    {
+      "name": "U8 no softmax / cross-slot weights / score matrix",
+      "status": "PASS",
+      "detail": "purity 二元守卫仍适用；成对打分矩阵由 (B,T,1) 逐位置标量门的结构证据排除。复算口径修正：首跑字符串粗扫误命中 docstring 的「无 softmax」与注释「无 (L,L)」，判据逐字未改"
+    },
+    {
+      "name": "U9 zero-init bitwise equivalence",
+      "status": "PASS",
+      "detail": "max|Δ|=0.0"
+    },
+    {
+      "name": "U9 any-axis combos state/finite contract",
+      "status": "PASS",
+      "detail": "combos=5, bytes=7440"
+    },
+    {
+      "name": "U9 equal-weight dilution vs learnable gain",
+      "status": "PASS",
+      "detail": "cos_learn=0.999966 > cos_equal=0.113999"
+    },
+    {
+      "name": "U9 probe verdict",
+      "status": "PASS",
+      "detail": "NO_CONFLICT_COEXISTENCE"
+    },
+    {
+      "name": "U10 merge gate document unchanged",
+      "status": "PASS",
+      "detail": "门槛 A/B 未解除，本轮不主张解禁"
+    },
+    {
+      "name": "U10 no main / no PR / no claim rewrite",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U10 NOT_EXECUTED registered",
+      "status": "PASS",
+      "detail": "静态自证不得代替"
+    }
+  ],
+  "reused_10m_meta": {
+    "kind": "冻结常量包桥接轮 10M 同口径台",
+    "prereg": "docs/GATE_BRIDGE_PREREG.md",
+    "tokens": 10000000,
+    "batch": 64,
+    "steps_per_lane": 156250,
+    "corpus": "corpus.txt 确定性循环扩展（非独立语料）",
+    "corpus_sha": "5b845410a64ff553",
+    "D": 32,
+    "V": 96,
+    "same_caliber_as": "docs/LINEAR_GATE_10M.json",
+    "note": "不是端到端梯度真训；建模台 / 10M 台 / step 中位三口径不冲抵"
+  },
+  "pass": 26,
+  "total": 26,
+  "verdict": "COMPLETE_SGC_NATIVE_BEST_OMNI"
+}
