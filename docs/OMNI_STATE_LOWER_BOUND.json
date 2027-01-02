@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "kind": "V13 U5a 可达性结构性判定：定理数值核验 + 三类新族杠杆穷举",
+    "prereg": "docs/OMNI_STATE_LOWER_BOUND_PREREG.md",
+    "proof": "docs/OMNI_STATE_LOWER_BOUND.md",
+    "note": "数值只作佐证；定理与证明见 proof 文档，不以此代替"
+  },
+  "N1_N2": {
+    "poles": 19,
+    "distinct_poles": 19,
+    "denominator_degree": 19,
+    "denominator_max_imag": 0.0,
+    "mcmillan_degree_per_dim": 19,
+    "state_dimension": 608,
+    "explicit_min_bytes": 2432,
+    "current_sgc_pb_bytes": 2432,
+    "krylov_rank_per_dim": 19,
+    "krylov_rank_analytic": 19,
+    "vandermonde_condition_number": 5638960871210.238,
+    "vandermonde_min_sv_ratio": 1.773376377029868e-13,
+    "analytic_vandermonde_det_abs": 1.7322920751697296e-41,
+    "controllability_rank_total": 608,
+    "alphabet_rank": 32,
+    "alpha_max": 0.6133267283439636,
+    "reachable_diff_matrix_shape": [
+      628,
+      608
+    ],
+    "reachable_diff_rank": 608,
+    "reachable_diff_max": 14.600558280944824,
+    "state_abs_max_observed": 22.05189323425293
+  },
+  "N3": {
+    "R": 10.0,
+    "eps": 2e-05,
+    "dim": 608,
+    "bits_per_dim": 19.931568569324174,
+    "total_bits": 12118.393690149098,
+    "lower_bound_bytes": 1514.7992112686372,
+    "mamba3_bytes": 1152,
+    "ratio_to_mamba3": 1.3149298708929142,
+    "strictly_greater": true
+  },
+  "N5": {
+    "bits_per_dim_needed": 15.157894736842104,
+    "eps_prime": 0.0005470776953966407,
+    "eps_prime_over_tol": 27.353884769832035,
+    "v4_ld_half_precision_err": 0.0041671,
+    "v12_fp16_err": 0.0041671,
+    "quality_loss_bound_exceeded": true
+  },
+  "lever_A": {
+    "name": "A: VQ / PCA 主子空间投影",
+    "samples": 420,
+    "spectrum_tail": [
+      0.5093643236677153,
+      0.4810120158936163,
+      0.44596971252745843,
+      0.38945503854015073,
+      8.138305825272998e-14
+    ],
+    "candidates": [
+      {
+        "k": 288,
+        "state_bytes": 1152,
+        "explained_variance": 0.9972944228413277,
+        "readout_max_err": 4.5653765,
+        "pass": false
+      },
+      {
+        "k": 379,
+        "state_bytes": 1516,
+        "explained_variance": 0.9999138378682805,
+        "readout_max_err": 1.2378412,
+        "pass": false
+      }
+    ],
+    "verdict": "REJECTED",
+    "reason": "可达集满维 608，低维投影在 ≤1152 B 下残差远超 ε"
+  },
+  "lever_B": {
+    "name": "B: 共享驱动熵编码",
+    "alphabet": 96,
+    "bits_per_step": 6.584962500721156,
+    "bits_needed_for_cover": 12118.393690149098,
+    "K_from_information": 1841,
+    "K_from_kernel_decay": 10815,
+    "bytes_information": 1515.364495478456,
+    "bytes_decay": 8902.046180662413,
+    "verdict": "REJECTED",
+    "reason": "即使无损熵编码，K 步历史已超 1152 B；且 ρ=0.999 的核衰减要求 K≈10815，更劣"
+  },
+  "lever_C": {
+    "name": "C: 低阶有理逼近（≤7 阶）",
+    "kernel_length": 4096,
+    "selected_poles": [
+      0.9995,
+      0.9910338983050848,
+      0.9402372881355934,
+      0.5931271186440679,
+      0.9825677966101696,
+      0.8725084745762712,
+      0.5
+    ],
+    "max_approx_err_normalized": 0.0199656,
+    "state_bytes_if_7th_order": 896,
+    "verdict": "REJECTED",
+    "reason": "19 个互异极点 ⇒ McMillan 度 608 不可约；7 阶逼近的脉冲响应残差远超 ε，改变传递函数即丢能力"
+  },
+  "gates": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true
+  },
+  "verdict": "STRUCTURAL_NONATTAINABILITY_PROVEN",
+  "u5a_verdict": "U5A_IMPOSSIBLE_WITHOUT_CAPABILITY_LOSS",
+  "nearest_attainable_boundary_bytes": 1514.7992112686372,
+  "remaining_compression_bytes": 1214.2,
+  "elapsed_s": 52.85
+}
