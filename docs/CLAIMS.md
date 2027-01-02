@@ -171,6 +171,8 @@ GPU 内核收益、README §1 的常数优势兑现、以及 `FASTPATH_BENCH` §
 | 集成版文件内容署名与 git 身份统一为 kino-koki | 版权行 / __author__ / authors / LICENSE / delivery 判据同步；omni gate 79/81，余 2 项 CI 接线 FAIL 如实登记 | 静态自证 | `kino-koki` | `docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md` | 2027-01-01 |
 | 有限精度状态族信息论下界：任何量化/反馈/舍入/分层表示均不可达 U5a | N=19 阶 × D=32 × log2(2R/ε)/8；ε=2e-5 ⇒ 19.932 bit/维，B_min 1514.8 B > 1152 B；7 候选 × 12 档对偶可行域为空 | 判负 | `1514.8` | `docs/OMNI_FINITE_PRECISION.json` | 2027-01-01 |
 | 16 bit 谱状态量化误差与 V4 L-D 半精度判负读数逐位相同 | 两条独立路径同一误差界；fp16 / int16 / int16-stochastic 三档均 0.0041671；int8 建模台 bpc 6.4162 vs 6.4145 如实登记 | 判负 | `0.0041671` | `docs/OMNI_FINITE_PRECISION.json` | 2027-01-01 |
+| 10M 同口径台重跑最优档：U5a 时间不劣不可达 | 同台 10M token / 64 路；omni-zero-pole 2729 B、15.285 us/tok（6.011× mamba3）、流式 bpc 6.4031 逐位不劣；12 档对偶 × 2 臂 max&#124;Δ&#124;=6e-7 | 判负 | `15.285` | `docs/OMNI_10M_V8.json` | 2027-01-01 |
+| 10M 同口径台状态-时间交换率 | 相对折叠历史档：状态 −83.01%（16064→2729 B）、时间 +59.83%（9.563→15.285）、bpc 6.4031 逐位不变；四臂状态恒定 / 数值有限 | 已证·机制对照 | `83.01` | `docs/OMNI_10M_V8.json` | 2027-01-01 |
 
 ## 边界
 

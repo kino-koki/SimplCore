@@ -12008,3 +12008,43 @@ int16-stochastic 1513 B / 0.0041671。参考 step 82.707 μs。
 规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
 能力密度 20.86×、10M 台质量领先 0.182 bpc、状态与长度无关照旧成立，
 与「更便宜」结论并列登记、不互相冲抵。
+
+
+## 2027-01-01 — V8：10M 同口径台重跑最优档，时间不劣口径落定
+
+承接 `docs/OMNI_ABSOLUTE_CHEAPER_RESEARCH.md` §5 路径 3 与 V7 遗留
+`NOT_EXECUTED` 子项，产物前预注册
+`docs/OMNI_10M_SAME_CALIBER_PREREG.md`（T1~T6 不放宽），
+实证 `docs/OMNI_10M_V8.json` / `.md`，综合报告
+`docs/OMNI_10M_SAME_CALIBER_RESEARCH.md`；新增
+`scripts/omni_10m_lever3.py` / `scripts/omni_10m_v8_bench.py`。
+既有 `docs/OMNI_10M_BENCH.json` 原文件不改写。
+
+**同台口径**：10,000,000 token、64 路并发、156250 步/路、同 corpus
+循环扩展、同 codec、同闭式 ridge readout、同流式 held-out bpc。
+四臂实测（每路状态 / us/tok / 流式 bpc）：
+`mamba3` 1152 B / 2.543 / 6.5851；`sgc-omni` 16064 B / 9.563 / 6.4031；
+`omni-lever3` 2857 B / 14.763 / 6.4031；`omni-zero-pole`
+**2729 B / 15.285 / 6.4031**。
+
+**结论 `U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER`（T4 FAIL）**：
+最优档状态 2.369× mamba3、质量逐位不劣（6.4031，领先 0.182 bpc，
+T5 PASS）的代价是时间 **6.011×**。相对折叠历史档，零极点档省
+**83.01%** 状态、时间 **+59.83%**、bpc 逐位不变 ——
+「换时间不换质量/换内存」在 10M 同口径台上的实测版。
+四臂 `state_constant=True`、`all_finite=True`，吞吐比 0.985~1.031。
+
+**T2 批量公式忠实性**：新 `BatchLever3` / `BatchZeroPole` 与单路实现
+逐式同构，12 档对偶 × 2 臂 readout max|Δ| = **6e-7**（≤2e-5）、
+共有状态 max|Δ| = **0**，非另写近似。判据 T1/T2/T3/T5/T6 PASS。
+
+**U5a 两侧各自独立封死**：状态侧 V7 信息论下界
+B_min=1514.8 B > 1152 B；时间侧本轮 10M 同口径实测 6.011×。
+T4 为假只是把「时间不劣」升级为 10M 台下的实测结论，
+**不撤销** V7 的 `NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY`。
+
+**口径差异如实登记**：本轮重跑 `sgc-omni` 9.563 / `mamba3` 2.543
+（3.761×），与既有 `OMNI_10M_BENCH.json` 6.615 / 1.567（4.221×）
+有机器负载差异，不冲抵、不回填、不挑档呈现；同轮内四臂比较才有效。
+建模台 us/tok、10M 流式台 us/tok、step 中位耗时三口径互不冲抵；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。

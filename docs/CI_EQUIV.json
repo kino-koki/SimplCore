@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/check_ci_equiv.py",
-  "created": "2027-01-01 22:11:40",
+  "created": "2027-01-02 10:26:57",
   "source": "deploy/ci/ci.yml",
   "make_targets": [
     "check",
