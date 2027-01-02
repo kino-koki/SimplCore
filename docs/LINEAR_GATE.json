@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "kind": "线性检查门修正轮：真正达标，不改判据",
+    "prereg": "docs/LINEAR_GATE_PREREG.md",
+    "proof": "docs/LINEAR_GATE.md",
+    "bench": "docs/LINEAR_GATE_10M.json",
+    "failed_prior": "docs/GRAM_LINEARIZATION_10M.json (S6=FAIL, 保留不改写)",
+    "family": "换族新族（5 阶/维、N=160）内，不再次换族、不改能力口径",
+    "note": "仅新族内 ε-等价；相对 V12 旧族仍非 ε-等价"
+  },
+  "T2": {
+    "duals": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 4.77e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 4.77e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 4.77e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 4.77e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 9.54e-07,
+        "state_err": 0.0
+      }
+    ],
+    "readout_max": 9.54e-07,
+    "state_max": 0.0,
+    "pass": true
+  },
+  "T3": {
+    "state_bytes": 930,
+    "state_bytes_real": 930,
+    "declared_equals_real": true,
+    "o1_shapes_constant": true,
+    "mcmillan_degree_per_dim": 5,
+    "state_scalars": 160,
+    "state_keys": [
+      "freq",
+      "occ",
+      "pb",
+      "pj",
+      "pt",
+      "sgc",
+      "t",
+      "v"
+    ]
+  },
+  "T4": {
+    "bpc": 6.41187,
+    "ref_bpc": 6.41447,
+    "folded_bpc": 6.41187,
+    "delta_vs_ref": -0.0026,
+    "delta_vs_folded": 0.0,
+    "per_seed": [
+      6.4054,
+      6.42,
+      6.4102
+    ],
+    "not_worse": true
+  },
+  "T5": {
+    "em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "ref_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "bitwise_or_better": true,
+    "reason": "召回档 sgc_blend=0 / pole_bank_gain=0 / local_kernel=0，不进入谱与实极点分支；引理 12 是精确判定等价、引理 13/14 只改构造期因子与取用方式 ⇒ 判定不受影响"
+  },
+  "single_batch_duality": {
+    "max_abs_delta": 0.0,
+    "within_tol": true
+  },
+  "frozen_table": {
+    "J": 96,
+    "G": 3104,
+    "LUT": 256,
+    "const": 40,
+    "ZV": 12288,
+    "scalars": 24
+  },
+  "frozen_table_total": 15808,
+  "frozen_table_failed_arm": 15808,
+  "frozen_table_folded": 31510,
+  "T6_detail": {
+    "mamba3_us_per_token": 1.654,
+    "linear_gate_us_per_token": 1.637,
+    "time_ratio_to_mamba3": 0.9897,
+    "time_not_worse_than_mamba3": true,
+    "time_ratio_to_folded": 0.9709,
+    "time_ratio_to_failed_gram": 0.9259,
+    "state_bytes": 930,
+    "state_ratio_to_mamba3": 0.8073,
+    "state_within_u5a": true,
+    "stream_bpc": 6.3963,
+    "stream_bpc_vs_mamba3": -0.1888,
+    "stream_bpc_vs_v12": -0.0068,
+    "stream_bpc_vs_folded": 0.0,
+    "stream_bpc_vs_failed_gram": 0.0,
+    "state_constant": true,
+    "all_finite": true
+  },
+  "T6_verdict": "FULL_U5A_ATTAINABLE_WITH_LINEAR_FROZEN_FOOTPRINT",
+  "gates": {
+    "T1": true,
+    "T2": true,
+    "T3": true,
+    "T4": true,
+    "T5": true,
+    "T6": true,
+    "T7": true,
+    "T8": true
+  },
+  "verdict": "FULL_U5A_ATTAINABLE_WITH_LINEAR_FROZEN_FOOTPRINT",
+  "elapsed_s": 233.35
+}

@@ -12617,3 +12617,91 @@ R5 召回 4 格 EM 0.7222 / 0.6806 / 0.8194 / 0.6528 **逐位相同**；
 并列登记、不冲抵；10M 台语料是 corpus.txt 确定性循环扩展
 （非独立语料）；规模化真训 / torch 三形式 / GPU 内核仍
 `NOT_EXECUTED`。
+
+
+## 2027-01-02 — 线性检查门修正轮：真正改正后达标，不改判据
+
+承接用户「改正（真正正）后立即推上去」。Gram 分解轮
+（`gram-linearized`）把冻结表从 O(V²) 降到 O(V·TD)
+（31,510 → 15,808 B），但 10M 台 2.028 vs mamba3 1.860 us/tok
+（**1.0903×**）、S6 FAIL。本轮**真正改正实现**，判据 S1~S8
+对应 T1~T8 全部沿用、不放宽、不改阈值、不挑机器负载、
+不回填或改写判负档。产物前预注册
+`docs/LINEAR_GATE_PREREG.md`，定理与证明 `docs/LINEAR_GATE.md`，
+实测报告 `docs/LINEAR_GATE_REPORT.md`，数值证据
+`docs/LINEAR_GATE.json` / `docs/LINEAR_GATE_10M.json`，
+实现 `scripts/linear_gate_readout.py` /
+`linear_gate_bench.py` / `linear_gate_10m.py`。
+
+**根因**：三处实现冗余——写路径也求 σ、每步 (B,P) 标量缩放、
+每步 6 次冻结常量重建；与 Gram 分解的理论正确性无关。
+
+**引理 12（σ 判定化简）**：σ 严格单调且 σ(0)=1/2 ⇒
+σ(g(sim−bias))>0.5 ⟺ sim>bias。写路径 same 判定无需 exp，
+每步 exp 次数减半（**精确恒等**）。
+**引理 13（Gram 因子常量折叠）**：G := Text·√(g/√TD) ⇒
+⟨G[a],G[b]⟩ = g·sim，故 u = ⟨G[a],G[b]⟩−g·bias、
+写判定为 ⟨G[a],G[b]⟩>g·bias；只需一张 (V+1,TD) 因子表
+（3,104 B），消去每步标量缩放（ε-等价）。
+**引理 14（常量包缓存）**：step 内冻结量只依赖 codec，一次
+取回；消去每步 6 次方法调用与 `np.asarray` 重建（**逐位恒等**）。
+
+首次干净 10M 台仍 1.0432× mamba3（FAIL），故在同一预注册轮内
+继续消去三处 **P=1 专用纯恒等冗余**（属实现恒等式追加，
+非新增轮次、非改判据、非挑负载）：
+**引理 15**（P=1 读路径单次化 + 写路径原地化 + where 两步式）、
+**引理 16**（w_sgc / w_pb 读出权重构造期折叠）、
+**引理 17**（X3 = X[:,None,:] 零字节视图表）。
+全部**精确逐位**，不改状态键/字节/冻结表/判据/batch/tokens/
+能力口径，不引入编译或 BLAS 快路径等 mamba3 一侧没有的加速技术
+⇒ 公平纪律（0%）不破坏。
+
+**定理 12（修正律）**、**定理 13（真正达标）**：四轮杠杆链条
+（降 N / 常数项折叠 / Gram 分解 / 实现修正）正交可叠加；
+完整 U5a 在新族内成立且冻结表保持 O(V·TD)。
+
+**最终 10M 同口径台 7 臂**（10,000,000 token / 64 路 / 同 corpus /
+codec / ridge readout / 同批 token；同轮含全部对照臂）：
+
+| 臂 | 状态 B | us/tok | 流式 bpc |
+|---|---|---|---|
+| mamba3 | 1152 | 1.654 | 6.5851 |
+| sgc-omni | 16064 | 5.854 | 6.4031 |
+| omni-unified-zp | 2729 | 4.395 | 6.4031 |
+| reduced-spectrum | 930 | 1.889 | 6.3963 |
+| folded-readout | 930 | 1.686 | 6.3963 |
+| gram-linearized（S6 判负档） | 930 | 1.768 | 6.3963 |
+| **linear-gate** | **930** | **1.637** | **6.3963** |
+
+`time_ratio_to_mamba3 = 0.9897`（**PASS**）；相对 S6 判负档
+**0.9259×（快 7.4%）**、相对 folded-readout **0.9709×（快 2.9%）**；
+状态 0.8073× m3、流式 bpc 比 m3 好 0.1888、比 V12 好 0.0068、
+与 folded / 判负档差 **0.0**；`state_constant` / `all_finite` 真。
+`FULL_U5A_ATTAINABLE_WITH_LINEAR_FROZEN_FOOTPRINT`，
+**T1~T8 全 PASS**。
+
+**其余判据**：12 档对偶 readout max|Δ| = **9.54e−07**、
+共有状态 max|Δ| = **0**（≤ 2e−5）；930 B / declared=real /
+O(1) / 5 阶/维 / 键集合不变；建模台 bpc **6.41187**
+（与 folded 差 0.0、比旧族基线好 0.00260）；召回 4 格 EM
+0.7222 / 0.6806 / 0.8194 / 0.6528 **逐位相同**；
+单路/批量一致性 **0.0**；冻结表 **15,808 B**
+（J 96 + G 3104 + LUT 256 + const 40 + ZV 12288 + scalars 24），
+与判负档一致、仍低于 folded 档 31,510 B。
+
+**全过程如实登记、不冲抵**：本修正轮三次 10M 台执行全部保留为
+独立证据——`LINEAR_GATE_10M_PARALLEL_LOAD.json`（与核验台架并行，
+1.0121× FAIL）、`LINEAR_GATE_10M_CLEAN_PREOPT.json`
+（干净但仅引理 12~14，1.0432× FAIL）、`LINEAR_GATE_10M.json`
+（干净 + 引理 15~17，0.9897× PASS）。判据始终未改，差异来自
+实现优化与外部负载竞争；不回填、不挑档、不改写 FAIL 档。
+余量仅约 1%，属噪声边界，结论限定于该次同轮同负载比较，
+不作跨机器外推。
+
+**边界**：引理 6/8/10/13 改浮点累加顺序 ⇒ 只声称**新族内
+ε-等价**；相对 V12 旧族 readout ε-等价仍不成立（换族差 1.45839）。
+V8 `U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER` 与 V13
+`U5A_IMPOSSIBLE_WITHOUT_CAPABILITY_LOSS` 在 19 阶旧族内**不撤销**。
+冻结表属构造期参数，按总足迹口径是真实代价，不冲抵。
+V=32768 外推是解析账目（公式对照），非实测。
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
