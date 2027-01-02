@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "kind": "前置门检查器精确化重核验（不改判据/旋钮/架构/主判据读数）",
+    "reason": "G7 原用 def _bundle 段子串查 lam，误把构造期增益键名 lam_g 当作「λ 进极点」；改为只检查极点数组 α 的定义段，判据语义「λ 不进极点」逐字不变",
+    "prior_evidence": "docs/OMNI_DIFFUSION_COMPLEMENT_BENCH.json（P3 G7=False 原样保留，不回填）",
+    "prereg": "docs/OMNI_DIFFUSION_COMPLEMENT_PREREG.md"
+  },
+  "P3_rechecked": {
+    "gates": {
+      "G1_no_softmax_routing": true,
+      "G2_no_qkv_projections": true,
+      "G3_no_kv_cache_rope": true,
+      "G4_fold_matrix_construction_only": true,
+      "G5_poles_constants_only": true,
+      "G6_no_input_in_poles": true,
+      "G7_no_lambda_in_poles": true,
+      "G8_gate_and_frozen_gain": true,
+      "G9_no_v_dependent_frozen": true
+    },
+    "all_green": true,
+    "banned_calls_found": []
+  },
+  "P4_rechecked": {
+    "checks": {
+      "W1_lti_pole_state": true,
+      "W2_content_table_lsh": true,
+      "W3_shared_embedding_similarity": true,
+      "W4_sigma_weighted_readout": true,
+      "W5_sigma_free_write_gate": true,
+      "W6_canvas_ring_write": true,
+      "W7_fold_operator": true,
+      "W8_refine_in_readout": true
+    },
+    "all_green": true
+  },
+  "front_gates_except_other_four": "P1/P2/P5 已在原证据中 PASS，本重核验不重跑、不改写"
+}

@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "kind": "互补型全新 Omni-SGC：建模台 / 召回台 / P1~P5",
+    "prereg": "docs/OMNI_DIFFUSION_COMPLEMENT_PREREG.md",
+    "baseline": "linear-gate（云端 main @ 2568681 最新完成态）",
+    "state_bytes_per_lane": 219,
+    "note": "冻结混合器 + 闭式 ridge readout 机制对照；与真训/10M 台不冲抵"
+  },
+  "P1": {
+    "duals": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      }
+    ],
+    "readout_max": 0.0,
+    "state_max": 0.0,
+    "pass": true
+  },
+  "P2": {
+    "rows": [
+      {
+        "T": 8,
+        "max_abs_delta": 7.15e-07
+      },
+      {
+        "T": 64,
+        "max_abs_delta": 7.15e-07
+      }
+    ],
+    "max_delta": 7.15e-07,
+    "pass": true
+  },
+  "P3": {
+    "gates": {
+      "G1_no_softmax_routing": true,
+      "G2_no_qkv_projections": true,
+      "G3_no_kv_cache_rope": true,
+      "G4_fold_matrix_construction_only": true,
+      "G5_poles_constants_only": true,
+      "G6_no_input_in_poles": true,
+      "G7_no_lambda_in_poles": false,
+      "G8_gate_and_frozen_gain": true,
+      "G9_no_v_dependent_frozen": true
+    },
+    "all_green": false,
+    "banned_calls_found": []
+  },
+  "P4": {
+    "checks": {
+      "W1_lti_pole_state": true,
+      "W2_content_table_lsh": true,
+      "W3_shared_embedding_similarity": true,
+      "W4_sigma_weighted_readout": true,
+      "W5_sigma_free_write_gate": true,
+      "W6_canvas_ring_write": true,
+      "W7_fold_operator": true,
+      "W8_refine_in_readout": true
+    },
+    "all_green": true
+  },
+  "P5": {
+    "declared": 14016,
+    "real": 14016,
+    "diff": 0,
+    "per_lane": 219,
+    "shapes_constant": true,
+    "state_keys": [
+      "canvas",
+      "cpos",
+      "freq",
+      "occ",
+      "pj",
+      "pt",
+      "v",
+      "z"
+    ],
+    "pass": true
+  },
+  "modeling": {
+    "cand_bpc": 6.43957,
+    "base_bpc": 6.41187,
+    "delta_bpc": 0.02771,
+    "ci95": [
+      0.02187,
+      0.03334
+    ],
+    "wins": 1,
+    "total": 18,
+    "per_seed_cand": [
+      6.4286,
+      6.4527,
+      6.4374
+    ],
+    "per_seed_base": [
+      6.4054,
+      6.42,
+      6.4102
+    ],
+    "us_per_token_cand": 106.46,
+    "us_per_token_base": 123.43,
+    "not_worse_tol": false
+  },
+  "recall": {
+    "grid": [
+      {
+        "L": 256,
+        "pairs": 4,
+        "cand_em": 0.0278,
+        "base_em": 0.0278,
+        "delta": 0.0
+      },
+      {
+        "L": 256,
+        "pairs": 16,
+        "cand_em": 0.0139,
+        "base_em": 0.0417,
+        "delta": -0.0278
+      },
+      {
+        "L": 4096,
+        "pairs": 4,
+        "cand_em": 0.0278,
+        "base_em": 0.0139,
+        "delta": 0.0139
+      },
+      {
+        "L": 4096,
+        "pairs": 16,
+        "cand_em": 0.0556,
+        "base_em": 0.0556,
+        "delta": 0.0
+      }
+    ],
+    "min_delta": -0.0278,
+    "not_worse": false
+  },
+  "frozen_table": {
+    "Pin": 640,
+    "Pout": 640,
+    "alpha": 40,
+    "Gfold": 1024,
+    "pw": 40,
+    "scalars": 24
+  },
+  "frozen_table_total": 2408,
+  "frozen_table_baseline": 15808,
+  "front_gates_pass": false,
+  "criteria": {
+    "C1_modeling_strict": false,
+    "C1_recall": false,
+    "C3_front_gates": false,
+    "C2_state_registered": true,
+    "C2_footprint_registered": true
+  },
+  "elapsed_s": 361.71
+}

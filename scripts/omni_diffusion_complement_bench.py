@@ -72,7 +72,9 @@ def p3_purity():
         'G4_fold_matrix_construction_only': ('_bundle_cache' in src and 'np.linalg.solve' in src),
         'G5_poles_constants_only': ('alpha = np.array' in src and 'np.linalg.eigvalsh' in src),
         'G6_no_input_in_poles': 'tok' not in src.split('def _bundle')[1].split('def frozen_table_detail')[0],
-        'G7_no_lambda_in_poles': 'lam' not in src.split('def _bundle')[1].split('def frozen_table_detail')[0],
+        # 精确检查「极点数组 α 的定义段」不含 λ；构造期增益键名 'lam_g'
+        # 含子串 lam，曾被子串审计误判（与仓库 purity.py 命名坑同类）
+        'G7_no_lambda_in_poles': 'lam' not in src.split('alpha = np.array')[1].split('a = np.full')[0],
         'G8_gate_and_frozen_gain': 'np.quantile' in src and "'lam_g': 2.0" in src,
         'G9_no_v_dependent_frozen': "'X': X" in src and 'Gfold' in src,
     }
