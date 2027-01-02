@@ -1,0 +1,1104 @@
+{
+  "meta": {
+    "kind": "收敛互补型全新 Omni-SGC vs 云端最新 Omni：10M 同口径台",
+    "prereg": "docs/OMNI_DIFFUSION_CONCORD_PREREG.md",
+    "arch": "docs/DIFFUSION_SGC_CANVAS_ARCH.md",
+    "tokens": 10000000,
+    "batch": 64,
+    "steps_per_lane": 156250,
+    "corpus": "corpus.txt 确定性循环扩展（非独立语料）",
+    "corpus_sha": "5b845410a64ff553",
+    "D": 32,
+    "V": 96,
+    "same_caliber_as": "scripts/linear_gate_10m.py",
+    "baseline": "linear-gate（云端 main @ 2568681 最新完成态），取同轮重跑值",
+    "note": "不是端到端梯度真训；建模台 / 10M 台 / step 中位三口径不冲抵"
+  },
+  "arms": {
+    "mamba3": {
+      "wall_s": 28.28,
+      "state_bytes_total": 73728,
+      "state_bytes_per_lane": 1152,
+      "state_constant": true,
+      "throughput_first": 2.924,
+      "throughput_last": 2.828,
+      "throughput_ratio": 0.9672,
+      "all_finite": true,
+      "stream_bpc": 6.5851,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.924,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00361
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.948,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00388
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.912,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00314
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.904,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00309
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.884,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00638
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.865,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00559
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.851,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00421
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.836,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00431
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.831,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00378
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.828,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.0036
+        }
+      ]
+    },
+    "sgc-omni": {
+      "wall_s": 100.07,
+      "state_bytes_total": 1028096,
+      "state_bytes_per_lane": 16064,
+      "state_constant": true,
+      "throughput_first": 9.919,
+      "throughput_last": 10.007,
+      "throughput_ratio": 1.0089,
+      "all_finite": true,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 9.919,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 10.033,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 9.993,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 9.954,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 9.936,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 9.977,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 9.987,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 9.97,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 10.013,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 10.007,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-unified-zp": {
+      "wall_s": 72.89,
+      "state_bytes_total": 174656,
+      "state_bytes_per_lane": 2729,
+      "state_constant": true,
+      "throughput_first": 7.151,
+      "throughput_last": 7.289,
+      "throughput_ratio": 1.0193,
+      "all_finite": true,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 7.151,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 7.275,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 7.308,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 7.341,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 7.37,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 7.407,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 7.416,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 7.354,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 7.325,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 7.289,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "reduced-spectrum": {
+      "wall_s": 30.24,
+      "state_bytes_total": 59520,
+      "state_bytes_per_lane": 930,
+      "state_constant": true,
+      "throughput_first": 2.672,
+      "throughput_last": 3.024,
+      "throughput_ratio": 1.1317,
+      "all_finite": true,
+      "stream_bpc": 6.3963,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.672,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.81717
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.674,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.94211
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.789,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92962
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.833,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.1182
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.896,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92263
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.906,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.95886
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.934,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.59587
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.975,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.50766
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 3.001,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.96441
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 3.024,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.96375
+        }
+      ]
+    },
+    "folded-readout": {
+      "wall_s": 26.78,
+      "state_bytes_total": 59520,
+      "state_bytes_per_lane": 930,
+      "state_constant": true,
+      "throughput_first": 2.719,
+      "throughput_last": 2.678,
+      "throughput_ratio": 0.9849,
+      "all_finite": true,
+      "stream_bpc": 6.3963,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.719,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.81717
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.689,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.94211
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.678,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92962
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.681,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.1182
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.692,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92263
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.66,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.95886
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.669,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.59587
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.67,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.50766
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.684,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.96441
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.678,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.96375
+        }
+      ]
+    },
+    "gram-linearized": {
+      "wall_s": 28.47,
+      "state_bytes_total": 59520,
+      "state_bytes_per_lane": 930,
+      "state_constant": true,
+      "throughput_first": 2.853,
+      "throughput_last": 2.847,
+      "throughput_ratio": 0.9979,
+      "all_finite": true,
+      "stream_bpc": 6.3963,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.853,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.81717
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 3.063,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.94211
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 3.055,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92962
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 3.039,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.1182
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.983,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92263
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.919,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.95886
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.879,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.59587
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.851,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.50766
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.846,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.96441
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.847,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.96375
+        }
+      ]
+    },
+    "linear-gate": {
+      "wall_s": 25.34,
+      "state_bytes_total": 59520,
+      "state_bytes_per_lane": 930,
+      "state_constant": true,
+      "throughput_first": 2.381,
+      "throughput_last": 2.534,
+      "throughput_ratio": 1.0643,
+      "all_finite": true,
+      "stream_bpc": 6.3963,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.381,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.81717
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.444,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.94211
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.4,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92962
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.478,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.1182
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.539,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.92263
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.575,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.95886
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.563,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.59587
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.552,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.50766
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.539,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 7.96441
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.534,
+          "state_bytes": 59520,
+          "finite": true,
+          "abs_max": 8.96375
+        }
+      ]
+    },
+    "diffusion-canvas": {
+      "wall_s": 11.78,
+      "state_bytes_total": 47168,
+      "state_bytes_per_lane": 737,
+      "state_constant": true,
+      "throughput_first": 1.117,
+      "throughput_last": 1.177,
+      "throughput_ratio": 1.0537,
+      "all_finite": true,
+      "stream_bpc": 6.4075,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 1.117,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.53332
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 1.133,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.3703
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 1.147,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 4.42427
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 1.18,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.50034
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 1.183,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 2.92655
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 1.183,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.55694
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 1.182,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.27867
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 1.178,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.52851
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 1.178,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.37682
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 1.177,
+          "state_bytes": 47168,
+          "finite": true,
+          "abs_max": 3.21655
+        }
+      ]
+    },
+    "diffusion-canvas-unified": {
+      "wall_s": 31.43,
+      "state_bytes_total": 60608,
+      "state_bytes_per_lane": 947,
+      "state_constant": true,
+      "throughput_first": 3.159,
+      "throughput_last": 3.143,
+      "throughput_ratio": 0.9949,
+      "all_finite": true,
+      "stream_bpc": 6.3942,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 3.159,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.81717
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 3.128,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.94211
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 3.191,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.92962
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 3.191,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 8.1182
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 3.17,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.92263
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 3.154,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.95886
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 3.15,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.59587
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 3.15,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.50766
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 3.147,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 7.96441
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 3.143,
+          "state_bytes": 60608,
+          "finite": true,
+          "abs_max": 8.96375
+        }
+      ]
+    },
+    "omni-diffusion-complement": {
+      "wall_s": 24.01,
+      "state_bytes_total": 14016,
+      "state_bytes_per_lane": 219,
+      "state_constant": true,
+      "throughput_first": 2.375,
+      "throughput_last": 2.401,
+      "throughput_ratio": 1.0109,
+      "all_finite": true,
+      "stream_bpc": 6.3973,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.375,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.39323
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.344,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.12765
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.343,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.7339
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.36,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.05995
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.389,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 2.71449
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.403,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.15131
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.405,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 2.80215
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.39,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 3.08649
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.394,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 2.93853
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.401,
+          "state_bytes": 14016,
+          "finite": true,
+          "abs_max": 2.9934
+        }
+      ]
+    },
+    "omni-diffusion-harmony": {
+      "wall_s": 28.64,
+      "state_bytes_total": 24768,
+      "state_bytes_per_lane": 387,
+      "state_constant": true,
+      "throughput_first": 2.766,
+      "throughput_last": 2.864,
+      "throughput_ratio": 1.0354,
+      "all_finite": true,
+      "stream_bpc": 6.4199,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.766,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 3.03063
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.805,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.67749
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.847,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 3.73872
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.899,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.89099
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.92,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.55431
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.888,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 3.05013
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.86,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.68166
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.855,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.96714
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.851,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.77505
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.864,
+          "state_bytes": 24768,
+          "finite": true,
+          "abs_max": 2.7767
+        }
+      ]
+    },
+    "omni-diffusion-concord": {
+      "wall_s": 26.85,
+      "state_bytes_total": 22208,
+      "state_bytes_per_lane": 347,
+      "state_constant": true,
+      "throughput_first": 2.629,
+      "throughput_last": 2.685,
+      "throughput_ratio": 1.0213,
+      "all_finite": true,
+      "stream_bpc": 6.4198,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.629,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 3.02074
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.626,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.68448
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.637,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 3.71663
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.675,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.88613
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.676,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.53968
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.702,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 3.02937
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.705,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.66981
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.702,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.95286
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.695,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.77249
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.685,
+          "state_bytes": 22208,
+          "finite": true,
+          "abs_max": 2.75978
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "paired_bpc_vs_linear_gate": {
+      "mean_delta_bpc": 0.02343,
+      "ci95": [
+        0.02168,
+        0.02526
+      ],
+      "wins": 7828,
+      "total": 19968,
+      "win_ratio": 0.392
+    },
+    "paired_bpc_vs_mamba3": {
+      "mean_delta_bpc": -0.1653,
+      "ci95": [
+        -0.16793,
+        -0.1626
+      ],
+      "wins": 16915,
+      "total": 19968,
+      "win_ratio": 0.8471
+    },
+    "time_ratio_last": 1.0596,
+    "time_ratio_ci95": [
+      1.0592,
+      1.0812
+    ],
+    "time_ratio_series": [
+      1.1042,
+      1.0745,
+      1.0988,
+      1.0795,
+      1.054,
+      1.0493,
+      1.0554,
+      1.0588,
+      1.0614,
+      1.0596
+    ],
+    "state_bytes": 347,
+    "state_ratio_to_linear_gate": 0.3731,
+    "state_constant": true,
+    "all_finite": true,
+    "state_account": {
+      "declared": 22208,
+      "real": 22208,
+      "diff": 0,
+      "per_lane_declared": 347
+    },
+    "frozen_table_canvas": {
+      "J": 96,
+      "G": 3104,
+      "LUT": 256,
+      "const": 40,
+      "Pin": 640,
+      "Pout": 640,
+      "alpha": 40,
+      "Gfold": 1024,
+      "scalars": 24
+    },
+    "frozen_table_canvas_total": 5864,
+    "frozen_table_linear_gate": {
+      "J": 96,
+      "G": 3104,
+      "LUT": 256,
+      "const": 40,
+      "ZV": 12288,
+      "scalars": 24
+    },
+    "frozen_table_linear_gate_total": 15808,
+    "stream_bpc": 6.4198,
+    "stream_bpc_vs_linear_gate": 0.0235,
+    "stream_bpc_vs_mamba3": -0.1653
+  },
+  "cost_registration": {
+    "state_cheaper_than_baseline": true,
+    "time_not_worse_than_baseline": false,
+    "frozen_table_not_worse_than_baseline": true,
+    "note": "K2 三成本口径逐项判定；新臂 347 B / 5864 B"
+  },
+  "criteria": {
+    "K1_stronger_10m": false,
+    "K1_bpc_le_every_sgc": false,
+    "K2_state_cheaper": true,
+    "K2_time_cheaper": false,
+    "K2_footprint_cheaper": true,
+    "best_sgc_stream_bpc": 6.3942
+  },
+  "verdict_10m": "DENIED_10M",
+  "elapsed_s": 489.32
+}
