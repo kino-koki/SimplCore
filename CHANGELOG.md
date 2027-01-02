@@ -12145,3 +12145,67 @@ V10 冻结 LSH 桶号表（+384 B 冻结表）都是「把只依赖 tid 的确�
 动态增益 / 动态探针不自动外推。冻结表 J 按总内存足迹口径是 +384 B
 真实代价，不与状态节省冲抵。建模台 / 10M 台 / step 中位三口径不冲抵；
 规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
+
+
+## 2027-01-01 — V11：冻结校验门与递推常量，第三处恒等冗余，累计省 55% 时间
+
+承接 V10 `OMNI_FROZEN_LSH_RESEARCH.md` §7 与用户「继续迭代」，
+产物前预注册 `docs/OMNI_FROZEN_CHK_PREREG.md`（K1~K6 不放宽），
+实证 `docs/OMNI_FROZEN_CHK.json` / `.md`，综合报告
+`docs/OMNI_FROZEN_CHK_RESEARCH.md`；新增
+`scripts/omni_frozen_chk.py` / `_bench.py` /
+`scripts/omni_10m_frozen_chk.py`。
+
+**第三处恒等式引理**：V9/V10 已证 `tid ≡ token id`、`z=Z[tid]`、
+`tag=Text[tid]`、`j=J[tid]`，状态键 `st['t']` / `st['pt']` 是 uint8
+表索引（255 哨兵 → `Text[V]`）。故校验门 `chk(a,b,gain)` 的两个参数
+**都只来自冻结表 `Text`**，整张门只依赖两个表索引，可构造期预计算 C。
+同时把每步重构造的 `2ρcosθ` / `-ρ²` / `rho=POLE_BANK` / `ww` / `wl`
+缓存为冻结常量（112 B）。
+
+**精度口径关键细节**：单路 `codec.chk` 返回 Python float，批量 `bchk`
+返回 float32 数组，`float(a@b)` 与 `(a*b).sum(-1)` 累加顺序不同
+（sim 有 5.96e-8 量级差异、1879 项非零）。故两条口径各用自己的 C：
+单路 `C ∈ float64^(97,97)`（75,272 B）、批量 `C ∈ float32^(97,97)`
+（37,636 B），配按 `Text` 行数参数化的 `LUT[256]`（2,048 B）处理哨兵。
+强行共用一张 C 会破坏逐位等价，K1 分别核验。
+
+单路微测 chk 3.136 μs → C 查表 0.124 μs；批量 bchk 13.205 μs →
+C gather 2.637~3.133 μs；冻结常量重构造 11.506 μs → 0。
+
+**结论 `FROZEN_CHK_LEVER_PASS`（K1~K6 全 PASS）**：
+K1 3 seeds 单路 C 与 batch C 违例均 **0**；K2 12 档对偶 × 2 档
+readout / 共有状态 max|Δ| = **0**；K3 建模台 bpc 6.4145 与召回 EM
+四格逐位相同；K4 状态实占 2857 / 2729 B 不变、账目 diff=0，
+冻结表 J 384 B / C 75,272 B / LUT 2,048 B / 常量 112 B 如实登记。
+
+**10M 同口径台七臂**（10M token / 64 路 / 同 corpus / codec / ridge）：
+`mamba3` 1152 B / 2.538 us/tok / 6.5851 bpc；`sgc-omni` 16064 /
+9.841 / 6.4031；`omni-zero-pole` 2729 / 15.025 / 6.4031；
+`omni-frozen-lsh-lever3` 2857 / 8.698 / 6.4031；
+`omni-frozen-lsh-zp` 2729 / 8.475 / 6.4031；
+**`omni-frozen-chk-lever3` 2857 / 6.565 / 6.4031**；
+**`omni-frozen-chk-zp` 2729 / 6.738 / 6.4031**。
+
+**显著提升**：相对各自 V10 基线省 **20.50% / 24.52%** 时间；
+**累计（V8 基线 → V11 最优）15.025 → 6.738 us/tok，省 55.15%**，
+状态 2729 B 与 bpc 6.4031 逐位不变；相对折叠历史档快 **31.53%**、
+状态仅其 1/5.9（−83.01%）；单路 ABA step 中位 −26.07% / −27.19%。
+七臂状态恒定、数值有限；五 Omni 档 bpc 全部 6.4031，
+相对 mamba3 领先 0.182 bpc。10M 台上 `omni-frozen-chk-zp` 是
+**状态最小且时间最省**的 Omni 档。
+
+**四轮叠加**：V8 零极点消去、V9 恒等反查消除、V10 冻结 LSH 桶号表、
+V11 冻结校验门与常量，都是「把只依赖 tid / 冻结表索引 / 冻结 codec
+的确定性计算搬到构造期」，不碰动态递推，故可叠加且逐位等价。
+
+**边界**：本轮是 Omni 族内零代价加速，**不是 U5a 达标声明**；
+不重定义 U5a、不撤销 V7 `NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY`
+与 V8 `U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER`。最优新档相对 mamba3
+仍为状态 2.369×、时间 2.655×，如实登记。恒等式依赖固定嵌入表 +
+构造期增益 + 冻结 LSH 探针 + 冻结校验门参数族；换 codec 族 / 连续输入 /
+换 tokenizer / 动态增益 / 动态探针 / 动态校验门不自动外推。
+冻结表与常量按总内存足迹口径本轮新增 **77,816 B**，是真实代价，
+不与状态节省冲抵（四轮里第一次出现较大足迹增长，如实登记）。
+建模台 / 10M 台 / step 中位三口径不冲抵；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
