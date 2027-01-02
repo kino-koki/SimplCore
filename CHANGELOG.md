@@ -12092,3 +12092,56 @@ I4 状态实占 2857 / 2729 B 不变、账目 diff=0；I6 独立可选实现。
 构造期增益族；换 codec 族 / 连续输入 / 换 tokenizer / 动态增益
 不自动外推。建模台 / 10M 台 / step 中位三口径不冲抵；
 规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。
+
+
+## 2027-01-01 — V10：冻结 LSH 桶号表，第二处恒等冗余，累计省 43% 时间
+
+承接 V9 `OMNI_TID_IDENTITY_RESEARCH.md` §6 与用户「可能是未知杠杆，
+需要自己去找」，产物前预注册 `docs/OMNI_FROZEN_LSH_PREREG.md`
+（G1~G6 不放宽），实证 `docs/OMNI_FROZEN_LSH.json` / `.md`，
+综合报告 `docs/OMNI_FROZEN_LSH_RESEARCH.md`；新增
+`scripts/omni_frozen_lsh.py` / `_bench.py` /
+`scripts/omni_10m_frozen_lsh.py`。
+
+**杠杆与第二处恒等式引理**：V9 已证 `tid ≡ token id`、
+`z = Z[tid]`、`codec.probe` 冻结，故 LSH 桶号
+`j = (stack([p@z for p in probe])>0 · 2^k).sum % S` **只依赖 tid**，
+与动态状态无关。构造期预计算 `J ∈ uint8^(V,P)`
+（V=96、P=4 ⇒ **384 B** 冻结表），step 内 `j = J[tid]` 一次查表替代
+4 次 `(8,16)@(16,)` matmul + bit 打包 + 取模；单路微测 13.897 μs →
+0.134 μs（103.4×）。不新增常驻状态键；其余递推、写规则、极点基组、
+局部卷积、求和顺序逐式不变。
+
+**结论 `FROZEN_LSH_LEVER_PASS`（G1~G6 全 PASS）**：
+G1 3 seeds × V=96 `J_vs_old` 与 `old_vs_einsum` 违例均 **0**；
+G2 12 档对偶 × 2 档 readout / 共有状态 max|Δ| = **0**；
+G3 建模台 bpc 6.4145 与召回 EM 四格逐位相同；
+G4 状态实占 2857 / 2729 B 不变、账目 diff=0，冻结表 J 384 B 如实登记。
+
+**10M 同口径台七臂**（10M token / 64 路 / 同 corpus / codec / ridge）：
+`mamba3` 1152 B / 2.675 us/tok / 6.5851 bpc；`sgc-omni` 16064 / 9.673 /
+6.4031；`omni-zero-pole` 2729 / 15.038 / 6.4031；`omni-tid-lever3`
+2857 / 9.324 / 6.4031；`omni-tid-zp` 2729 / 9.529 / 6.4031；
+**`omni-frozen-lsh-lever3` 2857 / 8.435 / 6.4031**；
+**`omni-frozen-lsh-zp` 2729 / 8.566 / 6.4031**。
+
+**显著提升**：相对各自 V9 基线省 **10.11% / 9.53%** 时间；
+**累计（V8 基线 → V10 最优）15.038 → 8.566 us/tok，省 43.04%**，
+状态 2729 B 与 bpc 6.4031 逐位不变；相对折叠历史档快 **11.44%**、
+状态仅其 1/5.9（−83.01%）；单路 ABA step 中位 −19.50% / −11.04%。
+七臂状态恒定、数值有限；五 Omni 档 bpc 全部 6.4031，
+相对 mamba3 领先 0.182 bpc。10M 台上 `omni-frozen-lsh-zp` 是
+**状态最小且时间最省**的 Omni 档。
+
+**两轮叠加**：V8 零极点消去（−128 B）、V9 恒等反查消除、
+V10 冻结 LSH 桶号表（+384 B 冻结表）都是「把只依赖 tid 的确定性
+计算搬到构造期」，不碰动态递推，故可叠加且逐位等价。
+
+**边界**：本轮是 Omni 族内零代价加速，**不是 U5a 达标声明**；
+不重定义 U5a、不撤销 V7 `NOT_ATTAINABLE_IN_ANY_FINITE_PRECISION_FAMILY`
+与 V8 `U5A_TIME_NOT_ATTAINABLE_IN_10M_CALIBER`。最优新档相对 mamba3
+仍为状态 2.369×、时间 3.202×，如实登记。恒等式依赖固定嵌入表 +
+构造期增益 + 冻结 LSH 探针族；换 codec 族 / 连续输入 / 换 tokenizer /
+动态增益 / 动态探针不自动外推。冻结表 J 按总内存足迹口径是 +384 B
+真实代价，不与状态节省冲抵。建模台 / 10M 台 / step 中位三口径不冲抵；
+规模化真训 / torch 三形式 / GPU 内核仍 `NOT_EXECUTED`。

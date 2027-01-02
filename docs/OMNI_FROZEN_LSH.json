@@ -1,0 +1,1042 @@
+{
+  "meta": {
+    "kind": "V10 冻结 LSH 桶号表：引理 / 对偶 / 质量 / 10M 同口径台实测",
+    "prereg": "docs/OMNI_FROZEN_LSH_PREREG.md",
+    "tokens": 10000000,
+    "batch": 64,
+    "steps_per_lane": 156250,
+    "corpus": "corpus.txt 确定性循环扩展（非独立语料）",
+    "corpus_sha": "5b845410a64ff553",
+    "D": 32,
+    "V": 96,
+    "same_caliber_as": "docs/OMNI_TID_IDENTITY.json / OMNI_10M_V8.json",
+    "note": "不是端到端梯度真训；建模台 / 10M 台 / step 中位三口径不冲抵"
+  },
+  "identity_lemma": [
+    {
+      "seed": 0,
+      "vocab": 96,
+      "P": 4,
+      "J_bytes": 384,
+      "J_vs_old_mismatches": 0,
+      "old_vs_einsum_mismatches": 0
+    },
+    {
+      "seed": 1,
+      "vocab": 96,
+      "P": 4,
+      "J_bytes": 384,
+      "J_vs_old_mismatches": 0,
+      "old_vs_einsum_mismatches": 0
+    },
+    {
+      "seed": 2,
+      "vocab": 96,
+      "P": 4,
+      "J_bytes": 384,
+      "J_vs_old_mismatches": 0,
+      "old_vs_einsum_mismatches": 0
+    }
+  ],
+  "duals": {
+    "omni-frozen-lsh-lever3": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      }
+    ],
+    "omni-frozen-lsh-zp": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "accounting": {
+    "omni-frozen-lsh-lever3": {
+      "name": "omni-frozen-lsh-lever3",
+      "declared": 2857,
+      "real": 2857,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 1,
+          "shape": [],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 512,
+          "shape": [
+            4,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    },
+    "omni-frozen-lsh-zp": {
+      "name": "omni-frozen-lsh-zp",
+      "declared": 2729,
+      "real": 2729,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 9,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 1,
+          "shape": [],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc",
+          "bytes": 2048,
+          "shape": [
+            2,
+            8,
+            32
+          ],
+          "dtype": "float32"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb",
+          "bytes": 384,
+          "shape": [
+            3,
+            32
+          ],
+          "dtype": "float32"
+        }
+      ]
+    }
+  },
+  "frozen_J_bytes": {
+    "omni-frozen-lsh-lever3": 384,
+    "omni-frozen-lsh-zp": 384
+  },
+  "quality": [
+    {
+      "name": "omni-frozen-lsh-lever3",
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "recall_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ],
+      "ref_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ]
+    },
+    {
+      "name": "omni-frozen-lsh-zp",
+      "bpc": 6.4145,
+      "ref_bpc": 6.4145,
+      "recall_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ],
+      "ref_em": [
+        0.7222,
+        0.6806,
+        0.8194,
+        0.6528
+      ]
+    }
+  ],
+  "aba_timing": {
+    "lever3": {
+      "base_us": 149.153,
+      "new_us": 120.072,
+      "drop_pct": 19.5
+    },
+    "zero-pole": {
+      "base_us": 146.166,
+      "new_us": 130.032,
+      "drop_pct": 11.04
+    }
+  },
+  "arms": {
+    "mamba3": {
+      "wall_s": 26.75,
+      "state_bytes_total": 73728,
+      "state_bytes_per_lane": 1152,
+      "state_constant": true,
+      "throughput_first": 2.719,
+      "throughput_last": 2.675,
+      "throughput_ratio": 0.9838,
+      "all_finite": true,
+      "abs_max_last": 0.0036,
+      "stream_bpc": 6.5851,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 2.719,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00361
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 2.671,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00388
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 2.672,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00314
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 2.642,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00309
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 2.667,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00638
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 2.699,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00559
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 2.679,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00421
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 2.658,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00431
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 2.659,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.00378
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 2.675,
+          "state_bytes": 73728,
+          "finite": true,
+          "abs_max": 0.0036
+        }
+      ]
+    },
+    "sgc-omni": {
+      "wall_s": 96.73,
+      "state_bytes_total": 1028096,
+      "state_bytes_per_lane": 16064,
+      "state_constant": true,
+      "throughput_first": 9.791,
+      "throughput_last": 9.673,
+      "throughput_ratio": 0.9879,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 9.791,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 9.78,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 9.67,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 9.582,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 9.591,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 9.611,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 9.58,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 9.551,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 9.637,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 9.673,
+          "state_bytes": 1028096,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-zero-pole": {
+      "wall_s": 150.38,
+      "state_bytes_total": 174656,
+      "state_bytes_per_lane": 2729,
+      "state_constant": true,
+      "throughput_first": 15.305,
+      "throughput_last": 15.038,
+      "throughput_ratio": 0.9826,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 15.305,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 15.359,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 15.392,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 15.241,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 15.075,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 15.124,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 15.099,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 15.074,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 15.068,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 15.038,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-tid-lever3": {
+      "wall_s": 93.24,
+      "state_bytes_total": 182848,
+      "state_bytes_per_lane": 2857,
+      "state_constant": true,
+      "throughput_first": 9.352,
+      "throughput_last": 9.324,
+      "throughput_ratio": 0.997,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 9.352,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 9.35,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 9.419,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 9.433,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 9.417,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 9.317,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 9.303,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 9.357,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 9.342,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 9.324,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-tid-zp": {
+      "wall_s": 95.29,
+      "state_bytes_total": 174656,
+      "state_bytes_per_lane": 2729,
+      "state_constant": true,
+      "throughput_first": 9.039,
+      "throughput_last": 9.529,
+      "throughput_ratio": 1.0542,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 9.039,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 9.227,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 9.28,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 9.295,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 9.571,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 9.865,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 9.736,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 9.659,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 9.608,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 9.529,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-frozen-lsh-lever3": {
+      "wall_s": 84.35,
+      "state_bytes_total": 182848,
+      "state_bytes_per_lane": 2857,
+      "state_constant": true,
+      "throughput_first": 8.347,
+      "throughput_last": 8.435,
+      "throughput_ratio": 1.0105,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 8.347,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 8.328,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 8.404,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 8.437,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 8.415,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 8.391,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 8.377,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 8.392,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 8.423,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 8.435,
+          "state_bytes": 182848,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    },
+    "omni-frozen-lsh-zp": {
+      "wall_s": 85.66,
+      "state_bytes_total": 174656,
+      "state_bytes_per_lane": 2729,
+      "state_constant": true,
+      "throughput_first": 8.727,
+      "throughput_last": 8.566,
+      "throughput_ratio": 0.9816,
+      "all_finite": true,
+      "abs_max_last": 10.17897,
+      "stream_bpc": 6.4031,
+      "marks": [
+        {
+          "tokens": 1000000,
+          "us_per_token": 8.727,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.04935
+        },
+        {
+          "tokens": 2000000,
+          "us_per_token": 8.572,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.48301
+        },
+        {
+          "tokens": 3000000,
+          "us_per_token": 8.527,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.39022
+        },
+        {
+          "tokens": 4000000,
+          "us_per_token": 8.522,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 9.31296
+        },
+        {
+          "tokens": 5000000,
+          "us_per_token": 8.507,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.86844
+        },
+        {
+          "tokens": 6000000,
+          "us_per_token": 8.533,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.70921
+        },
+        {
+          "tokens": 7000000,
+          "us_per_token": 8.492,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.68186
+        },
+        {
+          "tokens": 8000000,
+          "us_per_token": 8.505,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.66694
+        },
+        {
+          "tokens": 9000000,
+          "us_per_token": 8.518,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 8.99831
+        },
+        {
+          "tokens": 10000000,
+          "us_per_token": 8.566,
+          "state_bytes": 174656,
+          "finite": true,
+          "abs_max": 10.17897
+        }
+      ]
+    }
+  },
+  "gates": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": true,
+    "G6": true
+  },
+  "verdict": "FROZEN_LSH_LEVER_PASS",
+  "elapsed_s": 1007.19,
+  "boundaries": [
+    "本轮是 Omni 族内零代价加速，不是 U5a 达标声明：不重定义 U5a、不撤销 V7 信息论下界与 V8 10M 同口径结论。",
+    "恒等式依赖固定嵌入表 + 构造期增益 + 冻结 LSH 探针族；换 codec 族 / 连续输入 / 换 tokenizer / 动态增益 / 动态探针不自动外推，须另开一轮。",
+    "冻结表 J（384 B）属构造期参数，不计常驻状态，如实登记。",
+    "建模台 us/tok、10M 流式台 us/tok、step 中位耗时三口径不冲抵。",
+    "规模化真训 / torch 三形式 / GPU 内核仍为 NOT_EXECUTED。"
+  ]
+}
