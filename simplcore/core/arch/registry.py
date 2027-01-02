@@ -483,7 +483,10 @@ def _build_sgc_omni(cfg):
             hash_seed=int(getattr(cfg, "sgc_h_seed", 0)),
         )
     raw = str(getattr(cfg, "sgc_omni_axes", "") or "")
-    axes = tuple(x.strip() for x in raw.split(",") if x.strip()) or OMNI_AXES
+    # 缺省仍为历史四轴 ⇒ 冻结态逐位等于既有最佳主轴（NAMING_POLICY §4）；
+    # 各分支最佳部分作为可选轴显式列出才启用，统一实现仍叫 sgc-omni。
+    axes = (tuple(x.strip() for x in raw.split(",") if x.strip())
+            or ("u", "hash_long", "hash", "spectral"))
     gains = {}
     for item in str(getattr(cfg, "sgc_omni_axis_gain", "") or "").split(","):
         item = item.strip()
@@ -497,6 +500,9 @@ def _build_sgc_omni(cfg):
         axis_gain=gains,
         inject_init=float(getattr(cfg, "sgc_omni_inject", 1.0)),
         residual_scale=float(getattr(cfg, "sgc_omni_residual_scale", 1.0)),
+        # -- 各分支最佳轴：统一消费既有旋钮族，不新增平行旋钮 ------------
+        diffusion_steps=int(getattr(cfg, "sgc_diffusion_steps", 8)),
+        diffusion_carry=float(getattr(cfg, "sgc_diffusion_carry", 0.9)),
         # -- 主干：原生极点字典扩维（一次 FFT、零额外状态）------------------
         num_bases=cfg.num_bases,
         decay_max=cfg.decay_max,

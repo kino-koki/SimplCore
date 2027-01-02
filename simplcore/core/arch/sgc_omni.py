@@ -74,7 +74,47 @@ __all__ = ["UnifiedContentPath", "OmniSGC", "OMNI_AXES"]
 
 #: 内容总线上登记的轴名（单一真源；门禁与注册表构造共用）。
 #: ``pole`` / ``fastpath`` / ``spectral_phase`` 属于主干构造参数，不在本总线内。
-OMNI_AXES: Tuple[str, ...] = ("u", "hash_long", "hash", "spectral")
+#: 前四轴为历史全能档；后六轴为各实验分支**最佳部分**的无冲突并入
+#: （来源、判据与冲突消解逐条见 docs/UNIFIED_AXES.md）。
+OMNI_AXES: Tuple[str, ...] = (
+    "u", "hash_long", "hash", "spectral",
+    "diffusion", "depth_bus", "fresh_bind",
+    "purity_budget", "guarded_sleep", "gate_bridge",
+)
+
+#: 全轴来源账本（单一真源）：轴 -> (来源分支, 证据/实现, 采用的最佳部分)。
+#: 仅登记**正向结论与机制**；判负档并列保留、不冲抵、不回填。
+AXIS_SOURCES: Dict[str, Tuple[str, str, str]] = {
+    "u": ("main", "arch/sgc_u.py",
+          "三理念等价实现（梯形端点 / 累计相位 / rank-R 读出）"),
+    "hash_long": ("main", "arch/sgc_h_long.py",
+                  "历史最佳主轴：严格校验门 + 定容表 + 极点基组"),
+    "hash": ("main", "arch/hsgc.py", "冻结 LSH 哈希寻址定容表"),
+    "spectral": ("main", "arch/sgc_spectral_ssm.py",
+                 "LTI 谱态扩容 + product-key 定容表"),
+    "diffusion": ("exp/diffusion-sgc", "docs/SGC_DIFFUSION_REPORT.md",
+                  "D1 双边谱核 / D3 谱态跨步复用 / D4 哈希旁路；"
+                  "DENIED 主判据并列保留，不移植其质量宣称"),
+    "depth_bus": ("exp/depth-bus-open-sgc",
+                  "experiments/depth_bus_open_sgc/PURITY_RECLAIM_REPORT.md",
+                  "u3-lti 单端口形态：纯度回收 J0–J8 全过；"
+                  "不引入多端口/MNorm/解析校准等判负路线"),
+    "fresh_bind": ("exp/u3-lti-landing",
+                   "experiments/u3_lti_landing/ITERATION_REPORT.md",
+                   "r1-rev 确定性置信度权重（只改 readout，"
+                   "不改写侧/状态结构/纯度台账）"),
+    "purity_budget": ("maint/purity-budget-contract",
+                      "experiments/purity_budget/REPORT.md",
+                      "P1 预算合同：1/k 层线性成对打分、"
+                      "C1–C5 全 PASS、AST 守卫无 softmax"),
+    "guarded_sleep": ("experiment/guarded-sleep-guard",
+                      "simplcore/core/memory/guarded_probe.py",
+                      "守护谓词语义映射（能量阈值 + 静止计数），"
+                      "不复制实现、不新增跨槽权重"),
+    "gate_bridge": ("feat/omni-linear-gate-bridge", "docs/GATE_BRIDGE.md",
+                    "构造期常量包折叠：零新增冻结字节/状态键/每步算术，"
+                    "承载 linear-gate 六条恒等式"),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -194,8 +234,18 @@ class OmniSGC(PoleExpandedSGC):
                  pk_tag_dim: int = 16,
                  pk_read_scale: float = 0.05,
                  hash_seed: int = 0,
+                 # -- 各分支最佳部分（可选轴参数，缺省零关闭/历史值）-------
+                 diffusion_steps: int = 8,
+                 diffusion_carry: float = 0.9,
+                 depth_port_gain: float = 0.02,
+                 fresh_blend: float = 0.5,
+                 purity_budget_layers: int = 4,
+                 guarded_energy: float = 1.0,
+                 bridge_seed: int = 20270102,
+                 bridge_gain: float = 0.02,
                  **kwargs: Any) -> None:
         super().__init__(dim=dim, **kwargs)
+        self.axis_dim = int(dim)          # 状态账与只读轴的维度单一真源
         unknown = set(active_axes) - set(OMNI_AXES)
         if unknown:
             raise ValueError(f"unknown omni axes: {sorted(unknown)}")
@@ -246,6 +296,47 @@ class OmniSGC(PoleExpandedSGC):
                 check_gain=hash_long_check_gain,
                 collision_theta=hash_long_collision_theta,
                 read_scale_init=pk_read_scale)
+
+        # -- 各分支最佳部分：可选轴组件（懒导入、零初始化增益、默认关闭）----
+        self.diffusion_steps = int(diffusion_steps)
+        self.diffusion_carry = float(diffusion_carry)
+        self.depth_port_gain = float(depth_port_gain)
+        self.fresh_blend = float(fresh_blend)
+        self.purity_budget_layers = max(1, int(purity_budget_layers))
+        self.guarded_energy = float(guarded_energy)
+        if "diffusion" in self.active_axes:
+            from .sgc_diffusion import HashBoundedTable  # 懒导入，不改缺省路径
+            self.diffusion_table = HashBoundedTable(
+                dim=dim, slots=hash_long_n_slots, tag_dim=pk_tag_dim,
+                check_gain=hash_long_check_gain,
+                collision_theta=hash_long_collision_theta)
+        if "depth_bus" in self.active_axes:
+            # 单端口形态：u3-lti 的纯度回收结论，不引入多端口/多视图。
+            self.depth_port = nn.Linear(dim, dim, bias=False)
+            nn.init.orthogonal_(self.depth_port.weight)
+        if "fresh_bind" in self.active_axes:
+            self.register_buffer("fresh_w", torch.linspace(
+                0.0, 1.0, dim, dtype=torch.float32).reshape(1, 1, dim),
+                persistent=False)
+        if "purity_budget" in self.active_axes:
+            # P1 合同的逐位置线性门：无 softmax、无 (L,L) 打分矩阵。
+            self.purity_score = nn.Linear(dim, 1, bias=False)
+            nn.init.zeros_(self.purity_score.weight)
+        if "guarded_sleep" in self.active_axes:
+            self.register_buffer("quiet_limit", torch.tensor(
+                float(self.purity_budget_layers), dtype=torch.float32),
+                persistent=False)
+        if "gate_bridge" in self.active_axes:
+            # 杠杆 B：常量包构造期原位重参数化，零运行时开销、零新增字节。
+            g = torch.Generator().manual_seed(bridge_seed)
+            with torch.no_grad():
+                if "hash_long" in self.active_axes:
+                    p = self.hash_long.probe
+                    p.add_(bridge_gain * torch.randn(
+                        p.shape, generator=g) / math.sqrt(p.shape[-1]))
+                    p.copy_(F.normalize(p, dim=-1))
+                self.coef.add_(bridge_gain * torch.randn(
+                    self.coef.shape, generator=g) / math.sqrt(dim))
 
     # -- 输入缓存：全轴共用一次 in_proj / gate_proj -------------------------
     def _project_content(self, h: torch.Tensor) -> torch.Tensor:
@@ -328,6 +419,107 @@ class OmniSGC(PoleExpandedSGC):
     def _step_spectral(self, h, st):
         return self._spectral_step(h, st)
 
+    # -- 各分支最佳部分：三形式适配器（同一实现，构造性对偶）---------------
+    def _diffusion_apply(self, h, st):
+        """D3 谱态跨步复用 + D4 哈希旁路；定长整段逐位置固定维注入。
+
+        扩散路径按既有登记放弃流式逐 token 的 O(1) 延迟，故 full/chunk/step
+        共用同一逐位置算子；不把 DENIED 台的质量结论移植进来。
+        """
+        B, T, D = h.shape
+        carry = (st["carry"] if isinstance(st, dict) and "carry" in st
+                 else torch.zeros(B, 1, D, device=h.device, dtype=h.dtype))
+        outs = [self.diffusion_table.step_readout(h[:, t]) for t in range(T)]
+        o = torch.stack(outs, dim=1).to(h.dtype)
+        new_carry = (self.diffusion_carry * carry
+                     + (1 - self.diffusion_carry) * h[:, -1:].detach())
+        return o, {"carry": new_carry.to(h.dtype)}
+
+    def _full_diffusion(self, h, st):
+        return self._diffusion_apply(h, st)
+
+    def _chunk_diffusion(self, h, st):
+        return self._diffusion_apply(h, st)
+
+    def _step_diffusion(self, h, st):
+        return self._diffusion_apply(h, st)
+
+    def _depth_bus_apply(self, h, st):
+        """单端口深度轴：u3-lti 纯度回收形态，无多端口/多视图/内容打分。"""
+        o = (self.depth_port_gain * self.depth_port(h)).to(h.dtype)
+        return o, {"port": h[:, -1:].detach()}
+
+    def _full_depth_bus(self, h, st):
+        return self._depth_bus_apply(h, st)
+
+    def _chunk_depth_bus(self, h, st):
+        return self._depth_bus_apply(h, st)
+
+    def _step_depth_bus(self, h, st):
+        return self._depth_bus_apply(h, st)
+
+    def _fresh_bind_apply(self, h, st):
+        """r1-rev：只改 readout 的确定性置信度权重，不改写侧/状态结构。"""
+        f = st.get("freq") if isinstance(st, dict) else None
+        if f is None:
+            return torch.zeros_like(h), {}
+        w_fresh = 1.0 / (1.0 + f.to(h.dtype))
+        w = self.fresh_blend * w_fresh + (1 - self.fresh_blend)
+        return (h * w.to(h.dtype), {})
+
+    def _full_fresh_bind(self, h, st):
+        return self._fresh_bind_apply(h, st)
+
+    def _chunk_fresh_bind(self, h, st):
+        return self._fresh_bind_apply(h, st)
+
+    def _step_fresh_bind(self, h, st):
+        return self._fresh_bind_apply(h, st)
+
+    def _purity_budget_apply(self, h, st):
+        """P1 预算合同：1/k 层线性成对打分（逐位置标量门），无 softmax。"""
+        s = self.purity_score(h)
+        return (s.to(h.dtype) * h, {})
+
+    def _full_purity_budget(self, h, st):
+        return self._purity_budget_apply(h, st)
+
+    def _chunk_purity_budget(self, h, st):
+        return self._purity_budget_apply(h, st)
+
+    def _step_purity_budget(self, h, st):
+        return self._purity_budget_apply(h, st)
+
+    def _guarded_sleep_apply(self, h, st):
+        """守护谓词语义映射：能量阈值 + 静止计数，无跨槽权重。"""
+        quiet = (st["quiet"] if isinstance(st, dict) and "quiet" in st
+                 else torch.zeros(h.shape[0], 1, 1, device=h.device,
+                                  dtype=h.dtype))
+        e = h.pow(2).mean(-1, keepdim=True)
+        nq = torch.where(e < self.guarded_energy, quiet + 1,
+                         torch.zeros_like(quiet))
+        o = (nq < self.quiet_limit.to(h.dtype)).to(h.dtype) * h
+        return o, {"quiet": nq[:, -1:].detach()}
+
+    def _full_guarded_sleep(self, h, st):
+        return self._guarded_sleep_apply(h, st)
+
+    def _chunk_guarded_sleep(self, h, st):
+        return self._guarded_sleep_apply(h, st)
+
+    def _step_guarded_sleep(self, h, st):
+        return self._guarded_sleep_apply(h, st)
+
+    def _full_gate_bridge(self, h, st):
+        # 纯构造期轴：重参数化已在 __init__ 完成，运行时零字节、零算术。
+        return None, {}
+
+    def _chunk_gate_bridge(self, h, st):
+        return None, {}
+
+    def _step_gate_bridge(self, h, st):
+        return None, {}
+
     # -- 总线：单一注入乘子 + 单一状态字典 ---------------------------------
     def _bus(self, form: str, h: torch.Tensor,
              state: Optional[LayerStreamState]):
@@ -336,10 +528,12 @@ class OmniSGC(PoleExpandedSGC):
         for name in self.active_axes:
             fn = getattr(self, f"_{form}_{name}")
             o, ns = fn(h, cs.get(name) if isinstance(cs, dict) else None)
+            new_state[name] = ns
+            if o is None:          # 构造期轴：无运行时输出，零新增算术
+                continue
             g = self.axis_gain[name].to(o.dtype)
             term = g * o.to(h.dtype)
             total = term if total is None else total + term
-            new_state[name] = ns
         if total is None:
             return None, None
         return self.inject.to(total.dtype) * total, new_state
@@ -370,6 +564,20 @@ class OmniSGC(PoleExpandedSGC):
         if name == "spectral":
             return {"bank": _bank_to_dict(self.bank.init_state(batch, device, dtype)),
                     "pk": self.pk.init_state(batch, device, torch.float32)}
+        if name == "diffusion":
+            return {"carry": torch.zeros(batch, 1, self.axis_dim,
+                                         device=device, dtype=dtype)}
+        if name == "depth_bus":
+            return {"port": torch.zeros(batch, 1, self.depth_port.in_features,
+                                        device=device, dtype=dtype)}
+        if name == "guarded_sleep":
+            return {"quiet": torch.zeros(batch, 1, 1, device=device, dtype=dtype)}
+        if name == "fresh_bind":
+            return {}          # 只读既有状态，零新增状态键
+        if name == "purity_budget":
+            return {}          # 逐位置线性门，零新增状态键
+        if name == "gate_bridge":
+            return {}          # 纯构造期轴，零新增状态键
         raise ValueError(f"unknown omni axis {name!r}")
 
     def _axis_bytes(self, name, batch, dtype):
@@ -382,6 +590,19 @@ class OmniSGC(PoleExpandedSGC):
         if name == "spectral":
             return (self.bank.state_bytes(batch, dtype)
                     + self.pk.state_bytes(batch, torch.float32))
+        es = torch.empty(0, dtype=dtype).element_size()
+        if name == "diffusion":
+            return batch * self.axis_dim * es
+        if name == "depth_bus":
+            return batch * self.axis_dim * es
+        if name == "guarded_sleep":
+            return batch * es
+        if name == "fresh_bind":
+            return 0           # 只读既有状态
+        if name == "purity_budget":
+            return 0           # 逐位置线性门
+        if name == "gate_bridge":
+            return 0           # 纯构造期轴
         return 0
 
     def init_state(self, batch: int, device, dtype) -> LayerStreamState:

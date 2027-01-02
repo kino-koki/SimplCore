@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "kind": "统一实现全轴共存的 numpy 机制对照探针（判据 U9）",
+    "prereg": "docs/UNIFIED_AXES_PREREG.md",
+    "main_arm": "gate-bridge (GateBridgeBatch, 930 B/路)",
+    "evidence_reuse": [
+      "docs/GATE_BRIDGE_10M.json",
+      "docs/LINEAR_GATE_10M.json"
+    ],
+    "note": "不是质量对照、不是 torch 三形式对偶、不重跑 10M 台"
+  },
+  "axes": [
+    "u",
+    "hash_long",
+    "hash",
+    "spectral",
+    "diffusion",
+    "depth_bus",
+    "fresh_bind",
+    "purity_budget",
+    "guarded_sleep",
+    "gate_bridge"
+  ],
+  "complement_axes": [
+    "u",
+    "hash",
+    "spectral",
+    "diffusion",
+    "depth_bus",
+    "fresh_bind",
+    "purity_budget",
+    "guarded_sleep",
+    "gate_bridge"
+  ],
+  "state_keys": [
+    "freq",
+    "lbuf",
+    "occ",
+    "pb",
+    "pj",
+    "pt",
+    "sgc",
+    "t",
+    "v"
+  ],
+  "state_bytes": 7440,
+  "zero_init_delta_vs_main": 0.0,
+  "zero_init_bitwise": true,
+  "combos": [
+    {
+      "axes": [],
+      "finite": true,
+      "abs_max": 5.880699,
+      "state_bytes": 7440
+    },
+    {
+      "axes": [
+        "diffusion"
+      ],
+      "finite": true,
+      "abs_max": 5.886769,
+      "state_bytes": 7440
+    },
+    {
+      "axes": [
+        "depth_bus",
+        "fresh_bind"
+      ],
+      "finite": true,
+      "abs_max": 5.857562,
+      "state_bytes": 7440
+    },
+    {
+      "axes": [
+        "purity_budget",
+        "guarded_sleep",
+        "gate_bridge"
+      ],
+      "finite": true,
+      "abs_max": 5.822733,
+      "state_bytes": 7440
+    },
+    {
+      "axes": [
+        "u",
+        "hash",
+        "spectral",
+        "diffusion",
+        "depth_bus",
+        "fresh_bind",
+        "purity_budget",
+        "guarded_sleep",
+        "gate_bridge"
+      ],
+      "finite": true,
+      "abs_max": 5.840092,
+      "state_bytes": 7440
+    }
+  ],
+  "all_finite": true,
+  "state_contract_ok": true,
+  "conflict_numeric": {
+    "equal_weight_cosine": 0.113999,
+    "zero_init_learnable_cosine": 0.999966,
+    "equal_weight_l2_to_main": 12.178186,
+    "zero_init_learnable_l2_to_main": 0.102344,
+    "note": "复现 DECOUPLE L6 的机理：等权累加稀释目标绑定信号；零初始化可学增益在冻结态不注入任何互补输出"
+  },
+  "verdict": "NO_CONFLICT_COEXISTENCE"
+}

@@ -20,6 +20,13 @@ from typing import Optional
 MODEL_NAME = "青小团"
 MODEL_CODENAME = "Tuan"
 
+#: 统一实现内容总线的轴清单（与 arch/sgc_omni.OMNI_AXES 静态对账，
+#: 由 scripts/unified_axes_gate.py 守卫；config 不得连带 import torch）。
+#: 新增能力一律作为轴名追加，不新增 sgc_*_enabled 式字段（NAMING_POLICY §6）。
+OMNI_AXES = ("u", "hash_long", "hash", "spectral",
+             "diffusion", "depth_bus", "fresh_bind",
+             "purity_budget", "guarded_sleep", "gate_bridge")
+
 
 @dataclass(frozen=True)
 class SelfRewriteConfig:
@@ -630,10 +637,15 @@ class SimplCoreConfig:
             if self.mixer != "sgc":
                 raise ValueError("sgc_diffusion_* knobs belong to mixer='sgc' only")
             if _omni:
-                raise ValueError(
-                    "sgc_diffusion_enabled and sgc_omni_enabled are mutually "
-                    "exclusive: the diffusion path is a separate opt-in axis, "
-                    "not silently ignored")
+                # 无冲突合并：扩散不再另开构造分支，而是由内容总线的
+                # `diffusion` 轴统一消费（见 arch/sgc_omni.py 与
+                # docs/UNIFIED_AXES.md 冲突矩阵）。缺省轴增益零初始化，
+                # 冻结态逐位等于历史最佳主轴；不改写既有判负档。
+                if "diffusion" not in (self.sgc_omni_axes or "").split(",") \
+                        and (self.sgc_omni_axes or "").strip():
+                    raise ValueError(
+                        "sgc_diffusion_enabled requires the 'diffusion' axis "
+                        "when the unified implementation is enabled")
             if self.sgc_diffusion_steps < 1:
                 raise ValueError("sgc_diffusion_steps must be >= 1")
             if not 0.0 <= self.sgc_diffusion_carry <= 1.0:
@@ -660,7 +672,7 @@ class SimplCoreConfig:
         if _omni:
             # 与 arch/sgc_omni.py 的 OMNI_AXES 对账由 scripts/omni_sgc_gate.py 守卫；
             # 此处只做无 torch 依赖的格式校验（config 不得连带 import torch）。
-            _axes = ("u", "hash_long", "hash", "spectral")
+            _axes = OMNI_AXES
             if self.mixer != "sgc":
                 raise ValueError("sgc_omni_enabled belongs to mixer='sgc' only")
             if self.gate_ab:

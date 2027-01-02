@@ -28,7 +28,9 @@ CONFIG = ROOT / "simplcore" / "core" / "model" / "config.py"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 DOCS = ROOT / "docs"
 
-AXES = ("u", "hash_long", "hash", "spectral")
+AXES = ("u", "hash_long", "hash", "spectral",
+        "diffusion", "depth_bus", "fresh_bind",
+        "purity_budget", "guarded_sleep", "gate_bridge")
 
 #: 整合覆盖账本：arch/ 下每个 SGC 模块如何进入 OmniSGC（逐条可审计）。
 MODULE_COVERAGE = {
@@ -44,8 +46,8 @@ MODULE_COVERAGE = {
     "sgc_expanded.py": "spectral 轴等价覆盖（ExpandedSGC = bank + pk 同一组合）",
     "sgc_pole_expand.py": "主干：直接继承 PoleExpandedSGC；PoleRecallSGC 由 pole 主干 + spectral 轴等价覆盖",
     "fastpath.py": "构造参数透传：fast_proj / compile_forward",
-    "sgc_diffusion.py": "扩散轴：registry 中与 sgc_omni_enabled 明确互斥的独立 opt-in 开关，"
-                        "缺省 False 时构造路径逐字不变",
+    "sgc_diffusion.py": "扩散轴：由内容总线的 diffusion 轴统一消费（互斥已解除），"
+                        "缺省轴增益零初始化、冻结态逐位不变；DENIED 结论并列保留",
 }
 MIXER_NAMES = ("sgc", "sgc-nogate", "sgc-nolocal", "sgc-h", "sgc-h-long")
 

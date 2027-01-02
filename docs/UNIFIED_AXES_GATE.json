@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "kind": "统一实现全轴无冲突合并门禁（源码层静态对账 + numpy 机制对照）",
+    "prereg": "docs/UNIFIED_AXES_PREREG.md",
+    "audit": "docs/UNIFIED_AXES.md",
+    "probe": "docs/UNIFIED_AXES_PROBE.json",
+    "note": "torch 三形式 / 规模化真训 / GPU 内核 / 远端 CI 仍 NOT_EXECUTED"
+  },
+  "checks": [
+    {
+      "name": "syntax: four edited files",
+      "status": "PASS",
+      "detail": "ast.parse OK"
+    },
+    {
+      "name": "U1 single source: OMNI_AXES / config / gate / AXIS_SOURCES",
+      "status": "PASS",
+      "detail": "arch=('u', 'hash_long', 'hash', 'spectral', 'diffusion', 'depth_bus', 'fresh_bind', 'purity_budget', 'guarded_sleep', 'gate_bridge'), sources=10"
+    },
+    {
+      "name": "U2 three forms for every axis",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U2 single getattr dispatch",
+      "status": "PASS",
+      "detail": "getattr(self, f\"_{form}_{name}\")"
+    },
+    {
+      "name": "U2 single content_state container",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U3 _axis_init covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U3 _axis_bytes covers all axes",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "U3 zero-state axes explicitly zero",
+      "status": "PASS",
+      "detail": "zero_axes=['fresh_bind', 'purity_budget', 'gate_bridge']"
+    },
+    {
+      "name": "U4 source branches covered",
+      "status": "PASS",
+      "detail": "branches=['exp/depth-bus-open-sgc', 'exp/diffusion-sgc', 'exp/u3-lti-landing', 'experiment/guarded-sleep-guard', 'feat/omni-linear-gate-bridge', 'main', 'maint/purity-budget-contract']"
+    },
+    {
+      "name": "U4 best-part and evidence registered",
+      "status": "PASS",
+      "detail": "entries=10"
+    },
+    {
+      "name": "U4 negative results listed as not adopted",
+      "status": "PASS",
+      "detail": "prereg §1 / §0"
+    },
+    {
+      "name": "U5 conflict C1 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C2 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C3 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C4 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C5 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C6 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict C7 resolved",
+      "status": "PASS",
+      "detail": "evidence=present"
+    },
+    {
+      "name": "U5 conflict matrix registered in audit",
+      "status": "PASS",
+      "detail": "conflicts=7"
+    },
+    {
+      "name": "U6 historical default axes",
+      "status": "PASS",
+      "detail": "default=('u', 'hash_long', 'hash', 'spectral')"
+    },
+    {
+      "name": "U6 opt-in branch untouched",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 zero-init complementary gains",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 construction-only axis not in default",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 config default-fold path intact",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U6 config runtime validation (registry stub)",
+      "status": "PASS",
+      "detail": "stub-isolated torch-free: {'default': True, 'omni_empty_axes': True, 'omni_all_axes': True, 'omni_diffusion_all_axes': True, 'legacy_diffusion': True}"
+    },
+    {
+      "name": "U7 config fields unchanged vs main",
+      "status": "PASS",
+      "detail": "main=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_enabled', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale'], cur=['sgc_omni_axes', 'sgc_omni_axis_gain', 'sgc_omni_enabled', 'sgc_omni_fold', 'sgc_omni_fold_probe', 'sgc_omni_fold_spec', 'sgc_omni_fold_u', 'sgc_omni_inject', 'sgc_omni_residual_scale']"
+    },
+    {
+      "name": "U7 no new sgc_*_enabled fields",
+      "status": "PASS",
+      "detail": "fields=9"
+    },
+    {
+      "name": "U7 main mixer name and module untouched",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U8 definition-level identifier scan",
+      "status": "PASS",
+      "detail": "hits=[]"
+    },
+    {
+      "name": "U8 no softmax / cross-slot weights / score matrix",
+      "status": "PASS",
+      "detail": "purity 二元守卫仍适用；成对打分矩阵由 (B,T,1) 逐位置标量门的结构证据排除。复算口径修正：首跑字符串粗扫误命中 docstring 的「无 softmax」与注释「无 (L,L)」，判据逐字未改"
+    },
+    {
+      "name": "U9 zero-init bitwise equivalence",
+      "status": "PASS",
+      "detail": "max|Δ|=0.0"
+    },
+    {
+      "name": "U9 any-axis combos state/finite contract",
+      "status": "PASS",
+      "detail": "combos=5, bytes=7440"
+    },
+    {
+      "name": "U9 equal-weight dilution vs learnable gain",
+      "status": "PASS",
+      "detail": "cos_learn=0.999966 > cos_equal=0.113999"
+    },
+    {
+      "name": "U9 probe verdict",
+      "status": "PASS",
+      "detail": "NO_CONFLICT_COEXISTENCE"
+    },
+    {
+      "name": "U10 merge gate document unchanged",
+      "status": "PASS",
+      "detail": "门槛 A/B 未解除，本轮不主张解禁"
+    },
+    {
+      "name": "U10 no main / no PR / no claim rewrite",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "U10 NOT_EXECUTED registered",
+      "status": "PASS",
+      "detail": "静态自证不得代替"
+    }
+  ],
+  "numeric_probe": {
+    "meta": {
+      "kind": "统一实现全轴共存的 numpy 机制对照探针（判据 U9）",
+      "prereg": "docs/UNIFIED_AXES_PREREG.md",
+      "main_arm": "gate-bridge (GateBridgeBatch, 930 B/路)",
+      "evidence_reuse": [
+        "docs/GATE_BRIDGE_10M.json",
+        "docs/LINEAR_GATE_10M.json"
+      ],
+      "note": "不是质量对照、不是 torch 三形式对偶、不重跑 10M 台"
+    },
+    "axes": [
+      "u",
+      "hash_long",
+      "hash",
+      "spectral",
+      "diffusion",
+      "depth_bus",
+      "fresh_bind",
+      "purity_budget",
+      "guarded_sleep",
+      "gate_bridge"
+    ],
+    "complement_axes": [
+      "u",
+      "hash",
+      "spectral",
+      "diffusion",
+      "depth_bus",
+      "fresh_bind",
+      "purity_budget",
+      "guarded_sleep",
+      "gate_bridge"
+    ],
+    "state_keys": [
+      "freq",
+      "lbuf",
+      "occ",
+      "pb",
+      "pj",
+      "pt",
+      "sgc",
+      "t",
+      "v"
+    ],
+    "state_bytes": 7440,
+    "zero_init_delta_vs_main": 0.0,
+    "zero_init_bitwise": true,
+    "combos": [
+      {
+        "axes": [],
+        "finite": true,
+        "abs_max": 5.880699,
+        "state_bytes": 7440
+      },
+      {
+        "axes": [
+          "diffusion"
+        ],
+        "finite": true,
+        "abs_max": 5.886769,
+        "state_bytes": 7440
+      },
+      {
+        "axes": [
+          "depth_bus",
+          "fresh_bind"
+        ],
+        "finite": true,
+        "abs_max": 5.857562,
+        "state_bytes": 7440
+      },
+      {
+        "axes": [
+          "purity_budget",
+          "guarded_sleep",
+          "gate_bridge"
+        ],
+        "finite": true,
+        "abs_max": 5.822733,
+        "state_bytes": 7440
+      },
+      {
+        "axes": [
+          "u",
+          "hash",
+          "spectral",
+          "diffusion",
+          "depth_bus",
+          "fresh_bind",
+          "purity_budget",
+          "guarded_sleep",
+          "gate_bridge"
+        ],
+        "finite": true,
+        "abs_max": 5.840092,
+        "state_bytes": 7440
+      }
+    ],
+    "all_finite": true,
+    "state_contract_ok": true,
+    "conflict_numeric": {
+      "equal_weight_cosine": 0.113999,
+      "zero_init_learnable_cosine": 0.999966,
+      "equal_weight_l2_to_main": 12.178186,
+      "zero_init_learnable_l2_to_main": 0.102344,
+      "note": "复现 DECOUPLE L6 的机理：等权累加稀释目标绑定信号；零初始化可学增益在冻结态不注入任何互补输出"
+    },
+    "verdict": "NO_CONFLICT_COEXISTENCE"
+  },
+  "pass": 37,
+  "total": 37,
+  "verdict": "UNIFIED_OMNI_ALL_AXES_NO_CONFLICT"
+}
