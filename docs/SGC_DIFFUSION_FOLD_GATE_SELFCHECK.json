@@ -1,0 +1,96 @@
+{
+  "kind": "math_selfcheck",
+  "not_main_criterion": true,
+  "generated_by": "scripts/diffusion_fold_gate_probe.py",
+  "prereg": "docs/SGC_DIFFUSION_FOLD_AND_GATE_PREREG.md",
+  "claims_checked": [
+    "C1_purity_as_linearity",
+    "C2_duality_as_free_bidirectional",
+    "C4_spectral_gap_premise"
+  ],
+  "boundaries": [
+    "纯 numpy / fp64 数学自检，非 torch/GPU 运行时对偶",
+    "(I−βA)^{-1} 的稠密求解为 O(L^3)；便宜结论依赖 C4 有理谱/低秩实现成立",
+    "非主判据、非质量宣称、不参与预注册 §5 判定",
+    "carry=0.9 仍为未验证假设，仅登记偏差"
+  ],
+  "params": {
+    "bases": 16,
+    "beta": 0.1,
+    "steps": 8,
+    "lengths": [
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "seed": 20270102,
+    "bound": 4e-05
+  },
+  "rows": [
+    {
+      "L": 16,
+      "state_space_vs_dense": 3.3306690738754696e-16,
+      "within_bound": true,
+      "truncated_series_vs_fixed_point": 2.4702573320212196e-11,
+      "trajectory_vs_fixed_point": {
+        "8": 2.4702240253304808e-11,
+        "64": 6.661338147750939e-16
+      },
+      "carry09_vs_fixed_point": 0.009849722450206766,
+      "state_bytes": 512
+    },
+    {
+      "L": 32,
+      "state_space_vs_dense": 3.3306690738754696e-16,
+      "within_bound": true,
+      "truncated_series_vs_fixed_point": 3.374145407519791e-11,
+      "trajectory_vs_fixed_point": {
+        "8": 3.374145407519791e-11,
+        "64": 6.661338147750939e-16
+      },
+      "carry09_vs_fixed_point": 0.011051780789036236,
+      "state_bytes": 512
+    },
+    {
+      "L": 64,
+      "state_space_vs_dense": 4.440892098500626e-16,
+      "within_bound": true,
+      "truncated_series_vs_fixed_point": 4.666989017465539e-11,
+      "trajectory_vs_fixed_point": {
+        "8": 4.666977915235293e-11,
+        "64": 1.1102230246251565e-15
+      },
+      "carry09_vs_fixed_point": 0.012091186913196994,
+      "state_bytes": 512
+    },
+    {
+      "L": 128,
+      "state_space_vs_dense": 6.106226635438361e-16,
+      "within_bound": true,
+      "truncated_series_vs_fixed_point": 1.7350565428841946e-11,
+      "trajectory_vs_fixed_point": {
+        "8": 1.7350565428841946e-11,
+        "64": 1.3322676295501878e-15
+      },
+      "carry09_vs_fixed_point": 0.01066166420164344,
+      "state_bytes": 512
+    },
+    {
+      "L": 256,
+      "state_space_vs_dense": 8.881784197001252e-16,
+      "within_bound": true,
+      "truncated_series_vs_fixed_point": 6.437073096776658e-12,
+      "trajectory_vs_fixed_point": {
+        "8": 6.437073096776658e-12,
+        "64": 2.6645352591003757e-15
+      },
+      "carry09_vs_fixed_point": 0.007339008135097913,
+      "state_bytes": 512
+    }
+  ],
+  "all_within_bound": true,
+  "state_space_complexity": "O(M·L), M=构造期常数, 与 L 无关; 与 T 无关",
+  "dense_complexity": "O(L^2) 作用 / O(L^3) 稠密不动点求解"
+}
