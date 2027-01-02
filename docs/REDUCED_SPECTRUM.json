@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "kind": "换族杠杆：极点谱降维使状态侧 U5a 可达",
+    "prereg": "docs/REDUCED_SPECTRUM_PREREG.md",
+    "proof": "docs/REDUCED_SPECTRUM.md",
+    "bench": "docs/REDUCED_SPECTRUM_10M.json",
+    "family_change": "19 阶/维 → 5 阶/维；能力口径 ε-等价 → 任务级"
+  },
+  "Q2": {
+    "state_bytes": 930,
+    "state_bytes_real": 930,
+    "declared_equals_real": true,
+    "o1_shapes_constant": true,
+    "mcmillan_degree_per_dim": 5,
+    "state_scalars": 160,
+    "state_arrays": {
+      "v": [
+        128
+      ],
+      "t": [
+        128
+      ],
+      "occ": [
+        16
+      ],
+      "freq": [
+        16
+      ],
+      "pj": [
+        1
+      ],
+      "sgc": [
+        2,
+        1,
+        32
+      ],
+      "pb": [
+        3,
+        32
+      ]
+    }
+  },
+  "Q3": {
+    "bpc": 6.41187,
+    "ref_bpc": 6.41447,
+    "delta": -0.0026,
+    "per_seed": [
+      6.4054,
+      6.42,
+      6.4102
+    ],
+    "ref_per_seed": [
+      6.4083,
+      6.422,
+      6.4131
+    ],
+    "not_worse": true
+  },
+  "Q4": {
+    "em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "ref_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "em_bitwise_or_better": true,
+    "recall_spectrum_independent": true,
+    "reason": "recall 配置 sgc_blend=0 / pole_bank_gain=0 / local_kernel=0，完全不进入谱状态分支",
+    "duals": [
+      {
+        "seed": 0,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 0,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 1,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 64,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 512,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 2048,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      },
+      {
+        "seed": 2,
+        "L": 4096,
+        "readout_err": 0.0,
+        "state_err": 0.0
+      }
+    ],
+    "dual_readout_max": 0.0,
+    "dual_state_max": 0.0
+  },
+  "Q6": {
+    "readout_max_abs_delta_vs_V12": 1.45839,
+    "epsilon_equivalent": false,
+    "note": "换算子谱后 ε-等价不成立，如实登记，不声称逐位质量相同"
+  },
+  "single_batch_duality": {
+    "max_abs_delta": 2.37e-07,
+    "within_tol": true
+  },
+  "frozen_table": {
+    "J": 96,
+    "C": 18830,
+    "LUT": 256,
+    "const": 40
+  },
+  "frozen_table_total": 19222,
+  "Q5_detail": {
+    "mamba3_us_per_token": 2.515,
+    "reduced_us_per_token": 2.917,
+    "time_ratio_to_mamba3": 1.1598,
+    "time_not_worse_than_mamba3": false,
+    "state_ratio_to_mamba3": 0.8073,
+    "state_within_u5a": true,
+    "stream_bpc_vs_mamba3": -0.1888,
+    "stream_bpc_vs_v12": -0.0068
+  },
+  "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": false,
+    "Q6": true,
+    "Q7": true
+  },
+  "verdict": "STATE_SIDE_U5A_ATTAINABLE_IN_NEW_FAMILY",
+  "u5a_time_side": "STILL_NOT_ATTAINABLE",
+  "elapsed_s": 121.78
+}

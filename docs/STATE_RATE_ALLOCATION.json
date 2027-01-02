@@ -1,0 +1,480 @@
+{
+  "meta": {
+    "kind": "显式递推状态族紧下界与构造性压缩",
+    "prereg": "docs/STATE_RATE_ALLOCATION_PREREG.md",
+    "proof": "docs/STATE_RATE_ALLOCATION.md",
+    "note": "数值只作佐证；定理与证明见 proof 文档"
+  },
+  "P1": {
+    "base_bits_per_scalar": 19.931568569324174,
+    "poles": [
+      {
+        "kind": "osc",
+        "rho": 0.8999999761581421,
+        "amplification": 9.999997615814777,
+        "log2_amplification": 3.3219277509221015,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9141428470611572,
+        "amplification": 11.647253208038633,
+        "log2_amplification": 3.5419178566013123,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9282857179641724,
+        "amplification": 13.944223822814141,
+        "log2_amplification": 3.801595726769424,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9424285888671875,
+        "amplification": 17.369732308507817,
+        "log2_amplification": 4.118503615189891,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9565714001655579,
+        "amplification": 23.026300728372203,
+        "log2_amplification": 4.525210749634764,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.970714271068573,
+        "amplification": 34.14632438692292,
+        "log2_amplification": 5.093658385726232,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9848571419715881,
+        "amplification": 66.03773198716813,
+        "log2_amplification": 6.045218667787647,
+        "scalars": 64
+      },
+      {
+        "kind": "osc",
+        "rho": 0.9990000128746033,
+        "amplification": 1000.012874769029,
+        "log2_amplification": 9.96580285890795,
+        "scalars": 64
+      },
+      {
+        "kind": "real",
+        "rho": 0.5,
+        "amplification": 2.0,
+        "log2_amplification": 1.0,
+        "scalars": 32
+      },
+      {
+        "kind": "real",
+        "rho": 0.9,
+        "amplification": 10.000000000000002,
+        "log2_amplification": 3.3219280948873626,
+        "scalars": 32
+      },
+      {
+        "kind": "real",
+        "rho": 0.99,
+        "amplification": 99.99999999999991,
+        "log2_amplification": 6.6438561897747235,
+        "scalars": 32
+      }
+    ],
+    "sum_log2_amplification_weighted": 2937.3905762477034,
+    "closed_form_bits": 15055.7842663968,
+    "closed_form_bytes": 1881.9730332996,
+    "existence_bound_bytes": 1514.7992112686372,
+    "gap_bytes": 367.1738220309628,
+    "hash_table_bytes": 297,
+    "tight_bound_with_hash": 2178.9730332996
+  },
+  "P2": {
+    "margin": 1.0,
+    "osc_bits": [
+      25,
+      25,
+      25,
+      26,
+      26,
+      27,
+      27,
+      31
+    ],
+    "real_bits": [
+      22,
+      25,
+      28
+    ],
+    "closed_form_bits_integers": 15968,
+    "closed_form_bytes_integers": 1996.0,
+    "state_bytes": 2293,
+    "vs_current_2729_saved": 436,
+    "vs_mamba3_ratio": 1.9904513888888888,
+    "o1_shapes_constant": true,
+    "n_state_arrays": 25
+  },
+  "P3": [
+    {
+      "seed": 0,
+      "L": 64,
+      "readout_err": 1.4782e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 512,
+      "readout_err": 1.6451e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 2048,
+      "readout_err": 1.7643e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 0,
+      "L": 4096,
+      "readout_err": 1.7643e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 64,
+      "readout_err": 1.5259e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 512,
+      "readout_err": 1.5855e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 2048,
+      "readout_err": 1.5855e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 1,
+      "L": 4096,
+      "readout_err": 1.5855e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 64,
+      "readout_err": 1.4186e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 512,
+      "readout_err": 1.4544e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 2048,
+      "readout_err": 1.657e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    },
+    {
+      "seed": 2,
+      "L": 4096,
+      "readout_err": 1.6689e-05,
+      "common_state_err": 0.0,
+      "pass": true
+    }
+  ],
+  "P4": {
+    "bpc": 6.4144,
+    "ref_bpc": 6.4145,
+    "bpc_exact": 6.414433333333332,
+    "ref_bpc_exact": 6.414466666666667,
+    "bpc_abs_delta": 3.3333333334439885e-05,
+    "recall_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "ref_em": [
+      0.7222,
+      0.6806,
+      0.8194,
+      0.6528
+    ],
+    "bpc_bitwise": false,
+    "bpc_within_1e-4": true,
+    "em_bitwise": true,
+    "pass": true
+  },
+  "P5": {
+    "account": {
+      "name": "rate-allocated",
+      "declared": 2293,
+      "real": 2293,
+      "diff": 0,
+      "ratio": 1.0,
+      "n_arrays": 26,
+      "items": [
+        {
+          "key": "v",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "t",
+          "bytes": 128,
+          "shape": [
+            128
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "occ",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "freq",
+          "bytes": 16,
+          "shape": [
+            16
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pj",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pt",
+          "bytes": 1,
+          "shape": [],
+          "dtype": "uint8"
+        },
+        {
+          "key": "lbuf",
+          "bytes": 4,
+          "shape": [
+            4
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_0",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_1",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_2",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_3",
+          "bytes": 104,
+          "shape": [
+            104
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_4",
+          "bytes": 104,
+          "shape": [
+            104
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_5",
+          "bytes": 108,
+          "shape": [
+            108
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_6",
+          "bytes": 108,
+          "shape": [
+            108
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_0_7",
+          "bytes": 124,
+          "shape": [
+            124
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_0",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_1",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_2",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_3",
+          "bytes": 104,
+          "shape": [
+            104
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_4",
+          "bytes": 104,
+          "shape": [
+            104
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_5",
+          "bytes": 108,
+          "shape": [
+            108
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_6",
+          "bytes": 108,
+          "shape": [
+            108
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "sgc_q_1_7",
+          "bytes": 124,
+          "shape": [
+            124
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb_q_0",
+          "bytes": 88,
+          "shape": [
+            88
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb_q_1",
+          "bytes": 100,
+          "shape": [
+            100
+          ],
+          "dtype": "uint8"
+        },
+        {
+          "key": "pb_q_2",
+          "bytes": 112,
+          "shape": [
+            112
+          ],
+          "dtype": "uint8"
+        }
+      ]
+    },
+    "frozen_table": {
+      "J": 384,
+      "C": 37458,
+      "LUT": 256,
+      "const": 112
+    },
+    "frozen_total": 38210
+  },
+  "gates": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "P5": true,
+    "P6": true,
+    "P7": true
+  },
+  "verdict": "TIGHT_RECURRENT_BOUND_CONSTRUCTED",
+  "u5a_verdict": "U5A_IMPOSSIBLE_WITHOUT_CAPABILITY_LOSS",
+  "boundaries": {
+    "existence_bound_bytes": 1514.7992112686372,
+    "recurrent_tight_bound_bytes": 1881.9730332996,
+    "recurrent_tight_bound_with_hash": 2178.9730332996,
+    "constructed_state_bytes": 2293,
+    "current_state_bytes": 2729,
+    "saved_vs_current": 436,
+    "saved_pct": 15.98,
+    "remaining_to_existence": 778.2,
+    "remaining_to_existence_note": "覆盖数下界 ↔ 显式递推可达之间的表示族鸿沟；含整数位宽 ceil、分组打包与 margin=1 安全余量",
+    "vs_mamba3_state": 1.99
+  },
+  "elapsed_s": 1191.71
+}
